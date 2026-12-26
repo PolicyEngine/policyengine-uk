@@ -23,6 +23,9 @@ class income_support_entitlement(Variable):
         weeks = person("maternity_allowance_weeks", period)
         # If both adults receive it, assume their spells end together.
         # Outside the shorter spell only the longer payment can count.
+        rate_ma = parameters(period).gov.dwp.tax_credits.means_test
+        rate_ma = rate_ma.statutory_parental_pay.weekly_rate
+        weeks = where(weeks > 0, weeks, maternity / rate_ma)
         weeks = where((weeks > 0) & (weeks < WEEKS_IN_YEAR), weeks, WEEKS_IN_YEAR)
         longest = benunit.max(where(maternity > 0, weeks, 0))
         shortest = benunit.min(where(maternity > 0, weeks, WEEKS_IN_YEAR))

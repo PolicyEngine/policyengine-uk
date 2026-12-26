@@ -18,6 +18,11 @@ class income_support_disability_premium(Variable):
                 (person("sda", period) > 0)
                 | (person("dla_m", period) > 0)
                 | (person("dla_sc", period) > 0)
+                | (person("pip_dl", period) > 0)
+                | (person("pip_m", period) > 0)
+                | (person("armed_forces_independence_payment", period) > 0)
+                | (person("incapacity_benefit", period) > 0)
+                | person("is_blind", period)
                 | (
                     (person("war_pension_mobility_supplement", period) > 0)
                     & (person("afcs", period) > 0)

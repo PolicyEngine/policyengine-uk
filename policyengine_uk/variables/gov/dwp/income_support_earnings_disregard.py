@@ -43,6 +43,22 @@ class income_support_earnings_disregard(Variable):
             mt.income_disregard_disability,
             weekly,
         )
+        person = benunit.members
+        carer_earnings = benunit.sum(
+            (
+                max_(0, person("employment_income", period))
+                + max_(0, person("self_employment_income", period))
+            )
+            * person("is_claimant_or_partner", period)
+            * person("is_entitled_to_carer_benefit", period)
+        )
+        carer = min_(mt.income_disregard_disability, carer_earnings / WEEKS_IN_YEAR)
+        weekly = where(
+            benunit("income_support_counts_untaxed_benefits", period)
+            & (benunit("carer_premium", period) > 0),
+            max_(weekly, carer),
+            weekly,
+        )
         return min_(
             weekly * WEEKS_IN_YEAR, benunit("income_support_net_earnings", period)
         )
