@@ -28,6 +28,13 @@ def parental_taxable_income(person, period, net):
     return income
 
 
+def mixed_generations(person, period, claimant, age):
+    flagged = person("is_parent", period)
+    mixed = person.benunit.any(claimant & flagged) & person.benunit.any(claimant & ~flagged)
+    spread = person.benunit.max(claimant * age) + person.benunit.max(where(claimant, -age, -1000))
+    return mixed & (spread >= 16)
+
+
 def unique_parent_unit(person, period, unit_income):
     """Find the only other unit with a member at least 15 years older."""
     age = person("age", period)
@@ -41,6 +48,12 @@ def unique_parent_unit(person, period, unit_income):
         & (person.household.max((eldest & ~first) * age) < cutoff)
         & ~person.benunit.any(first)
     )
+    claimant = person("is_claimant_or_partner", period)
+    if not is_supplied_input(person, "is_claimant_or_partner", period, claimant):
+        inside = person.benunit.any(first)
+        unique &= -person.household.max(where(inside & claimant, -age, -1000)) >= cutoff
+        unique &= person.household.max(where(inside & ~claimant, age, 0)) < cutoff
+        unique &= ~person.household.any(inside & mixed_generations(person, period, claimant, age))
     return unique, person.household.sum(first * unit_income)
 
 
@@ -113,12 +126,20 @@ class maintenance_loan_household_income(Variable):
         entered = supplied_input(person, "maintenance_loan_living_arrangement", period)
         claimant = person("is_claimant_or_partner", period)
         net = person("net_income", period)
-        child = person("is_hbai_dependent_child", period) & ~claimant
+        child = (
+            person("is_hbai_dependent_child", period)
+            | (
+                (person("age", period) < 20)
+                & person("is_in_non_advanced_education", period)
+            )
+        ) & ~claimant
         # Schedule 4 paras 3(2)-(3) and 5(2)(a). The student does not
         # attract the deduction even if recorded as a dependent child.
         allowance = p.household_income.dependent_child_deduction
-        parental_income = parental_taxable_income(person, period, net) - person(
-            "pension_contributions", period
+        parental_income = max_(
+            0,
+            parental_taxable_income(person, period, net)
+            - person("pension_contributions_relief", period),
         )
         unit_income = person.benunit.sum(claimant * parental_income - child * allowance)
         same_unit = in_parents_unit(person, period)
@@ -126,7 +147,7 @@ class maintenance_loan_household_income(Variable):
         if entered is not None:
             candidate &= entered == MaintenanceLoanLivingArrangement.LIVING_WITH_PARENTS
             unique, other_income = unique_parent_unit(person, period, unit_income)
-            separate = claimant & ~is_couple & unique
+            separate = claimant & ~is_couple & unique & ~person.benunit.any(child)
             income = where(separate, other_income, income)
             candidate &= same_unit | separate
         else:

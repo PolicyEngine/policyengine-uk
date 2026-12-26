@@ -26,6 +26,13 @@ def can_use_parent_evidence(person, period):
     return england & ~(earnings & (person("net_income", period) > 0))
 
 
+def mixed_generations(person, period, claimant, age):
+    flagged = person("is_parent", period)
+    mixed = person.benunit.any(claimant & flagged) & person.benunit.any(claimant & ~flagged)
+    spread = person.benunit.max(claimant * age) + person.benunit.max(where(claimant, -age, -1000))
+    return mixed & (spread >= 16)
+
+
 def in_parents_unit(person, period):
     """A child of the unit, with evidence of a parent rather than a flatmate."""
     claimant = person("is_claimant_or_partner", period)
@@ -38,7 +45,9 @@ def in_parents_unit(person, period):
     return (
         child
         & (person.benunit.nb_persons() > 2)
-        & (person.benunit.max(age * claimant) >= age + 15)
+        & (-person.benunit.max(where(claimant, -age, -1000)) >= age + 15)
+        & (person.benunit.max(where(claimant, 0, age)) < age + 15)
+        & ~mixed_generations(person, period, claimant, age)
     )
 
 
