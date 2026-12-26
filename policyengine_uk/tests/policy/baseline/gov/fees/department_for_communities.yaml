@@ -223,3 +223,117 @@
     firm_fee_units__department_for_communities__gaming_machine_renewal: [3]
   output:
     firm_fee__department_for_communities__gaming_machine_renewal: [0]
+
+- name: department_for_communities.injury_charge_ambulance, 3 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_communities__injury_charge_ambulance: [3]
+  output:
+    # 3 x 267 = 801. SR 2025/158 reg 2.
+    firm_fee__department_for_communities__injury_charge_ambulance: [801]
+
+- name: department_for_communities.injury_charge_ambulance, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_communities__injury_charge_ambulance: [3]
+  output:
+    # 3 x 272 = 816. SR 2026/163 reg 2.
+    firm_fee__department_for_communities__injury_charge_ambulance: [816]
+
+- name: department_for_communities.injury_charge_ambulance, nothing in 2025, before it starts on 2025-10-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_communities__injury_charge_ambulance: [3]
+  output:
+    firm_fee__department_for_communities__injury_charge_ambulance: [0]
+
+- name: department_for_communities.injury_charge_ambulance, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_communities__injury_charge_ambulance: [3]
+  output:
+    firm_fee__department_for_communities__injury_charge_ambulance: [0]
+
+- name: department_for_communities.injury_charge_treatment, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_communities__injury_charge_treatment: [2]
+  output:
+    # 2 x 883 = 1,766. SR 2025/158 reg 2.
+    firm_fee__department_for_communities__injury_charge_treatment: [1766]
+
+- name: department_for_communities.injury_charge_treatment, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_communities__injury_charge_treatment: [2]
+  output:
+    # 2 x 901 = 1,802. SR 2026/163 reg 2.
+    firm_fee__department_for_communities__injury_charge_treatment: [1802]
+
+- name: department_for_communities.injury_charge_treatment, nothing in 2025, before it starts on 2025-10-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_communities__injury_charge_treatment: [2]
+  output:
+    firm_fee__department_for_communities__injury_charge_treatment: [0]
+
+- name: department_for_communities.injury_charge_treatment, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_communities__injury_charge_treatment: [2]
+  output:
+    firm_fee__department_for_communities__injury_charge_treatment: [0]
+
+- name: department_for_communities.injury_charge_in_patient, 4 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_communities__injury_charge_in_patient: [4]
+  output:
+    # 4 x 1085 = 4,340. SR 2025/158 reg 2.
+    firm_fee__department_for_communities__injury_charge_in_patient: [4340]
+
+- name: department_for_communities.injury_charge_in_patient, 4 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_communities__injury_charge_in_patient: [4]
+  output:
+    # 4 x 1107 = 4,428. SR 2026/163 reg 2.
+    firm_fee__department_for_communities__injury_charge_in_patient: [4428]
+
+- name: department_for_communities.injury_charge_in_patient, nothing in 2025, before it starts on 2025-10-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_communities__injury_charge_in_patient: [4]
+  output:
+    firm_fee__department_for_communities__injury_charge_in_patient: [0]
+
+- name: department_for_communities.injury_charge_in_patient, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_communities__injury_charge_in_patient: [4]
+  output:
+    firm_fee__department_for_communities__injury_charge_in_patient: [0]

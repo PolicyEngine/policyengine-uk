@@ -55,3 +55,59 @@
     firm_fee_units__keeper_of_the_epc_register__non_domestic_lodgement: [3]
   output:
     firm_fee__keeper_of_the_epc_register__non_domestic_lodgement: [0]
+
+- name: keeper_of_the_epc_register.scotland_dwelling_lodgement, 100 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__keeper_of_the_epc_register__scotland_dwelling_lodgement: [100]
+  output:
+    # 100 x 6 = 600. SSI 2026/322 reg 2.
+    firm_fee__keeper_of_the_epc_register__scotland_dwelling_lodgement: [600]
+
+- name: keeper_of_the_epc_register.scotland_dwelling_lodgement, nothing in 2026, before it starts on 2026-10-31.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__keeper_of_the_epc_register__scotland_dwelling_lodgement: [100]
+  output:
+    firm_fee__keeper_of_the_epc_register__scotland_dwelling_lodgement: [0]
+
+- name: keeper_of_the_epc_register.scotland_dwelling_lodgement, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__keeper_of_the_epc_register__scotland_dwelling_lodgement: [100]
+  output:
+    firm_fee__keeper_of_the_epc_register__scotland_dwelling_lodgement: [0]
+
+- name: keeper_of_the_epc_register.scotland_other_building_lodgement, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__keeper_of_the_epc_register__scotland_other_building_lodgement: [10]
+  output:
+    # 10 x 15.5 = 155. SSI 2026/322 reg 2.
+    firm_fee__keeper_of_the_epc_register__scotland_other_building_lodgement: [155]
+
+- name: keeper_of_the_epc_register.scotland_other_building_lodgement, nothing in 2026, before it starts on 2026-10-31.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__keeper_of_the_epc_register__scotland_other_building_lodgement: [10]
+  output:
+    firm_fee__keeper_of_the_epc_register__scotland_other_building_lodgement: [0]
+
+- name: keeper_of_the_epc_register.scotland_other_building_lodgement, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__keeper_of_the_epc_register__scotland_other_building_lodgement: [10]
+  output:
+    firm_fee__keeper_of_the_epc_register__scotland_other_building_lodgement: [0]

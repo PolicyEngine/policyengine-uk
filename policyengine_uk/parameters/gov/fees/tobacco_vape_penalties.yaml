@@ -252,7 +252,7 @@ scotland_sections_5_and_7_discounted:
       unit: currency-GBP
       label: "Tobacco fixed penalty, Scotland, sections 5 and 7, discounted"
 ni_unregistered_premises:
-  description: "The Northern Ireland fixed penalty for unregistered or wrong premises, or restricted areas."
+  description: "The Northern Ireland fixed penalty for unregistered or wrong premises, or for not removing goods from the retail area under a restricted premises order (SR 2026/171 Schedule entries 1, 2 and 5). From 29 October 2026 it covers herbal smoking products as well as tobacco, and entry 5 also covers vaping products. From 1 March 2027 entries 1 and 2 refer to a registrable business (reg 5)."
   metadata:
     label: "Tobacco fixed penalty, Northern Ireland, unregistered or wrong premises, or restricted areas"
     fee:
@@ -287,7 +287,7 @@ ni_unregistered_premises:
       unit: currency-GBP
       label: "Tobacco fixed penalty, Northern Ireland, unregistered or wrong premises, or restricted areas"
 ni_underage_and_proxy_sales:
-  description: "The Northern Ireland fixed penalty for underage, proxy, vending or loose cigarette sales."
+  description: "The Northern Ireland fixed penalty for underage or proxy sales, a tobacco vending machine, or cigarettes sold out of their original packaging (SR 2026/171 Schedule entries 6 to 10 and 12). Vape or nicotine vending machines are in ni_vape_vending_machine. From 1 January 2027 the tobacco entries refer to people born on or after 1 January 2009, not under 18."
   metadata:
     label: "Tobacco fixed penalty, Northern Ireland, underage, proxy, vending or loose cigarette sales"
     fee:
@@ -1203,3 +1203,139 @@ ni_failure_to_notify_paid_within_14_days:
     metadata:
       unit: currency-GBP
       label: "Tobacco fixed penalty, Northern Ireland, failure to notify changes, paid within 14 days"
+ni_vape_vending_machine:
+  description: "The Northern Ireland fixed penalty for having the management or control of premises where a vape or nicotine product vending machine is available for use (Health and Personal Social Services (Northern Ireland) Order 1978 art 4J): £250 (SR 2026/171 Schedule entry 11). Paid to the district council. Enter each notice once, at the stage paid. Carried forward, not a forecast."
+  metadata:
+    label: "Tobacco and vape fixed penalty, Northern Ireland, vape or nicotine vending machine"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The enforcement authority"
+      nations: UK
+      units:
+        input:
+          label: "Northern Ireland fixed penalty notices for a vape or nicotine vending machine"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-29: true
+    metadata:
+      unit: bool
+      label: "Tobacco and vape fixed penalty, Northern Ireland, vape or nicotine vending machine in force"
+  amount:
+    description: "Tobacco and vape fixed penalty, Northern Ireland, vape or nicotine vending machine."
+    values:
+      2026-10-29:
+        value: 250
+        metadata:
+          reference:
+            - title: "Tobacco Retailer (Fixed Penalty) (Amount) (Amendment) Regulations (Northern Ireland) 2026 (SR 2026/171) reg 3, Schedule entry 11, in operation 29 October 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/171/made
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco and vape fixed penalty, Northern Ireland, vape or nicotine vending machine"
+ni_vape_vending_machine_paid_within_14_days:
+  description: "The Northern Ireland fixed penalty for having the management or control of premises where a vape or nicotine product vending machine is available for use (Health and Personal Social Services (Northern Ireland) Order 1978 art 4J), paid within the first 14 days of the 28-day period: £187.50, the £250 penalty reduced by 25% (Tobacco Retailers Act (Northern Ireland) 2014 s.12(9)). Paid to the district council. Enter each notice once, at the stage paid. Carried forward, not a forecast."
+  metadata:
+    label: "Tobacco and vape fixed penalty, Northern Ireland, vape or nicotine vending machine, paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The enforcement authority"
+      nations: UK
+      units:
+        input:
+          label: "Northern Ireland fixed penalty notices for a vape or nicotine vending machine, paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-29: true
+    metadata:
+      unit: bool
+      label: "Tobacco and vape fixed penalty, Northern Ireland, vape or nicotine vending machine, paid within 14 days in force"
+  amount:
+    description: "Tobacco and vape fixed penalty, Northern Ireland, vape or nicotine vending machine, paid within 14 days."
+    values:
+      2026-10-29:
+        value: 187.5
+        metadata:
+          reference:
+            - title: "Tobacco Retailers Act (Northern Ireland) 2014 s.12(9): reduced by 25% if paid within the first 14 days"
+              href: https://www.legislation.gov.uk/nia/2014/4/section/12
+            - title: "Tobacco Retailer (Fixed Penalty) (Amount) (Amendment) Regulations (Northern Ireland) 2026 (SR 2026/171) reg 3, Schedule entry 11, in operation 29 October 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/171/made
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco and vape fixed penalty, Northern Ireland, vape or nicotine vending machine, paid within 14 days"
+ni_free_or_discounted_products:
+  description: "The Northern Ireland fixed penalty for giving away a product or coupon, or selling one at a substantial discount, to promote a tobacco, vape or nicotine product (Health and Personal Social Services (Northern Ireland) Order 1978 art 4L): £250 (SR 2026/171 Schedule entry 13). Paid to the district council. Enter each notice once, at the stage paid. Carried forward, not a forecast."
+  metadata:
+    label: "Tobacco and vape fixed penalty, Northern Ireland, free or heavily discounted products"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The enforcement authority"
+      nations: UK
+      units:
+        input:
+          label: "Northern Ireland fixed penalty notices for free or heavily discounted products"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-29: true
+    metadata:
+      unit: bool
+      label: "Tobacco and vape fixed penalty, Northern Ireland, free or heavily discounted products in force"
+  amount:
+    description: "Tobacco and vape fixed penalty, Northern Ireland, free or heavily discounted products."
+    values:
+      2026-10-29:
+        value: 250
+        metadata:
+          reference:
+            - title: "Tobacco Retailer (Fixed Penalty) (Amount) (Amendment) Regulations (Northern Ireland) 2026 (SR 2026/171) reg 3, Schedule entry 13, in operation 29 October 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/171/made
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco and vape fixed penalty, Northern Ireland, free or heavily discounted products"
+ni_free_or_discounted_products_paid_within_14_days:
+  description: "The Northern Ireland fixed penalty for giving away a product or coupon, or selling one at a substantial discount, to promote a tobacco, vape or nicotine product (Health and Personal Social Services (Northern Ireland) Order 1978 art 4L), paid within the first 14 days of the 28-day period: £187.50, the £250 penalty reduced by 25% (Tobacco Retailers Act (Northern Ireland) 2014 s.12(9)). Paid to the district council. Enter each notice once, at the stage paid. Carried forward, not a forecast."
+  metadata:
+    label: "Tobacco and vape fixed penalty, Northern Ireland, free or heavily discounted products, paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The enforcement authority"
+      nations: UK
+      units:
+        input:
+          label: "Northern Ireland fixed penalty notices for free or heavily discounted products, paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-29: true
+    metadata:
+      unit: bool
+      label: "Tobacco and vape fixed penalty, Northern Ireland, free or heavily discounted products, paid within 14 days in force"
+  amount:
+    description: "Tobacco and vape fixed penalty, Northern Ireland, free or heavily discounted products, paid within 14 days."
+    values:
+      2026-10-29:
+        value: 187.5
+        metadata:
+          reference:
+            - title: "Tobacco Retailers Act (Northern Ireland) 2014 s.12(9): reduced by 25% if paid within the first 14 days"
+              href: https://www.legislation.gov.uk/nia/2014/4/section/12
+            - title: "Tobacco Retailer (Fixed Penalty) (Amount) (Amendment) Regulations (Northern Ireland) 2026 (SR 2026/171) reg 3, Schedule entry 13, in operation 29 October 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/171/made
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco and vape fixed penalty, Northern Ireland, free or heavily discounted products, paid within 14 days"

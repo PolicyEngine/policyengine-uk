@@ -1044,6 +1044,72 @@ cis_late_return_2_months:
     metadata:
       unit: currency-GBP
       label: "Late CIS monthly return penalty, 2 months"
+sdlt_late_return_within_3_months:
+  description: "SDLT land transaction return delivered late, within three months after the filing date: £100 (FA 2003 Sch 10 para 3(2)). HMRC may mitigate it (FA 2003 s.99(2)); on appeal the tribunal may reduce it to any amount, including nil (Sch 14 para 5(4)(c)). Enter only penalties charged in full. The tax-geared penalty after 12 months (para 4) is a maximum and is not coded. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "SDLT late return, within three months"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: [ENGLAND, NORTHERN_IRELAND]
+      units:
+        input:
+          label: "SDLT returns delivered late but within three months of the filing date"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "SDLT late return, within three months in force"
+  amount:
+    description: "SDLT late return, within three months."
+    values:
+      2026-12-24:
+        value: 100
+        metadata:
+          reference:
+            - title: "Finance Act 2003 Sch 10 para 3(2), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2003/14/schedule/10
+    metadata:
+      unit: currency-GBP
+      label: "SDLT late return, within three months"
+sdlt_late_return_later:
+  description: "SDLT land transaction return delivered late, more than three months after the filing date: £200 (FA 2003 Sch 10 para 3(2)). HMRC may mitigate it (FA 2003 s.99(2)); on appeal the tribunal may reduce it to any amount, including nil (Sch 14 para 5(4)(c)). Enter only penalties charged in full. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "SDLT late return, after three months"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: [ENGLAND, NORTHERN_IRELAND]
+      units:
+        input:
+          label: "SDLT returns delivered more than three months after the filing date"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "SDLT late return, after three months in force"
+  amount:
+    description: "SDLT late return, after three months."
+    values:
+      2026-12-24:
+        value: 200
+        metadata:
+          reference:
+            - title: "Finance Act 2003 Sch 10 para 3(2), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2003/14/schedule/10
+    metadata:
+      unit: currency-GBP
+      label: "SDLT late return, after three months"
 pillar_two_information_return_late_3_months:
   description: "Pillar Two top-up tax information return or overseas return notification late, submitted within three months after the submission date: £100 (F(No.2)A 2023 Sch 14 para 42(2)(a)). Not coded: the £60 a day after six months, and the £500 and £1,000 sums on a third successive failure. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
   metadata:
@@ -1606,7 +1672,7 @@ ipt_tax_representative:
       unit: currency-GBP
       label: "Insurance Premium Tax tax representative penalty"
 ipt_late_initial:
-  description: "The first penalty for paying Insurance Premium Tax or making the return late (FA 1994 Sch 7 para 15(2)): 5% of the tax due, where that is more than £250 (over £5,000). The law sets the greater of 5% and £250; the £250 cases are in ipt_late_initial_minimum, and each case goes in one of the two rows. The tax due is the tax the return shows or, with no return, the tax assessed (para 15(4)). Not settled: para 15 does not say whether a late return and a late payment for the same period are one penalty or two. A reasonable excuse removes it (para 15(5)), and the Treasury may change the sum for inflation (para 15(7)). Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for this paragraph; the share and the sum are unchanged since enactment."
+  description: "The first penalty for paying Insurance Premium Tax or making the return late (FA 1994 Sch 7 para 15(2)): 5% of the tax due, where that is more than £250 (over £5,000). The law sets the greater of 5% and £250; the £250 cases are in ipt_late_initial_minimum, and each case goes in one of the two rows. The tax due is the tax the return shows or, with no return, the tax assessed (para 15(4)). Read as one first penalty for each accounting period, whether the return, the payment or both are late, so enter each period once: para 15(2) takes 5% of the tax due for the period, and para 15(3)(a) sets a single £20 for each day the person 'fails to pay the tax or furnish the return'. This is a reading of the paragraph, which does not say so in terms. A reasonable excuse removes it (para 15(5)), and the Treasury may change the sum for inflation (para 15(7)). Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for this paragraph; the share and the sum are unchanged since enactment."
   metadata:
     label: "Insurance Premium Tax late return or payment penalty"
     fee:
@@ -1639,7 +1705,7 @@ ipt_late_initial:
       unit: /1
       label: "Insurance Premium Tax late return or payment penalty"
 ipt_late_initial_minimum:
-  description: "The first penalty for paying Insurance Premium Tax or making the return late (FA 1994 Sch 7 para 15(2)), where 5% of the tax due is £250 or less (£5,000 or less): £250. The law sets the greater of 5% and £250; the 5% cases are in ipt_late_initial, and each case goes in one of the two rows. The tax due is the tax the return shows or, with no return, the tax assessed (para 15(4)). Not settled: para 15 does not say whether a late return and a late payment for the same period are one penalty or two. A reasonable excuse removes it (para 15(5)), and the Treasury may change the sum for inflation (para 15(7)). Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for this paragraph; the share and the sum are unchanged since enactment."
+  description: "The first penalty for paying Insurance Premium Tax or making the return late (FA 1994 Sch 7 para 15(2)), where 5% of the tax due is £250 or less (£5,000 or less): £250. The law sets the greater of 5% and £250; the 5% cases are in ipt_late_initial, and each case goes in one of the two rows. The tax due is the tax the return shows or, with no return, the tax assessed (para 15(4)). Read as one first penalty for each accounting period, whether the return, the payment or both are late, so enter each period once: para 15(2) takes 5% of the tax due for the period, and para 15(3)(a) sets a single £20 for each day the person 'fails to pay the tax or furnish the return'. This is a reading of the paragraph, which does not say so in terms. A reasonable excuse removes it (para 15(5)), and the Treasury may change the sum for inflation (para 15(7)). Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for this paragraph; the share and the sum are unchanged since enactment."
   metadata:
     label: "Insurance Premium Tax late return or payment penalty, minimum"
     fee:
@@ -1738,7 +1804,7 @@ ipt_liability_notice_late_minimum:
       unit: currency-GBP
       label: "Insurance Premium Tax liability notice late payment penalty, minimum"
 ipt_late_daily:
-  description: "The daily Insurance Premium Tax penalty for each relevant day a return or payment stays late (para 15(3)(a)) or tax under a liability notice stays unpaid (para 16(3)(a)): £20 (FA 1994 Sch 7). The first penalty, the greater of 5% of the tax and £250 (paras 15(2) and 16(2)), is in separate rows. Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for these paragraphs."
+  description: "The daily Insurance Premium Tax penalty for each relevant day a return or payment stays late (para 15(3)(a)) or tax under a liability notice stays unpaid (para 16(3)(a)): £20 (FA 1994 Sch 7). The first penalty, the greater of 5% of the tax and £250 (paras 15(2) and 16(2)), is in separate rows. Enter each day once for a period, whether the return, the payment or both are late. Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for these paragraphs."
   metadata:
     label: "Insurance Premium Tax late return or payment penalty, each day"
     fee:
@@ -3421,7 +3487,7 @@ dst_return_tax_geared_over_2_years:
       unit: /1
       label: "Digital Services Tax return late, tax-geared penalty, over 2 years"
 ccl_regulations_failure:
-  description: "The Climate Change Levy penalty on a taxpayer who fails to make a return or pay levy as regulations require: £250 (FA 2000 Sch 6 para 41(3)). Only a reasonable excuse (para 41(4)) removes it. No power to reduce was found: the mitigation paragraphs (98 to 100) were omitted from 1 April 2009, and the rest of Schedule 6 was not read. The levy applies from 1 April 2001 (para 10), and no separate start is shown for para 41."
+  description: "The Climate Change Levy penalty on a taxpayer who fails to make a return or pay levy as regulations require: £250 (FA 2000 Sch 6 para 41(3)). A reasonable excuse (para 41(4)) removes it. HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (para 104(1)(a)). Enter only penalties charged in full. The levy applies from 1 April 2001 (para 10), and no separate start is shown for para 41."
   metadata:
     label: "Climate Change Levy regulations failure penalty"
     fee:
@@ -4514,3 +4580,1064 @@ ni_eu_sales_statement_late_minimum:
     metadata:
       unit: currency-GBP
       label: "Northern Ireland EU sales statement late, minimum penalty"
+tax_adviser_prohibited_interaction:
+  description: "The penalty on a tax adviser that interacts with HMRC about a client's tax affairs without being registered or within an exception, after HMRC has given it a compliance notice that has not been withdrawn: £5,000 for each contravention (Finance Act 2026 ss.223(1) and 234(1) and (2)(a)). A tax adviser is an organisation, or a sole trader, that assists others with their tax affairs in the course of a business (s.224(1)). Enter only penalties on the adviser: where HMRC considers that an organisation's contravention is attributable to a relevant individual, section 234 does not apply (s.234(1)(c)) and section 235 deals with the individual. The £10,000 cases are in tax_adviser_prohibited_interaction_higher, and each contravention goes in one of the two rows. A person with a reasonable excuse is not liable (s.239). HMRC must assess the penalty (s.241(1)); on appeal the tribunal may confirm, vary or cancel the decision (Sch 21 para 8). The rules start by group of adviser (SI 2026/807 reg 4): 18 August 2026 for advisers in no later group, 18 November 2026 for some without an Agent Services Account, 18 February 2027 for some that do only payroll services, and 1 April 2027 for some that do regulated financial activities or serve a group that does. The row starts on the first date, so an adviser in a later group enters nothing before its own date."
+  metadata:
+    label: "Tax adviser prohibited interaction with HMRC penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Tax adviser prohibited interactions with HMRC penalised at £5,000"
+          unit: contravention
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-08-18: true
+    metadata:
+      unit: bool
+      label: "Tax adviser prohibited interaction with HMRC penalty in force"
+  amount:
+    description: "Tax adviser prohibited interaction with HMRC penalty."
+    values:
+      2026-08-18:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Finance Act 2026 s.234(2)(a)"
+              href: https://www.legislation.gov.uk/ukpga/2026/11/section/234
+            - title: "SI 2026/807 reg 4, in force from 18 August 2026 for the first group of advisers"
+              href: https://www.legislation.gov.uk/uksi/2026/807/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Tax adviser prohibited interaction with HMRC penalty"
+tax_adviser_prohibited_interaction_higher:
+  description: "The higher penalty on a tax adviser that interacts with HMRC about a client's tax affairs without being registered or within an exception, after HMRC has given it a compliance notice that has not been withdrawn: £10,000 for each contravention (Finance Act 2026 ss.223(1) and 234(1) and (2)(b)). It applies where the adviser has been assessed to a penalty under section 234 or 235 on four or more occasions in the two years ending with the contravention, not counting penalties set aside (s.234(3) and (5)), or is subject to a temporary or permanent ineligibility order at the time (s.234(4)). A tax adviser is an organisation, or a sole trader, that assists others with their tax affairs in the course of a business (s.224(1)). Enter only penalties on the adviser: where HMRC considers that an organisation's contravention is attributable to a relevant individual, section 234 does not apply (s.234(1)(c)) and section 235 deals with the individual. The £5,000 cases are in tax_adviser_prohibited_interaction, and each contravention goes in one of the two rows. A person with a reasonable excuse is not liable (s.239). HMRC must assess the penalty (s.241(1)); on appeal the tribunal may confirm, vary or cancel the decision (Sch 21 para 8). The rules start by group of adviser (SI 2026/807 reg 4): 18 August 2026 for advisers in no later group, 18 November 2026 for some without an Agent Services Account, 18 February 2027 for some that do only payroll services, and 1 April 2027 for some that do regulated financial activities or serve a group that does. The row starts on the first date, so an adviser in a later group enters nothing before its own date."
+  metadata:
+    label: "Tax adviser prohibited interaction with HMRC higher penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Tax adviser prohibited interactions with HMRC penalised at £10,000"
+          unit: contravention
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-08-18: true
+    metadata:
+      unit: bool
+      label: "Tax adviser prohibited interaction with HMRC higher penalty in force"
+  amount:
+    description: "Tax adviser prohibited interaction with HMRC higher penalty."
+    values:
+      2026-08-18:
+        value: 10000
+        metadata:
+          reference:
+            - title: "Finance Act 2026 s.234(2)(b), (3) and (4)"
+              href: https://www.legislation.gov.uk/ukpga/2026/11/section/234
+            - title: "SI 2026/807 reg 4, in force from 18 August 2026 for the first group of advisers"
+              href: https://www.legislation.gov.uk/uksi/2026/807/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Tax adviser prohibited interaction with HMRC higher penalty"
+self_assessment_business_dates_missing:
+  description: "The penalty for leaving out of a Self Assessment return the date on which a trade, profession or vocation started or stopped in the year: £60 for each failure to comply with the requirement (TMA 1970 s.8(1K) for a personal return and s.12AA(5H) for a partnership return; SI 2025/84 reg 2). The person who must make the return is liable: a sole trader, or for a partnership the person required to make the partnership return. Company tax returns, trustees' returns and the director, close company and dividend items in regs 3 to 5 are not covered by this row. The law does not say whether two dates missing from one return are one failure or two, so enter the number of £60 penalties charged. The duty applies to returns for years after 2024-25 (reg 2(1)). No provision gives a first date for the penalty: the first year covered ends on 5 April 2026, so the row starts the next day, 6 April 2026. HMRC may mitigate it under TMA 1970 s.102; the tribunal may not lower it below the amount the law sets (s.100B(2)(a))."
+  metadata:
+    label: "Self Assessment business start or end date missing penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "£60 penalties for a business start or end date missing from a Self Assessment or partnership return"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-06: true
+    metadata:
+      unit: bool
+      label: "Self Assessment business start or end date missing penalty in force"
+  amount:
+    description: "Self Assessment business start or end date missing penalty."
+    values:
+      2026-04-06:
+        value: 60
+        metadata:
+          reference:
+            - title: "Taxes Management Act 1970 s.8(1K)"
+              href: https://www.legislation.gov.uk/ukpga/1970/9/section/8
+            - title: "Taxes Management Act 1970 s.12AA(5H)"
+              href: https://www.legislation.gov.uk/ukpga/1970/9/section/12AA
+            - title: "SI 2025/84 reg 2, returns for years after 2024-25"
+              href: https://www.legislation.gov.uk/uksi/2025/84/regulation/2
+    metadata:
+      unit: currency-GBP
+      label: "Self Assessment business start or end date missing penalty"
+vaping_unstamped_dealing_2500:
+  description: "The penalty for selling, offering for sale or otherwise dealing in unstamped vaping products packaged for retail sale, in the cases where the law's table gives £2,500 (Finance Act 2026 s.125(1) and (2)): a first time with 1 to 99 units. The other sums are in the other vaping_unstamped_dealing rows, and each penalty goes in one of the four. Any person who deals in them is liable, so a shop, sole trader or company can be. Enter the number of penalties of this sum, not the units: a unit is an amount of vaping product packaged for individual retail sale, and earlier times count over the 24 months ending with the day the person becomes liable (s.125(3)). On appeal the tribunal may quash or vary the decision or substitute its own (Finance Act 1994 s.16(5)); section 125 states the sum and gives no power to choose a lower one. Section 125 states no start date. The row starts on 1 October 2026: products made or imported from that day must be stamped by the time they pass a duty point (SI 2026/338 reg 2(1)(b)). Older products must be stamped by 1 April 2027 (reg 2(1)(a)), so they count only from then."
+  metadata:
+    label: "Dealing in unstamped vaping products penalty, £2,500 cases"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Penalties for dealing in unstamped vaping products, £2,500 cases (a first time with 1 to 99 units)"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Dealing in unstamped vaping products penalty, £2,500 cases in force"
+  amount:
+    description: "Dealing in unstamped vaping products penalty, £2,500 cases."
+    values:
+      2026-10-01:
+        value: 2500
+        metadata:
+          reference:
+            - title: "Finance Act 2026 s.125(2)"
+              href: https://www.legislation.gov.uk/ukpga/2026/11/section/125
+            - title: "SI 2026/338 reg 2(1), stamping required from 1 October 2026"
+              href: https://www.legislation.gov.uk/uksi/2026/338/regulation/2
+    metadata:
+      unit: currency-GBP
+      label: "Dealing in unstamped vaping products penalty, £2,500 cases"
+vaping_unstamped_dealing_5000:
+  description: "The penalty for selling, offering for sale or otherwise dealing in unstamped vaping products packaged for retail sale, in the cases where the law's table gives £5,000 (Finance Act 2026 s.125(1) and (2)): a first time with 100 to 299 units, or a second time with 1 to 99. The other sums are in the other vaping_unstamped_dealing rows, and each penalty goes in one of the four. Any person who deals in them is liable, so a shop, sole trader or company can be. Enter the number of penalties of this sum, not the units: a unit is an amount of vaping product packaged for individual retail sale, and earlier times count over the 24 months ending with the day the person becomes liable (s.125(3)). On appeal the tribunal may quash or vary the decision or substitute its own (Finance Act 1994 s.16(5)); section 125 states the sum and gives no power to choose a lower one. Section 125 states no start date. The row starts on 1 October 2026: products made or imported from that day must be stamped by the time they pass a duty point (SI 2026/338 reg 2(1)(b)). Older products must be stamped by 1 April 2027 (reg 2(1)(a)), so they count only from then."
+  metadata:
+    label: "Dealing in unstamped vaping products penalty, £5,000 cases"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Penalties for dealing in unstamped vaping products, £5,000 cases (a first time with 100 to 299 units, or a second time with 1 to 99)"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Dealing in unstamped vaping products penalty, £5,000 cases in force"
+  amount:
+    description: "Dealing in unstamped vaping products penalty, £5,000 cases."
+    values:
+      2026-10-01:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Finance Act 2026 s.125(2)"
+              href: https://www.legislation.gov.uk/ukpga/2026/11/section/125
+            - title: "SI 2026/338 reg 2(1), stamping required from 1 October 2026"
+              href: https://www.legislation.gov.uk/uksi/2026/338/regulation/2
+    metadata:
+      unit: currency-GBP
+      label: "Dealing in unstamped vaping products penalty, £5,000 cases"
+vaping_unstamped_dealing_7500:
+  description: "The penalty for selling, offering for sale or otherwise dealing in unstamped vaping products packaged for retail sale, in the cases where the law's table gives £7,500 (Finance Act 2026 s.125(1) and (2)): a first time with 300 to 499 units, a second time with 100 to 299, or a further time with 1 to 99. The other sums are in the other vaping_unstamped_dealing rows, and each penalty goes in one of the four. Any person who deals in them is liable, so a shop, sole trader or company can be. Enter the number of penalties of this sum, not the units: a unit is an amount of vaping product packaged for individual retail sale, and earlier times count over the 24 months ending with the day the person becomes liable (s.125(3)). On appeal the tribunal may quash or vary the decision or substitute its own (Finance Act 1994 s.16(5)); section 125 states the sum and gives no power to choose a lower one. Section 125 states no start date. The row starts on 1 October 2026: products made or imported from that day must be stamped by the time they pass a duty point (SI 2026/338 reg 2(1)(b)). Older products must be stamped by 1 April 2027 (reg 2(1)(a)), so they count only from then."
+  metadata:
+    label: "Dealing in unstamped vaping products penalty, £7,500 cases"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Penalties for dealing in unstamped vaping products, £7,500 cases (a first time with 300 to 499 units, a second time with 100 to 299, or a further time with 1 to 99)"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Dealing in unstamped vaping products penalty, £7,500 cases in force"
+  amount:
+    description: "Dealing in unstamped vaping products penalty, £7,500 cases."
+    values:
+      2026-10-01:
+        value: 7500
+        metadata:
+          reference:
+            - title: "Finance Act 2026 s.125(2)"
+              href: https://www.legislation.gov.uk/ukpga/2026/11/section/125
+            - title: "SI 2026/338 reg 2(1), stamping required from 1 October 2026"
+              href: https://www.legislation.gov.uk/uksi/2026/338/regulation/2
+    metadata:
+      unit: currency-GBP
+      label: "Dealing in unstamped vaping products penalty, £7,500 cases"
+vaping_unstamped_dealing_10000:
+  description: "The penalty for selling, offering for sale or otherwise dealing in unstamped vaping products packaged for retail sale, in the cases where the law's table gives £10,000 (Finance Act 2026 s.125(1) and (2)): a first time with 500 units or more, a second time with 300 or more, or a further time with 100 or more. The other sums are in the other vaping_unstamped_dealing rows, and each penalty goes in one of the four. Any person who deals in them is liable, so a shop, sole trader or company can be. Enter the number of penalties of this sum, not the units: a unit is an amount of vaping product packaged for individual retail sale, and earlier times count over the 24 months ending with the day the person becomes liable (s.125(3)). On appeal the tribunal may quash or vary the decision or substitute its own (Finance Act 1994 s.16(5)); section 125 states the sum and gives no power to choose a lower one. Section 125 states no start date. The row starts on 1 October 2026: products made or imported from that day must be stamped by the time they pass a duty point (SI 2026/338 reg 2(1)(b)). Older products must be stamped by 1 April 2027 (reg 2(1)(a)), so they count only from then."
+  metadata:
+    label: "Dealing in unstamped vaping products penalty, £10,000 cases"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Penalties for dealing in unstamped vaping products, £10,000 cases (a first time with 500 units or more, a second time with 300 or more, or a further time with 100 or more)"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Dealing in unstamped vaping products penalty, £10,000 cases in force"
+  amount:
+    description: "Dealing in unstamped vaping products penalty, £10,000 cases."
+    values:
+      2026-10-01:
+        value: 10000
+        metadata:
+          reference:
+            - title: "Finance Act 2026 s.125(2)"
+              href: https://www.legislation.gov.uk/ukpga/2026/11/section/125
+            - title: "SI 2026/338 reg 2(1), stamping required from 1 October 2026"
+              href: https://www.legislation.gov.uk/uksi/2026/338/regulation/2
+    metadata:
+      unit: currency-GBP
+      label: "Dealing in unstamped vaping products penalty, £10,000 cases"
+vaping_duty_stamp_lost_or_unused:
+  description: "The penalty on an approved stamp holder for each vaping duty stamp issued and delivered to it that is lost, or that 12 months after issue has not been fixed to a vaping product and activated, returned or destroyed: £11, five times the £2.20 in the vaping products duty charge (Finance Act 2026 ss.126(1) and (3) and 115(2)). The £11 is worked out from the £2.20, not printed in the law, and moves if section 115 changes. A loss the holder did not cause and took all reasonable steps to protect against is not penalised (s.126(2)). Altered or invalid stamps fall under Finance Act 1994 s.9 (s.126(4)), which the excise_civil_penalty rows cover. On appeal the tribunal may quash or vary the decision or substitute its own (Finance Act 1994 s.16(5)); section 126 fixes the sum and gives no power to choose a lower one. Section 126 states no start date: the row starts on 1 October 2026, the first day section 115 is in force (s.141(1)). A stamp lost between April and September 2026 may already owe the £11: the duty to stamp began on 1 April 2026 (SI 2026/331 reg 2) and section 126 gives no later date. The row does not count those. A stamp cannot count as unused until 12 months after it was issued."
+  metadata:
+    label: "Lost or unused vaping duty stamp penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Vaping duty stamps lost, or unused 12 months after issue"
+          unit: stamp
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Lost or unused vaping duty stamp penalty in force"
+  amount:
+    description: "Lost or unused vaping duty stamp penalty."
+    values:
+      2026-10-01:
+        value: 11
+        metadata:
+          reference:
+            - title: "Finance Act 2026 s.126(1) and (3)"
+              href: https://www.legislation.gov.uk/ukpga/2026/11/section/126
+            - title: "Finance Act 2026 s.115(2), £2.20, in force 1 October 2026"
+              href: https://www.legislation.gov.uk/ukpga/2026/11/section/115
+    metadata:
+      unit: currency-GBP
+      label: "Lost or unused vaping duty stamp penalty"
+sdil_regulatory_breach_daily_first:
+  description: "The daily penalty for failing to comply with a requirement in regulations to notify changes relevant to the soft drinks industry levy register (FA 2017 s.48(2)) or to keep records (s.53(1)(a)), with no earlier failure to comply with it in the 2 years before: £5 a day, up to 100 days (FA 2017 Sch 9 para 1(1) to (5)). The penalty is at least £50, so enter here only failures of 10 days or more; shorter ones are in sdil_regulatory_breach_minimum. The person who fails to comply is liable; for register changes that is a person who is, or must be, registered for the levy. HMRC may assess it only if it gave the person written notice of the consequences of a continuing failure in the 2 years before the assessment (para 5(2)). A reasonable excuse removes it (para 4). On an appeal about the amount the tribunal may only affirm the decision or substitute one HMRC had power to make (Sch 10 para 13). The Treasury may change the sum if the value of money changes (para 3). In force from 6 April 2018 (SI 2018/464 reg 2(e))."
+  metadata:
+    label: "Soft drinks industry levy breach of regulations daily penalty, first failure"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Days (up to 100 a failure) of soft drinks industry levy regulatory failures lasting 10 days or more, no earlier failure in 2 years"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-04-06: true
+    metadata:
+      unit: bool
+      label: "Soft drinks industry levy breach of regulations daily penalty, first failure in force"
+  amount:
+    description: "Soft drinks industry levy breach of regulations daily penalty, first failure."
+    values:
+      2018-04-06:
+        value: 5
+        metadata:
+          reference:
+            - title: "Finance Act 2017 Schedule 9 paragraph 1(2) and (5)(a); in force 6 April 2018 (SI 2018/464)"
+              href: https://www.legislation.gov.uk/ukpga/2017/10/schedule/9
+    metadata:
+      unit: currency-GBP
+      label: "Soft drinks industry levy breach of regulations daily penalty, first failure"
+sdil_regulatory_breach_daily_second:
+  description: "The daily penalty for failing to comply with a requirement in regulations to notify changes relevant to the soft drinks industry levy register (FA 2017 s.48(2)) or to keep records (s.53(1)(a)), with one earlier failure to comply with it in the 2 years before: £10 a day, up to 100 days (FA 2017 Sch 9 para 1(1) to (5)). The penalty is at least £50, so enter here only failures of 5 days or more; shorter ones are in sdil_regulatory_breach_minimum. The person who fails to comply is liable; for register changes that is a person who is, or must be, registered for the levy. HMRC may assess it only if it gave the person written notice of the consequences of a continuing failure in the 2 years before the assessment (para 5(2)). A reasonable excuse removes it (para 4). On an appeal about the amount the tribunal may only affirm the decision or substitute one HMRC had power to make (Sch 10 para 13). The Treasury may change the sum if the value of money changes (para 3). In force from 6 April 2018 (SI 2018/464 reg 2(e))."
+  metadata:
+    label: "Soft drinks industry levy breach of regulations daily penalty, second failure"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Days (up to 100 a failure) of soft drinks industry levy regulatory failures lasting 5 days or more, one earlier failure in 2 years"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-04-06: true
+    metadata:
+      unit: bool
+      label: "Soft drinks industry levy breach of regulations daily penalty, second failure in force"
+  amount:
+    description: "Soft drinks industry levy breach of regulations daily penalty, second failure."
+    values:
+      2018-04-06:
+        value: 10
+        metadata:
+          reference:
+            - title: "Finance Act 2017 Schedule 9 paragraph 1(2) and (5)(b); in force 6 April 2018 (SI 2018/464)"
+              href: https://www.legislation.gov.uk/ukpga/2017/10/schedule/9
+    metadata:
+      unit: currency-GBP
+      label: "Soft drinks industry levy breach of regulations daily penalty, second failure"
+sdil_regulatory_breach_daily_third_or_later:
+  description: "The daily penalty for failing to comply with a requirement in regulations to notify changes relevant to the soft drinks industry levy register (FA 2017 s.48(2)) or to keep records (s.53(1)(a)), with two or more earlier failures to comply with it in the 2 years before: £15 a day, up to 100 days (FA 2017 Sch 9 para 1(1) to (5)). The penalty is at least £50, so enter here only failures of 4 days or more; shorter ones are in sdil_regulatory_breach_minimum. The person who fails to comply is liable; for register changes that is a person who is, or must be, registered for the levy. HMRC may assess it only if it gave the person written notice of the consequences of a continuing failure in the 2 years before the assessment (para 5(2)). A reasonable excuse removes it (para 4). On an appeal about the amount the tribunal may only affirm the decision or substitute one HMRC had power to make (Sch 10 para 13). The Treasury may change the sum if the value of money changes (para 3). In force from 6 April 2018 (SI 2018/464 reg 2(e))."
+  metadata:
+    label: "Soft drinks industry levy breach of regulations daily penalty, third or later failure"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Days (up to 100 a failure) of soft drinks industry levy regulatory failures lasting 4 days or more, two or more earlier failures in 2 years"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-04-06: true
+    metadata:
+      unit: bool
+      label: "Soft drinks industry levy breach of regulations daily penalty, third or later failure in force"
+  amount:
+    description: "Soft drinks industry levy breach of regulations daily penalty, third or later failure."
+    values:
+      2018-04-06:
+        value: 15
+        metadata:
+          reference:
+            - title: "Finance Act 2017 Schedule 9 paragraph 1(2) and (5)(c); in force 6 April 2018 (SI 2018/464)"
+              href: https://www.legislation.gov.uk/ukpga/2017/10/schedule/9
+    metadata:
+      unit: currency-GBP
+      label: "Soft drinks industry levy breach of regulations daily penalty, third or later failure"
+sdil_regulatory_breach_minimum:
+  description: "The minimum penalty for failing to comply with a requirement in regulations to notify changes relevant to the soft drinks industry levy register (FA 2017 s.48(2)) or to keep records (s.53(1)(a)): £50, where the daily rate times the days is less than that (FA 2017 Sch 9 para 1(2)). That is under 10 days at £5, under 5 days at £10 and under 4 days at £15; longer failures are in the daily rows. The person who fails to comply is liable; for register changes that is a person who is, or must be, registered for the levy. HMRC may assess it only if it gave the person written notice of the consequences of a continuing failure in the 2 years before the assessment (para 5(2)). A reasonable excuse removes it (para 4). On an appeal about the amount the tribunal may only affirm the decision or substitute one HMRC had power to make (Sch 10 para 13). The Treasury may change the sum if the value of money changes (para 3). In force from 6 April 2018 (SI 2018/464 reg 2(e))."
+  metadata:
+    label: "Soft drinks industry levy breach of regulations penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Soft drinks industry levy regulatory failures whose daily sum is less than £50"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-04-06: true
+    metadata:
+      unit: bool
+      label: "Soft drinks industry levy breach of regulations penalty, minimum in force"
+  amount:
+    description: "Soft drinks industry levy breach of regulations penalty, minimum."
+    values:
+      2018-04-06:
+        value: 50
+        metadata:
+          reference:
+            - title: "Finance Act 2017 Schedule 9 paragraph 1(2); in force 6 April 2018 (SI 2018/464)"
+              href: https://www.legislation.gov.uk/ukpga/2017/10/schedule/9
+    metadata:
+      unit: currency-GBP
+      label: "Soft drinks industry levy breach of regulations penalty, minimum"
+sdil_records_not_preserved:
+  description: "The penalty for not preserving soft drinks industry levy records as regulations require (FA 2017 s.53(1)(b) and Sch 9 para 1(6)) or as an HMRC direction requires (s.53(3)(b) and Sch 9 para 2(3)): £500. The person who fails to comply is liable; a direction can be given only to a person who is, or must be, registered for the levy. For the regulations, HMRC may assess it only if it gave the person written notice of the consequences of a continuing failure in the 2 years before the assessment (para 5(2)); that rule does not cover a direction. A reasonable excuse removes it (para 4). On an appeal about the amount the tribunal may only affirm the decision or substitute one HMRC had power to make (Sch 10 para 13). The Treasury may change the sum if the value of money changes (para 3). In force from 6 April 2018 (SI 2018/464 reg 2(e))."
+  metadata:
+    label: "Soft drinks industry levy records not preserved penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Penalties for not preserving soft drinks industry levy records"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-04-06: true
+    metadata:
+      unit: bool
+      label: "Soft drinks industry levy records not preserved penalty in force"
+  amount:
+    description: "Soft drinks industry levy records not preserved penalty."
+    values:
+      2018-04-06:
+        value: 500
+        metadata:
+          reference:
+            - title: "Finance Act 2017 Schedule 9 paragraphs 1(6) and 2(3); in force 6 April 2018 (SI 2018/464)"
+              href: https://www.legislation.gov.uk/ukpga/2017/10/schedule/9
+    metadata:
+      unit: currency-GBP
+      label: "Soft drinks industry levy records not preserved penalty"
+sdil_directed_records_not_kept:
+  description: "The daily penalty for not keeping the soft drinks industry levy records an HMRC direction requires: £200 a day, up to 30 days (FA 2017 Sch 9 para 2(1) and (2)). The person given the direction is liable; it can be given only to a person who is, or must be, registered for the levy (s.53(3)). Paragraph 2(1) refers to 'a requirement imposed under section 53(2)(a)', but the power to direct a person to keep records is in section 53(3)(a). The paragraph is headed 'requirements imposed by directions', so this row reads it as meaning that power. A reasonable excuse removes it (para 4). On an appeal about the amount the tribunal may only affirm the decision or substitute one HMRC had power to make (Sch 10 para 13). The Treasury may change the sum if the value of money changes (para 3). In force from 6 April 2018 (SI 2018/464 reg 2(e))."
+  metadata:
+    label: "Soft drinks industry levy directed records not kept daily penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Days (up to 30 a failure) of not keeping soft drinks industry levy records an HMRC direction requires"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-04-06: true
+    metadata:
+      unit: bool
+      label: "Soft drinks industry levy directed records not kept daily penalty in force"
+  amount:
+    description: "Soft drinks industry levy directed records not kept daily penalty."
+    values:
+      2018-04-06:
+        value: 200
+        metadata:
+          reference:
+            - title: "Finance Act 2017 Schedule 9 paragraph 2(1) and (2); in force 6 April 2018 (SI 2018/464)"
+              href: https://www.legislation.gov.uk/ukpga/2017/10/schedule/9
+    metadata:
+      unit: currency-GBP
+      label: "Soft drinks industry levy directed records not kept daily penalty"
+share_scheme_return_late_initial:
+  description: "The first penalty for not giving HMRC an annual employee share scheme or employment-related securities return on or before 6 July after the tax year: £100 (ITEPA 2003 s.421JC(2) for employment-related securities, Sch 2 para 81C(2) for share incentive plans, Sch 3 para 40C(2) for SAYE option schemes, Sch 4 para 28C(2) for CSOP schemes and Sch 5 para 57B(2) for enterprise management incentives). The company, the scheme organiser or, under s.421JC, the responsible person is liable; responsible persons include the employer (s.421L). The five provisions set the same sums, so one row covers them. The first four say a reasonable excuse removes it; para 57B does not mention one. On an appeal about the amount the tribunal may affirm it or substitute another amount (s.421JF(5), and the matching paragraph for each scheme); the law states the sum and gives no power to choose a lower one. The first returns are for 2014-15, due by 6 July 2015: the law says so for securities and enterprise management incentives (Finance Act 2014 Sch 8 paras 234 and 224), and for the other three it is inferred from the rules being treated as in force from 6 April 2014 (paras 89, 146 and 204). The row therefore starts on 7 July 2015, the first day one could be late."
+  metadata:
+    label: "Employee share scheme return late penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Employee share scheme or securities annual returns not given by 6 July"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-07-07: true
+    metadata:
+      unit: bool
+      label: "Employee share scheme return late penalty in force"
+  amount:
+    description: "Employee share scheme return late penalty."
+    values:
+      2015-07-07:
+        value: 100
+        metadata:
+          reference:
+            - title: "Income Tax (Earnings and Pensions) Act 2003 s.421JC(2), Sch 2 para 81C, Sch 3 para 40C, Sch 4 para 28C and Sch 5 para 57B"
+              href: https://www.legislation.gov.uk/ukpga/2003/1/section/421JC
+            - title: "Finance Act 2014 Schedule 8, returns for 2014-15 onwards"
+              href: https://www.legislation.gov.uk/ukpga/2014/26/schedule/8
+    metadata:
+      unit: currency-GBP
+      label: "Employee share scheme return late penalty"
+share_scheme_return_late_3_months:
+  description: "The further penalty where an annual employee share scheme or employment-related securities return is still not given at the end of the 3 months beginning with its due date of 6 July: £300, on top of the first £100 (ITEPA 2003 s.421JC(3) for employment-related securities, Sch 2 para 81C(3) for share incentive plans, Sch 3 para 40C(3) for SAYE option schemes, Sch 4 para 28C(3) for CSOP schemes and Sch 5 para 57B(3) for enterprise management incentives). The company, the scheme organiser or, under s.421JC, the responsible person is liable; responsible persons include the employer (s.421L). The five provisions set the same sums, so one row covers them. The first four say a reasonable excuse removes it; para 57B does not mention one. On an appeal about the amount the tribunal may affirm it or substitute another amount (s.421JF(5), and the matching paragraph for each scheme); the law states the sum and gives no power to choose a lower one. The first returns are for 2014-15, due by 6 July 2015: the law says so for securities and enterprise management incentives (Finance Act 2014 Sch 8 paras 234 and 224), and for the other three it is inferred from the rules being treated as in force from 6 April 2014 (paras 89, 146 and 204). The row therefore starts on 7 July 2015, the first day one could be late; this further sum cannot arise until 3 months later."
+  metadata:
+    label: "Employee share scheme return late penalty, 3 months"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Employee share scheme or securities annual returns still not given after 3 months"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-07-07: true
+    metadata:
+      unit: bool
+      label: "Employee share scheme return late penalty, 3 months in force"
+  amount:
+    description: "Employee share scheme return late penalty, 3 months."
+    values:
+      2015-07-07:
+        value: 300
+        metadata:
+          reference:
+            - title: "Income Tax (Earnings and Pensions) Act 2003 s.421JC(3), Sch 2 para 81C, Sch 3 para 40C, Sch 4 para 28C and Sch 5 para 57B"
+              href: https://www.legislation.gov.uk/ukpga/2003/1/section/421JC
+            - title: "Finance Act 2014 Schedule 8, returns for 2014-15 onwards"
+              href: https://www.legislation.gov.uk/ukpga/2014/26/schedule/8
+    metadata:
+      unit: currency-GBP
+      label: "Employee share scheme return late penalty, 3 months"
+share_scheme_return_late_6_months:
+  description: "The second further penalty where an annual employee share scheme or employment-related securities return is still not given at the end of the 6 months beginning with its due date of 6 July: £300, on top of the earlier £100 and £300 (ITEPA 2003 s.421JC(4) for employment-related securities, Sch 2 para 81C(4) for share incentive plans, Sch 3 para 40C(4) for SAYE option schemes, Sch 4 para 28C(4) for CSOP schemes and Sch 5 para 57B(4) for enterprise management incentives). The company, the scheme organiser or, under s.421JC, the responsible person is liable; responsible persons include the employer (s.421L). The five provisions set the same sums, so one row covers them. The first four say a reasonable excuse removes it; para 57B does not mention one. On an appeal about the amount the tribunal may affirm it or substitute another amount (s.421JF(5), and the matching paragraph for each scheme); the law states the sum and gives no power to choose a lower one. The first returns are for 2014-15, due by 6 July 2015: the law says so for securities and enterprise management incentives (Finance Act 2014 Sch 8 paras 234 and 224), and for the other three it is inferred from the rules being treated as in force from 6 April 2014 (paras 89, 146 and 204). The row therefore starts on 7 July 2015, the first day one could be late; this further sum cannot arise until 6 months later."
+  metadata:
+    label: "Employee share scheme return late penalty, 6 months"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Employee share scheme or securities annual returns still not given after 6 months"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-07-07: true
+    metadata:
+      unit: bool
+      label: "Employee share scheme return late penalty, 6 months in force"
+  amount:
+    description: "Employee share scheme return late penalty, 6 months."
+    values:
+      2015-07-07:
+        value: 300
+        metadata:
+          reference:
+            - title: "Income Tax (Earnings and Pensions) Act 2003 s.421JC(4), Sch 2 para 81C, Sch 3 para 40C, Sch 4 para 28C and Sch 5 para 57B"
+              href: https://www.legislation.gov.uk/ukpga/2003/1/section/421JC
+            - title: "Finance Act 2014 Schedule 8, returns for 2014-15 onwards"
+              href: https://www.legislation.gov.uk/ukpga/2014/26/schedule/8
+    metadata:
+      unit: currency-GBP
+      label: "Employee share scheme return late penalty, 6 months"
+share_scheme_return_late_daily:
+  description: "The daily penalty where an annual employee share scheme or employment-related securities return is still not given at the end of the 9 months beginning with its due date of 6 July and HMRC decides to charge it: £10 for each day the failure continues in the period HMRC names in a notice (ITEPA 2003 s.421JC(5) and (6) for employment-related securities, Sch 2 para 81C(5) and (6) for share incentive plans, Sch 3 para 40C(5) and (6) for SAYE option schemes, Sch 4 para 28C(5) and (6) for CSOP schemes and Sch 5 para 57B(5) and (6) for enterprise management incentives). HMRC chooses whether to charge it and for which days, so enter only the days named in a notice. The company, the scheme organiser or, under s.421JC, the responsible person is liable; responsible persons include the employer (s.421L). The five provisions set the same sums, so one row covers them. The first four say a reasonable excuse removes it; para 57B does not mention one. On an appeal about the amount the tribunal may affirm it or substitute another amount (s.421JF(5), and the matching paragraph for each scheme); the law states the sum and gives no power to choose a lower one. The first returns are for 2014-15, due by 6 July 2015: the law says so for securities and enterprise management incentives (Finance Act 2014 Sch 8 paras 234 and 224), and for the other three it is inferred from the rules being treated as in force from 6 April 2014 (paras 89, 146 and 204). The row therefore starts on 7 July 2015, the first day one could be late; this daily sum cannot arise until 9 months later."
+  metadata:
+    label: "Employee share scheme return late daily penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Days of an employee share scheme or securities annual return failure named in an HMRC notice, after 9 months"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-07-07: true
+    metadata:
+      unit: bool
+      label: "Employee share scheme return late daily penalty in force"
+  amount:
+    description: "Employee share scheme return late daily penalty."
+    values:
+      2015-07-07:
+        value: 10
+        metadata:
+          reference:
+            - title: "Income Tax (Earnings and Pensions) Act 2003 s.421JC(5) and (6), Sch 2 para 81C, Sch 3 para 40C, Sch 4 para 28C and Sch 5 para 57B"
+              href: https://www.legislation.gov.uk/ukpga/2003/1/section/421JC
+            - title: "Finance Act 2014 Schedule 8, returns for 2014-15 onwards"
+              href: https://www.legislation.gov.uk/ukpga/2014/26/schedule/8
+    metadata:
+      unit: currency-GBP
+      label: "Employee share scheme return late daily penalty"
+pension_scheme_return_not_made:
+  description: "The penalty on the scheme administrator of a registered pension scheme that fails to comply with an HMRC notice requiring a registered pension scheme return: £100 (Finance Act 2004 ss.250 and 257(1)). The administrator is the person or persons appointed under the scheme rules (s.270(1)), which can be a business. No penalty may be imposed after the failure has been remedied (s.257(3)). The further daily penalty (s.257(2), not exceeding £60) and the penalty for a fraudulent or negligent inaccurate return (s.257(4), not exceeding £3,000) are maxima and are not coded. In force from 6 April 2006 (s.284(1)). HMRC may mitigate it under TMA 1970 s.102, and the tribunal may not lower it below the amount the law sets (s.100B(2)(a)), if those sections govern this penalty; no provision saying so in terms was read."
+  metadata:
+    label: "Registered pension scheme return not made penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Notices requiring a registered pension scheme return not complied with"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2006-04-06: true
+    metadata:
+      unit: bool
+      label: "Registered pension scheme return not made penalty in force"
+  amount:
+    description: "Registered pension scheme return not made penalty."
+    values:
+      2006-04-06:
+        value: 100
+        metadata:
+          reference:
+            - title: "Finance Act 2004 s.257(1); in force 6 April 2006 (s.284(1))"
+              href: https://www.legislation.gov.uk/ukpga/2004/12/section/257
+    metadata:
+      unit: currency-GBP
+      label: "Registered pension scheme return not made penalty"
+landfill_tax_administrative_failure:
+  description: "Landfill Tax penalty for an administrative failure: £250. It covers not telling HMRC of an end to taxable disposals (FA 1996 Sch 5 para 21(3)), records not made (para 22(1)(b)) or not preserved (para 22(3)), a landfill site controller's change not notified (para 60(4)), changes to registration details not notified (SI 1996/1527 reg 5(5)) and test samples or results for qualifying fines not kept or notified (reg 16ZA(2)). HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (Sch 5 para 25(1)). Enter only penalties charged in full. The Regulations came into force on 1 August 1996; para 60 applies from 28 July 2000 and reg 16ZA from 1 April 2015. The tax is charged in England and Northern Ireland only (FA 1996 s.40(1)). It was also charged on disposals in Scotland before 1 April 2015 and in Wales before 1 April 2018; the row reads 0 for firms there in those years."
+  metadata:
+    label: "Landfill Tax administrative failure penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: [ENGLAND, NORTHERN_IRELAND]
+      units:
+        input:
+          label: "Landfill Tax administrative failures penalised at £250"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      1900-01-01: false
+      1996-08-01: true
+    metadata:
+      unit: bool
+      label: "Landfill Tax administrative failure penalty in force"
+  amount:
+    description: "Landfill Tax administrative failure penalty."
+    values:
+      1996-08-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "Finance Act 1996 Schedule 5 paragraphs 21(3), 22(1) and (3), 25(1) and 60(4); Landfill Tax Regulations 1996 (SI 1996/1527) regs 5(5) and 16ZA(2)"
+              href: https://www.legislation.gov.uk/ukpga/1996/8/schedule/5
+    metadata:
+      unit: currency-GBP
+      label: "Landfill Tax administrative failure penalty"
+landfill_tax_records_not_made_daily:
+  description: "Landfill Tax further penalty for each day a failure to make records continues after the first £250 penalty was imposed: £20 (FA 1996 Sch 5 para 22(2)). HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (Sch 5 para 25(1)). Enter only penalties charged in full. The Regulations that require records came into force on 1 August 1996. The tax is charged in England and Northern Ireland only (FA 1996 s.40(1)). It was also charged on disposals in Scotland before 1 April 2015 and in Wales before 1 April 2018; the row reads 0 for firms there in those years."
+  metadata:
+    label: "Landfill Tax records daily penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: [ENGLAND, NORTHERN_IRELAND]
+      units:
+        input:
+          label: "Days a failure to make Landfill Tax records continued after the first penalty"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      1900-01-01: false
+      1996-08-01: true
+    metadata:
+      unit: bool
+      label: "Landfill Tax records daily penalty in force"
+  amount:
+    description: "Landfill Tax records daily penalty."
+    values:
+      1996-08-01:
+        value: 20
+        metadata:
+          reference:
+            - title: "Finance Act 1996 Schedule 5 paragraphs 22(2) and 25(1)"
+              href: https://www.legislation.gov.uk/ukpga/1996/8/schedule/5
+    metadata:
+      unit: currency-GBP
+      label: "Landfill Tax records daily penalty"
+aggregates_levy_administrative_failure:
+  description: "Aggregates Levy penalty: £250. It covers a return or payment not made as regulations require (FA 2001 s.25(3)), not telling HMRC of an end to taxable activities (Sch 4 para 3(2)), records not preserved (Sch 7 para 2(6)), a group change not notified (Sch 9 para 6(3)) and breaches of the listed regulations (SI 2002/761 reg 38; SI 2001/4027 reg 21). HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (s.46(1)(a)). Enter only penalties charged in full. The levy is charged from 1 April 2002 (s.16; SI 2002/809). It is now charged in England, Wales and Northern Ireland only (s.16(2)); earlier penalties on firms in Scotland are in aggregates_levy_administrative_failure_scotland."
+  metadata:
+    label: "Aggregates Levy administrative failure penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: [ENGLAND, WALES, NORTHERN_IRELAND]
+      units:
+        input:
+          label: "Aggregates Levy failures penalised at £250"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2002-04-01: true
+    metadata:
+      unit: bool
+      label: "Aggregates Levy administrative failure penalty in force"
+  amount:
+    description: "Aggregates Levy administrative failure penalty."
+    values:
+      2002-04-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "Finance Act 2001 ss.25(3) and 46(1), Schedule 4 paragraph 3(2), Schedule 7 paragraph 2(6) and Schedule 9 paragraph 6(3); SI 2002/761 reg 38; SI 2001/4027 reg 21"
+              href: https://www.legislation.gov.uk/ukpga/2001/9/part/2
+    metadata:
+      unit: currency-GBP
+      label: "Aggregates Levy administrative failure penalty"
+aggregates_levy_administrative_failure_scotland:
+  description: "Aggregates Levy penalty, Scotland: £250. It covers a return or payment not made as regulations require (FA 2001 s.25(3)), not telling HMRC of an end to taxable activities (Sch 4 para 3(2)), records not preserved (Sch 7 para 2(6)), a group change not notified (Sch 9 para 6(3)) and breaches of the listed regulations (SI 2002/761 reg 38; SI 2001/4027 reg 21). HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (s.46(1)(a)). Enter only penalties charged in full. The levy is charged from 1 April 2002 (s.16; SI 2002/809). This row is for firms in Scotland, where the levy ended on 1 April 2026 (s.16(2); SI 2026/355 reg 2), so it reads 0 from model year 2026. aggregates_levy_administrative_failure covers the rest of the UK."
+  metadata:
+    label: "Aggregates Levy administrative failure penalty, Scotland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Aggregates Levy failures penalised at £250, Scotland"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2002-04-01: true
+      2026-04-01:
+        value: false
+        metadata:
+          reference:
+            - title: "Scotland Act 2016, Section 18 (Disapplication of UK Aggregates Levy) (Appointed Day) Regulations 2026 (SI 2026/355) regulation 2"
+              href: https://www.legislation.gov.uk/uksi/2026/355
+    metadata:
+      unit: bool
+      label: "Aggregates Levy administrative failure penalty, Scotland, in force"
+  amount:
+    description: "Aggregates Levy administrative failure penalty, Scotland."
+    values:
+      2002-04-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "Finance Act 2001 ss.25(3) and 46(1), Schedule 4 paragraph 3(2), Schedule 7 paragraph 2(6) and Schedule 9 paragraph 6(3); SI 2002/761 reg 38; SI 2001/4027 reg 21"
+              href: https://www.legislation.gov.uk/ukpga/2001/9/part/2
+    metadata:
+      unit: currency-GBP
+      label: "Aggregates Levy administrative failure penalty, Scotland"
+aggregates_levy_tax_representative:
+  description: "Aggregates Levy penalty on a non-resident taxpayer who is obliged to ask HMRC to approve a tax representative and does not: £10,000 (FA 2001 s.33(3)). A reasonable excuse removes it (s.33(4)). HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (s.46(1)(a)). Enter only penalties charged in full. The levy is charged from 1 April 2002 (s.16; SI 2002/809). It is now charged in England, Wales and Northern Ireland only (s.16(2)); earlier penalties on firms in Scotland are in aggregates_levy_tax_representative_scotland."
+  metadata:
+    label: "Aggregates Levy tax representative penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: [ENGLAND, WALES, NORTHERN_IRELAND]
+      units:
+        input:
+          label: "Aggregates Levy failures to ask for approval of a tax representative"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2002-04-01: true
+    metadata:
+      unit: bool
+      label: "Aggregates Levy tax representative penalty in force"
+  amount:
+    description: "Aggregates Levy tax representative penalty."
+    values:
+      2002-04-01:
+        value: 10000
+        metadata:
+          reference:
+            - title: "Finance Act 2001 ss.33(3) and 46(1)"
+              href: https://www.legislation.gov.uk/ukpga/2001/9/section/33
+    metadata:
+      unit: currency-GBP
+      label: "Aggregates Levy tax representative penalty"
+aggregates_levy_tax_representative_scotland:
+  description: "Aggregates Levy penalty, Scotland, on a non-resident taxpayer who is obliged to ask HMRC to approve a tax representative and does not: £10,000 (FA 2001 s.33(3)). A reasonable excuse removes it (s.33(4)). HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (s.46(1)(a)). Enter only penalties charged in full. The levy is charged from 1 April 2002 (s.16; SI 2002/809). This row is for firms in Scotland, where the levy ended on 1 April 2026 (s.16(2); SI 2026/355 reg 2), so it reads 0 from model year 2026. aggregates_levy_tax_representative covers the rest of the UK."
+  metadata:
+    label: "Aggregates Levy tax representative penalty, Scotland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Aggregates Levy failures to ask for approval of a tax representative, Scotland"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2002-04-01: true
+      2026-04-01:
+        value: false
+        metadata:
+          reference:
+            - title: "Scotland Act 2016, Section 18 (Disapplication of UK Aggregates Levy) (Appointed Day) Regulations 2026 (SI 2026/355) regulation 2"
+              href: https://www.legislation.gov.uk/uksi/2026/355
+    metadata:
+      unit: bool
+      label: "Aggregates Levy tax representative penalty, Scotland, in force"
+  amount:
+    description: "Aggregates Levy tax representative penalty, Scotland."
+    values:
+      2002-04-01:
+        value: 10000
+        metadata:
+          reference:
+            - title: "Finance Act 2001 ss.33(3) and 46(1)"
+              href: https://www.legislation.gov.uk/ukpga/2001/9/section/33
+    metadata:
+      unit: currency-GBP
+      label: "Aggregates Levy tax representative penalty, Scotland"
+ccl_administrative_failure:
+  description: "Climate Change Levy penalty for an administrative failure: £250. It covers a group treatment change not notified as regulations require (FA 2000 Sch 6 para 116(6)), records not preserved (para 125(6)) and breaches of the listed regulations (SI 2001/838 reg 60; SI 2001/7 reg 20). A late return or payment is in ccl_regulations_failure. HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (para 104(1)(a)). Enter only penalties charged in full. The levy applies from 1 April 2001 (para 10)."
+  metadata:
+    label: "Climate Change Levy administrative failure penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Climate Change Levy administrative failures penalised at £250"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2001-04-01: true
+    metadata:
+      unit: bool
+      label: "Climate Change Levy administrative failure penalty in force"
+  amount:
+    description: "Climate Change Levy administrative failure penalty."
+    values:
+      2001-04-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "Finance Act 2000 Schedule 6 paragraphs 104(1), 116(6) and 125(6); SI 2001/838 reg 60; SI 2001/7 reg 20"
+              href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/125
+    metadata:
+      unit: currency-GBP
+      label: "Climate Change Levy administrative failure penalty"
+ccl_tax_representative:
+  description: "Climate Change Levy penalty on a non-resident taxpayer who is obliged to ask HMRC to approve a tax representative and does not: £10,000 (FA 2000 Sch 6 para 114(3)). A reasonable excuse removes it (para 114(4)). HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (para 104(1)(a)). Enter only penalties charged in full. The levy applies from 1 April 2001 (para 10)."
+  metadata:
+    label: "Climate Change Levy tax representative penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Climate Change Levy failures to ask for approval of a tax representative"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2001-04-01: true
+    metadata:
+      unit: bool
+      label: "Climate Change Levy tax representative penalty in force"
+  amount:
+    description: "Climate Change Levy tax representative penalty."
+    values:
+      2001-04-01:
+        value: 10000
+        metadata:
+          reference:
+            - title: "Finance Act 2000 Schedule 6 paragraphs 104(1) and 114(3)"
+              href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/114
+    metadata:
+      unit: currency-GBP
+      label: "Climate Change Levy tax representative penalty"
+ccl_incorrect_invoice:
+  description: "Climate Change Levy penalty for an invoice that shows levy where none is chargeable, or too much: the levy shown where none is chargeable, or the excess over the levy chargeable, where that is more than £50 (FA 2000 Sch 6 para 141A(3)). The law sets £50 or, if more, that amount; the £50 cases are in ccl_incorrect_invoice_minimum, and each invoice goes in one of the two rows. A reasonable excuse removes it (para 141A(2)). HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (para 104(1)(a)). Enter only penalties charged in full. The row starts on 24 July 2002, the first version of the paragraph."
+  metadata:
+    label: "Climate Change Levy incorrect invoice penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Climate Change Levy wrongly shown on invoices, in cases of more than £50, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2002-07-24: true
+    metadata:
+      unit: bool
+      label: "Climate Change Levy incorrect invoice penalty in force"
+  rate:
+    description: "Climate Change Levy incorrect invoice penalty."
+    values:
+      2002-07-24:
+        value: 1
+        metadata:
+          reference:
+            - title: "Finance Act 2000 Schedule 6 paragraphs 104(1) and 141A(3)"
+              href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/141A
+    metadata:
+      unit: /1
+      label: "Climate Change Levy incorrect invoice penalty"
+ccl_incorrect_invoice_minimum:
+  description: "Climate Change Levy penalty for an invoice that shows levy where none is chargeable, or too much, where the levy wrongly shown is £50 or less: £50 (FA 2000 Sch 6 para 141A(3)). Larger cases are in ccl_incorrect_invoice, and each invoice goes in one of the two rows. A reasonable excuse removes it (para 141A(2)). HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (para 104(1)(a)). Enter only penalties charged in full. The row starts on 24 July 2002, the first version of the paragraph."
+  metadata:
+    label: "Climate Change Levy incorrect invoice penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Invoices with £50 or less of Climate Change Levy wrongly shown"
+          unit: invoice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2002-07-24: true
+    metadata:
+      unit: bool
+      label: "Climate Change Levy incorrect invoice penalty, minimum in force"
+  amount:
+    description: "Climate Change Levy incorrect invoice penalty, minimum."
+    values:
+      2002-07-24:
+        value: 50
+        metadata:
+          reference:
+            - title: "Finance Act 2000 Schedule 6 paragraphs 104(1) and 141A(3)"
+              href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/141A
+    metadata:
+      unit: currency-GBP
+      label: "Climate Change Levy incorrect invoice penalty, minimum"
+ppt_requirement_failure:
+  description: "Plastic packaging tax penalty for failing to comply with a relevant requirement, such as on the register, payment, records, security or tax representatives: £500 (FA 2021 s.80(1)(a) and (7)). It does not apply where another penalty does (s.80(3)(b)), and a reasonable excuse removes it (s.80(4)). HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (FA 2021 s.80(6)(a)). Enter only penalties charged in full. In force from 1 April 2022 (SI 2021/1409 reg 4), except that no start for requirements on statements (s.80(7)(e)) was found."
+  metadata:
+    label: "Plastic packaging tax requirement failure penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Plastic packaging tax requirement failures"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Plastic packaging tax requirement failure penalty in force"
+  amount:
+    description: "Plastic packaging tax requirement failure penalty."
+    values:
+      2022-04-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "Finance Act 2021 s.80(1)(a) and (6); in force 1 April 2022 (SI 2021/1409 reg 4)"
+              href: https://www.legislation.gov.uk/ukpga/2021/26/section/80
+    metadata:
+      unit: currency-GBP
+      label: "Plastic packaging tax requirement failure penalty"
+ppt_requirement_failure_daily:
+  description: "Plastic packaging tax daily penalty for each day, after the first, that a failure to comply with a relevant requirement continues: £40 (FA 2021 s.80(1)(b)). A reasonable excuse removes it (s.80(4)). HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (FA 2021 s.80(6)(a)). Enter only penalties charged in full. In force from 1 April 2022 (SI 2021/1409 reg 4), except that no start for requirements on statements (s.80(7)(e)) was found."
+  metadata:
+    label: "Plastic packaging tax requirement failure daily penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Days, after the first, that a plastic packaging tax requirement failure continued"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Plastic packaging tax requirement failure daily penalty in force"
+  amount:
+    description: "Plastic packaging tax requirement failure daily penalty."
+    values:
+      2022-04-01:
+        value: 40
+        metadata:
+          reference:
+            - title: "Finance Act 2021 s.80(1)(b) and (6); in force 1 April 2022 (SI 2021/1409 reg 4)"
+              href: https://www.legislation.gov.uk/ukpga/2021/26/section/80
+    metadata:
+      unit: currency-GBP
+      label: "Plastic packaging tax requirement failure daily penalty"

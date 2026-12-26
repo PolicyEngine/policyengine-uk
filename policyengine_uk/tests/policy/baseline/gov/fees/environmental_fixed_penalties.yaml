@@ -1259,3 +1259,115 @@
     firm_fee__environmental_fixed_penalties__offshore_environmental_1000_early: [0]
     firm_fee__environmental_fixed_penalties__offshore_environmental_500_full: [0]
     firm_fee__environmental_fixed_penalties__offshore_environmental_500_early: [0]
+
+- name: environmental_fixed_penalties.wales_deposit_return_higher_full, 2 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_deposit_return_higher_full: [2]
+  output:
+    # 2 x 1,000 = 2,000. WSI 2026/103 Schedule 6.
+    firm_fee__environmental_fixed_penalties__wales_deposit_return_higher_full: [2000]
+
+- name: environmental_fixed_penalties.wales_deposit_return_higher_full, nothing in 2027, before it starts on 2027-10-01.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_deposit_return_higher_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_deposit_return_higher_full: [0]
+
+- name: environmental_fixed_penalties.wales_deposit_return_higher_full, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__environmental_fixed_penalties__wales_deposit_return_higher_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_deposit_return_higher_full: [0]
+
+- name: environmental_fixed_penalties.wales_deposit_return_higher_late, 2 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_deposit_return_higher_late: [2]
+  output:
+    # 2 x 1,500 = 3,000. WSI 2026/103 Schedule 6 paragraph 7(2).
+    firm_fee__environmental_fixed_penalties__wales_deposit_return_higher_late: [3000]
+
+- name: environmental_fixed_penalties.wales_deposit_return_higher_late, nothing in 2027, before it starts on 2027-10-01.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_deposit_return_higher_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_deposit_return_higher_late: [0]
+
+- name: environmental_fixed_penalties.wales_deposit_return_higher_late, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__environmental_fixed_penalties__wales_deposit_return_higher_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_deposit_return_higher_late: [0]
+
+- name: environmental_fixed_penalties.wales_deposit_return_lower_full, 2 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_deposit_return_lower_full: [2]
+  output:
+    # 2 x 500 = 1,000. WSI 2026/103 Schedule 6.
+    firm_fee__environmental_fixed_penalties__wales_deposit_return_lower_full: [1000]
+
+- name: environmental_fixed_penalties.wales_deposit_return_lower_full, nothing in 2027, before it starts on 2027-10-01.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_deposit_return_lower_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_deposit_return_lower_full: [0]
+
+- name: environmental_fixed_penalties.wales_deposit_return_lower_full, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__environmental_fixed_penalties__wales_deposit_return_lower_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_deposit_return_lower_full: [0]
+
+- name: environmental_fixed_penalties.wales_deposit_return_lower_late, 2 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_deposit_return_lower_late: [2]
+  output:
+    # 2 x 750 = 1,500. WSI 2026/103 Schedule 6 paragraph 7(2).
+    firm_fee__environmental_fixed_penalties__wales_deposit_return_lower_late: [1500]
+
+- name: environmental_fixed_penalties.wales_deposit_return_lower_late, nothing in 2027, before it starts on 2027-10-01.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_deposit_return_lower_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_deposit_return_lower_late: [0]
+
+- name: environmental_fixed_penalties.wales_deposit_return_lower_late, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__environmental_fixed_penalties__wales_deposit_return_lower_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_deposit_return_lower_late: [0]

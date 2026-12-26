@@ -35,8 +35,8 @@
     firm_region: [NORTH_EAST]
     firm_fee_units__marine_management_organisation__marine_licence_hours: [3]
   output:
-    # 3 x 155 = 465.
-    firm_fee__marine_management_organisation__marine_licence_hours: [465]
+    # 3 x 160 = 480.
+    firm_fee__marine_management_organisation__marine_licence_hours: [480]
 
 - name: Case 5, Marine licence fee, MMO hourly rate, the amount read in 2026.
   period: 2026
@@ -73,8 +73,8 @@
     firm_region: [NORTH_EAST]
     firm_fee_units__marine_management_organisation__marine_licence_monitoring_hours: [3]
   output:
-    # 3 x 155 = 465.
-    firm_fee__marine_management_organisation__marine_licence_monitoring_hours: [465]
+    # 3 x 160 = 480.
+    firm_fee__marine_management_organisation__marine_licence_monitoring_hours: [480]
 
 - name: Case 9, Marine licence monitoring, hourly rate, the amount read in 2026.
   period: 2026

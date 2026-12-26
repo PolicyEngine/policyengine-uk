@@ -48,7 +48,7 @@ marine_licence_band_1:
         - title: "The Marine Licensing (Exempted Activities and Fees) (Amendment) (No. 2) Regulations 2026 (SI 2026/1180)"
           href: https://www.legislation.gov.uk/uksi/2026/1180/made
 marine_licence_hours:
-  description: "The MMO's hourly rate for band 2 and 3 marine licence applications: £122 to 3 January 2027 and £155 from 4 January 2027 (SI 2026/1180). Band 2 maxima: £1,400 or £2,200 before; £2,950 to £12,390 by project cost after. The rate and maxima rise by CPI each 1 April from 2027; the uprated figure is not published, so £155 carries forward, not a forecast. The pre-January 2027 rates are the current MMO rates (page updated 29 July 2026; their start date is not given, so dated from 2026-27, the first value year)."
+  description: "The MMO's hourly rate for band 2 and 3 marine licence applications: £122 to 3 January 2027, £155 from 4 January 2027 (SI 2026/1180) and £160 from 1 April 2027. Band 2 maxima: £1,400 or £2,200 before; £2,950 to £12,390 by project cost after. The £160 is worked out here, not printed in the law: SI 2026/1180 reg 18 raises the £155 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1, and the ONS all items index rose from 139.3 to 144.1 (3.5% as published). The maxima rise the same way. Rises after 2027 are not entered, so £160 carries forward, not a forecast. The pre-January 2027 rates are the current MMO rates (page updated 29 July 2026; their start date is not given, so dated from 2026-27, the first value year)."
   metadata:
     label: "Marine licence fee, MMO hourly rate"
     fee:
@@ -92,6 +92,14 @@ marine_licence_hours:
               href: https://www.gov.uk/government/publications/marine-licensing-fees/marine-licensing-fees
             - title: "The Marine Licensing (Exempted Activities and Fees) (Amendment) (No. 2) Regulations 2026 (SI 2026/1180)"
               href: https://www.legislation.gov.uk/uksi/2026/1180/made
+      2027-04-01:
+        value: 160
+        metadata:
+          reference:
+            - title: "The Marine Licensing (Exempted Activities and Fees) (Amendment) (No. 2) Regulations 2026 (SI 2026/1180), regulations 17 and 18"
+              href: https://www.legislation.gov.uk/uksi/2026/1180/made
+            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
     metadata:
       unit: currency-GBP
       label: "Marine licence fee, MMO hourly rate"
@@ -101,7 +109,7 @@ marine_licence_hours:
         - title: "The Marine Licensing (Exempted Activities and Fees) (Amendment) (No. 2) Regulations 2026 (SI 2026/1180)"
           href: https://www.legislation.gov.uk/uksi/2026/1180/made
 marine_licence_monitoring_hours:
-  description: "The hourly rate for monitoring: £94 to 3 January 2027 (band 2 maximum £750) and the £155 hourly rate from 4 January 2027. The pre-January 2027 rates are the current MMO rates (page updated 29 July 2026; their start date is not given, so dated from 2026-27, the first value year). Carried forward, not a forecast."
+  description: "The hourly rate for monitoring: £94 to 3 January 2027 (band 2 maximum £750), the £155 hourly rate from 4 January 2027 and £160 from 1 April 2027. The £160 is worked out here, not printed in the law: SI 2026/1180 reg 18 raises the £155 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1, and the ONS all items index rose from 139.3 to 144.1 (3.5% as published). The pre-January 2027 rates are the current MMO rates (page updated 29 July 2026; their start date is not given, so dated from 2026-27, the first value year). Carried forward, not a forecast."
   metadata:
     label: "Marine licence monitoring, hourly rate"
     fee:
@@ -145,6 +153,14 @@ marine_licence_monitoring_hours:
               href: https://www.gov.uk/government/publications/marine-licensing-fees/marine-licensing-fees
             - title: "The Marine Licensing (Exempted Activities and Fees) (Amendment) (No. 2) Regulations 2026 (SI 2026/1180)"
               href: https://www.legislation.gov.uk/uksi/2026/1180/made
+      2027-04-01:
+        value: 160
+        metadata:
+          reference:
+            - title: "The Marine Licensing (Exempted Activities and Fees) (Amendment) (No. 2) Regulations 2026 (SI 2026/1180), regulations 17 and 18"
+              href: https://www.legislation.gov.uk/uksi/2026/1180/made
+            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
     metadata:
       unit: currency-GBP
       label: "Marine licence monitoring, hourly rate"

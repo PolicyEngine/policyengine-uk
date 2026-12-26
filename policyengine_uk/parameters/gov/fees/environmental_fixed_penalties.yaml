@@ -309,7 +309,7 @@ scotland_fixed_penalty_high_late:
       unit: currency-GBP
       label: "SEPA fixed monetary penalty, high level, paid late"
 england_single_use_vapes_full:
-  description: "Fixed monetary penalty for supplying single-use vapes, England: £200 (SI 2024/1216 Sch para 1(1)(a)). Only the original text is published. Carried forward, not a forecast."
+  description: "Fixed monetary penalty for supplying single-use vapes, England: £200 (SI 2024/1216 Sch para 1(1)(a)). Only the original text is published. The regulator may at any time reduce the amount in the notice (Sch para 26(b)). Enter only penalties charged in full. Carried forward, not a forecast."
   metadata:
     label: "Single-use vapes fixed monetary penalty, England"
     fee:
@@ -342,7 +342,7 @@ england_single_use_vapes_full:
       unit: currency-GBP
       label: "Single-use vapes fixed monetary penalty, England"
 england_single_use_vapes_early:
-  description: "Fixed monetary penalty for supplying single-use vapes, England, paid within 28 days of the notice of intent: £100 (SI 2024/1216 Sch para 2(3)(b)). Carried forward, not a forecast."
+  description: "Fixed monetary penalty for supplying single-use vapes, England, paid within 28 days of the notice of intent: £100 (SI 2024/1216 Sch para 2(3)(b)). The regulator may at any time reduce the amount in the notice (Sch para 26(b)). Enter only penalties charged in full. Carried forward, not a forecast."
   metadata:
     label: "Single-use vapes fixed monetary penalty, England, paid early"
     fee:
@@ -969,7 +969,7 @@ wales_single_use_plastic_late:
       unit: currency-GBP
       label: "Single-use plastic products fixed monetary penalty, Wales, paid late"
 wales_single_use_vapes_full:
-  description: "Single-use vapes fixed monetary penalty, Wales: £200. The schedule states no late payment increase, so none is coded. Carried forward, not a forecast."
+  description: "Single-use vapes fixed monetary penalty, Wales: £200. The schedule states no late payment increase, so none is coded. The regulator may at any time reduce the amount in the notice (Sch para 28(b)). Enter only penalties charged in full. Carried forward, not a forecast."
   metadata:
     label: "Single-use vapes fixed monetary penalty, Wales"
     fee:
@@ -1002,7 +1002,7 @@ wales_single_use_vapes_full:
       unit: currency-GBP
       label: "Single-use vapes fixed monetary penalty, Wales"
 wales_single_use_vapes_early:
-  description: "Single-use vapes fixed monetary penalty, Wales, paid within 28 days of the notice of intent: £100 (50% discount). Carried forward, not a forecast."
+  description: "Single-use vapes fixed monetary penalty, Wales, paid within 28 days of the notice of intent: £100 (50% discount). The regulator may at any time reduce the amount in the notice (Sch para 28(b)). Enter only penalties charged in full. Carried forward, not a forecast."
   metadata:
     label: "Single-use vapes fixed monetary penalty, Wales, paid early"
     fee:
@@ -1398,7 +1398,7 @@ england_carrier_bag_records_late:
       unit: currency-GBP
       label: "Carrier bag penalty, England, records breach, not paid within 56 days of the final notice"
 ni_marine_licensing_full:
-  description: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual: £300. The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. Carried forward, not a forecast."
+  description: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual: £300. The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. The enforcement authority may at any time reduce the amount payable in a final notice (art 30). Enter only penalties charged in full. Carried forward, not a forecast."
   metadata:
     label: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual"
     fee:
@@ -1431,7 +1431,7 @@ ni_marine_licensing_full:
       unit: currency-GBP
       label: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual"
 ni_marine_licensing_early:
-  description: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual, paid within 28 days: £150 (50%). The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. Carried forward, not a forecast."
+  description: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual, paid within 28 days: £150 (50%). The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. The enforcement authority may at any time reduce the amount payable in a final notice (art 30). Enter only penalties charged in full. Carried forward, not a forecast."
   metadata:
     label: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual, paid early"
     fee:
@@ -1464,7 +1464,7 @@ ni_marine_licensing_early:
       unit: currency-GBP
       label: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual, paid early"
 ni_marine_licensing_late:
-  description: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual, paid late: £450 (increased by 50%). The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. Carried forward, not a forecast."
+  description: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual, paid late: £450 (increased by 50%). The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. The enforcement authority may at any time reduce the amount payable in a final notice (art 30). Enter only penalties charged in full. Carried forward, not a forecast."
   metadata:
     label: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual, paid late"
     fee:
@@ -1497,7 +1497,7 @@ ni_marine_licensing_late:
       unit: currency-GBP
       label: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual, paid late"
 ni_marine_conservation_full:
-  description: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual: £200. The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. Carried forward, not a forecast."
+  description: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual: £200. The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. The Department may at any time reduce the amount payable in the final notice (art 18). Enter only penalties charged in full. Carried forward, not a forecast."
   metadata:
     label: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual"
     fee:
@@ -1530,7 +1530,7 @@ ni_marine_conservation_full:
       unit: currency-GBP
       label: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual"
 ni_marine_conservation_early:
-  description: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual, paid within 28 days: £100 (50%). The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. Carried forward, not a forecast."
+  description: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual, paid within 28 days: £100 (50%). The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. The Department may at any time reduce the amount payable in the final notice (art 18). Enter only penalties charged in full. Carried forward, not a forecast."
   metadata:
     label: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual, paid early"
     fee:
@@ -1563,7 +1563,7 @@ ni_marine_conservation_early:
       unit: currency-GBP
       label: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual, paid early"
 ni_marine_conservation_late:
-  description: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual, paid late: £300 (increased by 50%). The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. Carried forward, not a forecast."
+  description: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual, paid late: £300 (increased by 50%). The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. The Department may at any time reduce the amount payable in the final notice (art 18). Enter only penalties charged in full. Carried forward, not a forecast."
   metadata:
     label: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual, paid late"
     fee:
@@ -3410,3 +3410,135 @@ offshore_environmental_500_early:
     metadata:
       unit: currency-GBP
       label: "Offshore environmental fixed monetary penalty (£500 tier) paid early"
+wales_deposit_return_higher_full:
+  description: "Fixed monetary penalty under the Welsh deposit return scheme for breaches set at £1,000, such as not charging a deposit, no return point, or supplying without the logo: £1,000 (WSI 2026/103 Schedule 6). Variable penalties are not coded. Made law with a fixed start date; the model reads 0 before it. Carried forward, not a forecast."
+  metadata:
+    label: "Deposit return scheme fixed monetary penalty, Wales (£1,000 breaches)"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Deposit scheme enforcement authority"
+      nations: WALES
+      units:
+        input:
+          label: "Deposit return scheme fixed monetary penalty notices in Wales (£1,000 breaches) paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-10-01: true
+    metadata:
+      unit: bool
+      label: "Deposit return scheme fixed monetary penalty, Wales (£1,000 breaches) in force"
+  amount:
+    description: "Deposit return scheme fixed monetary penalty, Wales (£1,000 breaches)."
+    values:
+      2027-10-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Deposit Scheme for Drinks Containers (Wales) Regulations 2026 (WSI 2026/103) Schedule 6, as made, in force 1 October 2027"
+              href: https://www.legislation.gov.uk/wsi/2026/103/made
+    metadata:
+      unit: currency-GBP
+      label: "Deposit return scheme fixed monetary penalty, Wales (£1,000 breaches)"
+wales_deposit_return_higher_late:
+  description: "Fixed monetary penalty under the Welsh deposit return scheme for breaches set at £1,000, such as not charging a deposit, no return point, or supplying without the logo, not paid within 56 days, plus 50% (WSI 2026/103 Schedule 6 paragraph 7(2)): £1,500. Made law with a fixed start date; the model reads 0 before it. Carried forward, not a forecast."
+  metadata:
+    label: "Deposit return scheme fixed monetary penalty, Wales (£1,000 breaches) paid late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Deposit scheme enforcement authority"
+      nations: WALES
+      units:
+        input:
+          label: "Deposit return scheme fixed monetary penalty notices in Wales (£1,000 breaches) paid late"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-10-01: true
+    metadata:
+      unit: bool
+      label: "Deposit return scheme fixed monetary penalty, Wales (£1,000 breaches) paid late in force"
+  amount:
+    description: "Deposit return scheme fixed monetary penalty, Wales (£1,000 breaches) paid late."
+    values:
+      2027-10-01:
+        value: 1500
+        metadata:
+          reference:
+            - title: "Deposit Scheme for Drinks Containers (Wales) Regulations 2026 (WSI 2026/103) Schedule 6, as made, in force 1 October 2027"
+              href: https://www.legislation.gov.uk/wsi/2026/103/made
+    metadata:
+      unit: currency-GBP
+      label: "Deposit return scheme fixed monetary penalty, Wales (£1,000 breaches) paid late"
+wales_deposit_return_lower_full:
+  description: "Fixed monetary penalty under the Welsh deposit return scheme for breaches set at £500, mainly information and display duties: £500 (WSI 2026/103 Schedule 6). Variable penalties are not coded. Made law with a fixed start date; the model reads 0 before it. Carried forward, not a forecast."
+  metadata:
+    label: "Deposit return scheme fixed monetary penalty, Wales (£500 breaches)"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Deposit scheme enforcement authority"
+      nations: WALES
+      units:
+        input:
+          label: "Deposit return scheme fixed monetary penalty notices in Wales (£500 breaches) paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-10-01: true
+    metadata:
+      unit: bool
+      label: "Deposit return scheme fixed monetary penalty, Wales (£500 breaches) in force"
+  amount:
+    description: "Deposit return scheme fixed monetary penalty, Wales (£500 breaches)."
+    values:
+      2027-10-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "Deposit Scheme for Drinks Containers (Wales) Regulations 2026 (WSI 2026/103) Schedule 6, as made, in force 1 October 2027"
+              href: https://www.legislation.gov.uk/wsi/2026/103/made
+    metadata:
+      unit: currency-GBP
+      label: "Deposit return scheme fixed monetary penalty, Wales (£500 breaches)"
+wales_deposit_return_lower_late:
+  description: "Fixed monetary penalty under the Welsh deposit return scheme for breaches set at £500, mainly information and display duties, not paid within 56 days, plus 50% (WSI 2026/103 Schedule 6 paragraph 7(2)): £750. Made law with a fixed start date; the model reads 0 before it. Carried forward, not a forecast."
+  metadata:
+    label: "Deposit return scheme fixed monetary penalty, Wales (£500 breaches) paid late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Deposit scheme enforcement authority"
+      nations: WALES
+      units:
+        input:
+          label: "Deposit return scheme fixed monetary penalty notices in Wales (£500 breaches) paid late"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-10-01: true
+    metadata:
+      unit: bool
+      label: "Deposit return scheme fixed monetary penalty, Wales (£500 breaches) paid late in force"
+  amount:
+    description: "Deposit return scheme fixed monetary penalty, Wales (£500 breaches) paid late."
+    values:
+      2027-10-01:
+        value: 750
+        metadata:
+          reference:
+            - title: "Deposit Scheme for Drinks Containers (Wales) Regulations 2026 (WSI 2026/103) Schedule 6, as made, in force 1 October 2027"
+              href: https://www.legislation.gov.uk/wsi/2026/103/made
+    metadata:
+      unit: currency-GBP
+      label: "Deposit return scheme fixed monetary penalty, Wales (£500 breaches) paid late"

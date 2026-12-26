@@ -1,4 +1,4 @@
-description: "Charges the Department for Communities makes on betting, bingo and gaming machine licence applications in Northern Ireland."
+description: "Charges the Department for Communities makes on betting, bingo and gaming machine licence applications, and recovers from those who pay injury compensation, in Northern Ireland."
 metadata:
   label: "Department for Communities (Northern Ireland)"
 # Carried forward, not a forecast.
@@ -314,3 +314,132 @@ gaming_machine_renewal:
       reference:
         - title: "Betting, Gaming, Lotteries and Amusements (NI) Order 1985, charges by Department"
           href: https://www.legislation.gov.uk/nisi/1985/1204/part/VI/crossheading/charges-by-department
+injury_charge_ambulance:
+  description: "Health services charge for taking an injured person to hospital by ambulance, Northern Ireland: £267 for incidents from 1 October 2025 and £272 for incidents from 1 October 2026 (SR 2006/507 reg 2). The person who pays compensation for an injury is liable for the charge (Recovery of Health Services Charges (Northern Ireland) Order 2006 art 3(2)), which can be a firm or its insurer; enter only what the firm itself pays. Moving the person from one hospital to another counts as a journey. The maximum for one certificate (£64,856, then £66,173) is not modelled. Great Britain's charges are the nhs_charges rows of department_of_health_and_social_care. Carried forward, not a forecast."
+  metadata:
+    label: "Health services injury charge, ambulance journey, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Department for Communities (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Ambulance journeys to hospital in Northern Ireland for injuries the firm paid compensation for"
+          unit: journey
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-10-01: true
+    metadata:
+      unit: bool
+      label: "Health services injury charge, ambulance journey, Northern Ireland in force"
+  amount:
+    description: "Health services injury charge, ambulance journey, Northern Ireland."
+    values:
+      2025-10-01:
+        value: 267
+        metadata:
+          reference:
+            - title: "Recovery of Health Services Charges (Amounts) Regulations (Northern Ireland) 2006 (SR 2006/507) reg 2, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2006/507
+            - title: "Recovery of Health Services Charges (Amounts) (Amendment) Regulations (Northern Ireland) 2025 (SR 2025/158) reg 2, incidents from 1 October 2025"
+              href: https://www.legislation.gov.uk/nisr/2025/158
+      2026-10-01:
+        value: 272
+        metadata:
+          reference:
+            - title: "Recovery of Health Services Charges (Amounts) Regulations (Northern Ireland) 2006 (SR 2006/507) reg 2, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2006/507
+            - title: "Recovery of Health Services Charges (Amounts) (Amendment) Regulations (Northern Ireland) 2026 (SR 2026/163) reg 2, incidents from 1 October 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/163
+    metadata:
+      unit: currency-GBP
+      label: "Health services injury charge, ambulance journey, Northern Ireland"
+injury_charge_treatment:
+  description: "Health services charge for hospital treatment of an injured person who was not admitted, Northern Ireland: £883 for incidents from 1 October 2025 and £901 for incidents from 1 October 2026 (SR 2006/507 reg 2). The person who pays compensation for an injury is liable for the charge (Recovery of Health Services Charges (Northern Ireland) Order 2006 art 3(2)), which can be a firm or its insurer; enter only what the firm itself pays. The maximum for one certificate (£64,856, then £66,173) is not modelled. Great Britain's charges are the nhs_charges rows of department_of_health_and_social_care. Carried forward, not a forecast."
+  metadata:
+    label: "Health services injury charge, treatment without admission, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Department for Communities (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "People treated without admission in Northern Ireland for injuries the firm paid compensation for"
+          unit: person
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-10-01: true
+    metadata:
+      unit: bool
+      label: "Health services injury charge, treatment without admission, Northern Ireland in force"
+  amount:
+    description: "Health services injury charge, treatment without admission, Northern Ireland."
+    values:
+      2025-10-01:
+        value: 883
+        metadata:
+          reference:
+            - title: "Recovery of Health Services Charges (Amounts) Regulations (Northern Ireland) 2006 (SR 2006/507) reg 2, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2006/507
+            - title: "Recovery of Health Services Charges (Amounts) (Amendment) Regulations (Northern Ireland) 2025 (SR 2025/158) reg 2, incidents from 1 October 2025"
+              href: https://www.legislation.gov.uk/nisr/2025/158
+      2026-10-01:
+        value: 901
+        metadata:
+          reference:
+            - title: "Recovery of Health Services Charges (Amounts) Regulations (Northern Ireland) 2006 (SR 2006/507) reg 2, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2006/507
+            - title: "Recovery of Health Services Charges (Amounts) (Amendment) Regulations (Northern Ireland) 2026 (SR 2026/163) reg 2, incidents from 1 October 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/163
+    metadata:
+      unit: currency-GBP
+      label: "Health services injury charge, treatment without admission, Northern Ireland"
+injury_charge_in_patient:
+  description: "Health services charge for each day or part day an injured person was admitted to hospital, Northern Ireland: £1,085 for incidents from 1 October 2025 and £1,107 for incidents from 1 October 2026 (SR 2006/507 reg 2). The person who pays compensation for an injury is liable for the charge (Recovery of Health Services Charges (Northern Ireland) Order 2006 art 3(2)), which can be a firm or its insurer; enter only what the firm itself pays. The day of discharge is not counted where it is not the day of admission. The maximum for one certificate (£64,856, then £66,173) is not modelled. Great Britain's charges are the nhs_charges rows of department_of_health_and_social_care. Carried forward, not a forecast."
+  metadata:
+    label: "Health services injury charge, day of in-patient treatment, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Department for Communities (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Days in hospital in Northern Ireland for injuries the firm paid compensation for"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-10-01: true
+    metadata:
+      unit: bool
+      label: "Health services injury charge, day of in-patient treatment, Northern Ireland in force"
+  amount:
+    description: "Health services injury charge, day of in-patient treatment, Northern Ireland."
+    values:
+      2025-10-01:
+        value: 1085
+        metadata:
+          reference:
+            - title: "Recovery of Health Services Charges (Amounts) Regulations (Northern Ireland) 2006 (SR 2006/507) reg 2, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2006/507
+            - title: "Recovery of Health Services Charges (Amounts) (Amendment) Regulations (Northern Ireland) 2025 (SR 2025/158) reg 2, incidents from 1 October 2025"
+              href: https://www.legislation.gov.uk/nisr/2025/158
+      2026-10-01:
+        value: 1107
+        metadata:
+          reference:
+            - title: "Recovery of Health Services Charges (Amounts) Regulations (Northern Ireland) 2006 (SR 2006/507) reg 2, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2006/507
+            - title: "Recovery of Health Services Charges (Amounts) (Amendment) Regulations (Northern Ireland) 2026 (SR 2026/163) reg 2, incidents from 1 October 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/163
+    metadata:
+      unit: currency-GBP
+      label: "Health services injury charge, day of in-patient treatment, Northern Ireland"

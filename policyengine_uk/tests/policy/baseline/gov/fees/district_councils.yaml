@@ -825,3 +825,79 @@
     firm_fee_units__district_councils__street_trading_fixed_penalty: [2]
   output:
     firm_fee__district_councils__street_trading_fixed_penalty: [100]
+
+- name: district_councils.ni_sports_ground_certificate_issue, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__ni_sports_ground_certificate_issue: [2]
+  output:
+    # 2 x 100 = 200. SR 2009/289 regulation 3.
+    firm_fee__district_councils__ni_sports_ground_certificate_issue: [200]
+
+- name: district_councils.ni_sports_ground_certificate_issue, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__district_councils__ni_sports_ground_certificate_issue: [2]
+  output:
+    firm_fee__district_councils__ni_sports_ground_certificate_issue: [0]
+
+- name: district_councils.ni_sports_ground_certificate_change, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__ni_sports_ground_certificate_change: [2]
+  output:
+    # 2 x 50 = 100. SR 2009/289 regulation 3.
+    firm_fee__district_councils__ni_sports_ground_certificate_change: [100]
+
+- name: district_councils.ni_sports_ground_certificate_change, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__district_councils__ni_sports_ground_certificate_change: [2]
+  output:
+    firm_fee__district_councils__ni_sports_ground_certificate_change: [0]
+
+- name: district_councils.ni_sports_ground_certificate_stand_issue, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__ni_sports_ground_certificate_stand_issue: [2]
+  output:
+    # 2 x 50 = 100. SR 2009/289 regulation 3.
+    firm_fee__district_councils__ni_sports_ground_certificate_stand_issue: [100]
+
+- name: district_councils.ni_sports_ground_certificate_stand_issue, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__district_councils__ni_sports_ground_certificate_stand_issue: [2]
+  output:
+    firm_fee__district_councils__ni_sports_ground_certificate_stand_issue: [0]
+
+- name: district_councils.ni_sports_ground_certificate_stand_change, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__ni_sports_ground_certificate_stand_change: [2]
+  output:
+    # 2 x 25 = 50. SR 2009/289 regulation 3.
+    firm_fee__district_councils__ni_sports_ground_certificate_stand_change: [50]
+
+- name: district_councils.ni_sports_ground_certificate_stand_change, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__district_councils__ni_sports_ground_certificate_stand_change: [2]
+  output:
+    firm_fee__district_councils__ni_sports_ground_certificate_stand_change: [0]

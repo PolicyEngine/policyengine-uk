@@ -1,0 +1,56 @@
+- name: certification_officer_ni.listing, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__certification_officer_ni__listing: [2]
+  output:
+    # 2 x 45 = 90. SR 2008/95 regulation 2.
+    firm_fee__certification_officer_ni__listing: [90]
+
+- name: certification_officer_ni.listing, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__certification_officer_ni__listing: [2]
+  output:
+    firm_fee__certification_officer_ni__listing: [0]
+
+- name: certification_officer_ni.amalgamation, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__certification_officer_ni__amalgamation: [2]
+  output:
+    # 2 x 1,120 = 2,240. SR 2008/95 regulation 4.
+    firm_fee__certification_officer_ni__amalgamation: [2240]
+
+- name: certification_officer_ni.amalgamation, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__certification_officer_ni__amalgamation: [2]
+  output:
+    firm_fee__certification_officer_ni__amalgamation: [0]
+
+- name: certification_officer_ni.change_of_name, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__certification_officer_ni__change_of_name: [2]
+  output:
+    # 2 x 45 = 90. SR 2008/95 regulation 5.
+    firm_fee__certification_officer_ni__change_of_name: [90]
+
+- name: certification_officer_ni.change_of_name, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__certification_officer_ni__change_of_name: [2]
+  output:
+    firm_fee__certification_officer_ni__change_of_name: [0]

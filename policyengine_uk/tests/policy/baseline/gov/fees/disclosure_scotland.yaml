@@ -83,3 +83,151 @@
     firm_fee_units__disclosure_scotland__level_1_disclosure: [3]
   output:
     firm_fee__disclosure_scotland__level_1_disclosure: [0]
+
+- name: disclosure_scotland.accredited_body_registration, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__disclosure_scotland__accredited_body_registration: [1]
+  output:
+    # 1 x 125 = 125. SSI 2025/5 reg 11(1) and (2).
+    firm_fee__disclosure_scotland__accredited_body_registration: [125]
+
+- name: disclosure_scotland.accredited_body_registration, 1 units in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__disclosure_scotland__accredited_body_registration: [1]
+  output:
+    firm_fee__disclosure_scotland__accredited_body_registration: [125]
+
+- name: disclosure_scotland.accredited_body_registration, nothing in 2024, before it starts on 2025-03-03.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__disclosure_scotland__accredited_body_registration: [1]
+  output:
+    firm_fee__disclosure_scotland__accredited_body_registration: [0]
+
+- name: disclosure_scotland.accredited_body_registration, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__disclosure_scotland__accredited_body_registration: [1]
+  output:
+    firm_fee__disclosure_scotland__accredited_body_registration: [0]
+
+- name: disclosure_scotland.accredited_body_annual, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__disclosure_scotland__accredited_body_annual: [2]
+  output:
+    # 2 x 125 = 250. SSI 2025/5 reg 12.
+    firm_fee__disclosure_scotland__accredited_body_annual: [250]
+
+- name: disclosure_scotland.accredited_body_annual, 2 units in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__disclosure_scotland__accredited_body_annual: [2]
+  output:
+    firm_fee__disclosure_scotland__accredited_body_annual: [250]
+
+- name: disclosure_scotland.accredited_body_annual, nothing in 2024, before it starts on 2025-03-03.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__disclosure_scotland__accredited_body_annual: [2]
+  output:
+    firm_fee__disclosure_scotland__accredited_body_annual: [0]
+
+- name: disclosure_scotland.accredited_body_annual, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__disclosure_scotland__accredited_body_annual: [2]
+  output:
+    firm_fee__disclosure_scotland__accredited_body_annual: [0]
+
+- name: disclosure_scotland.accredited_body_extra_countersignatory, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__disclosure_scotland__accredited_body_extra_countersignatory: [3]
+  output:
+    # 3 x 15 = 45. SSI 2025/5 reg 11(3) and 12(c).
+    firm_fee__disclosure_scotland__accredited_body_extra_countersignatory: [45]
+
+- name: disclosure_scotland.accredited_body_extra_countersignatory, 3 units in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__disclosure_scotland__accredited_body_extra_countersignatory: [3]
+  output:
+    firm_fee__disclosure_scotland__accredited_body_extra_countersignatory: [45]
+
+- name: disclosure_scotland.accredited_body_extra_countersignatory, nothing in 2024, before it starts on 2025-03-03.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__disclosure_scotland__accredited_body_extra_countersignatory: [3]
+  output:
+    firm_fee__disclosure_scotland__accredited_body_extra_countersignatory: [0]
+
+- name: disclosure_scotland.accredited_body_extra_countersignatory, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__disclosure_scotland__accredited_body_extra_countersignatory: [3]
+  output:
+    firm_fee__disclosure_scotland__accredited_body_extra_countersignatory: [0]
+
+- name: disclosure_scotland.accredited_body_change, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__disclosure_scotland__accredited_body_change: [2]
+  output:
+    # 2 x 15 = 30. SSI 2025/5 reg 11(4) and 13.
+    firm_fee__disclosure_scotland__accredited_body_change: [30]
+
+- name: disclosure_scotland.accredited_body_change, 2 units in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__disclosure_scotland__accredited_body_change: [2]
+  output:
+    firm_fee__disclosure_scotland__accredited_body_change: [30]
+
+- name: disclosure_scotland.accredited_body_change, nothing in 2024, before it starts on 2025-03-03.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__disclosure_scotland__accredited_body_change: [2]
+  output:
+    firm_fee__disclosure_scotland__accredited_body_change: [0]
+
+- name: disclosure_scotland.accredited_body_change, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__disclosure_scotland__accredited_body_change: [2]
+  output:
+    firm_fee__disclosure_scotland__accredited_body_change: [0]

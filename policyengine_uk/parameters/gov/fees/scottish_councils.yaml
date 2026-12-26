@@ -1,4 +1,4 @@
-description: "Council tax premiums on empty and second homes, and HMO licence fees, Scottish councils charge firms."
+description: "Council tax premiums on empty and second homes, HMO licence fees, penalties, and surcharges on unpaid business rates and business improvement district levy, Scottish councils charge firms."
 metadata:
   label: "Scottish councils"
 # Both are set by each council, so the firm supplies the amounts it paid.
@@ -413,3 +413,71 @@ council_tax_information_penalty_repeat:
     metadata:
       unit: currency-GBP
       label: "Council tax information request penalty, repeat, Scotland"
+rates_summary_warrant_surcharge:
+  description: "Surcharge on rates recovered by summary warrant, Scotland: 10% of the rates still due and unpaid (Local Government (Scotland) Act 1947 s.247(2)). The sheriff grants the warrant when the council certifies that the ratepayer was given notice and 14 days passed without payment. The Act says 10% \"or such percentage as may be prescribed\". The revised text still shows 10%, and a text search of legislation.gov.uk on 26 December 2026 found no instrument that prescribes another figure; the site does not hold every older instrument. Enter the unpaid rates in the warrant, not the surcharge. The rates themselves are not in this row. Carried forward, not a forecast."
+  metadata:
+    label: "Surcharge on business rates recovered by summary warrant, Scotland"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Scottish councils"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Business rates due and unpaid in summary warrants, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      1900-01-01: false
+      1988-11-30: true
+    metadata:
+      unit: bool
+      label: "Surcharge on business rates recovered by summary warrant, Scotland in force"
+  rate:
+    description: "Surcharge on business rates recovered by summary warrant, Scotland."
+    values:
+      1988-11-30:
+        value: 0.1
+        metadata:
+          reference:
+            - title: "Local Government (Scotland) Act 1947 (c. 43) s.247(2), revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/Geo6/10-11/43/section/247
+            - title: "Debtors (Scotland) Act 1987 (Commencement No.2) Order 1988 (SI 1988/1818) art 2, in force 30 November 1988"
+              href: https://www.legislation.gov.uk/uksi/1988/1818/made
+    metadata:
+      unit: /1
+      label: "Surcharge on business rates recovered by summary warrant, Scotland"
+bid_levy_summary_warrant_surcharge:
+  description: "Surcharge on business improvement district (BID) levy recovered by summary warrant, Scotland: 10% of the levy still due and unpaid (SI 2007/772 Schedule para 9(2)). It applies where the council is the billing body. The sheriff grants the warrant when the council certifies that the person was given at least 14 days' written notice and did not pay. The percentage follows any other figure prescribed for rates under section 247(2) of the Local Government (Scotland) Act 1947; a text search of legislation.gov.uk on 26 December 2026 found none. Enter the unpaid levy in the warrant, not the surcharge. The levy itself is bid_body.bid_levy_scotland. Carried forward, not a forecast."
+  metadata:
+    label: "Surcharge on business improvement district levy recovered by summary warrant, Scotland"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Scottish councils"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "BID levy due and unpaid in summary warrants, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2007-03-30: true
+    metadata:
+      unit: bool
+      label: "Surcharge on business improvement district levy recovered by summary warrant, Scotland in force"
+  rate:
+    description: "Surcharge on business improvement district levy recovered by summary warrant, Scotland."
+    values:
+      2007-03-30:
+        value: 0.1
+        metadata:
+          reference:
+            - title: "Planning etc. (Scotland) Act 2006 (Business Improvement Districts Levy) Order 2007 (SI 2007/772) Schedule para 9(2), in force 30 March 2007"
+              href: https://www.legislation.gov.uk/uksi/2007/772/schedule/made
+    metadata:
+      unit: /1
+      label: "Surcharge on business improvement district levy recovered by summary warrant, Scotland"

@@ -1,0 +1,301 @@
+description: "Penalties under the Carbon Offsetting and Reduction Scheme for International Aviation (CORSIA)."
+metadata:
+  label: "CORSIA regulators (civil penalties)"
+# SI 2021/534 arts 55 to 63. The regulator may impose a lower penalty (art 54).
+monitoring_failure:
+  description: "CORSIA penalty on an aeroplane operator that does not apply for or revise an Emissions Monitoring Plan, breaches a condition of the plan, does not monitor its emissions, or does not submit a verified Emissions Report: £20,000 for each failure (SI 2021/534 arts 55(2)(a), 56(2)(a), 57(2)(a) and 58(2)(a)). The regulator may set a lower amount (art 54(1)) or none (art 53(1)). Enter only penalties charged in full. In force from 26 May 2021 (art 1). Carried forward, not a forecast."
+  metadata:
+    label: "CORSIA monitoring and reporting penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The CORSIA regulator"
+      nations: UK
+      units:
+        input:
+          label: "CORSIA monitoring plan, monitoring and reporting failures"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2021-05-26: true
+    metadata:
+      unit: bool
+      label: "CORSIA monitoring and reporting penalty in force"
+  amount:
+    description: "CORSIA monitoring and reporting penalty."
+    values:
+      2021-05-26:
+        value: 20000
+        metadata:
+          reference:
+            - title: "Air Navigation (Carbon Offsetting and Reduction Scheme for International Aviation) Order 2021 (SI 2021/534) arts 53(1), 54(1) and 55 to 58, in force 26 May 2021"
+              href: https://www.legislation.gov.uk/uksi/2021/534/article/55
+    metadata:
+      unit: currency-GBP
+      label: "CORSIA monitoring and reporting penalty"
+monitoring_failure_daily:
+  description: "CORSIA daily penalty for a monitoring plan, monitoring or reporting failure, from the day of the initial notice: £500 a day, up to £45,000 (SI 2021/534 arts 55(2)(b), 56(2)(b), 57(2)(b) and 58(2)(b)). Enter at most 90 days for each failure. The regulator may set a lower amount (art 54(1)) or none (art 53(1)). Enter only penalties charged in full. In force from 26 May 2021 (art 1). Carried forward, not a forecast."
+  metadata:
+    label: "CORSIA monitoring and reporting daily penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The CORSIA regulator"
+      nations: UK
+      units:
+        input:
+          label: "Days a CORSIA monitoring or reporting failure continued after the initial notice"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2021-05-26: true
+    metadata:
+      unit: bool
+      label: "CORSIA monitoring and reporting daily penalty in force"
+  amount:
+    description: "CORSIA monitoring and reporting daily penalty."
+    values:
+      2021-05-26:
+        value: 500
+        metadata:
+          reference:
+            - title: "Air Navigation (Carbon Offsetting and Reduction Scheme for International Aviation) Order 2021 (SI 2021/534) arts 53(1), 54(1) and 55 to 58, in force 26 May 2021"
+              href: https://www.legislation.gov.uk/uksi/2021/534/article/55
+    metadata:
+      unit: currency-GBP
+      label: "CORSIA monitoring and reporting daily penalty"
+records_failure:
+  description: "CORSIA penalty on a person that does not keep the appropriate records: £50,000 (SI 2021/534 art 59). The regulator may set a lower amount (art 54(1)) or none (art 53(1)). Enter only penalties charged in full. In force from 26 May 2021 (art 1). Carried forward, not a forecast."
+  metadata:
+    label: "CORSIA records penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The CORSIA regulator"
+      nations: UK
+      units:
+        input:
+          label: "CORSIA record-keeping failures"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2021-05-26: true
+    metadata:
+      unit: bool
+      label: "CORSIA records penalty in force"
+  amount:
+    description: "CORSIA records penalty."
+    values:
+      2021-05-26:
+        value: 50000
+        metadata:
+          reference:
+            - title: "Air Navigation (Carbon Offsetting and Reduction Scheme for International Aviation) Order 2021 (SI 2021/534) arts 53(1), 54(1) and 59, in force 26 May 2021"
+              href: https://www.legislation.gov.uk/uksi/2021/534/article/59
+    metadata:
+      unit: currency-GBP
+      label: "CORSIA records penalty"
+enforcement_notice_failure:
+  description: "CORSIA penalty on a person that does not comply, or not on time, with an enforcement notice: £20,000 (SI 2021/534 art 60(2)(a)). The regulator may set a lower amount (art 54(1)) or none (art 53(1)). Enter only penalties charged in full. In force from 26 May 2021 (art 1). Carried forward, not a forecast."
+  metadata:
+    label: "CORSIA enforcement notice penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The CORSIA regulator"
+      nations: UK
+      units:
+        input:
+          label: "CORSIA enforcement notices not complied with"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2021-05-26: true
+    metadata:
+      unit: bool
+      label: "CORSIA enforcement notice penalty in force"
+  amount:
+    description: "CORSIA enforcement notice penalty."
+    values:
+      2021-05-26:
+        value: 20000
+        metadata:
+          reference:
+            - title: "Air Navigation (Carbon Offsetting and Reduction Scheme for International Aviation) Order 2021 (SI 2021/534) arts 53(1), 54(1) and 60, in force 26 May 2021"
+              href: https://www.legislation.gov.uk/uksi/2021/534/article/60
+    metadata:
+      unit: currency-GBP
+      label: "CORSIA enforcement notice penalty"
+enforcement_notice_failure_daily:
+  description: "CORSIA daily penalty for not complying with an enforcement notice, from the day of the initial notice: £1,000 a day, up to £45,000 (SI 2021/534 art 60(2)(b)). Enter at most 45 days for each failure. The regulator may set a lower amount (art 54(1)) or none (art 53(1)). Enter only penalties charged in full. In force from 26 May 2021 (art 1). Carried forward, not a forecast."
+  metadata:
+    label: "CORSIA enforcement notice daily penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The CORSIA regulator"
+      nations: UK
+      units:
+        input:
+          label: "Days a CORSIA enforcement notice was not complied with after the initial notice"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2021-05-26: true
+    metadata:
+      unit: bool
+      label: "CORSIA enforcement notice daily penalty in force"
+  amount:
+    description: "CORSIA enforcement notice daily penalty."
+    values:
+      2021-05-26:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Air Navigation (Carbon Offsetting and Reduction Scheme for International Aviation) Order 2021 (SI 2021/534) arts 53(1), 54(1) and 60, in force 26 May 2021"
+              href: https://www.legislation.gov.uk/uksi/2021/534/article/60
+    metadata:
+      unit: currency-GBP
+      label: "CORSIA enforcement notice daily penalty"
+information_notice_failure:
+  description: "CORSIA penalty on a person that does not comply, or not on time, with an information notice: £5,000 (SI 2021/534 art 61(2)(a)). The regulator may set a lower amount (art 54(1)) or none (art 53(1)). Enter only penalties charged in full. In force from 26 May 2021 (art 1). Carried forward, not a forecast."
+  metadata:
+    label: "CORSIA information notice penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The CORSIA regulator"
+      nations: UK
+      units:
+        input:
+          label: "CORSIA information notices not complied with"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2021-05-26: true
+    metadata:
+      unit: bool
+      label: "CORSIA information notice penalty in force"
+  amount:
+    description: "CORSIA information notice penalty."
+    values:
+      2021-05-26:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Air Navigation (Carbon Offsetting and Reduction Scheme for International Aviation) Order 2021 (SI 2021/534) arts 53(1), 54(1) and 61, in force 26 May 2021"
+              href: https://www.legislation.gov.uk/uksi/2021/534/article/61
+    metadata:
+      unit: currency-GBP
+      label: "CORSIA information notice penalty"
+information_notice_failure_daily:
+  description: "CORSIA daily penalty for not complying with an information notice, from the day of the initial notice: £500 a day, up to £45,000 (SI 2021/534 art 61(2)(b)). Enter at most 90 days for each failure. The regulator may set a lower amount (art 54(1)) or none (art 53(1)). Enter only penalties charged in full. In force from 26 May 2021 (art 1). Carried forward, not a forecast."
+  metadata:
+    label: "CORSIA information notice daily penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The CORSIA regulator"
+      nations: UK
+      units:
+        input:
+          label: "Days a CORSIA information notice was not complied with after the initial notice"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2021-05-26: true
+    metadata:
+      unit: bool
+      label: "CORSIA information notice daily penalty in force"
+  amount:
+    description: "CORSIA information notice daily penalty."
+    values:
+      2021-05-26:
+        value: 500
+        metadata:
+          reference:
+            - title: "Air Navigation (Carbon Offsetting and Reduction Scheme for International Aviation) Order 2021 (SI 2021/534) arts 53(1), 54(1) and 61, in force 26 May 2021"
+              href: https://www.legislation.gov.uk/uksi/2021/534/article/61
+    metadata:
+      unit: currency-GBP
+      label: "CORSIA information notice daily penalty"
+false_information:
+  description: "CORSIA penalty on a person that provides false or misleading information, or a statement false or misleading in a material respect, in an application, notice, Emissions Report or plan condition: £50,000 (SI 2021/534 art 62). The regulator may set a lower amount (art 54(1)) or none (art 53(1)). Enter only penalties charged in full. In force from 26 May 2021 (art 1). Carried forward, not a forecast."
+  metadata:
+    label: "CORSIA false information penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The CORSIA regulator"
+      nations: UK
+      units:
+        input:
+          label: "CORSIA cases of false or misleading information"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2021-05-26: true
+    metadata:
+      unit: bool
+      label: "CORSIA false information penalty in force"
+  amount:
+    description: "CORSIA false information penalty."
+    values:
+      2021-05-26:
+        value: 50000
+        metadata:
+          reference:
+            - title: "Air Navigation (Carbon Offsetting and Reduction Scheme for International Aviation) Order 2021 (SI 2021/534) arts 53(1), 54(1) and 62, in force 26 May 2021"
+              href: https://www.legislation.gov.uk/uksi/2021/534/article/62
+    metadata:
+      unit: currency-GBP
+      label: "CORSIA false information penalty"
+access_refused:
+  description: "CORSIA penalty on a person in control of premises that does not allow the regulator or an authorised person access: £50,000 (SI 2021/534 art 63). The regulator may set a lower amount (art 54(1)) or none (art 53(1)). Enter only penalties charged in full. In force from 26 May 2021 (art 1). Carried forward, not a forecast."
+  metadata:
+    label: "CORSIA access refusal penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The CORSIA regulator"
+      nations: UK
+      units:
+        input:
+          label: "CORSIA refusals of access to premises"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2021-05-26: true
+    metadata:
+      unit: bool
+      label: "CORSIA access refusal penalty in force"
+  amount:
+    description: "CORSIA access refusal penalty."
+    values:
+      2021-05-26:
+        value: 50000
+        metadata:
+          reference:
+            - title: "Air Navigation (Carbon Offsetting and Reduction Scheme for International Aviation) Order 2021 (SI 2021/534) arts 53(1), 54(1) and 63, in force 26 May 2021"
+              href: https://www.legislation.gov.uk/uksi/2021/534/article/63
+    metadata:
+      unit: currency-GBP
+      label: "CORSIA access refusal penalty"

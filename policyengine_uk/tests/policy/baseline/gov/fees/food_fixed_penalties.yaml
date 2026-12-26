@@ -249,3 +249,77 @@
     firm_fee__food_fixed_penalties__england_novel_foods_full: [0]
     firm_fee__food_fixed_penalties__england_novel_foods_early: [0]
     firm_fee__food_fixed_penalties__england_novel_foods_late: [0]
+
+- name: food_fixed_penalties.wales_takeaway_publicity_full, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__food_fixed_penalties__wales_takeaway_publicity_full: [3]
+  output:
+    # 3 x 200 = 600. WSI 2016/429 Sch 2 para 1.
+    firm_fee__food_fixed_penalties__wales_takeaway_publicity_full: [600]
+
+- name: food_fixed_penalties.wales_takeaway_publicity_full, 3 units in 2017.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__food_fixed_penalties__wales_takeaway_publicity_full: [3]
+  output:
+    firm_fee__food_fixed_penalties__wales_takeaway_publicity_full: [600]
+
+- name: food_fixed_penalties.wales_takeaway_publicity_full, nothing in 2016, before it starts on 2016-11-28.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__food_fixed_penalties__wales_takeaway_publicity_full: [3]
+  output:
+    firm_fee__food_fixed_penalties__wales_takeaway_publicity_full: [0]
+
+- name: food_fixed_penalties.wales_takeaway_publicity_full, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__food_fixed_penalties__wales_takeaway_publicity_full: [3]
+  output:
+    firm_fee__food_fixed_penalties__wales_takeaway_publicity_full: [0]
+
+- name: food_fixed_penalties.wales_takeaway_publicity_discounted, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__food_fixed_penalties__wales_takeaway_publicity_discounted: [3]
+  output:
+    # 3 x 150 = 450. WSI 2016/429 Sch 2 para 2.
+    firm_fee__food_fixed_penalties__wales_takeaway_publicity_discounted: [450]
+
+- name: food_fixed_penalties.wales_takeaway_publicity_discounted, 3 units in 2017.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__food_fixed_penalties__wales_takeaway_publicity_discounted: [3]
+  output:
+    firm_fee__food_fixed_penalties__wales_takeaway_publicity_discounted: [450]
+
+- name: food_fixed_penalties.wales_takeaway_publicity_discounted, nothing in 2016, before it starts on 2016-11-28.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__food_fixed_penalties__wales_takeaway_publicity_discounted: [3]
+  output:
+    firm_fee__food_fixed_penalties__wales_takeaway_publicity_discounted: [0]
+
+- name: food_fixed_penalties.wales_takeaway_publicity_discounted, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__food_fixed_penalties__wales_takeaway_publicity_discounted: [3]
+  output:
+    firm_fee__food_fixed_penalties__wales_takeaway_publicity_discounted: [0]

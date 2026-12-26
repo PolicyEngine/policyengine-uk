@@ -1,12 +1,13 @@
-description: "Penalties Revenue Scotland charges firms on devolved taxes."
+description: "Penalties Revenue Scotland charges firms on devolved taxes and for not complying with its notices."
 metadata:
   label: "Revenue Scotland penalties"
 # Land and buildings transaction tax late return penalties (Revenue Scotland and Tax Powers
-# Act 2014 ss.160 and 161), read 24 December 2026. Not coded: the penalties at 6 and 12 months
-# (the greater of £300 and 5% of the tax, or 100% where information is deliberately
-# withheld), which need each case's tax, and late payment penalties, which were not read.
+# Act 2014 ss.160 and 161), read 24 December 2026, and the penalties at 6 and 12 months (ss.162
+# and 163), read 26 December 2026. A penalty that is the greater of 5% and £300 is two rows: a
+# rate row, and a flat row ending in _minimum. Not coded: the 12 month penalty where information
+# is deliberately withheld (the greater of 100% of the tax and £300).
 lbtt_late_return_initial:
-  description: "Land and buildings transaction tax return not made by the filing date: £100 (RSTPA 2014 s.160(2)), from 1 April 2015. The buyer who must make the return is liable, which can be a business. Carried forward, not a forecast."
+  description: "Land and buildings transaction tax return not made by the filing date: £100 (RSTPA 2014 s.160(2)), from 1 April 2015. The buyer who must make the return is liable, which can be a business. Revenue Scotland may reduce it for disclosure (s.175) or special circumstances (s.177); a reasonable excuse is a defence (s.178). Carried forward, not a forecast."
   metadata:
     label: "LBTT late return penalty"
     fee:
@@ -39,7 +40,7 @@ lbtt_late_return_initial:
       unit: currency-GBP
       label: "LBTT late return penalty"
 lbtt_late_return_daily:
-  description: "Land and buildings transaction tax return still not made 3 months after the penalty date: £10 for each day the failure continues, for up to 90 days (RSTPA 2014 s.161(2)); automatic since 11 March 2020 (SSI 2020/73). Enter at most 90 days for each return. Carried forward, not a forecast."
+  description: "Land and buildings transaction tax return still not made 3 months after the penalty date: £10 for each day the failure continues, for up to 90 days (RSTPA 2014 s.161(2)); automatic since 11 March 2020 (SSI 2020/73). Enter at most 90 days for each return. Revenue Scotland may reduce it for disclosure (s.175) or special circumstances (s.177); a reasonable excuse is a defence (s.178). Carried forward, not a forecast."
   metadata:
     label: "LBTT late return daily penalty"
     fee:
@@ -71,11 +72,144 @@ lbtt_late_return_daily:
     metadata:
       unit: currency-GBP
       label: "LBTT late return daily penalty"
+lbtt_late_return_6_months:
+  description: "Land and buildings transaction tax return still not made 6 months after the penalty date (the day after the filing date): 5% of the tax the return would have shown, where that is more than £300 (over £6,000) (RSTPA 2014 s.162(2)). The law sets the greater of 5% and £300; the £300 cases are in lbtt_late_return_6_months_minimum, and each case goes in one of the two rows. The buyer who must make the return is liable, which can be a business. Penalties for one return that are worked out from the tax cannot together be more than the tax (s.159(3)); that is not modelled. Revenue Scotland may reduce it for disclosure (s.175) or special circumstances (s.177); a reasonable excuse is a defence (s.178). The section came into force on 1 April 2015 (SSI 2015/110). The row starts then, but no such penalty can arise until 6 months after the first penalty dates. Carried forward, not a forecast."
+  metadata:
+    label: "LBTT return 6 months late penalty rate"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "LBTT that returns still not made 6 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "LBTT return 6 months late penalty rate in force"
+  rate:
+    description: "LBTT return 6 months late penalty rate."
+    values:
+      2015-04-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.162(2), revised text read 26 December 2026; in force 1 April 2015 (SSI 2015/110)"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/162
+    metadata:
+      unit: /1
+      label: "LBTT return 6 months late penalty rate"
+lbtt_late_return_6_months_minimum:
+  description: "Land and buildings transaction tax return still not made 6 months after the penalty date (the day after the filing date), where 5% of the tax the return would have shown is £300 or less (£6,000 or less): £300 (RSTPA 2014 s.162(2)). The law sets the greater of 5% and £300; the 5% cases are in lbtt_late_return_6_months, and each case goes in one of the two rows. The buyer who must make the return is liable, which can be a business. Penalties for one return that are worked out from the tax cannot together be more than the tax (s.159(3)); that is not modelled. Revenue Scotland may reduce it for disclosure (s.175) or special circumstances (s.177); a reasonable excuse is a defence (s.178). The section came into force on 1 April 2015 (SSI 2015/110). The row starts then, but no such penalty can arise until 6 months after the first penalty dates. Carried forward, not a forecast."
+  metadata:
+    label: "LBTT return 6 months late penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "LBTT returns still not made 6 months after the penalty date, where 5% of the tax the return would have shown is £300 or less (£6,000 or less)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "LBTT return 6 months late penalty, minimum in force"
+  amount:
+    description: "LBTT return 6 months late penalty, minimum."
+    values:
+      2015-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.162(2), revised text read 26 December 2026; in force 1 April 2015 (SSI 2015/110)"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/162
+    metadata:
+      unit: currency-GBP
+      label: "LBTT return 6 months late penalty, minimum"
+lbtt_late_return_12_months:
+  description: "Land and buildings transaction tax return still not made 12 months after the penalty date (the day after the filing date): 5% of the tax the return would have shown, where that is more than £300 (over £6,000) (RSTPA 2014 s.163(3)). The law sets the greater of 5% and £300; the £300 cases are in lbtt_late_return_12_months_minimum, and each case goes in one of the two rows. The buyer who must make the return is liable, which can be a business. The higher penalty where information is deliberately withheld (s.163(2), the greater of 100% of the tax and £300) is not coded. Penalties for one return that are worked out from the tax cannot together be more than the tax (s.159(3)); that is not modelled. Revenue Scotland may reduce it for disclosure (s.175) or special circumstances (s.177); a reasonable excuse is a defence (s.178). The section came into force on 1 April 2015 (SSI 2015/110). The row starts then, but no such penalty can arise until 12 months after the first penalty dates. Carried forward, not a forecast."
+  metadata:
+    label: "LBTT return 12 months late penalty rate"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "LBTT that returns still not made 12 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "LBTT return 12 months late penalty rate in force"
+  rate:
+    description: "LBTT return 12 months late penalty rate."
+    values:
+      2015-04-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.163(3), revised text read 26 December 2026; in force 1 April 2015 (SSI 2015/110)"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/163
+    metadata:
+      unit: /1
+      label: "LBTT return 12 months late penalty rate"
+lbtt_late_return_12_months_minimum:
+  description: "Land and buildings transaction tax return still not made 12 months after the penalty date (the day after the filing date), where 5% of the tax the return would have shown is £300 or less (£6,000 or less): £300 (RSTPA 2014 s.163(3)). The law sets the greater of 5% and £300; the 5% cases are in lbtt_late_return_12_months, and each case goes in one of the two rows. The buyer who must make the return is liable, which can be a business. The higher penalty where information is deliberately withheld (s.163(2), the greater of 100% of the tax and £300) is not coded. Penalties for one return that are worked out from the tax cannot together be more than the tax (s.159(3)); that is not modelled. Revenue Scotland may reduce it for disclosure (s.175) or special circumstances (s.177); a reasonable excuse is a defence (s.178). The section came into force on 1 April 2015 (SSI 2015/110). The row starts then, but no such penalty can arise until 12 months after the first penalty dates. Carried forward, not a forecast."
+  metadata:
+    label: "LBTT return 12 months late penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "LBTT returns still not made 12 months after the penalty date, where 5% of the tax the return would have shown is £300 or less (£6,000 or less)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "LBTT return 12 months late penalty, minimum in force"
+  amount:
+    description: "LBTT return 12 months late penalty, minimum."
+    values:
+      2015-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.163(3), revised text read 26 December 2026; in force 1 April 2015 (SSI 2015/110)"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/163
+    metadata:
+      unit: currency-GBP
+      label: "LBTT return 12 months late penalty, minimum"
 # Scottish landfill and aggregates tax late return and late payment penalties, and the
 # information notice penalty (Revenue Scotland and Tax Powers Act 2014), read 24 December
-# 2026. Not coded: the return penalties at 6 and 12 months (the greater of £300 and 5% of the
-# tax, or 100% where information is deliberately withheld), which need each case's tax; and
-# the daily information penalty (up to £60 a day), a maximum.
+# 2026, and the return penalties at 6 and 12 months (ss.166 and 167), read 26 December 2026,
+# which are separate rows for each tax because the aggregates tax starts on 1 April 2026. Not
+# coded: the 12 month penalty where information is deliberately withheld (the greater of 100%
+# of the tax and £300), and the daily information penalty (up to £60 a day), a maximum.
 slft_sat_late_return_initial:
   description: "Return not made by the filing date: £100 (RSTPA 2014 s.164(2)). Scottish landfill tax (from 1 April 2015) and Scottish aggregates tax (from 1 April 2026) returns. The person who fails to make the return is liable, which can be a business. Revenue Scotland may reduce it for disclosure (s.175) or special circumstances (s.177); a reasonable excuse is a defence (s.178). Carried forward, not a forecast."
   metadata:
@@ -208,6 +342,270 @@ slft_sat_late_return_fourth_or_later:
     metadata:
       unit: currency-GBP
       label: "Scottish landfill or aggregates tax return late, third or later further failure in the penalty period"
+slft_late_return_6_months:
+  description: "Scottish landfill tax return still not made 6 months after the penalty date (the day after the filing date): 5% of the tax the return would have shown, where that is more than £300 (over £6,000) (RSTPA 2014 s.166(2)). The law sets the greater of 5% and £300; the £300 cases are in slft_late_return_6_months_minimum, and each case goes in one of the two rows. The person who fails to make the return is liable, which can be a business. Penalties for one return that are worked out from the tax cannot together be more than the tax (s.159(3)); that is not modelled. Revenue Scotland may reduce it for disclosure (s.175) or special circumstances (s.177); a reasonable excuse is a defence (s.178). The section came into force on 1 April 2015 (SSI 2015/110). The row starts then, but no such penalty can arise until 6 months after the first penalty dates. Carried forward, not a forecast."
+  metadata:
+    label: "Scottish landfill tax return 6 months late penalty rate"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scottish landfill tax that returns still not made 6 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "Scottish landfill tax return 6 months late penalty rate in force"
+  rate:
+    description: "Scottish landfill tax return 6 months late penalty rate."
+    values:
+      2015-04-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.166(2), revised text read 26 December 2026; in force 1 April 2015 (SSI 2015/110)"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/166
+    metadata:
+      unit: /1
+      label: "Scottish landfill tax return 6 months late penalty rate"
+slft_late_return_6_months_minimum:
+  description: "Scottish landfill tax return still not made 6 months after the penalty date (the day after the filing date), where 5% of the tax the return would have shown is £300 or less (£6,000 or less): £300 (RSTPA 2014 s.166(2)). The law sets the greater of 5% and £300; the 5% cases are in slft_late_return_6_months, and each case goes in one of the two rows. The person who fails to make the return is liable, which can be a business. Penalties for one return that are worked out from the tax cannot together be more than the tax (s.159(3)); that is not modelled. Revenue Scotland may reduce it for disclosure (s.175) or special circumstances (s.177); a reasonable excuse is a defence (s.178). The section came into force on 1 April 2015 (SSI 2015/110). The row starts then, but no such penalty can arise until 6 months after the first penalty dates. Carried forward, not a forecast."
+  metadata:
+    label: "Scottish landfill tax return 6 months late penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scottish landfill tax returns still not made 6 months after the penalty date, where 5% of the tax the return would have shown is £300 or less (£6,000 or less)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "Scottish landfill tax return 6 months late penalty, minimum in force"
+  amount:
+    description: "Scottish landfill tax return 6 months late penalty, minimum."
+    values:
+      2015-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.166(2), revised text read 26 December 2026; in force 1 April 2015 (SSI 2015/110)"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/166
+    metadata:
+      unit: currency-GBP
+      label: "Scottish landfill tax return 6 months late penalty, minimum"
+slft_late_return_12_months:
+  description: "Scottish landfill tax return still not made 12 months after the penalty date (the day after the filing date): 5% of the tax the return would have shown, where that is more than £300 (over £6,000) (RSTPA 2014 s.167(3)). The law sets the greater of 5% and £300; the £300 cases are in slft_late_return_12_months_minimum, and each case goes in one of the two rows. The person who fails to make the return is liable, which can be a business. The higher penalty where information is deliberately withheld (s.167(2), the greater of 100% of the tax and £300) is not coded. Penalties for one return that are worked out from the tax cannot together be more than the tax (s.159(3)); that is not modelled. Revenue Scotland may reduce it for disclosure (s.175) or special circumstances (s.177); a reasonable excuse is a defence (s.178). The section came into force on 1 April 2015 (SSI 2015/110). The row starts then, but no such penalty can arise until 12 months after the first penalty dates. Carried forward, not a forecast."
+  metadata:
+    label: "Scottish landfill tax return 12 months late penalty rate"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scottish landfill tax that returns still not made 12 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "Scottish landfill tax return 12 months late penalty rate in force"
+  rate:
+    description: "Scottish landfill tax return 12 months late penalty rate."
+    values:
+      2015-04-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.167(3), revised text read 26 December 2026; in force 1 April 2015 (SSI 2015/110)"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/167
+    metadata:
+      unit: /1
+      label: "Scottish landfill tax return 12 months late penalty rate"
+slft_late_return_12_months_minimum:
+  description: "Scottish landfill tax return still not made 12 months after the penalty date (the day after the filing date), where 5% of the tax the return would have shown is £300 or less (£6,000 or less): £300 (RSTPA 2014 s.167(3)). The law sets the greater of 5% and £300; the 5% cases are in slft_late_return_12_months, and each case goes in one of the two rows. The person who fails to make the return is liable, which can be a business. The higher penalty where information is deliberately withheld (s.167(2), the greater of 100% of the tax and £300) is not coded. Penalties for one return that are worked out from the tax cannot together be more than the tax (s.159(3)); that is not modelled. Revenue Scotland may reduce it for disclosure (s.175) or special circumstances (s.177); a reasonable excuse is a defence (s.178). The section came into force on 1 April 2015 (SSI 2015/110). The row starts then, but no such penalty can arise until 12 months after the first penalty dates. Carried forward, not a forecast."
+  metadata:
+    label: "Scottish landfill tax return 12 months late penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scottish landfill tax returns still not made 12 months after the penalty date, where 5% of the tax the return would have shown is £300 or less (£6,000 or less)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "Scottish landfill tax return 12 months late penalty, minimum in force"
+  amount:
+    description: "Scottish landfill tax return 12 months late penalty, minimum."
+    values:
+      2015-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.167(3), revised text read 26 December 2026; in force 1 April 2015 (SSI 2015/110)"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/167
+    metadata:
+      unit: currency-GBP
+      label: "Scottish landfill tax return 12 months late penalty, minimum"
+sat_late_return_6_months:
+  description: "Scottish aggregates tax return still not made 6 months after the penalty date (the day after the filing date): 5% of the tax the return would have shown, where that is more than £300 (over £6,000) (RSTPA 2014 s.166(2)). The law sets the greater of 5% and £300; the £300 cases are in sat_late_return_6_months_minimum, and each case goes in one of the two rows. The person who fails to make the return is liable, which can be a business. Penalties for one return that are worked out from the tax cannot together be more than the tax (s.159(3)); that is not modelled. Revenue Scotland may reduce it for disclosure (s.175) or special circumstances (s.177); a reasonable excuse is a defence (s.178). The section covers this tax from 1 April 2026 (SSI 2026/84 reg 2(c)). The row starts then, but no such penalty can arise until 6 months after the first penalty dates. Carried forward, not a forecast."
+  metadata:
+    label: "Scottish aggregates tax return 6 months late penalty rate"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scottish aggregates tax that returns still not made 6 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Scottish aggregates tax return 6 months late penalty rate in force"
+  rate:
+    description: "Scottish aggregates tax return 6 months late penalty rate."
+    values:
+      2026-04-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.166(2), revised text read 26 December 2026; aggregates tax added from 1 April 2026 (SSI 2026/84 reg 2(c))"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/166
+    metadata:
+      unit: /1
+      label: "Scottish aggregates tax return 6 months late penalty rate"
+sat_late_return_6_months_minimum:
+  description: "Scottish aggregates tax return still not made 6 months after the penalty date (the day after the filing date), where 5% of the tax the return would have shown is £300 or less (£6,000 or less): £300 (RSTPA 2014 s.166(2)). The law sets the greater of 5% and £300; the 5% cases are in sat_late_return_6_months, and each case goes in one of the two rows. The person who fails to make the return is liable, which can be a business. Penalties for one return that are worked out from the tax cannot together be more than the tax (s.159(3)); that is not modelled. Revenue Scotland may reduce it for disclosure (s.175) or special circumstances (s.177); a reasonable excuse is a defence (s.178). The section covers this tax from 1 April 2026 (SSI 2026/84 reg 2(c)). The row starts then, but no such penalty can arise until 6 months after the first penalty dates. Carried forward, not a forecast."
+  metadata:
+    label: "Scottish aggregates tax return 6 months late penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scottish aggregates tax returns still not made 6 months after the penalty date, where 5% of the tax the return would have shown is £300 or less (£6,000 or less)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Scottish aggregates tax return 6 months late penalty, minimum in force"
+  amount:
+    description: "Scottish aggregates tax return 6 months late penalty, minimum."
+    values:
+      2026-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.166(2), revised text read 26 December 2026; aggregates tax added from 1 April 2026 (SSI 2026/84 reg 2(c))"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/166
+    metadata:
+      unit: currency-GBP
+      label: "Scottish aggregates tax return 6 months late penalty, minimum"
+sat_late_return_12_months:
+  description: "Scottish aggregates tax return still not made 12 months after the penalty date (the day after the filing date): 5% of the tax the return would have shown, where that is more than £300 (over £6,000) (RSTPA 2014 s.167(3)). The law sets the greater of 5% and £300; the £300 cases are in sat_late_return_12_months_minimum, and each case goes in one of the two rows. The person who fails to make the return is liable, which can be a business. The higher penalty where information is deliberately withheld (s.167(2), the greater of 100% of the tax and £300) is not coded. Penalties for one return that are worked out from the tax cannot together be more than the tax (s.159(3)); that is not modelled. Revenue Scotland may reduce it for disclosure (s.175) or special circumstances (s.177); a reasonable excuse is a defence (s.178). The section covers this tax from 1 April 2026 (SSI 2026/84 reg 2(c)). The row starts then, but no such penalty can arise until 12 months after the first penalty dates. Carried forward, not a forecast."
+  metadata:
+    label: "Scottish aggregates tax return 12 months late penalty rate"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scottish aggregates tax that returns still not made 12 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Scottish aggregates tax return 12 months late penalty rate in force"
+  rate:
+    description: "Scottish aggregates tax return 12 months late penalty rate."
+    values:
+      2026-04-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.167(3), revised text read 26 December 2026; aggregates tax added from 1 April 2026 (SSI 2026/84 reg 2(c))"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/167
+    metadata:
+      unit: /1
+      label: "Scottish aggregates tax return 12 months late penalty rate"
+sat_late_return_12_months_minimum:
+  description: "Scottish aggregates tax return still not made 12 months after the penalty date (the day after the filing date), where 5% of the tax the return would have shown is £300 or less (£6,000 or less): £300 (RSTPA 2014 s.167(3)). The law sets the greater of 5% and £300; the 5% cases are in sat_late_return_12_months, and each case goes in one of the two rows. The person who fails to make the return is liable, which can be a business. The higher penalty where information is deliberately withheld (s.167(2), the greater of 100% of the tax and £300) is not coded. Penalties for one return that are worked out from the tax cannot together be more than the tax (s.159(3)); that is not modelled. Revenue Scotland may reduce it for disclosure (s.175) or special circumstances (s.177); a reasonable excuse is a defence (s.178). The section covers this tax from 1 April 2026 (SSI 2026/84 reg 2(c)). The row starts then, but no such penalty can arise until 12 months after the first penalty dates. Carried forward, not a forecast."
+  metadata:
+    label: "Scottish aggregates tax return 12 months late penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scottish aggregates tax returns still not made 12 months after the penalty date, where 5% of the tax the return would have shown is £300 or less (£6,000 or less)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Scottish aggregates tax return 12 months late penalty, minimum in force"
+  amount:
+    description: "Scottish aggregates tax return 12 months late penalty, minimum."
+    values:
+      2026-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.167(3), revised text read 26 December 2026; aggregates tax added from 1 April 2026 (SSI 2026/84 reg 2(c))"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/167
+    metadata:
+      unit: currency-GBP
+      label: "Scottish aggregates tax return 12 months late penalty, minimum"
 slft_sat_late_payment_initial:
   description: "Tax not paid by the penalty date: 1% of the unpaid tax (RSTPA 2014 s.170(2)). Scottish landfill tax (from 1 April 2015) and Scottish aggregates tax (from 1 April 2026). The person who fails to pay is liable. Revenue Scotland may reduce it for special circumstances (s.177); a reasonable excuse (s.178) or an agreed deferral (s.176) removes it, and it is set off against another penalty on the same tax (s.174). Carried forward, not a forecast."
   metadata:
@@ -873,3 +1271,135 @@ interest_on_late_payment:
           href: https://www.legislation.gov.uk/asp/2014/16/section/218
         - title: "Revenue Scotland and Tax Powers Act (Interest on Unpaid Tax and Interest Rates in General) Regulations 2015 (SSI 2015/128) regs 5 and 6"
           href: https://www.legislation.gov.uk/ssi/2015/128
+reimbursement_not_repaid:
+  description: "Penalty where a business reclaims overpaid tax in order to reimburse its customers, does not pass all of it on within 90 days, and does not repay the rest, with interest treated the same way, to Revenue Scotland within a further 30 days: 100% of the repayment due (SSI 2015/131 regs 4, 5 and 9(3)). The repayment itself is separate and is not in this row. No interest runs on this penalty. Carried forward, not a forecast."
+  metadata:
+    label: "Penalty for not repaying Revenue Scotland money meant for customers"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Repayments due to Revenue Scotland and not made in time under reimbursement arrangements, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "Penalty for not repaying Revenue Scotland money meant for customers in force"
+  rate:
+    description: "Penalty for not repaying Revenue Scotland money meant for customers."
+    values:
+      2015-04-01:
+        value: 1.0
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act (Reimbursement Arrangements) Regulations 2015 (SSI 2015/131) regs 4 to 7 and 9, in force 1 April 2015, read 26 December 2026"
+              href: https://www.legislation.gov.uk/ssi/2015/131
+    metadata:
+      unit: /1
+      label: "Penalty for not repaying Revenue Scotland money meant for customers"
+reimbursement_records_notice:
+  description: "Penalty for not complying with a Revenue Scotland notice to produce the records of customers reimbursed after a claim for overpaid tax: £300 (SSI 2015/131 regs 7(1) and 9(2)). The further penalty of up to £60 a day is a maximum and is not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Penalty for not producing reimbursement records to Revenue Scotland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Notices to produce reimbursement records not complied with"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "Penalty for not producing reimbursement records to Revenue Scotland in force"
+  amount:
+    description: "Penalty for not producing reimbursement records to Revenue Scotland."
+    values:
+      2015-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act (Reimbursement Arrangements) Regulations 2015 (SSI 2015/131) regs 4 to 7 and 9, in force 1 April 2015, read 26 December 2026"
+              href: https://www.legislation.gov.uk/ssi/2015/131
+    metadata:
+      unit: currency-GBP
+      label: "Penalty for not producing reimbursement records to Revenue Scotland"
+debtor_contact_details:
+  description: "Penalty for not complying with a Revenue Scotland notice to give the contact details of a person who owes it money: £300 (RSTPA 2014 s.231(2)). The notice can go to a company or local authority, or to a person believed to have obtained the details in the course of carrying on a business (s.227(2)); it cannot require details obtained in providing free services as or for a charity (s.227(3)). A reasonable excuse is a defence (ss.201 and 231(3)). Carried forward, not a forecast."
+  metadata:
+    label: "Penalty for not giving Revenue Scotland a debtor's contact details"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Notices for a debtor's contact details not complied with"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "Penalty for not giving Revenue Scotland a debtor's contact details in force"
+  amount:
+    description: "Penalty for not giving Revenue Scotland a debtor's contact details."
+    values:
+      2015-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 (asp 16) s.231, revised text read 26 December 2026; in force 1 April 2015 (SSI 2015/110)"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/231
+    metadata:
+      unit: currency-GBP
+      label: "Penalty for not giving Revenue Scotland a debtor's contact details"
+computer_records_obstruction:
+  description: "Penalty for obstructing a Revenue Scotland officer who checks a computer used for the firm's tax documents, or for not giving reasonable help with it: £300 (RSTPA 2014 s.151(6)). Not complying with an information notice has its own row. Carried forward, not a forecast."
+  metadata:
+    label: "Obstructing access to computer records, Revenue Scotland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Revenue Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Revenue Scotland penalties for obstructing access to computer records"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "Obstructing access to computer records, Revenue Scotland in force"
+  amount:
+    description: "Obstructing access to computer records, Revenue Scotland."
+    values:
+      2015-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Revenue Scotland and Tax Powers Act 2014 section 151(6), in force 1 April 2015"
+              href: https://www.legislation.gov.uk/asp/2014/16/section/151
+    metadata:
+      unit: currency-GBP
+      label: "Obstructing access to computer records, Revenue Scotland"

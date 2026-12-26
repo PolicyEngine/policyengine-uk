@@ -1,0 +1,576 @@
+description: "Fees a creditor pays to enforce a court judgment in Northern Ireland."
+metadata:
+  label: "Enforcement of Judgments Office (Northern Ireland)"
+# SR 2026/34, with steps to 1 April 2028; carried forward after, not a forecast. An application is a
+# fixed part for each debt plus a share of the debt above the band's lower limit. Not coded: searches,
+# copies, sale expenses, and fees on admitted or corresponding debts.
+notice_of_intent:
+  description: "Fee to lodge notice of intent to apply for enforcement of a judgment, or for recovery of a debt, for each person to be served: £33 from 1 April 2026, £34 from 1 April 2027 and £35 from 1 April 2028 (SR 2026/34, Schedule items 1 and 12). Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Judgment enforcement fee, notice of intent, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Enforcement of Judgments Office (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "People to be served with notice of intent to enforce in Northern Ireland"
+          unit: person
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Judgment enforcement fee, notice of intent, Northern Ireland in force"
+  amount:
+    description: "Judgment enforcement fee, notice of intent, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 33
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule items 1 and 12, as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+      2027-04-01:
+        value: 34
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule items 1 and 12, as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+      2028-04-01:
+        value: 35
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule items 1 and 12, as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+    metadata:
+      unit: currency-GBP
+      label: "Judgment enforcement fee, notice of intent, Northern Ireland"
+application_up_to_1000_minimum:
+  description: "Minimum fee to apply to enforce a judgment, where 25% of a debt of £1,000 or less comes to no more than the minimum: £50 from 1 April 2026, £51 from 1 April 2027 and £52 from 1 April 2028 (SR 2026/34, Schedule item 2(1)). The fee is for each respondent, and the person who applies for enforcement pays it. Other debts of £1,000 or less go in application_up_to_1000_rate. Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Judgment enforcement fee, debt up to £1,000, minimum, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Enforcement of Judgments Office (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Judgment debts of £1,000 or less charged the minimum enforcement fee in Northern Ireland"
+          unit: debt
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Judgment enforcement fee, debt up to £1,000, minimum, Northern Ireland in force"
+  amount:
+    description: "Judgment enforcement fee, debt up to £1,000, minimum, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 2(1), as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+      2027-04-01:
+        value: 51
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 2(1), as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+      2028-04-01:
+        value: 52
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 2(1), as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+    metadata:
+      unit: currency-GBP
+      label: "Judgment enforcement fee, debt up to £1,000, minimum, Northern Ireland"
+application_1000_to_3000:
+  description: "Fixed part of the fee to apply to enforce a judgment debt of more than £1,000 and up to £3,000: £287 from 1 April 2026, £293 from 1 April 2027 and £299 from 1 April 2028 (SR 2026/34, Schedule item 2(2)). The fee is for each respondent, and the person who applies for enforcement pays it. The share of the debt charged on top (12% of the part over £1,000) is in application_1000_to_3000_rate. Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Judgment enforcement fee, debt £1,000 to £3,000, fixed part, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Enforcement of Judgments Office (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Judgment debts of more than £1,000 and up to £3,000 the firm applied to enforce in Northern Ireland"
+          unit: debt
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Judgment enforcement fee, debt £1,000 to £3,000, fixed part, Northern Ireland in force"
+  amount:
+    description: "Judgment enforcement fee, debt £1,000 to £3,000, fixed part, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 287
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 2(2), as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+      2027-04-01:
+        value: 293
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 2(2), as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+      2028-04-01:
+        value: 299
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 2(2), as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+    metadata:
+      unit: currency-GBP
+      label: "Judgment enforcement fee, debt £1,000 to £3,000, fixed part, Northern Ireland"
+application_3000_to_5000:
+  description: "Fixed part of the fee to apply to enforce a judgment debt of more than £3,000 and up to £5,000: £596 from 1 April 2026, £608 from 1 April 2027 and £620 from 1 April 2028 (SR 2026/34, Schedule item 2(3)). The fee is for each respondent, and the person who applies for enforcement pays it. The share of the debt charged on top (4% of the part over £3,000) is in application_3000_to_5000_rate. Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Judgment enforcement fee, debt £3,000 to £5,000, fixed part, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Enforcement of Judgments Office (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Judgment debts of more than £3,000 and up to £5,000 the firm applied to enforce in Northern Ireland"
+          unit: debt
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Judgment enforcement fee, debt £3,000 to £5,000, fixed part, Northern Ireland in force"
+  amount:
+    description: "Judgment enforcement fee, debt £3,000 to £5,000, fixed part, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 596
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 2(3), as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+      2027-04-01:
+        value: 608
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 2(3), as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+      2028-04-01:
+        value: 620
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 2(3), as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+    metadata:
+      unit: currency-GBP
+      label: "Judgment enforcement fee, debt £3,000 to £5,000, fixed part, Northern Ireland"
+application_5000_to_10000:
+  description: "Fixed part of the fee to apply to enforce a judgment debt of more than £5,000 and up to £10,000: £693 from 1 April 2026, £707 from 1 April 2027 and £721 from 1 April 2028 (SR 2026/34, Schedule item 2(4)). The fee is for each respondent, and the person who applies for enforcement pays it. The share of the debt charged on top (3% of the part over £5,000) is in application_5000_to_10000_rate. Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Judgment enforcement fee, debt £5,000 to £10,000, fixed part, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Enforcement of Judgments Office (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Judgment debts of more than £5,000 and up to £10,000 the firm applied to enforce in Northern Ireland"
+          unit: debt
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Judgment enforcement fee, debt £5,000 to £10,000, fixed part, Northern Ireland in force"
+  amount:
+    description: "Judgment enforcement fee, debt £5,000 to £10,000, fixed part, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 693
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 2(4), as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+      2027-04-01:
+        value: 707
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 2(4), as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+      2028-04-01:
+        value: 721
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 2(4), as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+    metadata:
+      unit: currency-GBP
+      label: "Judgment enforcement fee, debt £5,000 to £10,000, fixed part, Northern Ireland"
+application_over_10000:
+  description: "Fixed part of the fee to apply to enforce a judgment debt of more than £10,000: £883 from 1 April 2026, £901 from 1 April 2027 and £919 from 1 April 2028 (SR 2026/34, Schedule item 2(5)). The fee is for each respondent, and the person who applies for enforcement pays it. The share of the debt charged on top (2% of the part over £10,000) is in application_over_10000_rate. Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Judgment enforcement fee, debt over £10,000, fixed part, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Enforcement of Judgments Office (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Judgment debts of more than £10,000 the firm applied to enforce in Northern Ireland"
+          unit: debt
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Judgment enforcement fee, debt over £10,000, fixed part, Northern Ireland in force"
+  amount:
+    description: "Judgment enforcement fee, debt over £10,000, fixed part, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 883
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 2(5), as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+      2027-04-01:
+        value: 901
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 2(5), as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+      2028-04-01:
+        value: 919
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 2(5), as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+    metadata:
+      unit: currency-GBP
+      label: "Judgment enforcement fee, debt over £10,000, fixed part, Northern Ireland"
+application_up_to_1000_rate:
+  description: "Fee to apply to enforce a judgment debt of £1,000 or less: 25% of the debt, where that is more than the minimum fee (SR 2026/34, Schedule item 2(1)), from 1 April 2026. The fee is for each respondent, and the person who applies for enforcement pays it. Debts charged the minimum go in application_up_to_1000_minimum. Carried forward, not a forecast."
+  metadata:
+    label: "Judgment enforcement fee, debt up to £1,000, share of the debt, Northern Ireland"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Enforcement of Judgments Office (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Judgment debts of £1,000 or less above the minimum fee that the firm applied to enforce in Northern Ireland, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Judgment enforcement fee, debt up to £1,000, share of the debt, Northern Ireland in force"
+  rate:
+    description: "Judgment enforcement fee, debt up to £1,000, share of the debt, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 0.25
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 2(1), as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+    metadata:
+      unit: /1
+      label: "Judgment enforcement fee, debt up to £1,000, share of the debt, Northern Ireland"
+application_1000_to_3000_rate:
+  description: "Share of the debt charged, on top of the fixed part, to apply to enforce a judgment debt of more than £1,000 and up to £3,000: 12% of the part over £1,000 (SR 2026/34, Schedule item 2(2)), from 1 April 2026. The fee is for each respondent, and the person who applies for enforcement pays it. The fixed part is in application_1000_to_3000. Carried forward, not a forecast."
+  metadata:
+    label: "Judgment enforcement fee, debt of more than £1,000 and up to £3,000, share of the debt, Northern Ireland"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Enforcement of Judgments Office (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Parts over £1,000 of judgment debts of more than £1,000 and up to £3,000 that the firm applied to enforce in Northern Ireland, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Judgment enforcement fee, debt of more than £1,000 and up to £3,000, share of the debt, Northern Ireland in force"
+  rate:
+    description: "Judgment enforcement fee, debt of more than £1,000 and up to £3,000, share of the debt, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 0.12
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 2(2), as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+    metadata:
+      unit: /1
+      label: "Judgment enforcement fee, debt of more than £1,000 and up to £3,000, share of the debt, Northern Ireland"
+application_3000_to_5000_rate:
+  description: "Share of the debt charged, on top of the fixed part, to apply to enforce a judgment debt of more than £3,000 and up to £5,000: 4% of the part over £3,000 (SR 2026/34, Schedule item 2(3)), from 1 April 2026. The fee is for each respondent, and the person who applies for enforcement pays it. The fixed part is in application_3000_to_5000. Carried forward, not a forecast."
+  metadata:
+    label: "Judgment enforcement fee, debt of more than £3,000 and up to £5,000, share of the debt, Northern Ireland"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Enforcement of Judgments Office (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Parts over £3,000 of judgment debts of more than £3,000 and up to £5,000 that the firm applied to enforce in Northern Ireland, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Judgment enforcement fee, debt of more than £3,000 and up to £5,000, share of the debt, Northern Ireland in force"
+  rate:
+    description: "Judgment enforcement fee, debt of more than £3,000 and up to £5,000, share of the debt, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 0.04
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 2(3), as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+    metadata:
+      unit: /1
+      label: "Judgment enforcement fee, debt of more than £3,000 and up to £5,000, share of the debt, Northern Ireland"
+application_5000_to_10000_rate:
+  description: "Share of the debt charged, on top of the fixed part, to apply to enforce a judgment debt of more than £5,000 and up to £10,000: 3% of the part over £5,000 (SR 2026/34, Schedule item 2(4)), from 1 April 2026. The fee is for each respondent, and the person who applies for enforcement pays it. The fixed part is in application_5000_to_10000. Carried forward, not a forecast."
+  metadata:
+    label: "Judgment enforcement fee, debt of more than £5,000 and up to £10,000, share of the debt, Northern Ireland"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Enforcement of Judgments Office (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Parts over £5,000 of judgment debts of more than £5,000 and up to £10,000 that the firm applied to enforce in Northern Ireland, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Judgment enforcement fee, debt of more than £5,000 and up to £10,000, share of the debt, Northern Ireland in force"
+  rate:
+    description: "Judgment enforcement fee, debt of more than £5,000 and up to £10,000, share of the debt, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 0.03
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 2(4), as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+    metadata:
+      unit: /1
+      label: "Judgment enforcement fee, debt of more than £5,000 and up to £10,000, share of the debt, Northern Ireland"
+application_over_10000_rate:
+  description: "Share of the debt charged, on top of the fixed part, to apply to enforce a judgment debt of more than £10,000: 2% of the part over £10,000 (SR 2026/34, Schedule item 2(5)), from 1 April 2026. The fee is for each respondent, and the person who applies for enforcement pays it. The fixed part is in application_over_10000. Carried forward, not a forecast."
+  metadata:
+    label: "Judgment enforcement fee, debt of more than £10,000, share of the debt, Northern Ireland"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Enforcement of Judgments Office (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Parts over £10,000 of judgment debts of more than £10,000 that the firm applied to enforce in Northern Ireland, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Judgment enforcement fee, debt of more than £10,000, share of the debt, Northern Ireland in force"
+  rate:
+    description: "Judgment enforcement fee, debt of more than £10,000, share of the debt, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 0.02
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 2(5), as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+    metadata:
+      unit: /1
+      label: "Judgment enforcement fee, debt of more than £10,000, share of the debt, Northern Ireland"
+custody_warrant_report:
+  description: "Fee to lodge a preliminary application under article 23(1) of the Judgments Enforcement (Northern Ireland) Order 1981, with one copy of the report, for each respondent: £244 from 1 April 2026, £249 from 1 April 2027 and £254 from 1 April 2028 (SR 2026/34, Schedule item 3). It can be made only where more than £3,000 is due under the judgment. Where the firm then applies to enforce the judgment under article 22, the fee on that application is reduced by the sum paid here, so do not enter here an application that was followed by an article 22 application: its cost is already in the application_* rows. Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Judgment enforcement fee, preliminary application and report, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Enforcement of Judgments Office (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Respondents to article 23(1) applications in Northern Ireland that were not followed by an application to enforce"
+          unit: respondent
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Judgment enforcement fee, preliminary application and report, Northern Ireland in force"
+  amount:
+    description: "Judgment enforcement fee, preliminary application and report, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 244
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 3, as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+      2027-04-01:
+        value: 249
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 3, as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+      2028-04-01:
+        value: 254
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 3, as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+    metadata:
+      unit: currency-GBP
+      label: "Judgment enforcement fee, preliminary application and report, Northern Ireland"
+repossession_of_land:
+  description: "Fee to lodge an application for repossession of land: £840 from 1 April 2026, £857 from 1 April 2027 and £874 from 1 April 2028 (SR 2026/34, Schedule item 4). Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Judgment enforcement fee, repossession of land, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Enforcement of Judgments Office (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Applications for repossession of land in Northern Ireland"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Judgment enforcement fee, repossession of land, Northern Ireland in force"
+  amount:
+    description: "Judgment enforcement fee, repossession of land, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 840
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 4, as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+      2027-04-01:
+        value: 857
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 4, as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+      2028-04-01:
+        value: 874
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 4, as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+    metadata:
+      unit: currency-GBP
+      label: "Judgment enforcement fee, repossession of land, Northern Ireland"
+restitution_of_goods:
+  description: "Fee to lodge an application for restitution of goods: £269 from 1 April 2026, £274 from 1 April 2027 and £279 from 1 April 2028 (SR 2026/34, Schedule item 5). Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Judgment enforcement fee, restitution of goods, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Enforcement of Judgments Office (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Applications for restitution of goods in Northern Ireland"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Judgment enforcement fee, restitution of goods, Northern Ireland in force"
+  amount:
+    description: "Judgment enforcement fee, restitution of goods, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 269
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 5, as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+      2027-04-01:
+        value: 274
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 5, as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+      2028-04-01:
+        value: 279
+        metadata:
+          reference:
+            - title: "Judgment Enforcement Fees Order (Northern Ireland) 1996 Schedule item 5, as substituted by SR 2026/34 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/34/made
+    metadata:
+      unit: currency-GBP
+      label: "Judgment enforcement fee, restitution of goods, Northern Ireland"

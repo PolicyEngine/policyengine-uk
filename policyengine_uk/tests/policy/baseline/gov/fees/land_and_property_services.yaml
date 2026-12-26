@@ -334,3 +334,719 @@
     firm_ni_land_registration_fees_other_paid: [1000]
   output:
     firm_fee_body__land_and_property_services: [1000]
+
+- name: NI first registration (Form 1), electronic, still the old amount in 2028 because the new one starts on 28 June 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__first_registration_electronic: [3]
+  output:
+    # 3 x 110 = 330.
+    firm_fee__land_and_property_services__first_registration_electronic: [330]
+
+- name: NI first registration (Form 1), electronic, the amount from 28 June 2028.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__first_registration_electronic: [3]
+  output:
+    # 3 x 90 = 270.
+    firm_fee__land_and_property_services__first_registration_electronic: [270]
+
+- name: NI first registration (Form 1), paper, unchanged after 28 June 2028.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__first_registration_paper: [3]
+  output:
+    # 3 x 140 = 420.
+    firm_fee__land_and_property_services__first_registration_paper: [420]
+
+- name: land_and_property_services.scale_2028_up_to_50k_paper, 3 units in 2029.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_up_to_50k_paper: [3]
+  output:
+    # 3 x 95 = 285. SR 2026/224 Schedule 1 Part 1 item 1.
+    firm_fee__land_and_property_services__scale_2028_up_to_50k_paper: [285]
+
+- name: land_and_property_services.scale_2028_up_to_50k_paper, nothing in 2028, before it starts on 2028-06-28.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_up_to_50k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_up_to_50k_paper: [0]
+
+- name: land_and_property_services.scale_2028_up_to_50k_paper, nothing for a firm in England.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__land_and_property_services__scale_2028_up_to_50k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_up_to_50k_paper: [0]
+
+- name: land_and_property_services.scale_2028_up_to_50k_electronic, 3 units in 2029.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_up_to_50k_electronic: [3]
+  output:
+    # 3 x 70 = 210. SR 2026/224 Schedule 1 Part 1 item 1.
+    firm_fee__land_and_property_services__scale_2028_up_to_50k_electronic: [210]
+
+- name: land_and_property_services.scale_2028_up_to_50k_electronic, nothing in 2028, before it starts on 2028-06-28.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_up_to_50k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_up_to_50k_electronic: [0]
+
+- name: land_and_property_services.scale_2028_up_to_50k_electronic, nothing for a firm in England.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__land_and_property_services__scale_2028_up_to_50k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_up_to_50k_electronic: [0]
+
+- name: land_and_property_services.scale_2028_50k_to_100k_paper, 3 units in 2029.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_50k_to_100k_paper: [3]
+  output:
+    # 3 x 150 = 450. SR 2026/224 Schedule 1 Part 1 item 1.
+    firm_fee__land_and_property_services__scale_2028_50k_to_100k_paper: [450]
+
+- name: land_and_property_services.scale_2028_50k_to_100k_paper, nothing in 2028, before it starts on 2028-06-28.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_50k_to_100k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_50k_to_100k_paper: [0]
+
+- name: land_and_property_services.scale_2028_50k_to_100k_paper, nothing for a firm in England.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__land_and_property_services__scale_2028_50k_to_100k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_50k_to_100k_paper: [0]
+
+- name: land_and_property_services.scale_2028_50k_to_100k_electronic, 3 units in 2029.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_50k_to_100k_electronic: [3]
+  output:
+    # 3 x 110 = 330. SR 2026/224 Schedule 1 Part 1 item 1.
+    firm_fee__land_and_property_services__scale_2028_50k_to_100k_electronic: [330]
+
+- name: land_and_property_services.scale_2028_50k_to_100k_electronic, nothing in 2028, before it starts on 2028-06-28.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_50k_to_100k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_50k_to_100k_electronic: [0]
+
+- name: land_and_property_services.scale_2028_50k_to_100k_electronic, nothing for a firm in England.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__land_and_property_services__scale_2028_50k_to_100k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_50k_to_100k_electronic: [0]
+
+- name: land_and_property_services.scale_2028_100k_to_150k_paper, 3 units in 2029.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_100k_to_150k_paper: [3]
+  output:
+    # 3 x 230 = 690. SR 2026/224 Schedule 1 Part 1 item 1.
+    firm_fee__land_and_property_services__scale_2028_100k_to_150k_paper: [690]
+
+- name: land_and_property_services.scale_2028_100k_to_150k_paper, nothing in 2028, before it starts on 2028-06-28.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_100k_to_150k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_100k_to_150k_paper: [0]
+
+- name: land_and_property_services.scale_2028_100k_to_150k_paper, nothing for a firm in England.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__land_and_property_services__scale_2028_100k_to_150k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_100k_to_150k_paper: [0]
+
+- name: land_and_property_services.scale_2028_100k_to_150k_electronic, 3 units in 2029.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_100k_to_150k_electronic: [3]
+  output:
+    # 3 x 170 = 510. SR 2026/224 Schedule 1 Part 1 item 1.
+    firm_fee__land_and_property_services__scale_2028_100k_to_150k_electronic: [510]
+
+- name: land_and_property_services.scale_2028_100k_to_150k_electronic, nothing in 2028, before it starts on 2028-06-28.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_100k_to_150k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_100k_to_150k_electronic: [0]
+
+- name: land_and_property_services.scale_2028_100k_to_150k_electronic, nothing for a firm in England.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__land_and_property_services__scale_2028_100k_to_150k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_100k_to_150k_electronic: [0]
+
+- name: land_and_property_services.scale_2028_150k_to_200k_paper, 3 units in 2029.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_150k_to_200k_paper: [3]
+  output:
+    # 3 x 330 = 990. SR 2026/224 Schedule 1 Part 1 item 1.
+    firm_fee__land_and_property_services__scale_2028_150k_to_200k_paper: [990]
+
+- name: land_and_property_services.scale_2028_150k_to_200k_paper, nothing in 2028, before it starts on 2028-06-28.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_150k_to_200k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_150k_to_200k_paper: [0]
+
+- name: land_and_property_services.scale_2028_150k_to_200k_paper, nothing for a firm in England.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__land_and_property_services__scale_2028_150k_to_200k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_150k_to_200k_paper: [0]
+
+- name: land_and_property_services.scale_2028_150k_to_200k_electronic, 3 units in 2029.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_150k_to_200k_electronic: [3]
+  output:
+    # 3 x 250 = 750. SR 2026/224 Schedule 1 Part 1 item 1.
+    firm_fee__land_and_property_services__scale_2028_150k_to_200k_electronic: [750]
+
+- name: land_and_property_services.scale_2028_150k_to_200k_electronic, nothing in 2028, before it starts on 2028-06-28.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_150k_to_200k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_150k_to_200k_electronic: [0]
+
+- name: land_and_property_services.scale_2028_150k_to_200k_electronic, nothing for a firm in England.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__land_and_property_services__scale_2028_150k_to_200k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_150k_to_200k_electronic: [0]
+
+- name: land_and_property_services.scale_2028_200k_to_250k_paper, 3 units in 2029.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_200k_to_250k_paper: [3]
+  output:
+    # 3 x 460 = 1,380. SR 2026/224 Schedule 1 Part 1 item 1.
+    firm_fee__land_and_property_services__scale_2028_200k_to_250k_paper: [1380]
+
+- name: land_and_property_services.scale_2028_200k_to_250k_paper, nothing in 2028, before it starts on 2028-06-28.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_200k_to_250k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_200k_to_250k_paper: [0]
+
+- name: land_and_property_services.scale_2028_200k_to_250k_paper, nothing for a firm in England.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__land_and_property_services__scale_2028_200k_to_250k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_200k_to_250k_paper: [0]
+
+- name: land_and_property_services.scale_2028_200k_to_250k_electronic, 3 units in 2029.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_200k_to_250k_electronic: [3]
+  output:
+    # 3 x 340 = 1,020. SR 2026/224 Schedule 1 Part 1 item 1.
+    firm_fee__land_and_property_services__scale_2028_200k_to_250k_electronic: [1020]
+
+- name: land_and_property_services.scale_2028_200k_to_250k_electronic, nothing in 2028, before it starts on 2028-06-28.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_200k_to_250k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_200k_to_250k_electronic: [0]
+
+- name: land_and_property_services.scale_2028_200k_to_250k_electronic, nothing for a firm in England.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__land_and_property_services__scale_2028_200k_to_250k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_200k_to_250k_electronic: [0]
+
+- name: land_and_property_services.scale_2028_250k_to_300k_paper, 3 units in 2029.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_250k_to_300k_paper: [3]
+  output:
+    # 3 x 590 = 1,770. SR 2026/224 Schedule 1 Part 1 item 1.
+    firm_fee__land_and_property_services__scale_2028_250k_to_300k_paper: [1770]
+
+- name: land_and_property_services.scale_2028_250k_to_300k_paper, nothing in 2028, before it starts on 2028-06-28.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_250k_to_300k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_250k_to_300k_paper: [0]
+
+- name: land_and_property_services.scale_2028_250k_to_300k_paper, nothing for a firm in England.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__land_and_property_services__scale_2028_250k_to_300k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_250k_to_300k_paper: [0]
+
+- name: land_and_property_services.scale_2028_250k_to_300k_electronic, 3 units in 2029.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_250k_to_300k_electronic: [3]
+  output:
+    # 3 x 440 = 1,320. SR 2026/224 Schedule 1 Part 1 item 1.
+    firm_fee__land_and_property_services__scale_2028_250k_to_300k_electronic: [1320]
+
+- name: land_and_property_services.scale_2028_250k_to_300k_electronic, nothing in 2028, before it starts on 2028-06-28.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_250k_to_300k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_250k_to_300k_electronic: [0]
+
+- name: land_and_property_services.scale_2028_250k_to_300k_electronic, nothing for a firm in England.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__land_and_property_services__scale_2028_250k_to_300k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_250k_to_300k_electronic: [0]
+
+- name: land_and_property_services.scale_2028_300k_to_500k_paper, 3 units in 2029.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_300k_to_500k_paper: [3]
+  output:
+    # 3 x 740 = 2,220. SR 2026/224 Schedule 1 Part 1 item 1.
+    firm_fee__land_and_property_services__scale_2028_300k_to_500k_paper: [2220]
+
+- name: land_and_property_services.scale_2028_300k_to_500k_paper, nothing in 2028, before it starts on 2028-06-28.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_300k_to_500k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_300k_to_500k_paper: [0]
+
+- name: land_and_property_services.scale_2028_300k_to_500k_paper, nothing for a firm in England.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__land_and_property_services__scale_2028_300k_to_500k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_300k_to_500k_paper: [0]
+
+- name: land_and_property_services.scale_2028_300k_to_500k_electronic, 3 units in 2029.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_300k_to_500k_electronic: [3]
+  output:
+    # 3 x 550 = 1,650. SR 2026/224 Schedule 1 Part 1 item 1.
+    firm_fee__land_and_property_services__scale_2028_300k_to_500k_electronic: [1650]
+
+- name: land_and_property_services.scale_2028_300k_to_500k_electronic, nothing in 2028, before it starts on 2028-06-28.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_300k_to_500k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_300k_to_500k_electronic: [0]
+
+- name: land_and_property_services.scale_2028_300k_to_500k_electronic, nothing for a firm in England.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__land_and_property_services__scale_2028_300k_to_500k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_300k_to_500k_electronic: [0]
+
+- name: land_and_property_services.scale_2028_500k_to_750k_paper, 3 units in 2029.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_500k_to_750k_paper: [3]
+  output:
+    # 3 x 890 = 2,670. SR 2026/224 Schedule 1 Part 1 item 1.
+    firm_fee__land_and_property_services__scale_2028_500k_to_750k_paper: [2670]
+
+- name: land_and_property_services.scale_2028_500k_to_750k_paper, nothing in 2028, before it starts on 2028-06-28.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_500k_to_750k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_500k_to_750k_paper: [0]
+
+- name: land_and_property_services.scale_2028_500k_to_750k_paper, nothing for a firm in England.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__land_and_property_services__scale_2028_500k_to_750k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_500k_to_750k_paper: [0]
+
+- name: land_and_property_services.scale_2028_500k_to_750k_electronic, 3 units in 2029.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_500k_to_750k_electronic: [3]
+  output:
+    # 3 x 670 = 2,010. SR 2026/224 Schedule 1 Part 1 item 1.
+    firm_fee__land_and_property_services__scale_2028_500k_to_750k_electronic: [2010]
+
+- name: land_and_property_services.scale_2028_500k_to_750k_electronic, nothing in 2028, before it starts on 2028-06-28.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_500k_to_750k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_500k_to_750k_electronic: [0]
+
+- name: land_and_property_services.scale_2028_500k_to_750k_electronic, nothing for a firm in England.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__land_and_property_services__scale_2028_500k_to_750k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_500k_to_750k_electronic: [0]
+
+- name: land_and_property_services.scale_2028_750k_to_1m_paper, 3 units in 2029.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_750k_to_1m_paper: [3]
+  output:
+    # 3 x 1,060 = 3,180. SR 2026/224 Schedule 1 Part 1 item 1.
+    firm_fee__land_and_property_services__scale_2028_750k_to_1m_paper: [3180]
+
+- name: land_and_property_services.scale_2028_750k_to_1m_paper, nothing in 2028, before it starts on 2028-06-28.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_750k_to_1m_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_750k_to_1m_paper: [0]
+
+- name: land_and_property_services.scale_2028_750k_to_1m_paper, nothing for a firm in England.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__land_and_property_services__scale_2028_750k_to_1m_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_750k_to_1m_paper: [0]
+
+- name: land_and_property_services.scale_2028_750k_to_1m_electronic, 3 units in 2029.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_750k_to_1m_electronic: [3]
+  output:
+    # 3 x 800 = 2,400. SR 2026/224 Schedule 1 Part 1 item 1.
+    firm_fee__land_and_property_services__scale_2028_750k_to_1m_electronic: [2400]
+
+- name: land_and_property_services.scale_2028_750k_to_1m_electronic, nothing in 2028, before it starts on 2028-06-28.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_750k_to_1m_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_750k_to_1m_electronic: [0]
+
+- name: land_and_property_services.scale_2028_750k_to_1m_electronic, nothing for a firm in England.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__land_and_property_services__scale_2028_750k_to_1m_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_750k_to_1m_electronic: [0]
+
+- name: land_and_property_services.scale_2028_over_1m_paper, 3 units in 2029.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_over_1m_paper: [3]
+  output:
+    # 3 x 1,250 = 3,750. SR 2026/224 Schedule 1 Part 1 item 1.
+    firm_fee__land_and_property_services__scale_2028_over_1m_paper: [3750]
+
+- name: land_and_property_services.scale_2028_over_1m_paper, nothing in 2028, before it starts on 2028-06-28.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_over_1m_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_over_1m_paper: [0]
+
+- name: land_and_property_services.scale_2028_over_1m_paper, nothing for a firm in England.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__land_and_property_services__scale_2028_over_1m_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_over_1m_paper: [0]
+
+- name: land_and_property_services.scale_2028_over_1m_electronic, 3 units in 2029.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_over_1m_electronic: [3]
+  output:
+    # 3 x 940 = 2,820. SR 2026/224 Schedule 1 Part 1 item 1.
+    firm_fee__land_and_property_services__scale_2028_over_1m_electronic: [2820]
+
+- name: land_and_property_services.scale_2028_over_1m_electronic, nothing in 2028, before it starts on 2028-06-28.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_2028_over_1m_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_over_1m_electronic: [0]
+
+- name: land_and_property_services.scale_2028_over_1m_electronic, nothing for a firm in England.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__land_and_property_services__scale_2028_over_1m_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_2028_over_1m_electronic: [0]
+
+- name: land_and_property_services.scale_up_to_20k_paper, nothing in 2029, after the scale is replaced on 28 June 2028.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_up_to_20k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_up_to_20k_paper: [0]
+
+- name: land_and_property_services.scale_up_to_20k_electronic, nothing in 2029, after the scale is replaced on 28 June 2028.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_up_to_20k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_up_to_20k_electronic: [0]
+
+- name: land_and_property_services.scale_20k_to_80k_paper, nothing in 2029, after the scale is replaced on 28 June 2028.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_20k_to_80k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_20k_to_80k_paper: [0]
+
+- name: land_and_property_services.scale_20k_to_80k_electronic, nothing in 2029, after the scale is replaced on 28 June 2028.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_20k_to_80k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_20k_to_80k_electronic: [0]
+
+- name: land_and_property_services.scale_80k_to_100k_paper, nothing in 2029, after the scale is replaced on 28 June 2028.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_80k_to_100k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_80k_to_100k_paper: [0]
+
+- name: land_and_property_services.scale_80k_to_100k_electronic, nothing in 2029, after the scale is replaced on 28 June 2028.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_80k_to_100k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_80k_to_100k_electronic: [0]
+
+- name: land_and_property_services.scale_100k_to_150k_paper, nothing in 2029, after the scale is replaced on 28 June 2028.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_100k_to_150k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_100k_to_150k_paper: [0]
+
+- name: land_and_property_services.scale_100k_to_150k_electronic, nothing in 2029, after the scale is replaced on 28 June 2028.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_100k_to_150k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_100k_to_150k_electronic: [0]
+
+- name: land_and_property_services.scale_150k_to_200k_paper, nothing in 2029, after the scale is replaced on 28 June 2028.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_150k_to_200k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_150k_to_200k_paper: [0]
+
+- name: land_and_property_services.scale_150k_to_200k_electronic, nothing in 2029, after the scale is replaced on 28 June 2028.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_150k_to_200k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_150k_to_200k_electronic: [0]
+
+- name: land_and_property_services.scale_200k_to_250k_paper, nothing in 2029, after the scale is replaced on 28 June 2028.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_200k_to_250k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_200k_to_250k_paper: [0]
+
+- name: land_and_property_services.scale_200k_to_250k_electronic, nothing in 2029, after the scale is replaced on 28 June 2028.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_200k_to_250k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_200k_to_250k_electronic: [0]
+
+- name: land_and_property_services.scale_over_250k_paper, nothing in 2029, after the scale is replaced on 28 June 2028.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_over_250k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_over_250k_paper: [0]
+
+- name: land_and_property_services.scale_over_250k_electronic, nothing in 2029, after the scale is replaced on 28 June 2028.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_over_250k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_over_250k_electronic: [0]

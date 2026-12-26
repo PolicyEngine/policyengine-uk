@@ -38,7 +38,7 @@ england_wales_duty_of_care:
       unit: currency-GBP
       label: "Waste duty of care fixed penalty, England and Wales"
 england_wales_carrier_authority:
-  description: "Fixed penalty for not producing authority to transport controlled waste (waste carrier registration), England and Wales: £300, entered only for notices given to the business; a notice given to an employed driver is the driver's (Control of Pollution (Amendment) Act 1989 s.5B(9)), fully in force from 15 March 2007. The authority may accept a lesser amount paid early (s.5B(11)); that is not modelled. Carried forward, not a forecast."
+  description: "Fixed penalty for not producing authority to transport controlled waste (waste carrier registration), England and Wales: £300, entered only for notices given to the business; a notice given to an employed driver is the driver's (Control of Pollution (Amendment) Act 1989 s.5B(9)), fully in force from 15 March 2007. The authority may accept a lesser amount paid early (s.5B(11)); that is not modelled. From 22 July 2027 the 1989 Act ceases to have effect in England (SI 2026/873 reg 23(1)), except for carriers, brokers and dealers whose old registration still runs (reg 30(4)). The row covers both nations and Wales keeps the penalty, so it stays on; from that date enter a notice given in England only if it falls under that exception. Carried forward, not a forecast."
   metadata:
     label: "Waste carrier authority fixed penalty, England and Wales"
     fee:

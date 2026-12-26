@@ -1,0 +1,500 @@
+description: "Penalties under the Vehicle Emissions Trading Schemes, which set zero-emission targets for car and van makers."
+metadata:
+  label: "Vehicle Emissions Trading Schemes administrator (civil penalties)"
+# SI 2023/1394 arts 97 to 106. The administrator may waive or lower any of them (art 96).
+# Publication and a block on trading are penalties too, but carry no sum.
+payment_unpaid:
+  description: "Vehicle Emissions Trading Schemes penalty for not making the payment due under a payment notice: the amount in the notice that remains outstanding (SI 2023/1394 art 97(2)(a)(i)). The payment itself is in the four Department for Transport payment rows (department_for_transport). Art 97 does not say whether paying the penalty settles the payment. The duty to make the payment has no end stated (arts 28(5), 39(6), 60(6), 71(6)), and a block lasts until the failure is remedied and the penalty is paid (art 95(1)). So enter here only an amount the administrator charged as a penalty. The administrator may waive or lower it (art 96). Enter only penalties charged in full. In 2024 the Order extended to Great Britain and counted vehicles first registered there; since 1 January 2025 it extends to Northern Ireland and counts vehicles first registered in the United Kingdom (arts 2(3) and 3(2)). In force from 3 January 2024 (art 1(b)). Carried forward, not a forecast."
+  metadata:
+    label: "Vehicle Emissions Trading Schemes unpaid payment penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "The Vehicle Emissions Trading Schemes administrator"
+      nations: UK
+      units:
+        input:
+          label: "Vehicle Emissions Trading Schemes payments left outstanding after the payment notice fell due, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-01-03: true
+    metadata:
+      unit: bool
+      label: "Vehicle Emissions Trading Schemes unpaid payment penalty in force"
+  rate:
+    description: "Vehicle Emissions Trading Schemes unpaid payment penalty."
+    values:
+      2024-01-03:
+        value: 1
+        metadata:
+          reference:
+            - title: "Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 97, in force 3 January 2024"
+              href: https://www.legislation.gov.uk/uksi/2023/1394/article/97
+    metadata:
+      unit: /1
+      label: "Vehicle Emissions Trading Schemes unpaid payment penalty"
+payment_unpaid_daily:
+  description: "Vehicle Emissions Trading Schemes daily penalty for not making the payment due under a payment notice, the fixed part: £750 a day from the day after it was due (SI 2023/1394 art 97(2)(a)(ii)). The part that is a share of the payment is in payment_unpaid_daily_share; both apply. The administrator may waive or lower it (art 96). Enter only penalties charged in full. In 2024 the Order extended to Great Britain and counted vehicles first registered there; since 1 January 2025 it extends to Northern Ireland and counts vehicles first registered in the United Kingdom (arts 2(3) and 3(2)). In force from 3 January 2024 (art 1(b)). Carried forward, not a forecast."
+  metadata:
+    label: "Vehicle Emissions Trading Schemes unpaid payment daily penalty, fixed part"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The Vehicle Emissions Trading Schemes administrator"
+      nations: UK
+      units:
+        input:
+          label: "Days a Vehicle Emissions Trading Schemes payment was overdue"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-01-03: true
+    metadata:
+      unit: bool
+      label: "Vehicle Emissions Trading Schemes unpaid payment daily penalty, fixed part in force"
+  amount:
+    description: "Vehicle Emissions Trading Schemes unpaid payment daily penalty, fixed part."
+    values:
+      2024-01-03:
+        value: 750
+        metadata:
+          reference:
+            - title: "Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 97, in force 3 January 2024"
+              href: https://www.legislation.gov.uk/uksi/2023/1394/article/97
+    metadata:
+      unit: currency-GBP
+      label: "Vehicle Emissions Trading Schemes unpaid payment daily penalty, fixed part"
+payment_unpaid_daily_share:
+  description: "Vehicle Emissions Trading Schemes daily penalty for not making the payment due under a payment notice, the part that is a share: 0.75% a day of the amount specified in the notice, from the day after it was due (SI 2023/1394 art 97(2)(a)(ii)). Enter the amount in the notice times the days overdue. The fixed £750 a day is in payment_unpaid_daily; both apply. The administrator may waive or lower it (art 96). Enter only penalties charged in full. In 2024 the Order extended to Great Britain and counted vehicles first registered there; since 1 January 2025 it extends to Northern Ireland and counts vehicles first registered in the United Kingdom (arts 2(3) and 3(2)). In force from 3 January 2024 (art 1(b)). Carried forward, not a forecast."
+  metadata:
+    label: "Vehicle Emissions Trading Schemes unpaid payment daily penalty, share of the payment"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "The Vehicle Emissions Trading Schemes administrator"
+      nations: UK
+      units:
+        input:
+          label: "Amount in the payment notice times days overdue, in pound-days"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-01-03: true
+    metadata:
+      unit: bool
+      label: "Vehicle Emissions Trading Schemes unpaid payment daily penalty, share of the payment in force"
+  rate:
+    description: "Vehicle Emissions Trading Schemes unpaid payment daily penalty, share of the payment."
+    values:
+      2024-01-03:
+        value: 0.0075
+        metadata:
+          reference:
+            - title: "Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 97, in force 3 January 2024"
+              href: https://www.legislation.gov.uk/uksi/2023/1394/article/97
+    metadata:
+      unit: /1
+      label: "Vehicle Emissions Trading Schemes unpaid payment daily penalty, share of the payment"
+vehicle_information_failure:
+  description: "Vehicle Emissions Trading Schemes penalty for not providing, or giving false or misleading, information of the listed kinds about vehicles: £7,500 for each failure (SI 2023/1394 arts 98(2)(a)(i), 105(2)(a)(i), 105(4)(a)(i) and (b)(i), 106(2)(a)(i) and 106(4)(a)(i) and (b)(i)). The sums for each vehicle are in vehicle_information_failure_car and vehicle_information_failure_van; they are added. The administrator may waive or lower it (art 96). Enter only penalties charged in full. In 2024 the Order extended to Great Britain and counted vehicles first registered there; since 1 January 2025 it extends to Northern Ireland and counts vehicles first registered in the United Kingdom (arts 2(3) and 3(2)). In force from 3 January 2024 (art 1(b)). Carried forward, not a forecast."
+  metadata:
+    label: "Vehicle Emissions Trading Schemes vehicle information penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The Vehicle Emissions Trading Schemes administrator"
+      nations: UK
+      units:
+        input:
+          label: "Vehicle Emissions Trading Schemes vehicle information failures"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-01-03: true
+    metadata:
+      unit: bool
+      label: "Vehicle Emissions Trading Schemes vehicle information penalty in force"
+  amount:
+    description: "Vehicle Emissions Trading Schemes vehicle information penalty."
+    values:
+      2024-01-03:
+        value: 7500
+        metadata:
+          reference:
+            - title: "Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 98, 105 and 106, in force 3 January 2024"
+              href: https://www.legislation.gov.uk/uksi/2023/1394/article/98
+    metadata:
+      unit: currency-GBP
+      label: "Vehicle Emissions Trading Schemes vehicle information penalty"
+vehicle_information_failure_car:
+  description: "Vehicle Emissions Trading Schemes penalty for each car, or each zero-emission special purpose vehicle of category M1, that a vehicle information failure relates to: £15,000 (SI 2023/1394 arts 98(2)(a)(ii) and (iii), 105 and 106). The administrator may waive or lower it (art 96). Enter only penalties charged in full. In 2024 the Order extended to Great Britain and counted vehicles first registered there; since 1 January 2025 it extends to Northern Ireland and counts vehicles first registered in the United Kingdom (arts 2(3) and 3(2)). In force from 3 January 2024 (art 1(b)). Carried forward, not a forecast."
+  metadata:
+    label: "Vehicle Emissions Trading Schemes vehicle information penalty, each car"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The Vehicle Emissions Trading Schemes administrator"
+      nations: UK
+      units:
+        input:
+          label: "Cars and zero-emission M1 special purpose vehicles that an information failure relates to"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-01-03: true
+    metadata:
+      unit: bool
+      label: "Vehicle Emissions Trading Schemes vehicle information penalty, each car in force"
+  amount:
+    description: "Vehicle Emissions Trading Schemes vehicle information penalty, each car."
+    values:
+      2024-01-03:
+        value: 15000
+        metadata:
+          reference:
+            - title: "Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 98, 105 and 106, in force 3 January 2024"
+              href: https://www.legislation.gov.uk/uksi/2023/1394/article/98
+    metadata:
+      unit: currency-GBP
+      label: "Vehicle Emissions Trading Schemes vehicle information penalty, each car"
+vehicle_information_failure_van:
+  description: "Vehicle Emissions Trading Schemes penalty for each van, or each zero-emission special purpose vehicle of category N1 or of category N2 within the definition of a van, that a vehicle information failure relates to: £18,000 (SI 2023/1394 arts 98(2)(a)(iv) and (v), 105 and 106). The administrator may waive or lower it (art 96). Enter only penalties charged in full. In 2024 the Order extended to Great Britain and counted vehicles first registered there; since 1 January 2025 it extends to Northern Ireland and counts vehicles first registered in the United Kingdom (arts 2(3) and 3(2)). In force from 3 January 2024 (art 1(b)). Carried forward, not a forecast."
+  metadata:
+    label: "Vehicle Emissions Trading Schemes vehicle information penalty, each van"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The Vehicle Emissions Trading Schemes administrator"
+      nations: UK
+      units:
+        input:
+          label: "Vans and zero-emission N1 or N2 special purpose vehicles that an information failure relates to"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-01-03: true
+    metadata:
+      unit: bool
+      label: "Vehicle Emissions Trading Schemes vehicle information penalty, each van in force"
+  amount:
+    description: "Vehicle Emissions Trading Schemes vehicle information penalty, each van."
+    values:
+      2024-01-03:
+        value: 18000
+        metadata:
+          reference:
+            - title: "Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 98, 105 and 106, in force 3 January 2024"
+              href: https://www.legislation.gov.uk/uksi/2023/1394/article/98
+    metadata:
+      unit: currency-GBP
+      label: "Vehicle Emissions Trading Schemes vehicle information penalty, each van"
+other_information_failure:
+  description: "Vehicle Emissions Trading Schemes penalty for not providing, or giving false or misleading, other required information: £750 (SI 2023/1394 arts 98(4)(a), 105(2)(b) and (4)(c), and 106(2)(b) and (4)(c)). The administrator may waive or lower it (art 96). Enter only penalties charged in full. In 2024 the Order extended to Great Britain and counted vehicles first registered there; since 1 January 2025 it extends to Northern Ireland and counts vehicles first registered in the United Kingdom (arts 2(3) and 3(2)). In force from 3 January 2024 (art 1(b)). Carried forward, not a forecast."
+  metadata:
+    label: "Vehicle Emissions Trading Schemes other information penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The Vehicle Emissions Trading Schemes administrator"
+      nations: UK
+      units:
+        input:
+          label: "Vehicle Emissions Trading Schemes other information failures"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-01-03: true
+    metadata:
+      unit: bool
+      label: "Vehicle Emissions Trading Schemes other information penalty in force"
+  amount:
+    description: "Vehicle Emissions Trading Schemes other information penalty."
+    values:
+      2024-01-03:
+        value: 750
+        metadata:
+          reference:
+            - title: "Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 98, 105 and 106, in force 3 January 2024"
+              href: https://www.legislation.gov.uk/uksi/2023/1394/article/98
+    metadata:
+      unit: currency-GBP
+      label: "Vehicle Emissions Trading Schemes other information penalty"
+records_failure:
+  description: "Vehicle Emissions Trading Schemes penalty for a participant or special purpose vehicle manufacturer that does not maintain and audit its records: £7,500 (SI 2023/1394 art 99(2)(a)). The administrator may waive or lower it (art 96). Enter only penalties charged in full. In 2024 the Order extended to Great Britain and counted vehicles first registered there; since 1 January 2025 it extends to Northern Ireland and counts vehicles first registered in the United Kingdom (arts 2(3) and 3(2)). In force from 3 January 2024 (art 1(b)). Carried forward, not a forecast."
+  metadata:
+    label: "Vehicle Emissions Trading Schemes records penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The Vehicle Emissions Trading Schemes administrator"
+      nations: UK
+      units:
+        input:
+          label: "Vehicle Emissions Trading Schemes record-keeping failures"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-01-03: true
+    metadata:
+      unit: bool
+      label: "Vehicle Emissions Trading Schemes records penalty in force"
+  amount:
+    description: "Vehicle Emissions Trading Schemes records penalty."
+    values:
+      2024-01-03:
+        value: 7500
+        metadata:
+          reference:
+            - title: "Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 99, in force 3 January 2024"
+              href: https://www.legislation.gov.uk/uksi/2023/1394/article/99
+    metadata:
+      unit: currency-GBP
+      label: "Vehicle Emissions Trading Schemes records penalty"
+information_notice_failure:
+  description: "Vehicle Emissions Trading Schemes penalty for not complying in time with a notice requiring information to run the schemes, or giving false or misleading information in response: £7,500 (SI 2023/1394 arts 100(2)(a), 105(6)(a) and 106(6)(a)). The administrator may waive or lower it (art 96). Enter only penalties charged in full. In 2024 the Order extended to Great Britain and counted vehicles first registered there; since 1 January 2025 it extends to Northern Ireland and counts vehicles first registered in the United Kingdom (arts 2(3) and 3(2)). In force from 3 January 2024 (art 1(b)). Carried forward, not a forecast."
+  metadata:
+    label: "Vehicle Emissions Trading Schemes information notice penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The Vehicle Emissions Trading Schemes administrator"
+      nations: UK
+      units:
+        input:
+          label: "Vehicle Emissions Trading Schemes information notices not complied with or answered falsely"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-01-03: true
+    metadata:
+      unit: bool
+      label: "Vehicle Emissions Trading Schemes information notice penalty in force"
+  amount:
+    description: "Vehicle Emissions Trading Schemes information notice penalty."
+    values:
+      2024-01-03:
+        value: 7500
+        metadata:
+          reference:
+            - title: "Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 100, 105 and 106, in force 3 January 2024"
+              href: https://www.legislation.gov.uk/uksi/2023/1394/article/100
+    metadata:
+      unit: currency-GBP
+      label: "Vehicle Emissions Trading Schemes information notice penalty"
+investigation_notice_failure:
+  description: "Vehicle Emissions Trading Schemes penalty for not complying in time with an information notice about a suspected failure to comply with the Order, or giving false or misleading information in response or when an officer is questioned: 0.5% of turnover, where that is less than £750,000 (SI 2023/1394 arts 101(2)(a), 105(8)(a) and (12)(a), and 106(8)(a)). The law sets the lower of £750,000 and 0.5% of turnover for the financial year ending in the scheme year; the £750,000 cases are in investigation_notice_failure_maximum, and each case goes in one of the two rows. Turnover is as defined in Companies Act 2006 s.474(1), leaving out turnover arising outside the United Kingdom; for a pool it is the members' turnover added together (art 93(3) and (5)). Art 105(12) applies from 27 November 2024 (SI 2024/1130). The administrator may waive or lower it (art 96). Enter only penalties charged in full. In 2024 the Order extended to Great Britain and counted vehicles first registered there; since 1 January 2025 it extends to Northern Ireland and counts vehicles first registered in the United Kingdom (arts 2(3) and 3(2)). In force from 3 January 2024 (art 1(b)). Carried forward, not a forecast."
+  metadata:
+    label: "Vehicle Emissions Trading Schemes investigation notice penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "The Vehicle Emissions Trading Schemes administrator"
+      nations: UK
+      units:
+        input:
+          label: "UK turnover of the firm for each such failure, where 0.5% is less than £750,000 (UK turnover under £150 million), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-01-03: true
+    metadata:
+      unit: bool
+      label: "Vehicle Emissions Trading Schemes investigation notice penalty in force"
+  rate:
+    description: "Vehicle Emissions Trading Schemes investigation notice penalty."
+    values:
+      2024-01-03:
+        value: 0.005
+        metadata:
+          reference:
+            - title: "Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 101, 105 and 106, in force 3 January 2024"
+              href: https://www.legislation.gov.uk/uksi/2023/1394/article/101
+    metadata:
+      unit: /1
+      label: "Vehicle Emissions Trading Schemes investigation notice penalty"
+investigation_notice_failure_maximum:
+  description: "Vehicle Emissions Trading Schemes penalty for not complying in time with an information notice about a suspected failure to comply with the Order, or giving false or misleading information in response or when an officer is questioned, where 0.5% of turnover is £750,000 or more: £750,000 (SI 2023/1394 arts 101(2)(a), 105(8)(a) and (12)(a), and 106(8)(a)). Smaller cases are in investigation_notice_failure, and each case goes in one of the two rows. Turnover is as defined in Companies Act 2006 s.474(1), leaving out turnover arising outside the United Kingdom; for a pool it is the members' turnover added together (art 93(3) and (5)). Art 105(12) applies from 27 November 2024 (SI 2024/1130). The administrator may waive or lower it (art 96). Enter only penalties charged in full. In 2024 the Order extended to Great Britain and counted vehicles first registered there; since 1 January 2025 it extends to Northern Ireland and counts vehicles first registered in the United Kingdom (arts 2(3) and 3(2)). In force from 3 January 2024 (art 1(b)). Carried forward, not a forecast."
+  metadata:
+    label: "Vehicle Emissions Trading Schemes investigation notice penalty, maximum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The Vehicle Emissions Trading Schemes administrator"
+      nations: UK
+      units:
+        input:
+          label: "Such failures by a firm with UK turnover of £150 million or more"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-01-03: true
+    metadata:
+      unit: bool
+      label: "Vehicle Emissions Trading Schemes investigation notice penalty, maximum in force"
+  amount:
+    description: "Vehicle Emissions Trading Schemes investigation notice penalty, maximum."
+    values:
+      2024-01-03:
+        value: 750000
+        metadata:
+          reference:
+            - title: "Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 101, 105 and 106, in force 3 January 2024"
+              href: https://www.legislation.gov.uk/uksi/2023/1394/article/101
+    metadata:
+      unit: currency-GBP
+      label: "Vehicle Emissions Trading Schemes investigation notice penalty, maximum"
+officer_or_access_refused:
+  description: "Vehicle Emissions Trading Schemes penalty for not making an officer available for questioning, or for a person in control of premises refusing or obstructing access: £75,000 (SI 2023/1394 arts 102(2)(a) and 103(2)(a)). The administrator may waive or lower it (art 96). Enter only penalties charged in full. In 2024 the Order extended to Great Britain and counted vehicles first registered there; since 1 January 2025 it extends to Northern Ireland and counts vehicles first registered in the United Kingdom (arts 2(3) and 3(2)). In force from 3 January 2024 (art 1(b)). Carried forward, not a forecast."
+  metadata:
+    label: "Vehicle Emissions Trading Schemes questioning and access penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The Vehicle Emissions Trading Schemes administrator"
+      nations: UK
+      units:
+        input:
+          label: "Vehicle Emissions Trading Schemes failures to make an officer available or allow access"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-01-03: true
+    metadata:
+      unit: bool
+      label: "Vehicle Emissions Trading Schemes questioning and access penalty in force"
+  amount:
+    description: "Vehicle Emissions Trading Schemes questioning and access penalty."
+    values:
+      2024-01-03:
+        value: 75000
+        metadata:
+          reference:
+            - title: "Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 102 and 103, in force 3 January 2024"
+              href: https://www.legislation.gov.uk/uksi/2023/1394/article/102
+    metadata:
+      unit: currency-GBP
+      label: "Vehicle Emissions Trading Schemes questioning and access penalty"
+false_application:
+  description: "Vehicle Emissions Trading Schemes penalty for a participant that gives false or misleading information in an application to be a low-volume or pool participant: £75,000 (SI 2023/1394 art 105(10)(a)). The administrator may waive or lower it (art 96). Enter only penalties charged in full. In 2024 the Order extended to Great Britain and counted vehicles first registered there; since 1 January 2025 it extends to Northern Ireland and counts vehicles first registered in the United Kingdom (arts 2(3) and 3(2)). In force from 3 January 2024 (art 1(b)). Carried forward, not a forecast."
+  metadata:
+    label: "Vehicle Emissions Trading Schemes false application penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The Vehicle Emissions Trading Schemes administrator"
+      nations: UK
+      units:
+        input:
+          label: "Vehicle Emissions Trading Schemes applications with false or misleading information"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-01-03: true
+    metadata:
+      unit: bool
+      label: "Vehicle Emissions Trading Schemes false application penalty in force"
+  amount:
+    description: "Vehicle Emissions Trading Schemes false application penalty."
+    values:
+      2024-01-03:
+        value: 75000
+        metadata:
+          reference:
+            - title: "Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 105, in force 3 January 2024"
+              href: https://www.legislation.gov.uk/uksi/2023/1394/article/105
+    metadata:
+      unit: currency-GBP
+      label: "Vehicle Emissions Trading Schemes false application penalty"
+enforcement_notice_failure:
+  description: "Vehicle Emissions Trading Schemes penalty for a participant or special purpose vehicle manufacturer that does not comply with an enforcement notice: £4,500 (SI 2023/1394 art 104(2)(a)). The administrator may waive or lower it (art 96). Enter only penalties charged in full. In 2024 the Order extended to Great Britain and counted vehicles first registered there; since 1 January 2025 it extends to Northern Ireland and counts vehicles first registered in the United Kingdom (arts 2(3) and 3(2)). In force from 3 January 2024 (art 1(b)). Carried forward, not a forecast."
+  metadata:
+    label: "Vehicle Emissions Trading Schemes enforcement notice penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The Vehicle Emissions Trading Schemes administrator"
+      nations: UK
+      units:
+        input:
+          label: "Vehicle Emissions Trading Schemes enforcement notices not complied with"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-01-03: true
+    metadata:
+      unit: bool
+      label: "Vehicle Emissions Trading Schemes enforcement notice penalty in force"
+  amount:
+    description: "Vehicle Emissions Trading Schemes enforcement notice penalty."
+    values:
+      2024-01-03:
+        value: 4500
+        metadata:
+          reference:
+            - title: "Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 104, in force 3 January 2024"
+              href: https://www.legislation.gov.uk/uksi/2023/1394/article/104
+    metadata:
+      unit: currency-GBP
+      label: "Vehicle Emissions Trading Schemes enforcement notice penalty"
+enforcement_notice_failure_daily:
+  description: "Vehicle Emissions Trading Schemes daily penalty for not complying with an enforcement notice: £100 a day, up to £3,000 (SI 2023/1394 art 104(2)(b)). Enter at most 30 days for each failure. The administrator may waive or lower it (art 96). Enter only penalties charged in full. In 2024 the Order extended to Great Britain and counted vehicles first registered there; since 1 January 2025 it extends to Northern Ireland and counts vehicles first registered in the United Kingdom (arts 2(3) and 3(2)). In force from 3 January 2024 (art 1(b)). Carried forward, not a forecast."
+  metadata:
+    label: "Vehicle Emissions Trading Schemes enforcement notice daily penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The Vehicle Emissions Trading Schemes administrator"
+      nations: UK
+      units:
+        input:
+          label: "Days a Vehicle Emissions Trading Schemes enforcement notice was not complied with"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-01-03: true
+    metadata:
+      unit: bool
+      label: "Vehicle Emissions Trading Schemes enforcement notice daily penalty in force"
+  amount:
+    description: "Vehicle Emissions Trading Schemes enforcement notice daily penalty."
+    values:
+      2024-01-03:
+        value: 100
+        metadata:
+          reference:
+            - title: "Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 104, in force 3 January 2024"
+              href: https://www.legislation.gov.uk/uksi/2023/1394/article/104
+    metadata:
+      unit: currency-GBP
+      label: "Vehicle Emissions Trading Schemes enforcement notice daily penalty"

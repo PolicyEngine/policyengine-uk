@@ -1,7 +1,8 @@
-description: "Building control profession, infrastructure consent and onshore petroleum fees firms pay the Welsh Ministers."
+description: "Building control profession, infrastructure consent, onshore petroleum, plant health, animal health and property tribunal fees firms pay the Welsh Ministers."
 metadata:
   label: "Welsh Ministers"
-# Amounts as published by the Welsh Government or in WSI 2018/969. No later amounts
+# Amounts as published by the Welsh Government, in WSI 2018/969 or, for plant and
+# animal health, in WSI 2018/1179, 2018/645 and 2018/650. No later amounts
 # are published, so these carry forward (carried forward, not a forecast).
 inspector_registration:
   description: "Building inspector registration (Wales): £336. Welsh Government building control profession charging scheme, first published 12 March 2026."
@@ -1134,3 +1135,3372 @@ petroleum_oil_field_determination:
       reference:
         - title: "The Petroleum Licensing (Charges) (Wales) Regulations 2018 (WSI 2018/969)"
           href: https://www.legislation.gov.uk/wsi/2018/969
+plant_passport_inspection:
+  description: "Inspection fee for a plant passport authorisation, for each quarter hour or part, on application or to check compliance: £61.58 (WSI 2018/1179 regulation 4(3)). The law sets a minimum fee of £123.16, which the row does not apply: enter at least two quarter hours. Carried forward, not a forecast."
+  metadata:
+    label: "Plant passport authorisation inspection, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Quarter hours of inspection for plant passport authorisation in Wales (at least 2 per inspection)"
+          unit: quarter-hour
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-11-14: true
+    metadata:
+      unit: bool
+      label: "Plant passport authorisation inspection, Wales in force"
+  amount:
+    description: "Plant passport authorisation inspection, Wales."
+    values:
+      2019-11-14:
+        value: 61.58
+        metadata:
+          reference:
+            - title: "Plant Health etc. (Fees) (Wales) Regulations 2018 regulation 4(3)"
+              href: https://www.legislation.gov.uk/wsi/2018/1179
+    metadata:
+      unit: currency-GBP
+      label: "Plant passport authorisation inspection, Wales"
+plant_passport_paper_application:
+  description: "Extra fee for applying for a plant passport authorisation on paper: £20.66 (WSI 2018/1179 regulation 4(4)). Carried forward, not a forecast."
+  metadata:
+    label: "Plant passport authorisation, paper application, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Paper applications for a plant passport authorisation in Wales"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-11-14: true
+    metadata:
+      unit: bool
+      label: "Plant passport authorisation, paper application, Wales in force"
+  amount:
+    description: "Plant passport authorisation, paper application, Wales."
+    values:
+      2019-11-14:
+        value: 20.66
+        metadata:
+          reference:
+            - title: "Plant Health etc. (Fees) (Wales) Regulations 2018 regulation 4(4)"
+              href: https://www.legislation.gov.uk/wsi/2018/1179
+    metadata:
+      unit: currency-GBP
+      label: "Plant passport authorisation, paper application, Wales"
+plant_health_scientific_licence:
+  description: "Fee for a licence application for scientific or trial purposes: £995.36 (WSI 2018/1179 Schedule 4). Items above 5 have their own row. Carried forward, not a forecast."
+  metadata:
+    label: "Plant health licence, scientific or trial purposes, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Applications for a scientific or trial plant health licence in Wales"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-11-14: true
+    metadata:
+      unit: bool
+      label: "Plant health licence, scientific or trial purposes, Wales in force"
+  amount:
+    description: "Plant health licence, scientific or trial purposes, Wales."
+    values:
+      2019-11-14:
+        value: 995.36
+        metadata:
+          reference:
+            - title: "Plant Health etc. (Fees) (Wales) Regulations 2018 Schedule 4"
+              href: https://www.legislation.gov.uk/wsi/2018/1179
+    metadata:
+      unit: currency-GBP
+      label: "Plant health licence, scientific or trial purposes, Wales"
+plant_health_soil_licence:
+  description: "Fee for a licence application to analyse soil or other growing medium: £745.41 (WSI 2018/1179 Schedule 4). Items above 5 have their own row. Carried forward, not a forecast."
+  metadata:
+    label: "Plant health licence, soil analysis, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Applications for a soil analysis licence in Wales"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-11-14: true
+    metadata:
+      unit: bool
+      label: "Plant health licence, soil analysis, Wales in force"
+  amount:
+    description: "Plant health licence, soil analysis, Wales."
+    values:
+      2019-11-14:
+        value: 745.41
+        metadata:
+          reference:
+            - title: "Plant Health etc. (Fees) (Wales) Regulations 2018 Schedule 4"
+              href: https://www.legislation.gov.uk/wsi/2018/1179
+    metadata:
+      unit: currency-GBP
+      label: "Plant health licence, soil analysis, Wales"
+plant_health_licence_extra_item:
+  description: "Extra fee for each item above 5 in a scientific, trial or soil analysis licence application: £52.45 (WSI 2018/1179 Schedule 4). Carried forward, not a forecast."
+  metadata:
+    label: "Plant health licence, each item above 5, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Items above 5 in scientific, trial or soil analysis licence applications in Wales"
+          unit: item
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-11-14: true
+    metadata:
+      unit: bool
+      label: "Plant health licence, each item above 5, Wales in force"
+  amount:
+    description: "Plant health licence, each item above 5, Wales."
+    values:
+      2019-11-14:
+        value: 52.45
+        metadata:
+          reference:
+            - title: "Plant Health etc. (Fees) (Wales) Regulations 2018 Schedule 4"
+              href: https://www.legislation.gov.uk/wsi/2018/1179
+    metadata:
+      unit: currency-GBP
+      label: "Plant health licence, each item above 5, Wales"
+plant_health_licence_variation:
+  description: "Fee to vary a licence where the change needs scientific or technical assessment: £380.25 (WSI 2018/1179 Schedule 4). Carried forward, not a forecast."
+  metadata:
+    label: "Plant health licence, assessed variation, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Plant health licence variations needing assessment in Wales"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-11-14: true
+    metadata:
+      unit: bool
+      label: "Plant health licence, assessed variation, Wales in force"
+  amount:
+    description: "Plant health licence, assessed variation, Wales."
+    values:
+      2019-11-14:
+        value: 380.25
+        metadata:
+          reference:
+            - title: "Plant Health etc. (Fees) (Wales) Regulations 2018 Schedule 4"
+              href: https://www.legislation.gov.uk/wsi/2018/1179
+    metadata:
+      unit: currency-GBP
+      label: "Plant health licence, assessed variation, Wales"
+plant_health_other_licence:
+  description: "Fee for any other plant health licence application, or for an annual letter of authority: £42.50 (WSI 2018/1179 Schedule 4). Carried forward, not a forecast."
+  metadata:
+    label: "Plant health licence, other, or annual letter of authority, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Other plant health licence applications and annual letters of authority in Wales"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-11-14: true
+    metadata:
+      unit: bool
+      label: "Plant health licence, other, or annual letter of authority, Wales in force"
+  amount:
+    description: "Plant health licence, other, or annual letter of authority, Wales."
+    values:
+      2019-11-14:
+        value: 42.5
+        metadata:
+          reference:
+            - title: "Plant Health etc. (Fees) (Wales) Regulations 2018 Schedule 4"
+              href: https://www.legislation.gov.uk/wsi/2018/1179
+    metadata:
+      unit: currency-GBP
+      label: "Plant health licence, other, or annual letter of authority, Wales"
+plant_health_licence_monitoring:
+  description: "Fee for checking compliance with a licence, for each quarter hour or part, from 1 October 2020: £92.67 (WSI 2018/1179 Schedule 4). The law sets a minimum fee of £185.34, which the row does not apply: enter at least two quarter hours. Lower earlier rates are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Plant health licence monitoring, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Quarter hours of plant health licence monitoring in Wales (at least 2 per visit)"
+          unit: quarter-hour
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-10-01: true
+    metadata:
+      unit: bool
+      label: "Plant health licence monitoring, Wales in force"
+  amount:
+    description: "Plant health licence monitoring, Wales."
+    values:
+      2020-10-01:
+        value: 92.67
+        metadata:
+          reference:
+            - title: "Plant Health etc. (Fees) (Wales) Regulations 2018 Schedule 4"
+              href: https://www.legislation.gov.uk/wsi/2018/1179
+    metadata:
+      unit: currency-GBP
+      label: "Plant health licence monitoring, Wales"
+plant_export_inspection:
+  description: "Plant export consignment inspection, per quarter hour, for an exporter that is not a small exporter: £63.80 (WSI 2018/1179 Schedule 4A). The small exporter rate applies to a small exporter (not registered for VAT, or making no taxable supply of plants, plant products, seeds, soil or agricultural machinery, or with certified exports under £5,000 in the previous financial year) and only while its fees for these services in the financial year are £750 or less. The law sets a minimum fee of £127.60, which the row does not apply: enter at least two quarter hours. Carried forward, not a forecast."
+  metadata:
+    label: "Plant export consignment inspection, per quarter hour, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Quarter hours of export consignment inspection in Wales (not a small exporter; at least 2 per inspection)"
+          unit: quarter-hour
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-01-31: true
+    metadata:
+      unit: bool
+      label: "Plant export consignment inspection, per quarter hour, Wales in force"
+  amount:
+    description: "Plant export consignment inspection, per quarter hour, Wales."
+    values:
+      2020-01-31:
+        value: 63.8
+        metadata:
+          reference:
+            - title: "Plant Health etc. (Fees) (Wales) Regulations 2018 Schedule 4A"
+              href: https://www.legislation.gov.uk/wsi/2018/1179
+    metadata:
+      unit: currency-GBP
+      label: "Plant export consignment inspection, per quarter hour, Wales"
+plant_export_inspection_small:
+  description: "Plant export consignment inspection, per quarter hour, for a small exporter: £31.90 (WSI 2018/1179 Schedule 4A). The small exporter rate applies to a small exporter (not registered for VAT, or making no taxable supply of plants, plant products, seeds, soil or agricultural machinery, or with certified exports under £5,000 in the previous financial year) and only while its fees for these services in the financial year are £750 or less. The law sets a minimum fee of £63.80, which the row does not apply: enter at least two quarter hours. Carried forward, not a forecast."
+  metadata:
+    label: "Plant export consignment inspection, per quarter hour, small exporter, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Quarter hours of export consignment inspection in Wales as a small exporter (at least 2 per inspection)"
+          unit: quarter-hour
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-01-31: true
+    metadata:
+      unit: bool
+      label: "Plant export consignment inspection, per quarter hour, small exporter, Wales in force"
+  amount:
+    description: "Plant export consignment inspection, per quarter hour, small exporter, Wales."
+    values:
+      2020-01-31:
+        value: 31.9
+        metadata:
+          reference:
+            - title: "Plant Health etc. (Fees) (Wales) Regulations 2018 Schedule 4A"
+              href: https://www.legislation.gov.uk/wsi/2018/1179
+    metadata:
+      unit: currency-GBP
+      label: "Plant export consignment inspection, per quarter hour, small exporter, Wales"
+plant_export_grain_audit:
+  description: "Plant export grain inspection audit, per quarter hour, for an exporter that is not a small exporter: £26.40 (WSI 2018/1179 Schedule 4A). The small exporter rate applies to a small exporter (not registered for VAT, or making no taxable supply of plants, plant products, seeds, soil or agricultural machinery, or with certified exports under £5,000 in the previous financial year) and only while its fees for these services in the financial year are £750 or less. The law sets a minimum fee of £52.80, which the row does not apply: enter at least two quarter hours. Carried forward, not a forecast."
+  metadata:
+    label: "Plant export grain inspection audit, per quarter hour, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Quarter hours of grain inspection audit in Wales (not a small exporter; at least 2 per inspection)"
+          unit: quarter-hour
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-01-31: true
+    metadata:
+      unit: bool
+      label: "Plant export grain inspection audit, per quarter hour, Wales in force"
+  amount:
+    description: "Plant export grain inspection audit, per quarter hour, Wales."
+    values:
+      2020-01-31:
+        value: 26.4
+        metadata:
+          reference:
+            - title: "Plant Health etc. (Fees) (Wales) Regulations 2018 Schedule 4A"
+              href: https://www.legislation.gov.uk/wsi/2018/1179
+    metadata:
+      unit: currency-GBP
+      label: "Plant export grain inspection audit, per quarter hour, Wales"
+plant_export_grain_audit_small:
+  description: "Plant export grain inspection audit, per quarter hour, for a small exporter: £13.20 (WSI 2018/1179 Schedule 4A). The small exporter rate applies to a small exporter (not registered for VAT, or making no taxable supply of plants, plant products, seeds, soil or agricultural machinery, or with certified exports under £5,000 in the previous financial year) and only while its fees for these services in the financial year are £750 or less. The law sets a minimum fee of £26.40, which the row does not apply: enter at least two quarter hours. Carried forward, not a forecast."
+  metadata:
+    label: "Plant export grain inspection audit, per quarter hour, small exporter, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Quarter hours of grain inspection audit in Wales as a small exporter (at least 2 per inspection)"
+          unit: quarter-hour
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-01-31: true
+    metadata:
+      unit: bool
+      label: "Plant export grain inspection audit, per quarter hour, small exporter, Wales in force"
+  amount:
+    description: "Plant export grain inspection audit, per quarter hour, small exporter, Wales."
+    values:
+      2020-01-31:
+        value: 13.2
+        metadata:
+          reference:
+            - title: "Plant Health etc. (Fees) (Wales) Regulations 2018 Schedule 4A"
+              href: https://www.legislation.gov.uk/wsi/2018/1179
+    metadata:
+      unit: currency-GBP
+      label: "Plant export grain inspection audit, per quarter hour, small exporter, Wales"
+plant_export_lab_examination:
+  description: "Plant export laboratory examination, per sample, for an exporter that is not a small exporter: £33.56 (WSI 2018/1179 Schedule 4A). The small exporter rate applies to a small exporter (not registered for VAT, or making no taxable supply of plants, plant products, seeds, soil or agricultural machinery, or with certified exports under £5,000 in the previous financial year) and only while its fees for these services in the financial year are £750 or less. Carried forward, not a forecast."
+  metadata:
+    label: "Plant export laboratory examination, per sample, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Export samples tested in the laboratory in Wales (not a small exporter)"
+          unit: sample
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-01-31: true
+    metadata:
+      unit: bool
+      label: "Plant export laboratory examination, per sample, Wales in force"
+  amount:
+    description: "Plant export laboratory examination, per sample, Wales."
+    values:
+      2020-01-31:
+        value: 33.56
+        metadata:
+          reference:
+            - title: "Plant Health etc. (Fees) (Wales) Regulations 2018 Schedule 4A"
+              href: https://www.legislation.gov.uk/wsi/2018/1179
+    metadata:
+      unit: currency-GBP
+      label: "Plant export laboratory examination, per sample, Wales"
+plant_export_lab_examination_small:
+  description: "Plant export laboratory examination, per sample, for a small exporter: £16.78 (WSI 2018/1179 Schedule 4A). The small exporter rate applies to a small exporter (not registered for VAT, or making no taxable supply of plants, plant products, seeds, soil or agricultural machinery, or with certified exports under £5,000 in the previous financial year) and only while its fees for these services in the financial year are £750 or less. Carried forward, not a forecast."
+  metadata:
+    label: "Plant export laboratory examination, per sample, small exporter, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Export samples tested in the laboratory in Wales as a small exporter"
+          unit: sample
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-01-31: true
+    metadata:
+      unit: bool
+      label: "Plant export laboratory examination, per sample, small exporter, Wales in force"
+  amount:
+    description: "Plant export laboratory examination, per sample, small exporter, Wales."
+    values:
+      2020-01-31:
+        value: 16.78
+        metadata:
+          reference:
+            - title: "Plant Health etc. (Fees) (Wales) Regulations 2018 Schedule 4A"
+              href: https://www.legislation.gov.uk/wsi/2018/1179
+    metadata:
+      unit: currency-GBP
+      label: "Plant export laboratory examination, per sample, small exporter, Wales"
+plant_export_certificate:
+  description: "Plant export certificate, for an exporter that is not a small exporter: £25.52 (WSI 2018/1179 Schedule 4A). The small exporter rate applies to a small exporter (not registered for VAT, or making no taxable supply of plants, plant products, seeds, soil or agricultural machinery, or with certified exports under £5,000 in the previous financial year) and only while its fees for these services in the financial year are £750 or less. Carried forward, not a forecast."
+  metadata:
+    label: "Plant export certificate, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Export certificates issued in Wales (not a small exporter)"
+          unit: certificate
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-01-31: true
+    metadata:
+      unit: bool
+      label: "Plant export certificate, Wales in force"
+  amount:
+    description: "Plant export certificate, Wales."
+    values:
+      2020-01-31:
+        value: 25.52
+        metadata:
+          reference:
+            - title: "Plant Health etc. (Fees) (Wales) Regulations 2018 Schedule 4A"
+              href: https://www.legislation.gov.uk/wsi/2018/1179
+    metadata:
+      unit: currency-GBP
+      label: "Plant export certificate, Wales"
+plant_export_certificate_small:
+  description: "Plant export certificate, for a small exporter: £12.76 (WSI 2018/1179 Schedule 4A). The small exporter rate applies to a small exporter (not registered for VAT, or making no taxable supply of plants, plant products, seeds, soil or agricultural machinery, or with certified exports under £5,000 in the previous financial year) and only while its fees for these services in the financial year are £750 or less. Carried forward, not a forecast."
+  metadata:
+    label: "Plant export certificate, small exporter, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Export certificates issued in Wales as a small exporter"
+          unit: certificate
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-01-31: true
+    metadata:
+      unit: bool
+      label: "Plant export certificate, small exporter, Wales in force"
+  amount:
+    description: "Plant export certificate, small exporter, Wales."
+    values:
+      2020-01-31:
+        value: 12.76
+        metadata:
+          reference:
+            - title: "Plant Health etc. (Fees) (Wales) Regulations 2018 Schedule 4A"
+              href: https://www.legislation.gov.uk/wsi/2018/1179
+    metadata:
+      unit: currency-GBP
+      label: "Plant export certificate, small exporter, Wales"
+plant_export_certificate_amendment:
+  description: "Plant export certificate amendment, for an exporter that is not a small exporter: £15.76 (WSI 2018/1179 Schedule 4A). The small exporter rate applies to a small exporter (not registered for VAT, or making no taxable supply of plants, plant products, seeds, soil or agricultural machinery, or with certified exports under £5,000 in the previous financial year) and only while its fees for these services in the financial year are £750 or less. Carried forward, not a forecast."
+  metadata:
+    label: "Plant export certificate amendment, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Export certificates amended at the firm's request in Wales (not a small exporter)"
+          unit: certificate
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-01-31: true
+    metadata:
+      unit: bool
+      label: "Plant export certificate amendment, Wales in force"
+  amount:
+    description: "Plant export certificate amendment, Wales."
+    values:
+      2020-01-31:
+        value: 15.76
+        metadata:
+          reference:
+            - title: "Plant Health etc. (Fees) (Wales) Regulations 2018 Schedule 4A"
+              href: https://www.legislation.gov.uk/wsi/2018/1179
+    metadata:
+      unit: currency-GBP
+      label: "Plant export certificate amendment, Wales"
+plant_export_certificate_amendment_small:
+  description: "Plant export certificate amendment, for a small exporter: £7.88 (WSI 2018/1179 Schedule 4A). The small exporter rate applies to a small exporter (not registered for VAT, or making no taxable supply of plants, plant products, seeds, soil or agricultural machinery, or with certified exports under £5,000 in the previous financial year) and only while its fees for these services in the financial year are £750 or less. Carried forward, not a forecast."
+  metadata:
+    label: "Plant export certificate amendment, small exporter, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Export certificates amended at the firm's request in Wales as a small exporter"
+          unit: certificate
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-01-31: true
+    metadata:
+      unit: bool
+      label: "Plant export certificate amendment, small exporter, Wales in force"
+  amount:
+    description: "Plant export certificate amendment, small exporter, Wales."
+    values:
+      2020-01-31:
+        value: 7.88
+        metadata:
+          reference:
+            - title: "Plant Health etc. (Fees) (Wales) Regulations 2018 Schedule 4A"
+              href: https://www.legislation.gov.uk/wsi/2018/1179
+    metadata:
+      unit: currency-GBP
+      label: "Plant export certificate amendment, small exporter, Wales"
+seed_potato_soil_test:
+  description: "Soil sampling and testing for potato cyst nematode, for each hectare or part: £24.75 (WSI 2018/1179 Schedule 5). Carried forward, not a forecast."
+  metadata:
+    label: "Seed potato soil test, per hectare, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Hectares sampled and tested for seed potatoes in Wales"
+          unit: hectare
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-11-14: true
+    metadata:
+      unit: bool
+      label: "Seed potato soil test, per hectare, Wales in force"
+  amount:
+    description: "Seed potato soil test, per hectare, Wales."
+    values:
+      2019-11-14:
+        value: 24.75
+        metadata:
+          reference:
+            - title: "Plant Health etc. (Fees) (Wales) Regulations 2018 Schedule 5"
+              href: https://www.legislation.gov.uk/wsi/2018/1179
+    metadata:
+      unit: currency-GBP
+      label: "Seed potato soil test, per hectare, Wales"
+seed_potato_pbtc:
+  description: "Crop inspection for certification as grade PBTC, for each quarter hour or part: £30.39 (WSI 2018/1179 Schedule 5). The law sets a minimum fee of £60.78, which the row does not apply: enter at least two quarter hours. Carried forward, not a forecast."
+  metadata:
+    label: "Seed potato crop inspection, grade PBTC, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Quarter hours of inspection of PBTC seed potato crops in Wales (at least 2 per inspection)"
+          unit: quarter-hour
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-11-14: true
+    metadata:
+      unit: bool
+      label: "Seed potato crop inspection, grade PBTC, Wales in force"
+  amount:
+    description: "Seed potato crop inspection, grade PBTC, Wales."
+    values:
+      2019-11-14:
+        value: 30.39
+        metadata:
+          reference:
+            - title: "Plant Health etc. (Fees) (Wales) Regulations 2018 Schedule 5"
+              href: https://www.legislation.gov.uk/wsi/2018/1179
+    metadata:
+      unit: currency-GBP
+      label: "Seed potato crop inspection, grade PBTC, Wales"
+seed_potato_pb:
+  description: "Crop inspection for certification as grade PB, for each 0.1 hectare or part: £12.16 (WSI 2018/1179 Schedule 5). The law sets a minimum fee of £60.75 an application, which the row does not apply: enter at least 5 tenths, which gives £60.80, 5p more than the minimum a crop under 0.5 hectares pays. Carried forward, not a forecast."
+  metadata:
+    label: "Seed potato crop inspection, grade PB, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Tenths of a hectare of PB seed potato crop inspected in Wales (at least 5 per crop)"
+          unit: tenth-hectare
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-11-14: true
+    metadata:
+      unit: bool
+      label: "Seed potato crop inspection, grade PB, Wales in force"
+  amount:
+    description: "Seed potato crop inspection, grade PB, Wales."
+    values:
+      2019-11-14:
+        value: 12.16
+        metadata:
+          reference:
+            - title: "Plant Health etc. (Fees) (Wales) Regulations 2018 Schedule 5"
+              href: https://www.legislation.gov.uk/wsi/2018/1179
+    metadata:
+      unit: currency-GBP
+      label: "Seed potato crop inspection, grade PB, Wales"
+seed_potato_s_se:
+  description: "Crop inspection for certification as grade S or SE, for each 0.1 hectare or part: £10.57 (WSI 2018/1179 Schedule 5). The law sets a minimum fee of £105.70 an application, which the row does not apply: enter at least 10 tenths. Carried forward, not a forecast."
+  metadata:
+    label: "Seed potato crop inspection, grade S or SE, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Tenths of a hectare of S or SE seed potato crop inspected in Wales (at least 10 per crop)"
+          unit: tenth-hectare
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-11-14: true
+    metadata:
+      unit: bool
+      label: "Seed potato crop inspection, grade S or SE, Wales in force"
+  amount:
+    description: "Seed potato crop inspection, grade S or SE, Wales."
+    values:
+      2019-11-14:
+        value: 10.57
+        metadata:
+          reference:
+            - title: "Plant Health etc. (Fees) (Wales) Regulations 2018 Schedule 5"
+              href: https://www.legislation.gov.uk/wsi/2018/1179
+    metadata:
+      unit: currency-GBP
+      label: "Seed potato crop inspection, grade S or SE, Wales"
+seed_potato_e:
+  description: "Crop inspection for certification as grade E, for each 0.1 hectare or part: £10.33 (WSI 2018/1179 Schedule 5). The law sets a minimum fee of £103.30 an application, which the row does not apply: enter at least 10 tenths. Carried forward, not a forecast."
+  metadata:
+    label: "Seed potato crop inspection, grade E, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Tenths of a hectare of E seed potato crop inspected in Wales (at least 10 per crop)"
+          unit: tenth-hectare
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-11-14: true
+    metadata:
+      unit: bool
+      label: "Seed potato crop inspection, grade E, Wales in force"
+  amount:
+    description: "Seed potato crop inspection, grade E, Wales."
+    values:
+      2019-11-14:
+        value: 10.33
+        metadata:
+          reference:
+            - title: "Plant Health etc. (Fees) (Wales) Regulations 2018 Schedule 5"
+              href: https://www.legislation.gov.uk/wsi/2018/1179
+    metadata:
+      unit: currency-GBP
+      label: "Seed potato crop inspection, grade E, Wales"
+seed_potato_a_b:
+  description: "Crop inspection for certification as grade A or B, for each 0.1 hectare or part: £9.39 (WSI 2018/1179 Schedule 5). The law sets a minimum fee of £93.90 an application, which the row does not apply: enter at least 10 tenths. Carried forward, not a forecast."
+  metadata:
+    label: "Seed potato crop inspection, grade A or B, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Tenths of a hectare of A or B seed potato crop inspected in Wales (at least 10 per crop)"
+          unit: tenth-hectare
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-11-14: true
+    metadata:
+      unit: bool
+      label: "Seed potato crop inspection, grade A or B, Wales in force"
+  amount:
+    description: "Seed potato crop inspection, grade A or B, Wales."
+    values:
+      2019-11-14:
+        value: 9.39
+        metadata:
+          reference:
+            - title: "Plant Health etc. (Fees) (Wales) Regulations 2018 Schedule 5"
+              href: https://www.legislation.gov.uk/wsi/2018/1179
+    metadata:
+      unit: currency-GBP
+      label: "Seed potato crop inspection, grade A or B, Wales"
+seed_potato_tuber_inspection:
+  description: "Inspection of harvested seed potato tubers, for each quarter hour or part: £40.55 (WSI 2018/1179 Schedule 5). The law sets a minimum fee of £81.10, which the row does not apply: enter at least two quarter hours. Carried forward, not a forecast."
+  metadata:
+    label: "Seed potato tuber inspection, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Quarter hours of seed potato tuber inspection in Wales (at least 2 per inspection)"
+          unit: quarter-hour
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-11-14: true
+    metadata:
+      unit: bool
+      label: "Seed potato tuber inspection, Wales in force"
+  amount:
+    description: "Seed potato tuber inspection, Wales."
+    values:
+      2019-11-14:
+        value: 40.55
+        metadata:
+          reference:
+            - title: "Plant Health etc. (Fees) (Wales) Regulations 2018 Schedule 5"
+              href: https://www.legislation.gov.uk/wsi/2018/1179
+    metadata:
+      unit: currency-GBP
+      label: "Seed potato tuber inspection, Wales"
+fruit_plant_certification:
+  description: "Official examination to certify fruit plants and propagating material, for each quarter hour or part: £26.00 (WSI 2018/1179 regulation 9(2)). The law sets a minimum fee of £52.00, which the row does not apply: enter at least two quarter hours. Carried forward, not a forecast."
+  metadata:
+    label: "Fruit plant certification, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Quarter hours of fruit plant certification examination in Wales (at least 2 per examination)"
+          unit: quarter-hour
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-11-14: true
+    metadata:
+      unit: bool
+      label: "Fruit plant certification, Wales in force"
+  amount:
+    description: "Fruit plant certification, Wales."
+    values:
+      2019-11-14:
+        value: 26
+        metadata:
+          reference:
+            - title: "Plant Health etc. (Fees) (Wales) Regulations 2018 regulation 9(2)"
+              href: https://www.legislation.gov.uk/wsi/2018/1179
+    metadata:
+      unit: currency-GBP
+      label: "Fruit plant certification, Wales"
+gathering_new_low_risk:
+  description: "Application for (or to amend after radical changes) a licence for sale premises or a collection centre assessed as low risk: £433 from 1 December 2024 (WSI 2018/645 Schedule, as substituted by WSI 2024/1109). No fee for a one-day show open to the public with no sale or auction, or for premises used only for breed inspections (article 3(4) and (5)). Carried forward, not a forecast."
+  metadata:
+    label: "Animal gathering licence, Wales, new sale premises or collection centre, low risk"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Applications for a low risk animal sale or collection centre licence in Wales"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-12-01: true
+    metadata:
+      unit: bool
+      label: "Animal gathering licence, Wales, new sale premises or collection centre, low risk in force"
+  amount:
+    description: "Animal gathering licence, Wales, new sale premises or collection centre, low risk."
+    values:
+      2024-12-01:
+        value: 433
+        metadata:
+          reference:
+            - title: "Animal Gatherings (Fees) (Wales) Order 2018 Schedule, as substituted by the Animal Health (Miscellaneous Fees) (Amendment and Revocation) (Wales) Order 2024"
+              href: https://www.legislation.gov.uk/wsi/2018/645
+    metadata:
+      unit: currency-GBP
+      label: "Animal gathering licence, Wales, new sale premises or collection centre, low risk"
+gathering_new_higher_risk:
+  description: "Application for (or to amend after radical changes) a licence for sale premises or a collection centre assessed as more than low risk: £780 from 1 December 2024 (WSI 2018/645 Schedule, as substituted by WSI 2024/1109). No fee for a one-day show open to the public with no sale or auction, or for premises used only for breed inspections (article 3(4) and (5)). Carried forward, not a forecast."
+  metadata:
+    label: "Animal gathering licence, Wales, new sale premises or collection centre, higher risk"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Applications for a higher risk animal sale or collection centre licence in Wales"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-12-01: true
+    metadata:
+      unit: bool
+      label: "Animal gathering licence, Wales, new sale premises or collection centre, higher risk in force"
+  amount:
+    description: "Animal gathering licence, Wales, new sale premises or collection centre, higher risk."
+    values:
+      2024-12-01:
+        value: 780
+        metadata:
+          reference:
+            - title: "Animal Gatherings (Fees) (Wales) Order 2018 Schedule, as substituted by the Animal Health (Miscellaneous Fees) (Amendment and Revocation) (Wales) Order 2024"
+              href: https://www.legislation.gov.uk/wsi/2018/645
+    metadata:
+      unit: currency-GBP
+      label: "Animal gathering licence, Wales, new sale premises or collection centre, higher risk"
+gathering_renewal_low_risk:
+  description: "Annual renewal of a licence for sale premises or a collection centre assessed as low risk: £387 from 1 December 2024 (WSI 2018/645 Schedule, as substituted by WSI 2024/1109). No fee for a one-day show open to the public with no sale or auction, or for premises used only for breed inspections (article 3(4) and (5)). Carried forward, not a forecast."
+  metadata:
+    label: "Animal gathering licence, Wales, sale premises or collection centre renewal, low risk"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Renewals of a low risk animal sale or collection centre licence in Wales"
+          unit: renewal
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-12-01: true
+    metadata:
+      unit: bool
+      label: "Animal gathering licence, Wales, sale premises or collection centre renewal, low risk in force"
+  amount:
+    description: "Animal gathering licence, Wales, sale premises or collection centre renewal, low risk."
+    values:
+      2024-12-01:
+        value: 387
+        metadata:
+          reference:
+            - title: "Animal Gatherings (Fees) (Wales) Order 2018 Schedule, as substituted by the Animal Health (Miscellaneous Fees) (Amendment and Revocation) (Wales) Order 2024"
+              href: https://www.legislation.gov.uk/wsi/2018/645
+    metadata:
+      unit: currency-GBP
+      label: "Animal gathering licence, Wales, sale premises or collection centre renewal, low risk"
+gathering_renewal_higher_risk:
+  description: "Annual renewal of a licence for sale premises or a collection centre assessed as more than low risk: £550 from 1 December 2024 (WSI 2018/645 Schedule, as substituted by WSI 2024/1109). No fee for a one-day show open to the public with no sale or auction, or for premises used only for breed inspections (article 3(4) and (5)). Carried forward, not a forecast."
+  metadata:
+    label: "Animal gathering licence, Wales, sale premises or collection centre renewal, higher risk"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Renewals of a higher risk animal sale or collection centre licence in Wales"
+          unit: renewal
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-12-01: true
+    metadata:
+      unit: bool
+      label: "Animal gathering licence, Wales, sale premises or collection centre renewal, higher risk in force"
+  amount:
+    description: "Animal gathering licence, Wales, sale premises or collection centre renewal, higher risk."
+    values:
+      2024-12-01:
+        value: 550
+        metadata:
+          reference:
+            - title: "Animal Gatherings (Fees) (Wales) Order 2018 Schedule, as substituted by the Animal Health (Miscellaneous Fees) (Amendment and Revocation) (Wales) Order 2024"
+              href: https://www.legislation.gov.uk/wsi/2018/645
+    metadata:
+      unit: currency-GBP
+      label: "Animal gathering licence, Wales, sale premises or collection centre renewal, higher risk"
+gathering_show_new_low_risk:
+  description: "Application for a licence to organise shows or exhibitions on low risk premises: £283 from 1 December 2024 (WSI 2018/645 Schedule, as substituted by WSI 2024/1109). No fee for a one-day show open to the public with no sale or auction, or for premises used only for breed inspections (article 3(4) and (5)). Carried forward, not a forecast."
+  metadata:
+    label: "Animal gathering licence, Wales, new show or exhibition, low risk"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Applications for a low risk animal show licence in Wales"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-12-01: true
+    metadata:
+      unit: bool
+      label: "Animal gathering licence, Wales, new show or exhibition, low risk in force"
+  amount:
+    description: "Animal gathering licence, Wales, new show or exhibition, low risk."
+    values:
+      2024-12-01:
+        value: 283
+        metadata:
+          reference:
+            - title: "Animal Gatherings (Fees) (Wales) Order 2018 Schedule, as substituted by the Animal Health (Miscellaneous Fees) (Amendment and Revocation) (Wales) Order 2024"
+              href: https://www.legislation.gov.uk/wsi/2018/645
+    metadata:
+      unit: currency-GBP
+      label: "Animal gathering licence, Wales, new show or exhibition, low risk"
+gathering_show_new_higher_risk:
+  description: "Application for a licence to organise shows or exhibitions on premises assessed as more than low risk: £467 from 1 December 2024 (WSI 2018/645 Schedule, as substituted by WSI 2024/1109). No fee for a one-day show open to the public with no sale or auction, or for premises used only for breed inspections (article 3(4) and (5)). Carried forward, not a forecast."
+  metadata:
+    label: "Animal gathering licence, Wales, new show or exhibition, higher risk"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Applications for a higher risk animal show licence in Wales"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-12-01: true
+    metadata:
+      unit: bool
+      label: "Animal gathering licence, Wales, new show or exhibition, higher risk in force"
+  amount:
+    description: "Animal gathering licence, Wales, new show or exhibition, higher risk."
+    values:
+      2024-12-01:
+        value: 467
+        metadata:
+          reference:
+            - title: "Animal Gatherings (Fees) (Wales) Order 2018 Schedule, as substituted by the Animal Health (Miscellaneous Fees) (Amendment and Revocation) (Wales) Order 2024"
+              href: https://www.legislation.gov.uk/wsi/2018/645
+    metadata:
+      unit: currency-GBP
+      label: "Animal gathering licence, Wales, new show or exhibition, higher risk"
+gathering_show_renewal_no_visit:
+  description: "Annual renewal of a show or exhibition licence where no inspection visit is needed: £201 from 1 December 2024 (WSI 2018/645 Schedule, as substituted by WSI 2024/1109). No fee for a one-day show open to the public with no sale or auction, or for premises used only for breed inspections (article 3(4) and (5)). Carried forward, not a forecast."
+  metadata:
+    label: "Animal gathering licence, Wales, show or exhibition renewal, no visit"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Animal show licence renewals in Wales with no visit"
+          unit: renewal
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-12-01: true
+    metadata:
+      unit: bool
+      label: "Animal gathering licence, Wales, show or exhibition renewal, no visit in force"
+  amount:
+    description: "Animal gathering licence, Wales, show or exhibition renewal, no visit."
+    values:
+      2024-12-01:
+        value: 201
+        metadata:
+          reference:
+            - title: "Animal Gatherings (Fees) (Wales) Order 2018 Schedule, as substituted by the Animal Health (Miscellaneous Fees) (Amendment and Revocation) (Wales) Order 2024"
+              href: https://www.legislation.gov.uk/wsi/2018/645
+    metadata:
+      unit: currency-GBP
+      label: "Animal gathering licence, Wales, show or exhibition renewal, no visit"
+gathering_show_renewal_visit:
+  description: "Annual renewal of a show or exhibition licence where an inspection visit is needed: £329 from 1 December 2024 (WSI 2018/645 Schedule, as substituted by WSI 2024/1109). No fee for a one-day show open to the public with no sale or auction, or for premises used only for breed inspections (article 3(4) and (5)). Carried forward, not a forecast."
+  metadata:
+    label: "Animal gathering licence, Wales, show or exhibition renewal, with a visit"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Animal show licence renewals in Wales with a visit"
+          unit: renewal
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-12-01: true
+    metadata:
+      unit: bool
+      label: "Animal gathering licence, Wales, show or exhibition renewal, with a visit in force"
+  amount:
+    description: "Animal gathering licence, Wales, show or exhibition renewal, with a visit."
+    values:
+      2024-12-01:
+        value: 329
+        metadata:
+          reference:
+            - title: "Animal Gatherings (Fees) (Wales) Order 2018 Schedule, as substituted by the Animal Health (Miscellaneous Fees) (Amendment and Revocation) (Wales) Order 2024"
+              href: https://www.legislation.gov.uk/wsi/2018/645
+    metadata:
+      unit: currency-GBP
+      label: "Animal gathering licence, Wales, show or exhibition renewal, with a visit"
+gathering_extra_visit:
+  description: "Extra veterinary visit for an application, renewal or non-compliance, or a visit about an in-year operational change, up to 75 minutes: £362 from 1 December 2024 (WSI 2018/645 Schedule, as substituted by WSI 2024/1109). No fee for a one-day show open to the public with no sale or auction, or for premises used only for breed inspections (article 3(4) and (5)). Carried forward, not a forecast."
+  metadata:
+    label: "Animal gathering licence, Wales, extra veterinary visit or in-year change"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Extra veterinary visits to licensed gathering premises in Wales"
+          unit: visit
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-12-01: true
+    metadata:
+      unit: bool
+      label: "Animal gathering licence, Wales, extra veterinary visit or in-year change in force"
+  amount:
+    description: "Animal gathering licence, Wales, extra veterinary visit or in-year change."
+    values:
+      2024-12-01:
+        value: 362
+        metadata:
+          reference:
+            - title: "Animal Gatherings (Fees) (Wales) Order 2018 Schedule, as substituted by the Animal Health (Miscellaneous Fees) (Amendment and Revocation) (Wales) Order 2024"
+              href: https://www.legislation.gov.uk/wsi/2018/645
+    metadata:
+      unit: currency-GBP
+      label: "Animal gathering licence, Wales, extra veterinary visit or in-year change"
+gathering_extra_time:
+  description: "Inspection time beyond the time the fee covers, and the inspector's travel time, for each quarter hour or part. Travel is charged up to £144 a visit, which the row does not apply: £24 from 1 December 2024 (WSI 2018/645 Schedule, as substituted by WSI 2024/1109). No fee for a one-day show open to the public with no sale or auction, or for premises used only for breed inspections (article 3(4) and (5)). Carried forward, not a forecast."
+  metadata:
+    label: "Animal gathering licence, Wales, extra inspection or travel time, per quarter hour"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Quarter hours of extra inspection and of travel for animal gatherings in Wales (travel: at most 6 per visit)"
+          unit: quarter-hour
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-12-01: true
+    metadata:
+      unit: bool
+      label: "Animal gathering licence, Wales, extra inspection or travel time, per quarter hour in force"
+  amount:
+    description: "Animal gathering licence, Wales, extra inspection or travel time, per quarter hour."
+    values:
+      2024-12-01:
+        value: 24
+        metadata:
+          reference:
+            - title: "Animal Gatherings (Fees) (Wales) Order 2018 Schedule, as substituted by the Animal Health (Miscellaneous Fees) (Amendment and Revocation) (Wales) Order 2024"
+              href: https://www.legislation.gov.uk/wsi/2018/645
+    metadata:
+      unit: currency-GBP
+      label: "Animal gathering licence, Wales, extra inspection or travel time, per quarter hour"
+salmonella_sample_laying:
+  description: "Taking an official control sample from a flock of laying hens. Officer time is extra: £41 from 5 July 2023 and £49 from 1 July 2024 (WSI 2018/650 Schedule 1 Table 1). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Salmonella official sample, laying flock, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Official salmonella samples taken from laying flocks in Wales"
+          unit: sample
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Salmonella official sample, laying flock, Wales in force"
+  amount:
+    description: "Salmonella official sample, laying flock, Wales."
+    values:
+      2023-07-05:
+        value: 41
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 1 Table 1"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+      2024-07-01:
+        value: 49
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 1 Table 1"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Salmonella official sample, laying flock, Wales"
+salmonella_sample_breeding:
+  description: "Taking an official control sample from a chicken or turkey breeding flock. Officer time is extra: £68 from 5 July 2023 and £83 from 1 July 2024 (WSI 2018/650 Schedule 1 Table 1). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Salmonella official sample, breeding flock, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Official salmonella samples taken from breeding flocks in Wales"
+          unit: sample
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Salmonella official sample, breeding flock, Wales in force"
+  amount:
+    description: "Salmonella official sample, breeding flock, Wales."
+    values:
+      2023-07-05:
+        value: 68
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 1 Table 1"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+      2024-07-01:
+        value: 83
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 1 Table 1"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Salmonella official sample, breeding flock, Wales"
+salmonella_sample_fattening:
+  description: "Taking an official control sample from a chicken broiler or turkey fattening flock. Officer time is extra: £95 from 5 July 2023 and £117 from 1 July 2024 (WSI 2018/650 Schedule 1 Table 1). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Salmonella official sample, broiler or fattening flock, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Official salmonella samples taken from broiler or fattening flocks in Wales"
+          unit: sample
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Salmonella official sample, broiler or fattening flock, Wales in force"
+  amount:
+    description: "Salmonella official sample, broiler or fattening flock, Wales."
+    values:
+      2023-07-05:
+        value: 95
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 1 Table 1"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+      2024-07-01:
+        value: 117
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 1 Table 1"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Salmonella official sample, broiler or fattening flock, Wales"
+salmonella_sample_lab:
+  description: "Examination of an official control sample in a laboratory: £18 from 5 July 2023 and £21 from 1 July 2024 (WSI 2018/650 Schedule 1 Table 1). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Salmonella official sample, laboratory examination, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Official salmonella samples examined in a laboratory in Wales"
+          unit: sample
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Salmonella official sample, laboratory examination, Wales in force"
+  amount:
+    description: "Salmonella official sample, laboratory examination, Wales."
+    values:
+      2023-07-05:
+        value: 18
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 1 Table 1"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+      2024-07-01:
+        value: 21
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 1 Table 1"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Salmonella official sample, laboratory examination, Wales"
+salmonella_officer_time:
+  description: "Officer time taking an official control sample, and travelling, for each quarter hour or part. Travel is charged up to £72 a visit, which the row does not apply: £12 from 5 July 2023 (WSI 2018/650 Schedule 1 Table 1). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Salmonella sampling, officer time, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Quarter hours of officer time taking salmonella samples, and of travel (travel: at most 6 per visit) in Wales"
+          unit: quarter-hour
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Salmonella sampling, officer time, Wales in force"
+  amount:
+    description: "Salmonella sampling, officer time, Wales."
+    values:
+      2023-07-05:
+        value: 12
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 1 Table 1"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Salmonella sampling, officer time, Wales"
+salmonella_lab_approval:
+  description: "Application for a laboratory's first approval or two-yearly renewal: £86 from 5 July 2023 (WSI 2018/650 Schedule 1 Table 2). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Salmonella testing laboratory approval, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Applications to approve a salmonella testing laboratory, or renew it in Wales"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Salmonella testing laboratory approval, Wales in force"
+  amount:
+    description: "Salmonella testing laboratory approval, Wales."
+    values:
+      2023-07-05:
+        value: 86
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 1 Table 2"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Salmonella testing laboratory approval, Wales"
+salmonella_lab_inspection:
+  description: "Quality assurance inspection of a testing laboratory: £688 from 5 July 2023 and £1,025 from 1 July 2024 (WSI 2018/650 Schedule 1 Table 2). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Salmonella testing laboratory inspection, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Quality assurance inspections of the firm's salmonella testing laboratory in Wales"
+          unit: inspection
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Salmonella testing laboratory inspection, Wales in force"
+  amount:
+    description: "Salmonella testing laboratory inspection, Wales."
+    values:
+      2023-07-05:
+        value: 688
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 1 Table 2"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+      2024-07-01:
+        value: 1025
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 1 Table 2"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Salmonella testing laboratory inspection, Wales"
+salmonella_lab_collaborative_test:
+  description: "Collaborative test needed to get or keep approval as a testing laboratory: £44 from 5 July 2023 (WSI 2018/650 Schedule 1 Table 2). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Salmonella testing laboratory, collaborative test, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Collaborative salmonella tests by the firm's laboratory in Wales"
+          unit: test
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Salmonella testing laboratory, collaborative test, Wales in force"
+  amount:
+    description: "Salmonella testing laboratory, collaborative test, Wales."
+    values:
+      2023-07-05:
+        value: 44
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 1 Table 2"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Salmonella testing laboratory, collaborative test, Wales"
+salmonella_optional_dust_faecal:
+  description: "Tests on seven dust and faecal samples from a flock: £123 from 5 July 2023 and £146 from 1 July 2024 (WSI 2018/650 Schedule 1 Table 3). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Salmonella optional test, dust and faecal samples, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Flocks given the optional dust and faecal tests in Wales"
+          unit: flock
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Salmonella optional test, dust and faecal samples, Wales in force"
+  amount:
+    description: "Salmonella optional test, dust and faecal samples, Wales."
+    values:
+      2023-07-05:
+        value: 123
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 1 Table 3"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+      2024-07-01:
+        value: 146
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 1 Table 3"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Salmonella optional test, dust and faecal samples, Wales"
+salmonella_optional_300_birds:
+  description: "Sampling and testing the caeca and oviducts of 300 birds from a flock: £3,203 from 5 July 2023 and £3,936 from 1 July 2024 (WSI 2018/650 Schedule 1 Table 3). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Salmonella optional test, 300 birds, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Flocks given the optional 300-bird test in Wales"
+          unit: flock
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Salmonella optional test, 300 birds, Wales in force"
+  amount:
+    description: "Salmonella optional test, 300 birds, Wales."
+    values:
+      2023-07-05:
+        value: 3203
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 1 Table 3"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+      2024-07-01:
+        value: 3936
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 1 Table 3"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Salmonella optional test, 300 birds, Wales"
+salmonella_optional_4000_eggs:
+  description: "Sampling and testing 4,000 eggs from a flock: £3,517 from 5 July 2023 and £3,954 from 1 July 2024 (WSI 2018/650 Schedule 1 Table 3). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Salmonella optional test, 4,000 eggs, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Flocks given the optional 4,000-egg test in Wales"
+          unit: flock
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Salmonella optional test, 4,000 eggs, Wales in force"
+  amount:
+    description: "Salmonella optional test, 4,000 eggs, Wales."
+    values:
+      2023-07-05:
+        value: 3517
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 1 Table 3"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+      2024-07-01:
+        value: 3954
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 1 Table 3"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Salmonella optional test, 4,000 eggs, Wales"
+poultry_health_scheme_registration:
+  description: "Annual registration as a poultry health scheme member: £82 from 5 July 2023 and £108 from 1 July 2024 (WSI 2018/650 Schedule 2 Table 1). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Poultry health scheme, annual registration, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Poultry health scheme memberships in Wales"
+          unit: membership
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Poultry health scheme, annual registration, Wales in force"
+  amount:
+    description: "Poultry health scheme, annual registration, Wales."
+    values:
+      2023-07-05:
+        value: 82
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 2 Table 1"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+      2024-07-01:
+        value: 108
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 2 Table 1"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Poultry health scheme, annual registration, Wales"
+poultry_health_scheme_first_approval:
+  description: "First year approval of a flock or hatchery inspected by a veterinary officer. The officer's time is extra: £49 from 5 July 2023 and £71 from 1 July 2024 (WSI 2018/650 Schedule 2 Table 1). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Poultry health scheme, first year approval, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Flocks and hatcheries given first year approval under the poultry health scheme in Wales"
+          unit: approval
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Poultry health scheme, first year approval, Wales in force"
+  amount:
+    description: "Poultry health scheme, first year approval, Wales."
+    values:
+      2023-07-05:
+        value: 49
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 2 Table 1"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+      2024-07-01:
+        value: 71
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 2 Table 1"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Poultry health scheme, first year approval, Wales"
+poultry_health_scheme_reapproval_officer:
+  description: "Annual re-approval of a flock or hatchery inspected by a veterinary officer. The officer's time is extra: £62 from 5 July 2023 and £67 from 1 July 2024 (WSI 2018/650 Schedule 2 Table 1). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Poultry health scheme, annual re-approval, veterinary officer, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Flocks and hatcheries re-approved after a veterinary officer's inspection in Wales"
+          unit: approval
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Poultry health scheme, annual re-approval, veterinary officer, Wales in force"
+  amount:
+    description: "Poultry health scheme, annual re-approval, veterinary officer, Wales."
+    values:
+      2023-07-05:
+        value: 62
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 2 Table 1"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+      2024-07-01:
+        value: 67
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 2 Table 1"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Poultry health scheme, annual re-approval, veterinary officer, Wales"
+poultry_health_scheme_reapproval_other_vet:
+  description: "Annual re-approval of a flock or hatchery inspected by a vet who is not a veterinary officer: £61 from 5 July 2023 and £67 from 1 July 2024 (WSI 2018/650 Schedule 2 Table 1). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Poultry health scheme, annual re-approval, other vet, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Flocks and hatcheries re-approved after another vet's inspection in Wales"
+          unit: approval
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Poultry health scheme, annual re-approval, other vet, Wales in force"
+  amount:
+    description: "Poultry health scheme, annual re-approval, other vet, Wales."
+    values:
+      2023-07-05:
+        value: 61
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 2 Table 1"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+      2024-07-01:
+        value: 67
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 2 Table 1"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Poultry health scheme, annual re-approval, other vet, Wales"
+poultry_health_scheme_additional_site:
+  description: "Re-approval of an additional site applied for at the same time and inspected by a veterinary officer. The officer's time is extra: £35 from 5 July 2023 and £39 from 1 July 2024 (WSI 2018/650 Schedule 2 Table 1). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Poultry health scheme, additional site re-approval, veterinary officer, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Additional sites re-approved under the poultry health scheme after a veterinary officer's inspection in Wales"
+          unit: approval
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Poultry health scheme, additional site re-approval, veterinary officer, Wales in force"
+  amount:
+    description: "Poultry health scheme, additional site re-approval, veterinary officer, Wales."
+    values:
+      2023-07-05:
+        value: 35
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 2 Table 1"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+      2024-07-01:
+        value: 39
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 2 Table 1"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Poultry health scheme, additional site re-approval, veterinary officer, Wales"
+poultry_scheme_lab_approval:
+  description: "Application for a laboratory's first approval or its renewal: £86 from 5 July 2023 (WSI 2018/650 Schedule 2 Table 2). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Poultry health scheme laboratory approval, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Applications to approve a poultry health scheme laboratory, or renew it in Wales"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Poultry health scheme laboratory approval, Wales in force"
+  amount:
+    description: "Poultry health scheme laboratory approval, Wales."
+    values:
+      2023-07-05:
+        value: 86
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 2 Table 2"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Poultry health scheme laboratory approval, Wales"
+poultry_scheme_salmonella_bacteriology:
+  description: "Proficiency test in salmonella bacteriology: £158 from 5 July 2023 (WSI 2018/650 Schedule 2 Table 2). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Poultry health scheme proficiency test, salmonella bacteriology, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Proficiency tests in salmonella bacteriology in Wales"
+          unit: test
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Poultry health scheme proficiency test, salmonella bacteriology, Wales in force"
+  amount:
+    description: "Poultry health scheme proficiency test, salmonella bacteriology, Wales."
+    values:
+      2023-07-05:
+        value: 158
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 2 Table 2"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Poultry health scheme proficiency test, salmonella bacteriology, Wales"
+poultry_scheme_serology:
+  description: "Proficiency test in salmonella serology, or in mycoplasma chicken or turkey serology: £310 from 5 July 2023 (WSI 2018/650 Schedule 2 Table 2). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Poultry health scheme proficiency test, serology, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Proficiency tests in salmonella or mycoplasma serology in Wales"
+          unit: test
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Poultry health scheme proficiency test, serology, Wales in force"
+  amount:
+    description: "Poultry health scheme proficiency test, serology, Wales."
+    values:
+      2023-07-05:
+        value: 310
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 2 Table 2"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Poultry health scheme proficiency test, serology, Wales"
+poultry_scheme_mycoplasma_culture:
+  description: "Proficiency test in mycoplasma culture: £280 from 5 July 2023 (WSI 2018/650 Schedule 2 Table 2). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Poultry health scheme proficiency test, mycoplasma culture, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Proficiency tests in mycoplasma culture in Wales"
+          unit: test
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Poultry health scheme proficiency test, mycoplasma culture, Wales in force"
+  amount:
+    description: "Poultry health scheme proficiency test, mycoplasma culture, Wales."
+    values:
+      2023-07-05:
+        value: 280
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 2 Table 2"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Poultry health scheme proficiency test, mycoplasma culture, Wales"
+bull_approval_domestic:
+  description: "Application to approve a bovine animal for use in a domestic collection centre or at unlicensed premises. Officer time is extra: £27 from 5 July 2023 and £33 from 1 July 2024 (WSI 2018/650 Schedule 3). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Bull approval, domestic collection centre or unlicensed premises, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Bovine animals put forward for approval for domestic collection or unlicensed premises in Wales"
+          unit: animal
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Bull approval, domestic collection centre or unlicensed premises, Wales in force"
+  amount:
+    description: "Bull approval, domestic collection centre or unlicensed premises, Wales."
+    values:
+      2023-07-05:
+        value: 27
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 3"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+      2024-07-01:
+        value: 33
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 3"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Bull approval, domestic collection centre or unlicensed premises, Wales"
+bull_approval_licensed:
+  description: "Application to approve a bovine animal for use in a licensed collection centre. Officer time is extra: £35 from 5 July 2023 and £44 from 1 July 2024 (WSI 2018/650 Schedule 3). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Bull approval, licensed collection centre, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Bovine animals put forward for approval for a licensed collection centre in Wales"
+          unit: animal
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Bull approval, licensed collection centre, Wales in force"
+  amount:
+    description: "Bull approval, licensed collection centre, Wales."
+    values:
+      2023-07-05:
+        value: 35
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 3"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+      2024-07-01:
+        value: 44
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 3"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Bull approval, licensed collection centre, Wales"
+semen_quarantine_centre_licence:
+  description: "Application for a licence to operate a quarantine centre. Officer time is extra: £39 from 5 July 2023 and £48 from 1 July 2024 (WSI 2018/650 Schedule 3). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Bovine semen quarantine centre licence, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Applications for a bovine quarantine centre licence in Wales"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Bovine semen quarantine centre licence, Wales in force"
+  amount:
+    description: "Bovine semen quarantine centre licence, Wales."
+    values:
+      2023-07-05:
+        value: 39
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 3"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+      2024-07-01:
+        value: 48
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 3"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Bovine semen quarantine centre licence, Wales"
+semen_collection_or_storage_licence:
+  description: "Application for a licence to operate a collection or storage centre. Officer time is extra: £37 from 5 July 2023 and £46 from 1 July 2024 (WSI 2018/650 Schedule 3). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Bovine semen collection or storage centre licence, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Applications for a bovine semen collection or storage centre licence in Wales"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Bovine semen collection or storage centre licence, Wales in force"
+  amount:
+    description: "Bovine semen collection or storage centre licence, Wales."
+    values:
+      2023-07-05:
+        value: 37
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 3"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+      2024-07-01:
+        value: 46
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 3"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Bovine semen collection or storage centre licence, Wales"
+semen_centre_examination:
+  description: "Examination of a bovine semen centre. Officer time is extra: £23 from 5 July 2023 and £28 from 1 July 2024 (WSI 2018/650 Schedule 3). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Bovine semen centre examination, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Examinations of the firm's bovine semen centres in Wales"
+          unit: examination
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Bovine semen centre examination, Wales in force"
+  amount:
+    description: "Bovine semen centre examination, Wales."
+    values:
+      2023-07-05:
+        value: 23
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 3"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+      2024-07-01:
+        value: 28
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 3"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Bovine semen centre examination, Wales"
+bull_routine_examination:
+  description: "Routine examination of an approved bovine animal. Officer time is extra: £31 from 5 July 2023 and £38 from 1 July 2024 (WSI 2018/650 Schedule 3). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Routine examination of an approved bull, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Routine examinations of approved bovine animals in Wales"
+          unit: examination
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Routine examination of an approved bull, Wales in force"
+  amount:
+    description: "Routine examination of an approved bull, Wales."
+    values:
+      2023-07-05:
+        value: 31
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 3"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+      2024-07-01:
+        value: 38
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 3"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Routine examination of an approved bull, Wales"
+boar_approval:
+  description: "Application to approve a boar for the collection of semen, for each boar. Officer time is extra: £42 from 5 July 2023 and £53 from 1 July 2024 (WSI 2018/650 Schedule 4). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Boar approval for artificial insemination, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Boars put forward for approval in Wales"
+          unit: boar
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Boar approval for artificial insemination, Wales in force"
+  amount:
+    description: "Boar approval for artificial insemination, Wales."
+    values:
+      2023-07-05:
+        value: 42
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 4"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+      2024-07-01:
+        value: 53
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 4"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Boar approval for artificial insemination, Wales"
+boar_routine_test:
+  description: "Routine testing of a boar at an artificial insemination centre, for each boar. Officer time is extra: £31 from 5 July 2023 and £38 from 1 July 2024 (WSI 2018/650 Schedule 4). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Routine testing of a boar, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Boars given routine tests at artificial insemination centres in Wales"
+          unit: boar
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Routine testing of a boar, Wales in force"
+  amount:
+    description: "Routine testing of a boar, Wales."
+    values:
+      2023-07-05:
+        value: 31
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 4"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+      2024-07-01:
+        value: 38
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 4"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Routine testing of a boar, Wales"
+pig_insemination_centre_licence:
+  description: "Application for a pig artificial insemination centre licence or approval. Officer time is extra: £37 from 5 July 2023 and £46 from 1 July 2024 (WSI 2018/650 Schedule 4). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Pig artificial insemination centre licence, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Applications for a pig artificial insemination centre licence or approval in Wales"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Pig artificial insemination centre licence, Wales in force"
+  amount:
+    description: "Pig artificial insemination centre licence, Wales."
+    values:
+      2023-07-05:
+        value: 37
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 4"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+      2024-07-01:
+        value: 46
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 4"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Pig artificial insemination centre licence, Wales"
+pig_insemination_centre_alteration:
+  description: "Application to approve an alteration to licensed or approved premises. Officer time is extra: £34 from 5 July 2023 and £42 from 1 July 2024 (WSI 2018/650 Schedule 4). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Pig artificial insemination centre alteration, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Applications to alter a pig artificial insemination centre in Wales"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Pig artificial insemination centre alteration, Wales in force"
+  amount:
+    description: "Pig artificial insemination centre alteration, Wales."
+    values:
+      2023-07-05:
+        value: 34
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 4"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+      2024-07-01:
+        value: 42
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 4"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Pig artificial insemination centre alteration, Wales"
+pig_insemination_centre_examination:
+  description: "Routine examination of a pig artificial insemination centre. Officer time is extra: £23 from 5 July 2023 and £28 from 1 July 2024 (WSI 2018/650 Schedule 4). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Pig artificial insemination centre examination, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Routine examinations of the firm's pig artificial insemination centres in Wales"
+          unit: examination
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Pig artificial insemination centre examination, Wales in force"
+  amount:
+    description: "Pig artificial insemination centre examination, Wales."
+    values:
+      2023-07-05:
+        value: 23
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 4"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+      2024-07-01:
+        value: 28
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 4"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Pig artificial insemination centre examination, Wales"
+embryo_team_or_store_approval:
+  description: "Application to approve or re-approve a bovine embryo collection, production or transfer team, or a store. Officer time is extra: £38 from 5 July 2023 and £47 from 1 July 2024 (WSI 2018/650 Schedule 5). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Bovine embryo team or store approval, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Applications to approve or re-approve bovine embryo teams or stores in Wales"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Bovine embryo team or store approval, Wales in force"
+  amount:
+    description: "Bovine embryo team or store approval, Wales."
+    values:
+      2023-07-05:
+        value: 38
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 5"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+      2024-07-01:
+        value: 47
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 5"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Bovine embryo team or store approval, Wales"
+embryo_additional_lab_or_store:
+  description: "Application to approve each additional laboratory or store inspected on the same day. Officer time is extra: £13 from 5 July 2023 and £16 from 1 July 2024 (WSI 2018/650 Schedule 5). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Additional bovine embryo laboratory or store approval, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Additional bovine embryo laboratories or stores approved on the same day in Wales"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Additional bovine embryo laboratory or store approval, Wales in force"
+  amount:
+    description: "Additional bovine embryo laboratory or store approval, Wales."
+    values:
+      2023-07-05:
+        value: 13
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 5"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+      2024-07-01:
+        value: 16
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 5"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Additional bovine embryo laboratory or store approval, Wales"
+embryo_alteration_reapproval:
+  description: "Application to re-approve a laboratory or store after alterations. Officer time is extra: £34 from 5 July 2023 and £42 from 1 July 2024 (WSI 2018/650 Schedule 5). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Bovine embryo laboratory or store re-approval after alterations, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Applications to re-approve altered bovine embryo laboratories or stores in Wales"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Bovine embryo laboratory or store re-approval after alterations, Wales in force"
+  amount:
+    description: "Bovine embryo laboratory or store re-approval after alterations, Wales."
+    values:
+      2023-07-05:
+        value: 34
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 5"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+      2024-07-01:
+        value: 42
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 5"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Bovine embryo laboratory or store re-approval after alterations, Wales"
+embryo_team_inspection:
+  description: "Routine inspection of the records of a single team and re-inspection of a laboratory or store. Officer time is extra: £23 from 5 July 2023 and £28 from 1 July 2024 (WSI 2018/650 Schedule 5). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Bovine embryo team, routine records inspection, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Routine records inspections of bovine embryo teams in Wales"
+          unit: inspection
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Bovine embryo team, routine records inspection, Wales in force"
+  amount:
+    description: "Bovine embryo team, routine records inspection, Wales."
+    values:
+      2023-07-05:
+        value: 23
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 5"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+      2024-07-01:
+        value: 28
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 5"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Bovine embryo team, routine records inspection, Wales"
+veterinary_officer_time:
+  description: "Veterinary officer time on poultry health scheme, artificial insemination and embryo work, and travelling for it, for each quarter hour or part. Travel is charged up to £132 a visit, which the row does not apply: £22 from 5 July 2023 (WSI 2018/650 Schedules 2 to 5). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Veterinary officer time, poultry health scheme and breeding centres, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Quarter hours of veterinary officer time on poultry health scheme, artificial insemination and embryo work, and of travel (travel: at most 6 per visit) in Wales"
+          unit: quarter-hour
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Veterinary officer time, poultry health scheme and breeding centres, Wales in force"
+  amount:
+    description: "Veterinary officer time, poultry health scheme and breeding centres, Wales."
+    values:
+      2023-07-05:
+        value: 22
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedules 2 to 5"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Veterinary officer time, poultry health scheme and breeding centres, Wales"
+live_animal_check_poultry:
+  description: "Official controls at a border control post on a consignment of live animals from a third country, poultry, small game birds, poultry eggs and ratites: £53 a consignment from 5 July 2023 (WSI 2018/650 Schedule 6). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Border check on live animals, poultry, small game birds, poultry eggs and ratites, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Consignments checked at a border control post in Wales: poultry, small game birds, poultry eggs and ratites"
+          unit: consignment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Border check on live animals, poultry, small game birds, poultry eggs and ratites, Wales in force"
+  amount:
+    description: "Border check on live animals, poultry, small game birds, poultry eggs and ratites, Wales."
+    values:
+      2023-07-05:
+        value: 53
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 6"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Border check on live animals, poultry, small game birds, poultry eggs and ratites, Wales"
+live_animal_check_captive_birds:
+  description: "Official controls at a border control post on a consignment of live animals from a third country, captive birds: £61 a consignment from 5 July 2023 (WSI 2018/650 Schedule 6). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Border check on live animals, captive birds, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Consignments checked at a border control post in Wales: captive birds"
+          unit: consignment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Border check on live animals, captive birds, Wales in force"
+  amount:
+    description: "Border check on live animals, captive birds, Wales."
+    values:
+      2023-07-05:
+        value: 61
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 6"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Border check on live animals, captive birds, Wales"
+live_animal_check_fish:
+  description: "Official controls at a border control post on a consignment of live animals from a third country, live fish, aquatic animals and amphibians: £48 a consignment from 5 July 2023 (WSI 2018/650 Schedule 6). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Border check on live animals, live fish, aquatic animals and amphibians, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Consignments checked at a border control post in Wales: live fish, aquatic animals and amphibians"
+          unit: consignment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Border check on live animals, live fish, aquatic animals and amphibians, Wales in force"
+  amount:
+    description: "Border check on live animals, live fish, aquatic animals and amphibians, Wales."
+    values:
+      2023-07-05:
+        value: 48
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 6"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Border check on live animals, live fish, aquatic animals and amphibians, Wales"
+live_animal_check_reptiles_amphibians:
+  description: "Official controls at a border control post on a consignment of live animals from a third country, reptiles: £48 a consignment from 5 July 2023 (WSI 2018/650 Schedule 6). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Border check on live animals, reptiles, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Consignments checked at a border control post in Wales: reptiles"
+          unit: consignment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Border check on live animals, reptiles, Wales in force"
+  amount:
+    description: "Border check on live animals, reptiles, Wales."
+    values:
+      2023-07-05:
+        value: 48
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 6"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Border check on live animals, reptiles, Wales"
+live_animal_check_bees_insects:
+  description: "Official controls at a border control post on a consignment of live animals from a third country, bees, other insects and invertebrates: £40 a consignment from 5 July 2023 (WSI 2018/650 Schedule 6). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Border check on live animals, bees, other insects and invertebrates, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Consignments checked at a border control post in Wales: bees, other insects and invertebrates"
+          unit: consignment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Border check on live animals, bees, other insects and invertebrates, Wales in force"
+  amount:
+    description: "Border check on live animals, bees, other insects and invertebrates, Wales."
+    values:
+      2023-07-05:
+        value: 40
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 6"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Border check on live animals, bees, other insects and invertebrates, Wales"
+live_animal_check_rabbits_rodents:
+  description: "Official controls at a border control post on a consignment of live animals from a third country, rabbits and rodents: £44 a consignment from 5 July 2023 (WSI 2018/650 Schedule 6). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Border check on live animals, rabbits and rodents, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Consignments checked at a border control post in Wales: rabbits and rodents"
+          unit: consignment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Border check on live animals, rabbits and rodents, Wales in force"
+  amount:
+    description: "Border check on live animals, rabbits and rodents, Wales."
+    values:
+      2023-07-05:
+        value: 44
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 6"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Border check on live animals, rabbits and rodents, Wales"
+live_animal_check_pets_no_declaration:
+  description: "Official controls at a border control post on a consignment of live animals from a third country, pets unaccompanied by a declaration: £63 a consignment from 5 July 2023 (WSI 2018/650 Schedule 6). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Border check on live animals, pets unaccompanied by a declaration, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Consignments checked at a border control post in Wales: pets unaccompanied by a declaration"
+          unit: consignment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Border check on live animals, pets unaccompanied by a declaration, Wales in force"
+  amount:
+    description: "Border check on live animals, pets unaccompanied by a declaration, Wales."
+    values:
+      2023-07-05:
+        value: 63
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 6"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Border check on live animals, pets unaccompanied by a declaration, Wales"
+live_animal_check_equidae:
+  description: "Official controls at a border control post on a consignment of live animals from a third country, horses and other equidae: £79 a consignment from 5 July 2023 (WSI 2018/650 Schedule 6). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Border check on live animals, horses and other equidae, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Consignments checked at a border control post in Wales: horses and other equidae"
+          unit: consignment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Border check on live animals, horses and other equidae, Wales in force"
+  amount:
+    description: "Border check on live animals, horses and other equidae, Wales."
+    values:
+      2023-07-05:
+        value: 79
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 6"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Border check on live animals, horses and other equidae, Wales"
+live_animal_check_farmed_livestock:
+  description: "Official controls at a border control post on a consignment of live animals from a third country, farmed livestock: £190 a consignment from 5 July 2023 (WSI 2018/650 Schedule 6). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Border check on live animals, farmed livestock, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Consignments checked at a border control post in Wales: farmed livestock"
+          unit: consignment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Border check on live animals, farmed livestock, Wales in force"
+  amount:
+    description: "Border check on live animals, farmed livestock, Wales."
+    values:
+      2023-07-05:
+        value: 190
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 6"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Border check on live animals, farmed livestock, Wales"
+live_animal_check_other:
+  description: "Official controls at a border control post on a consignment of live animals from a third country, animals in no other category: £50 a consignment from 5 July 2023 (WSI 2018/650 Schedule 6). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Border check on live animals, animals in no other category, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Consignments checked at a border control post in Wales: animals in no other category"
+          unit: consignment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Border check on live animals, animals in no other category, Wales in force"
+  amount:
+    description: "Border check on live animals, animals in no other category, Wales."
+    values:
+      2023-07-05:
+        value: 50
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 6"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Border check on live animals, animals in no other category, Wales"
+live_animal_check_transhipment:
+  description: "Official controls at a border control post on a consignment of live animals from a third country, document check on animals travelling onward: £79 a consignment from 5 July 2023 (WSI 2018/650 Schedule 6). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Border check on live animals, document check on animals travelling onward, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Consignments checked at a border control post in Wales: document check on animals travelling onward"
+          unit: consignment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-05: true
+    metadata:
+      unit: bool
+      label: "Border check on live animals, document check on animals travelling onward, Wales in force"
+  amount:
+    description: "Border check on live animals, document check on animals travelling onward, Wales."
+    values:
+      2023-07-05:
+        value: 79
+        metadata:
+          reference:
+            - title: "Animal Health (Miscellaneous Fees) (Wales) Regulations 2018 Schedule 6"
+              href: https://www.legislation.gov.uk/wsi/2018/650
+    metadata:
+      unit: currency-GBP
+      label: "Border check on live animals, document check on animals travelling onward, Wales"
+property_tribunal_application:
+  description: "Fee for an application to a residential property tribunal in Wales, such as an appeal on an improvement notice, a house in multiple occupation licence, a landlord licence or a rent stopping order: £155 (WSI 2016/1110 regulations 44, 45, 47 and 48). No fee is due from an applicant on certain benefits. Carried forward, not a forecast."
+  metadata:
+    label: "Residential property tribunal application fee, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Applications to a residential property tribunal in Wales, other than on mobile homes"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-11-23: true
+    metadata:
+      unit: bool
+      label: "Residential property tribunal application fee, Wales in force"
+  amount:
+    description: "Residential property tribunal application fee, Wales."
+    values:
+      2016-11-23:
+        value: 155
+        metadata:
+          reference:
+            - title: "Residential Property Tribunal Procedures and Fees (Wales) Regulations 2016 regulations 44, 45, 47 and 48"
+              href: https://www.legislation.gov.uk/wsi/2016/1110
+    metadata:
+      unit: currency-GBP
+      label: "Residential property tribunal application fee, Wales"
+property_tribunal_mobile_homes_1:
+  description: "Fee for an application under the Mobile Homes (Wales) Act 2013 with one matter, counting provisions for a single pitch or home and pitches or homes where there are more: £155 (WSI 2016/1110 regulation 46(3)). No fee is due from an applicant on certain benefits. Carried forward, not a forecast."
+  metadata:
+    label: "Residential property tribunal fee, mobile homes, one matter, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Mobile homes applications to a residential property tribunal in Wales with one matter"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-11-23: true
+    metadata:
+      unit: bool
+      label: "Residential property tribunal fee, mobile homes, one matter, Wales in force"
+  amount:
+    description: "Residential property tribunal fee, mobile homes, one matter, Wales."
+    values:
+      2016-11-23:
+        value: 155
+        metadata:
+          reference:
+            - title: "Residential Property Tribunal Procedures and Fees (Wales) Regulations 2016 regulation 46(3)"
+              href: https://www.legislation.gov.uk/wsi/2016/1110
+    metadata:
+      unit: currency-GBP
+      label: "Residential property tribunal fee, mobile homes, one matter, Wales"
+property_tribunal_mobile_homes_2:
+  description: "Fee for an application under the Mobile Homes (Wales) Act 2013 with two matters, counting provisions for a single pitch or home and pitches or homes where there are more: £205 (WSI 2016/1110 regulation 46(3)). No fee is due from an applicant on certain benefits. Carried forward, not a forecast."
+  metadata:
+    label: "Residential property tribunal fee, mobile homes, two matters, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Mobile homes applications to a residential property tribunal in Wales with two matters"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-11-23: true
+    metadata:
+      unit: bool
+      label: "Residential property tribunal fee, mobile homes, two matters, Wales in force"
+  amount:
+    description: "Residential property tribunal fee, mobile homes, two matters, Wales."
+    values:
+      2016-11-23:
+        value: 205
+        metadata:
+          reference:
+            - title: "Residential Property Tribunal Procedures and Fees (Wales) Regulations 2016 regulation 46(3)"
+              href: https://www.legislation.gov.uk/wsi/2016/1110
+    metadata:
+      unit: currency-GBP
+      label: "Residential property tribunal fee, mobile homes, two matters, Wales"
+property_tribunal_mobile_homes_3_to_4:
+  description: "Fee for an application under the Mobile Homes (Wales) Act 2013 with three or four matters, counting provisions for a single pitch or home and pitches or homes where there are more: £410 (WSI 2016/1110 regulation 46(3)). No fee is due from an applicant on certain benefits. Carried forward, not a forecast."
+  metadata:
+    label: "Residential property tribunal fee, mobile homes, three or four matters, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Mobile homes applications to a residential property tribunal in Wales with three or four matters"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-11-23: true
+    metadata:
+      unit: bool
+      label: "Residential property tribunal fee, mobile homes, three or four matters, Wales in force"
+  amount:
+    description: "Residential property tribunal fee, mobile homes, three or four matters, Wales."
+    values:
+      2016-11-23:
+        value: 410
+        metadata:
+          reference:
+            - title: "Residential Property Tribunal Procedures and Fees (Wales) Regulations 2016 regulation 46(3)"
+              href: https://www.legislation.gov.uk/wsi/2016/1110
+    metadata:
+      unit: currency-GBP
+      label: "Residential property tribunal fee, mobile homes, three or four matters, Wales"
+property_tribunal_mobile_homes_5_plus:
+  description: "Fee for an application under the Mobile Homes (Wales) Act 2013 with five or more matters, counting provisions for a single pitch or home and pitches or homes where there are more: £515 (WSI 2016/1110 regulation 46(3)). No fee is due from an applicant on certain benefits. Carried forward, not a forecast."
+  metadata:
+    label: "Residential property tribunal fee, mobile homes, five or more matters, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Mobile homes applications to a residential property tribunal in Wales with five or more matters"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-11-23: true
+    metadata:
+      unit: bool
+      label: "Residential property tribunal fee, mobile homes, five or more matters, Wales in force"
+  amount:
+    description: "Residential property tribunal fee, mobile homes, five or more matters, Wales."
+    values:
+      2016-11-23:
+        value: 515
+        metadata:
+          reference:
+            - title: "Residential Property Tribunal Procedures and Fees (Wales) Regulations 2016 regulation 46(3)"
+              href: https://www.legislation.gov.uk/wsi/2016/1110
+    metadata:
+      unit: currency-GBP
+      label: "Residential property tribunal fee, mobile homes, five or more matters, Wales"
+leasehold_tribunal_charge_up_to_500:
+  description: "Fee to ask a leasehold valuation tribunal in Wales to decide a service charge, insurance premium or administration charge of £500 or less: £50 (WSI 2004/683 regulation 3(2)). No fee is due from an applicant on certain benefits. An application under several provisions pays only the highest fee. Carried forward, not a forecast."
+  metadata:
+    label: "Leasehold valuation tribunal fee, disputed charge of £500 or less, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Leasehold valuation tribunal applications in Wales on a charge of £500 or less"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2004-03-31: true
+    metadata:
+      unit: bool
+      label: "Leasehold valuation tribunal fee, disputed charge of £500 or less, Wales in force"
+  amount:
+    description: "Leasehold valuation tribunal fee, disputed charge of £500 or less, Wales."
+    values:
+      2004-03-31:
+        value: 50
+        metadata:
+          reference:
+            - title: "Leasehold Valuation Tribunals (Fees) (Wales) Regulations 2004 regulation 3(2)"
+              href: https://www.legislation.gov.uk/wsi/2004/683
+    metadata:
+      unit: currency-GBP
+      label: "Leasehold valuation tribunal fee, disputed charge of £500 or less, Wales"
+leasehold_tribunal_charge_500_to_1000:
+  description: "Fee to ask a leasehold valuation tribunal in Wales to decide a service charge, insurance premium or administration charge of more than £500 and up to £1,000: £70 (WSI 2004/683 regulation 3(2)). No fee is due from an applicant on certain benefits. An application under several provisions pays only the highest fee. Carried forward, not a forecast."
+  metadata:
+    label: "Leasehold valuation tribunal fee, disputed charge of more than £500 and up to £1,000, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Leasehold valuation tribunal applications in Wales on a charge of more than £500 and up to £1,000"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2004-03-31: true
+    metadata:
+      unit: bool
+      label: "Leasehold valuation tribunal fee, disputed charge of more than £500 and up to £1,000, Wales in force"
+  amount:
+    description: "Leasehold valuation tribunal fee, disputed charge of more than £500 and up to £1,000, Wales."
+    values:
+      2004-03-31:
+        value: 70
+        metadata:
+          reference:
+            - title: "Leasehold Valuation Tribunals (Fees) (Wales) Regulations 2004 regulation 3(2)"
+              href: https://www.legislation.gov.uk/wsi/2004/683
+    metadata:
+      unit: currency-GBP
+      label: "Leasehold valuation tribunal fee, disputed charge of more than £500 and up to £1,000, Wales"
+leasehold_tribunal_charge_1000_to_5000:
+  description: "Fee to ask a leasehold valuation tribunal in Wales to decide a service charge, insurance premium or administration charge of more than £1,000 and up to £5,000: £100 (WSI 2004/683 regulation 3(2)). No fee is due from an applicant on certain benefits. An application under several provisions pays only the highest fee. Carried forward, not a forecast."
+  metadata:
+    label: "Leasehold valuation tribunal fee, disputed charge of more than £1,000 and up to £5,000, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Leasehold valuation tribunal applications in Wales on a charge of more than £1,000 and up to £5,000"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2004-03-31: true
+    metadata:
+      unit: bool
+      label: "Leasehold valuation tribunal fee, disputed charge of more than £1,000 and up to £5,000, Wales in force"
+  amount:
+    description: "Leasehold valuation tribunal fee, disputed charge of more than £1,000 and up to £5,000, Wales."
+    values:
+      2004-03-31:
+        value: 100
+        metadata:
+          reference:
+            - title: "Leasehold Valuation Tribunals (Fees) (Wales) Regulations 2004 regulation 3(2)"
+              href: https://www.legislation.gov.uk/wsi/2004/683
+    metadata:
+      unit: currency-GBP
+      label: "Leasehold valuation tribunal fee, disputed charge of more than £1,000 and up to £5,000, Wales"
+leasehold_tribunal_charge_5000_to_15000:
+  description: "Fee to ask a leasehold valuation tribunal in Wales to decide a service charge, insurance premium or administration charge of more than £5,000 and up to £15,000: £200 (WSI 2004/683 regulation 3(2)). No fee is due from an applicant on certain benefits. An application under several provisions pays only the highest fee. Carried forward, not a forecast."
+  metadata:
+    label: "Leasehold valuation tribunal fee, disputed charge of more than £5,000 and up to £15,000, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Leasehold valuation tribunal applications in Wales on a charge of more than £5,000 and up to £15,000"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2004-03-31: true
+    metadata:
+      unit: bool
+      label: "Leasehold valuation tribunal fee, disputed charge of more than £5,000 and up to £15,000, Wales in force"
+  amount:
+    description: "Leasehold valuation tribunal fee, disputed charge of more than £5,000 and up to £15,000, Wales."
+    values:
+      2004-03-31:
+        value: 200
+        metadata:
+          reference:
+            - title: "Leasehold Valuation Tribunals (Fees) (Wales) Regulations 2004 regulation 3(2)"
+              href: https://www.legislation.gov.uk/wsi/2004/683
+    metadata:
+      unit: currency-GBP
+      label: "Leasehold valuation tribunal fee, disputed charge of more than £5,000 and up to £15,000, Wales"
+leasehold_tribunal_charge_over_15000:
+  description: "Fee to ask a leasehold valuation tribunal in Wales to decide a service charge, insurance premium or administration charge of more than £15,000: £350 (WSI 2004/683 regulation 3(2)). No fee is due from an applicant on certain benefits. An application under several provisions pays only the highest fee. Carried forward, not a forecast."
+  metadata:
+    label: "Leasehold valuation tribunal fee, disputed charge of more than £15,000, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Leasehold valuation tribunal applications in Wales on a charge of more than £15,000"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2004-03-31: true
+    metadata:
+      unit: bool
+      label: "Leasehold valuation tribunal fee, disputed charge of more than £15,000, Wales in force"
+  amount:
+    description: "Leasehold valuation tribunal fee, disputed charge of more than £15,000, Wales."
+    values:
+      2004-03-31:
+        value: 350
+        metadata:
+          reference:
+            - title: "Leasehold Valuation Tribunals (Fees) (Wales) Regulations 2004 regulation 3(2)"
+              href: https://www.legislation.gov.uk/wsi/2004/683
+    metadata:
+      unit: currency-GBP
+      label: "Leasehold valuation tribunal fee, disputed charge of more than £15,000, Wales"
+leasehold_tribunal_dwellings_up_to_5:
+  description: "Fee to ask a leasehold valuation tribunal in Wales to dispense with consultation, rule on an insurer, appoint a manager or vary leases, for 5 or fewer dwellings: £150 (WSI 2004/683 regulation 3(4)). No fee is due from an applicant on certain benefits. An application under several provisions pays only the highest fee. Carried forward, not a forecast."
+  metadata:
+    label: "Leasehold valuation tribunal fee, 5 or fewer dwellings, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Leasehold valuation tribunal applications in Wales on consultation, insurers, managers or lease changes, 5 or fewer dwellings"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2004-03-31: true
+    metadata:
+      unit: bool
+      label: "Leasehold valuation tribunal fee, 5 or fewer dwellings, Wales in force"
+  amount:
+    description: "Leasehold valuation tribunal fee, 5 or fewer dwellings, Wales."
+    values:
+      2004-03-31:
+        value: 150
+        metadata:
+          reference:
+            - title: "Leasehold Valuation Tribunals (Fees) (Wales) Regulations 2004 regulation 3(4)"
+              href: https://www.legislation.gov.uk/wsi/2004/683
+    metadata:
+      unit: currency-GBP
+      label: "Leasehold valuation tribunal fee, 5 or fewer dwellings, Wales"
+leasehold_tribunal_dwellings_6_to_10:
+  description: "Fee to ask a leasehold valuation tribunal in Wales to dispense with consultation, rule on an insurer, appoint a manager or vary leases, for 6 to 10 dwellings: £250 (WSI 2004/683 regulation 3(4)). No fee is due from an applicant on certain benefits. An application under several provisions pays only the highest fee. Carried forward, not a forecast."
+  metadata:
+    label: "Leasehold valuation tribunal fee, 6 to 10 dwellings, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Leasehold valuation tribunal applications in Wales on consultation, insurers, managers or lease changes, 6 to 10 dwellings"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2004-03-31: true
+    metadata:
+      unit: bool
+      label: "Leasehold valuation tribunal fee, 6 to 10 dwellings, Wales in force"
+  amount:
+    description: "Leasehold valuation tribunal fee, 6 to 10 dwellings, Wales."
+    values:
+      2004-03-31:
+        value: 250
+        metadata:
+          reference:
+            - title: "Leasehold Valuation Tribunals (Fees) (Wales) Regulations 2004 regulation 3(4)"
+              href: https://www.legislation.gov.uk/wsi/2004/683
+    metadata:
+      unit: currency-GBP
+      label: "Leasehold valuation tribunal fee, 6 to 10 dwellings, Wales"
+leasehold_tribunal_dwellings_over_10:
+  description: "Fee to ask a leasehold valuation tribunal in Wales to dispense with consultation, rule on an insurer, appoint a manager or vary leases, for more than 10 dwellings: £350 (WSI 2004/683 regulation 3(4)). No fee is due from an applicant on certain benefits. An application under several provisions pays only the highest fee. Carried forward, not a forecast."
+  metadata:
+    label: "Leasehold valuation tribunal fee, more than 10 dwellings, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Leasehold valuation tribunal applications in Wales on consultation, insurers, managers or lease changes, more than 10 dwellings"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2004-03-31: true
+    metadata:
+      unit: bool
+      label: "Leasehold valuation tribunal fee, more than 10 dwellings, Wales in force"
+  amount:
+    description: "Leasehold valuation tribunal fee, more than 10 dwellings, Wales."
+    values:
+      2004-03-31:
+        value: 350
+        metadata:
+          reference:
+            - title: "Leasehold Valuation Tribunals (Fees) (Wales) Regulations 2004 regulation 3(4)"
+              href: https://www.legislation.gov.uk/wsi/2004/683
+    metadata:
+      unit: currency-GBP
+      label: "Leasehold valuation tribunal fee, more than 10 dwellings, Wales"
+leasehold_tribunal_hearing:
+  description: "Fee for a hearing at a leasehold valuation tribunal in Wales: £150 (WSI 2004/683 regulation 5). No fee is due from an applicant on certain benefits. Carried forward, not a forecast."
+  metadata:
+    label: "Leasehold valuation tribunal hearing fee, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Leasehold valuation tribunal hearings in Wales charged to the firm"
+          unit: hearing
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2004-03-31: true
+    metadata:
+      unit: bool
+      label: "Leasehold valuation tribunal hearing fee, Wales in force"
+  amount:
+    description: "Leasehold valuation tribunal hearing fee, Wales."
+    values:
+      2004-03-31:
+        value: 150
+        metadata:
+          reference:
+            - title: "Leasehold Valuation Tribunals (Fees) (Wales) Regulations 2004 regulation 5"
+              href: https://www.legislation.gov.uk/wsi/2004/683
+    metadata:
+      unit: currency-GBP
+      label: "Leasehold valuation tribunal hearing fee, Wales"

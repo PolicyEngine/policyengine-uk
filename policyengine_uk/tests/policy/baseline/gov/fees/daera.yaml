@@ -386,3 +386,364 @@
     firm_fee_units__daera__carrier_bag_levy_records_penalty_late: [1]
   output:
     firm_penalties_and_awards: [1500]
+
+- name: daera.residues_bovine_northern_ireland, 10000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__residues_bovine_northern_ireland: [10000]
+  output:
+    # 10,000 x 0.5442 = 5,442. SR 2010/124 Sch.
+    firm_fee__daera__residues_bovine_northern_ireland: [5442]
+
+- name: daera.residues_bovine_northern_ireland, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__daera__residues_bovine_northern_ireland: [10000]
+  output:
+    firm_fee__daera__residues_bovine_northern_ireland: [0]
+
+- name: daera.residues_sheep_goats_northern_ireland, 10000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__residues_sheep_goats_northern_ireland: [10000]
+  output:
+    # 10,000 x 0.0437 = 437. SR 2010/124 Sch.
+    firm_fee__daera__residues_sheep_goats_northern_ireland: [437]
+
+- name: daera.residues_sheep_goats_northern_ireland, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__daera__residues_sheep_goats_northern_ireland: [10000]
+  output:
+    firm_fee__daera__residues_sheep_goats_northern_ireland: [0]
+
+- name: daera.residues_solipeds_northern_ireland, 1000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__residues_solipeds_northern_ireland: [1000]
+  output:
+    # 1,000 x 0.3536 = 353.6. SR 2010/124 Sch.
+    firm_fee__daera__residues_solipeds_northern_ireland: [353.6]
+
+- name: daera.residues_solipeds_northern_ireland, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__daera__residues_solipeds_northern_ireland: [1000]
+  output:
+    firm_fee__daera__residues_solipeds_northern_ireland: [0]
+
+- name: daera.residues_swine_northern_ireland, 20000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__residues_swine_northern_ireland: [20000]
+  output:
+    # 20,000 x 0.0345 = 690. SR 2010/124 Sch.
+    firm_fee__daera__residues_swine_northern_ireland: [690]
+
+- name: daera.residues_swine_northern_ireland, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__daera__residues_swine_northern_ireland: [20000]
+  output:
+    firm_fee__daera__residues_swine_northern_ireland: [0]
+
+- name: daera.residues_game_northern_ireland, 100 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__residues_game_northern_ireland: [100]
+  output:
+    # 100 x 1.0461 = 104.61. SR 2010/124 Sch.
+    firm_fee__daera__residues_game_northern_ireland: [104.61]
+
+- name: daera.residues_game_northern_ireland, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__daera__residues_game_northern_ireland: [100]
+  output:
+    firm_fee__daera__residues_game_northern_ireland: [0]
+
+- name: daera.residues_poultry_northern_ireland, 1000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__residues_poultry_northern_ireland: [1000]
+  output:
+    # 1,000 x 0.7093 = 709.3. SR 2010/124 Sch.
+    firm_fee__daera__residues_poultry_northern_ireland: [709.3]
+
+- name: daera.residues_poultry_northern_ireland, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__daera__residues_poultry_northern_ireland: [1000]
+  output:
+    firm_fee__daera__residues_poultry_northern_ireland: [0]
+
+- name: daera.residues_eggs_northern_ireland, 100000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__residues_eggs_northern_ireland: [100000]
+  output:
+    # 100,000 x 0.0095 = 950. SR 2010/124 Sch.
+    firm_fee__daera__residues_eggs_northern_ireland: [950]
+
+- name: daera.residues_eggs_northern_ireland, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__daera__residues_eggs_northern_ireland: [100000]
+  output:
+    firm_fee__daera__residues_eggs_northern_ireland: [0]
+
+- name: daera.residues_milk_northern_ireland, 50000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__residues_milk_northern_ireland: [50000]
+  output:
+    # 50,000 x 0.0267 = 1,335. SR 2010/124 Sch.
+    firm_fee__daera__residues_milk_northern_ireland: [1335]
+
+- name: daera.residues_milk_northern_ireland, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__daera__residues_milk_northern_ireland: [50000]
+  output:
+    firm_fee__daera__residues_milk_northern_ireland: [0]
+
+- name: daera.residues_fish_northern_ireland, 1000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__residues_fish_northern_ireland: [1000]
+  output:
+    # 1,000 x 2.1484 = 2,148.4. SR 2010/124 Sch.
+    firm_fee__daera__residues_fish_northern_ireland: [2148.4]
+
+- name: daera.residues_fish_northern_ireland, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__daera__residues_fish_northern_ireland: [1000]
+  output:
+    firm_fee__daera__residues_fish_northern_ireland: [0]
+
+- name: daera.residues_trout_northern_ireland, 100 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__residues_trout_northern_ireland: [100]
+  output:
+    # 100 x 1.8179 = 181.79. SR 2010/124 Sch.
+    firm_fee__daera__residues_trout_northern_ireland: [181.79]
+
+- name: daera.residues_trout_northern_ireland, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__daera__residues_trout_northern_ireland: [100]
+  output:
+    firm_fee__daera__residues_trout_northern_ireland: [0]
+
+- name: daera.dangerous_wild_animals_licence, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__dangerous_wild_animals_licence: [2]
+  output:
+    # 2 x 80 = 160. SR 2006/497 art 2.
+    firm_fee__daera__dangerous_wild_animals_licence: [160]
+
+- name: daera.dangerous_wild_animals_licence, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__daera__dangerous_wild_animals_licence: [2]
+  output:
+    firm_fee__daera__dangerous_wild_animals_licence: [0]
+
+- name: daera.cattle_valuation_appeal, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__cattle_valuation_appeal: [3]
+  output:
+    # 3 x 100 = 300. SR 2004/365 art 2.
+    firm_fee__daera__cattle_valuation_appeal: [300]
+
+- name: daera.cattle_valuation_appeal, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__daera__cattle_valuation_appeal: [3]
+  output:
+    firm_fee__daera__cattle_valuation_appeal: [0]
+
+- name: daera.zoo_licence_application, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__zoo_licence_application: [2]
+  output:
+    # 2 x 100 = 200. SR 2003/115 regulation 15(1).
+    firm_fee__daera__zoo_licence_application: [200]
+
+- name: daera.zoo_licence_application, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__daera__zoo_licence_application: [2]
+  output:
+    firm_fee__daera__zoo_licence_application: [0]
+
+- name: daera.seed_potato_up_to_1ha, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__seed_potato_up_to_1ha: [3]
+  output:
+    # 3 x 46 = 138. SR 2009/59 Schedule.
+    firm_fee__daera__seed_potato_up_to_1ha: [138]
+
+- name: daera.seed_potato_up_to_1ha, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__daera__seed_potato_up_to_1ha: [3]
+  output:
+    firm_fee__daera__seed_potato_up_to_1ha: [0]
+
+- name: daera.seed_potato_over_1ha, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__seed_potato_over_1ha: [10]
+  output:
+    # 10 x 23 = 230. SR 2009/59 Schedule.
+    firm_fee__daera__seed_potato_over_1ha: [230]
+
+- name: daera.seed_potato_over_1ha, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__daera__seed_potato_over_1ha: [10]
+  output:
+    firm_fee__daera__seed_potato_over_1ha: [0]
+
+- name: daera.seed_potato_up_to_1ha_late, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__seed_potato_up_to_1ha_late: [3]
+  output:
+    # 3 x 56 = 168. SR 2009/59 Schedule.
+    firm_fee__daera__seed_potato_up_to_1ha_late: [168]
+
+- name: daera.seed_potato_up_to_1ha_late, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__daera__seed_potato_up_to_1ha_late: [3]
+  output:
+    firm_fee__daera__seed_potato_up_to_1ha_late: [0]
+
+- name: daera.seed_potato_over_1ha_late, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__seed_potato_over_1ha_late: [10]
+  output:
+    # 10 x 28 = 280. SR 2009/59 Schedule.
+    firm_fee__daera__seed_potato_over_1ha_late: [280]
+
+- name: daera.seed_potato_over_1ha_late, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__daera__seed_potato_over_1ha_late: [10]
+  output:
+    firm_fee__daera__seed_potato_over_1ha_late: [0]
+
+- name: daera.seed_potato_pbtc_hour, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__seed_potato_pbtc_hour: [3]
+  output:
+    # 3 x 40 = 120. SR 2009/59 Schedule.
+    firm_fee__daera__seed_potato_pbtc_hour: [120]
+
+- name: daera.seed_potato_pbtc_hour, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__daera__seed_potato_pbtc_hour: [3]
+  output:
+    firm_fee__daera__seed_potato_pbtc_hour: [0]
+
+- name: daera.seed_potato_tuber_inspection, 100 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__seed_potato_tuber_inspection: [100]
+  output:
+    # 100 x 4.8 = 480. SR 2006/187 Schedule.
+    firm_fee__daera__seed_potato_tuber_inspection: [480]
+
+- name: daera.seed_potato_tuber_inspection, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__daera__seed_potato_tuber_inspection: [100]
+  output:
+    firm_fee__daera__seed_potato_tuber_inspection: [0]

@@ -1,4 +1,4 @@
-description: "The carrier bag levy and its penalties, marine licence fees and plant health import fees DAERA charges firms in Northern Ireland."
+description: "The carrier bag levy and its penalties, marine licence fees, plant health import fees, residues surveillance charges, seed potato and zoo licence fees, and wild animal licence and cattle valuation appeal fees DAERA charges firms in Northern Ireland."
 metadata:
   label: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
 # Carrier bag levy from 1 April 2022; marine construction licence fees for 2026-27
@@ -980,3 +980,632 @@ carrier_bag_levy_records_penalty_late:
     metadata:
       unit: currency-GBP
       label: "Carrier bag levy penalty, Northern Ireland, for not keeping, retaining or supplying records, paid late"
+residues_bovine_northern_ireland:
+  description: "Residues surveillance charge for bovine animals in Northern Ireland: £0.5442 a carcase (SR 2010/124 reg 3 and Schedule). The operator of the business that slaughters the animal is liable (reg 3(3)). A title search of legislation.gov.uk on 26 December 2026 found no later change to the sum. The charges in Great Britain are the residues rows of veterinary_medicines_directorate. Carried forward, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, bovine animals, Northern Ireland"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Carcases of bovine animals slaughtered in Northern Ireland"
+          unit: carcase
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2010-05-02: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, bovine animals, Northern Ireland in force"
+  rate:
+    description: "Residues surveillance charge, bovine animals, Northern Ireland."
+    values:
+      2010-05-02:
+        value: 0.5442
+        metadata:
+          reference:
+            - title: "Charges for Residues Surveillance Regulations (Northern Ireland) 2010 (SR 2010/124) reg 3 and Schedule, in operation 2 May 2010, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2010/124
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, bovine animals, Northern Ireland"
+residues_sheep_goats_northern_ireland:
+  description: "Residues surveillance charge for sheep and goats in Northern Ireland: £0.0437 a carcase (SR 2010/124 reg 3 and Schedule). The operator of the business that slaughters the animal is liable (reg 3(3)). A title search of legislation.gov.uk on 26 December 2026 found no later change to the sum. The charges in Great Britain are the residues rows of veterinary_medicines_directorate. Carried forward, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, sheep and goats, Northern Ireland"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Carcases of sheep and goats slaughtered in Northern Ireland"
+          unit: carcase
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2010-05-02: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, sheep and goats, Northern Ireland in force"
+  rate:
+    description: "Residues surveillance charge, sheep and goats, Northern Ireland."
+    values:
+      2010-05-02:
+        value: 0.0437
+        metadata:
+          reference:
+            - title: "Charges for Residues Surveillance Regulations (Northern Ireland) 2010 (SR 2010/124) reg 3 and Schedule, in operation 2 May 2010, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2010/124
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, sheep and goats, Northern Ireland"
+residues_solipeds_northern_ireland:
+  description: "Residues surveillance charge for solipeds in Northern Ireland: £0.3536 a carcase (SR 2010/124 reg 3 and Schedule). The operator of the business that slaughters the animal is liable (reg 3(3)). A title search of legislation.gov.uk on 26 December 2026 found no later change to the sum. The charges in Great Britain are the residues rows of veterinary_medicines_directorate. Carried forward, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, solipeds, Northern Ireland"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Carcases of solipeds slaughtered in Northern Ireland"
+          unit: carcase
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2010-05-02: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, solipeds, Northern Ireland in force"
+  rate:
+    description: "Residues surveillance charge, solipeds, Northern Ireland."
+    values:
+      2010-05-02:
+        value: 0.3536
+        metadata:
+          reference:
+            - title: "Charges for Residues Surveillance Regulations (Northern Ireland) 2010 (SR 2010/124) reg 3 and Schedule, in operation 2 May 2010, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2010/124
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, solipeds, Northern Ireland"
+residues_swine_northern_ireland:
+  description: "Residues surveillance charge for swine in Northern Ireland: £0.0345 a carcase (SR 2010/124 reg 3 and Schedule). The operator of the business that slaughters the animal is liable (reg 3(3)). A title search of legislation.gov.uk on 26 December 2026 found no later change to the sum. The charges in Great Britain are the residues rows of veterinary_medicines_directorate. Carried forward, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, swine, Northern Ireland"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Carcases of swine slaughtered in Northern Ireland"
+          unit: carcase
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2010-05-02: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, swine, Northern Ireland in force"
+  rate:
+    description: "Residues surveillance charge, swine, Northern Ireland."
+    values:
+      2010-05-02:
+        value: 0.0345
+        metadata:
+          reference:
+            - title: "Charges for Residues Surveillance Regulations (Northern Ireland) 2010 (SR 2010/124) reg 3 and Schedule, in operation 2 May 2010, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2010/124
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, swine, Northern Ireland"
+residues_game_northern_ireland:
+  description: "Residues surveillance charge for game and wild game in Northern Ireland: £1.0461 a tonne (SR 2010/124 reg 3 and Schedule). The operator of the business that slaughters the game, or that prepares the carcase of wild game, is liable (reg 3(3)). Part of a unit is charged as a whole one, so enter whole numbers. A title search of legislation.gov.uk on 26 December 2026 found no later change to the sum. The charges in Great Britain are the residues rows of veterinary_medicines_directorate. Carried forward, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, game and wild game, Northern Ireland"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Tonnes of game and wild game in Northern Ireland"
+          unit: tonne
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2010-05-02: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, game and wild game, Northern Ireland in force"
+  rate:
+    description: "Residues surveillance charge, game and wild game, Northern Ireland."
+    values:
+      2010-05-02:
+        value: 1.0461
+        metadata:
+          reference:
+            - title: "Charges for Residues Surveillance Regulations (Northern Ireland) 2010 (SR 2010/124) reg 3 and Schedule, in operation 2 May 2010, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2010/124
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, game and wild game, Northern Ireland"
+residues_poultry_northern_ireland:
+  description: "Residues surveillance charge for poultry in Northern Ireland: £0.7093 a tonne (SR 2010/124 reg 3 and Schedule). The operator of the business that slaughters the animal is liable (reg 3(3)). Part of a unit is charged as a whole one, so enter whole numbers. A title search of legislation.gov.uk on 26 December 2026 found no later change to the sum. The charges in Great Britain are the residues rows of veterinary_medicines_directorate. Carried forward, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, poultry, Northern Ireland"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Tonnes of poultry slaughtered in Northern Ireland"
+          unit: tonne
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2010-05-02: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, poultry, Northern Ireland in force"
+  rate:
+    description: "Residues surveillance charge, poultry, Northern Ireland."
+    values:
+      2010-05-02:
+        value: 0.7093
+        metadata:
+          reference:
+            - title: "Charges for Residues Surveillance Regulations (Northern Ireland) 2010 (SR 2010/124) reg 3 and Schedule, in operation 2 May 2010, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2010/124
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, poultry, Northern Ireland"
+residues_eggs_northern_ireland:
+  description: "Residues surveillance charge for eggs in Northern Ireland: £0.0095 for every 360 (SR 2010/124 reg 3 and Schedule). The operator of the business that packs the eggs is liable (reg 3(3)). Part of a unit is charged as a whole one, so enter whole numbers. A title search of legislation.gov.uk on 26 December 2026 found no later change to the sum. The charges in Great Britain are the residues rows of veterinary_medicines_directorate. Carried forward, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, eggs, Northern Ireland"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Cases of 360 eggs packed in Northern Ireland"
+          unit: case
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2010-05-02: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, eggs, Northern Ireland in force"
+  rate:
+    description: "Residues surveillance charge, eggs, Northern Ireland."
+    values:
+      2010-05-02:
+        value: 0.0095
+        metadata:
+          reference:
+            - title: "Charges for Residues Surveillance Regulations (Northern Ireland) 2010 (SR 2010/124) reg 3 and Schedule, in operation 2 May 2010, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2010/124
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, eggs, Northern Ireland"
+residues_milk_northern_ireland:
+  description: "Residues surveillance charge for milk in Northern Ireland: £0.0267 for every 1,000 litres (SR 2010/124 reg 3 and Schedule). The operator of the dairy that collects the milk, or the producer where no dairy collects it, is liable (reg 3(3)). Part of a unit is charged as a whole one, so enter whole numbers. A title search of legislation.gov.uk on 26 December 2026 found no later change to the sum. The charges in Great Britain are the residues rows of veterinary_medicines_directorate. Carried forward, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, milk, Northern Ireland"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Thousands of litres of milk collected in Northern Ireland"
+          unit: 1,000 litres
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2010-05-02: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, milk, Northern Ireland in force"
+  rate:
+    description: "Residues surveillance charge, milk, Northern Ireland."
+    values:
+      2010-05-02:
+        value: 0.0267
+        metadata:
+          reference:
+            - title: "Charges for Residues Surveillance Regulations (Northern Ireland) 2010 (SR 2010/124) reg 3 and Schedule, in operation 2 May 2010, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2010/124
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, milk, Northern Ireland"
+residues_fish_northern_ireland:
+  description: "Residues surveillance charge for fish other than trout in Northern Ireland: £2.1484 a tonne of marketed product (SR 2010/124 reg 3 and Schedule). The operator of the business that produces the fish is liable (reg 3(3)). Part of a unit is charged as a whole one, so enter whole numbers. A title search of legislation.gov.uk on 26 December 2026 found no later change to the sum. The charges in Great Britain are the residues rows of veterinary_medicines_directorate. Carried forward, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, fish other than trout, Northern Ireland"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Tonnes of fish other than trout marketed in Northern Ireland"
+          unit: tonne
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2010-05-02: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, fish other than trout, Northern Ireland in force"
+  rate:
+    description: "Residues surveillance charge, fish other than trout, Northern Ireland."
+    values:
+      2010-05-02:
+        value: 2.1484
+        metadata:
+          reference:
+            - title: "Charges for Residues Surveillance Regulations (Northern Ireland) 2010 (SR 2010/124) reg 3 and Schedule, in operation 2 May 2010, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2010/124
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, fish other than trout, Northern Ireland"
+residues_trout_northern_ireland:
+  description: "Residues surveillance charge for brown and rainbow trout in Northern Ireland: £1.8179 a tonne of fish food (SR 2010/124 reg 3 and Schedule). The operator of the business that produces the fish is liable (reg 3(3)). Part of a unit is charged as a whole one, so enter whole numbers. A title search of legislation.gov.uk on 26 December 2026 found no later change to the sum. The charges in Great Britain are the residues rows of veterinary_medicines_directorate. Carried forward, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, brown and rainbow trout, Northern Ireland"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Tonnes of fish food for trout in Northern Ireland"
+          unit: tonne
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2010-05-02: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, brown and rainbow trout, Northern Ireland in force"
+  rate:
+    description: "Residues surveillance charge, brown and rainbow trout, Northern Ireland."
+    values:
+      2010-05-02:
+        value: 1.8179
+        metadata:
+          reference:
+            - title: "Charges for Residues Surveillance Regulations (Northern Ireland) 2010 (SR 2010/124) reg 3 and Schedule, in operation 2 May 2010, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2010/124
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, brown and rainbow trout, Northern Ireland"
+dangerous_wild_animals_licence:
+  description: "Fee to apply for a licence to keep a dangerous wild animal in Northern Ireland: £80 (SR 2006/497 art 2). The order names the Department of the Environment, whose functions passed to this department in 2016 (SR 2016/76 art 8). A title search of legislation.gov.uk on 26 December 2026 found no later order changing the fee. Carried forward, not a forecast."
+  metadata:
+    label: "Dangerous wild animals licence application fee, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Dangerous wild animals licence applications in Northern Ireland"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2006-12-28: true
+    metadata:
+      unit: bool
+      label: "Dangerous wild animals licence application fee, Northern Ireland in force"
+  amount:
+    description: "Dangerous wild animals licence application fee, Northern Ireland."
+    values:
+      2006-12-28:
+        value: 80
+        metadata:
+          reference:
+            - title: "Dangerous Wild Animals (Fees) (No.2) Order (Northern Ireland) 2006 (SR 2006/497) art 2, in operation 28 December 2006"
+              href: https://www.legislation.gov.uk/nisr/2006/497
+    metadata:
+      unit: currency-GBP
+      label: "Dangerous wild animals licence application fee, Northern Ireland"
+cattle_valuation_appeal:
+  description: "Fee for the owner of a bovine animal to appeal to a tribunal against its market value, as determined under the brucellosis or tuberculosis control orders in Northern Ireland: £100 (SR 2004/365 art 2). A title search of legislation.gov.uk on 26 December 2026 found no later order changing the fee; the site holds this order only as made. The appeal it attaches to is still in art 17 of the Brucellosis Control Order (Northern Ireland) 2004 (revised text), and DAERA's bovine TB control programme page, read 26 December 2026, gives the £100 fee for a herdkeeper's appeal. Carried forward, not a forecast."
+  metadata:
+    label: "Cattle valuation appeal fee, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Appeals by the firm against the market value of a bovine animal in Northern Ireland"
+          unit: appeal
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2004-10-01: true
+    metadata:
+      unit: bool
+      label: "Cattle valuation appeal fee, Northern Ireland in force"
+  amount:
+    description: "Cattle valuation appeal fee, Northern Ireland."
+    values:
+      2004-10-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Diseases of Animals (Valuation) (Fees) Order (Northern Ireland) 2004 (SR 2004/365) art 2, in operation 1 October 2004"
+              href: https://www.legislation.gov.uk/nisr/2004/365
+            - title: "DAERA, Bovine Tuberculosis (TB) Control Programme"
+              href: https://www.daera-ni.gov.uk/articles/bovine-tuberculosis-tb-control-programme
+    metadata:
+      unit: currency-GBP
+      label: "Cattle valuation appeal fee, Northern Ireland"
+zoo_licence_application:
+  description: "Fee to apply for the grant, renewal, transfer or surrender of a zoo licence in Northern Ireland: £100 (SR 2003/115 regulation 15(1)). The Department may also recover inspection costs, which are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Zoo licence application fee, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Applications to grant, renew, transfer or surrender a zoo licence in Northern Ireland"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2003-03-31: true
+    metadata:
+      unit: bool
+      label: "Zoo licence application fee, Northern Ireland in force"
+  amount:
+    description: "Zoo licence application fee, Northern Ireland."
+    values:
+      2003-03-31:
+        value: 100
+        metadata:
+          reference:
+            - title: "Zoos Licensing Regulations (Northern Ireland) 2003 regulation 15(1)"
+              href: https://www.legislation.gov.uk/nisr/2003/115
+    metadata:
+      unit: currency-GBP
+      label: "Zoo licence application fee, Northern Ireland"
+seed_potato_up_to_1ha:
+  description: "Seed potato crop inspection fee, crop of up to 1 hectare, applied for by 30 May: £46 (SR 2009/59 Schedule, as substituted by SR 2011/63). Carried forward, not a forecast."
+  metadata:
+    label: "Seed potato crop inspection fee, Northern Ireland, crop of up to 1 hectare, applied for by 30 May"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Seed potato crops of up to 1 hectare put forward by 30 May in Northern Ireland"
+          unit: crop
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-04-01: true
+    metadata:
+      unit: bool
+      label: "Seed potato crop inspection fee, Northern Ireland, crop of up to 1 hectare, applied for by 30 May in force"
+  amount:
+    description: "Seed potato crop inspection fee, Northern Ireland, crop of up to 1 hectare, applied for by 30 May."
+    values:
+      2011-04-01:
+        value: 46
+        metadata:
+          reference:
+            - title: "Seed Potatoes (Crop Fees) Regulations (Northern Ireland) 2009 Schedule, as substituted by SR 2011/63"
+              href: https://www.legislation.gov.uk/nisr/2009/59
+    metadata:
+      unit: currency-GBP
+      label: "Seed potato crop inspection fee, Northern Ireland, crop of up to 1 hectare, applied for by 30 May"
+seed_potato_over_1ha:
+  description: "Seed potato crop inspection fee, crop over 1 hectare, applied for by 30 May, per half hectare: £23 for each half hectare or part, counted over the whole crop (SR 2009/59 Schedule, as substituted by SR 2011/63). Carried forward, not a forecast."
+  metadata:
+    label: "Seed potato crop inspection fee, Northern Ireland, crop over 1 hectare, applied for by 30 May, per half hectare"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Half hectares of seed potato crops over 1 hectare put forward by 30 May in Northern Ireland"
+          unit: half-hectare
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-04-01: true
+    metadata:
+      unit: bool
+      label: "Seed potato crop inspection fee, Northern Ireland, crop over 1 hectare, applied for by 30 May, per half hectare in force"
+  amount:
+    description: "Seed potato crop inspection fee, Northern Ireland, crop over 1 hectare, applied for by 30 May, per half hectare."
+    values:
+      2011-04-01:
+        value: 23
+        metadata:
+          reference:
+            - title: "Seed Potatoes (Crop Fees) Regulations (Northern Ireland) 2009 Schedule, as substituted by SR 2011/63"
+              href: https://www.legislation.gov.uk/nisr/2009/59
+    metadata:
+      unit: currency-GBP
+      label: "Seed potato crop inspection fee, Northern Ireland, crop over 1 hectare, applied for by 30 May, per half hectare"
+seed_potato_up_to_1ha_late:
+  description: "Seed potato crop inspection fee, crop of up to 1 hectare, applied for after 30 May: £56 (SR 2009/59 Schedule, as substituted by SR 2011/63). Carried forward, not a forecast."
+  metadata:
+    label: "Seed potato crop inspection fee, Northern Ireland, crop of up to 1 hectare, applied for after 30 May"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Seed potato crops of up to 1 hectare put forward after 30 May in Northern Ireland"
+          unit: crop
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-04-01: true
+    metadata:
+      unit: bool
+      label: "Seed potato crop inspection fee, Northern Ireland, crop of up to 1 hectare, applied for after 30 May in force"
+  amount:
+    description: "Seed potato crop inspection fee, Northern Ireland, crop of up to 1 hectare, applied for after 30 May."
+    values:
+      2011-04-01:
+        value: 56
+        metadata:
+          reference:
+            - title: "Seed Potatoes (Crop Fees) Regulations (Northern Ireland) 2009 Schedule, as substituted by SR 2011/63"
+              href: https://www.legislation.gov.uk/nisr/2009/59
+    metadata:
+      unit: currency-GBP
+      label: "Seed potato crop inspection fee, Northern Ireland, crop of up to 1 hectare, applied for after 30 May"
+seed_potato_over_1ha_late:
+  description: "Seed potato crop inspection fee, crop over 1 hectare, applied for after 30 May, per half hectare: £28 for each half hectare or part, counted over the whole crop (SR 2009/59 Schedule, as substituted by SR 2011/63). Carried forward, not a forecast."
+  metadata:
+    label: "Seed potato crop inspection fee, Northern Ireland, crop over 1 hectare, applied for after 30 May, per half hectare"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Half hectares of seed potato crops over 1 hectare put forward after 30 May in Northern Ireland"
+          unit: half-hectare
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-04-01: true
+    metadata:
+      unit: bool
+      label: "Seed potato crop inspection fee, Northern Ireland, crop over 1 hectare, applied for after 30 May, per half hectare in force"
+  amount:
+    description: "Seed potato crop inspection fee, Northern Ireland, crop over 1 hectare, applied for after 30 May, per half hectare."
+    values:
+      2011-04-01:
+        value: 28
+        metadata:
+          reference:
+            - title: "Seed Potatoes (Crop Fees) Regulations (Northern Ireland) 2009 Schedule, as substituted by SR 2011/63"
+              href: https://www.legislation.gov.uk/nisr/2009/59
+    metadata:
+      unit: currency-GBP
+      label: "Seed potato crop inspection fee, Northern Ireland, crop over 1 hectare, applied for after 30 May, per half hectare"
+seed_potato_pbtc_hour:
+  description: "Seed potato crop inspection fee, grade PBTC crop, per hour of inspection: £40 (SR 2009/59 Schedule, as substituted by SR 2011/63). Carried forward, not a forecast."
+  metadata:
+    label: "Seed potato crop inspection fee, Northern Ireland, grade PBTC crop, per hour of inspection"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Hours of inspection of PBTC seed potato crops in Northern Ireland (at least 1 per application)"
+          unit: hour
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-04-01: true
+    metadata:
+      unit: bool
+      label: "Seed potato crop inspection fee, Northern Ireland, grade PBTC crop, per hour of inspection in force"
+  amount:
+    description: "Seed potato crop inspection fee, Northern Ireland, grade PBTC crop, per hour of inspection."
+    values:
+      2011-04-01:
+        value: 40
+        metadata:
+          reference:
+            - title: "Seed Potatoes (Crop Fees) Regulations (Northern Ireland) 2009 Schedule, as substituted by SR 2011/63"
+              href: https://www.legislation.gov.uk/nisr/2009/59
+    metadata:
+      unit: currency-GBP
+      label: "Seed potato crop inspection fee, Northern Ireland, grade PBTC crop, per hour of inspection"
+seed_potato_tuber_inspection:
+  description: "Fee to inspect seed potato tubers before sealing, with labels, for each tonne or part: £4.80 (SR 2006/187 Schedule, as substituted by SR 2011/97). Carried forward, not a forecast."
+  metadata:
+    label: "Seed potato tuber inspection fee, Northern Ireland, per tonne"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Tonnes of seed potatoes inspected before sealing in Northern Ireland"
+          unit: tonne
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-09-01: true
+    metadata:
+      unit: bool
+      label: "Seed potato tuber inspection fee, Northern Ireland, per tonne in force"
+  amount:
+    description: "Seed potato tuber inspection fee, Northern Ireland, per tonne."
+    values:
+      2011-09-01:
+        value: 4.8
+        metadata:
+          reference:
+            - title: "Seed Potatoes (Tuber Inspection Fees) Regulations (Northern Ireland) 2006 Schedule, as substituted by SR 2011/97"
+              href: https://www.legislation.gov.uk/nisr/2006/187
+    metadata:
+      unit: currency-GBP
+      label: "Seed potato tuber inspection fee, Northern Ireland, per tonne"
