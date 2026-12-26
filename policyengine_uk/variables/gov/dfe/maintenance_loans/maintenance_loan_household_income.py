@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.supplied_inputs import supplied_by
+from policyengine_uk.variables.gov.dfe.maintenance_loans.maintenance_loan_student_own_pay import (
+    without_own_pay,
+)
 import numpy as np
 
 
@@ -12,6 +15,7 @@ class maintenance_loan_household_income(Variable):
         "This can be set explicitly in simulations. By default, the model uses a proxy: "
         "dependent students use sponsor income from a selected older household benefit unit, "
         "plus their own benefit-unit income; otherwise the model uses benefit-unit net income before Gift Aid adjustments. "
+        "The student's own pay is left out (maintenance_loan_student_own_pay). "
         "A student is dependent only if none of the independence tests the model can see applies "
         "(Education (Student Support) Regulations 2011 Sch 4 para 2(1)): aged under 25 on the first "
         "day of the academic year (para 2(1)(a)), not in a couple (a proxy for para 2(1)(b)), "
@@ -41,8 +45,10 @@ class maintenance_loan_household_income(Variable):
             if has_explicit_tenure
             else np.zeros_like(has_sponsor, dtype=bool)
         )
-        benunit_income = person.benunit.sum(
-            person.benunit.members("net_income", period)
+        benunit_income = without_own_pay(
+            person,
+            period,
+            person.benunit.sum(person.benunit.members("net_income", period)),
         )
         dependent_student_proxy = (
             in_higher_education
