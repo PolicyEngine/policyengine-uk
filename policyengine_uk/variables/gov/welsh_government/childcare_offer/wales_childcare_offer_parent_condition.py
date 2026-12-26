@@ -22,9 +22,9 @@ def gross_pence(entity, period, sources, calculated_sources):
     def pence(name, amount):
         # A calculated sum can be a few float32 steps off a whole penny.
         # Preserve fractions when the total itself was supplied.
-        if name in calculated_sources and period not in entity.get_holder(
-            name
-        ).get_input_periods(entity.simulation.branch_name):
+        if period not in entity.get_holder(name).get_input_periods(
+            entity.simulation.branch_name
+        ):
             return exact_pence(amount, whole_pence(amount))
         return exact_pence(amount)
 
@@ -67,11 +67,18 @@ class wales_childcare_offer_parent_condition(Variable):
         # A supplied total takes precedence over the components.
         sources = list(personal)
         pay = "employment_benefits"
-        if pay in sources and period not in person.get_holder(pay).get_input_periods(
-            person.simulation.branch_name
+        parts = person.entity.get_variable(pay)
+        if (
+            pay in sources
+            and parts.adds
+            and not parts.is_neutralized
+            and period
+            not in person.get_holder(pay).get_input_periods(
+                person.simulation.branch_name
+            )
         ):
             sources.remove(pay)
-            sources.extend(person.entity.get_variable(pay).adds)
+            sources.extend(parts.adds)
         calculated = (
             "social_security_income",
             "pension_contributions_via_salary_sacrifice_from_pay",
