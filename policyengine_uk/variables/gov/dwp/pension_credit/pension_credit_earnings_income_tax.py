@@ -1,5 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.household_subset import household_subset
 from policyengine_uk.utils.income_tax import supplied_tax_input
+from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
 
 DECISION = (
@@ -40,6 +42,9 @@ def has_wages(person, period, parameters):
 
 def assessed_tax(person, period, parameters, assessment):
     """Read the requested assessment, resolving Core's supplied arrays by household."""
+    # The assessment reads this too. Working it out here first keeps the
+    # calculation from nesting one level deeper.
+    person("legacy_means_test_uncounted_benefit_income_tax", period)
     tax = person(assessment, period)
     if supplied_tax_input(person, assessment, period) is None:
         return tax
@@ -52,11 +57,84 @@ def assessed_tax(person, period, parameters, assessment):
     return where(earnings, tax, person(PRE_CHARGE_TAX, period))
 
 
+def without_uncounted_benefits(person, period, inputs=()):
+    """Inputs that take away the taxed benefits the legacy tests don't count.
+
+    None where nobody has one, or where ``inputs`` already set them.
+    """
+    return {
+        benefit: np.zeros(person.count)
+        for benefit in TAXED_BUT_NOT_COUNTED_BENEFITS
+        if benefit not in inputs and (person(benefit, period) != 0).any()
+    }
+
+
+def price_uncounted_benefit_households(
+    person, period, inputs, output, elsewhere, *, recalculate
+):
+    """person_variable_with_inputs in the households where somebody has a taxed
+    benefit the legacy tests don't count, and ``elsewhere`` in the others.
+
+    Only those households are worked out. Core keeps each branch until the
+    outer calculation ends, so pricing a whole survey again would take a lot
+    of memory.
+    """
+    has_benefit = np.logical_or.reduce(
+        [person(benefit, period) != 0 for benefit in TAXED_BUT_NOT_COUNTED_BENEFITS]
+    )
+    with household_subset(
+        person.simulation, "uncounted_benefit_households", has_benefit
+    ) as subset:
+        values = person_variable_with_inputs(
+            subset.simulation,
+            period,
+            {name: subset.take(np.asarray(value)) for name, value in inputs.items()},
+            output,
+            recalculate=recalculate,
+        )
+        priced = person.household.any(has_benefit)
+        if isinstance(values, tuple):
+            return tuple(
+                where(priced, subset.expand(value), other)
+                for value, other in zip(values, elsewhere)
+            )
+        return where(priced, subset.expand(values), elsewhere)
+
+
+def limit_uncounted_benefit_tax(person, period, added):
+    """Limit the tax these benefits add without pay to the tax they do add.
+
+    Without pay they can also use up the starting rate for savings, or an
+    allowance, that the pay uses up anyway. Counting that would make the pay
+    seem to cause less tax, and so lower an award. Compare whole households,
+    because Marriage Allowance and Step 7 charges move between people.
+    """
+    actual = person("legacy_means_test_uncounted_benefit_income_tax", period)
+    household = person.household
+    return where(household.sum(added) > household.sum(actual), actual, added)
+
+
 def calculated_income_tax(person, period, inputs):
-    """Price a changed tax base without inheriting a fixed liability."""
-    return person_variable_with_inputs(
+    """Price a changed tax base without inheriting a fixed liability.
+
+    The benefits that the legacy tests don't count add no more than they add to
+    the actual tax.
+    """
+    tax = person_variable_with_inputs(
         person.simulation, period, inputs, PRE_CHARGE_TAX, recalculate=(PRE_CHARGE_TAX,)
     )
+    benefits = without_uncounted_benefits(person, period, inputs) if inputs else {}
+    if not benefits:
+        return tax
+    without = price_uncounted_benefit_households(
+        person,
+        period,
+        {**inputs, **benefits},
+        PRE_CHARGE_TAX,
+        tax,
+        recalculate=(PRE_CHARGE_TAX,),
+    )
+    return without + limit_uncounted_benefit_tax(person, period, tax - without)
 
 
 def employment_tax_change(person, period, parameters):
@@ -134,13 +212,28 @@ def without_unpaid_payroll_giving(simulation, period, inputs):
     return {**inputs, "payroll_giving": where(unpaid, 0, donations)}
 
 
+# Taxed benefits that a carer loses when their pay passes the earnings limit.
+CARERS_BENEFITS = (
+    "carers_allowance",
+    "carer_support_payment",
+    *TAXED_BUT_NOT_COUNTED_BENEFITS,
+)
+
+
 def person_variable_with_inputs(simulation, period, inputs, output, *, recalculate=()):
     """Evaluate a person variable or function on a branch with replaced inputs.
 
     Inputs that remove all of a person's employed earnings also remove their
-    Payroll Giving donation.
+    Payroll Giving donation. Everyone keeps the carers' benefits they get.
+    Without this, a carer whose pay is over the earnings limit would be taxed,
+    with the pay removed, on benefits that nobody pays them.
     """
     inputs = without_unpaid_payroll_giving(simulation, period, inputs)
+    person = simulation.populations["person"]
+    inputs = {
+        **{benefit: person(benefit, period) for benefit in CARERS_BENEFITS},
+        **inputs,
+    }
     # Core uses the branch name in filenames when it spills arrays to disk.
     name = "means_test_adjusted_inputs"
     # Reusing an ancestor's name can hide a nearer override of the same input.
