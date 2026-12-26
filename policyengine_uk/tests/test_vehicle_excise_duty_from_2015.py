@@ -458,3 +458,38 @@ def test_no_certificate_is_distinct_from_missing_or_certified_zero():
             {**uncertified, "car_co2_emissions": 0},
         ],
     ) == [0, 0, 325, 0, 325]
+
+
+def test_full_year_off_road_and_sale():
+    licensed = car("2010-05-01", 260)
+    off_road = {"car_co2_emissions": 260}
+    assert cars(2023, [licensed, off_road]) == pytest.approx([695, 0], abs=0.01)
+
+    # Section 19 refunds eleven full months, leaving £695 / 12.
+    sold = {**licensed, "car_vehicle_excise_duty": 57.92}
+    assert cars(2023, [licensed]) == pytest.approx([695], abs=0.01)
+    assert cars(2023, [sold]) == pytest.approx([57.92], abs=0.01)
+
+
+def test_omitted_fuel_and_emissions_assume_petrol():
+    renewal = {"car_first_registration_date": "2022-05-01", "car_list_price": 60_000}
+    electric = {**renewal, "car_fuel_type": "ELECTRIC"}
+    assert cars(2023, [renewal, electric]) == pytest.approx([570, 0], abs=0.01)
+
+
+def test_motor_caravan_uses_general_rate():
+    # Schedule 1 paragraph 1GA(1A) excludes motor caravans from 12 March 2020.
+    new = car("2023-05-01", 256, engine=2300)
+    caravan = {**new, "car_has_no_emissions_certificate": True}
+    assert cars(2023, [new, caravan]) == pytest.approx([2605, 325], abs=0.01)
+
+
+@pytest.mark.parametrize("years", [25, 25.0])
+def test_reformed_historic_vehicle_cutoff(years):
+    scenario = Scenario(
+        parameter_changes={
+            "gov.dft.vehicle_excise_duty.historic_vehicle_cutoff": {"2023": years}
+        }
+    )
+    rows = [car("1997-12-31", engine=2000), car("1998-01-01", engine=2000)]
+    assert cars(2023, rows, scenario) == pytest.approx([0, 325], abs=0.01)
