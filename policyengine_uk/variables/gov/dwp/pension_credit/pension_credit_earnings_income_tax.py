@@ -1,5 +1,9 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import supplied_tax_input
+from policyengine_uk.utils.compared_choices import (
+    COUNTERFACTUAL,
+    keep_compared_choice,
+)
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
 
 DECISION = (
@@ -148,6 +152,7 @@ def person_variable_with_inputs(simulation, period, inputs, output, *, recalcula
     while name in simulation.branches or name in visible:
         name += "_"
     branch = simulation.get_branch(name)
+    setattr(branch, COUNTERFACTUAL, True)
     try:
         # Keep supplied inputs except the tax results the caller needs to
         # recalculate at the branch's income inputs.
@@ -156,6 +161,7 @@ def person_variable_with_inputs(simulation, period, inputs, output, *, recalcula
         # Credit can read while pricing a property allowance election.
         if PRE_CHARGE_TAX in recalculate:
             recalculate = (*recalculate, NO_WAGES, NO_EARNINGS)
+            keep_compared_choice(branch, "uses_property_allowance")
         for variable in recalculate:
             branch.delete_arrays(variable, period)
         people = branch.populations["person"]
