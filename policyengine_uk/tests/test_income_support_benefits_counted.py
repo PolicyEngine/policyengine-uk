@@ -214,3 +214,138 @@ def test_combined_afcs_has_one_disregard_per_adult():
     assert simulation.calculate("income_support_applicable_income", 2024).item() == 480
     parameter = simulation.tax_benefit_system.parameters.gov.dwp.income_support.means_test.widowed_parents_allowance_disregard
     assert "one disregard per adult" in parameter.description
+
+
+@pytest.mark.parametrize(
+    "year, other_age, payments, expected",
+    [
+        # Retain the basic couple allowance until pensioner premiums exist.
+        (2025, 70, {"sda": 5980}, 144.65 * 52),
+        (2024, 70, {"afcs": 2444}, 142.25 * 52),
+        (2024, 65, {"afcs": 2444}, (142.25 - 37) * 52),
+        (2024, 66, {"afcs": 2444}, 142.25 * 52),
+        # Schedule 2 paras 11-12 and 15. DLA is itself exempt.
+        (2024, 3, {"dla_m": 1495, "iidb": 2303.60}, 6916 - 2303.60),
+        (2024, 3, {"dla_m": 0, "iidb": 2303.60}, 4706 - 2303.60),
+        # Reg 38(11). A loss cannot offset wages or the newly counted SDA.
+        *[
+            (
+                2024,
+                3,
+                {
+                    "self_employment_income": profit,
+                    "employment_income": 1560,
+                    "sda": 2100,
+                },
+                6916 - 2100 - 520 - max(0, profit),
+            )
+            for profit in (-200, 0, 1)
+        ],
+        # Schedule 8 para 4 and Schedule 9 para 16 operate independently.
+        *[
+            (
+                2025,
+                0,
+                {
+                    "is_disabled_for_benefits": True,
+                    "employment_income": pay,
+                    "afcs": 1300,
+                },
+                (92.05 + 43.20 - 15) * 52 - max(0, pay - 1040),
+            )
+            for pay in (1039, 1040, 1041)
+        ],
+        (2024, 3, {"afcs": 1040, "afcs_guaranteed_income_payment": 520}, 4706),
+        (2024, 3, {"afcs": 1041, "afcs_guaranteed_income_payment": 520}, 4705),
+        # Service Pensions Order 2006 Sch 1, mobility supplement £84.55.
+        (
+            2024,
+            3,
+            {"afcs": (94 + 84.55) * 52, "war_pension_mobility_supplement": 84.55 * 52},
+            (90.50 + 42.50 - 94 + 10) * 52,
+        ),
+        (
+            2024,
+            3,
+            {
+                "war_widows_pension": 161.92 * 52,
+                "war_widows_supplementary_pension": 119.23 * 52,
+            },
+            3006.12,
+        ),
+        # Regs 29, 31 and 32. £184.03 exhausts the award only in paid weeks.
+        (
+            2024,
+            3,
+            {"maternity_allowance": 184.03 * 20, "maternity_allowance_weeks": 20},
+            90.50 * 32,
+        ),
+        (
+            2024,
+            3,
+            {"maternity_allowance": 90 * 20, "maternity_allowance_weeks": 20},
+            4706 - 1800,
+        ),
+        (
+            2024,
+            3,
+            {"maternity_allowance": 184.03 * 52, "maternity_allowance_weeks": 52},
+            0,
+        ),
+    ],
+)
+def test_income_support_payment_details(year, other_age, payments, expected):
+    adult = {
+        "age": 60 if other_age >= 65 else 35,
+        "care_hours": 0 if other_age == 3 else 35,
+        "would_claim_carers_allowance": False,
+        "income_support_reported": 4706,
+        **payments,
+    }
+    people = {"adult": {key: {year: value} for key, value in adult.items()}}
+    if other_age:
+        people["other"] = {"age": {year: other_age}}
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "benunits": {
+                "family": {
+                    "members": list(people),
+                    "would_claim_IS": {year: True},
+                    "would_claim_uc": {year: False},
+                    "would_claim_pc": {year: False},
+                }
+            },
+            "households": {"home": {"members": list(people)}},
+        }
+    )
+    assert simulation.calculate("income_support", year).item() == pytest.approx(
+        expected, abs=0.01
+    )
+
+
+def test_maternity_allowance_spells_are_person_specific():
+    # £142.25 for 32 weeks, £92.25 for ten, then zero for the last ten.
+    people = {
+        name: {
+            "age": {2024: 35},
+            "maternity_allowance": {2024: weeks * rate},
+            "maternity_allowance_weeks": {2024: weeks},
+        }
+        for name, weeks, rate in [("first", 20, 50), ("second", 10, 184.03)]
+    }
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "benunits": {
+                "family": {
+                    "members": list(people),
+                    "income_support_eligible": {2024: True},
+                }
+            },
+            "households": {"home": {"members": list(people)}},
+        }
+    )
+    assert simulation.calculate(
+        "income_support_entitlement", 2024
+    ).item() == pytest.approx(142.25 * 32 + 92.25 * 10)

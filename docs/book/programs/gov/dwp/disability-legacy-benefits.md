@@ -71,22 +71,35 @@ nearly all recipients qualify for the highest age-related addition.
 
 ## Income Support income treatment
 
-These rules apply in Great Britain. For Northern Ireland, the model keeps
-its previous treatment. It counts Widowed Parent's Allowance above £10 a
+These rules cover working-age families in Great Britain receiving one of
+the newly counted benefits. Where either adult has reached Pension Credit
+qualifying age, the model retains its previous calculation pending support
+for the pensioner premiums. In Northern Ireland it keeps the previous
+treatment. It counts Widowed Parent's Allowance above £10 a
 week and omits the other benefits listed below because current disregard
-amounts under SR 1987/459 could not be verified.
+amounts under SR 1987/459 have not been implemented here.
 
 Under [regulation 40](https://www.legislation.gov.uk/uksi/1987/1967/regulation/40)
 and [Schedule 9](https://www.legislation.gov.uk/uksi/1987/1967/schedule/9),
 Income Support counts the claimant's and partner's SDA, Industrial Injuries
 Disablement Benefit (IIDB) and Maternity Allowance in full. A child's own
 benefits do not count. Paragraphs 6 to 9 exclude DLA, Attendance Allowance
-and mobility supplements. The model cannot separate exempt attendance or
-mobility amounts included in reported IIDB or war pensions.
+and mobility supplements. Enter a mobility supplement included in `afcs`
+as `war_pension_mobility_supplement`. This defaults to zero. Attendance
+additions within a gross payment remain unidentified.
+
+By default the model spreads Maternity Allowance over 52 weeks. For a
+shorter period enter the actual annual total and `maternity_allowance_weeks`.
+Only paid weeks can lose their entire award to that payment. Other income
+is treated as uniform across weeks. If both adults receive Maternity
+Allowance, the model assumes both spells end together.
 
 Under [Schedule 2 paragraphs 11 and 12](https://www.legislation.gov.uk/uksi/1987/1967/schedule/2),
-SDA paid to the claimant or partner qualifies the family for the Income
-Support disability premium once. SDA paid to a child does not qualify.
+adult SDA, DLA or a separately identified war pension mobility supplement
+qualifies the family for one Income Support disability premium. A child's
+payment does not qualify. For these working-age families with a disability
+premium, [Schedule 8 paragraph 4](https://www.legislation.gov.uk/uksi/1987/1967/schedule/8/paragraph/4)
+disregards up to £20 a week of net earnings separately from war pensions.
 
 Paragraph 54 exempts the supplementary part of a war widow’s or widower’s
 pension in full. Include it in `war_widows_pension` and enter that part
@@ -97,8 +110,9 @@ Paragraph 16 disregards up to £10 a week from each adult's war disablement
 pension, Armed Forces guaranteed income payment, war widow's or widower's
 pension and Widowed Parent's Allowance. The last already enters taxable
 benefit income. As in Pension Credit, `afcs` combines the first two payments,
-so they receive one disregard together. The model cannot identify a pension
-that reduced a guaranteed income payment under paragraph 16(cc).
+which share one disregard unless the independently qualifying part is
+entered in `afcs_guaranteed_income_payment`. Leave payments sharing the
+paragraph 16(cc) disregard combined.
 
 Paragraph 36 limits the family's combined disregard to £20 a week (£1,040
 over 52 weeks). The model omits the student income disregards that share
