@@ -129,3 +129,10 @@ def test_legacy_owner_exemptions(award, operations):
     assert loans([owner, son], [["owner", "son"]], 2025) == pytest.approx(
         [expected, 0], abs=0.001
     )
+
+
+def test_adult_son_with_own_share_of_debt_is_a_co_owner():
+    mother = ("mother", 55, 200_000, {}, {"income_support": 4000})
+    son = ("son", 30, 100_000, {"employment_income": 40_000, "weekly_hours": 40}, {})
+    # No £131.45 weekly deduction from the mother's loan.
+    assert loans([mother, son], [["mother", "son"]]) == [7320, 0]
