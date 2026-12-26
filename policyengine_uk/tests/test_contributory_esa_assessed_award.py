@@ -225,6 +225,19 @@ def test_a_reform_of_the_support_component():
 
 
 COUNCIL_TENANT = {"rent": 12_000, "tenure_type": "RENT_FROM_COUNCIL"}
+
+
+def test_unsuccessful_claim_preserves_scottish_heating_payment():
+    sim = simulate(
+        2025,
+        [("SCOTLAND", [[claimant(esa_contrib_assessed_conditions_met=False)]])],
+        family_inputs={"esa_income": 5_000, "would_claim_uc": False},
+    )
+    assert sim.calculate("esa_includes_support_component", 2025).tolist() == [True]
+    # SSI 2023/16 regs 4 and 9.
+    assert sim.calculate("winter_heating_payment", 2025).tolist() == [59.75]
+
+
 IN_HOSPITAL = "would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay"
 
 

@@ -31,7 +31,7 @@ class esa_includes_support_component(Variable):
         # An award worked out from entered facts says which group it is for.
         support, _, _ = assessed_award_weeks(person, period)
         known_other_group = (
-            person("esa_contrib_use_assessed_award", period)
+            person("has_assessed_esa_contrib_award", period)
             & (support == 0)
             & (person("esa_income_reported", period) <= 0)
         )
