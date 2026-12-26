@@ -97,7 +97,13 @@ Invariants, for any generated population of households:
    - one additional bedroom if anyone so counted, or a child placed with
      the family, has overnight care, and one if the family fosters, has a
      child placed for adoption, or has an approved foster parent between
-     placements;
+     placements. For a placement with this family, HB makes both the
+     child's overnight room and the carer's room depend on a bedroom
+     beyond those its people use (reg 2(1), "qualifying parent or carer").
+     The count takes one for each couple or single adult, one for each other
+     person aged 16 or over and the fewest rooms for the children. It leaves
+     out children placed with the family itself. Unreported (0) means there
+     is a spare one;
    - children who cannot share a bedroom because of disability, among the
      children so counted: the brute force forbids them any room-mate, and
      the difference from the unrestricted pairing is additional (UC para
@@ -156,10 +162,12 @@ Invariants, for any generated population of households:
     child; under HB their own family if they are not placed with it, and
     each family liable for the rent if they are a non-dependant's,
     boarder's or lodger's child, placed or not.
-11. The dwelling's bedrooms: with them reported, every family's Housing
-    Benefit bedrooms lie between the count if everyone could share and the
-    count with them unreported, and exceed the dwelling's bedrooms only
-    where the count if everyone could share already does.
+11. The dwelling's bedrooms: reporting them can take away only a foster
+    carer's or adopter's room, a placed child's overnight room and rooms for people who
+    cannot share. Every family's Housing Benefit bedrooms lie between the
+    count if everyone could share, less any rooms lost with qualification, and the
+    count with them unreported. They exceed the dwelling's bedrooms only
+    where that lower count already does.
 12. Couples: flagging one or both members of another family's couple as
     unable to share gives the couple's own claim exactly one more bedroom
     under each scheme, and each family liable for the rent exactly one
@@ -467,6 +475,18 @@ def fosters(fam):
     return fam["between_placements"] or any(
         c[2] in ("foster", "adopted") for c in fam["children"]
     )
+
+
+def bedrooms_used(families, f, target_family, added):
+    """The bedrooms the people in family ``f``'s dwelling use, without the
+    children placed with that family (HB reg 2(1), "qualifying parent or
+    carer", and reg 21(3)). ``target_family`` is the family the added person
+    aged 16 or over is in, or None."""
+    rooms, children = 0, []
+    for g, fam in enumerate(families):
+        rooms += 1 + int(g == target_family and not (g == f and added["placed"]))
+        children += [c for c in fam["children"] if g != f or c[2] == "own"]
+    return rooms + fewest_rooms_for_children(pairable(children))
 
 
 def cannot_share(c):
@@ -962,16 +982,25 @@ def test_bedrooms_match_a_reference_count_of_the_size_criteria(case, num_bedroom
         # with the family as foster children or for adoption).
         uc_children = [c for c in fam["children"] if c[2] != "foster"]
         hb_children = [c for c in fam["children"] if c[2] == "own"]
-        # Overnight care: the family's own members, including a foster
-        # child (UC para 12(A1)(c); HB 13D(3A)(a)(iv)).
-        uc_overnight = hb_overnight = any(o for _, o in fam["adults"]) or any(
+        # UC para 12(A1)(c) includes foster children.
+        uc_overnight = any(o for _, o in fam["adults"]) or any(
             c[3] for c in fam["children"]
         )
         if is_target and added["overnight"]:
             uc_overnight |= added["fostered"] or added["own_uc_room"]
-            hb_overnight |= added["placed"] or added["own_hb_room"]
         uc_foster = fosters(fam) or (is_target and added["fostered"])
         hb_carer = fosters(fam) or (is_target and added["placed"])
+        if num_bedrooms[h] > 0:
+            target_family = target[1] if h == target[0] else None
+            hb_carer &= num_bedrooms[h] > bedrooms_used(
+                families, f, target_family, added
+            )
+        # HB reg 13D(3A)(a)(iv) requires qualification for own placements.
+        hb_overnight = any(o for _, o in fam["adults"]) or any(
+            c[3] and (c[2] == "own" or hb_carer) for c in fam["children"]
+        )
+        if is_target and added["overnight"]:
+            hb_overnight |= (added["placed"] and hb_carer) or added["own_hb_room"]
         # Couples who cannot share: UC only the renter's own (para 12(6A));
         # HB every occupier couple (reg 13D(3)(za)-(zb)).
         uc_couples = hb_couples = int(couple_cannot_share(fam))
@@ -1444,13 +1473,36 @@ def test_housing_benefit_rooms_never_exceed_the_dwelling_beyond_the_base(
     able = hb_free - np.asarray(
         sim.calculate("housing_benefit_LHA_cannot_share_bedrooms", YEAR)
     )
-    _, _, hb = bedrooms(reported)
-    # 11. The dwelling's bedrooms only ever withhold the bedrooms for people
-    # who cannot share: the HB count lies between the count if everyone
-    # could share and the count with the dwelling unreported, and exceeds
-    # the dwelling's bedrooms only where the count if everyone could share
-    # already does.
+    sim_reported, _, hb = bedrooms(reported)
+    # 11. Losing qualification can also remove the overnight room, but
+    # only if nobody other than a placement with this family needs it.
     beds = np.array([num_bedrooms[h] for h, _ in keys])
+    carer_free, carer = (
+        np.asarray(s.calculate("is_housing_benefit_qualifying_parent_or_carer", YEAR))
+        for s in (sim, sim_reported)
+    )
+    lost = carer_free & ~carer
+    assert not np.any(carer & ~carer_free) and not np.any(lost & (beds == 0))
+    added = flags(reported, target)
+    _, liable = claim_roles(sim, reported)
+    able = able - lost
+    for b, (h, f) in enumerate(keys):
+        if not lost[b]:
+            continue
+        placed_care = other_care = False
+        for g, fam in enumerate(population[h]):
+            if g != f and not (liable[b] and fam["role"] in OCCUPIER_ROLES):
+                continue
+            other_care |= any(o for _, o in fam["adults"])
+            for child in fam["children"]:
+                if g == f and child[2] != "own":
+                    placed_care |= child[3]
+                else:
+                    other_care |= child[3]
+            if target == (h, g) and added["overnight"]:
+                placed_care |= g == f and added["placed"]
+                other_care |= g != f or added["own_hb_room"]
+        able[b] -= int(placed_care and not other_care)
     assert np.all(able <= hb) and np.all(hb <= hb_free)
     reported_beds = beds > 0
     assert np.all(hb[reported_beds] <= np.maximum(able, beds)[reported_beds])

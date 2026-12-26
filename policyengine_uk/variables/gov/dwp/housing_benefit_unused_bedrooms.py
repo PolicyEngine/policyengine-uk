@@ -1,0 +1,21 @@
+from policyengine_uk.model_api import *
+
+
+class housing_benefit_unused_bedrooms(Variable):
+    value_type = int
+    entity = Household
+    definition_period = YEAR
+    default_value = -1
+    label = "Bedrooms unused by Housing Benefit occupiers"
+    documentation = (
+        "Number of bedrooms unused by the people who occupy the dwelling "
+        "for Housing Benefit. Count a room used only by a child excluded "
+        "from occupation under the placement rules. Zero means none. "
+        "Leave unset (-1) to estimate from num_bedrooms."
+    )
+    reference = (
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/2",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/2",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/2",
+    )
