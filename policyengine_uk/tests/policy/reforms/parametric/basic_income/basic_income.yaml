@@ -95,5 +95,6 @@
         members: adult
         would_claim_uc: true
   output:
-    # The taper fell to 55% for the last five assessment periods of 2021-22.
-    universal_credit: 4_418.10 - 5_200 / 12 * (7 * 0.63 + 5 * 0.55)
+    # The taper fell to 55% for the last five assessment periods of 2021-22, and
+    # the first has the standard allowance of 2020-21, £1.62 lower.
+    universal_credit: 4_418.10 - 1.62 - 5_200 / 12 * (7 * 0.63 + 5 * 0.55)
