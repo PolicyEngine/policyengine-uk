@@ -157,3 +157,44 @@ def test_a_reform_can_start_the_rule_earlier():
     scenario = Scenario(parameter_changes={path: {"2025": True}})
     students = [student(80_000), student(80_000, care_leaver=False)]
     assert loans(2025, students, scenario=scenario) == [10_544, 4_915]
+
+
+def test_academic_year_commencement():
+    students = [
+        student(
+            100_000,
+            place="AWAY_IN_LONDON",
+            maintenance_loan_entitled_to_benefits=True,
+            maintenance_loan_academic_year_before_august=early,
+        )
+        for early in (True, False)
+    ]
+    # July keeps the model year's rates but remains income assessed.
+    assert loans(2026, students) == [7_039, 15_415]
+    assert loans(2027, students) == [15_415, 15_415]
+
+
+def test_final_year_maxima():
+    students = [
+        student(
+            31_608.04,
+            place=place,
+            maintenance_loan_entitled_to_benefits=support,
+            maintenance_loan_final_year=True,
+        )
+        for support in (False, True)
+        for place in PLACES
+    ]
+    students.append(
+        student(31_608.04, False, PLACES[1], maintenance_loan_final_year=True)
+    )
+    # Regs 80A(3) and 80B(4). The last student still loses 1,039 steps.
+    assert loans(2026, students) == [
+        8_579,
+        13_096,
+        10_242,
+        10_255,
+        14_447,
+        11_800,
+        13_096,
+    ]

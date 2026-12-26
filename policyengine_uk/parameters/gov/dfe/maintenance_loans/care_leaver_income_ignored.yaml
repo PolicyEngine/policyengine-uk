@@ -15,5 +15,6 @@ metadata:
 values:
   # As for the loan's amounts, a year here is the academic year that starts in
   # it. The rule applies to academic years beginning on or after 1 August 2026.
+  # For January, April and July starts the formula reads the previous year here.
   2016-01-01: false
   2026-01-01: true
