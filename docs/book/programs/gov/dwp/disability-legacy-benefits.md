@@ -84,6 +84,11 @@ benefits do not count. Paragraphs 6 to 9 exclude DLA, Attendance Allowance
 and mobility supplements. The model cannot separate exempt attendance or
 mobility amounts included in reported IIDB or war pensions.
 
+Paragraph 54 exempts the supplementary part of a war widow’s or widower’s
+pension in full. Include it in `war_widows_pension` and enter that part
+separately as `war_widows_supplementary_pension`. If omitted, it defaults
+to zero and the whole pension counts before the paragraph 16 disregard.
+
 Paragraph 16 disregards up to £10 a week from each adult's war disablement
 pension, Armed Forces guaranteed income payment, war widow's or widower's
 pension and Widowed Parent's Allowance. The last already enters taxable

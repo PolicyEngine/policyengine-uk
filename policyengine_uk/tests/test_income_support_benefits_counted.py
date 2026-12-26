@@ -71,3 +71,34 @@ def test_income_support_family_disregard_limit_can_be_reformed():
     assert simulation.calculate("income_support_applicable_income", 2024).item() == (
         2_000 - 15 * 52
     )
+
+
+def test_supplementary_war_pension_is_exempt_before_weekly_disregard():
+    simulation = Simulation(
+        situation={
+            "people": {
+                "carer": {
+                    "age": {2024: 35},
+                    "care_hours": {2024: 35},
+                    "would_claim_carers_allowance": {2024: False},
+                    "income_support_reported": {2024: 4706},
+                    # Service Pensions Order 2006 Sch 2 Part II Tables 5 and 7.
+                    "war_widows_pension": {2024: (42.69 + 119.23) * 52},
+                    "war_widows_supplementary_pension": {2024: 119.23 * 52},
+                }
+            },
+            "benunits": {
+                "family": {
+                    "members": ["carer"],
+                    "would_claim_IS": {2024: True},
+                    "would_claim_uc": {2024: False},
+                }
+            },
+            "households": {"home": {"members": ["carer"]}},
+        }
+    )
+    # Sch 9 paras 54 and 16 leave (£42.69 - £10) x 52.
+    assert simulation.calculate(
+        "income_support_applicable_income", 2024
+    ).item() == pytest.approx(1699.88)
+    assert simulation.calculate("income_support", 2024).item() == pytest.approx(3006.12)

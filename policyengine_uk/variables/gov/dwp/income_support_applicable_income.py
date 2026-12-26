@@ -62,6 +62,7 @@ class income_support_applicable_income(Variable):
         "https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/22",
         "https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/36",
         "https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/37",
+        "https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/54",
         "https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/73",
     )
 
@@ -98,16 +99,22 @@ class income_support_applicable_income(Variable):
         )
         # Reg 40 counts these untaxed benefits. Reported IIDB and war
         # pensions do not separate Sch 9 paras 8-9 mobility or attendance.
+        # Sch 9 para 54 applies before the weekly and family limits.
+        widow_pension = max_(
+            0,
+            person("war_widows_pension", period)
+            - max_(0, person("war_widows_supplementary_pension", period)),
+        )
         for source in (
             "iidb",
             "sda",
             "maternity_allowance",
             "afcs",
-            "war_widows_pension",
         ):
             income += where(
                 in_great_britain, benunit.sum(person(source, period) * members), 0
             )
+        income += where(in_great_britain, benunit.sum(widow_pension * members), 0)
         bi = parameters(period).gov.contrib.ubi_center.basic_income
         if bi.interactions.include_in_means_tests:
             income += add_for_members(benunit, period, ["basic_income"], members)
@@ -127,10 +134,8 @@ class income_support_applicable_income(Variable):
         # guaranteed income payments. Only WPA is in social_security_income.
         per_payment = IS.means_test.widowed_parents_allowance_disregard * WEEKS_IN_YEAR
         disregarded = benunit.empty_array()
-        for source in ("afcs", "war_widows_pension"):
-            disregarded += benunit.sum(
-                min_(person(source, period), per_payment) * members
-            )
+        for payment in (person("afcs", period), widow_pension):
+            disregarded += benunit.sum(min_(payment, per_payment) * members)
         wpa_disregard = benunit.sum(
             min_(person("widowed_parents_allowance", period), per_payment) * members
         )
