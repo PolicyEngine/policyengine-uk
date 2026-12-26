@@ -1,5 +1,9 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.uc_assessment_periods import assessment_period_values
+from policyengine_uk.utils.uc_assessment_periods import (
+    assessment_period_values,
+    award_is_entered,
+    rise_since_last_year,
+)
 
 
 def allowance_before_april_2016(benunit, period, amounts):
@@ -31,16 +35,21 @@ def allowance_before_april_2016(benunit, period, amounts):
 
 
 def uc_work_allowance_by_assessment_period(benunit, period, parameters):
-    """The monthly work allowance in each of the year's assessment periods."""
+    """The monthly work allowance in each of the year's assessment periods. An
+    award that is an input counts for the year, at the year's amount."""
     p = parameters(period).gov.dwp.universal_credit.means_test
     housing = benunit("uc_housing_costs_element", period) > 0
     eligible = benunit("is_uc_work_allowance_eligible", period)
-    with_housing, without_housing = [
-        assessment_period_values(
-            benunit, period, p.work_allowance[name], f"means_test.work_allowance.{name}"
-        )
-        for name in ("with_housing", "without_housing")
-    ]
+    by_the_year = award_is_entered(benunit, period)
+
+    def monthly(name):
+        annual, path = p.work_allowance[name], f"means_test.work_allowance.{name}"
+        if by_the_year:
+            return [annual] * MONTHS_IN_YEAR
+        first, *others = assessment_period_values(benunit, period, annual, path)
+        return [first - rise_since_last_year(period, annual, path), *others]
+
+    with_housing, without_housing = monthly("with_housing"), monthly("without_housing")
     allowances = [
         where(housing, lower, higher)
         for lower, higher in zip(with_housing, without_housing)
@@ -64,9 +73,11 @@ class uc_work_allowance(Variable):
     label = "Universal Credit work allowance"
     documentation = (
         "The year's work allowance: twelve times the monthly amount in "
-        "regulation 22. In 2021-22 it adds seven months at the amounts of "
-        "April 2021 and five at those of 24 November 2021, which apply to "
-        "assessment periods ending on or after that day. Until 11 April 2016 "
+        "regulation 22. In 2021-22 it adds one month at the amounts of "
+        "2020-21, because those of 12 April 2021 are for assessment periods "
+        "that begin on or after it, six at those of April 2021 and five at "
+        "those of 24 November 2021, which apply to assessment periods ending "
+        "on or after that day. Until 11 April 2016 "
         "(model year 2015) the amount depended on whether the claim was single "
         "or joint, and people with neither a child nor limited capability for "
         "work had one too. Universal Credit reached Northern Ireland only on "
@@ -80,6 +91,7 @@ class uc_work_allowance(Variable):
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/22",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/22/2015-04-15",
         "https://www.legislation.gov.uk/uksi/2015/1649/made",
+        "https://www.legislation.gov.uk/uksi/2021/162/article/33/made",
         "https://www.legislation.gov.uk/uksi/2021/1283/made",
         "https://www.legislation.gov.uk/nisr/2021/302/made",
     )

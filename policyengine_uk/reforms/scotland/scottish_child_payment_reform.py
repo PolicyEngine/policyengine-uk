@@ -1,6 +1,9 @@
 from policyengine_uk.model_api import *
 from policyengine_core.periods import period as period_
-from policyengine_uk.utils.scottish_child_payment import annual_scottish_child_payment
+from policyengine_uk.utils.scottish_child_payment import (
+    annual_scottish_child_payment,
+    scottish_child_payment_share_of_year,
+)
 
 
 def create_scottish_child_payment_baby_bonus_reform() -> Reform:
@@ -61,7 +64,8 @@ def create_scottish_child_payment_baby_bonus_reform() -> Reform:
             # Child-level take-up (generated stochastically in dataset)
             would_claim = person("would_claim_scp", period)
 
-            return annual_amount * would_claim
+            share = scottish_child_payment_share_of_year(person, period, parameters)
+            return annual_amount * would_claim * share
 
     class reform(Reform):
         def apply(self):

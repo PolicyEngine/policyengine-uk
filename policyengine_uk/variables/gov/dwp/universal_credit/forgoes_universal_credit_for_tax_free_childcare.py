@@ -1,5 +1,11 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.scottish_child_payment import annual_scottish_child_payment
+from policyengine_uk.utils.uc_award_periods import (
+    QUARTERS_IN_YEAR,
+    count_quarters_without,
+    split_year,
+    weeks_with_award,
+)
 from policyengine_uk.variables.gov.hmrc.tax_free_childcare._top_up import (
     UNIVERSAL_CREDIT_AWARDS,
 )
@@ -37,7 +43,10 @@ class forgoes_universal_credit_for_tax_free_childcare(Variable):
         "Childcare work condition requires. A family with a legacy award a "
         "claim would end keeps its claim. A family that forgoes the award "
         "gets none (universal_credit_pre_benefit_cap); "
-        "claims_universal_credit, which other rules read, is unchanged."
+        "claims_universal_credit, which other rules read, is unchanged. In "
+        "2021-22 an award for some months of the year is weighed against the "
+        "top-up for the quarters it touches, with the Scottish Child Payment "
+        "for its own weeks."
     )
     definition_period = YEAR
     defined_for = "claims_universal_credit"
@@ -76,6 +85,15 @@ class forgoes_universal_credit_for_tax_free_childcare(Variable):
             * scp.qualifying_benefits.universal_credit
         )
         top_up = add(benunit, period, ["tax_free_childcare_without_universal_credit"])
+        # An award for some months of the year brings the payment for those
+        # weeks only, and ends Tax-Free Childcare in those quarters only.
+        periods = split_year(benunit, period, parameters)
+        if periods is not None:
+            awarded = [amount > 0 for _, amount in periods]
+            weeks = weeks_with_award(awarded, period.start.year)
+            scp_from_claim = scp_from_claim * weeks / WEEKS_IN_YEAR
+            lost = QUARTERS_IN_YEAR - count_quarters_without(awarded)
+            top_up = top_up * lost / QUARTERS_IN_YEAR
         esa_payable = person("esa_income_payable_share", period) > 0
         esa_award = benunit.sum(person("esa_income_reported", period) * esa_payable)
         legacy = (add(benunit, period, LEGACY_AWARDS) > 0) | (esa_award > 0)
