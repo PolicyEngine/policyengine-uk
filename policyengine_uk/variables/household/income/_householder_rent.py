@@ -107,7 +107,7 @@ def joint_tenant_outside_hb_family(person, period):
     return (
         person("is_liable_for_household_rent", period)
         & ~person("is_claimant_or_partner", period)
-        & ~person("is_child_or_young_person_for_legacy_benefits", period)
+        & ~person("is_child_or_young_person_for_housing_benefit", period)
     )
 
 

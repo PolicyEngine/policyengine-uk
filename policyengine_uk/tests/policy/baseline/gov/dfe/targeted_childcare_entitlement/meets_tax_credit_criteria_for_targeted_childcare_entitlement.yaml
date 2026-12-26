@@ -36,3 +36,195 @@
         meets_child_tax_credit_criteria_for_targeted_childcare_entitlement: true
   output:
     meets_tax_credit_criteria_for_targeted_childcare_entitlement: false
+
+# SI 2014/2147 reg 1(2), "eligible child" (a)(i), (a)(viii) and (b).
+# https://www.legislation.gov.uk/uksi/2014/2147/regulation/1/2024-04-06
+- name: Working Tax Credit alone qualifies in 2018
+  period: 2018
+  input: &wtc_only
+    people:
+      parent:
+        age: 30
+        employment_income: 15_000
+      child:
+        age: 2
+    benunits:
+      family: &family
+        members: [parent, child]
+        working_tax_credit: 1_000
+        child_tax_credit: 0
+        universal_credit: 0
+        income_support: 0
+        claimant_or_partner_jsa_income: 0
+        claimant_or_partner_esa_income: 0
+        in_receipt_of_guarantee_credit: false
+    households:
+      household:
+        members: [parent, child]
+        region: LONDON
+  output: &eligible
+    meets_tax_credit_criteria_for_targeted_childcare_entitlement: true
+    targeted_childcare_entitlement_eligible: true
+
+- name: Both tax credits qualify through Working Tax Credit in 2018
+  period: 2018
+  input: &both
+    <<: *wtc_only
+    benunits:
+      family:
+        <<: *family
+        child_tax_credit: 2_000
+  output: *eligible
+
+- name: Child Tax Credit alone qualifies in 2018
+  period: 2018
+  input: &ctc_only
+    <<: *wtc_only
+    benunits:
+      family:
+        <<: *family
+        working_tax_credit: 0
+        child_tax_credit: 2_000
+  output: *eligible
+
+- name: Working Tax Credit alone qualifies in 2024
+  period: 2024
+  input: *wtc_only
+  output: *eligible
+
+- name: Both tax credits qualify through Working Tax Credit in 2024
+  period: 2024
+  input: *both
+  output: *eligible
+
+- name: Child Tax Credit alone qualifies in 2024
+  period: 2024
+  input: *ctc_only
+  output: *eligible
+
+- name: Joint claimants qualify at exactly the annual limit
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 10_000
+      partner:
+        age: 31
+        employment_income: 6_190.00
+      child:
+        age: 2
+    benunits:
+      family:
+        <<: *family
+        members: [parent, partner, child]
+    households:
+      household:
+        members: [parent, partner, child]
+        region: LONDON
+  output:
+    <<: *eligible
+    tax_credits_current_year_income: 16_190.00
+
+- name: A penny above the annual limit excludes both routes even with both credits
+  period: 2024
+  input:
+    <<: *both
+    people:
+      parent:
+        age: 30
+        employment_income: 16_190.01
+      child:
+        age: 2
+  output: &ineligible
+    meets_tax_credit_criteria_for_targeted_childcare_entitlement: false
+    targeted_childcare_entitlement_eligible: false
+
+- name: Four-week run-on qualifies after Working Tax Credit stops
+  period: 2024
+  input:
+    <<: *wtc_only
+    benunits:
+      family:
+        <<: *family
+        working_tax_credit: 0
+        working_tax_credit_run_on: true
+  output: *eligible
+
+- name: Working Tax Credit gives no targeted hours in Wales
+  period: 2024
+  input:
+    <<: *wtc_only
+    households:
+      household:
+        members: [parent, child]
+        region: WALES
+  output:
+    meets_tax_credit_criteria_for_targeted_childcare_entitlement: true
+    targeted_childcare_entitlement_eligible: false
+    targeted_childcare_entitlement: [0, 0]
+
+- name: No Working Tax Credit award is payable in 2025-26
+  period: 2025
+  input:
+    <<: *wtc_only
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_WTC: true
+        is_WTC_eligible: true
+        universal_credit: 0
+        child_tax_credit: 0
+  output:
+    <<: *ineligible
+    working_tax_credit: 0
+
+- name: Even a supplied Working Tax Credit award cannot qualify in 2026
+  period: 2026
+  input: *wtc_only
+  output: *ineligible
+
+- name: A supplied payment after closure cannot create a 2025-26 award
+  period: 2025
+  input: *wtc_only
+  output: *ineligible
+
+# Three terms of 190 hours at the model's 2024 two-year-old rate of £8.28.
+- name: A child eligible for all three terms gets the full targeted place
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &place
+    <<: *wtc_only
+    people:
+      parent:
+        age: 30
+        employment_income: 15_000
+      child:
+        age: 2
+        date_of_birth: 20220331
+        max_free_entitlement_hours_used: 15
+    benunits:
+      family:
+        <<: *family
+        would_claim_targeted_childcare: true
+        extended_childcare_entitlement_eligible: false
+  output:
+    targeted_childcare_entitlement: [0, 4_719.60]
+    is_child_receiving_targeted_childcare: [false, true]
+    extended_childcare_entitlement: 0
+
+- name: Working parent hours in the same terms are funded once
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *place
+    benunits:
+      family:
+        <<: *family
+        would_claim_targeted_childcare: false
+        extended_childcare_entitlement_eligible: true
+  output:
+    targeted_childcare_entitlement: [0, 4_719.60]
+    extended_childcare_entitlement_per_child: [0, 0]
+    extended_childcare_entitlement: 0
+    is_child_receiving_extended_childcare: [false, false]

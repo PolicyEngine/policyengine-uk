@@ -57,8 +57,8 @@ class meets_housing_benefit_additional_earnings_disregard_conditions(Variable):
         "April 2012. The net earnings test is applied in "
         "housing_benefit_applicable_income_disregard. Only the claimant's and "
         "partner's hours count (is_claimant_or_partner), and the child or "
-        "young person test uses the legacy benefits definition "
-        "(is_child_or_young_person_for_legacy_benefits)."
+        "young person test uses the Housing Benefit definition "
+        "(is_child_or_young_person_for_housing_benefit)."
     )
     definition_period = YEAR
     reference = (
@@ -70,10 +70,10 @@ class meets_housing_benefit_additional_earnings_disregard_conditions(Variable):
 
     def formula(benunit, period, parameters):
         has_child = benunit.any(
-            benunit.members("is_child_or_young_person_for_legacy_benefits", period)
+            benunit.members("is_child_or_young_person_for_housing_benefit", period)
         )
         family_with_child = (benunit("is_couple", period) & has_child) | benunit(
-            "is_lone_parent", period
+            "is_housing_benefit_lone_parent", period
         )
         person = benunit.members
         pension_age_regulations = benunit.project(

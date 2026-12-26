@@ -7,22 +7,37 @@ from policyengine_uk.variables.gov.dfe.maintenance_loans.maintenance_loan_living
 )
 
 
+def complete_steps(income, threshold, step):
+    """How many complete steps of income there are above a threshold. Rounding to
+    six places first keeps an exact number of steps from falling a hair short."""
+    excess = max_(0, whole_pence(income) - whole_pence(threshold))
+    return np.floor(np.round(excess / (100 * step), 6))
+
+
 class maintenance_loan(Variable):
     value_type = float
     entity = Person
     label = "Maintenance loan"
     documentation = (
-        "Approximate full-time England maintenance loan. "
-        "This models the 2025/26 and 2026/27 full-year schedules, including the special-support schedule "
-        "and the separate loan for living costs for students aged 60 or over, which falls by £1 for each complete "
-        "step of household income over the threshold and is nil below £50 (Education (Student Support) Regulations "
-        "2011 reg 80C). "
+        "Approximate full-time England maintenance loan for courses begun on or after 1 August 2016. "
+        "Each model year holds the academic year that starts in it, from 2016/17. The loan falls by £1 for each "
+        "complete step of household income over £25,000, to a smallest amount in pounds (Education (Student Support) "
+        "Regulations 2011 regs 80A, 80B and 105). The higher special-support schedule (reg 80B) and the separate loan "
+        "for students aged 60 or over, which is nil below £50 (reg 80C), are included. "
+        "Every year of a course is paid at the rates for years other than the final one, which are higher, and students "
+        "abroad are not told apart. Students of 2015/16 and those on courses begun before August 2016 had other rules, "
+        "which the model does not hold: they are given these. "
         "It relies on proxy variables for eligibility, living arrangement, and assessed household income "
         "when those are not provided explicitly."
     )
     definition_period = YEAR
     unit = GBP
-    reference = "https://www.legislation.gov.uk/uksi/2011/1986/regulation/80C"
+    reference = (
+        "https://www.legislation.gov.uk/uksi/2011/1986/regulation/80A",
+        "https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B",
+        "https://www.legislation.gov.uk/uksi/2011/1986/regulation/80C",
+        "https://www.legislation.gov.uk/uksi/2011/1986/regulation/105",
+    )
 
     def formula(person, period, parameters):
         age = person("age", period)
@@ -71,14 +86,12 @@ class maintenance_loan(Variable):
             default=not_entitled_taper.away_outside_london,
         )
 
-        not_entitled_floor_rate = p.full_time.minimum_rate.not_entitled
-        one_stage_floor_rate = select(
+        # Reg 105(6A) and (6C) set the same smallest loan for both schedules.
+        minimum = p.full_time.minimum
+        minimum_amount = select(
             [living_with_parents, away_in_london],
-            [
-                not_entitled_floor_rate.living_with_parents,
-                not_entitled_floor_rate.away_in_london,
-            ],
-            default=not_entitled_floor_rate.away_outside_london,
+            [minimum.living_with_parents, minimum.away_in_london],
+            default=minimum.away_outside_london,
         )
 
         entitled_first_stage = p.full_time.taper.entitled_to_benefits.first_stage
@@ -101,46 +114,28 @@ class maintenance_loan(Variable):
             default=entitled_second_stage.away_outside_london,
         )
 
-        entitled_floor_rate = p.full_time.minimum_rate.entitled_to_benefits
-        two_stage_floor_rate = select(
-            [living_with_parents, away_in_london],
-            [
-                entitled_floor_rate.living_with_parents,
-                entitled_floor_rate.away_in_london,
-            ],
-            default=entitled_floor_rate.away_outside_london,
-        )
-
-        one_stage_reduction = max_(0, income - threshold) / one_stage_taper
-
+        # Regs 80A(2) and 80B(2) take off £1 for every complete step of income
+        # above each threshold.
         higher_threshold = p.household_income.higher_threshold
-        first_stage_income = max_(0, min_(income, higher_threshold) - threshold)
-        second_stage_income = max_(0, income - higher_threshold)
-        two_stage_reduction = (
-            first_stage_income / first_stage_taper
-            + second_stage_income / second_stage_taper
-        )
+        one_stage_reduction = complete_steps(income, threshold, one_stage_taper)
+        two_stage_reduction = complete_steps(
+            min_(income, higher_threshold), threshold, first_stage_taper
+        ) + complete_steps(income, higher_threshold, second_stage_taper)
 
-        standard_amount = where(
-            benefits_schedule,
-            max_(
-                two_stage_floor_rate * benefit_maximum_amount,
+        standard_amount = max_(
+            minimum_amount,
+            where(
+                benefits_schedule,
                 benefit_maximum_amount - two_stage_reduction,
-            ),
-            max_(
-                one_stage_floor_rate * standard_maximum_amount,
                 standard_maximum_amount - one_stage_reduction,
             ),
         )
 
         over_60 = p.over_60
-        # Reg 80C(2) takes off £1 for every complete £4.16 (2026/27) above the
-        # threshold. Rounding to six places first keeps an exact number of steps
-        # from falling a hair short. Reg 80C(3) pays nothing
-        # where that leaves less than £50. There is no upper income figure.
-        over_60_excess = max_(0, whole_pence(income) - whole_pence(threshold))
-        over_60_reduction = np.floor(
-            np.round(over_60_excess / (100 * over_60.reduction_per_pound), 6)
+        # Reg 80C(3) pays nothing where the reduction leaves less than £50.
+        # There is no upper income figure.
+        over_60_reduction = complete_steps(
+            income, threshold, over_60.reduction_per_pound
         )
         over_60_loan = over_60.max_amount - over_60_reduction
         over_60_amount = where(over_60_loan < over_60.minimum_amount, 0, over_60_loan)

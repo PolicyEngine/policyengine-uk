@@ -65,10 +65,12 @@ Native annual formula selection retains the earlier formula for a year whose
 start precedes 6 April 2012; this change does not certify all earlier rules.
 
 `is_disabled_for_benefits` remains a generic proxy for the statutory disabled
-worker conditions. For parents, the model also retains its existing proxy
-for an exception based on the other partner's disability. These flags do not
-encode all regulation 9 or regulation 13 tests, incapacity, hospital or prison
-status, carer's allowances, or the expected four-week and paid-work conditions.
+worker conditions. Parents need only one partner's 16 hours where the other is
+incapacitated, in hospital, in prison or a carer (regulation 4(1)).
+`meets_wtc_childcare_partner_exception` reads the other partner's disability,
+incapacity and carer awards; enter it directly for a stay in hospital or
+prison. These inputs do not encode all regulation 9 or regulation 13 tests, or
+the expected four-week and paid-work conditions.
 The reported-award, migration, take-up and scheme-closure rules remain separate.
 
 ## Child Tax Credit (CTC)
@@ -166,6 +168,15 @@ income-related ESA or Pension Credit. The disregard for pension,
 investment and property income is the
 `means_test/non_earned_disregard.yaml` parameter. Awards below
 `min_benefit` (a £26-ish floor) are paid as zero.
+
+The income includes statutory sick pay in full, and statutory maternity and
+paternity pay above £100 for each week it was paid
+([SI 2002/2006 regulation 4(1)(g) and (h)](https://www.legislation.gov.uk/uksi/2002/2006/regulation/4)).
+Enter the weeks as `statutory_maternity_pay_weeks` and
+`statutory_paternity_pay_weeks`. Without them the model assumes that every
+week was paid at the flat rate, up to 39 weeks and 2 weeks. Weeks carry to
+later years, as the pay does: when you enter pay for a later year, enter its
+weeks too, or -1 to have them estimated.
 
 ## One-off Covid-19 support payment
 

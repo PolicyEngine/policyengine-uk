@@ -4,6 +4,8 @@ from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_le
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
     applicant_family,
+    award_includes_limited_capability,
+    sole_claimant_has_limited_capability_element,
     working_age_adult_premium_conditions,
     working_age_applicant_or_partner,
     working_age_child,
@@ -251,10 +253,13 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         )
         lcwra = person("uc_limited_capability_for_WRA", period)
         assessed = person("uc_limited_capability_for_work", period) | lcwra
-        applicant_has_assessment = benunit.any(eligible_uc_applicant & assessed)
+        # A sole claimant whose award includes the element has been assessed.
+        applicant_has_assessment = benunit.any(eligible_uc_applicant & assessed) | (
+            benunit.any(eligible_uc_applicant)
+            & sole_claimant_has_limited_capability_element(benunit, period)
+        )
         applicant_has_award_element = benunit.any(eligible_uc_applicant) & (
-            (benunit("uc_LCWRA_element", period) > 0)
-            | benunit("council_tax_reduction_working_age_uc_has_lcw_element", period)
+            award_includes_limited_capability(benunit, period)
         )
         qualifies_through_uc = where(
             uses_pre_2022_scottish_ctr(benunit, period, parameters),
@@ -399,11 +404,9 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         )
         tested_earnings = where(employed_only, employed, earnings)
         required = (base + additional) * WEEKS_IN_YEAR + childcare
-        # Schedule 7 para 18 includes equality. Compare annual sums in pence.
-        covers_additional = (tested_earnings > 0) & where(
-            london,
-            np.round(tested_earnings.astype(float), 2) >= np.round(required, 2),
-            tested_earnings >= required,
+        # Earnings equal to the sum cover it. Compare annual sums in pence.
+        covers_additional = (tested_earnings > 0) & (
+            np.round(tested_earnings.astype(float), 2) >= np.round(required, 2)
         )
         additional_applies = work_condition & covers_additional & ~has_universal_credit
         weekly = base + additional * additional_applies

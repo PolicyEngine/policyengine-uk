@@ -40,13 +40,24 @@ class pension_annual_allowance_chargeable_amount(Variable):
         "over £80,000, and input from 9 July 2015 over what was left of that, "
         "up to £40,000. Allowance brought forward from earlier years covers "
         "the first part before the second. The whole year is one input in "
-        "the model, split by pension_input_share_before_9_july_2015."
+        "the model, split by pension_input_share_before_9_july_2015. "
+        "For someone who has flexibly accessed a pension "
+        "and whose money purchase input is over the money purchase annual "
+        "allowance, it is the alternative chargeable amount if that is larger "
+        "(ss. 227ZA(1) and 227B): the money purchase input over that limit, "
+        "plus the defined-benefit input over the rest of the annual allowance. "
+        "Unused allowance brought forward can only cover the defined-benefit "
+        "part. Hybrid arrangements (s. 227D) are not modelled."
     )
     definition_period = YEAR
     reference = [
         dict(
             title="Finance Act 2004 s. 227ZA",
             href="https://www.legislation.gov.uk/ukpga/2004/12/section/227ZA",
+        ),
+        dict(
+            title="Finance Act 2004 s. 227B",
+            href="https://www.legislation.gov.uk/ukpga/2004/12/section/227B",
         ),
         dict(
             title="Finance Act 2004 s. 228A",
@@ -75,4 +86,27 @@ class pension_annual_allowance_chargeable_amount(Variable):
                 ).gov.hmrc.income_tax.allowances.annual_allowance.pre_alignment_multiple,
             )
         annual_allowance = person("pension_annual_allowance", period) + brought_forward
-        return max_(0, pension_input_amount - annual_allowance)
+        default_amount = max_(0, pension_input_amount - annual_allowance)
+
+        has_flexible_access = person("has_flexibly_accessed_pension", period)
+        limit = parameters(
+            period
+        ).gov.hmrc.income_tax.allowances.annual_allowance.money_purchase
+        if np.isinf(limit) or not has_flexible_access.any():
+            return default_amount
+        # s. 227ZA(1)(b)-(c) and s. 227B. A supplied total input amount may be
+        # below the defined-benefit amount; none of it is then money purchase.
+        defined_benefit_input = min_(
+            max_(0, person("defined_benefit_pension_input_amount", period)),
+            max_(0, pension_input_amount),
+        )
+        money_purchase_input = pension_input_amount - defined_benefit_input
+        alternative_allowance = max_(0, annual_allowance - limit)
+        alternative_amount = max_(0, money_purchase_input - limit) + max_(
+            0, defined_benefit_input - alternative_allowance
+        )
+        return where(
+            has_flexible_access & (money_purchase_input > limit),
+            max_(default_amount, alternative_amount),
+            default_amount,
+        )
