@@ -347,13 +347,17 @@ def housing_benefit_deductions_by_share(benunit, period, deductions, other_only)
             bill > 0, np.rint(share.astype(np.float64) * exact_pence(bill)), share
         )
 
-        # A commercial lodger pays the head. If only one other tenant
-        # remains, there is no split. Keep the original calculation even
-        # when that tenant pays only for lodging.
-        sole = _liable_people(benunit, other, tenant_family) == 1
-        weights = where(benunit.project(sole), base_weights, weights)
-        complete = where(sole, base_complete, complete)
-        family = where(sole, base_family, family)
+        # If the other tenants pay only for lodging, their direct rents
+        # cannot split the deduction. Keep their original weights.
+        no_direct_rent = (
+            household_total_over_families(
+                benunit, benunit.sum(weights * other), tenant_family
+            )
+            == 0
+        )
+        weights = where(benunit.project(no_direct_rent), base_weights, weights)
+        complete = where(no_direct_rent, base_complete, complete)
+        family = where(no_direct_rent, base_family, family)
 
         def payment(tenants):
             weight = benunit.sum(weights * tenants)

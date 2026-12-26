@@ -98,3 +98,40 @@ def test_two_liable_adults_in_one_family(personal):
     check_deductions(
         shared_home(people, families), [353.60 if personal else 526.24, 8.84]
     )
+
+
+@pytest.mark.parametrize(
+    "couple, liable, direct, lodger_direct, deductions, awards",
+    [
+        (True, True, 0, 0, [1060.80], [939.20]),
+        (True, False, 0, 0, [1060.80], [939.20]),
+        (False, True, 0, 0, [530.40, 530.40], [1469.60, 1469.60]),
+        (False, True, 100, 0, [1060.80, 0], [1039.20, 2000]),
+        (False, True, 0, 100, [0, 0], [2000, 2000]),
+    ],
+)
+def test_commercial_lodger_and_joint_tenants(
+    couple, liable, direct, lodger_direct, deductions, awards
+):
+    people, families = tenancy(12000 - direct - lodger_direct, 2000 + direct)
+    people["b"]["rent_paid_as_lodger"] = 2000
+    people["c"] = dict(people["b"], is_liable_for_household_rent=liable)
+    if couple:
+        families["b"][0].append("c")
+        people["c"]["rent_paid_as_lodger"] = 0
+    else:
+        families["c"] = (["c"], dict(benunit_rent=2000))
+    people["sam"].update(
+        rent_paid_as_lodger=2000,
+        householder_rent_agreement_type="COMMERCIAL",
+        is_liable_for_household_rent=bool(lodger_direct),
+    )
+    if lodger_direct:
+        families["sam"][1]["benunit_rent"] = 2000 + lodger_direct
+    families["sam"] = families.pop("sam")
+    sim = shared_home(people, families)
+    # Share £20.40 a week equally only when neither tenant pays direct rent.
+    check_deductions(sim, [0, *deductions])
+    assert sim.calculate("housing_benefit", YEAR)[1:-1] == pytest.approx(
+        awards, abs=0.01
+    )
