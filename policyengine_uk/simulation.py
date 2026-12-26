@@ -1175,6 +1175,12 @@ class Simulation(CoreSimulation):
         if (
             variable.name == "uc_is_in_pregnancy_or_post_confinement_period"
             and period.start.year in (2020, 2021)
+            and not any(
+                source.start.year == period.start.year
+                for source in self.get_holder(variable.name).get_input_periods(
+                    self.branch_name
+                )
+            )
         ):
             return False
         # A year-specific input that no formula decides in this period: neither
