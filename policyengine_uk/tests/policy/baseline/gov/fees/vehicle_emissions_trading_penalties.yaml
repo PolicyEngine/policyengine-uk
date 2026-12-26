@@ -1,0 +1,254 @@
+- name: vehicle_emissions_trading_penalties.payment_unpaid, 100,000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__payment_unpaid: [100_000]
+  output:
+    # 100% of 100,000. SI 2023/1394 art 97(2)(a)(i).
+    firm_fee__vehicle_emissions_trading_penalties__payment_unpaid: [100_000]
+
+- name: vehicle_emissions_trading_penalties.payment_unpaid, nothing in 2023, before it starts on 2024-01-03.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__payment_unpaid: [100_000]
+  output:
+    firm_fee__vehicle_emissions_trading_penalties__payment_unpaid: [0]
+
+- name: vehicle_emissions_trading_penalties.payment_unpaid_daily, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__payment_unpaid_daily: [10]
+  output:
+    # 10 x 750 = 7,500. SI 2023/1394 art 97(2)(a)(ii).
+    firm_fee__vehicle_emissions_trading_penalties__payment_unpaid_daily: [7_500]
+
+- name: vehicle_emissions_trading_penalties.payment_unpaid_daily, nothing in 2023, before it starts on 2024-01-03.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__payment_unpaid_daily: [10]
+  output:
+    firm_fee__vehicle_emissions_trading_penalties__payment_unpaid_daily: [0]
+
+- name: vehicle_emissions_trading_penalties.payment_unpaid_daily_share, 1,000,000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__payment_unpaid_daily_share: [1_000_000]
+  output:
+    # 0.75% of 100,000 for 10 days = 7,500. SI 2023/1394 art 97(2)(a)(ii).
+    firm_fee__vehicle_emissions_trading_penalties__payment_unpaid_daily_share: [7500]
+
+- name: vehicle_emissions_trading_penalties.payment_unpaid_daily_share, nothing in 2023, before it starts on 2024-01-03.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__payment_unpaid_daily_share: [1_000_000]
+  output:
+    firm_fee__vehicle_emissions_trading_penalties__payment_unpaid_daily_share: [0]
+
+- name: vehicle_emissions_trading_penalties.vehicle_information_failure, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__vehicle_information_failure: [1]
+  output:
+    # 1 x 7,500. SI 2023/1394 art 98(2)(a)(i).
+    firm_fee__vehicle_emissions_trading_penalties__vehicle_information_failure: [7_500]
+
+- name: vehicle_emissions_trading_penalties.vehicle_information_failure, nothing in 2023, before it starts on 2024-01-03.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__vehicle_information_failure: [1]
+  output:
+    firm_fee__vehicle_emissions_trading_penalties__vehicle_information_failure: [0]
+
+- name: vehicle_emissions_trading_penalties.vehicle_information_failure_car, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__vehicle_information_failure_car: [2]
+  output:
+    # 2 x 15,000 = 30,000. SI 2023/1394 art 98(2)(a)(ii).
+    firm_fee__vehicle_emissions_trading_penalties__vehicle_information_failure_car: [30_000]
+
+- name: vehicle_emissions_trading_penalties.vehicle_information_failure_car, nothing in 2023, before it starts on 2024-01-03.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__vehicle_information_failure_car: [2]
+  output:
+    firm_fee__vehicle_emissions_trading_penalties__vehicle_information_failure_car: [0]
+
+- name: vehicle_emissions_trading_penalties.vehicle_information_failure_van, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__vehicle_information_failure_van: [2]
+  output:
+    # 2 x 18,000 = 36,000. SI 2023/1394 art 98(2)(a)(iv).
+    firm_fee__vehicle_emissions_trading_penalties__vehicle_information_failure_van: [36_000]
+
+- name: vehicle_emissions_trading_penalties.vehicle_information_failure_van, nothing in 2023, before it starts on 2024-01-03.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__vehicle_information_failure_van: [2]
+  output:
+    firm_fee__vehicle_emissions_trading_penalties__vehicle_information_failure_van: [0]
+
+- name: vehicle_emissions_trading_penalties.other_information_failure, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__other_information_failure: [2]
+  output:
+    # 2 x 750 = 1,500. SI 2023/1394 art 98(4)(a).
+    firm_fee__vehicle_emissions_trading_penalties__other_information_failure: [1_500]
+
+- name: vehicle_emissions_trading_penalties.other_information_failure, nothing in 2023, before it starts on 2024-01-03.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__other_information_failure: [2]
+  output:
+    firm_fee__vehicle_emissions_trading_penalties__other_information_failure: [0]
+
+- name: vehicle_emissions_trading_penalties.records_failure, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__records_failure: [2]
+  output:
+    # 2 x 7,500 = 15,000. SI 2023/1394 art 99(2)(a).
+    firm_fee__vehicle_emissions_trading_penalties__records_failure: [15_000]
+
+- name: vehicle_emissions_trading_penalties.records_failure, nothing in 2023, before it starts on 2024-01-03.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__records_failure: [2]
+  output:
+    firm_fee__vehicle_emissions_trading_penalties__records_failure: [0]
+
+- name: vehicle_emissions_trading_penalties.information_notice_failure, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__information_notice_failure: [2]
+  output:
+    # 2 x 7,500 = 15,000. SI 2023/1394 art 100(2)(a).
+    firm_fee__vehicle_emissions_trading_penalties__information_notice_failure: [15_000]
+
+- name: vehicle_emissions_trading_penalties.information_notice_failure, nothing in 2023, before it starts on 2024-01-03.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__information_notice_failure: [2]
+  output:
+    firm_fee__vehicle_emissions_trading_penalties__information_notice_failure: [0]
+
+- name: vehicle_emissions_trading_penalties.investigation_notice_failure, 100,000,000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__investigation_notice_failure: [100_000_000]
+  output:
+    # 0.5% of 100,000,000 = 500,000. SI 2023/1394 art 101(2)(a).
+    firm_fee__vehicle_emissions_trading_penalties__investigation_notice_failure: [500000]
+
+- name: vehicle_emissions_trading_penalties.investigation_notice_failure, nothing in 2023, before it starts on 2024-01-03.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__investigation_notice_failure: [100_000_000]
+  output:
+    firm_fee__vehicle_emissions_trading_penalties__investigation_notice_failure: [0]
+
+- name: vehicle_emissions_trading_penalties.investigation_notice_failure_maximum, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__investigation_notice_failure_maximum: [1]
+  output:
+    # 1 x 750,000. SI 2023/1394 art 101(2)(a).
+    firm_fee__vehicle_emissions_trading_penalties__investigation_notice_failure_maximum: [750_000]
+
+- name: vehicle_emissions_trading_penalties.investigation_notice_failure_maximum, nothing in 2023, before it starts on 2024-01-03.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__investigation_notice_failure_maximum: [1]
+  output:
+    firm_fee__vehicle_emissions_trading_penalties__investigation_notice_failure_maximum: [0]
+
+- name: vehicle_emissions_trading_penalties.officer_or_access_refused, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__officer_or_access_refused: [1]
+  output:
+    # 1 x 75,000. SI 2023/1394 art 102(2)(a).
+    firm_fee__vehicle_emissions_trading_penalties__officer_or_access_refused: [75_000]
+
+- name: vehicle_emissions_trading_penalties.officer_or_access_refused, nothing in 2023, before it starts on 2024-01-03.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__officer_or_access_refused: [1]
+  output:
+    firm_fee__vehicle_emissions_trading_penalties__officer_or_access_refused: [0]
+
+- name: vehicle_emissions_trading_penalties.false_application, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__false_application: [1]
+  output:
+    # 1 x 75,000. SI 2023/1394 art 105(10)(a).
+    firm_fee__vehicle_emissions_trading_penalties__false_application: [75_000]
+
+- name: vehicle_emissions_trading_penalties.false_application, nothing in 2023, before it starts on 2024-01-03.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__false_application: [1]
+  output:
+    firm_fee__vehicle_emissions_trading_penalties__false_application: [0]
+
+- name: vehicle_emissions_trading_penalties.enforcement_notice_failure, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__enforcement_notice_failure: [2]
+  output:
+    # 2 x 4,500 = 9,000. SI 2023/1394 art 104(2)(a).
+    firm_fee__vehicle_emissions_trading_penalties__enforcement_notice_failure: [9_000]
+
+- name: vehicle_emissions_trading_penalties.enforcement_notice_failure, nothing in 2023, before it starts on 2024-01-03.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__enforcement_notice_failure: [2]
+  output:
+    firm_fee__vehicle_emissions_trading_penalties__enforcement_notice_failure: [0]
+
+- name: vehicle_emissions_trading_penalties.enforcement_notice_failure_daily, 30 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__enforcement_notice_failure_daily: [30]
+  output:
+    # 30 x 100 = 3,000, the most for one failure. SI 2023/1394 art 104(2)(b).
+    firm_fee__vehicle_emissions_trading_penalties__enforcement_notice_failure_daily: [3_000]
+
+- name: vehicle_emissions_trading_penalties.enforcement_notice_failure_daily, nothing in 2023, before it starts on 2024-01-03.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__vehicle_emissions_trading_penalties__enforcement_notice_failure_daily: [30]
+  output:
+    firm_fee__vehicle_emissions_trading_penalties__enforcement_notice_failure_daily: [0]
