@@ -146,8 +146,8 @@ MID_JANUARY = ["year:2026-01-15", "month:2026-01-15", "year:2026-01-02:2"]
 @pytest.mark.parametrize("name, value", INPUTS)
 @pytest.mark.parametrize("period", MID_JANUARY)
 def test_a_purchase_entered_from_within_january_is_refused(name, value, period):
-    # Core files the entry under its period's text, which leaves out the day, so
-    # it would be taxed as one for 2026. 15 January 2026 is in 2025-26.
+    # Give the model year even when Core would reject the day itself.
+    # 15 January 2026 is in 2025-26.
     message = f"{name} is an annual input.* model year: 2025 for"
     household = situation(**{name: {period: value}})
     with pytest.raises(ValueError, match=message):
@@ -171,9 +171,10 @@ def test_a_purchase_entered_from_within_january_is_refused(name, value, period):
 def test_an_entry_from_within_january_never_replaces_the_years_own(
     name, value, period, annual_first
 ):
-    # £200,000 for 2026 is £11,500. The second entry made it £20,000 if it came
-    # after the first, in the same home or in another.
-    annual, part = ("2026", value), (period, value)
+    # For an additional dwelling, replacing £200,000 with £300,000 would
+    # raise the charge from £11,500 to £20,000. Reject either entry order.
+    annual = ("2026", 200_000 if name == ADDITIONAL else value)
+    part = (period, value)
     entries = dict([annual, part] if annual_first else [part, annual])
     homes = [{name: dict([annual])}, {name: dict([part])}]
     for household in (

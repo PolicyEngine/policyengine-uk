@@ -7,9 +7,9 @@ from policyengine_core.simulations.simulation_builder import SimulationBuilder
 class SituationBuilder(SimulationBuilder):
     """Builds ``simulation`` from a situation.
 
-    Core files each entry under its period's text, which leaves out the day of
-    the month: the year from 15 January 2026 becomes 2026. So the simulation's
-    ``check_purchase_start`` sees the start here, before the day is lost.
+    Check the original period before Core validates or normalises it, so
+    even a mid-month start gets the model year to use from
+    ``check_purchase_start``.
     """
 
     def __init__(self, simulation):
