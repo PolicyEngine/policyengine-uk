@@ -600,3 +600,28 @@ def test_supplied_housing_benefit_counts_rebate_once(reported):
         np.testing.assert_allclose(
             income, ordinary.calculate("household_net_income", 2025), atol=0.01
         )
+
+
+def test_abolition_preserves_negative_report_in_shared_home():
+    inputs = on_universal_credit(
+        2025,
+        [
+            dict(ages=[40], uc=False, reported=900),
+            dict(ages=[45], uc=False, reported=-40),
+        ],
+    )
+    home = inputs["households"]["h0"]
+    home["members"] = home["members"] + inputs["households"].pop("h1")["members"]
+    inputs["people"]["p0_0"]["council_tax_reduction_liable_person"] = {2025: True}
+    inputs["people"]["p1_0"]["council_tax_reduction_liable_person"] = {2025: False}
+    check_abolition(inputs, 300, 900)
+
+
+def test_abolition_keeps_supplied_council_tax_benefit():
+    inputs = on_universal_credit(2025, [dict(ages=[75], reported=700)])
+    sim = Simulation(
+        situation=inputs,
+        reform={**REPORTED_BENEFITS, "gov.contrib.abolish_domestic_rates": True},
+    )
+    assert sim.calculate("council_tax_benefit", 2025)[0] == 700
+    assert sim.calculate("domestic_rates_payable", 2025)[0] == 0
