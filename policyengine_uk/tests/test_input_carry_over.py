@@ -26,9 +26,14 @@ from policyengine_core.periods import MONTH, YEAR
 
 from policyengine_uk import Simulation
 from policyengine_uk.data import UKSingleYearDataset
-from policyengine_uk.data.economic_assumptions import YEAR_SPECIFIC_INPUTS
+from policyengine_uk.data.economic_assumptions import (
+    ONE_YEAR_FACTS,
+    YEAR_SPECIFIC_INPUTS,
+)
 from policyengine_uk.entities import Person
 from policyengine_uk.system import system
+
+pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
 JUDGED = yaml.safe_load(
     (Path(__file__).parent / "input_carry_over.yaml").read_text(encoding="utf-8")
@@ -62,6 +67,7 @@ def test_every_input_is_judged_once():
 
 def test_the_inputs_listed_as_stopping_are_the_ones_that_stop():
     assert set(STOPS) == YEAR_SPECIFIC_INPUTS & plain_inputs()
+    assert set(STOPS) == ONE_YEAR_FACTS
 
 
 def situation(person=None, benunit=None, region="SCOTLAND", partner=None):
