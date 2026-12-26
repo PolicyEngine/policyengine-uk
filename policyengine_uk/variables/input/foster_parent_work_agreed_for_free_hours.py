@@ -1,21 +1,14 @@
 from policyengine_uk.model_api import *
 
 
-class foster_parent_work_agreed_for_free_hours(Variable):
+class foster_child_work_agreed_for_free_hours(Variable):
     value_type = bool
     entity = Person
-    label = "Foster parent's work agreed for free childcare hours"
+    label = "Outside work agreed in this foster child's care plan"
     documentation = (
-        "Set for each foster parent who works outside fostering and whose "
-        "local authority has confirmed that this work fits the child's care "
-        "plan. Set it too for a foster parent who doesn't work, but has "
-        "limited capability for work or a specified benefit and a working "
-        "partner: SI 2022/1134 reg 14(4) asks for no confirmation. An adult "
-        "without it is taken not to foster, so if a couple both foster and "
-        "work, set it only when the authority has confirmed the work of both. "
-        "It counts only if the family includes a child with "
-        "is_looked_after_by_local_authority set, as a foster parent is "
-        "someone with a child placed with them (reg 8)."
+        "Set on each looked-after child whose placing authority agrees "
+        "that all required outside work fits this child's care plan. "
+        "Identify the adults separately with is_foster_parent."
     )
     definition_period = YEAR
     default_value = False

@@ -143,8 +143,10 @@ class extended_childcare_entitlement_qualifying_child(Variable):
                     claimant_or_partner
                     & ~person("extended_childcare_entitlement_work_condition", period)
                 )
-            foster_child_qualifies = foster_family_qualifies & (
-                foster_term_fraction(person, period, parameters) > 0
+            foster_child_qualifies = (
+                foster_family_qualifies
+                & person("foster_child_work_agreed_for_free_hours", period)
+                & (foster_term_fraction(person, period, parameters) > 0)
             )
             placement_qualifies = where(
                 in_foster_family,
@@ -172,8 +174,11 @@ def confirmed_foster_parent(person, period):
     """
     return (
         person("is_claimant_or_partner", period)
-        & person("foster_parent_work_agreed_for_free_hours", period)
-        & person.benunit.any(person("is_looked_after_child", period))
+        & person("is_foster_parent", period)
+        & person.benunit.any(
+            person("is_looked_after_child", period)
+            & person("foster_child_work_agreed_for_free_hours", period)
+        )
     )
 
 

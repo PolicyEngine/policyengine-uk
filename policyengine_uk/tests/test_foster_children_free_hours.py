@@ -29,15 +29,18 @@ def family(
         },
     }
     if born is not None:
-        people["child"].update(age=year - born // 10000, date_of_birth=born)
+        people["child"].update(
+            age=year - born // 10000 - (born % 10000 > 1006), date_of_birth=born
+        )
     if agreed is not None:
-        people["carer"]["foster_parent_work_agreed_for_free_hours"] = agreed
+        people["carer"]["is_foster_parent"] = True
+        people["child"]["foster_child_work_agreed_for_free_hours"] = agreed
     if partner is not None:
         people["partner"] = {
             "age": 35 if carer_age == 38 else 38,
             "employment_income": partner,
             "is_parent": True,
-            "foster_parent_work_agreed_for_free_hours": partner_agreed,
+            "is_foster_parent": partner_agreed,
         }
         if limited_capability:
             people["partner"]["uc_limited_capability_for_WRA"] = True
@@ -170,10 +173,13 @@ def test_partner_with_limited_capability(year, expected):
     assert calculate("extended_childcare_entitlement")[0] == pytest.approx(expected)
 
 
-FOSTER_PARENT = {"foster_parent_work_agreed_for_free_hours": True}
+FOSTER_PARENT = {"is_foster_parent": True}
 ON_LEAVE = {"tax_free_childcare_qualifying_temporary_absence": True}
 UNABLE = {"uc_limited_capability_for_WRA": True}
-FOSTERED = {"is_looked_after_by_local_authority": True}
+FOSTERED = {
+    "is_looked_after_by_local_authority": True,
+    "foster_child_work_agreed_for_free_hours": True,
+}
 
 
 def adult(pay, *facts):
@@ -220,6 +226,25 @@ def award(year, *families):
 BABY_AWARD = 9_150.40
 # £5.88, or £6.61 in 2026-27, x 38 x 15.
 THREE_AWARD = {2019: 3_351.60, 2022: 3_351.60, 2023: 3_351.60, 2026: 3_767.70}
+
+
+def test_approval_is_specific_to_the_placement():
+    younger = {
+        "age": 1,
+        "date_of_birth": 20250615,
+        "is_looked_after_by_local_authority": True,
+    }
+    carer = adult(30_000, FOSTER_PARENT)
+    older = three(2026, FOSTERED)
+    assert award(
+        2026,
+        [carer, older, younger],
+        [carer, older, {**younger, **FOSTERED}],
+    ) == [[0, 3767.70, 0], [0, 3767.70, 13725.60]]
+
+
+def test_leave_default_without_agreement():
+    assert family(agreed=None, born=20251115)("is_child_parental_leave_is_for")[1]
 
 
 def test_foster_parent_on_leave_keeps_the_waiver():
