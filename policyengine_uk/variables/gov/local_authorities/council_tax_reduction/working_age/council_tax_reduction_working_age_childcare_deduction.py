@@ -41,7 +41,7 @@ def _uc_elements(benunit, period, parameters):
             benunit, period, parameters
         )
     p = parameters(period).gov.dwp.universal_credit.elements.childcare
-    charges = uc_childcare_charges(benunit, period)
+    charges = uc_childcare_charges(benunit, period, reconstruct_pennies=True)
     elements = uc_childcare_element_by_assessment_period(
         benunit, period, parameters, maximum, charges * p.coverage_rate
     )
