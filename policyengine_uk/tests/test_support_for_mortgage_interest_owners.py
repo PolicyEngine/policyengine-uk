@@ -42,3 +42,18 @@ def test_retained_limit_does_not_change_another_household():
     assert loans([UC], [["uc"]]) == [7320]
     assert loans([PC], [["pc"]]) == [7320]
     assert loans([UC, PC], [["uc"], ["pc"]]) == [7320, 7320]
+
+
+def test_joint_tenant_of_only_one_owner():
+    first = ("first", 75, 100_000, {}, {"share_of_household_rent": 0.5})
+    worker = (
+        "worker",
+        35,
+        0,
+        {"employment_income": 40_000, "weekly_hours": 35},
+        {"share_of_household_rent": 0.5},
+    )
+    # Only the second owner bears £131.45 per week.
+    assert loans([first, PC, worker], [["first", "pc", "worker"]]) == pytest.approx(
+        [3660, 7320 - 52 * 131.45, 0], abs=0.001
+    )

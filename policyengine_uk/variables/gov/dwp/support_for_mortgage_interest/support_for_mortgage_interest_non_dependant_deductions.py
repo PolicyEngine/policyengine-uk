@@ -55,7 +55,8 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
         "anyone in their family. "
         "If several families in the household have a debt entered, they are "
         "co-owners: none of their claimants and partners is a non-dependant of "
-        "another, and the deduction for anyone else is shared between them by "
+        "another. Each deduction is shared among owners for whom the person "
+        "is a non-dependant, in proportion to "
         "the debts entered, each part to the nearest penny a week. A debt above "
         "£131,072 is stored to about a penny and a half, so a co-owner's part "
         "of each deduction can then be a penny a week, 52p a year, too high or "
@@ -96,12 +97,12 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
         lodging_family = person.benunit.any(pays_the_owner(person, period))
         # As in Housing Benefit, a share of the rent makes a joint occupier,
         # whether it is entered or follows from who is liable.
-        tenant = couple & (person.benunit("share_of_household_rent", period) > 0)
-        joint_tenant = tenant & person.household.any(tenant & owner_family)
+        rents = benunit("share_of_household_rent", period) > 0
+        tenant = couple & benunit.project(rents)
         non_dependant = person.household.any(owner_family) & where(
             owner_family,
             person("is_benefit_unit_non_dependant_for_legacy_benefits", period),
-            ~lodging_family & ~joint_tenant,
+            ~lodging_family,
         )
         p = parameters(period).gov.dwp.housing_benefit.non_dep_deduction
         charged = (
@@ -124,7 +125,27 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
         # them pays, to the nearest penny (para. 18(5)).
         debt = where(owes, min_(exact_pence(capital), MOST_DEBT_IN_PENCE), 0)
         total_debt = household_total_over_families(benunit, debt, owes)
-        deductions = _sum_of_rounded_shares(benunit, [(amounts, debt, total_debt)])
+
+        # A tenant shares liability only with those owners who also pay rent.
+        # Other adults' deductions still use all the owners' debts.
+        def shares(amounts):
+            result = _sum_of_rounded_shares(
+                benunit, [(amounts * ~tenant, debt, total_debt)]
+            )
+            if (tenant & (amounts > 0)).any():
+                liable_debt = household_total_over_families(
+                    benunit, debt, owes & ~rents
+                )
+                result += where(
+                    ~rents & (liable_debt > 0),
+                    _sum_of_rounded_shares(
+                        benunit, [(amounts * tenant, debt, max_(liable_debt, 1))]
+                    ),
+                    0,
+                )
+            return result
+
+        deductions = shares(amounts)
         # None if the claimant or partner is blind or gets a benefit such as
         # Attendance Allowance (para. 18(6)).
         exempt = benunit("housing_benefit_non_dep_deductions_claimant_exempt", period)
