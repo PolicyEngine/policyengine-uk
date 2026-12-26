@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
 from policyengine_uk.utils.winter_heating import attains_after_qualifying_week
 
 
@@ -28,8 +28,16 @@ class cost_of_living_pensioner_payment(Variable):
         p = parameters(period).gov.treasury.cost_of_living_support.pensioners
         if p.amount == 0:
             return person.empty_array()
+        household = person.simulation.get_population("households")
+        allowance = supplied_input(household, "winter_fuel_allowance", period)
+        if allowance is not None:
+            if supplied_input(person, "winter_fuel_payment", period) is None:
+                # No recipient identified. The household counts the award once.
+                return person.empty_array()
         award = person("winter_fuel_payment", period)
         paid = award > 0
+        if allowance is not None:
+            paid &= person.household("winter_fuel_allowance", period) > 0
         lives_with_another = person.household.sum(paid) > 1
         shares = lives_with_another & ~person(
             "is_on_winter_fuel_payment_relevant_benefit", period

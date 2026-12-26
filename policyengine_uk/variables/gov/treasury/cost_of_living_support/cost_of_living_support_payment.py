@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import supplied_input
 
 
 class cost_of_living_support_payment(Variable):
@@ -38,6 +39,11 @@ class cost_of_living_support_payment(Variable):
         on_pensioner_benefit = (
             add(household, period, pensioners.qualifying_benefits) > 0
         )
+        if (
+            supplied_input(household, "winter_fuel_allowance", period) is not None
+            and supplied_input(household.members, "winter_fuel_payment", period) is None
+        ):
+            return unit_and_person_payments + pensioners.amount * on_pensioner_benefit
         members_payments = add(household, period, ["cost_of_living_pensioner_payment"])
         recipient_known = add(household, period, ["winter_fuel_payment"]) > 0
         pensioner_payments = where(recipient_known, members_payments, pensioners.amount)

@@ -155,6 +155,27 @@ def test_a_household_payment_entered_without_a_recipient_counts_once(
     assert list(payment) == pytest.approx([expected])
 
 
+@pytest.mark.parametrize("allowance", [200, 0])
+@pytest.mark.parametrize("entered", [False, True])
+def test_household_override_with_pension_age_members(allowance, entered):
+    member = on_credit(70)
+    if entered:
+        member["winter_fuel_payment"] = 200
+    simulation = simulate(
+        [[[member]] * n for n in (2, 4)],
+        2022,
+        facts={"winter_fuel_allowance": allowance},
+    )
+    # A cached calculated award must not turn into a supplied award.
+    simulation.calculate("winter_fuel_payment", 2022)
+    per_person = 300 if entered and allowance else 0
+    assert list(simulation.calculate(PAYMENT, 2022)) == [per_person] * 6
+    fallback = 300 if allowance and not entered else 0
+    assert list(simulation.calculate("cost_of_living_support_payment", 2022)) == [
+        n * (650 + per_person) + fallback for n in (2, 4)
+    ]
+
+
 def test_a_nil_household_payment_overrides_the_members():
     simulation = simulate(
         [[[not_on_credit(70)]]], 2022, facts={"winter_fuel_allowance": 0}
