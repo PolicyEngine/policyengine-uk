@@ -43,7 +43,7 @@ class is_housing_benefit_young_individual(Variable):
             carer.great_britain_young_individual_exemption,
         ) & benunit("is_housing_benefit_qualifying_parent_or_carer", period)
         return (
-            benunit("is_single_person", period)
+            benunit("is_housing_benefit_single_claimant", period)
             & (benunit("eldest_claimant_or_partner_age", period) < threshold)
             & ~requires_overnight_care
             & ~carer_exempt
