@@ -6,7 +6,7 @@ from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 # The first tax year whose lower earnings limit the model holds.
-FIRST_YEAR = 2015
+FIRST_YEAR = 2014
 DAYS_IN_WEEK = 7
 # The weeks entered for a year. They don't carry into later years.
 WEEKS = {
