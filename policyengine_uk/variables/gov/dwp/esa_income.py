@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.utils.uc_award_periods import in_each_part_of_the_year
 
 
 def income_related_esa_award(benunit, period, reported_award):
@@ -24,8 +25,32 @@ def income_related_esa_award(benunit, period, reported_award):
         apply_limit &= ~benunit.any(couple & ~pensioner & ~works & paid)
     if not apply_limit.any():
         return award
-    limit = benunit("esa_income_mixed_age_limit", period)
-    return where(apply_limit, min_(award, limit), award)
+    limited = min_(award, benunit("esa_income_mixed_age_limit", period))
+    limited = limited_in_each_part_of_the_year(
+        benunit, period, apply_limit, award, limited
+    )
+    return where(apply_limit, limited, award)
+
+
+def limited_in_each_part_of_the_year(benunit, period, applies, award, limited):
+    """``limited``, the year's award within the mixed-age limit, except beside a
+    carer whose Universal Credit covers some months of 2021-22: it takes a severe
+    disability premium off the limit in those months only."""
+    from policyengine_uk.variables.gov.dwp.esa_income_eligible import (
+        without_income_related_esa,
+    )
+
+    parameters = benunit.simulation.tax_benefit_system.parameters
+    # Universal Credit's work capability test can read this award.
+    with without_income_related_esa(benunit, period, "esa_income_parts") as family:
+        found = in_each_part_of_the_year(
+            family, period, parameters, "esa_income_mixed_age_limit", lambda: applies
+        )
+    if found is None:
+        return limited
+    people, parts = found
+    average = sum(length * min_(award, limit) for _, length, limit in parts)
+    return where(benunit.any(people), average / MONTHS_IN_YEAR, limited)
 
 
 def income_related_esa_award_on_reports(benunit, period, reported, members=None):
