@@ -19,11 +19,18 @@
 # income is 600 - 960 = -360, and HBAI resets it to 0. Without the bill it is
 # 600. So net income rises by the whole 960, but HBAI income by only 600.
 #
-# The last two give the 30,000 earner a bill of 960, a reported rate rebate of
-# 360 and a reported Council Tax Benefit of 240. The model pays the 240 and not
-# the 360. The switch changes neither:
-#   net income          25,119.60 - 960 + 240 = 24,399.60, then 25,359.60
-#   government balance   8,630.40 + 960 - 240 =  9,350.40, then  8,390.40
+# The next two give the 30,000 earner a bill of 960, a reported rate rebate of
+# 360 and a reported Council Tax Benefit of 240. The model pays the 240 and deducts
+# the 360 from the bill. The switch removes the remaining bill and the 240:
+#   net income          25,119.60 - 600 + 240 = 24,759.60, then 25,119.60
+#   government balance   8,630.40 + 600 - 240 =  8,990.40, then  8,630.40
+#
+# The last two hold a 75-year-old living alone who earns 30,000 and has a bill
+# of 1,200. Lone Pensioner Allowance takes off 20%, so 960 is left, and the
+# switch is worth 960 and not 1,200. Employee Class 1 contributions stop at State Pension
+# age, so before rates the household pays only Income Tax, 3,486:
+#   household tax        3,486 + 960  =  4,446, then  3,486
+#   net income          30,000 - 4,446 = 25,554, then 26,514
 
 - name: Neither switch leaves domestic rates and council tax in place
   period: 2025
@@ -235,7 +242,7 @@
     hbai_household_net_income: 600
     hbai_household_net_income_ahc: 500
 
-- name: Only the reported Council Tax Benefit is paid beside the bill
+- name: The reported rate rebate reduces the bill alongside Council Tax Benefit
   period: 2025
   absolute_error_margin: 0.02
   input:
@@ -260,10 +267,11 @@
   output:
     housing_benefit: 0
     council_tax_benefit: 240
-    household_net_income: 24_399.60
-    gov_balance: 9_350.40
+    domestic_rates_less_reliefs: 600
+    household_net_income: 24_759.60
+    gov_balance: 8_990.40
 
-- name: Abolishing domestic rates leaves the reported Council Tax Benefit as it is
+- name: Abolishing domestic rates removes reported support towards rates
   period: 2025
   absolute_error_margin: 0.02
   input:
@@ -287,6 +295,60 @@
         tv_licence: 0
   output:
     housing_benefit: 0
-    council_tax_benefit: 240
-    household_net_income: 25_359.60
-    gov_balance: 8_390.40
+    council_tax_benefit: 0
+    household_net_income: 25_119.60
+    gov_balance: 8_630.40
+
+- name: A lone pensioner pays the domestic rates bill after the allowance
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    gov.contrib.abolish_domestic_rates: false
+    people:
+      adult:
+        age: 75
+        employment_income: 30_000
+    benunits:
+      benunit:
+        members: [adult]
+    households:
+      household:
+        members: [adult]
+        region: NORTHERN_IRELAND
+        domestic_rates: 1_200
+        tv_licence: 0
+        winter_fuel_allowance: 0
+  output:
+    domestic_rates_less_reliefs: 960
+    household_tax: 4_446
+    gov_tax: 8_196  # Includes employer Class 1 of 3,750.
+    pre_budget_change_household_tax: 4_446
+    household_net_income: 25_554
+    hbai_household_net_income: 25_554
+
+- name: Abolishing domestic rates gives a lone pensioner the bill after the allowance
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    gov.contrib.abolish_domestic_rates: true
+    people:
+      adult:
+        age: 75
+        employment_income: 30_000
+    benunits:
+      benunit:
+        members: [adult]
+    households:
+      household:
+        members: [adult]
+        region: NORTHERN_IRELAND
+        domestic_rates: 1_200
+        tv_licence: 0
+        winter_fuel_allowance: 0
+  output:
+    domestic_rates_less_reliefs: 960
+    household_tax: 3_486
+    gov_tax: 7_236  # Employer Class 1 continues.
+    pre_budget_change_household_tax: 3_486
+    household_net_income: 26_514
+    hbai_household_net_income: 26_514

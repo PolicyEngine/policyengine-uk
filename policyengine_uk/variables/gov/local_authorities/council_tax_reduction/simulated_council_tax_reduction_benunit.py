@@ -162,6 +162,12 @@ class simulated_council_tax_reduction_benunit(Variable):
         )
         local_ctr = add(benunit, period, LOCAL_COUNCIL_TAX_REDUCTION_VARIABLES)
         award = national_ctr + local_ctr
+        removed = benunit("domestic_rates_support_removed", period)
+        award = where(
+            removed > 0,
+            benunit("council_tax_benefit_reported", period) - removed,
+            award,
+        )
         newham = is_newham_working_age(
             benunit.household("local_authority", period), country, has_pensioner
         )
