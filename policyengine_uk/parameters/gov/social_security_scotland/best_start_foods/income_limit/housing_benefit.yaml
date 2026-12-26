@@ -1,0 +1,16 @@
+description: Social Security Scotland counts Housing Benefit as a qualifying benefit for Best Start Foods where the weekly income in the Housing Benefit assessment is no more than this.
+values:
+  2019-08-12: 311
+  2021-08-01: 317
+  2022-04-01: 328
+  2023-04-03: 358
+  2024-02-26: .inf
+metadata:
+  unit: currency-GBP
+  period: week
+  label: Best Start Foods Housing Benefit income limit
+  reference:
+    - title: The Welfare Foods (Best Start Foods) (Scotland) Regulations 2019, regulation 10(1)(c), as in force on 15 April 2023
+      href: https://www.legislation.gov.uk/ssi/2019/193/regulation/10/2023-04-15
+    - title: The Welfare Foods (Best Start Foods) (Scotland) Amendment Regulations 2023, regulation 2
+      href: https://www.legislation.gov.uk/ssi/2023/371/regulation/2/made

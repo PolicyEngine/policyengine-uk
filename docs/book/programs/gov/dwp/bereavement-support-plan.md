@@ -108,7 +108,7 @@ That means:
   For working-age applicants with Universal Credit, the model counts it in
   full in Wales and in the five English council schemes it holds (Merton,
   Kingston upon Thames, Newham and Westminster, and Oxford from April
-  2026). For working-age applicants in other English councils, the model
+  2025). For working-age applicants in other English councils, the model
   uses the reported reduction in place of a local income assessment. It caps
   the report at the claimant's share of the bill only when that share is
   below the full bill, another claim in the household receives a positive
