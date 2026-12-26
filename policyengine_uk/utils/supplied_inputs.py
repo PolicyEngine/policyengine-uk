@@ -192,8 +192,9 @@ REQUIRED_STORED_INPUTS = frozenset(
 # has an input of its own: an assessed year's PIP points, the Class 4 balance of
 # earlier losses, the evidence of earlier study for a maintenance loan, and the
 # weeks already paid of Northern Ireland's PIP supplementary payment. A
-# dataset for one year cannot hold those earlier inputs, so its export names
-# them (exported_input). test_dataset_export_later_inputs.py lists the files that
+# single-year export warns about earlier inputs supplied after construction
+# and about earlier supplementary weeks supplied at construction too.
+# test_dataset_export_later_inputs.py lists the files that
 # read earlier inputs, so a new one there is a prompt to add to this set.
 READS_EARLIER_INPUTS = frozenset(
     {

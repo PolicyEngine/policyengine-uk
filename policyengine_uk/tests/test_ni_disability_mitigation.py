@@ -518,3 +518,17 @@ def test_original_award_required(dla, pip, entered, expected):
     if entered:
         sim.set_input("pip_at_reassessment_weekly", 2025, [pip])
     assert sim.calculate(PAYMENT, 2025)[0] == pytest.approx(expected, abs=0.001)
+
+
+@pytest.mark.parametrize("at_build", [0, 1, 2])
+def test_warn_for_earlier_weeks(at_build):
+    entries = [(2025, 26), (2026, 30)]
+    sim = moved(dict(entries[:at_build]), way="data frame")
+    for year, weeks in entries[at_build:]:
+        sim.set_input(WEEKS, year, [weeks])
+    assert sim.calculate(PAYMENT, 2026)[0] == pytest.approx(1163.16)
+    with pytest.warns(InputLeftOutWarning, match=rf"{WEEKS} \(2025\)"):
+        later = UKSingleYearDataset.from_simulation(sim, 2026)
+    assert Simulation(dataset=later).calculate(PAYMENT, 2026)[0] == pytest.approx(
+        1292.40
+    )
