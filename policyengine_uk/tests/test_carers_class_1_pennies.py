@@ -294,6 +294,10 @@ def test_entered_director_primary():
         # Weekly pay. £25.06 × 12% rounds to £3.01, £23 × 12% to £2.76.
         (2015, 180.06 * 52, 6973.20, 3.01 * 52, 5720, 3229.20),
         (2017, 180 * 52, 6367.92, 2.76 * 52, 6032.52, 0),
+        # Two equal jobs with unrelated employers. Neither reaches the
+        # primary threshold, so only half the work pension comes off.
+        (2019, 11300.40, 9166.72, 0, 6717.04, 0),
+        (2020, 12230.60, 10496.33, 0, 6982.435, 0),
         # Director status omitted. (£13,440 - £12,570) × 8%.
         (2026, 13440, 5524.56, 69.60, 10608.12, 4495.40),
         # Alternating pay and a midyear fall. Only the six £1,340
@@ -303,6 +307,16 @@ def test_entered_director_primary():
     ],
 )
 def test_actual_payroll_deduction(year, pay, pension, ni, earnings, award):
+    if ni == 0:
+        # Known limit for two jobs. Without an explicit zero, the one-job
+        # estimate deducts NI and incorrectly awards all 52 weeks.
+        estimated = carer(
+            str(year), employment_income=pay, employee_pension_contributions=pension
+        )
+        weekly_rate = {2019: 66.15, 2020: 67.25}[year]
+        assert estimated.calculate("carers_allowance", year)[0] == pytest.approx(
+            52 * weekly_rate, abs=0.01
+        )
     sim = carer(
         str(year),
         employment_income=pay,

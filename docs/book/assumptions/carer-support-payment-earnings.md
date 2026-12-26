@@ -33,8 +33,11 @@ individual's pension contributions. Partner and cared-for-person earnings do
 not enter the carer's test. Employer pension contributions are not deducted.
 
 For both benefits, an entered employee Class 1 total takes precedence. Otherwise
-each entered component is used and only missing amounts are estimated. From
-2015–16 through 2026–27, the estimate assumes equal pay at each month end
+each entered component is used and only missing amounts are estimated.
+The estimate assumes one job with twelve equal monthly payments in category A.
+Anything else, two jobs included, needs the contributions actually paid in
+`ni_class_1_employee`, and that may be 0.
+From 2015–16 through 2026–27, the model assumes payment at each month end
 from April to March. It uses the [monthly thresholds](https://www.legislation.gov.uk/uksi/2001/1004/regulation/11)
 and rates in force on that payday, including the July and November 2022
 changes and the January 2024 rate cut. The [rounding rule](https://www.legislation.gov.uk/uksi/2001/1004/regulation/12)
