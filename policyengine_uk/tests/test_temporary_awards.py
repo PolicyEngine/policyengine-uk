@@ -71,3 +71,24 @@ def test_first_payment_uses_the_award_before_the_floor_returns():
         12 * 334.91 - 0.55, abs=0.01
     )
     assert simulation.calculate("universal_credit", 2023)[0] == 0
+
+
+def test_student_foster_placement_ends_or_continues_after_first_birthday():
+    infant = "uc_is_responsible_foster_parent_of_child_under_one"
+    placement = "uc_is_foster_parent_or_new_friend_or_family_carer"
+    student = {
+        "age": {2026: 25},
+        "current_education": {2026: "TERTIARY"},
+        "is_in_full_time_education": {2026: True},
+        infant: {2026: True},
+    }
+    simulation = singles(
+        2026,
+        {"ended": student, "continues": {**student, placement: {2027: True}}},
+        ["LONDON", "LONDON"],
+    )
+    assert simulation.calculate(infant, 2027).tolist() == [False, False]
+    assert simulation.calculate("universal_credit", 2027) == pytest.approx(
+        [0, 12 * 443.21], abs=0.01
+    )
+    assert simulation.calculate("warm_home_discount", 2027).tolist() == [0, 150]
