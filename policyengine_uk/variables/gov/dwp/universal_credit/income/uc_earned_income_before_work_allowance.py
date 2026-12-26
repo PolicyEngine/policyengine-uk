@@ -38,11 +38,6 @@ class uc_earned_income_before_work_allowance(Variable):
         # of joint claimants, their combined earned income)", so only the
         # claimants' earned income counts.
         claimants = benunit.members("is_uc_assessed_claimant", period)
-        # Keep the ordinary reg. 62 test and net thresholds intact. The
-        # coronavirus easement removes only the deemed part of earnings,
-        # separately for each claimant, before the joint work allowance.
-        ordinary = benunit.members("uc_individual_earned_income", period)
-        suspended = benunit.members("uc_mif_suspended_share", period)
-        actual = benunit.members("uc_individual_earned_income_before_mif", period)
-        adjusted = (1 - suspended) * ordinary + suspended * actual
-        return benunit.sum(where(claimants, adjusted, 0))
+        return add_for_members(
+            benunit, period, ["uc_individual_earned_income"], claimants
+        )
