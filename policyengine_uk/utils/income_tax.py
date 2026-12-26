@@ -84,6 +84,10 @@ def extra_allowance_born_before_1938(person, period, parameters, *, ani=None):
     higher = older.amount - older.reduction_rate * max_(0, ani - older.income_limit)
     ordinary = ordinary_personal_allowance(person, period, parameters, ani=ani)
     entitled = birth_day(person, period) < older.born_before
+    # Preserve the baseline for the CPS reform's fully transferable allowance.
+    covered = cps_full_transfer_mask(person, period)
+    if covered is not None:
+        entitled &= ~covered
     # Removing earnings must not create a higher allowance where the
     # actual income has already exhausted it.
     entitled &= getattr(person.simulation, "_age_allowance_available", True)

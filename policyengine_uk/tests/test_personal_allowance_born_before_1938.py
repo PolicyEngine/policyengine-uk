@@ -486,6 +486,30 @@ def test_blind_trader_profit_tax():
     )
 
 
+@pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+def test_full_transfer_keeps_ordinary_profit_calculation():
+    from policyengine_uk.tests.test_cps_marriage_tax_reforms import (
+        CPS,
+        FULL_TRANSFER_ALL,
+    )
+
+    couple = [
+        pensioner(self_employment_income=13_000, would_claim_marriage_allowance=True),
+        pensioner(8_000, would_claim_marriage_allowance=True),
+    ]
+    reform = {
+        f"{CPS}.{key}": {"2015-01-01.2030-12-31": value}
+        for key, value in FULL_TRANSFER_ALL.items()
+    }
+    sim = trading_tenants([couple], 14_000, reform=reform)
+    # The unused £2,600 covers all £2,400 of taxable profit.
+    assert values(sim, "income_tax") == [0, 0]
+    assert values(sim, "pension_credit_income") == pytest.approx([21_000 - 520])
+    assert values(sim, "housing_benefit_applicable_income") == pytest.approx(
+        [21_000 - 520]
+    )
+
+
 def test_removing_profit_cannot_create_an_election():
     couple = [
         pensioner(
