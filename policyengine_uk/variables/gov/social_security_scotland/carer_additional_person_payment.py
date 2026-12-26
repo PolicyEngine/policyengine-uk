@@ -12,7 +12,8 @@ class carer_additional_person_payment(Variable):
         "tax-exempt payment for each week Carer Support Payment remains "
         "payable after overlap. Supply carer_additional_person_weeks for "
         "known award weeks. Otherwise we use a part-year pre-overlap award "
-        "or divide paid CSP by its rate after constant weekly overlap. "
+        "or divide paid CSP by its reduced weekly rate for steady overlap "
+        "and by the unreduced rate otherwise. Annual amounts cover 52 weeks. "
         "The annual snapshot first includes the payment in "
         "2026-27 and misses the March 2026 start."
     )
@@ -44,9 +45,12 @@ class carer_additional_person_payment(Variable):
         # Allow £1 for rounding when checking whether constant overlap fits.
         # Compare in the stored payment dtype so an exact £1 excess fits.
         limit = np.asarray(annual_net + 1, dtype=paid.dtype)
-        constant = (net_rate > 0) & (paid <= limit)
+        pension = person("carer_support_payment_overlapping_state_pension", period)
+        # ESA and JSA stop payment in their weeks, and Maternity Allowance lasts at most 39 weeks.
+        steady = (overlap <= pension) | (net_rate >= rate / 2)
+        constant = steady & (net_rate > 0) & (paid <= limit)
         estimated = paid / where(constant, net_rate, safe_rate)
-        full_award = (gross == full) & (paid == gross - overlap)
+        full_award = steady & (gross == full) & (paid == gross - overlap)
         estimated = where(
             (gross > 0) & (gross < full),
             gross / safe_rate,
