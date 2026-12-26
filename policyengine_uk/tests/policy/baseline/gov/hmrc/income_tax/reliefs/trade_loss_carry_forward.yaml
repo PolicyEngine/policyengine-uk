@@ -409,3 +409,32 @@
     # £5,000 profit less the £200 remaining old loss; known 2026 expenses
     # equal the allowance, so no extra trading-allowance deduction applies.
     taxable_self_employment_income: 4_800
+
+- name: An opening Income Tax loss switches the election and preserves the new Class 4 loss
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    self_employment_income:
+      2025: 0
+      2026: 10_000
+      2027: 30_000
+    self_employment_gross_receipts:
+      2025: 0
+      2026: 10_000
+      2027: 33_000
+    trading_loss:
+      2025: 10_000
+      2026: 500
+      2027: 0
+  output:
+    # The opening £10,000 already covers all of the 2026 profit.
+    trading_allowance_deduction:
+      2026: 0
+    ni_class_4_losses_carried_forward:
+      2026: 500
+    loss_relief: 500
+    ni_class_4_profits: 29_500
+    # (£29,500 - £12,570) at 6% and 20% respectively.
+    ni_class_4: 1_015.80
+    income_tax: 3_386

@@ -3,6 +3,9 @@
 Supply `trading_loss` as the positive loss made in each tax year. Income Tax
 recognises only a value explicitly supplied for that year as a current loss;
 an earlier value inherited or uprated by the engine is not a new loss.
+A negative current loss counts as zero for Income Tax. Supply opening
+balances as non-negative amounts too. A negative opening balance can
+incorrectly increase taxable profits.
 
 The existing general-income formula assumes a commercial trade and a claim
 against the loss-making year's income under ITA 2007 section 64. It retains
@@ -10,7 +13,10 @@ the trading-allowance election, available-income limit and section 24A cap.
 It does not choose a previous-year claim or optimise claim ordering.
 The available-income limit subtracts the existing ordinary net-pay pension
 relief, which is already deducted at Step 1 and cannot also consume a loss
-at Step 2. This does not establish the ordering of claimed excess employee
+at Step 2. Unused Personal Allowance is measured after employee pension
+relief, including where the model restores pension relief to supplied adjusted
+net income. Relief at source does not reduce the income that uses the allowance.
+This does not establish the ordering of claimed excess employee
 contributions or other pension reliefs.
 
 `loss_relief` is the opening unrelieved Income Tax loss stock. The model assumes
@@ -34,9 +40,10 @@ capital-gains claims. Give it for every person in the simulation or for
 none: the engine reads a person left out as zero. A household description
 that leaves out someone with an earlier loss is refused with an error, rather
 than dropping their loss, whether the balance and the loss are given as inputs
-or through an axis. An amount given with another spelling of the year, such as
-`year:2025` beside `2025`, is refused too, because the engine would then drop
-the amounts other people gave for that year. So is a month, a day or several
+or through an axis. Mixed spellings are refused when a later entry would
+overwrite earlier amounts. For example, giving `2025` then `year:2025`
+for different people is refused. The reverse order keeps both amounts.
+The check also rejects a month, a day or several
 years: give both inputs for one whole year at a time. The check reads household
 descriptions only: `Simulation.set_input` and datasets hold a value for everyone.
 
@@ -67,6 +74,15 @@ pension rules are unchanged.
 
 Class 4 National Insurance keeps its independent balance. A loss used against
 pay for Income Tax can still remain available against later Class 4 profits.
+Both calculations use the same trading allowance election. An opening Income
+Tax loss can cover profits in full, so the allowance saves nothing and the
+model chooses ordinary expenses. This can change the Class 4 loss carried
+forward and later contributions. For example, a £10,000 loss from trade A
+followed by £10,000 of A receipts and profit and a £500 loss from B leaves
+£500 for Class 4. With £30,000 profit on £33,000 receipts from B next year,
+Class 4 profits are £29,500. An allowance election would instead leave
+£1,000 in the aggregate Class 4 balance.
+
 Other programmes retain their own loss rules; callers should still supply
 later zeros where those programmes read an inherited `trading_loss` value.
 
