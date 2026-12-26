@@ -184,10 +184,22 @@ class support_for_mortgage_interest_loan(Variable):
             * MONTHS_IN_YEAR
             / WEEKS_IN_YEAR
         )
+        # Reg. 21(5): 273 days from the start of the older benefit.
+        person = benunit.members
+        older = add(
+            person,
+            period,
+            ["income_support_reported", "jsa_income_reported", "esa_income_reported"],
+        )
+        moved = (
+            benunit("claims_uc_at_legacy_closure", period)
+            & ~benunit("would_claim_uc", period)
+            & (benunit.sum(older * person("is_claimant_or_partner", period)) > 0)
+        )
         qualifying_period = where(
-            universal_credit[rows],
+            (universal_credit & ~moved)[rows],
             published_decimal(p.qualifying_period.universal_credit),
-            where(legacy[rows], legacy_months, NIL),
+            where((legacy | (universal_credit & moved))[rows], legacy_months, NIL),
         )
         wait = (
             np.maximum(NIL, qualifying_period - np.maximum(NIL, served) / 100)
