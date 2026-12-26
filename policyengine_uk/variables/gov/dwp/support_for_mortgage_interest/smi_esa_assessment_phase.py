@@ -1,0 +1,21 @@
+from policyengine_uk.model_api import *
+
+
+class smi_esa_assessment_phase(Variable):
+    value_type = bool
+    entity = Person
+    label = "In the ESA assessment phase for Support for Mortgage Interest"
+    documentation = (
+        "Enter true for a non-dependant in the assessment phase of income-related "
+        "Employment and Support Allowance. Leave false for the work-related "
+        "activity group or the support group. If omitted, the under-25 ESA "
+        "exemption does not apply and the deduction normally applies."
+    )
+    definition_period = YEAR
+    default_value = False
+    reference = (
+        "https://www.legislation.gov.uk/uksi/1987/1967/schedule/3/paragraph/18",
+        "https://www.legislation.gov.uk/uksi/1996/207/schedule/2/paragraph/17",
+        "https://www.legislation.gov.uk/uksi/2008/794/schedule/6/paragraph/19",
+        "https://www.legislation.gov.uk/uksi/2002/1792/schedule/II/paragraph/14",
+    )
