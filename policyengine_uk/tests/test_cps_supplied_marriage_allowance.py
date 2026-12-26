@@ -630,10 +630,11 @@ def test_statutory_counterfactuals_mask_supplied_transferable_amounts(monkeypatc
     relinquished = "marriage_allowance_relinquished"
     conditional_receipt = "marriage_allowance_if_income_conditions_met"
     expected = {
-        ("marriage_allowance_relinquishing", relinquished): [0, 0, 0, 0, 1_260, 0],
-        # The receiving counterfactual proposes a receipt only to spouses, so
-        # the uncovered couple's child gets none.
-        ("marriage_allowance_receiving", conditional_receipt): [
+        # The second-listed spouse elects in this counterfactual. It proposes a
+        # receipt only to their spouse, so the uncovered couple's child gets
+        # none.
+        ("marriage_allowance_second_elects", relinquished): [0, 0, 0, 0, 1_260, 0],
+        ("marriage_allowance_second_elects", conditional_receipt): [
             0,
             0,
             0,
@@ -664,7 +665,7 @@ def test_statutory_counterfactuals_mask_supplied_transferable_amounts(monkeypatc
     assert seen == set(expected)
 
 
-def test_cps_off_receiving_counterfactual_keeps_the_childs_tax(monkeypatch):
+def test_cps_off_election_counterfactual_keeps_the_childs_tax(monkeypatch):
     situation = couple(YEAR, 30_000, child_age=17)
     situation["people"]["child"]["employment_income"] = {YEAR: 20_000}
     simulation = Simulation(situation=situation)
@@ -676,7 +677,7 @@ def test_cps_off_receiving_counterfactual_keeps_the_childs_tax(monkeypatch):
         value = calculate(self, variable_name, period, *args, **kwargs)
         if (
             getattr(self, "parent_branch", None) is simulation
-            and self.branch_name == "marriage_allowance_receiving"
+            and self.branch_name == "marriage_allowance_second_elects"
             and variable_name == "income_tax_before_winter_fuel_payment_charge"
         ):
             receiving_tax.append(value[2])
@@ -688,7 +689,7 @@ def test_cps_off_receiving_counterfactual_keeps_the_childs_tax(monkeypatch):
         True,
         False,
     ]
-    # The receiving counterfactual proposes no receipt to the child, so their
+    # The counterfactual proposes no receipt to the child, so their
     # tax there is their own (20,000 - 12,570) x 20% = 1,486.
     assert receiving_tax == pytest.approx([1_486])
     assert simulation.calculate("income_tax", YEAR) == pytest.approx([3_234, 0, 1_486])
