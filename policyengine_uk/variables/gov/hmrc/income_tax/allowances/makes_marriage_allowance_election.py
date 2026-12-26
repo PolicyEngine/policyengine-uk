@@ -90,6 +90,11 @@ def tax_position(simulation, name, period, relinquished, held, *, receivable=Non
                 "marriage_allowance_if_income_conditions_met", period, receivable
             )
         hold(branch, period, held)
+        for response in (
+            "capital_gains_behavioural_response",
+            "capital_gains_badr_behavioural_response",
+        ):
+            branch.set_input(response, period, np.zeros(len(relinquished)))
         population = branch.populations["person"]
         result = {variable: population(variable, period) for variable in BRANCH_OUTPUTS}
         # Either spouse's change in tax can be offset by their own shortfall.

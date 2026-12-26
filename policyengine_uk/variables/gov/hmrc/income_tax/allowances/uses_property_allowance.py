@@ -118,6 +118,11 @@ def with_route(households, name, period, uses_allowance, variables, restored_deb
                 branch, CPS_RESTORED_STATUTORY_DEBIT, period, restored_debit
             )
         person = branch.populations["person"]
+        for response in (
+            "capital_gains_behavioural_response",
+            "capital_gains_badr_behavioural_response",
+        ):
+            branch.set_input(response, period, np.zeros(person.count))
         return [households.expand(person(variable, period)) for variable in variables]
     finally:
         del simulation.branches[name]
