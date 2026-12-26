@@ -48,6 +48,6 @@ class uc_non_dep_deductions_renter_exempt(Variable):
             | person("uc_receives_attendance_allowance", period)
             | (person("pip_dl", period) > 0)
             | (person("adp_daily_living", period) > 0)
-            | person("has_middle_or_higher_cdp_care_award", period)
+            | person("uc_has_middle_or_higher_cdp_care_award", period)
         )
         return benunit.any(renter & qualifying)
