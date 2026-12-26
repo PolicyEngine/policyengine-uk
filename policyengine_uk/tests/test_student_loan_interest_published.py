@@ -228,7 +228,7 @@ def test_the_trigger_is_exact_for_an_income_between_the_thresholds(
         # £28,386.75 in 2024-25, exactly at the trigger: 7.75% plus 0.15 points.
         (2024, 0.0775, 17_455.86, 5_883.53, 5_047.36, (2 * 0.078 + 10 * 0.079) / 12),
         # £29,385 in 2026-27, exactly the lower threshold: no 6% cap.
-        (2026, 0.07, 18_680.90, 10_504.45, 199.65, 0.07),
+        (2026, 0.07, 15_497.69, 10_793.91, 3_093.40, 0.07),
     ],
 )
 def test_an_income_in_three_parts_counts_to_the_penny(
@@ -405,10 +405,15 @@ def test_drawn_income_splits_match_single_income(year, rpi, limit):
     incomes = []
     for total in range(limit - 2, limit + 3):
         for count in range(1, 8):
-            for _ in range(20):
+            drawn = 0
+            while drawn < 20:
                 cuts = sorted(rng.choice(total - 1, count - 1, replace=False) + 1)
                 parts = np.diff([0, *cuts, total])
+                # Unearned income of £2,000 or less doesn't count (reg. 29(4)(c)).
+                if 0 < parts[3:].sum() <= 200_000:
+                    continue
                 incomes.append(dict(zip(TAXABLE_PARTS, parts / 100)))
+                drawn += 1
     sim = plan_2_borrowers(year, rpi, incomes)
     rates = sim.calculate("plan_2_interest_rate", year).reshape(5, -1)
     np.testing.assert_array_equal(rates, np.broadcast_to(rates[:, :1], rates.shape))
