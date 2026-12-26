@@ -978,7 +978,7 @@ couple_cases = st.lists(
 )
 
 
-def couples_situation(years=(START_YEAR,)):
+def couples_situation(years=(START_YEAR,), claims_pension_credit=False):
     people, benunits, households = {}, {}, {}
     for i in range(CASES):
         members = [f"head_{i}", f"partner_{i}"]
@@ -990,6 +990,7 @@ def couples_situation(years=(START_YEAR,)):
         benunits[f"benunit_{i}"] = {
             "members": members,
             "would_claim_uc": {year: False for year in years},
+            "would_claim_pc": {year: claims_pension_credit for year in years},
         }
         households[f"household_{i}"] = {
             "members": members,
@@ -1035,26 +1036,26 @@ def test_2030_31_couple_allowance_is_the_weekly_rule_on_each_part_of_the_year(
     under = np.where(above > 0, np.where(tapers, np.maximum(0, rate - above), 0), rate)
     parts = ((1 - START_YEAR_SHARE, before), (START_YEAR_SHARE, under))
     annual = sum(share * weekly for share, weekly in parts)
-    expected = np.zeros_like(paid)
-    for share, weekly in parts:
-        # The larger award, then the larger award over the year, then the
-        # head's.
-        head_paid = (weekly[:, 0] > 0) & (
-            (weekly[:, 0] > weekly[:, 1])
-            | ((weekly[:, 0] == weekly[:, 1]) & (annual[:, 0] >= annual[:, 1]))
-        )
-        selected = np.column_stack([head_paid, ~head_paid])
-        expected += share * 52 * selected * np.maximum(0, weekly - pension)
+    left = sum(share * 52 * np.maximum(0, weekly - pension) for share, weekly in parts)
+    # The couple elect one partner for the year: whoever is left more after
+    # their State Pension, then the larger award before it, then the head, who
+    # is the elder.
+    head, partner = left.T
+    even = np.abs(head - partner) <= 0.01
+    elects_head = np.where(even, annual[:, 0] >= annual[:, 1], head > partner)
+    expected = left * np.column_stack([elects_head, ~elects_head])
     # Scotland pays Carer Support Payment instead.
+    # Within a rounding of the penny, either can be the one.
+    clear = np.abs(np.abs(head - partner) - 0.01) > 0.005
     england_wales_ni = regions != "SCOTLAND"
-    assert (np.abs(paid - expected)[england_wales_ni] <= 0.05).all()
+    assert (np.abs(paid - expected)[england_wales_ni & clear] <= 0.05).all()
     assert ((paid == 0) | (paid >= 0.005)).all()
 
 
-# The couple elect the larger award, so an award the taper gives one partner
-# never takes the award from the other's larger one: the couple get at least
-# what the cliff edge gave them, one partner has the award for the year, and
-# in 2031-32 that award is the larger of the two before the couple limit.
+# The couple elect the partner who is left more after overlapping benefits, so
+# an award the taper gives one partner never takes the other's away: the couple
+# get at least what the cliff edge gave them, one partner has the award for the
+# year, and in 2031-32 the couple are paid the larger of the two amounts left.
 
 
 @pytest.fixture(scope="module")
@@ -1101,7 +1102,8 @@ def test_the_taper_never_leaves_a_couple_with_less_than_the_cliff_edge(
         .astype(float)
         .reshape(-1, 2)
     )
-    assert pre_overlap.sum(axis=1) == pytest.approx(candidate.max(axis=1))
+    left = np.maximum(0, candidate - 52 * pension.reshape(-1, 2)).max(axis=1)
+    assert paid.sum(axis=1) == pytest.approx(left, abs=0.05)
 
 
 # At a taper rate of zero, a partner over the limit has the full rate under
@@ -1112,7 +1114,8 @@ def test_the_taper_never_leaves_a_couple_with_less_than_the_cliff_edge(
 
 @pytest.fixture(scope="module")
 def taper_rate_sims():
-    situation = couples_situation()
+    # Pension Credit adds an amount for each carer, so it must count one.
+    situation = couples_situation(claims_pension_credit=True)
     return [
         Simulation(situation=situation, reform={f"{TAPER}.rate": {str(START_YEAR): r}})
         for r in (0, 0.0001)
