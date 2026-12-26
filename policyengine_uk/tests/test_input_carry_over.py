@@ -119,6 +119,34 @@ def test_a_stopped_input_applies_to_its_own_year(name, years):
     assert values(simulation, name, years) == expected
 
 
+@pytest.mark.parametrize("order", ["a", "b", "ab", "ba", "azb", "bza"])
+@pytest.mark.parametrize("first", ["2027-01", "2027-05"])
+def test_separate_withdrawals(order, first):
+    amounts = {
+        "a": {2026: 20_000, first: 20_000},
+        "b": {"2027-06": 8_000},
+        "z": {"2027-05": 20_000, "2027-06": 0},
+    }
+    sim = Simulation(
+        situation={
+            "people": {k: {"age": {2026: 25}, WITHDRAWN: amounts[k]} for k in order},
+            "benunits": {k: {"members": [k]} for k in order},
+            "households": {
+                k: {"members": [k], "region": {2026: "SCOTLAND"}} for k in order
+            },
+        }
+    )
+    expected = {"a": 5_000, "b": 2_000, "z": 0}
+    assert list(sim.calculate(CHARGE, 2027)) == [expected[k] for k in order]
+
+
+def test_separate_family_observations():
+    # The default of one baby is not evidence of an entry.
+    case = situation(benunit={BABIES: {"2027-05": 3}})
+    case["benunits"]["two"][BABIES] = {"2027-06": 2}
+    assert list(Simulation(situation=case).calculate(BABIES, 2027)) == [3, 2]
+
+
 def test_a_withdrawal_is_charged_once():
     simulation = Simulation(situation=situation({WITHDRAWN: {2026: 20_000}}))
     assert values(simulation, CHARGE) == {
@@ -206,7 +234,7 @@ def test_a_withdrawal_is_charged_once_in_each_nation_and_from_the_first_year():
     nations = ("LONDON", "SCOTLAND", "WALES", "NORTHERN_IRELAND")
     for entered, charged in (
         (2015, 0),
-        (2017, 5_000),
+        (2017, 5_000),  # Compatibility only. The launch-year charge is wrong.
         (2020, 4_000),
         (2023, 5_000),
     ):

@@ -1832,6 +1832,45 @@ class Simulation(CoreSimulation):
             self._invalidate_all_caches()
             self._update_split_exports()
 
+    def _join_one_year_rows(self, builder):
+        # Core fills omitted rows with defaults. Resolve overlapping periods
+        # while the builder still distinguishes those rows from explicit zeros.
+        # An exact annual input bypasses _run_formula, so join it here too.
+        for name in ONE_YEAR_FACTS.intersection(builder.input_rows):
+            holder = self.get_holder(name)
+            variable = holder.variable
+            rows = builder.input_rows[name]
+            if variable.definition_period != YEAR or len(rows) < 2:
+                continue
+            stride = builder.entity_counts[variable.entity.plural]
+            positions = np.arange(holder.population.count) % stride
+            by_year = {}
+            for key, (_, given) in rows.items():
+                source = period_(key)
+                if source.unit == "day" or (
+                    source.unit == "month" and source.size < 12
+                ):
+                    source = source.start.period(YEAR)
+                array = holder.get_array(source, self.branch_name)
+                if array is None:
+                    continue
+                mask = np.isin(positions, list(given))
+                years = source.size if source.unit == YEAR else source.size // 12
+                for year in range(source.start.year, source.start.year + years):
+                    by_year.setdefault(year, []).append((source, mask, array))
+            for year, entries in by_year.items():
+                annual = period_(year)
+                if len(entries) < 2 or not self._is_one_year_input(variable, annual):
+                    continue
+                result = holder.default_array()
+                # Core prefers an exact match, then the latest starting input.
+                for source, mask, array in sorted(
+                    entries,
+                    key=lambda item: (item[0] == annual, item[0].start, item[0].stop),
+                ):
+                    result[mask] = array[mask]
+                holder.set_input(annual, result, self.branch_name)
+
     def build_from_situation(self, situation: Dict) -> None:
         """Build simulation from a situation dictionary.
 
@@ -1847,6 +1886,7 @@ class Simulation(CoreSimulation):
         builder = SimulationBuilder()
         builder.default_period = self.default_input_period
         builder.build_from_dict(self.tax_benefit_system, situation, self)
+        self._join_one_year_rows(builder)
         record_split_omissions(self.persons, situation, builder)
         record_entered_fractions(self, situation, builder)
         self.has_axes = builder.has_axes
