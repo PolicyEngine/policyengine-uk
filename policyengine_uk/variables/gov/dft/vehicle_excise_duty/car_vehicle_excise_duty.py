@@ -52,10 +52,14 @@ class car_vehicle_excise_duty(Variable):
             p.zero_emission_expensive_car_threshold,
             p.expensive_car_threshold,
         )
+        taxi_exemption = (period.start.year >= 2019) & person(
+            "car_is_qualifying_taxi", period
+        )
         expensive = (
             (price > threshold)
             & (licence_year >= 1)
             & (licence_year <= p.supplement_years)
+            & ~taxi_exemption
         )
         supplement = (
             expensive

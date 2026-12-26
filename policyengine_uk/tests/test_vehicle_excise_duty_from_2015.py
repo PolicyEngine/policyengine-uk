@@ -339,3 +339,14 @@ def test_zero_emission_renewals_use_the_applicable_figure():
         180,
         180,
     ]
+
+
+def test_qualifying_taxis_avoid_only_the_higher_rate_from_april_2019():
+    plug_in = car("2017-04-01", 30, "ALTERNATIVE_FUEL", 60_000)
+    taxi = {**plug_in, "car_is_qualifying_taxi": True}
+    assert cars(2018, [taxi, plug_in]) == [440, 440]
+    assert cars(2019, [taxi, plug_in]) == [135, 440]
+    assert cars(2019, [{**taxi, "car_co2_emissions": 0}]) == [0]
+    ordinary = car("2022-04-01", 30, "ALTERNATIVE_FUEL", 60_000)
+    qualifying = {**ordinary, "car_is_qualifying_taxi": True}
+    assert cars(2023, [qualifying, ordinary]) == [170, 560]
