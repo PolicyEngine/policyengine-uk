@@ -490,3 +490,61 @@ def test_step_three_at_both_ends_of_the_allowance_taper():
         [0, 2514, 0, 2514, 0, 2514, 0, 0, 0, 0],
         atol=0.005,
     )
+
+
+@pytest.mark.parametrize(
+    "region, wages, paid, expected",
+    [
+        ("WALES", 60_000, 50_000, 0),
+        ("LONDON", 50_270, 37_700, 0),
+        ("LONDON", 13_170, 600, 0),
+        ("LONDON", 13_000, 600, 34),
+    ],
+)
+@pytest.mark.parametrize("other_entry", [False, True])
+def test_another_households_adjusted_income(region, wages, paid, expected, other_entry):
+    # Only the last worker has a shortfall (£120 less £86). With an
+    # incomplete income column, retain main's nil payment (#3350).
+    other = {"adjusted_net_income": 20_000} if other_entry else {}
+    sim = simulate(
+        2025,
+        [worker(wages, paid), worker(20_000, 0, **other)],
+        region,
+        households=[["person_0"], ["person_1"]],
+    )
+    assert sim.calculate(PAYMENT, 2025)[0] == pytest.approx(
+        0 if other_entry else expected, abs=0.01
+    )
+
+
+@pytest.mark.parametrize("reload_inputs", [False, True])
+def test_complete_adjusted_income_inputs(reload_inputs):
+    # £430 taxed at 20% before relief. Full pay contributed saves no tax.
+    sim = simulate(
+        2025,
+        [
+            worker(13_000, adjusted_net_income=12_400),
+            worker(600, 600, adjusted_net_income=0),
+            worker(20_000, 0, adjusted_net_income=20_000),
+        ],
+        households=[["person_0"], ["person_1"], ["person_2"]],
+    )
+    if reload_inputs:
+        frame = sim.to_input_dataframe()
+        frame["person_id__2025"] = [1, 2, 3]
+        frame.attrs["policyengine_uk.data_year"] = 2025
+        sim = Simulation(dataset=frame)
+    assert list(sim.calculate(PAYMENT, 2025)) == pytest.approx([34, 120, 0], abs=0.01)
+
+
+def test_explicit_zero_indistinguishable_from_missing_income():
+    # The engine stores the same zero for an omitted entry (#3350).
+    sim = simulate(
+        2025,
+        [
+            worker(12_000, adjusted_net_income=0),
+            worker(20_000, 0, adjusted_net_income=20_000),
+        ],
+        households=[["person_0"], ["person_1"]],
+    )
+    assert sim.calculate(PAYMENT, 2025)[0] == pytest.approx(0, abs=0.01)
