@@ -217,6 +217,11 @@ def test_household_hicbc_applies_only_inside_interval(route):
         )
 
 
+def test_baby_keeps_both_ordinary_rates_in_2022():
+    simulation = construct(scp_family(2022), {SCP: {"2022-04-06.2023-04-05": True}})
+    equals(money(simulation, "scottish_child_payment", 2022), [0, 32 * 20 + 20 * 25])
+
+
 def test_scp_activation_beyond_old_discovery_window(route):
     changes = {SCP: {"2035-04-06.2036-04-05": True}}
     for year in (2034, 2035, 2036):
