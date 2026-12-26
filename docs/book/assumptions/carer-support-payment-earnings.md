@@ -45,7 +45,8 @@ replaces the Class 1 calculation, the test deducts modelled employee NI.
 The same applies to an override of NI income or liability status.
 Before 2015–16 and from 2027–28 onwards the model uses employee NI as
 calculated for the year because the monthly amounts are unverified. These
-earnings tests do not change the NI charged.
+earnings tests do not change the NI charged. Northern Ireland retains the
+modelled employee NI deduction throughout.
 
 Annual net earnings are spread evenly over 52 weeks. Constant-through-year
 inputs match the weekly comparison; varying earnings may not. Originally,

@@ -20,7 +20,7 @@ class carers_allowance_earnings(Variable):
         "Class 1 contributions deducted from it. The model rounds employee "
         "NI to the nearest penny, dropping exact halfpennies, on equal monthly "
         "pay at monthly thresholds and rates for 2015–16 through 2026–27. Outside "
-        "these years, or when a reform changes the main rate, thresholds or "
+        "these years, in Northern Ireland, or when a reform changes the main rate, thresholds or "
         "Class 1 calculation, it uses modelled employee NI. For full-year category A "
         "directors in 2022–23 it rounds the annual total once. Net earnings "
         "are then spread over 52 weeks. The law deducts the tax "
@@ -102,7 +102,15 @@ class carers_allowance_earnings(Variable):
         pay_tax = calc_main_income_tax(
             person, period, income_tax.rates, max_(0, taxable_pay - personal_allowance)
         )
+        country = person.household("country", period).decode_to_str()
+        northern_ireland = country == "NORTHERN_IRELAND"
         primary_class_1 = carers_class_1(person, period, parameters)
+        if northern_ireland.any():
+            primary_class_1 = where(
+                northern_ireland,
+                exact_amount(person("ni_class_1_employee", period)),
+                primary_class_1,
+            )
 
         # Self-employment: notional basic-rate tax and main-rate Class 4
         # (reg. 14(1)-(2)). The tax is on the profit as if it were the only
@@ -165,9 +173,8 @@ class carers_allowance_earnings(Variable):
         # Regs. 10(3)(b) and 13(3)(b) and Schedule 3: charges for care while
         # the carer works, up to half of net earnings.
         # SI 1996/2745 and SSI 2023/302 cover Great Britain only.
-        country = person.household("country", period).decode_to_str()
         care_charges = where(
-            country == "NORTHERN_IRELAND",
+            northern_ireland,
             0,
             max_(0, exact_amount(person("carers_allowance_care_charges", period))),
         )
