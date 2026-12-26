@@ -12,6 +12,7 @@ class carer_additional_person_weeks(Variable):
         "and Carer Support Payment is payable. Supply the amount actually "
         "paid as carer_support_payment, including for moves outside Scotland. "
         "Use known weeks for varying overlaps, partial weeks or bereavement. "
+        "An earlier year's value carries forward. Enter the weeks again each year. "
         "Leave at -1 to estimate from annual amounts. This input does not "
         "change Scottish Carer Supplement or Carer Support Payment."
     )
