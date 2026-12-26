@@ -1,4 +1,4 @@
-description: Universal Credit work allowance.
+description: Universal Credit work allowance from 11 April 2016. For 2015-16 it applies in Northern Ireland only. A reform of 2015-16 changes this group for Northern Ireland, work_allowance_before_april_2016 for Great Britain, and both for the whole United Kingdom.
 metadata:
   label: Universal Credit work allowance
   period: month
@@ -13,7 +13,7 @@ with_housing:
   metadata:
     label: Universal Credit work allowance with housing support
   values:
-    # Skip 2013-2016, when the parameterization was different.
+    # Until 11 April 2016, in Great Britain: work_allowance_before_april_2016.
     2016-04-11: 192
     2018-04-09: 198
     2019-04-08: 287
@@ -30,7 +30,7 @@ without_housing:
   metadata:
     label: Universal Credit work allowance without housing support
   values:
-    # Skip 2013-2016, when the parameterization was different.
+    # Until 11 April 2016, in Great Britain: work_allowance_before_april_2016.
     2016-04-11: 397
     2018-04-09: 409
     2019-04-08: 503

@@ -41,6 +41,7 @@ gov.economic_assumptions.yoy_growth.obr.consumer_price_index:
 # source person table supplies both widowed_parents_allowance_reported and
 # war_widows_pension_reported. The separate benefits still grow by CPI (#2381).
 - bsp_reported
+- carers_allowance_care_charges
 - carers_allowance_reported
 - child_benefit_reported
 - child_tax_credit_reported
@@ -240,7 +241,8 @@ gov.economic_assumptions.yoy_growth.orr.per_capita.rail_passenger_journeys:
 gov.economic_assumptions.yoy_growth.ons.population:
 - household_weight
 # UK totals of the keys' components, which grow like the column they sum,
-# times population as household weights do (policyengine-uk#2896).
+# times population as household weights do (policyengine-uk#2896). In a dataset
+# without household weights they grow like the column alone.
 gov.economic_assumptions.yoy_growth.uk_totals.per_capita_gdp:
 - uk_total_corporate_wealth
 - uk_total_private_pension_wealth
@@ -257,3 +259,6 @@ gov.economic_assumptions.yoy_growth.uk_totals.consumer_price_index:
 - uk_total_education_consumption
 - uk_total_restaurants_and_hotels_consumption
 - uk_total_miscellaneous_consumption
+# State Pension not claimed grows with the State Pension rates (#3542).
+gov.economic_assumptions.yoy_growth.triple_lock:
+- unclaimed_state_pension
