@@ -13,9 +13,8 @@ class is_child_receiving_universal_childcare(Variable):
     documentation = (
         "A positive universal award in at least one native eligible term, "
         "including a term after a birthday later than the annual age "
-        "snapshot. The existing upper-age guard remains. Genuinely supplied "
-        "legacy annual shares or amounts retain the original snapshot-age "
-        "predicate, without an inferred allocation to individual terms."
+        "snapshot. The existing upper-age guard remains. With a supplied "
+        "term share or working parent total, it takes the age in mid-year."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2014/2147/regulation/3",
