@@ -11,7 +11,8 @@ class car_co2_emissions(Variable):
     documentation = (
         "Missing emissions use the lowest band without establishing zero "
         "emissions. Enter zero for a certified zero on the CO2 schedules. "
-        "Electric fuel already establishes zero emissions."
+        "Electric fuel already establishes zero emissions. If no official "
+        "figure was ever issued, set car_has_no_emissions_certificate to true."
     )
     unit = "g/km"
     quantity_type = STOCK

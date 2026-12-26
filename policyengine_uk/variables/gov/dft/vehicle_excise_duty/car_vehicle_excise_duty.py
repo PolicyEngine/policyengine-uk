@@ -35,8 +35,14 @@ class car_vehicle_excise_duty(Variable):
             - registration_year.astype(int)
             + (registration_month < april)
         )
-        modern = registration >= np.datetime64(date(*p.modern_registration_start))
-        graduated = registration >= np.datetime64(date(*p.graduated_registration_start))
+        # Schedule 1 paragraphs 1A and 1GA both require a certified figure.
+        certified = ~person("car_has_no_emissions_certificate", period)
+        modern = certified & (
+            registration >= np.datetime64(date(*p.modern_registration_start))
+        )
+        graduated = certified & (
+            registration >= np.datetime64(date(*p.graduated_registration_start))
+        )
         # The applicable CO2 figure exists only on the emissions schedules.
         zero_emission = electric | (graduated & (reported == 0))
         first_year_rate = where(

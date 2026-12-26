@@ -424,3 +424,37 @@ def test_delaying_taxi_exemption_restores_both_higher_rates():
         for co2, fuel in [(0, "ELECTRIC"), (30, "ALTERNATIVE_FUEL")]
     ]
     assert cars(2019, rows, scenario) == [320, 440]
+
+
+@pytest.mark.parametrize(
+    "year, small, large",
+    [(2016, 145, 235), (2023, 200, 325), (2026, 230, 375)],
+)
+def test_no_emissions_certificate_uses_general_rate(year, small, large):
+    # Schedule 1 paragraphs 1, 1A and 1GA. Include a graduated renewal
+    # and a high-priced second licence alongside the first licence.
+    rows = [
+        {
+            **car(f"{registered}-05-01", 256, price=price, engine=cc),
+            "car_has_no_emissions_certificate": True,
+        }
+        for registered, price in [(year, 60_000), (2010, 0), (year - 1, 60_000)]
+        for cc in (1500, 1549, 1550)
+    ]
+    assert cars(year, rows) == [small, small, large] * 3
+
+
+def test_no_certificate_is_distinct_from_missing_or_certified_zero():
+    new = car("2023-05-01", 0, engine=1550)
+    missing = {k: v for k, v in new.items() if k != "car_co2_emissions"}
+    uncertified = {**missing, "car_has_no_emissions_certificate": True}
+    assert cars(
+        2023,
+        [
+            new,
+            missing,
+            uncertified,
+            {**uncertified, "car_is_ved_exempt": True},
+            {**uncertified, "car_co2_emissions": 0},
+        ],
+    ) == [0, 0, 325, 0, 325]

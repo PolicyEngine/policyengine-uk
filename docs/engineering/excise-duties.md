@@ -155,7 +155,14 @@ Supply one car for each person who keeps a car:
   registration and use the notional price where required. A £40,000 petrol car
   with £1,000 of qualifying accessories is entered as £41,000. For an April
   2022 registration this raises the 2023/24 renewal from £180 to £570.
-- `car_engine_size`, in cc, for cars first registered before 1 March 2001.
+- `car_has_no_emissions_certificate` defaults to false. The model assumes a
+  certified figure for cars registered from March 2001. Enter true if the car
+  never received an official figure. Schedule 1 paragraphs 1, 1A and 1GA then
+  put both first licences and renewals on the general rate regardless of price.
+  For a certified zero, leave this false and enter zero in `car_co2_emissions`.
+- `car_engine_size`, in cc, for cars first registered before 1 March 2001
+  and cars without a certified figure. In 2023/24 the general rate was £200
+  through 1,549 cc and £325 above it.
 - `car_is_ved_exempt`, for an applicable exemption, including an eligible
   historic or disabled person's vehicle. The default is false.
   Under [Schedule 2 paragraph 1A](https://www.legislation.gov.uk/ukpga/1994/22/schedule/2/paragraph/1A),
