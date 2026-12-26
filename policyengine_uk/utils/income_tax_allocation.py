@@ -429,10 +429,10 @@ SUMS = {
         (),
     ),
 }
-# The Personal Allowance is a whole number of pounds (``np.ceil`` in its
-# formula), which float32 holds exactly. Float32 rounding of adjusted net
-# income could move it by a pound only in the taper, above £100,000 of net
-# income, where ``_low_precision`` keeps the room anyway.
+# The ordinary allowance is in whole pounds. The 2015-16 age taper
+# can leave fractions (e.g. £10,659.50), but ends at £27,820, below
+# the higher-rate boundary. Above £100,000, _low_precision already
+# keeps room for rounding in the ordinary taper.
 EXACT = ("personal_allowance",)
 # The amounts the rate test reads beside net income and the allowances, which
 # hold them as parts: savings, dividends and property income in net income

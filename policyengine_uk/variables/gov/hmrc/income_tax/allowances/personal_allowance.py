@@ -12,9 +12,10 @@ class personal_allowance(Variable):
     documentation = (
         "The ordinary allowance falls by half of adjusted net income above "
         "£100,000. In 2015-16 a person born before 6 April 1938 (date_of_birth "
-        "where given, otherwise from age and months_since_last_birthday) had "
+        "with matching age on 6 October, otherwise from age and "
+        "months_since_last_birthday) had "
         "£10,660 instead, less half of the income above £27,700, but no less "
-        "than the ordinary allowance. The model takes it that everyone claims."
+        "than the tapered ordinary allowance. The model takes it that everyone claims."
     )
     unit = GBP
     definition_period = YEAR
