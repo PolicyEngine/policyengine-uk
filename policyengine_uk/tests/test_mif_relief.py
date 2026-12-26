@@ -59,3 +59,14 @@ def test_welsh_reduction_uses_award_earnings(year, age, children, expected):
     assert sim.calculate("council_tax_benefit", year)[0] == pytest.approx(
         expected, abs=0.01
     )
+
+
+@pytest.mark.parametrize("year, share", [(2019, 24 / 366), (2021, 117 / 365)])
+def test_northern_ireland_partial_years(year, share):
+    sim = trader(year, "NORTHERN_IRELAND")
+    assert sim.calculate("uc_mif_suspended_share", year)[0] == pytest.approx(share)
+    if year == 2021:
+        # 12 x £324.84 + 6 x £86.67 + 12 x £232.82 less 63% of earnings.
+        assert sim.calculate("universal_credit", year)[0] == pytest.approx(
+            98.90, abs=0.01
+        )

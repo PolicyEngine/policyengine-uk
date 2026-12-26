@@ -15,6 +15,9 @@ class uc_mif_suspended_share(Variable):
         "remaining start-up months or discretionary extensions."
     )
     reference = [
+        "https://www.legislation.gov.uk/uksi/2020/289/regulation/4/made",
+        "https://www.legislation.gov.uk/nisr/2020/33/regulation/4/made",
+        "https://www.legislation.gov.uk/nisr/2021/209/regulation/2/made",
         "https://www.legislation.gov.uk/uksi/2021/807/regulation/2/made",
         "https://www.legislation.gov.uk/nisr/2020/53/regulation/2/made",
     ]
@@ -25,16 +28,6 @@ class uc_mif_suspended_share(Variable):
         start = date(year, 4, 6)
         end = date(year + 1, 4, 6)
         first = max(start, date(*p.start))
-        last = min(date(*p.review_start), date(*p.review_end))
+        last = date(*p.review_start)
         days = max(0, min((end - first).days, (last - first).days + 1))
-        share = days / (end - start).days
-        # SR 2020/53 permits a zero threshold. Only the full 2020-21
-        # suspension is assumed for NI, without importing GB review dates.
-        if not share and not p.northern_ireland:
-            return 0
-        country = person.household("country", period)
-        return where(
-            country == country.possible_values.NORTHERN_IRELAND,
-            p.northern_ireland,
-            share,
-        )
+        return days / (end - start).days

@@ -1,4 +1,4 @@
-description: Coronavirus easement of the Universal Credit minimum income floor in Great Britain.
+description: Coronavirus easement of the Universal Credit minimum income floor in the United Kingdom.
 start:
   description: First day of the general suspension, as year, month and day.
   values:
@@ -7,8 +7,14 @@ start:
     label: Universal Credit minimum income floor suspension start
     unit: date
     reference:
-      - title: SI 2020/371 regulation 2
-        href: https://www.legislation.gov.uk/uksi/2020/371/regulation/2/made
+      - title: SI 2020/289 regulation 4
+        href: https://www.legislation.gov.uk/uksi/2020/289/regulation/4/made
+      - title: SR 2020/33 regulation 4
+        href: https://www.legislation.gov.uk/nisr/2020/33/regulation/4/made
+      - title: SR 2020/53 regulations 2 and 10
+        href: https://www.legislation.gov.uk/nisr/2020/53/made
+      - title: SI 2020/371 regulations 2 and 10
+        href: https://www.legislation.gov.uk/uksi/2020/371/made
       - title: SI 2021/807 explanatory note on the general suspension
         href: https://www.legislation.gov.uk/uksi/2021/807/made
 review_start:
@@ -19,27 +25,7 @@ review_start:
     label: Universal Credit minimum income floor restoration start
     unit: date
     reference:
+      - title: SR 2021/209 regulation 2
+        href: https://www.legislation.gov.uk/nisr/2021/209/regulation/2/made
       - title: SI 2021/807 regulations 1 and 2
         href: https://www.legislation.gov.uk/uksi/2021/807/made
-northern_ireland:
-  description: Assumed share of the year with a zero threshold in Northern Ireland. Regulation 2 permits the reduction. Only the full 2020-21 tax year is modelled.
-  values:
-    0001-01-01: 0
-    2020-01-01: 1
-    2021-01-01: 0
-  metadata:
-    label: Northern Ireland annual minimum income floor suspension share
-    unit: /1
-    reference:
-      - title: SR 2020/53 regulation 2
-        href: https://www.legislation.gov.uk/nisr/2020/53/regulation/2/made
-review_end:
-  description: Last day of the extension, as year, month and day. Existing specific easements can continue beyond it.
-  values:
-    0001-01-01: [2022, 7, 31]
-  metadata:
-    label: Universal Credit minimum income floor restoration extension end
-    unit: date
-    reference:
-      - title: SI 2021/807 regulation 2(1) and (5)
-        href: https://www.legislation.gov.uk/uksi/2021/807/regulation/2/made
