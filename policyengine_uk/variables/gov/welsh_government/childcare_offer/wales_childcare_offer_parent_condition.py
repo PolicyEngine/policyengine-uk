@@ -2,6 +2,33 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.bereavement_support_payment.bsp_calculated_initial_payment import (
     bsp_initial_payment_in_award,
 )
+from policyengine_uk.utils.single_precision import (
+    exact_amount,
+    exact_pence,
+    whole_pence,
+)
+
+
+def add_exact(entity, period, variables):
+    """Add variables in 64 bits, from the amounts the stored numbers stand for."""
+    return sum(exact_amount(add(entity, period, [name])) for name in variables)
+
+
+def gross_pence(entity, period, sources):
+    """Sum in pence and flag inputs too large to recover to the penny."""
+    amounts = [entity(name, period) for name in sources]
+    large = np.any([np.abs(amount) >= 131_072 for amount in amounts], axis=0)
+
+    def pence(name, amount):
+        # A calculated sum can be a few float32 steps off a whole penny.
+        # Preserve fractions when the total itself was supplied.
+        if period not in entity.get_holder(name).get_input_periods(
+            entity.simulation.branch_name
+        ):
+            return exact_pence(amount, whole_pence(amount))
+        return exact_pence(amount)
+
+    return sum(pence(name, amount) for name, amount in zip(sources, amounts)), large
 
 
 class wales_childcare_offer_parent_condition(Variable):
@@ -32,31 +59,66 @@ class wales_childcare_offer_parent_condition(Variable):
         # Benefits paid to the benefit unit count too, shared equally between
         # the claimant and any partner (a lone parent counts all of it).
         claimant_or_partner = person("is_claimant_or_partner", period)
-        benunit_income = add(
-            person.benunit, period, p.income.benunit_gross_income_sources
-        )
+        personal = p.income.gross_income_sources
+        shared = p.income.benunit_gross_income_sources
         parents = person.benunit.sum(claimant_or_partner)
-        benunit_share = where(claimant_or_partner, benunit_income / max_(parents, 1), 0)
-        gross_income = (
-            add(person, period, p.income.gross_income_sources) + benunit_share
-        )
-        # The model reads the limit as a test of recurring income, so it
-        # leaves out the first month's Bereavement Support Payment, a lump
-        # sum, where the calculated award identifies it.
-        if "bsp" in p.income.gross_income_sources:
-            gross_income = gross_income - bsp_initial_payment_in_award(person, period)
-        within_income_limit = gross_income <= p.income.limit
+
+        # Expand calculated statutory pay before its 32-bit sum loses precision.
+        # A supplied total takes precedence over the components.
+        sources = list(personal)
+        pay = "employment_benefits"
+        total = person.entity.get_variable(pay)
+        if (
+            pay in sources
+            and total.adds
+            and not total.is_neutralized
+            and period
+            not in person.get_holder(pay).get_input_periods(
+                person.simulation.branch_name
+            )
+        ):
+            sources.remove(pay)
+            sources.extend(total.adds)
+        income, large = gross_pence(person, period, sources)
+        benefits, large_benefit = gross_pence(person.benunit, period, shared)
+
+        def gross(amount, benefits, scale):
+            share = where(claimant_or_partner, benefits / max_(parents, 1), 0)
+            # Exclude the first month of BSP, a non-recurring lump sum.
+            initial = (
+                bsp_initial_payment_in_award(person, period) if "bsp" in personal else 0
+            )
+            return amount + share - initial * scale
+
+        within_income_limit = gross(income, benefits, 100) <= p.income.limit * 100
+        if np.any(large | large_benefit):
+            stored = gross(
+                add(person, period, personal), add(person.benunit, period, shared), 1
+            )
+            within_income_limit = where(
+                large | large_benefit, stored <= p.income.limit, within_income_limit
+            )
 
         # Paras 62 to 64: employed or self-employed and earning on average at
         # least 16 hours a week at the relevant minimum wage.
-        weekly_earnings = (
-            add(person, period, p.income.countable_sources) / WEEKS_IN_YEAR
+        # Pay and profit that add up to the minimum can come out a fraction of a
+        # penny below it, so add their exact pence over the year. From £131,072
+        # a stored amount can stand for two different pennies, so adding the
+        # pence of one would bring out its error: compare those as stored.
+        minimum_wage = person("minimum_wage", period)
+        hours = p.income.minimum_weekly_hours
+        sources = p.income.countable_sources
+        as_stored = add(person, period, sources) / WEEKS_IN_YEAR >= minimum_wage * hours
+        minimum_earnings = exact_amount(minimum_wage) * hours * WEEKS_IN_YEAR
+        # The allowance covers only the rounding of a 64-bit sum.
+        to_the_penny = (
+            add_exact(person, period, sources) >= minimum_earnings - 0.000_001
         )
-        minimum_weekly_earnings = (
-            person("minimum_wage", period) * p.income.minimum_weekly_hours
+        one_penny_fits = np.all(
+            [np.abs(person(name, period)) < 131_072 for name in sources], axis=0
         )
-        working = person("in_work", period) & (
-            weekly_earnings >= minimum_weekly_earnings
+        working = person("in_work", period) & where(
+            one_penny_fits, to_the_penny, as_stored
         )
 
         # Para 71: enrolled on a further or higher education course.
