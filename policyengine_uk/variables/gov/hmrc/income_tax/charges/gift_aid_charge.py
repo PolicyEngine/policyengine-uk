@@ -127,4 +127,4 @@ class gift_aid_charge(Variable):
         uncovered = max_(0, treated_as_deducted - tax)
         if not (uncovered > 0).any():
             return uncovered
-        return max_(0, uncovered - person("capital_gains_tax", period))
+        return max_(0, uncovered - max_(0, person("capital_gains_tax", period)))

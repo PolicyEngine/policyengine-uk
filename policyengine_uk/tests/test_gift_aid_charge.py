@@ -65,6 +65,26 @@ def test_every_nation_and_year(year, allowance, region):
     assert values(sim, "income_tax", year) == pytest.approx([tax, 500], abs=0.01)
 
 
+def test_negative_cgt_cannot_charge_a_non_donor():
+    child = {"age": 24, "capital_gains_tax": -100}
+    for homes in ([[child]], [[child], [{GIFT: 1_000}]]):
+        sim = simulate(2026, homes, "NORTHERN_IRELAND")
+        assert values(sim, "income_tax")[0] == 0
+
+
+def test_actual_cgt_on_either_side_of_30_october_2024():
+    # FA 2025 s. 7. £10,000 taxable at 10% or 18%, £1,800 reclaimed.
+    sim = simulate(
+        2024,
+        [
+            [{GAINS: 13_000, GIFT: 7_200, "capital_gains_tax": tax}]
+            for tax in (1_000, 1_800)
+        ],
+        "WALES",
+    )
+    assert values(sim, "income_tax", 2024) == pytest.approx([800, 0])
+
+
 def test_capital_gains_tax_counts():
     """Gains of £4,000 less the £3,000 exemption bear 18%, £180. With no other
     tax the donor of £1,000 owes £70 more, and with £10,000 of gains nothing."""
