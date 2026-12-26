@@ -1,7 +1,17 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.programs import budget_programs, budget_variables_in_effect
+from policyengine_uk.utils.household_subset import household_subset
 from policyengine_uk.utils.scottish_child_payment import annual_scottish_child_payment
+from policyengine_uk.variables.gov.dwp.universal_credit.childcare_element.uc_maximum_childcare_element_amount import (
+    uc_childcare_limit_by_assessment_period,
+)
 from policyengine_uk.variables.gov.hmrc.tax_free_childcare._top_up import (
     UNIVERSAL_CREDIT_AWARDS,
+    declares_for_part_of_year,
+    is_entered_as_disabled,
+)
+from policyengine_uk.variables.gov.hmrc.tax_free_childcare.conditions.tax_free_childcare_child_share_of_year import (
+    share_of_year_scheme_is_open,
 )
 
 # Legacy awards a Universal Credit claim ends (SI 2014/1230 regs 8 and 46).
@@ -17,6 +27,132 @@ LEGACY_AWARDS = (
     "income_support_reported",
     "jsa_income_reported",
 )
+# Benefits that household_benefits counts but the comparison leaves out: the
+# top-up, which is added for the family that is deciding, and public services,
+# which no claim changes and which are shared out over the whole population.
+NOT_COMPARED = {"tax_free_childcare"} | {
+    term.variable for term in budget_programs() if term.kind == "public_service"
+}
+
+
+def benefits_less_income_tax(homes, name, period, parameters, forgoes):
+    """Each home's benefits other than Tax-Free Childcare, less its income tax
+    (for the winter fuel payment charge), when the families where ``forgoes``
+    is true take no Universal Credit and the others claim it. Then its Warm
+    Home Discount on the same choice, which is outside household net income.
+
+    It is worked out in a branch of ``homes`` (utils.household_subset) with
+    that choice as its input, so nothing in it waits on the choice being made.
+    Debts are owed on either choice, so no deductions come out of the award.
+    """
+    simulation = homes.simulation
+    while name in simulation.branches or name == simulation.branch_name:
+        name += "_"
+    branch = simulation.get_branch(name)
+    try:
+        benunit = branch.populations["benunit"]
+        choice = benunit.any(homes.take(forgoes))
+        branch.set_input(
+            "forgoes_universal_credit_for_tax_free_childcare", period, choice
+        )
+        branch.set_input(
+            "uc_award_carries_deductions", period, np.zeros(benunit.count, dtype=bool)
+        )
+        household = branch.populations["household"]
+        benefits = [
+            benefit
+            for benefit in budget_variables_in_effect("benefit", parameters(period))
+            if benefit not in NOT_COMPARED
+        ]
+        # In double precision, so that a sum of many amounts keeps its pennies.
+        total = -np.asarray(add(household, period, ["income_tax"]), dtype=np.float64)
+        for benefit in benefits:
+            total = total + add(household, period, [benefit])
+        discount = household("warm_home_discount", period)
+        return [homes.expand(household.project(x)) for x in (total, discount)]
+    finally:
+        del simulation.branches[name]
+
+
+def scottish_child_payment_from_claim(benunit, period, parameters):
+    """The Scottish Child Payment that a Universal Credit award qualifies the
+    family's children for. It is built from the payment's own conditions,
+    since scottish_child_payment reads universal_credit."""
+    p = parameters(period).gov.social_security_scotland.scottish_child_payment
+    person = benunit.members
+    in_scotland = person.household("country", period).decode_to_str() == "SCOTLAND"
+    payment = (
+        annual_scottish_child_payment(p, person("age", period))
+        * in_scotland
+        * person("is_scp_eligible_child", period)
+        * person("would_claim_scp", period)
+    )
+    return benunit.sum(payment) * p.qualifying_benefits.universal_credit
+
+
+def top_up_without_disability_benefits(person, period, parameters):
+    """The top-up on a whole year of declarations if no disability benefit made
+    a child disabled: tax_free_childcare_without_universal_credit with the
+    ordinary limit and the ordinary share of the year."""
+    limit = parameters(period).gov.hmrc.tax_free_childcare.contribution
+    entered = is_entered_as_disabled(person, period)
+    top_up = person("tax_free_childcare_without_universal_credit", period)
+    share = person("tax_free_childcare_child_share_of_year", period)
+    ordinary_share = share_of_year_scheme_is_open(person, period, parameters, entered)
+    # A child with no open day has the whole year if a caller says it qualifies.
+    ordinary_share = where(share > 0, ordinary_share, 1)
+    whole_year = top_up / where(share > 0, share, 1)
+    ordinary_limit = where(entered, limit.disabled_child, limit.standard_child)
+    return min_(whole_year, ordinary_limit) * ordinary_share
+
+
+def disabled_child_amounts_from_benefits(benunit, period):
+    """The lower disabled child amounts in the family's maximum award that rest
+    only on Disability Living Allowance or Personal Independence Payment, and
+    not on is_disabled_for_benefits or a Scottish payment."""
+    person = benunit.members
+    counts_anyway = (
+        person("is_disabled_for_benefits", period)
+        | (person("child_disability_payment", period) > 0)
+        | (person("adult_disability_payment", period) > 0)
+    )
+    amount = person("uc_individual_disabled_child_element", period)
+    return benunit.sum(amount * ~counts_anyway)
+
+
+def award_lost_to_national_insurance_cuts(benunit, period, parameters):
+    """How much less Universal Credit the family has by law than the model works
+    out, because employees' National Insurance was cut during 2022-23 and
+    2023-24 and the model charges April's rates for the whole year. The award
+    falls by the taper on what each claimant's pay gains."""
+    gov = parameters(period).gov
+    means_test = gov.dwp.universal_credit.means_test
+    cut = means_test.national_insurance_cut_in_year
+    person = benunit.members
+    schedule = gov.hmrc.national_insurance.class_1.employee_scale
+    lower, upper = [schedule.thresholds[i] * WEEKS_IN_YEAR for i in (1, 2)]
+    cut_pay = min_(person("employment_income", period), upper) - lower
+    gained = where(cut_pay > 0, cut.amount + cut.rate * cut_pay, 0)
+    claimants = person("is_uc_claimant", period)
+    return benunit.sum(gained * claimants) * means_test.reduction_rate
+
+
+def award_may_end_in_the_year(benunit, period, parameters, award, overstated):
+    """Whether an award is so small that by law there may be none in some
+    months, and so none of the payments that need an award in those months. The
+    model has one award for the year.
+
+    At most the whole of what the cuts in National Insurance take from it falls
+    in the months after the last cut. In 2023-24 the childcare limit rose in
+    June, so the first two months have less than the average."""
+    p = parameters(period).gov.dwp.universal_credit
+    months_after = p.means_test.national_insurance_cut_in_year.months_after_last_cut
+    limits = uc_childcare_limit_by_assessment_period(benunit, period, parameters)
+    childcare = benunit("uc_childcare_element", period)
+    lowest_childcare = min_(childcare, min(limits, key=np.sum) * MONTHS_IN_YEAR)
+    return award <= (
+        overstated * MONTHS_IN_YEAR / months_after + childcare - lowest_childcare
+    )
 
 
 class forgoes_universal_credit_for_tax_free_childcare(Variable):
@@ -25,16 +161,32 @@ class forgoes_universal_credit_for_tax_free_childcare(Variable):
     label = "Forgoes Universal Credit for Tax-Free Childcare"
     documentation = (
         "Whether a family that would claim Universal Credit takes Tax-Free "
-        "Childcare instead, because the top-up it would get "
-        "(tax_free_childcare_without_universal_credit) is worth more than "
-        "what the claim brings: its award before the benefit cap and "
-        "deductions, and in Scotland the Scottish Child Payment the award "
-        "qualifies its children for. Universal Credit is paid only on a "
+        "Childcare instead. It does if the top-up it would get "
+        "(tax_free_childcare_without_universal_credit) is worth more than its "
+        "award, and also leaves its household with more than the claim does "
+        "once everything else that the choice changes in household net income "
+        "is counted: the Scottish Child Payment, the means-tested Cost of "
+        "Living Payments, Winter Heating Payment and other benefits that an "
+        "award brings, and the Childcare Grant that a declaration for "
+        "Tax-Free Childcare takes away. Universal Credit is paid only on a "
         "claim, and any award ends Tax-Free Childcare, so a family better "
         "off with the top-up does not claim. The award is taken before "
-        "deductions, which repay debts the family owes either way, and "
-        "before the benefit cap, which spares the earnings the Tax-Free "
-        "Childcare work condition requires. A family with a legacy award a "
+        "deductions, which repay debts the family owes either way. Close calls "
+        "go by what the family has if its child's disability benefit counts "
+        "for neither programme. If that is an award, the family keeps the "
+        "claim unless it gains more than the Warm Home Discount it would "
+        "lose, which is outside household net income. If it is the top-up, "
+        "the family keeps the top-up unless the claim leads by more than "
+        "twice what the model may overstate the claim: National Insurance was "
+        "cut during 2022-23 and 2023-24, and the model charges April's rates "
+        "all year; and the first Cost of Living Payment of 2023-24 needed an "
+        "award in the year before. An award so small that by law it may have "
+        "ended in some months of those years does not move a family that has "
+        "none without the benefit. "
+        "Families of one household that have the choice make it one after "
+        "another. A family that entered part of the year's declaration "
+        "periods, which have no dates, compares a whole year's top-up with "
+        "its award and Scottish Child Payment only. A family with a legacy award a "
         "claim would end keeps its claim. A family that forgoes the award "
         "gets none (universal_credit_pre_benefit_cap); "
         "claims_universal_credit, which other rules read, is unchanged."
@@ -48,36 +200,83 @@ class forgoes_universal_credit_for_tax_free_childcare(Variable):
 
     def formula(benunit, period, parameters):
         p = parameters(period).gov.hmrc.tax_free_childcare
+        forgoes = np.zeros(benunit.count, dtype=bool)
         if not any(
             program in UNIVERSAL_CREDIT_AWARDS for program in p.disqualifying_benefits
         ):
             # Universal Credit no longer ends Tax-Free Childcare.
-            return np.zeros(benunit.count, dtype=bool)
+            return forgoes
         award = benunit("uc_maximum_amount", period) - benunit(
             "uc_income_reduction", period
         )
-        # Any award qualifies the family for Scottish Child Payment
-        # (is_scp_eligible). A family that could forgo has no other
-        # qualifying benefit: the rest are legacy awards, which keep the
-        # claim, or Pension Credit, which rules Universal Credit out. So the
-        # claim brings the family's whole payment. It is built from the
-        # payment's own conditions, since scottish_child_payment reads
-        # universal_credit.
-        scp = parameters(period).gov.social_security_scotland.scottish_child_payment
         person = benunit.members
-        in_scotland = person.household("country", period).decode_to_str() == "SCOTLAND"
-        scp_from_claim = (
-            benunit.sum(
-                annual_scottish_child_payment(scp, person("age", period))
-                * in_scotland
-                * person("is_scp_eligible_child", period)
-                * person("would_claim_scp", period)
-            )
-            * scp.qualifying_benefits.universal_credit
-        )
         top_up = add(benunit, period, ["tax_free_childcare_without_universal_credit"])
         esa_payable = person("esa_income_payable_share", period) > 0
         esa_award = benunit.sum(person("esa_income_reported", period) * esa_payable)
         legacy = (add(benunit, period, LEGACY_AWARDS) > 0) | (esa_award > 0)
         keeps_no_legacy_award = ~legacy | benunit("legacy_benefits_closed", period)
-        return keeps_no_legacy_award & (award > 0) & (top_up > award + scp_from_claim)
+        can_choose = (
+            benunit("claims_universal_credit", period)
+            & keeps_no_legacy_award
+            & (award > 0)
+        )
+        part_of_year = declares_for_part_of_year(benunit, period, parameters)
+        scp = scottish_child_payment_from_claim(benunit, period, parameters)
+        forgoes = can_choose & part_of_year & (top_up > award + scp)
+
+        # What the family has if the benefit counts for neither programme.
+        from_benefits = disabled_child_amounts_from_benefits(benunit, period)
+        award_without = award - from_benefits
+        top_up_without = benunit.sum(
+            top_up_without_disability_benefits(person, period, parameters)
+        )
+        has_top_up_without = (top_up_without > 0) & (
+            (award_without <= 0) | (top_up_without > award_without + scp)
+        )
+        has_award_without = ~has_top_up_without & (award_without > 0)
+
+        overstated = award_lost_to_national_insurance_cuts(benunit, period, parameters)
+        may_end = ~has_award_without & award_may_end_in_the_year(
+            benunit, period, parameters, award, overstated
+        )
+        payments = parameters(period).gov.treasury.cost_of_living_support
+        margin = overstated + payments.means_tested_households.decided_before_year
+        # At a lead of twice the margin, the claim is still worth more by law,
+        # and its amount in the model is nearer to the law than the top-up.
+        margin = where(has_top_up_without, 2 * margin, overstated * (from_benefits > 0))
+        undecided = (
+            can_choose
+            & ~part_of_year
+            & ((top_up + where(has_top_up_without, margin, 0) > award) | may_end)
+        )
+        home = benunit.value_from_first_person(person.household.members_entity_id)
+        while undecided.any():
+            # One family in each home decides at a time, with the others' choice
+            # held: some payments are the home's, not a family's.
+            waiting = np.flatnonzero(undecided)
+            _, first = np.unique(home[waiting], return_index=True)
+            deciding = np.zeros(benunit.count, dtype=bool)
+            deciding[waiting[first]] = True
+            with household_subset(
+                benunit.simulation,
+                "universal_credit_or_tax_free_childcare",
+                benunit.project(deciding),
+            ) as homes:
+                (with_claim, discount), (without_claim, discount_left) = (
+                    [
+                        benunit.value_from_first_person(amount)
+                        for amount in benefits_less_income_tax(
+                            homes, name, period, parameters, benunit.project(choice)
+                        )
+                    ]
+                    for name, choice in (
+                        ("claims_universal_credit_award", forgoes),
+                        ("takes_tax_free_childcare", forgoes | deciding),
+                    )
+                )
+            gain = np.round(top_up + without_claim - with_claim, 2)
+            loss = where(has_award_without, max_(discount - discount_left, 0), 0)
+            takes_top_up = (gain + margin > loss) | may_end
+            forgoes = forgoes | (deciding & takes_top_up)
+            undecided = undecided & ~deciding
+        return forgoes

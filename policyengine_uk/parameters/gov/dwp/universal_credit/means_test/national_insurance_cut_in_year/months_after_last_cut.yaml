@@ -1,0 +1,15 @@
+description: The months of the tax year after the last cut in National Insurance during it. In 2022-23 they are the five from 6 November, and in 2023-24 the three from 6 January. The award is at its lowest in these months, so a small award can end in them, with the payments that need an award in those months. Without a cut in the year it is 12.
+metadata:
+  unit: month
+  period: year
+  label: Months of the year after the last cut in National Insurance
+  reference:
+    - title: Health and Social Care Levy (Repeal) Act 2022, section 2
+      href: https://www.legislation.gov.uk/ukpga/2022/43/section/2
+    - title: National Insurance Contributions (Reduction in Rates) Act 2023, section 1
+      href: https://www.legislation.gov.uk/ukpga/2023/57/section/1
+values:
+  2015-04-06: 12
+  2022-04-06: 5
+  2023-04-06: 3
+  2024-04-06: 12
