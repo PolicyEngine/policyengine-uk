@@ -13,9 +13,11 @@ working-parent hours and minimum age are read once for each term, since the
 law has changed them on 1 September (2017, 2024 and 2025). Family
 eligibility/take-up stay annual.
 
-Existing explicitly supplied annual shares or amounts have no term identity.
-Their complete original calculation remains authoritative; these helpers do
-not infer timing for them or introduce a consumer-facing term input schema.
+A supplied term share or working parent total doesn't say which terms it
+covers, so those keep the original yearly calculation. A supplied universal or
+targeted amount doesn't change the terms or the hours: it takes the place of
+the model's own amount, and comes off the working parent hours in the same
+terms (Childcare Act 2016 s.1(6)).
 
 https://www.gov.uk/government/publications/early-education-and-childcare--2/early-education-and-childcare-valid-from-1-april-2026
 https://www.legislation.gov.uk/uksi/2014/2147/regulation/3
@@ -31,8 +33,6 @@ from policyengine_uk.utils.supplied_inputs import supplied_input
 LEGACY_CHILDCARE_INPUTS = (
     "early_years_term_share_before_school",
     "extended_childcare_entitlement_term_share",
-    "universal_childcare_entitlement",
-    "targeted_childcare_entitlement",
     "extended_childcare_entitlement_total_per_child",
 )
 
@@ -113,6 +113,18 @@ def working_parent_term_hours(person, period, parameters) -> tuple:
     return tuple(hours)
 
 
+def working_parent_terms(person, period, parameters) -> tuple:
+    """The terms with working parent hours at the child's age, before school."""
+    starts = term_starts(period.start.year)
+    return tuple(
+        (hours > 0) & school
+        for hours, school in zip(
+            working_parent_term_hours(person, period, parameters),
+            _school_terms(person, period, starts),
+        )
+    )
+
+
 def universal_childcare_terms(person, period, parameters) -> tuple:
     """Native age/school term intersection; upper-age guards remain in eligibility."""
     starts = term_starts(period.start.year)
@@ -134,6 +146,23 @@ def targeted_childcare_terms(person, period, parameters) -> tuple:
         _scale_in_term(scale, born, start).astype(bool) & school
         for start, school in zip(starts, _school_terms(person, period, starts))
     )
+
+
+def _supplied_by_term(supplied, own_by_term, claims, working_by_term):
+    """Share a supplied yearly universal or targeted amount over the terms.
+
+    It falls where the model's own amount would: in the terms in which the child
+    is old enough and not at school, or, for a family that doesn't claim those
+    hours on their own, in the ones with working parent hours. An amount for a
+    child with no such term comes off its working parent hours in every term.
+    """
+    own, working = np.array(own_by_term), np.array(working_by_term)
+    through_work = np.minimum(own, working)
+    weights = np.where(claims | ~through_work.any(axis=0), own, through_work)
+    weights = np.where(weights.any(axis=0), weights, working)
+    total = weights.sum(axis=0)
+    supplied = np.maximum(np.asarray(supplied, dtype=np.float64), 0)
+    return supplied * weights / np.where(total > 0, total, 1)
 
 
 def childcare_term_value(person, period, parameters, component: str):
@@ -196,14 +225,34 @@ def childcare_term_value(person, period, parameters, component: str):
         if component == "targeted"
         else False
     )
+    rates = [_scale_in_term(p.childcare_funding_rate, born, start) for start in starts]
+    supplied_by_term = {}
+    if component == "extended":
+        for programme, hours, terms in (
+            ("targeted", targeted_hours, targeted_terms),
+            ("universal", universal_hours, universal_terms),
+        ):
+            supplied = supplied_input(
+                person, f"{programme}_childcare_entitlement", period
+            )
+            if supplied is not None:
+                supplied_by_term[programme] = _supplied_by_term(
+                    supplied,
+                    [hours * term * rate for term, rate in zip(terms, rates)],
+                    person.benunit(f"would_claim_{programme}_childcare", period),
+                    [hours * rate for hours, rate in zip(working_hours, rates)],
+                )
     value = np.zeros(person.count, dtype=np.float64)
-    for index, start in enumerate(starts):
-        rate = _scale_in_term(p.childcare_funding_rate, born, start)
+    for index, rate in enumerate(rates):
         target = targeted_terms[index] & targeted_eligible
         universal = universal_terms[index] & universal_eligible
         target_value = targeted_hours * target * rate
         universal_value = universal_hours * universal * rate
         working_value = working_hours[index] * rate
+        if "targeted" in supplied_by_term:
+            target_value = supplied_by_term["targeted"][index]
+        if "universal" in supplied_by_term:
+            universal_value = supplied_by_term["universal"][index]
         if component == "working":
             value += working_value
         elif component == "targeted":

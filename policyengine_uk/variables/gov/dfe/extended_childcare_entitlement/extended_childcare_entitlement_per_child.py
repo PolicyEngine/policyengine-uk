@@ -27,9 +27,11 @@ class extended_childcare_entitlement_per_child(Variable):
         "has the working parent total for those terms, set against the "
         "universal or targeted hours in the same terms. Base entitlements "
         "also start by birthday term, so their prorated annual values are "
-        "not multiplied by a second annual share. Explicit legacy annual "
-        "shares or amounts retain the original annual calculation and "
-        "actual supplied downstream amounts."
+        "not multiplied by a second annual share. A universal or targeted "
+        "amount supplied as an input, zero included, is taken off instead of "
+        "the model's own, in the terms the child is old enough for those "
+        "hours. A supplied term share or working parent total keeps the "
+        "original annual calculation."
     )
     definition_period = YEAR
     unit = GBP
@@ -46,7 +48,7 @@ class extended_childcare_entitlement_per_child(Variable):
     def formula(person, period, parameters):
         if not uses_legacy_childcare_inputs(person, period):
             return childcare_term_value(person, period, parameters, "extended")
-        # Opaque annual inputs retain the complete original valuation route.
+        # A supplied share or total names no terms, so it is valued by the year.
         total_value = person("extended_childcare_entitlement_total_per_child", period)
 
         # Childcare Act 2016 s.1(6)(a) and SI 2022/1134 reg 44(3): the

@@ -9,9 +9,9 @@ https://www.legislation.gov.uk/uksi/2014/2147/regulation/3
 
 The retained annual model uses three equal terms and national-average funding
 proxies, not actual provider term lengths or fees. The 2026 rates stay fixed
-for all three terms, including January 2027. Supplied legacy annual amounts
-or shares retain their original opaque annual calculation, without a claim
-that they describe individual terms.
+for all three terms, including January 2027. A supplied term share or working
+parent total keeps the original annual calculation. A supplied universal or
+targeted amount leaves the terms as they are and comes off the working hours.
 """
 
 from datetime import date
@@ -272,10 +272,11 @@ def test_explicit_legacy_shares_keep_the_original_annual_route(name, value, expe
 @pytest.mark.parametrize(
     "name,value,expected",
     [
-        (U, 0, {U: 0, T: 5073, W: 10146, E: 5073}),
-        (T, 0, {U: 0, T: 0, W: 10146, E: 10146}),
+        # Two terms at 30 hours and £8.90, £6,764, and one at £6.61, £2,511.80.
+        (U, 0, {U: 0, T: 3382, W: 9275.80, E: 5893.80}),
+        (T, 0, {U: 1255.90, T: 0, W: 9275.80, E: 8019.90}),
         (W, 0, {U: 0, T: 5073, W: 0, E: 0}),
-        (U, 1000, {U: 1000, T: 5073, W: 10146, E: 4073}),
+        (U, 1000, {U: 1000, T: 3382, W: 9275.80, E: 4893.80}),
     ],
 )
 def test_supplied_annual_amounts_remain_authoritative(name, value, expected):
@@ -305,19 +306,20 @@ def test_an_equal_entered_value_is_still_authoritative_after_a_warm_cache():
     native_universal = simulation.calculate(U, YEAR).copy()
     simulation.set_input(U, YEAR, native_universal)
     clear_derived_amounts(simulation, keep=(U,))
-    # Genuine input detection, not equality with a previously calculated array,
-    # selects the documented whole legacy route and its snapshot eligibility.
-    assert amounts(simulation)[W] == pytest.approx(10146, abs=0.01)
-    assert not bool(
+    # Entering the model's own amount changes nothing.
+    assert amounts(simulation) == pytest.approx(
+        {U: 1255.90, T: 3382, W: 9275.80, E: 4637.90}, abs=0.01
+    )
+    assert bool(
         simulation.calculate("universal_childcare_entitlement_eligible", YEAR)[0]
     )
 
 
 def test_deleting_an_entered_amount_restores_the_native_route():
     simulation = simulate(working=True, annual_inputs={U: 0})
-    assert amounts(simulation)[W] == pytest.approx(10146, abs=0.01)
+    assert amounts(simulation)[E] == pytest.approx(5893.80, abs=0.01)
     clear_derived_amounts(simulation)
-    assert amounts(simulation)[W] == pytest.approx(9275.80, abs=0.01)
+    assert amounts(simulation)[E] == pytest.approx(4637.90, abs=0.01)
 
 
 def test_replacing_an_entered_amount_keeps_the_authoritative_route():
@@ -326,11 +328,11 @@ def test_replacing_an_entered_amount_keeps_the_authoritative_route():
     simulation.set_input(U, YEAR, [1000])
     clear_derived_amounts(simulation, keep=(U,))
     assert amounts(simulation) == pytest.approx(
-        {U: 1000, T: 5073, W: 10146, E: 4073}, abs=0.01
+        {U: 1000, T: 3382, W: 9275.80, E: 4893.80}, abs=0.01
     )
 
 
-def test_a_partial_person_input_keeps_core_defaults_and_annual_semantics():
+def test_a_partial_person_input_keeps_core_defaults():
     data = situation(working=True, annual_inputs={U: 0})
     other = {
         key: value.copy() for key, value in data["people"]["child"].items() if key != U
@@ -340,12 +342,14 @@ def test_a_partial_person_input_keeps_core_defaults_and_annual_semantics():
     data["households"]["home"]["members"].append("other")
     simulation = Simulation(situation=data)
     # Core supplies the variable's default zero for the other person in the
-    # same input array. Do not infer per-person term identities from that zero.
+    # same input array.
     assert list(simulation.calculate(U, YEAR)) == [0, 0]
     assert list(simulation.calculate(W, YEAR)) == pytest.approx(
-        [10146, 10146], abs=0.01
+        [9275.80, 9275.80], abs=0.01
     )
-    assert list(simulation.calculate(E, YEAR)) == pytest.approx([5073, 5073], abs=0.01)
+    assert list(simulation.calculate(E, YEAR)) == pytest.approx(
+        [5893.80, 5893.80], abs=0.01
+    )
 
 
 def test_rebuilding_without_the_annual_input_does_not_keep_legacy_provenance():
@@ -368,7 +372,7 @@ def test_an_entered_amount_in_a_copy_does_not_change_its_parent(kind):
     )
     copied.set_input(U, YEAR, [0])
     clear_derived_amounts(copied, keep=(U,))
-    assert amounts(copied)[W] == pytest.approx(10146, abs=0.01)
+    assert amounts(copied)[E] == pytest.approx(5893.80, abs=0.01)
     assert amounts(simulation) == original
 
 
@@ -377,4 +381,4 @@ def test_a_model_stored_value_is_not_misread_as_a_supplied_amount():
     native = simulation.calculate(U, YEAR).copy()
     set_model_value(simulation, U, YEAR, native)
     clear_derived_amounts(simulation, keep=(U,))
-    assert amounts(simulation)[W] == pytest.approx(9275.80, abs=0.01)
+    assert amounts(simulation)[E] == pytest.approx(4637.90, abs=0.01)
