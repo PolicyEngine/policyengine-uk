@@ -973,6 +973,13 @@ class Simulation(CoreSimulation):
     def set_input(self, variable_name: str, period: Period, value) -> None:
         # Flat situations, data frames and later edits bypass
         # preprocess_situation.
+        # Give mid-month edits the same model-year guidance as the builder
+        # before Core rejects the period during storage.
+        if variable_name in ANNUAL_TRANSACTION_INPUTS:
+            entered = period_(period)
+            if entered is not None and entered.start.day != 1:
+                variable = self.tax_benefit_system.get_variable(variable_name)
+                self.check_purchase_start(variable, entered.start)
         if variable_name in RECLAIM_VARIABLES:
             check_reclaim_input(period)
         if variable_name in REGISTERED_DRAW_NAMES:
@@ -1247,10 +1254,11 @@ class Simulation(CoreSimulation):
             return
         if self._entered_for_its_year(variable):
             year = start.year - (start.month < 4)
+            reason = " anchored mid-month" if start.day != 1 else ""
             raise ValueError(
                 f"{variable.name} is an annual input, so enter it for a "
                 f"model year: {year} for a transaction from April {year} to "
-                f"March {year + 1}. It was entered for a period that "
+                f"March {year + 1}. It was entered for a period{reason} that "
                 f"starts on {start}."
             )
 
