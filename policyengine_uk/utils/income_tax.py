@@ -78,6 +78,31 @@ def supplied_tax_input(person, name, period):
     return None
 
 
+def gift_rate_test_income(person, period):
+    """Taxable income less gross Gift Aid for comparisons with unextended limits."""
+    gifts = person("relievable_investment_gifts", period)
+    if (
+        not np.any(gifts > 0)
+        or income_tax_base_name(person, "allowances") != "allowances"
+        or supplied_tax_input(person, "net_income", period) is not None
+        or supplied_tax_input(person, "allowances", period) is not None
+    ):
+        return None
+    # Relief for investments and pensions cancels against the add-backs.
+    # Below £131,072 each penny of the original income is distinguishable.
+    supplied = supplied_tax_input(person, "adjusted_net_income", period) is not None
+    exact = (gifts > 0) & (supplied | (person("net_income", period) < 131_072))
+    pence = np.rint(person("adjusted_net_income", period).astype(np.float64) * 100)
+    for name in (
+        "personal_allowance",
+        "blind_persons_allowance",
+        "covenanted_payments",
+        "other_deductions",
+    ):
+        pence -= np.rint(person(name, period).astype(np.float64) * 100)
+    return exact, pence / 100
+
+
 def _covered_supplied_allowances(person, period):
     if supplied_tax_input(person, "allowances", period) is not None:
         return cps_full_transfer_mask(person, period)

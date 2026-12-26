@@ -109,3 +109,38 @@ def test_large_gift_above_childcare_limit(gift):
     assert not sim.calculate(
         "extended_childcare_entitlement_meets_income_requirements", 2026
     )[0]
+
+
+@pytest.mark.parametrize("penny", [-1, 0, 1])
+@pytest.mark.parametrize(
+    "year, region, pension, interest, dividends, gift, tax",
+    [
+        (2022, "NORTHERN_IRELAND", 89_761.48, 3_936.69, 6_583.55, 50_011.71, 6_524.35),
+        (2028, "WALES", 87_610.26, 12_657.98, 0, 49_998.23, 7_926.32),
+    ],
+)
+def test_gift_at_basic_limit(
+    year, region, pension, interest, dividends, gift, tax, penny
+):
+    people = {
+        "donor": dict(
+            age=40,
+            private_pension_income=pension,
+            savings_interest_income=interest,
+            dividend_income=dividends,
+            charitable_investment_gifts=gift + (1 - penny) / 100,
+        )
+    }
+    if year == 2028:
+        people["partner"] = dict(age=40)
+    sim = family(year, people, region, is_married=year == 2028)
+    # £50,270 leaves £37,700 after the allowance. A further penny is higher-rate income.
+    if penny > 0:
+        assert sim.calculate("income_tax", year)[0] == pytest.approx(tax, abs=0.01)
+    assert sim.calculate("savings_allowance", year)[0] == pytest.approx(
+        500 if penny > 0 else 1_000, abs=0.01
+    )
+    if year == 2028:
+        assert sim.calculate("marriage_allowance_tax_reduction", year)[
+            0
+        ] == pytest.approx(0 if penny > 0 else 252, abs=0.01)
