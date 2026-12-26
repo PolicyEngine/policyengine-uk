@@ -35,10 +35,15 @@ class young_carer_grant(Variable):
         cares = (person("care_hours", period) >= p.minimum_weekly_hours) & person(
             "cares_for_severely_disabled_person", period
         )
-        # Regulation 7(1): not while getting either benefit for that care. 7(2):
-        # nor after claiming it, unless found ineligible, so an award that an
-        # overlapping benefit takes to nothing rules out the grant too.
-        has_carer_benefit = person("is_entitled_to_carer_benefit", period)
+        # An entitlement input for another person can default this flag to
+        # false. Check payment and entitlement before overlap independently.
+        has_carer_benefit = (
+            person("is_entitled_to_carer_benefit", period)
+            | (person("carers_allowance", period) > 0)
+            | (person("carer_support_payment", period) > 0)
+            | (person("carers_allowance_pre_overlap", period) > 0)
+            | (person("carer_support_payment_pre_overlap", period) > 0)
+        )
         return (
             (country == country.possible_values.SCOTLAND)
             & (age >= p.minimum_age)

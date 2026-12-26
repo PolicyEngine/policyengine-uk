@@ -154,3 +154,41 @@ def test_drawn_people(year):
     limit = 20 if year >= 2025 else 19
     expected = (ages >= 16) & (ages < limit) & (hours >= 16) & qualifies
     np.testing.assert_allclose(grants(year, people), expected * AMOUNT[year], atol=0.01)
+
+
+@pytest.mark.parametrize("year", [2023, 2026])
+def test_other_households_entitlement_input(year):
+    people = {
+        "paid": {"age": {year: 18}, "care_hours": {year: 35}},
+        "overlap": {
+            "age": {year: 18},
+            "care_hours": {year: 35},
+            "maternity_allowance": {year: 9_000},
+        },
+        "eligible": {"age": {year: 18}, "care_hours": {year: 34}},
+        "pensioner": {
+            "age": {year: 68},
+            "state_pension": {year: 12_000},
+            "is_entitled_to_carer_benefit": {year: True},
+        },
+    }
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "benunits": {name: {"members": [name]} for name in people},
+            "households": {
+                name: {
+                    "members": [name],
+                    "region": {
+                        year: "NORTHERN_IRELAND" if name == "pensioner" else "SCOTLAND"
+                    },
+                }
+                for name in people
+            },
+        }
+    )
+    np.testing.assert_allclose(
+        simulation.calculate("young_carer_grant", year),
+        [0, 0, AMOUNT[year], 0],
+        atol=0.01,
+    )
