@@ -395,8 +395,16 @@ def test_a_reform_formula_that_starts_later_leaves_earlier_years_alone():
     assert [charges[year][0] for year in YEARS] == [5_000, 0, 2_000, 2_000]
 
 
-@pytest.mark.parametrize("ids", ["2028", "2028-05"], ids=["by-year", "by-month"])
-def test_a_month_in_a_core_dataset_reaches_the_right_rows(ids):
+@pytest.mark.parametrize(
+    "ids, observation",
+    [
+        ("2028", "2028-05"),
+        ("2028-05", "2028-05"),
+        ("2028-05", "2028"),
+        ("2028-06", "2028"),
+    ],
+)
+def test_a_month_in_a_core_dataset_reaches_the_right_rows(ids, observation):
     # 2028 lists its people and families in the opposite order to 2026.
     class FamilyData(Dataset):
         def __init__(self):
@@ -404,7 +412,11 @@ def test_a_month_in_a_core_dataset_reaches_the_right_rows(ids):
 
         def load_dataset(self):
             return {
-                "person_id": {"2026": [1, 2], ids: [2, 1]},
+                "person_id": {
+                    "2026": [1, 2],
+                    ids: [2, 1],
+                    **({"2028-05": [1, 2]} if ids == "2028-06" else {}),
+                },
                 "person_benunit_id": {"2026": [10, 20], ids: [20, 10]},
                 "person_household_id": {"2026": [1, 2], ids: [2, 1]},
                 "benunit_id": {"2026": [10, 20], ids: [20, 10]},
@@ -415,10 +427,14 @@ def test_a_month_in_a_core_dataset_reaches_the_right_rows(ids):
                 "rent": {"2026": [0, 0]},
                 "tenure_type": {"2026": ["OWNED_OUTRIGHT"] * 2},
                 "age": {"2026": [25, 25]},
-                WITHDRAWN: {"2028-05": [0, 8_000]},
-                BABIES: {"2028-05": [1, 3]},
+                WITHDRAWN: {observation: [0, 8_000]},
+                BABIES: {observation: [1, 3]},
             }
 
+    if ids == "2028-06":
+        with pytest.raises(ValueError, match="Ambiguous identifier order"):
+            Simulation(dataset=FamilyData())
+        return
     simulation = Simulation(dataset=FamilyData())
     assert values(simulation, CHARGE) == {
         2026: [0, 0],

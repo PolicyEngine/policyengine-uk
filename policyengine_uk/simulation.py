@@ -2237,7 +2237,7 @@ class Simulation(CoreSimulation):
             if name in self.tax_benefit_system.variables
         }
 
-        def of_its_year(by_period, period):
+        def of_its_year(by_period, period, name):
             # What is stored for the period itself, for one that starts on the same
             # day (Core stores a month of a yearly input as a year from that
             # month), or for the year it starts in.
@@ -2246,7 +2246,23 @@ class Simulation(CoreSimulation):
             for stored, value in by_period.items():
                 if stored.start == period.start:
                     return value
-            return by_period.get(period_(str(period.start.year)))
+            annual = period_(period.start.year)
+            if annual in by_period or name not in ONE_YEAR_FACTS:
+                return by_period.get(annual)
+            # An annual report may have identifiers only for a month.
+            # Never guess between conflicting orders in the same year.
+            candidates = [
+                value
+                for stored, value in by_period.items()
+                if stored.start.year == period.start.year
+            ]
+            if not candidates:
+                return None
+            if any(
+                not np.array_equal(candidates[0], other) for other in candidates[1:]
+            ):
+                raise ValueError(f"Ambiguous identifier order for {name} in {annual}")
+            return candidates[0]
 
         for variable in data:
             for time_period in data[variable]:
@@ -2261,7 +2277,7 @@ class Simulation(CoreSimulation):
                     if variable in preserved:
                         # A month's rows follow the identifiers of its year.
                         orders = {period_(key): orders[key] for key in orders}
-                        order = of_its_year(orders, period_(time_period))
+                        order = of_its_year(orders, period_(time_period), variable)
                     else:
                         order = orders.get(time_period)
                     if order is None:
@@ -2295,7 +2311,7 @@ class Simulation(CoreSimulation):
                 report = holder.get_array(period, self.branch_name)
                 # The rebuild keeps the first year's rows. Only a period
                 # in a year without stored IDs implicitly uses their original order.
-                ids = of_its_year(ids_by_period, period)
+                ids = of_its_year(ids_by_period, period, name)
                 if ids is not None and ids is not base_ids:
                     positions = identifier_positions(ids, base_ids)
                     report = np.where(
