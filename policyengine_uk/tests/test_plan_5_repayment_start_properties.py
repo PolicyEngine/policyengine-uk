@@ -8,8 +8,9 @@ to 2025 carry no Plan 5 liability and 2026 onwards do.
 
 Each property draws borrowers on every plan, batched into one Simulation per
 example, and compares the model with ``reference_repayment``: the formula
-without a Plan 5 start date, which charges the plan's rate on repayment income
-above the plan's threshold, capped by a positive balance.
+without a Plan 5 start date, which charges the plan's rate on pay above the
+plan's threshold, in twelve monthly deductions of whole pounds (reg. 44(3)),
+capped by a positive balance.
 
 Invariants:
 
@@ -95,15 +96,13 @@ def simulate(people, year):
 def reference_repayment(sim, people, year):
     """Repayments from the plan's rate and threshold alone, with no Plan 5
     start date."""
-    p = sim.tax_benefit_system.parameters(str(year)).gov.hmrc.student_loans
-    net_income = sim.calculate("net_income", year)
-    benefits = np.minimum(
-        sim.calculate("taxable_employment_income", year),
-        sim.calculate("benefits_in_kind", year),
-    )
-    income = np.maximum(net_income - benefits, 0)
+    hmrc = sim.tax_benefit_system.parameters(str(year)).gov.hmrc
+    p = hmrc.student_loans
+    # From 2029-30 this is under the pay entered: the model takes part of
+    # employers' cost of the salary sacrifice change off wages.
+    wages = np.asarray(sim.calculate("employment_income", year), dtype=float)
     out = []
-    for (plan, _, balance), person_income in zip(people, income):
+    for (plan, _, balance), pay in zip(people, wages):
         if plan == "NONE":
             out.append(0.0)
             continue
@@ -113,7 +112,13 @@ def reference_repayment(sim, people, year):
             if plan == "POSTGRADUATE"
             else p.repayment_rate
         )
-        repayment = rate * max(0.0, person_income - threshold)
+        # In whole pence and hundredths of the rate, so that nothing is rounded.
+        excess = max(0, round(100 * (pay - threshold)))
+        repayment = 12 * (round(100 * rate) * excess // (100 * 100 * 12))
+        # Pay over £100,000 (£150,000 in 2023-24, and no limit after it) means a
+        # tax return, which keeps the pence.
+        if pay > hmrc.self_assessment.total_income:
+            repayment = round(100 * rate) * excess / 10_000
         out.append(min(repayment, balance) if balance > 0 else repayment)
     return np.array(out)
 
