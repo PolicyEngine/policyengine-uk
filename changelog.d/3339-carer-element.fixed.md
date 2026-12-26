@@ -1,0 +1,1 @@
+Partners who care for the same severely disabled person now have one carer benefit or Universal Credit carer element between them, for whichever partner leaves the couple with more in total after tax, and never by the order they are listed.

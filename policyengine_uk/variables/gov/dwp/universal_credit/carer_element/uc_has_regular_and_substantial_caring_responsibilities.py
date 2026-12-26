@@ -48,6 +48,8 @@ class uc_has_regular_and_substantial_caring_responsibilities(Variable):
         in_full_time_education = person(
             "is_in_full_time_education_for_carers_allowance", period
         )
+        if not (carer & in_full_time_education).any():
+            return carer
         # Reg. 30(1)(b): entitlement to Carer Support Payment is enough. The
         # model's own Carer's Allowance entitlement is nil in full-time
         # education, so outside Scotland only a supplied carer benefit counts
