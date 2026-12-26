@@ -103,6 +103,11 @@ class housing_benefit_applicable_amount(Variable):
             excluded = ~pension_age_regulations & benunit(
                 "housing_benefit_claimant_has_limited_capability_for_work", period
             )
+            person = benunit.members
+            excluded = excluded & ~benunit.any(
+                person("is_claimant_or_partner", period)
+                & person("esa_includes_support_component", period)
+            )
             premiums = premiums - where(
                 excluded, benunit("disability_premium", period), 0
             )

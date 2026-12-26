@@ -32,9 +32,6 @@ def meets_additional_earnings_disregard_conditions(
             benunit.project(pension)
             | (
                 ~person("has_attained_state_pension_credit_qualifying_age", period)
-                & ~person.benunit(
-                    "housing_benefit_claimant_has_limited_capability_for_work", period
-                )
             )
         )
     disabled_worker = benunit.any(works_lower_hours & disabled)

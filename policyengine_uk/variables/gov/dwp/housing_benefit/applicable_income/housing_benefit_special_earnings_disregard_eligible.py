@@ -70,10 +70,6 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
         # (Sch. 3 para. 13(1)(a)(iii) to (iiid)).
         # Earlier years can supply the premium directly without the award inputs.
         ordinary = benunit("disability_premium", period) > 0
-        if period.start.year >= FIRST_PREMIUM_RATE_YEAR:
-            ordinary = ordinary & ~benunit(
-                "housing_benefit_claimant_has_limited_capability_for_work", period
-            )
         working = (
             ordinary
             | (benunit("housing_benefit_hospital_disability_premium", period) > 0)
