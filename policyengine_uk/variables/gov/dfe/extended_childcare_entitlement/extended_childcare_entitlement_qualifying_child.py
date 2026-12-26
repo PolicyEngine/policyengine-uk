@@ -137,13 +137,25 @@ class extended_childcare_entitlement_qualifying_child(Variable):
             # person since 30 March 2023, so own children gain from it in
             # every term from April 2023. Before, SI 2016/1257 reg 4A covered
             # the foster child only.
+            ordinary = ~leave_waives_nothing & ~person.benunit.any(
+                claimant_or_partner
+                & ~person("extended_childcare_entitlement_work_condition", period)
+            )
             if period.start.year >= 2023:
-                own_child_qualifies = foster_family_qualifies
-            else:
-                own_child_qualifies = ~leave_waives_nothing & ~person.benunit.any(
-                    claimant_or_partner
-                    & ~person("extended_childcare_entitlement_work_condition", period)
+                # Fostering is self-employment. Reg 14(3)(d) asks for other
+                # work for the foster child only.
+                answered_no = claimant_or_partner & ~person(
+                    "foster_parent_work_agreed_for_free_hours", period
                 )
+                only_fosters = foster_parent & (
+                    person("self_employment_income", period) > 0
+                )
+                answered_no = person.benunit.any(answered_no) & ~person.benunit.any(
+                    answered_no & ~only_fosters
+                )
+                own_child_qualifies = foster_family_qualifies | (answered_no & ordinary)
+            else:
+                own_child_qualifies = ordinary
             foster_child_qualifies = (
                 foster_family_qualifies
                 & person("foster_child_work_agreed_for_free_hours", period)
