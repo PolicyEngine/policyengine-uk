@@ -35,24 +35,27 @@ def uc_work_allowance_by_assessment_period(benunit, period, parameters):
     p = parameters(period).gov.dwp.universal_credit.means_test
     housing = benunit("uc_housing_costs_element", period) > 0
     eligible = benunit("is_uc_work_allowance_eligible", period)
-    before = p.work_allowance_before_april_2016
-    if before.in_effect:
-        monthly_allowance = where(
-            housing,
-            allowance_before_april_2016(benunit, period, before.with_housing),
-            allowance_before_april_2016(benunit, period, before.without_housing),
-        )
-        return [eligible * monthly_allowance] * MONTHS_IN_YEAR
     with_housing, without_housing = [
         assessment_period_values(
             benunit, period, p.work_allowance[name], f"means_test.work_allowance.{name}"
         )
         for name in ("with_housing", "without_housing")
     ]
-    return [
-        eligible * where(housing, lower, higher)
+    allowances = [
+        where(housing, lower, higher)
         for lower, higher in zip(with_housing, without_housing)
     ]
+    before = p.work_allowance_before_april_2016
+    if before.in_effect:
+        first_amounts = where(
+            housing,
+            allowance_before_april_2016(benunit, period, before.with_housing),
+            allowance_before_april_2016(benunit, period, before.without_housing),
+        )
+        country = benunit.household("country", period)
+        in_ni = country == country.possible_values.NORTHERN_IRELAND
+        allowances = [where(in_ni, month, first_amounts) for month in allowances]
+    return [eligible * month for month in allowances]
 
 
 class uc_work_allowance(Variable):
@@ -66,7 +69,9 @@ class uc_work_allowance(Variable):
         "assessment periods ending on or after that day. Until 11 April 2016 "
         "(model year 2015) the amount depended on whether the claim was single "
         "or joint, and people with neither a child nor limited capability for "
-        "work had one too."
+        "work had one too. Universal Credit reached Northern Ireland only on "
+        "27 September 2017, but the model pays it there earlier too, with the "
+        "amounts from April 2016."
     )
     definition_period = YEAR
     unit = GBP
