@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.utils.uc_award_periods import averaged_over_the_year
 
 
 def income_related_esa_award(benunit, period, reported_award):
@@ -89,4 +90,14 @@ class esa_income(Variable):
         reported_award = person("esa_income_reported", period) * ~person(
             "esa_income_report_closed", period
         )
-        return income_related_esa_award_on_reports(benunit, period, reported_award)
+        award = income_related_esa_award_on_reports(benunit, period, reported_award)
+        # A carer's Universal Credit for some months of 2021-22 takes the severe
+        # disability premium off a mixed-age couple's limit in those months only.
+        return averaged_over_the_year(
+            benunit,
+            period,
+            parameters,
+            "esa_income",
+            award,
+            concerns=lambda: benunit.any(reported_award > 0),
+        )
