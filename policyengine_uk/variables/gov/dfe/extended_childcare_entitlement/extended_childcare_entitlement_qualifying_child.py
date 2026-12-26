@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import supplied_input
 from policyengine_uk.variables.gov.dfe.extended_childcare_entitlement.extended_childcare_entitlement_term_share import (
     foster_term_fraction,
 )
@@ -182,6 +183,26 @@ def confirmed_foster_parent(person, period):
     )
 
 
+def expected_foster_income(person, period):
+    """Keep s.58 reliefs but undo the projected employer cost pass-through."""
+    income = supplied_input(person, "adjusted_net_income", period)
+    haircut = person("salary_sacrifice_broad_base_haircut", period)
+    if income is None:
+        return person("adjusted_net_income", period) - haircut
+    # A supplied ANI also overrides net_income for everyone. Recover the
+    # ordinary base for adults whose entry was filled with zero (#3350).
+    calculated = (
+        max_(
+            0,
+            person("net_income_before_trade_loss_relief", period)
+            - person("trade_loss_relief_against_general_income", period),
+        )
+        - person("gift_aid_grossed_up", period)
+        - person("pension_contributions_relief", period)
+    )
+    return where(income != 0, income, calculated - haircut)
+
+
 def foster_family_meets_conditions(
     person,
     period,
@@ -194,7 +215,7 @@ def foster_family_meets_conditions(
     with no minimum income for confirmed foster parents."""
     p = parameters(period).gov.dfe.extended_childcare_entitlement
     adult = person("is_claimant_or_partner", period)
-    within_limit = person("adjusted_net_income", period) <= p.income.limit
+    within_limit = expected_foster_income(person, period) <= p.income.limit
     on_parental_leave = person(
         "tax_free_childcare_qualifying_temporary_absence", period
     )
@@ -211,7 +232,7 @@ def foster_family_meets_conditions(
         | person("tax_free_childcare_self_employment_start_up_period", period)
     )
     works_without_parental_leave = meets_without_parental_leave | (
-        foster_parent & has_outside_work & within_limit
+        foster_parent & has_outside_work
     )
 
     # SI 2016/1257 reg 9(3), before December 2022: a working partner on a
@@ -224,6 +245,7 @@ def foster_family_meets_conditions(
     ) & (within_limit | (not p.exemption.income_limit_applies))
 
     def all_meet(works):
+        works = works & within_limit
         # Regs 14(3) and 15(3), or beside someone who meets them, regs 14(4)
         # and 15(4): foster parents can use either, like any parent.
         counts = works & np.logical_not(excluded)

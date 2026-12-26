@@ -509,3 +509,23 @@ def test_partner_exception_keeps_two_targeted_terms(income):
     assert calculate("targeted_childcare_entitlement")[1] == pytest.approx(
         8.28 * 15 * 38 * 2 / 3
     )
+
+
+def test_projected_pay_does_not_lower_expected_income():
+    child = three(2031, FOSTERED)
+    carer = adult(30_000, FOSTER_PARENT)
+    assert award(
+        2031,
+        [adult(100_000, FOSTER_PARENT), child],
+        [adult(100_000.01, FOSTER_PARENT), child],
+        [carer, adult(100_000.01), child],
+        [adult(100_000.01, FOSTER_PARENT, {"adjusted_net_income": 99_999}), child],
+    ) == [[0, 4272.44], [0, 0], [0, 0, 0], [0, 4272.44]]
+
+
+@pytest.mark.parametrize("pay,eligible", [(100_000, True), (100_000.01, False)])
+def test_projected_pay_limit_without_income_override(pay, eligible):
+    child = three(2031, FOSTERED)
+    assert award(2031, [adult(pay, FOSTER_PARENT), child]) == [
+        [0, 4272.44 if eligible else 0]
+    ]
