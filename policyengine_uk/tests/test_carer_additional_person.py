@@ -281,3 +281,83 @@ def test_overlap_estimate_is_per_carer():
     assert sim.calculate("carer_additional_person_payment", 2026) == pytest.approx(
         [13 * 10.40, 26 * 10.40], abs=0.01
     )
+
+
+@pytest.mark.parametrize("enter_weeks", [False, True])
+@pytest.mark.parametrize(
+    "benefit, amount, weeks, paid, estimate",
+    [
+        ("esa_contrib", 40 * 95.55, 12, 12 * 86.45, 81.01),
+        ("esa_contrib", 47 * 95.55, 5, 5 * 86.45, 0.55),
+        (
+            "jsa_contrib",
+            26 * 95.55,
+            26,
+            26 * 86.45,
+            (52 * 86.45 - 26 * 95.55) / 86.45 * 10.40,
+        ),
+        ("maternity_allowance", 39 * 100, 13, 13 * 86.45, 71.63),
+        ("maternity_allowance", 39 * 80, 52, 52 * 86.45 - 39 * 80, 165.46),
+    ],
+)
+def test_part_year_overlap(benefit, amount, weeks, paid, estimate, enter_weeks):
+    # Without dates, divide the annual balance by £86.45 per payable week.
+    inputs = {benefit: amount}
+    if enter_weeks:
+        inputs.update(carer_support_payment=paid, carer_additional_person_weeks=weeks)
+    sim = household(1, **inputs)
+    expected = weeks * 10.40 if enter_weeks else estimate
+    assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
+        expected, abs=0.01
+    )
+
+
+@pytest.mark.parametrize("enter_weeks", [False, True])
+def test_mover_before_esa(enter_weeks):
+    duration = {"carer_additional_person_weeks": 13} if enter_weeks else {}
+    sim = household(
+        1,
+        country="ENGLAND",
+        carer_support_payment=13 * 86.45,
+        esa_contrib=30 * 95.55,
+        **duration,
+    )
+    assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
+        135.20, abs=0.01
+    )
+
+
+@pytest.mark.parametrize("pension", [5, 43, 86])
+def test_steady_partial_pension(pension):
+    sim = household(1, age=72, state_pension=52 * pension)
+    assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
+        540.80, abs=0.01
+    )
+
+
+@pytest.mark.parametrize(
+    "overlap, expected",
+    [(2247.70, 540.80), (2247.71, 2247.69 / 86.45 * 10.40)],
+)
+def test_non_pension_overlap_leaving_half_rate(overlap, expected):
+    # Half the unreduced annual award is £2,247.70, inclusive.
+    sim = household(1, maternity_allowance=overlap)
+    assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
+        expected, abs=0.01
+    )
+
+
+@pytest.mark.parametrize("weeks, expected", [(-1, 525.31), (1, 10.40)])
+def test_pension_starts_after_move(weeks, expected):
+    # Only the entered duration distinguishes a later pension from steady overlap.
+    sim = household(
+        1,
+        country="ENGLAND",
+        age=72,
+        state_pension=51 * 86.40,
+        carer_support_payment=86.45,
+        carer_additional_person_weeks=weeks,
+    )
+    assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
+        expected, abs=0.01
+    )
