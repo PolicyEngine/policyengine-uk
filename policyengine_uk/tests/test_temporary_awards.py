@@ -92,3 +92,70 @@ def test_student_foster_placement_ends_or_continues_after_first_birthday():
         [0, 12 * 443.21], abs=0.01
     )
     assert simulation.calculate("warm_home_discount", 2027).tolist() == [0, 150]
+
+
+def test_childcare_startup_controls_both_schemes_for_two_children():
+    flag = "tax_free_childcare_self_employment_start_up_period"
+    people, units, homes = {}, {}, {}
+    for name, repeat in (("ended", False), ("renewed", True)):
+        people[name] = {
+            "age": {2026: 35},
+            "self_employment_income": {2026: 4_000},
+            flag: {2026: True, 2027: repeat},
+        }
+        children = [name + suffix for suffix in ("a", "b")]
+        for child in children:
+            people[child] = {"age": {2027: 2}, "childcare_expenses": {2027: 10_000}}
+        members = [name, *children]
+        units[name] = {
+            "members": members,
+            "would_claim_uc": {2026: False},
+            "would_claim_tfc": {2026: True},
+            "would_claim_extended_childcare": {2026: True},
+        }
+        homes[name] = {"members": members, "region": {2026: "LONDON"}}
+    simulation = Simulation(
+        situation={"people": people, "benunits": units, "households": homes}
+    )
+    # Each parent contribution of £8,000 earns 25% under the 2014 Act.
+    assert simulation.calculate(
+        "tax_free_childcare", 2027, map_to="benunit"
+    ).tolist() == [
+        0,
+        2 * 8_000 * 0.25,
+    ]
+    ended, renewed = simulation.calculate("extended_childcare_entitlement", 2027)
+    assert ended == 0 < renewed
+
+
+def test_loss_of_uc_ends_scottish_child_payment():
+    people = {
+        "parent": {
+            **trader(2026, 1, {2026: True}),
+            "private_pension_income": {2027: 12_000},
+        },
+        "child": {"age": {2027: 12}, "employment_income": {2027: 500}},
+        "other": {"age": {2027: 23}},
+    }
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "benunits": {
+                "family": {
+                    "members": ["parent", "child"],
+                    "benunit_reported_capital": {2027: 16_000},
+                    "would_claim_uc": {2026: True},
+                },
+                "separate": {"members": ["other"]},
+            },
+            "households": {
+                "home": {
+                    "members": list(people),
+                    "region": {2026: "SCOTLAND"},
+                    "rent": {2026: 6_000},
+                },
+            },
+        }
+    )
+    assert simulation.calculate("universal_credit", 2027)[0] == 0
+    assert simulation.calculate("scottish_child_payment", 2027)[1] == 0

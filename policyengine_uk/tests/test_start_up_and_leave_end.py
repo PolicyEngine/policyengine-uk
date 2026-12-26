@@ -1,8 +1,9 @@
 """Start-up periods, adoption and leave apply to the year entered (#3286).
 
-They last a year or two at most: 12 months for a Universal Credit start-up period
-(SI 2013/376 regulation 63) and for an adopter (regulation 89(1)(d)), and 12
-months and three declarations for Tax-Free Childcare (SI 2015/448 regulation 11).
+The ordinary Universal Credit start-up and adopter periods last 12 months
+(SI 2013/376 regulations 63 and 89). The annual childcare input approximates
+two different declaration rules (SI 2015/448 regulation 11 and SI 2022/1134
+regulation 17).
 
 By hand: the government adds 20% of the cost of childcare, so £5,000 of childcare
 brings £1,000.
