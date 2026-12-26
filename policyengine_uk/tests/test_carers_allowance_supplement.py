@@ -228,6 +228,35 @@ def test_signed_tax_is_independent_of_an_unrelated_carer(country, age):
             )
 
 
+def test_projected_tenant_is_not_taxed_on_an_unpaid_weekly_supplement():
+    person = {
+        "age": 70,
+        "care_hours": 35,
+        "state_pension": 0,
+        "employment_income": 12_570,
+        "self_employment_income": 500,
+        "private_pension_income": 8_200,
+        "savings_interest_income": 6_000,
+    }
+    home = {**COUNCIL_TENANT, "rent": 9_000, "council_tax": 1_500}
+    sim = simulate(2027, [([person], NO_UC, home)])
+    assert supplement(sim, 2027) == 0
+    assert sim.calculate("scottish_carer_supplement", 2027)[0] == 0
+    # £8,200 taxable after the personal and trading allowances, plus
+    # £5,000 taxable interest. Without pay the model recalculates ordinary
+    # CSP (£89.50 a week), but must not invent the weekly supplement.
+    # £8,200 + 52 × £89.50 - £12,570 = £284 above the allowance, reducing
+    # the savings starting band by £284. CTR also excludes its starter tax.
+    tax = 4_102.67 * 0.19 + (8_200 - 4_102.67) * 0.20 + 5_000 * 0.24
+    income = 12_570 + 500 + 8_200 - 52 * 5 - (tax - 284 * 0.24)
+    hb = 9_000 - 0.65 * (income - 12_858.66)
+    ctr = 1_500 - 0.20 * (income + 284 * 0.19 - 13_825.27)
+    assert sim.calculate("housing_benefit", 2027)[0] == pytest.approx(hb, abs=0.01)
+    assert sim.calculate("council_tax_reduction", 2027)[0] == pytest.approx(
+        ctr, abs=0.01
+    )
+
+
 def test_means_tests_leave_out_the_supplement_and_its_tax():
     # Pension £15,000 and Carer's Allowance £81.90 × 52 = £4,258.80 in 2024-25.
     # Tax on those two: 19% of £2,306 and 20% of the next £4,382.80, £1,314.70.

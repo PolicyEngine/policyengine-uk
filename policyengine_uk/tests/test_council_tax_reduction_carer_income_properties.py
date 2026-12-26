@@ -136,8 +136,8 @@ _SCOTTISH_CTR = system.parameters(
     str(YEAR)
 ).gov.local_authorities.scotland.council_tax_reduction
 SCOTTISH_CARER_PREMIUM = _SCOTTISH_CTR.working_age.adult_premiums.carer_premium * WEEKS
-# The income tax Housing Benefit deducts: the liability before the winter fuel
-# payment charge.
+# Liability before the winter fuel payment charge and before excluding
+# tax on income that Housing Benefit disregards.
 INCOME_TAX = "income_tax_before_winter_fuel_payment_charge"
 # The income tax Housing Benefit deducts.
 HB_TAX = "legacy_means_test_deducted_income_tax"
