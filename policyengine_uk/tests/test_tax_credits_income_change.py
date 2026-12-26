@@ -178,8 +178,72 @@ def test_an_amount_entered_for_two_years_counts_in_both():
 
 def test_childcare_for_two_year_olds_still_reads_the_current_year():
     simulation = simulate([([15_000], 30_000, {})])
+    simulation.set_input("age", 2024, [35, 2])
+    simulation.set_input("date_of_birth", 2024, [19890101, 20220101])
+    assert simulation.calculate(RELEVANT, 2024)[0] == 17_500
+    # Current income is below £16,190 while relevant income exceeds it.
+    assert simulation.calculate(
+        "meets_working_tax_credit_criteria_for_targeted_childcare_entitlement", 2024
+    )[0]
+    assert simulation.calculate("targeted_childcare_entitlement_eligible", 2024)[0]
     income = simulation.calculate("tax_credits_current_year_income", 2024)
     assert income[0] == 15_000
+
+
+def test_claimant_pensions_before_the_fall_disregard():
+    sim = simulate([([24_000], 30_000, {})] * 2)
+    sim.set_input("personal_pension_contributions", 2024, [2_500, 0, 5_000, 0])
+    assert sim.calculate(RELEVANT, 2024).tolist() == [24_000, 21_500]
+    assert sim.calculate("tax_credits", 2024).tolist() == pytest.approx(
+        [3_371.55, 4_396.55], abs=0.01
+    )
+
+
+def test_single_year_inside_a_longer_entry():
+    sim = simulate([([24_000], None, {})])
+    sim.set_input(PREVIOUS, "year:2022:3", [20_000])
+    sim.set_input(PREVIOUS, 2023, [30_000])
+    assert sim.calculate(PREVIOUS, 2023)[0] == 30_000
+    assert sim.calculate(PREVIOUS, 2024)[0] == 20_000
+    assert sim.calculate(RELEVANT, 2024)[0] == 21_500
+    assert sim.calculate("tax_credits", 2024)[0] == pytest.approx(4_396.55, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "pay, credit, payment",
+    [
+        (29_665, 34.76, 1_388.40),
+        (29_686, 26.15, 1_388.40),
+        (29_687, 0, 0),
+        (29_700, 0, 0),
+    ],
+)
+def test_daily_rates_at_the_scottish_payment_boundary(pay, credit, payment):
+    # £4,004.05 less 41% of income above £22,483.79, taper rounded down.
+    sim = simulate([([pay], 35_000, {})])
+    sim.set_input("region", 2024, ["SCOTLAND"])
+    assert sim.calculate("tax_credits", 2024)[0] == pytest.approx(credit, abs=0.01)
+    assert sim.calculate("child_tax_credit", 2024)[0] == pytest.approx(credit, abs=0.01)
+    assert sim.calculate("scottish_child_payment", 2024)[1] == pytest.approx(
+        payment, abs=0.01
+    )
+
+
+def test_minimum_can_increase_the_gain_beyond_the_taper():
+    # £8,105 - 41% of (£21,154 - £6,420). Interest is below £300.
+    sim = simulate([([26_154], 21_154, {}), ([26_154], None, {})], 2015)
+    sim.set_input("savings_interest_income", 2015, [299, 0, 299, 0])
+    assert sim.calculate("tax_credits", 2015).tolist() == pytest.approx(
+        [2_064.06, 0], abs=0.01
+    )
+    sim = simulate([([32_200], 25_000, {}), ([29_700], 35_000, {})])
+    sim.set_input("region", 2024, ["SCOTLAND", "NORTHERN_IRELAND"])
+    assert sim.calculate("tax_credits", 2024).tolist() == pytest.approx(
+        [1_034.55, 0], abs=0.01
+    )
+    assert sim.calculate("scottish_child_payment", 2024)[1] == pytest.approx(
+        1_388.40, abs=0.01
+    )
 
 
 def test_a_reform_to_the_disregards():
