@@ -1,6 +1,13 @@
 description: Social Security Scotland pays this one-off amount for a first child or a subsequent child who qualifies for the higher Best Start Grant Pregnancy and Baby Payment.
 values:
   0001-01-01: 0
+  # The model reads each tax year's value on 30 April. The grant began on
+  # 10 December 2018 (pregnancy_and_baby_start_date). The 2018-19 value
+  # applies to births for which a family could still apply from that day.
+  2018-04-06: 600
+  2021-04-01: 606
+  2022-04-01: 642.35
+  2023-04-01: 707.25
   2024-04-01: 754.65
   2025-04-01: 767.5
   2026-04-01: 796.65
@@ -21,3 +28,5 @@ metadata:
       href: https://www.legislation.gov.uk/ssi/2018/370/schedule/2/paragraph/6
     - title: Scottish Government social security uprating for 2026-27
       href: https://www.gov.scot/publications/social-security-assistance-scotland-up-rating-inflation-2026-27/pages/7/
+    - title: The Social Security (Up-rating) (Miscellaneous Amendment) (Scotland) Regulations 2021 (first uprating)
+      href: https://www.legislation.gov.uk/ssi/2021/170/regulation/2/made
