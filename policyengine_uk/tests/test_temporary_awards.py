@@ -15,8 +15,9 @@ def trader(year, profit, startup):
     }
 
 
-def singles(year, people, regions):
+def singles(year, people, regions, reform=None):
     return Simulation(
+        reform=reform,
         situation={
             "people": people,
             "benunits": {
@@ -27,7 +28,7 @@ def singles(year, people, regions):
                 name: {"members": [name], "region": {year: region}}
                 for name, region in zip(people, regions, strict=True)
             },
-        }
+        },
     )
 
 
@@ -50,6 +51,28 @@ def test_first_payment_uses_the_award_before_the_floor_returns():
         12 * 334.91 - 0.55, abs=0.01
     )
     assert simulation.calculate("universal_credit", 2023)[0] == 0
+
+
+@pytest.mark.parametrize(
+    "amount, expected",
+    [(0, [0, 0]), (300, [300, 0]), (301, [301, 0]), (302, [301, 1])],
+)
+def test_first_payment_cannot_exceed_the_reformed_total(amount, expected):
+    people = {
+        "leaving": trader(2022, 4_000, {2022: True}),
+        "joining": {
+            "age": {2022: 35},
+            "uc_is_in_startup_period": {2022: True},
+            "employment_income": {2022: 40_000, 2023: 0},
+        },
+    }
+    path = "gov.treasury.cost_of_living_support.means_tested_households.amount"
+    simulation = singles(2022, people, ["LONDON"] * 2, reform={path: {"2023": amount}})
+    # Only the first instalment for the trader, only the balance for the new claim.
+    assert (
+        simulation.calculate("cost_of_living_means_tested_payment", 2023).tolist()
+        == expected
+    )
 
 
 def test_student_foster_placement_ends_or_continues_after_first_birthday():

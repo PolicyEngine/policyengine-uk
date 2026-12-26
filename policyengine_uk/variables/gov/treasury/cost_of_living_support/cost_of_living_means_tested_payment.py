@@ -41,7 +41,8 @@ class cost_of_living_means_tested_payment(Variable):
             )
         qualifies = on_benefit | on_tax_credit
         total = p.amount * qualifies
-        if not p.first_payment:
+        first_payment = min_(p.first_payment, p.amount)
+        if not first_payment:
             return total
 
         # The UC assessment period ending in the month to 25 February
@@ -66,5 +67,5 @@ class cost_of_living_means_tested_payment(Variable):
         prior_award = add(benunit, previous, p.qualifying_benefits) > 0
         for credit in p.qualifying_tax_credits:
             prior_award |= benunit(credit, previous) > 0
-        split = p.first_payment * prior_award + (p.amount - p.first_payment) * qualifies
+        split = first_payment * prior_award + (p.amount - first_payment) * qualifies
         return where(expired, split, total)
