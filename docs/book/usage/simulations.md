@@ -198,7 +198,13 @@ Give a separate answer for each person and tax year. Leave it out if unknown.
 Without an answer the model keeps its previous income-based estimate, even
 when another borrower answers. This can differ from an explicit no because
 the estimate uses the old September thresholds and tapers even in 2015-16.
-In input arrays use 1 for yes, 0 for no and -1 for unknown.
+In input arrays use 1 for yes, 0 for no and -1 for unknown. A yes/no column
+answers for everybody in it, so a person without a yes counts as a no.
+
+Also leave it out for a tax year in which another rule sets the rate. That is so
+if the borrower pays off the loan, repays by direct debit under regulation 18 or
+lives abroad, or if the Student Loans Company charges the higher rate because it
+lacks their details (regulation 21A(2A) to (2D) and (4)).
 
 To reform both income calculations, set `upper_threshold` and
 `post_course_upper_threshold` together, and likewise `additional_rate` and
