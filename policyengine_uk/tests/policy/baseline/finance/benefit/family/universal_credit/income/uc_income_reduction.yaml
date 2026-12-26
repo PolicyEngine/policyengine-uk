@@ -9,6 +9,8 @@
 
 # The taper fell to 55% for assessment periods ending on or after 24 November
 # 2021 (SI 2021/1283 reg. 1(2)): five of the twelve that end in 2021-22.
+# Each period is in whole pence (UC Regulations 2013 reg. 6(1)), so £1 a year of
+# unearned income is 8p a month.
 - name: Reductions apply at both of the 2021-22 rates
   period: 2021
   absolute_error_margin: 0.001
@@ -16,7 +18,7 @@
     uc_earned_income: 12
     uc_unearned_income: 1
   output:
-    uc_income_reduction: 7 * 0.63 + 5 * 0.55 + 1
+    uc_income_reduction: 7 * 0.63 + 5 * 0.55 + 12 * 0.08
 
 
 - name: Capped at max amount
