@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-import numpy as np
+from policyengine_uk.utils.tariff_income import tariff_steps
 
 
 class income_support_tariff_income(Variable):
@@ -45,5 +45,5 @@ class income_support_tariff_income(Variable):
             residential_excess,
             ordinary_excess,
         )
-        tariff_units = np.ceil(excess_capital / mt.tariff_income.step)
+        tariff_units = tariff_steps(excess_capital, mt.tariff_income.step)
         return tariff_units * mt.tariff_income.amount * WEEKS_IN_YEAR

@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
-import numpy as np
 from policyengine_uk.utils.single_precision import whole_pence
+from policyengine_uk.utils.tariff_income import tariff_steps
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     applicant_has_universal_credit,
 )
@@ -58,9 +58,9 @@ class oxford_council_tax_reduction(Variable):
             benunit("council_tax_reduction_assessable_capital", period),
         )
         capital_eligible = capital <= ctr.means_test.capital_limit
-        weekly_tariff_income = np.ceil(
-            max_(0, capital - ctr.means_test.tariff_income_threshold)
-            / ctr.means_test.tariff_income_step
+        weekly_tariff_income = tariff_steps(
+            max_(0, capital - ctr.means_test.tariff_income_threshold),
+            ctr.means_test.tariff_income_step,
         )
 
         # Applicable income leaves out Child Benefit, as Appendix 5 requires.
