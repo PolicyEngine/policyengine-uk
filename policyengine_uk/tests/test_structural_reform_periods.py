@@ -217,6 +217,28 @@ def test_household_hicbc_applies_only_inside_interval(route):
         )
 
 
+def test_household_charge_excludes_child_income_and_liability():
+    # £27.05 x 52 rounds down to £1,406. The first £200 over £60,000
+    # charges 1% (£14). Even the highest-earning child owes no charge.
+    families = {}
+    for wage, interest in [
+        (20_000, 45_000),
+        (30_000, 20_000),
+        (30_100, 45_000),
+        (40_000, 45_000),
+    ]:
+        family = couple((wage, wage), child=True, region="NORTHERN_IRELAND")
+        family["people"]["child1"]["savings_interest_income"] = {2026: interest}
+        families[f"family{wage}"] = family
+    simulation = construct(side_by_side(**families), {HOUSEHOLD_HICBC: {FY2026: True}})
+    equals(
+        money(simulation, "CB_HITC", 2026), [0, 0, 0, 0, 0, 0, 14, 0, 0, 1_406, 0, 0]
+    )
+    # £45,000 less £12,570 personal allowance, £5,000 starter band
+    # and £1,000 savings allowance, at 20%.
+    equals(money(simulation, "income_tax", 2026)[2], 5_286)
+
+
 def test_baby_keeps_both_ordinary_rates_in_2022():
     simulation = construct(scp_family(2022), {SCP: {"2022-04-06.2023-04-05": True}})
     equals(money(simulation, "scottish_child_payment", 2022), [0, 32 * 20 + 20 * 25])

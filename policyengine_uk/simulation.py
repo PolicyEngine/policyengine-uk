@@ -1362,7 +1362,7 @@ class Simulation(CoreSimulation):
             period,
             self.__dict__.get("_entry_lost_fractions"),
         )
-        if variable in (FLAT_SHARE, ADDON_WEEKLY_BASE):
+        if variable in (FLAT_SHARE, ADDON_WEEKLY_BASE, "is_claimant_or_partner"):
             # An accepted array write supplies every row, even for an
             # unchanged zero. Clones share the old mapping until a write.
             holder = self.get_holder(variable)
@@ -1916,7 +1916,9 @@ class Simulation(CoreSimulation):
         builder = SimulationBuilder()
         builder.default_period = self.default_input_period
         builder.build_from_dict(self.tax_benefit_system, situation, self)
-        record_split_omissions(self.persons, situation, builder)
+        record_split_omissions(
+            self.persons, situation, builder, extra_names=("is_claimant_or_partner",)
+        )
         record_entered_fractions(self, situation, builder)
         self.has_axes = builder.has_axes
         self._capture_cgt_supplied_inputs()
