@@ -242,6 +242,7 @@ def test_an_income_in_three_parts_counts_to_the_penny(
                 "employment_income": {year: pay},
                 "private_pension_income": {year: pension},
                 "savings_interest_income": {year: interest},
+                "student_loan_repaid_through_tax_return": {year: True},
             }
         },
         "benunits": {"benunit": {"members": ["adult"]}},
@@ -341,10 +342,12 @@ TAXABLE_PARTS = (
 
 
 def plan_2_borrowers(year, rpi, incomes):
+    """Borrowers who file a tax return, so that every kind of income counts."""
     people = {
         str(i): {
             "age": {year: 30},
             "student_loan_plan": {year: "PLAN_2"},
+            "student_loan_repaid_through_tax_return": {year: True},
             **{name: {year: amount} for name, amount in income.items()},
         }
         for i, income in enumerate(incomes)
@@ -424,7 +427,7 @@ def test_drawn_income_splits_match_single_income(year, rpi, limit):
     [
         {"net_income": 29_385.01, "employment_income": 10_000},
         {
-            "adjusted_net_income": 29_085.01,
+            "adjusted_net_income": 29_285.01,
             "gift_aid_grossed_up": 100,
             "pension_contributions_relief": 200,
         },
@@ -433,7 +436,8 @@ def test_drawn_income_splits_match_single_income(year, rpi, limit):
             "trade_loss_relief_against_general_income": 1_000,
         },
         {
-            "taxable_employment_income": 29_485.01,
+            # Net of the donation, which counts for nobody who files a return.
+            "taxable_employment_income": 29_585.01,
             "benefits_in_kind": 200,
             "payroll_giving": 100,
         },
