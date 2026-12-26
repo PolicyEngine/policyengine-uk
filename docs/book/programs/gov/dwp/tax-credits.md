@@ -161,7 +161,7 @@ Where a family has both credits, Child Tax Credit tapers only once Working
 Tax Credit has run out and income is above `income_threshold_CTC_only`.
 
 `tax_credits_applicable_income` is the claimant's and partner's income,
-without the benefits the rules disregard. The model does not yet
+without the benefits the rules disregard. Without a previous-year entry the model does not yet
 deduct pension contributions
 ([#2056](https://github.com/PolicyEngine/policyengine-uk/issues/2056)). It is zero while they receive Income Support, income-based JSA,
 income-related ESA or Pension Credit. The disregard for pension,
@@ -179,6 +179,14 @@ later years, as the pay does: when you enter pay for a later year, enter its
 weeks too, or -1 to have them estimated.
 
 ### Previous year's income
+
+The model deducts the claimants' grossed-up Gift Aid from current income,
+even without a previous-year entry. Enter the amount donated as `gift_aid`.
+For example, £160 at a basic rate of 20% reduces income by £200. The
+comparison also deducts gross member pension contributions, including
+relief at source, from current income
+([SI 2002/2006 regulation 3(7)](https://www.legislation.gov.uk/uksi/2002/2006/regulation/3)).
+Enter last year's income after both deductions for that year.
 
 The test compares the income of the tax year with that of the year before it
 ([Tax Credits Act 2002 section 7(3)](https://www.legislation.gov.uk/ukpga/2002/21/section/7)).

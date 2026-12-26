@@ -14,12 +14,15 @@ class tax_credits_relevant_income(Variable):
         "year's income less the rise disregard, and after a bigger fall the "
         "current year's plus the fall disregard. Where "
         "tax_credits_previous_year_income is not entered, it is the current "
-        "year's income."
+        "year's income. The comparison deducts gross member pension "
+        "contributions from current income. Without an entry the model "
+        "retains its existing pension treatment."
     )
     definition_period = YEAR
     unit = GBP
     reference = (
         "https://www.legislation.gov.uk/ukpga/2002/21/section/7",
+        "https://www.legislation.gov.uk/uksi/2002/2006/regulation/3",
         "https://www.legislation.gov.uk/uksi/2002/2008/regulation/5",
     )
 
@@ -27,9 +30,16 @@ class tax_credits_relevant_income(Variable):
         means_test = parameters(period).gov.dwp.tax_credits.means_test
         current = benunit("tax_credits_current_year_income", period)
         previous = benunit("tax_credits_previous_year_income", period)
+        # Reg 3(7)(c): member contributions include relief at source. Only
+        # the comparison uses this deduction until #2056 is resolved.
+        claimants = benunit.members("is_claimant_or_partner", period)
+        pensions = add_for_members(
+            benunit, period, ["pension_contributions"], claimants
+        )
+        net = max_(0, exact_amount(current) - exact_amount(pensions))
         # Section 7(3)(a) to (d) together keep the previous year's income
         # within the two disregards of the current year's.
-        lowest = exact_amount(current) - means_test.income_rise_disregard
-        highest = exact_amount(current) + means_test.income_fall_disregard
+        lowest = net - means_test.income_rise_disregard
+        highest = net + means_test.income_fall_disregard
         compared = min_(max_(exact_amount(previous), lowest), highest)
         return where(previous >= 0, compared, current)

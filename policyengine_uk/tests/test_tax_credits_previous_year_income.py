@@ -18,7 +18,7 @@ APPLICABLE = "tax_credits_applicable_income"
 DAILY_ROUNDING = 15
 
 
-def household(*families, year=2024, country="ENGLAND"):
+def household(*families, year=2024, country="ENGLAND", birthday=None):
     """One home. Each family is (adult inputs, family inputs, children's ages)."""
     people, benunits = {}, {}
     for i, (adult, unit, ages) in enumerate(families):
@@ -30,6 +30,9 @@ def household(*families, year=2024, country="ENGLAND"):
         children = [f"child{i}_{j}" for j in range(len(ages))]
         for child, age in zip(children, ages, strict=True):
             people[child] = {"age": {year: age}}
+        if birthday is not None:
+            for member in [f"adult{i}", *children]:
+                people[member]["months_since_last_birthday"] = {year: birthday}
         benunits[f"family{i}"] = {
             "members": [f"adult{i}", *children],
             "would_claim_CTC": {year: True},
