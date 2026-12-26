@@ -11,8 +11,9 @@ class statutory_paternity_pay_calculated(Variable):
     label = "Statutory Paternity Pay worked out from entered facts"
     documentation = (
         "The year's Statutory Paternity Pay for one birth, from the entered "
-        "average weekly earnings, qualifying year, continuous employment and weeks. Earnings and "
-        "employment can carry forward. The annual calculation uses one flat rate "
+        "average weekly earnings, qualifying year, continuous employment "
+        "and weeks. Earnings and employment can carry forward. "
+        "The annual calculation uses one flat rate "
         "for the whole tax year. The April increase can take effect on a "
         "different date from the start of the tax year. Enter the actual "
         "annual amount in statutory_paternity_pay if this affects payment."
