@@ -134,6 +134,51 @@ def test_entered_awards_when_pension_credit_ended_before_september(year):
     ]
 
 
+@pytest.mark.parametrize("year", PAID_YEARS)
+def test_one_or_both_shared_awards_entered(year):
+    homes = []
+    for age, amount in [(70, 100), (82, 150)]:
+        recipient = dict(not_on_credit(age), winter_fuel_payment=amount)
+        homes.extend(
+            [
+                [[recipient]],
+                [[recipient, not_on_credit(age)]],
+                [[recipient, recipient]],
+            ]
+        )
+    simulation = simulate(homes, year)
+    assert list(simulation.calculate(PAYMENT, year)) == [300, 300, 0, 150, 150] * 2
+    assert (
+        list(simulation.calculate("cost_of_living_support_payment", year)) == [300] * 6
+    )
+
+
+@pytest.mark.parametrize("year", PAID_YEARS)
+@pytest.mark.parametrize("reason", ["long hospital stay", "prison", "care home"])
+@pytest.mark.parametrize(
+    "entry", ["winter_fuel_payment", "winter_fuel_payment_eligible"]
+)
+def test_one_nonrecipient(year, reason, entry):
+    # The reason is not modelled. Supply the outcome for both people.
+    values = (200, 0) if entry == "winter_fuel_payment" else (True, False)
+    home = [[{**on_credit(70), entry: value}] for value in values]
+    simulation = simulate([home], year)
+    assert list(simulation.calculate(PAYMENT, year)) == [300, 0]
+    means = 650 if year == 2022 else 900
+    assert simulation.calculate("cost_of_living_support_payment", year)[0] == (
+        2 * means + 300
+    )
+
+
+@pytest.mark.parametrize("year", PAID_YEARS)
+def test_seven_recipients_with_and_without_qualifying_week_credit(year):
+    person = on_credit(70)
+    annual = simulate([[[person]] * 7], year)
+    shared = simulate([[[dict(person, winter_fuel_payment=100)]] * 7], year)
+    assert sum(annual.calculate(PAYMENT, year)) == 2_100
+    assert sum(shared.calculate(PAYMENT, year)) == 1_050
+
+
 def test_household_in_the_issue():
     # Two unrelated people on Pension Credit: £650 and £300 each in 2022-23.
     simulation = simulate([[[on_credit(70)], [on_credit(70)]]], 2022)
