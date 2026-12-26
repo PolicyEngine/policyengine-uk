@@ -1013,7 +1013,7 @@ scotland_road_works_inspection:
       unit: currency-GBP
       label: "Scotland road works inspection fee"
 wales_overrun_other_street_major:
-  description: "Charge on an undertaker for each day or part of a day its major or standard works run beyond the longer of the prescribed and a reasonable period, street outside road categories 2 to 4: £2,500 (WSI 2009/1268 regulation 8 Table 1 item 1). The highway authority may reduce or waive the charge (regulation 8(12)): enter only days charged in full. Most works in streets that are not traffic-sensitive are exempt (regulation 8(2)). Carried forward, not a forecast."
+  description: "Charge on an undertaker for each day or part of a day its major or standard works run beyond the longer of the prescribed and a reasonable period, street outside road categories 2 to 4: £2,500 (WSI 2009/1268 regulation 8 Table 1 item 1). The highway authority may reduce or waive the charge (regulation 8(12)): enter only days charged in full. Works that do not break up, tunnel or bore under the street are exempt in a street that is not traffic-sensitive, in the footway of a traffic-sensitive street at a traffic-sensitive time, and in a traffic-sensitive street outside traffic-sensitive times (regulation 8(2)(a)). Small investigation holes, like-for-like pole, lamp column or sign replacement and pole testing are also exempt (regulation 8(2)(b) to (d)). Carried forward, not a forecast."
   metadata:
     label: "Street works overrun charge, Wales, street outside road categories 2 to 4, major or standard works"
     fee:
@@ -1046,7 +1046,7 @@ wales_overrun_other_street_major:
       unit: currency-GBP
       label: "Street works overrun charge, Wales, street outside road categories 2 to 4, major or standard works"
 wales_overrun_other_street_minor:
-  description: "Charge on an undertaker for each day or part of a day its minor or immediate works run beyond the longer of the prescribed and a reasonable period, street outside road categories 2 to 4: £500 (WSI 2009/1268 regulation 8 Table 1 item 1). The highway authority may reduce or waive the charge (regulation 8(12)): enter only days charged in full. Most works in streets that are not traffic-sensitive are exempt (regulation 8(2)). Carried forward, not a forecast."
+  description: "Charge on an undertaker for each day or part of a day its minor or immediate works run beyond the longer of the prescribed and a reasonable period, street outside road categories 2 to 4: £500 (WSI 2009/1268 regulation 8 Table 1 item 1). The highway authority may reduce or waive the charge (regulation 8(12)): enter only days charged in full. Works that do not break up, tunnel or bore under the street are exempt in a street that is not traffic-sensitive, in the footway of a traffic-sensitive street at a traffic-sensitive time, and in a traffic-sensitive street outside traffic-sensitive times (regulation 8(2)(a)). Small investigation holes, like-for-like pole, lamp column or sign replacement and pole testing are also exempt (regulation 8(2)(b) to (d)). Carried forward, not a forecast."
   metadata:
     label: "Street works overrun charge, Wales, street outside road categories 2 to 4, minor or immediate works"
     fee:
@@ -1079,7 +1079,7 @@ wales_overrun_other_street_minor:
       unit: currency-GBP
       label: "Street works overrun charge, Wales, street outside road categories 2 to 4, minor or immediate works"
 wales_overrun_category_2_major:
-  description: "Charge on an undertaker for each day or part of a day its major or standard works run beyond the longer of the prescribed and a reasonable period, road category 2 street: £2,000 (WSI 2009/1268 regulation 8 Table 1 item 2). The highway authority may reduce or waive the charge (regulation 8(12)): enter only days charged in full. Most works in streets that are not traffic-sensitive are exempt (regulation 8(2)). Carried forward, not a forecast."
+  description: "Charge on an undertaker for each day or part of a day its major or standard works run beyond the longer of the prescribed and a reasonable period, road category 2 street: £2,000 (WSI 2009/1268 regulation 8 Table 1 item 2). The highway authority may reduce or waive the charge (regulation 8(12)): enter only days charged in full. Works that do not break up, tunnel or bore under the street are exempt in a street that is not traffic-sensitive, in the footway of a traffic-sensitive street at a traffic-sensitive time, and in a traffic-sensitive street outside traffic-sensitive times (regulation 8(2)(a)). Small investigation holes, like-for-like pole, lamp column or sign replacement and pole testing are also exempt (regulation 8(2)(b) to (d)). Carried forward, not a forecast."
   metadata:
     label: "Street works overrun charge, Wales, road category 2 street, major or standard works"
     fee:
@@ -1112,7 +1112,7 @@ wales_overrun_category_2_major:
       unit: currency-GBP
       label: "Street works overrun charge, Wales, road category 2 street, major or standard works"
 wales_overrun_category_2_minor:
-  description: "Charge on an undertaker for each day or part of a day its minor or immediate works run beyond the longer of the prescribed and a reasonable period, road category 2 street: £500 (WSI 2009/1268 regulation 8 Table 1 item 2). The highway authority may reduce or waive the charge (regulation 8(12)): enter only days charged in full. Most works in streets that are not traffic-sensitive are exempt (regulation 8(2)). Carried forward, not a forecast."
+  description: "Charge on an undertaker for each day or part of a day its minor or immediate works run beyond the longer of the prescribed and a reasonable period, road category 2 street: £500 (WSI 2009/1268 regulation 8 Table 1 item 2). The highway authority may reduce or waive the charge (regulation 8(12)): enter only days charged in full. Works that do not break up, tunnel or bore under the street are exempt in a street that is not traffic-sensitive, in the footway of a traffic-sensitive street at a traffic-sensitive time, and in a traffic-sensitive street outside traffic-sensitive times (regulation 8(2)(a)). Small investigation holes, like-for-like pole, lamp column or sign replacement and pole testing are also exempt (regulation 8(2)(b) to (d)). Carried forward, not a forecast."
   metadata:
     label: "Street works overrun charge, Wales, road category 2 street, minor or immediate works"
     fee:
@@ -1145,7 +1145,7 @@ wales_overrun_category_2_minor:
       unit: currency-GBP
       label: "Street works overrun charge, Wales, road category 2 street, minor or immediate works"
 wales_overrun_category_3_4_major:
-  description: "Charge on an undertaker for each day or part of a day its major or standard works run beyond the longer of the prescribed and a reasonable period, traffic-sensitive street in road category 3 or 4: £750 (WSI 2009/1268 regulation 8 Table 1 item 3). The highway authority may reduce or waive the charge (regulation 8(12)): enter only days charged in full. Most works in streets that are not traffic-sensitive are exempt (regulation 8(2)). Carried forward, not a forecast."
+  description: "Charge on an undertaker for each day or part of a day its major or standard works run beyond the longer of the prescribed and a reasonable period, traffic-sensitive street in road category 3 or 4: £750 (WSI 2009/1268 regulation 8 Table 1 item 3). The highway authority may reduce or waive the charge (regulation 8(12)): enter only days charged in full. Works that do not break up, tunnel or bore under the street are exempt in a street that is not traffic-sensitive, in the footway of a traffic-sensitive street at a traffic-sensitive time, and in a traffic-sensitive street outside traffic-sensitive times (regulation 8(2)(a)). Small investigation holes, like-for-like pole, lamp column or sign replacement and pole testing are also exempt (regulation 8(2)(b) to (d)). Carried forward, not a forecast."
   metadata:
     label: "Street works overrun charge, Wales, traffic-sensitive street in road category 3 or 4, major or standard works"
     fee:
@@ -1178,7 +1178,7 @@ wales_overrun_category_3_4_major:
       unit: currency-GBP
       label: "Street works overrun charge, Wales, traffic-sensitive street in road category 3 or 4, major or standard works"
 wales_overrun_category_3_4_minor:
-  description: "Charge on an undertaker for each day or part of a day its minor or immediate works run beyond the longer of the prescribed and a reasonable period, traffic-sensitive street in road category 3 or 4: £250 (WSI 2009/1268 regulation 8 Table 1 item 3). The highway authority may reduce or waive the charge (regulation 8(12)): enter only days charged in full. Most works in streets that are not traffic-sensitive are exempt (regulation 8(2)). Carried forward, not a forecast."
+  description: "Charge on an undertaker for each day or part of a day its minor or immediate works run beyond the longer of the prescribed and a reasonable period, traffic-sensitive street in road category 3 or 4: £250 (WSI 2009/1268 regulation 8 Table 1 item 3). The highway authority may reduce or waive the charge (regulation 8(12)): enter only days charged in full. Works that do not break up, tunnel or bore under the street are exempt in a street that is not traffic-sensitive, in the footway of a traffic-sensitive street at a traffic-sensitive time, and in a traffic-sensitive street outside traffic-sensitive times (regulation 8(2)(a)). Small investigation holes, like-for-like pole, lamp column or sign replacement and pole testing are also exempt (regulation 8(2)(b) to (d)). Carried forward, not a forecast."
   metadata:
     label: "Street works overrun charge, Wales, traffic-sensitive street in road category 3 or 4, minor or immediate works"
     fee:
@@ -1210,6 +1210,72 @@ wales_overrun_category_3_4_minor:
     metadata:
       unit: currency-GBP
       label: "Street works overrun charge, Wales, traffic-sensitive street in road category 3 or 4, minor or immediate works"
+wales_overrun_category_3_4_other_major:
+  description: "Charge on an undertaker for each day or part of a day its major or standard works run beyond the longer of the prescribed and a reasonable period, street in road category 3 or 4 that is not traffic-sensitive: £250 (WSI 2009/1268 regulation 8 Table 1 item 4). The highway authority may reduce or waive the charge (regulation 8(12)): enter only days charged in full. Works that do not break up, tunnel or bore under the street are exempt in a street that is not traffic-sensitive, in the footway of a traffic-sensitive street at a traffic-sensitive time, and in a traffic-sensitive street outside traffic-sensitive times (regulation 8(2)(a)). Small investigation holes, like-for-like pole, lamp column or sign replacement and pole testing are also exempt (regulation 8(2)(b) to (d)). Carried forward, not a forecast."
+  metadata:
+    label: "Street works overrun charge, Wales, street in road category 3 or 4 that is not traffic-sensitive, major or standard works"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Highway authority"
+      nations: WALES
+      units:
+        input:
+          label: "Days of overrun of major or standard works in Wales, street in road category 3 or 4 that is not traffic-sensitive, charged in full"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2009-06-01: true
+    metadata:
+      unit: bool
+      label: "Street works overrun charge, Wales, street in road category 3 or 4 that is not traffic-sensitive, major or standard works in force"
+  amount:
+    description: "Street works overrun charge, Wales, street in road category 3 or 4 that is not traffic-sensitive, major or standard works."
+    values:
+      2009-06-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "Street Works (Charges for Unreasonably Prolonged Occupation of the Highway) (Wales) Regulations 2009 regulation 8, Table 1 item 4"
+              href: https://www.legislation.gov.uk/wsi/2009/1268
+    metadata:
+      unit: currency-GBP
+      label: "Street works overrun charge, Wales, street in road category 3 or 4 that is not traffic-sensitive, major or standard works"
+wales_overrun_category_3_4_other_minor:
+  description: "Charge on an undertaker for each day or part of a day its minor or immediate works run beyond the longer of the prescribed and a reasonable period, street in road category 3 or 4 that is not traffic-sensitive: £100 (WSI 2009/1268 regulation 8 Table 1 item 4). The highway authority may reduce or waive the charge (regulation 8(12)): enter only days charged in full. Works that do not break up, tunnel or bore under the street are exempt in a street that is not traffic-sensitive, in the footway of a traffic-sensitive street at a traffic-sensitive time, and in a traffic-sensitive street outside traffic-sensitive times (regulation 8(2)(a)). Small investigation holes, like-for-like pole, lamp column or sign replacement and pole testing are also exempt (regulation 8(2)(b) to (d)). Carried forward, not a forecast."
+  metadata:
+    label: "Street works overrun charge, Wales, street in road category 3 or 4 that is not traffic-sensitive, minor or immediate works"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Highway authority"
+      nations: WALES
+      units:
+        input:
+          label: "Days of overrun of minor or immediate works in Wales, street in road category 3 or 4 that is not traffic-sensitive, charged in full"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2009-06-01: true
+    metadata:
+      unit: bool
+      label: "Street works overrun charge, Wales, street in road category 3 or 4 that is not traffic-sensitive, minor or immediate works in force"
+  amount:
+    description: "Street works overrun charge, Wales, street in road category 3 or 4 that is not traffic-sensitive, minor or immediate works."
+    values:
+      2009-06-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Street Works (Charges for Unreasonably Prolonged Occupation of the Highway) (Wales) Regulations 2009 regulation 8, Table 1 item 4"
+              href: https://www.legislation.gov.uk/wsi/2009/1268
+    metadata:
+      unit: currency-GBP
+      label: "Street works overrun charge, Wales, street in road category 3 or 4 that is not traffic-sensitive, minor or immediate works"
 wales_overrun_signing_only:
   description: "Single charge where the works overran only because one item of signing, lighting or guarding was left and the undertaker removed it when asked: £100 (WSI 2009/1268 regulation 8(9) to (11)). The highway authority may reduce or waive the charge (regulation 8(12)): enter only cases charged in full. Carried forward, not a forecast."
   metadata:

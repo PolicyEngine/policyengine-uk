@@ -1400,7 +1400,7 @@ plant_health_licence_monitoring:
       unit: currency-GBP
       label: "Plant health licence monitoring, Wales"
 plant_export_inspection:
-  description: "Plant export consignment inspection, per quarter hour, for an exporter that is not a small exporter: £63.80 (WSI 2018/1179 Schedule 4A). A small exporter is a business liable for £750 or less of these fees in the financial year. The law sets a minimum fee of £127.60, which the row does not apply: enter at least two quarter hours. Carried forward, not a forecast."
+  description: "Plant export consignment inspection, per quarter hour, for an exporter that is not a small exporter: £63.80 (WSI 2018/1179 Schedule 4A). The small exporter rate applies to a small exporter (not registered for VAT, or making no taxable supply of plants, plant products, seeds, soil or agricultural machinery, or with certified exports under £5,000 in the previous financial year) and only while its fees for these services in the financial year are £750 or less. The law sets a minimum fee of £127.60, which the row does not apply: enter at least two quarter hours. Carried forward, not a forecast."
   metadata:
     label: "Plant export consignment inspection, per quarter hour, Wales"
     fee:
@@ -1433,7 +1433,7 @@ plant_export_inspection:
       unit: currency-GBP
       label: "Plant export consignment inspection, per quarter hour, Wales"
 plant_export_inspection_small:
-  description: "Plant export consignment inspection, per quarter hour, for a small exporter: £31.90 (WSI 2018/1179 Schedule 4A). A small exporter is a business liable for £750 or less of these fees in the financial year. The law sets a minimum fee of £63.80, which the row does not apply: enter at least two quarter hours. Carried forward, not a forecast."
+  description: "Plant export consignment inspection, per quarter hour, for a small exporter: £31.90 (WSI 2018/1179 Schedule 4A). The small exporter rate applies to a small exporter (not registered for VAT, or making no taxable supply of plants, plant products, seeds, soil or agricultural machinery, or with certified exports under £5,000 in the previous financial year) and only while its fees for these services in the financial year are £750 or less. The law sets a minimum fee of £63.80, which the row does not apply: enter at least two quarter hours. Carried forward, not a forecast."
   metadata:
     label: "Plant export consignment inspection, per quarter hour, small exporter, Wales"
     fee:
@@ -1466,7 +1466,7 @@ plant_export_inspection_small:
       unit: currency-GBP
       label: "Plant export consignment inspection, per quarter hour, small exporter, Wales"
 plant_export_grain_audit:
-  description: "Plant export grain inspection audit, per quarter hour, for an exporter that is not a small exporter: £26.40 (WSI 2018/1179 Schedule 4A). A small exporter is a business liable for £750 or less of these fees in the financial year. The law sets a minimum fee of £52.80, which the row does not apply: enter at least two quarter hours. Carried forward, not a forecast."
+  description: "Plant export grain inspection audit, per quarter hour, for an exporter that is not a small exporter: £26.40 (WSI 2018/1179 Schedule 4A). The small exporter rate applies to a small exporter (not registered for VAT, or making no taxable supply of plants, plant products, seeds, soil or agricultural machinery, or with certified exports under £5,000 in the previous financial year) and only while its fees for these services in the financial year are £750 or less. The law sets a minimum fee of £52.80, which the row does not apply: enter at least two quarter hours. Carried forward, not a forecast."
   metadata:
     label: "Plant export grain inspection audit, per quarter hour, Wales"
     fee:
@@ -1499,7 +1499,7 @@ plant_export_grain_audit:
       unit: currency-GBP
       label: "Plant export grain inspection audit, per quarter hour, Wales"
 plant_export_grain_audit_small:
-  description: "Plant export grain inspection audit, per quarter hour, for a small exporter: £13.20 (WSI 2018/1179 Schedule 4A). A small exporter is a business liable for £750 or less of these fees in the financial year. The law sets a minimum fee of £26.40, which the row does not apply: enter at least two quarter hours. Carried forward, not a forecast."
+  description: "Plant export grain inspection audit, per quarter hour, for a small exporter: £13.20 (WSI 2018/1179 Schedule 4A). The small exporter rate applies to a small exporter (not registered for VAT, or making no taxable supply of plants, plant products, seeds, soil or agricultural machinery, or with certified exports under £5,000 in the previous financial year) and only while its fees for these services in the financial year are £750 or less. The law sets a minimum fee of £26.40, which the row does not apply: enter at least two quarter hours. Carried forward, not a forecast."
   metadata:
     label: "Plant export grain inspection audit, per quarter hour, small exporter, Wales"
     fee:
@@ -1532,7 +1532,7 @@ plant_export_grain_audit_small:
       unit: currency-GBP
       label: "Plant export grain inspection audit, per quarter hour, small exporter, Wales"
 plant_export_lab_examination:
-  description: "Plant export laboratory examination, per sample, for an exporter that is not a small exporter: £33.56 (WSI 2018/1179 Schedule 4A). A small exporter is a business liable for £750 or less of these fees in the financial year. Carried forward, not a forecast."
+  description: "Plant export laboratory examination, per sample, for an exporter that is not a small exporter: £33.56 (WSI 2018/1179 Schedule 4A). The small exporter rate applies to a small exporter (not registered for VAT, or making no taxable supply of plants, plant products, seeds, soil or agricultural machinery, or with certified exports under £5,000 in the previous financial year) and only while its fees for these services in the financial year are £750 or less. Carried forward, not a forecast."
   metadata:
     label: "Plant export laboratory examination, per sample, Wales"
     fee:
@@ -1565,7 +1565,7 @@ plant_export_lab_examination:
       unit: currency-GBP
       label: "Plant export laboratory examination, per sample, Wales"
 plant_export_lab_examination_small:
-  description: "Plant export laboratory examination, per sample, for a small exporter: £16.78 (WSI 2018/1179 Schedule 4A). A small exporter is a business liable for £750 or less of these fees in the financial year. Carried forward, not a forecast."
+  description: "Plant export laboratory examination, per sample, for a small exporter: £16.78 (WSI 2018/1179 Schedule 4A). The small exporter rate applies to a small exporter (not registered for VAT, or making no taxable supply of plants, plant products, seeds, soil or agricultural machinery, or with certified exports under £5,000 in the previous financial year) and only while its fees for these services in the financial year are £750 or less. Carried forward, not a forecast."
   metadata:
     label: "Plant export laboratory examination, per sample, small exporter, Wales"
     fee:
@@ -1598,7 +1598,7 @@ plant_export_lab_examination_small:
       unit: currency-GBP
       label: "Plant export laboratory examination, per sample, small exporter, Wales"
 plant_export_certificate:
-  description: "Plant export certificate, for an exporter that is not a small exporter: £25.52 (WSI 2018/1179 Schedule 4A). A small exporter is a business liable for £750 or less of these fees in the financial year. Carried forward, not a forecast."
+  description: "Plant export certificate, for an exporter that is not a small exporter: £25.52 (WSI 2018/1179 Schedule 4A). The small exporter rate applies to a small exporter (not registered for VAT, or making no taxable supply of plants, plant products, seeds, soil or agricultural machinery, or with certified exports under £5,000 in the previous financial year) and only while its fees for these services in the financial year are £750 or less. Carried forward, not a forecast."
   metadata:
     label: "Plant export certificate, Wales"
     fee:
@@ -1631,7 +1631,7 @@ plant_export_certificate:
       unit: currency-GBP
       label: "Plant export certificate, Wales"
 plant_export_certificate_small:
-  description: "Plant export certificate, for a small exporter: £12.76 (WSI 2018/1179 Schedule 4A). A small exporter is a business liable for £750 or less of these fees in the financial year. Carried forward, not a forecast."
+  description: "Plant export certificate, for a small exporter: £12.76 (WSI 2018/1179 Schedule 4A). The small exporter rate applies to a small exporter (not registered for VAT, or making no taxable supply of plants, plant products, seeds, soil or agricultural machinery, or with certified exports under £5,000 in the previous financial year) and only while its fees for these services in the financial year are £750 or less. Carried forward, not a forecast."
   metadata:
     label: "Plant export certificate, small exporter, Wales"
     fee:
@@ -1664,7 +1664,7 @@ plant_export_certificate_small:
       unit: currency-GBP
       label: "Plant export certificate, small exporter, Wales"
 plant_export_certificate_amendment:
-  description: "Plant export certificate amendment, for an exporter that is not a small exporter: £15.76 (WSI 2018/1179 Schedule 4A). A small exporter is a business liable for £750 or less of these fees in the financial year. Carried forward, not a forecast."
+  description: "Plant export certificate amendment, for an exporter that is not a small exporter: £15.76 (WSI 2018/1179 Schedule 4A). The small exporter rate applies to a small exporter (not registered for VAT, or making no taxable supply of plants, plant products, seeds, soil or agricultural machinery, or with certified exports under £5,000 in the previous financial year) and only while its fees for these services in the financial year are £750 or less. Carried forward, not a forecast."
   metadata:
     label: "Plant export certificate amendment, Wales"
     fee:
@@ -1697,7 +1697,7 @@ plant_export_certificate_amendment:
       unit: currency-GBP
       label: "Plant export certificate amendment, Wales"
 plant_export_certificate_amendment_small:
-  description: "Plant export certificate amendment, for a small exporter: £7.88 (WSI 2018/1179 Schedule 4A). A small exporter is a business liable for £750 or less of these fees in the financial year. Carried forward, not a forecast."
+  description: "Plant export certificate amendment, for a small exporter: £7.88 (WSI 2018/1179 Schedule 4A). The small exporter rate applies to a small exporter (not registered for VAT, or making no taxable supply of plants, plant products, seeds, soil or agricultural machinery, or with certified exports under £5,000 in the previous financial year) and only while its fees for these services in the financial year are £750 or less. Carried forward, not a forecast."
   metadata:
     label: "Plant export certificate amendment, small exporter, Wales"
     fee:
@@ -1796,7 +1796,7 @@ seed_potato_pbtc:
       unit: currency-GBP
       label: "Seed potato crop inspection, grade PBTC, Wales"
 seed_potato_pb:
-  description: "Crop inspection for certification as grade PB, for each 0.1 hectare or part: £12.16 (WSI 2018/1179 Schedule 5). The law sets a minimum fee of £60.75 an application, which the row does not apply: enter at least 5 tenths. Carried forward, not a forecast."
+  description: "Crop inspection for certification as grade PB, for each 0.1 hectare or part: £12.16 (WSI 2018/1179 Schedule 5). The law sets a minimum fee of £60.75 an application, which the row does not apply: enter at least 5 tenths, which gives £60.80, 5p more than the minimum a crop under 0.5 hectares pays. Carried forward, not a forecast."
   metadata:
     label: "Seed potato crop inspection, grade PB, Wales"
     fee:
@@ -3296,7 +3296,7 @@ bull_routine_examination:
       unit: currency-GBP
       label: "Routine examination of an approved bull, Wales"
 boar_approval:
-  description: "Application to approve a boar for the collection of semen: £42 from 5 July 2023 and £53 from 1 July 2024 (WSI 2018/650 Schedule 4). Earlier sums are not coded. Carried forward, not a forecast."
+  description: "Application to approve a boar for the collection of semen, for each boar. Officer time is extra: £42 from 5 July 2023 and £53 from 1 July 2024 (WSI 2018/650 Schedule 4). Earlier sums are not coded. Carried forward, not a forecast."
   metadata:
     label: "Boar approval for artificial insemination, Wales"
     fee:
@@ -3335,7 +3335,7 @@ boar_approval:
       unit: currency-GBP
       label: "Boar approval for artificial insemination, Wales"
 boar_routine_test:
-  description: "Routine testing of a boar at an artificial insemination centre: £31 from 5 July 2023 and £38 from 1 July 2024 (WSI 2018/650 Schedule 4). Earlier sums are not coded. Carried forward, not a forecast."
+  description: "Routine testing of a boar at an artificial insemination centre, for each boar. Officer time is extra: £31 from 5 July 2023 and £38 from 1 July 2024 (WSI 2018/650 Schedule 4). Earlier sums are not coded. Carried forward, not a forecast."
   metadata:
     label: "Routine testing of a boar, Wales"
     fee:
@@ -3680,9 +3680,9 @@ veterinary_officer_time:
       unit: currency-GBP
       label: "Veterinary officer time, poultry health scheme and breeding centres, Wales"
 live_animal_check_poultry:
-  description: "Official controls at a border control post on a consignment of live animals from a third country, poultry, small game birds and ratites: £53 a consignment from 5 July 2023 (WSI 2018/650 Schedule 6). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
+  description: "Official controls at a border control post on a consignment of live animals from a third country, poultry, small game birds, poultry eggs and ratites: £53 a consignment from 5 July 2023 (WSI 2018/650 Schedule 6). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
   metadata:
-    label: "Border check on live animals, poultry, small game birds and ratites, Wales"
+    label: "Border check on live animals, poultry, small game birds, poultry eggs and ratites, Wales"
     fee:
       shape: flat
       total: firm_statutory_fees
@@ -3690,7 +3690,7 @@ live_animal_check_poultry:
       nations: WALES
       units:
         input:
-          label: "Consignments checked at a border control post in Wales: poultry, small game birds and ratites"
+          label: "Consignments checked at a border control post in Wales: poultry, small game birds, poultry eggs and ratites"
           unit: consignment
   in_force:
     description: Whether the model has a verified amount for this charge.
@@ -3699,9 +3699,9 @@ live_animal_check_poultry:
       2023-07-05: true
     metadata:
       unit: bool
-      label: "Border check on live animals, poultry, small game birds and ratites, Wales in force"
+      label: "Border check on live animals, poultry, small game birds, poultry eggs and ratites, Wales in force"
   amount:
-    description: "Border check on live animals, poultry, small game birds and ratites, Wales."
+    description: "Border check on live animals, poultry, small game birds, poultry eggs and ratites, Wales."
     values:
       2023-07-05:
         value: 53
@@ -3711,7 +3711,7 @@ live_animal_check_poultry:
               href: https://www.legislation.gov.uk/wsi/2018/650
     metadata:
       unit: currency-GBP
-      label: "Border check on live animals, poultry, small game birds and ratites, Wales"
+      label: "Border check on live animals, poultry, small game birds, poultry eggs and ratites, Wales"
 live_animal_check_captive_birds:
   description: "Official controls at a border control post on a consignment of live animals from a third country, captive birds: £61 a consignment from 5 July 2023 (WSI 2018/650 Schedule 6). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
   metadata:
@@ -3746,9 +3746,9 @@ live_animal_check_captive_birds:
       unit: currency-GBP
       label: "Border check on live animals, captive birds, Wales"
 live_animal_check_fish:
-  description: "Official controls at a border control post on a consignment of live animals from a third country, live fish and aquatic animals: £48 a consignment from 5 July 2023 (WSI 2018/650 Schedule 6). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
+  description: "Official controls at a border control post on a consignment of live animals from a third country, live fish, aquatic animals and amphibians: £48 a consignment from 5 July 2023 (WSI 2018/650 Schedule 6). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
   metadata:
-    label: "Border check on live animals, live fish and aquatic animals, Wales"
+    label: "Border check on live animals, live fish, aquatic animals and amphibians, Wales"
     fee:
       shape: flat
       total: firm_statutory_fees
@@ -3756,7 +3756,7 @@ live_animal_check_fish:
       nations: WALES
       units:
         input:
-          label: "Consignments checked at a border control post in Wales: live fish and aquatic animals"
+          label: "Consignments checked at a border control post in Wales: live fish, aquatic animals and amphibians"
           unit: consignment
   in_force:
     description: Whether the model has a verified amount for this charge.
@@ -3765,9 +3765,9 @@ live_animal_check_fish:
       2023-07-05: true
     metadata:
       unit: bool
-      label: "Border check on live animals, live fish and aquatic animals, Wales in force"
+      label: "Border check on live animals, live fish, aquatic animals and amphibians, Wales in force"
   amount:
-    description: "Border check on live animals, live fish and aquatic animals, Wales."
+    description: "Border check on live animals, live fish, aquatic animals and amphibians, Wales."
     values:
       2023-07-05:
         value: 48
@@ -3777,11 +3777,11 @@ live_animal_check_fish:
               href: https://www.legislation.gov.uk/wsi/2018/650
     metadata:
       unit: currency-GBP
-      label: "Border check on live animals, live fish and aquatic animals, Wales"
+      label: "Border check on live animals, live fish, aquatic animals and amphibians, Wales"
 live_animal_check_reptiles_amphibians:
-  description: "Official controls at a border control post on a consignment of live animals from a third country, reptiles and amphibians: £48 a consignment from 5 July 2023 (WSI 2018/650 Schedule 6). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
+  description: "Official controls at a border control post on a consignment of live animals from a third country, reptiles: £48 a consignment from 5 July 2023 (WSI 2018/650 Schedule 6). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
   metadata:
-    label: "Border check on live animals, reptiles and amphibians, Wales"
+    label: "Border check on live animals, reptiles, Wales"
     fee:
       shape: flat
       total: firm_statutory_fees
@@ -3789,7 +3789,7 @@ live_animal_check_reptiles_amphibians:
       nations: WALES
       units:
         input:
-          label: "Consignments checked at a border control post in Wales: reptiles and amphibians"
+          label: "Consignments checked at a border control post in Wales: reptiles"
           unit: consignment
   in_force:
     description: Whether the model has a verified amount for this charge.
@@ -3798,9 +3798,9 @@ live_animal_check_reptiles_amphibians:
       2023-07-05: true
     metadata:
       unit: bool
-      label: "Border check on live animals, reptiles and amphibians, Wales in force"
+      label: "Border check on live animals, reptiles, Wales in force"
   amount:
-    description: "Border check on live animals, reptiles and amphibians, Wales."
+    description: "Border check on live animals, reptiles, Wales."
     values:
       2023-07-05:
         value: 48
@@ -3810,7 +3810,7 @@ live_animal_check_reptiles_amphibians:
               href: https://www.legislation.gov.uk/wsi/2018/650
     metadata:
       unit: currency-GBP
-      label: "Border check on live animals, reptiles and amphibians, Wales"
+      label: "Border check on live animals, reptiles, Wales"
 live_animal_check_bees_insects:
   description: "Official controls at a border control post on a consignment of live animals from a third country, bees, other insects and invertebrates: £40 a consignment from 5 July 2023 (WSI 2018/650 Schedule 6). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
   metadata:

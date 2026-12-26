@@ -416,7 +416,7 @@ ni_master_trust_authorisation:
       unit: currency-GBP
       label: "Master trust authorisation application fee, Northern Ireland"
 ni_cdc_authorisation:
-  description: "Fee to apply for authorisation of a collective money purchase scheme under the Northern Ireland rules: £77,000 (SR 2024/15 regulation 7(1)). Further sections of the same scheme pay a sum the Regulator sets, which is not coded. Carried forward, not a forecast."
+  description: "Fee to apply for authorisation of a collective money purchase scheme under the Northern Ireland rules: £77,000 (SR 2024/15 regulation 7(1) for single or connected employer schemes; SR 2026/151 regulation 30 for unconnected multiple employer schemes from 31 July 2026, the same sum). Further sections of the same scheme pay a sum the Regulator sets, which is not coded. Carried forward, not a forecast."
   metadata:
     label: "Collective money purchase scheme authorisation fee, Northern Ireland"
     fee:

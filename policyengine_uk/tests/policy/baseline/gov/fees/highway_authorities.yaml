@@ -561,6 +561,44 @@
   output:
     firm_fee__highway_authorities__wales_overrun_category_3_4_minor: [0]
 
+- name: highway_authorities.wales_overrun_category_3_4_other_major, 4 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__highway_authorities__wales_overrun_category_3_4_other_major: [4]
+  output:
+    # 4 x 250 = 1,000. WSI 2009/1268 regulation 8 Table 1 item 4.
+    firm_fee__highway_authorities__wales_overrun_category_3_4_other_major: [1000]
+
+- name: highway_authorities.wales_overrun_category_3_4_other_major, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__highway_authorities__wales_overrun_category_3_4_other_major: [4]
+  output:
+    firm_fee__highway_authorities__wales_overrun_category_3_4_other_major: [0]
+
+- name: highway_authorities.wales_overrun_category_3_4_other_minor, 4 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__highway_authorities__wales_overrun_category_3_4_other_minor: [4]
+  output:
+    # 4 x 100 = 400. WSI 2009/1268 regulation 8 Table 1 item 4.
+    firm_fee__highway_authorities__wales_overrun_category_3_4_other_minor: [400]
+
+- name: highway_authorities.wales_overrun_category_3_4_other_minor, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__highway_authorities__wales_overrun_category_3_4_other_minor: [4]
+  output:
+    firm_fee__highway_authorities__wales_overrun_category_3_4_other_minor: [0]
+
 - name: highway_authorities.wales_overrun_signing_only, 3 units in 2027.
   period: 2027
   absolute_error_margin: 0.01
