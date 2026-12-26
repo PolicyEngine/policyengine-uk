@@ -299,6 +299,7 @@ def test_household_benefit_variables_equal_main():
         "armed_forces_independence_payment",
         "northern_ireland_energy_payment",
         "ni_pip_supplementary_payment",
+        "carer_additional_person_payment",
         "northern_ireland_benefit_cap_payment",
         "carers_allowance_supplement",
     ]
@@ -306,6 +307,7 @@ def test_household_benefit_variables_equal_main():
         "armed_forces_independence_payment",
         "northern_ireland_energy_payment",
         "ni_pip_supplementary_payment",
+        "carer_additional_person_payment",
         "northern_ireland_benefit_cap_payment",
         "carers_allowance_supplement",
     ]
