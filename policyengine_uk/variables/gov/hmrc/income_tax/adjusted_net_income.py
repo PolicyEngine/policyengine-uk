@@ -6,12 +6,17 @@ from policyengine_uk.utils.income_tax import (
 )
 
 
-def _pence(amount):
-    """Use the higher penny if two penny amounts share a float32 value."""
-    nearest = np.rint(amount.astype(np.float64) * 100)
-    higher = nearest + 1
-    ambiguous = (higher / 100).astype(np.float32) == amount
-    return np.where(ambiguous & (np.abs(amount) < 262_144), higher, nearest)
+def _pence(amount, deduction=False):
+    """Whole pence: of the pennies that share a float32 value, the highest,
+    or for a deduction the lowest, so that no one drops under a limit."""
+    held = np.asarray(amount, dtype=np.float32)
+    pence = np.rint(held.astype(np.float64) * 100)
+    step = -1 if deduction else 1
+    for _ in range(8):
+        further = pence + step
+        same = (further / 100).astype(np.float32) == held
+        pence = np.where(same & (held != 0), further, pence)
+    return pence
 
 
 class adjusted_net_income(Variable):
@@ -63,5 +68,8 @@ class adjusted_net_income(Variable):
                 total
                 - _pence(person("trade_loss_relief_against_general_income", period)),
             )
-        adjusted = max_(0, total - _pence(relief)) - _pence(aid) - _pence(pension)
+        if period.start.year == 2015:
+            # ITTOIA 2005 ss.397-398: income includes the one-ninth dividend credit.
+            total = total + np.rint(person("taxable_dividend_income", period).astype(np.float64) * 100 / 9)
+        adjusted = max_(0, total - _pence(relief, True)) - _pence(aid, True) - _pence(pension, True)
         return where(relief > 0, adjusted / 100, ordinary)

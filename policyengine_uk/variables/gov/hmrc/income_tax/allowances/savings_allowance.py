@@ -39,16 +39,16 @@ class savings_allowance(Variable):
             person, "net_income", period
         ) - income_tax_base(person, "allowances", period)
         gross_gift = person("gift_aid_grossed_up", period)
-        ani = supplied_tax_input(person, "adjusted_net_income", period)
+        gifts = person("relievable_investment_gifts", period)
         if (
-            ani is not None
+            np.any(gifts > 0)
             and income_tax_base_name(person, "allowances") == "allowances"
             and supplied_tax_input(person, "net_income", period) is None
             and supplied_tax_input(person, "allowances", period) is None
         ):
             # Gift relief and pension relief cancel against their add-backs.
             # Compare in pence before adding Gift Aid to both sides.
-            gifts = person("relievable_investment_gifts", period)
+            ani = person("adjusted_net_income", period)
             deductions = (
                 "personal_allowance",
                 "blind_persons_allowance",
@@ -58,8 +58,11 @@ class savings_allowance(Variable):
             pence = np.rint(ani.astype(np.float64) * 100)
             for name in deductions:
                 pence -= np.rint(person(name, period).astype(np.float64) * 100)
-            taxable_income = where(gifts > 0, pence / 100, taxable_income)
-            gross_gift = where(gifts > 0, 0, gross_gift)
+            # From £131,072 two pennies can share a float32 value: keep the sum.
+            supplied = supplied_tax_input(person, "adjusted_net_income", period) is not None
+            exact = (gifts > 0) & (supplied | (person("net_income", period) < 131_072))
+            taxable_income = where(exact, pence / 100, taxable_income)
+            gross_gift = where(exact, 0, gross_gift)
         basic_rate_limit = thresholds[1] + gross_gift
         higher_rate_limit = thresholds[2] + gross_gift
         # Income up to a limit is charged at the lower rate and only income

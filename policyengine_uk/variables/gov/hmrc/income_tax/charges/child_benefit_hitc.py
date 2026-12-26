@@ -45,10 +45,15 @@ class CB_HITC(Variable):
         if np.any(giving):
             # s.681B compares partners only. Preserve the ordinary tie-breaks
             # and the existing assessment for every non-giving family.
+            # An adult the couple rule leaves out still counts if their income
+            # before the gift is the family's highest, as without a gift.
+            before = income + person("net_income", period) - person("adjusted_net_income", period) - person("gift_aid_grossed_up", period) - person("pension_contributions_relief", period)
+            top = rank_members(person, period, np.ones(person.count, dtype=bool), -np.rint(before.astype(np.float64) * 100), person("child_benefit_reported", period) <= 0, -person("age", period)) == 0
+            candidate = person("is_claimant_or_partner", period) | ((top | person.benunit("is_married", period) | person.benunit("is_couple", period)) & ~person("is_child_benefit_payable_for_person", period))
             rank = rank_members(
                 person,
                 period,
-                person("is_claimant_or_partner", period),
+                candidate,
                 -np.rint(income.astype(np.float64) * 100),
                 person("child_benefit_reported", period) <= 0,
                 -person("age", period),
