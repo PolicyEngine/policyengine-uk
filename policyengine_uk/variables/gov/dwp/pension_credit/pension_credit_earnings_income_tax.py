@@ -170,7 +170,7 @@ def person_variable_with_inputs(simulation, period, inputs, output, *, recalcula
             # This also fixes the tax left on the partner's pension for CTR.
             traders = people("self_employment_income", period) > 0
             if traders.any():
-                traders &= age_allowance_affects_profit_tax(people, period, parameters)
+                traders &= people.benunit.any(branch._age_allowance_available)
             if traders.any():
                 # -1 leaves unrelated families free to make their own choice.
                 branch._age_allowance_election = np.where(

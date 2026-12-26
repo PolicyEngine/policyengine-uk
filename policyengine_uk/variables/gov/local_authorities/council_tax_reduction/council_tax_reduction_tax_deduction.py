@@ -398,7 +398,7 @@ class council_tax_reduction_tax_deduction(Variable):
                 affected = age_allowance_affects_profit_tax(person, period, parameters)
                 if affected.any():
                     relief = where(
-                        affected,
+                        benunit.project(benunit.any(affected)),
                         person(
                             "council_tax_reduction_scotland_self_employment_deductions",
                             period,
