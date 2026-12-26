@@ -134,6 +134,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "ni_class_4_losses_brought_forward",
         "ni_class_4_trading_loss",
         "ni_epg_full_rate_applies",
+        "ni_pip_supplementary_payment_weeks",
         "other_local_bus_trips",
         "pays_scottish_income_tax",
         "pays_welsh_income_tax",
@@ -189,15 +190,18 @@ REQUIRED_STORED_INPUTS = frozenset(
 
 # Variables whose input for an earlier year a formula reads even in a year that
 # has an input of its own: an assessed year's PIP points, the Class 4 balance of
-# earlier losses, and the evidence of earlier study for a maintenance loan. A
-# dataset for one year cannot hold those earlier inputs, so its export names
-# them (exported_input). test_dataset_export_later_inputs.py lists the files that
+# earlier losses, the evidence of earlier study for a maintenance loan, and the
+# weeks already paid of Northern Ireland's PIP supplementary payment. A
+# single-year export warns about earlier inputs supplied after construction
+# and about earlier supplementary weeks supplied at construction too.
+# test_dataset_export_later_inputs.py lists the files that
 # read earlier inputs, so a new one there is a prompt to add to this set.
 READS_EARLIER_INPUTS = frozenset(
     {
         "current_education",
         "in_HE",
         "ni_class_4_trading_loss",
+        "ni_pip_supplementary_payment_weeks",
         "pip_dl_points",
         "pip_m_points",
         "trading_loss",
