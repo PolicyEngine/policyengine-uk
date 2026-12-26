@@ -223,3 +223,61 @@ def test_default_in_all_nations():
             default.calculate(name, 2026).tobytes()
             == zero.calculate(name, 2026).tobytes()
         ), name
+
+
+@pytest.mark.parametrize("enter_weeks", [False, True])
+@pytest.mark.parametrize(
+    "weeks, overlap",
+    [
+        (13, dict(age=72, state_pension=39 * 110)),
+        (13, dict(age=72, state_pension=39 * 120)),
+        (13, dict(maternity_allowance=20 * 194.32)),
+        (2, dict(age=72, state_pension=4400)),
+        (1, dict(age=72, state_pension=4495.39)),
+    ],
+)
+def test_mover_paid_before_overlap(weeks, overlap, enter_weeks):
+    duration = {"carer_additional_person_weeks": weeks} if enter_weeks else {}
+    sim = household(
+        1,
+        country="ENGLAND",
+        carer_support_payment=weeks * 86.45,
+        **overlap,
+        **duration,
+    )
+    assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
+        weeks * 10.40, abs=0.01
+    )
+
+
+@pytest.mark.parametrize(
+    "paid, weeks",
+    [(1000, 52), (1001, 52), (1002, 1002 / 86.45), (13 * 86.45, 13)],
+)
+def test_scottish_payment_against_reduced_annual_limit(paid, weeks):
+    # £4,495.40 less £3,495.40 leaves £1,000, with £1 allowed for rounding.
+    sim = household(1, age=72, state_pension=3495.40, carer_support_payment=paid)
+    assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
+        weeks * 10.40, abs=0.01
+    )
+
+
+def test_overlap_estimate_is_per_carer():
+    sim = Simulation(
+        situation={
+            "people": {
+                name: {
+                    "age": {2026: 72},
+                    "state_pension": {2026: 52 * 50},
+                    "carer_support_payment": {2026: paid},
+                    "carer_additional_people_count": {2026: 1},
+                }
+                for name, paid in [("a", 13 * 36.45), ("b", 26 * 86.45)]
+            },
+            "benunits": {"b": {"members": ["a", "b"]}},
+            "households": {"h": {"members": ["a", "b"], "country": {2026: "ENGLAND"}}},
+        }
+    )
+    assert sim.calculate("carer_additional_person_payment", 2026) == pytest.approx(
+        [13 * 10.40, 26 * 10.40], abs=0.01
+    )

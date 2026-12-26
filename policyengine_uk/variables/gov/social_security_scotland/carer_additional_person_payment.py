@@ -41,7 +41,9 @@ class carer_additional_person_payment(Variable):
         )
         net_rate = annual_net / WEEKS_IN_YEAR
         safe_rate = where(rate > 0, rate, 1)
-        estimated = paid / where(net_rate > 0, net_rate, safe_rate)
+        # Allow £1 for rounding when checking whether constant overlap fits.
+        constant = (net_rate > 0) & (paid <= annual_net + 1)
+        estimated = paid / where(constant, net_rate, safe_rate)
         full_award = (gross == full) & (paid == gross - overlap)
         estimated = where(
             (gross > 0) & (gross < full),
