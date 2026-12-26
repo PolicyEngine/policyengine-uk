@@ -10,8 +10,9 @@ The national-average age-group funding table remains an annual valuation
 proxy, sampled once for the model year, not a provider fee or term calendar.
 The qualifying age band is shared by all hours funded in a term. The
 working-parent hours and minimum age are read once for each term, since the
-law has changed them on 1 September (2017, 2024 and 2025). Family
-eligibility/take-up stay annual.
+law has changed them on 1 September (2017, 2024 and 2025). Family take-up
+stays annual, and so does family eligibility, except where Universal Credit for
+some months of 2021-22 decides it (family_eligible_terms).
 
 Existing explicitly supplied annual shares or amounts have no term identity.
 Their complete original calculation remains authoritative; these helpers do
@@ -26,7 +27,12 @@ from policyengine_core.model_api import MONTHS_IN_YEAR
 
 from policyengine_uk.utils.dates import add_months_to_yyyymmdd, birth_day, term_starts
 from policyengine_uk.utils.supplied_inputs import supplied_input
+from policyengine_uk.utils.uc_award_periods import in_each_part_of_the_year
 
+
+# The assessment periods, from 0 for the one that starts on 6 April, that hold
+# the start of the summer, autumn and spring terms.
+PERIODS_AT_TERM_STARTS = (0, 4, 8)
 
 LEGACY_CHILDCARE_INPUTS = (
     "early_years_term_share_before_school",
@@ -127,6 +133,34 @@ def targeted_childcare_terms(person, period, parameters) -> tuple:
     )
 
 
+def family_eligible_terms(person, period, parameters, variable) -> tuple:
+    """Whether the family meets ``variable``, a yearly condition, as each term
+    starts. Universal Credit for some months of the year meets it only in a term
+    that starts in one of them."""
+    families = person.simulation.populations["benunit"]
+    eligible = person.benunit(variable, period)
+    found = in_each_part_of_the_year(
+        families, period, parameters, variable, lambda: families(variable, period)
+    )
+    if found is None:
+        return (eligible,) * len(PERIODS_AT_TERM_STARTS)
+    people, parts = found
+    return tuple(
+        np.where(
+            people,
+            families.project(
+                next(
+                    values
+                    for first, length, values in parts
+                    if first <= number < first + length
+                )
+            ).astype(bool),
+            eligible,
+        )
+        for number in PERIODS_AT_TERM_STARTS
+    )
+
+
 def childcare_term_value(person, period, parameters, component: str):
     """Compute one native component without adding unrelated award dependencies."""
     p = parameters(period).gov.dfe
@@ -134,7 +168,9 @@ def childcare_term_value(person, period, parameters, component: str):
     count = len(starts)
     born = birth_day(person, period)
     school = _school_terms(person, period, starts)
-    participating = person.benunit("extended_childcare_entitlement_eligible", period)
+    participating = family_eligible_terms(
+        person, period, parameters, "extended_childcare_entitlement_eligible"
+    )
     child_hours = person("max_free_entitlement_hours_used", period)
     used_annual = child_hours * p.weeks_per_year
     universal_hours = (
@@ -154,16 +190,18 @@ def childcare_term_value(person, period, parameters, component: str):
         working_hours = tuple(
             np.minimum(weekly_hours, usage_cap)
             * (p.weeks_per_year / count)
-            * (in_school_term & participating & qualifying)
-            for weekly_hours, in_school_term in zip(
-                working_parent_term_hours(person, period, parameters), school
+            * (in_school_term & family_participating & qualifying)
+            for weekly_hours, in_school_term, family_participating in zip(
+                working_parent_term_hours(person, period, parameters),
+                school,
+                participating,
             )
         )
 
     universal_terms = tuple(np.zeros(person.count, dtype=bool) for _ in starts)
     targeted_terms = targeted_childcare_terms(person, period, parameters)
     universal_eligible = np.zeros(person.count, dtype=bool)
-    targeted_eligible = np.zeros(person.count, dtype=bool)
+    targeted_eligible = tuple(np.zeros(person.count, dtype=bool) for _ in starts)
     if component in ("universal", "extended"):
         universal_terms = universal_childcare_terms(person, period, parameters)
         universal_eligible = person("universal_childcare_entitlement_eligible", period)
@@ -174,8 +212,8 @@ def childcare_term_value(person, period, parameters, component: str):
         component == "universal"
         and any(np.any(u & t) for u, t in zip(universal_terms, targeted_terms))
     ):
-        targeted_eligible = person.benunit(
-            "targeted_childcare_entitlement_eligible", period
+        targeted_eligible = family_eligible_terms(
+            person, period, parameters, "targeted_childcare_entitlement_eligible"
         )
     claims_universal = (
         person.benunit("would_claim_universal_childcare", period)
@@ -187,10 +225,14 @@ def childcare_term_value(person, period, parameters, component: str):
         if component == "targeted"
         else False
     )
+    # A child who has a targeted place keeps it (SI 2014/2147 reg 3(2)(b): an
+    # eligible child on or after the date in reg 3(4)).
+    has_place = np.zeros(person.count, dtype=bool)
     value = np.zeros(person.count, dtype=np.float64)
     for index, start in enumerate(starts):
         rate = _scale_in_term(p.childcare_funding_rate, born, start)
-        target = targeted_terms[index] & targeted_eligible
+        target = targeted_terms[index] & (targeted_eligible[index] | has_place)
+        has_place = has_place | target
         universal = universal_terms[index] & universal_eligible
         target_value = targeted_hours * target * rate
         universal_value = universal_hours * universal * rate
