@@ -1,5 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.variables.household.demographic.country import Country
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     legacy_applicable_income_tax,
 )
@@ -19,9 +18,9 @@ class income_support_applicable_income(Variable):
         "war pensions and guaranteed income payments, "
         "and the Schedule 8 earnings disregard, "
         "which is capped at net earnings (income_support_earnings_disregard). "
-        "Only in Great Britain does the model count IIDB, SDA, Maternity "
+        "Only for working-age families in Great Britain does the model count IIDB, SDA, Maternity "
         "Allowance, war pensions and guaranteed income payments and cap "
-        "the combined disregards at £20 a week. Northern Ireland keeps "
+        "the combined disregards at £20 a week. Elsewhere the model keeps "
         "the £10 weekly Widowed Parent's Allowance disregard alone. "
         "Child maintenance is disregarded. Income derived from capital, such "
         "as rent from property, interest and dividends, is treated as capital "
@@ -91,21 +90,27 @@ class income_support_applicable_income(Variable):
             "spousal_maintenance_income",
         ]
         income = add_for_members(benunit, period, INCOME_COMPONENTS, members)
-        country = benunit.household("country", period)
-        in_great_britain = (
-            (country == Country.ENGLAND)
-            | (country == Country.SCOTLAND)
-            | (country == Country.WALES)
+        applies = benunit("income_support_counts_untaxed_benefits", period)
+        # Reg 38(11): losses cannot offset other earnings. Otherwise the
+        # new premium can turn an unrecognised loss into a larger overpayment.
+        losses = benunit.sum(
+            max_(0, -person("self_employment_income", period)) * members
         )
-        # Reg 40 counts these untaxed benefits. Reported IIDB and war
-        # pensions do not separate Sch 9 paras 8-9 mobility or attendance.
-        # Sch 9 para 54 applies before the weekly and family limits.
+        income += where(applies, losses, 0)
+        # Sch 9 paras 8 and 54 apply before the weekly and family limits.
         widow_pension = max_(
             0,
             person("war_widows_pension", period)
             - max_(0, person("war_widows_supplementary_pension", period)),
         )
-        afcs = max_(0, person("afcs", period))
+        afcs = max_(
+            0,
+            person("afcs", period)
+            - max_(0, person("war_pension_mobility_supplement", period)),
+        )
+        guaranteed = min_(
+            afcs, max_(0, person("afcs_guaranteed_income_payment", period))
+        )
         for payment in (
             max_(0, person("iidb", period)),
             max_(0, person("sda", period)),
@@ -113,7 +118,7 @@ class income_support_applicable_income(Variable):
             afcs,
             widow_pension,
         ):
-            income += where(in_great_britain, benunit.sum(payment * members), 0)
+            income += where(applies, benunit.sum(payment * members), 0)
         bi = parameters(period).gov.contrib.ubi_center.basic_income
         if bi.interactions.include_in_means_tests:
             income += add_for_members(benunit, period, ["basic_income"], members)
@@ -129,23 +134,23 @@ class income_support_applicable_income(Variable):
         )
         income += add_for_members(benunit, period, ["social_security_income"], members)
         # Sch 9 para 16: one disregard per payment per adult. As for
-        # Pension Credit, afcs combines war disablement pensions and
-        # guaranteed income payments. Only WPA is in social_security_income.
+        # Pension Credit, afcs can include both payments. Separate only
+        # independently qualifying amounts identified within the total.
         per_payment = IS.means_test.widowed_parents_allowance_disregard * WEEKS_IN_YEAR
         disregarded = benunit.empty_array()
-        for payment in (afcs, widow_pension):
+        for payment in (afcs - guaranteed, guaranteed, widow_pension):
             disregarded += benunit.sum(min_(payment, per_payment) * members)
         # Undo negative WPA already included in taxable income before
-        # applying the family cap. Leave NI’s uncapped calculation intact.
+        # applying the family cap. Keep the previous calculation elsewhere.
         wpa = person("widowed_parents_allowance", period)
-        income += where(in_great_britain, benunit.sum(max_(0, -wpa) * members), 0)
+        income += where(applies, benunit.sum(max_(0, -wpa) * members), 0)
         wpa_disregard = benunit.sum(min_(max_(0, wpa), per_payment) * members)
-        ni_disregard = benunit.sum(min_(wpa, per_payment) * members)
+        previous_disregard = benunit.sum(min_(wpa, per_payment) * members)
         disregarded += wpa_disregard
         # Para 36 caps the family total, including student disregards not
         # modelled here. Annual inputs cannot identify para 37 payment dates.
         family_limit = IS.means_test.family_disregard_limit * WEEKS_IN_YEAR
-        income -= where(in_great_britain, min_(disregarded, family_limit), ni_disregard)
+        income -= where(applies, min_(disregarded, family_limit), previous_disregard)
         income += benunit("income_support_tariff_income", period)
         income -= tax
         # IS Regs 1987 reg 36(3)(b) and reg 38(1)(b)(ii), (3)(c) and (9)(b).

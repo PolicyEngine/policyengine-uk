@@ -8,7 +8,7 @@ class war_widows_supplementary_pension(Variable):
     documentation = (
         "The part of war_widows_pension exempt under Schedule 9 paragraph 54, "
         "including the supplementary pension under article 23(2) of the "
-        "Service Pensions Order 2006. Enter it within the gross pension too."
+        "Service Pensions Order 2006. Include it in the gross pension. If omitted, Income Support assumes no supplementary pension."
     )
     definition_period = YEAR
     unit = GBP
