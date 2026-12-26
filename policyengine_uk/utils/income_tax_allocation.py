@@ -392,6 +392,7 @@ PENNY = 0.01
 # its entry here leaves an error no rounding explains, and the person keeps
 # the room.
 SUMS = {
+    "relievable_investment_gifts": (("charitable_investment_gifts",), (), True, ()),
     "net_income": (
         ("net_income_before_trade_loss_relief",),
         ("trade_loss_relief_against_general_income",),

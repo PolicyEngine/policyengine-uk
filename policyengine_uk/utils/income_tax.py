@@ -305,7 +305,7 @@ def personal_reliefs_for_income_tax(
 
 def step_2_reliefs(person, period):
     # Trade loss relief is already deducted in net income.
-    return add(person, period, ["charitable_investment_gifts", "other_deductions"])
+    return add(person, period, ["relievable_investment_gifts", "other_deductions"])
 
 
 def non_pension_reliefs_at_step_3(person, period):
@@ -376,12 +376,38 @@ def step_3_income(person, period, parameters):
     )
 
 
-def net_income_from_adjusted_net_income(person, period, adjusted_net_income):
+def income_after_trade_losses(person, period):
+    return np.maximum(
+        0,
+        person("net_income_before_trade_loss_relief", period)
+        - person("trade_loss_relief_against_general_income", period),
+    )
+
+
+def investment_gift_relief(person, period, parameters, income=None):
+    """ITA 2007 s.25(4): only income left after employee relief is available."""
+    gifts = person("relievable_investment_gifts", period)
+    if not np.any(gifts):
+        return gifts
+    if income is None:
+        # Supplied ANI cannot reveal how much income a gift exhausted.
+        # Without independent evidence of income, restore no gift.
+        income = income_after_trade_losses(person, period)
+    available = np.maximum(
+        0, income - employee_pension_relief(person, period, parameters)
+    )
+    return np.minimum(gifts, available)
+
+
+def net_income_from_adjusted_net_income(
+    person, period, adjusted_net_income, gift_relief
+):
     """Restore the model's pre-allowance base from supplied s.58 ANI."""
     return (
         adjusted_net_income
         + person("gift_aid_grossed_up", period)
         + person("pension_contributions_relief", period)
+        + gift_relief
     )
 
 
