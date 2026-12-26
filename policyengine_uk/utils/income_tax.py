@@ -90,8 +90,9 @@ def extra_allowance_born_before_1938(person, period, parameters, *, ani=None):
         entitled &= ~covered
     # Removing earnings must not create a higher allowance where the
     # actual income has already exhausted it.
-    entitled &= getattr(person.simulation, "_age_allowance_available", True)
-    return np.where(entitled, max_(0, higher - ordinary), 0)
+    extra = np.where(entitled, max_(0, higher - ordinary), 0)
+    held = getattr(person.simulation, "_age_allowance_available", None)
+    return extra if held is None else np.minimum(extra, held)
 
 
 def personal_allowance_before_election(person, period, parameters, *, ani=None):
@@ -121,10 +122,7 @@ def age_allowance_affects_profit_tax(person, period, parameters):
     higher = extra_allowance_born_before_1938(person, period, parameters) > 0
     if not higher.any():
         return higher
-    elects = statutory_marriage_allowance_value(
-        person, "makes_marriage_allowance_election", period
-    )
-    return higher | person.benunit.any(higher & elects)
+    return person.benunit.any(higher)
 
 
 def supplied_tax_input(person, name, period):

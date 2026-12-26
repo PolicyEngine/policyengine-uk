@@ -164,7 +164,7 @@ def person_variable_with_inputs(simulation, period, inputs, output, *, recalcula
             people = simulation.populations["person"]
             parameters = simulation.tax_benefit_system.parameters
             branch._age_allowance_available = (
-                extra_allowance_born_before_1938(people, period, parameters) > 0
+                extra_allowance_born_before_1938(people, period, parameters)
             )
             # A change of earnings cannot create or undo an election.
             # This also fixes the tax left on the partner's pension for CTR.
