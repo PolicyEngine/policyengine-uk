@@ -50,7 +50,18 @@ the allowance and still has limited capability for work, so keep
 `esa_contrib_assessed_conditions_met` at `true` and enter the weeks. Housing
 Benefit and Council Tax Reduction then give no disability premium for a hospital
 stay, the person can't get Income Support, and the childcare schemes still count
-the parent as unable to work. An award of any length counts for the whole year.
+the parent as unable to work. In these rules an award of any length counts
+for the whole year.
+
+For an otherwise qualifying young person, a positive calculated award
+removes only its weeks from Child Benefit and the Pension Credit child
+addition. Universal Credit uses the same fraction of the year for child
+amounts because the weeks do not identify individual assessment periods.
+For example, one week leaves 51 × £26.05 = £1,328.55 Child Benefit for an
+only child in 2025-26. A younger sibling can move up during the exclusion.
+If siblings both receive ESA, the model assumes their awards start together.
+A positive reported award still excludes the whole year. A nil payment
+alone excludes no weeks.
 
 Universal Credit takes over the decision about the person's group:
 
@@ -125,7 +136,7 @@ Some facts need their own input:
 ## Sources
 
 - Universal Credit Regulations 2013, [regulation 66](https://www.legislation.gov.uk/uksi/2013/376/regulation/66) and [regulation 67](https://www.legislation.gov.uk/uksi/2013/376/regulation/67).
-
+- Child Benefit (General) Regulations 2006, [regulation 8](https://www.legislation.gov.uk/uksi/2006/223/regulation/8), Universal Credit Regulations 2013, [regulation 5](https://www.legislation.gov.uk/uksi/2013/376/regulation/5) and State Pension Credit Regulations 2002, [regulation 4A](https://www.legislation.gov.uk/uksi/2002/1792/regulation/4A).
 - Welfare Reform Act 2007, [section 1A](https://www.legislation.gov.uk/ukpga/2007/5/section/1A) and [section 2](https://www.legislation.gov.uk/ukpga/2007/5/section/2).
 - Universal Credit Regulations 2013, [regulation 28](https://www.legislation.gov.uk/uksi/2013/376/regulation/28), [regulation 39](https://www.legislation.gov.uk/uksi/2013/376/regulation/39) and [regulation 40](https://www.legislation.gov.uk/uksi/2013/376/regulation/40).
 - Social Security (Credits) Regulations 1975, [regulation 8B](https://www.legislation.gov.uk/uksi/1975/556/regulation/8B).

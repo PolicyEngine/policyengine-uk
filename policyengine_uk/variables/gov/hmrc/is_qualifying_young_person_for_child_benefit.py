@@ -7,6 +7,8 @@ class is_qualifying_young_person_for_child_benefit(Variable):
     entity = Person
     label = "Qualifying young person for Child Benefit"
     documentation = (
+        "A partial year of calculated contributory ESA leaves the person "
+        "eligible for the remaining weeks if otherwise qualified. "
         "A person aged 16 to 19 who meets any of the conditions in Child "
         "Benefit (General) Regulations 2006 regs 3 to 7 (reg. 2(2): a "
         "qualifying young person until the last of them ceases to be met) "

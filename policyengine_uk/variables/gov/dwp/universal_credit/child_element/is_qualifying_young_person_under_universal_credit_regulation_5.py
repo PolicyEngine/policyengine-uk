@@ -7,6 +7,8 @@ class is_qualifying_young_person_under_universal_credit_regulation_5(Variable):
     entity = Person
     label = "Qualifying young person under Universal Credit Regulations reg. 5"
     documentation = (
+        "A partial year of calculated contributory ESA leaves the person "
+        "eligible for the remaining weeks if otherwise qualified. "
         "A person aged 16 to 19 who is either before the 1 September following "
         "their 16th birthday, whatever their education (reg. 5(1)(a)), or in "
         "non-advanced education or approved training that meets the entry and "
