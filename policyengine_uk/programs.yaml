@@ -159,7 +159,7 @@ programs:
     variable: alcohol_duty
     budget: tax
     parameter_prefix: gov.hmrc.alcohol_duty
-    verified_start_year: 2024
+    verified_start_year: 2015
     verified_end_year: 2026
     notes: Household quantities and strengths, including draught relief. Excludes small producer relief and population imputation.
 
@@ -527,16 +527,16 @@ programs:
 
   - id: child_maintenance_service
     name: Child Maintenance Service
-    full_name: GB 2012-scheme Child Maintenance Service basic-rate component
+    full_name: GB 2012-scheme Child Maintenance Service weekly rate
     category: Other
     agency: DWP
     status: partial
     coverage: Great Britain
-    variable: child_maintenance_service_basic_rate_weekly_component
+    variable: child_maintenance_service_weekly_rate
     parameter_prefix: gov.dwp.child_maintenance_service
     verified_start_year: 2026
     verified_end_year: 2026
-    notes: Optional unrounded weekly basic/basic-plus component from explicit assessed route, income and child-count facts for 2026 snapshots only. Separate availability distinguishes missing or unsupported facts. Not a final maintenance award, reported payment or government expenditure; reported maintenance inputs and all income and budget totals are unchanged.
+    notes: Optional unrounded weekly nil, flat, reduced or basic rate from explicit assessed route, income and child-count facts for 2026 snapshots only. A separate variable takes off shared care. Separate availability distinguishes missing or unsupported facts. Not a final maintenance award, reported payment or government expenditure; reported maintenance inputs and all income and budget totals are unchanged.
 
   - id: education_maintenance_allowance
     name: Education Maintenance Allowance
@@ -951,7 +951,7 @@ programs:
     variable: best_start_grant
     budget: benefit
     parameter_prefix: gov.social_security_scotland.best_start_grant
-    verified_start_year: 2024
+    verified_start_year: 2018
     notes: Annual approximation of Pregnancy and Baby, Early Learning and School Age Payments. Claim history is outside the model.
 
   - id: best_start_foods
@@ -964,8 +964,8 @@ programs:
     variable: best_start_foods
     budget: benefit
     parameter_prefix: gov.social_security_scotland.best_start_foods
-    verified_start_year: 2024
-    notes: Annual value of restricted food support under the rules from February 2024.
+    verified_start_year: 2019
+    notes: Annual value of restricted food support from August 2019, with the income limits that applied until February 2024.
 
   - id: child_winter_heating_payment
     name: Child Winter Heating Payment
@@ -1354,6 +1354,12 @@ budget_terms:
     kind: reform_measure
     notes: A hypothetical benefit, zero unless a reform sets its amount.
 
+  - variable: northern_ireland_benefit_cap_payment
+    name: Northern Ireland benefit cap payment
+    budget: benefit
+    kind: programme
+    notes: Welfare Supplementary Payment equal to the benefit cap's reduction, for families with children. Not yet in the coverage list.
+
   - variable: scottish_benefit_cap_mitigation
     name: Scottish benefit cap mitigation
     budget: benefit
@@ -1472,3 +1478,4 @@ budget_order:
     - education_maintenance_allowance
     - armed_forces_independence_payment
     - northern_ireland_energy_payment
+    - northern_ireland_benefit_cap_payment

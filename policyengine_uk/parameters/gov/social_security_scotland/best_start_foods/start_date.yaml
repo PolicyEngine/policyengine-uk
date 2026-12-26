@@ -1,0 +1,9 @@
+description: Social Security Scotland gives Best Start Foods from this date, written as YYYYMMDD.
+values:
+  2019-04-06: 20190812
+metadata:
+  unit: date
+  label: Best Start Foods start date
+  reference:
+    - title: The Welfare Foods (Best Start Foods) (Scotland) Regulations 2019, regulation 1(2)
+      href: https://www.legislation.gov.uk/ssi/2019/193/regulation/1
