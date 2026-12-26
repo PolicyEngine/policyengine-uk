@@ -6,7 +6,7 @@ from policyengine_uk import Simulation
 SMI = "support_for_mortgage_interest_"
 
 
-def loans(families, homes, year=2026, region="SOUTH_EAST"):
+def loans(families, homes, year=2026, region="SOUTH_EAST", reform=None):
     people, units, households = {}, {}, {}
     for name, age, debt, person, family in families:
         people[name] = {
@@ -28,7 +28,8 @@ def loans(families, homes, year=2026, region="SOUTH_EAST"):
             "mortgage_debt": {year: 200_000},
         }
     sim = Simulation(
-        situation=dict(people=people, benunits=units, households=households)
+        situation=dict(people=people, benunits=units, households=households),
+        reform=reform,
     )
     return sim.calculate(SMI + "loan", year).tolist()
 
@@ -334,3 +335,34 @@ def test_partner_is_not_a_non_dependant_at_esa_closure():
         }
     )
     assert sim.calculate(SMI + "loan", 2026).item() == pytest.approx(224.21, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "report",
+    ["income_support_reported", "jsa_income_reported", "child_tax_credit_reported"],
+)
+@pytest.mark.parametrize(
+    "region, debt, days",
+    [
+        ("SOUTH_EAST", 26_000, 86),
+        ("SOUTH_EAST", 57_000, 86),
+        ("SOUTH_EAST", 200_000, 86),
+        ("NORTHERN_IRELAND", 200_000, 178),
+    ],
+)
+def test_esa_owner_with_under_25_on_uc_all_year(report, region, debt, days):
+    owner = esa_family("owner", 50, debt)
+    adult = ("adult", 24, 0, {report: 3700}, {"would_claim_uc_at_legacy_closure": True})
+    # ESA Schedule 6 paragraph 19(7)(ha) exempts the adult on every payable day.
+    loan = loans([owner, adult], [["owner", "adult"]], region=region)[0]
+    assert loan == pytest.approx(round(debt * 0.0366 * days / 365, 2), abs=0.01)
+
+
+def test_esa_owner_with_reformed_closure_on_1_january_2028():
+    families = [esa_family("owner", 50, 200_000), esa_family("adult", 24)]
+    reform = {
+        "gov.dwp.ESA.income.awards_payable.great_britain": {"2026-07-01.2027-12-31": 1}
+    }
+    # The adult moves to UC only after the owner's 270 payable days.
+    loan = loans(families, [["owner", "adult"]], 2027, reform=reform)[0]
+    assert loan == pytest.approx(4_590.05, abs=0.01)
