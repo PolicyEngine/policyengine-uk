@@ -1,0 +1,26 @@
+description: In Northern Ireland, a person entitled to any of these benefits is not entitled to Attendance Allowance.
+metadata:
+  economy: false
+  label: Attendance Allowance excluding benefits in Northern Ireland
+  period: year
+  unit: list
+  propagate_metadata_to_children: true
+  reference:
+    - title: Social Security Contributions and Benefits (Northern Ireland) Act 1992 s. 64
+      href: https://www.legislation.gov.uk/ukpga/1992/7/section/64
+    - title: Social Security Contributions and Benefits (Northern Ireland) Act 1992 s. 64, as at 6 April 2015
+      href: https://www.legislation.gov.uk/ukpga/1992/7/section/64/2015-04-06
+values:
+  # The model reads each year on 30 April, so a change after that counts from the
+  # next year: personal independence payment from 2017-18.
+  2013-04-08:
+    - dla_sc
+  # S. 64(1A), inserted by SI 2015/2006 Schedule 9 paragraph 4 on 2 May 2016.
+  2016-05-02:
+    - pip
+    - dla_sc
+  # S. 64(1A)(aa), inserted by SI 2024/1048 article 5 on 21 October 2024.
+  2024-10-21:
+    - pip
+    - adult_disability_payment
+    - dla_sc
