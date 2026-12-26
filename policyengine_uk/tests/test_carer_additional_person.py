@@ -84,6 +84,67 @@ def test_known_award_weeks(weeks, payable, expected):
     )
 
 
+@pytest.mark.parametrize(
+    "weeks, inputs, expected",
+    [
+        (1, dict(age=72, state_pension=51 * 86.45), 10.40),
+        (2, dict(age=72, state_pension=50 * 86.45), 20.80),
+        (
+            1,
+            dict(
+                age=72,
+                state_pension=12 * 86.45,
+                carer_support_payment_pre_overlap=13 * 86.45,
+            ),
+            10.40,
+        ),
+        (
+            1,
+            dict(
+                country="ENGLAND",
+                age=72,
+                state_pension=52 * 86.45,
+                carer_support_payment=86.45,
+            ),
+            10.40,
+        ),
+        (0, {}, 0),  # Additional care ended before the award.
+        (1, {}, 10.40),  # Additional care began in the last week.
+        (25, dict(employment_income=7800), 260.00),
+        (52, {}, 540.80),
+    ],
+)
+def test_payable_weeks_within_year(weeks, inputs, expected):
+    sim = household(1, carer_additional_person_weeks=weeks, **inputs)
+    assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
+        expected
+    )
+
+
+@pytest.mark.parametrize(
+    "pension, paid, expected",
+    [
+        (86.44, 0.02, 20.80),
+        (86.45, 86.45, 10.40),
+        (86.45, 172.90, 20.80),
+        (86.46, 86.45, 10.40),
+    ],
+)
+def test_mover_estimate_at_full_annual_overlap(pension, paid, expected):
+    # At or above full overlap the pension cannot have been constant
+    # during the reported payment. Estimate using unreduced paid weeks.
+    sim = household(
+        1,
+        country="ENGLAND",
+        age=72,
+        state_pension=52 * pension,
+        carer_support_payment=paid,
+    )
+    assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
+        expected
+    )
+
+
 def test_payment_flows_to_cash_totals_once():
     before, after = (household(n, private_pension_income=16000) for n in (0, 1))
     for name in (

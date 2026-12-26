@@ -34,7 +34,12 @@ class carer_additional_person_payment(Variable):
         # positive gross award therefore supplies its own duration.
         full = np.asarray(rate * WEEKS_IN_YEAR, dtype=gross.dtype)
         # Recover pennies before subtraction, especially near full overlap.
-        net_rate = rate - np.round(overlap.astype(float), 2) / WEEKS_IN_YEAR
+        # Compare annual amounts before division: £4,495.40 / 52 can
+        # round just below £86.45 and turn one reported week into 52.
+        annual_net = np.round(rate * WEEKS_IN_YEAR, 2) - np.round(
+            overlap.astype(float), 2
+        )
+        net_rate = annual_net / WEEKS_IN_YEAR
         safe_rate = where(rate > 0, rate, 1)
         estimated = paid / where(net_rate > 0, net_rate, safe_rate)
         full_award = (gross == full) & (paid == gross - overlap)
