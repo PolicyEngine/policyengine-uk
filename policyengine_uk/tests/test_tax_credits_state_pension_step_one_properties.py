@@ -30,8 +30,9 @@ Properties, for any family:
    working tax credit gained.
 5. In 2025-26, with no tax credit awards, every award and Pension Credit
    equal the previous formula's.
-6. Every component of social_security_income is counted exactly once: the
-   State Pension and Widowed Parent's Allowance (both ITEPA s.577 pensions) in
+6. Every component of social_security_income except Carer's Allowance
+   Supplement, which tax credits ignore, is counted exactly once: the State
+   Pension and Widowed Parent's Allowance (both ITEPA s.577 pensions) in
    step one, the rest in step two.
 """
 
@@ -366,7 +367,10 @@ def test_social_security_income_is_counted_once():
     # income, not social security income. Every other component of the model's
     # social_security_income is reg 7 social security income. A new component
     # must be classified here.
-    components = set(social_security_income.adds)
+    # Carer's Allowance Supplement is taxed, but it is paid under section 81 of
+    # the Social Security (Scotland) Act 2018, which reg 7(1) doesn't list.
+    components = set(social_security_income.adds) - {"carers_allowance_supplement"}
+    assert "carers_allowance_supplement" not in tc.SOCIAL_SECURITY_INCOME
     assert ITEPA_S577_PENSIONS <= set(tc.STEP_ONE_INCOME)
     assert not ITEPA_S577_PENSIONS & set(tc.SOCIAL_SECURITY_INCOME)
     assert components == set(tc.SOCIAL_SECURITY_INCOME) | ITEPA_S577_PENSIONS
