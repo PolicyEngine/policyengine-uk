@@ -36,6 +36,8 @@ class cost_of_living_support_payment(Variable):
                 "cost_of_living_disability_payment",
             ],
         )
+        if pensioners.amount == 0:
+            return unit_and_person_payments
         on_pensioner_benefit = (
             add(household, period, pensioners.qualifying_benefits) > 0
         )

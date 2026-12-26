@@ -183,6 +183,14 @@ def test_a_nil_household_payment_overrides_the_members():
     assert simulation.calculate("cost_of_living_support_payment", 2022)[0] == 0
 
 
+def test_unpaid_year_does_not_calculate_winter_fuel_payment():
+    simulation = simulate(
+        [[[on_credit(70)]]], 2024, facts={"winter_fuel_allowance": 200}
+    )
+    assert simulation.calculate("cost_of_living_support_payment", 2024)[0] == 0
+    assert "winter_fuel_payment" not in simulation.get_known_variables()
+
+
 def test_reforms_scale_and_abolish_it():
     path = "gov.treasury.cost_of_living_support.pensioners"
     units = [[on_credit(70)], [not_on_credit(70)]]
