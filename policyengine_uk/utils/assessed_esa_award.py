@@ -51,13 +51,44 @@ def assessed_award_weeks(person, period):
     # A single rate cannot displace a report covering a birthday, a
     # pension change, or the 2017 transition and savings provisions.
     age = person("age", period)
+    weekly = person("esa_contrib_assessed_weekly_pension", period)
+    annual = person("private_pension_income", period)
+    in_hospital = person(
+        "would_receive_aa_or_dla_care_but_for_hospital_stay", period
+    ) | person(
+        "would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay", period
+    )
+    disregard = person.simulation.tax_benefit_system.parameters(
+        period
+    ).gov.dwp.ESA.contrib.pension_disregard
+    above_limit = annual > WEEKS_IN_YEAR * disregard
+    missing_weekly = weekly < 0
+    if above_limit.any() and not is_supplied_input(
+        person, "esa_contrib_assessed_weekly_pension", period, weekly
+    ):
+        # A weekly amount carried forward from another year is not an entry.
+        missing_weekly = True
+    keep_report = (
+        # The annual pension cannot tell us the weekly deduction.
+        (missing_weekly & above_limit)
+        # Housing Benefit lacks the components replacing the hospital premium.
+        | (in_hospital & ((support > 0) | (period.start.year < 2017)))
+        # The model cannot apportion overlapping personal benefits (SI 1979/597 reg 4).
+        | (person("widowed_parents_allowance", period) > 0)
+        | (person("maternity_allowance", period) > 0)
+    )
     ambiguous = (
         ((assessment > 0) & ((age == 24) | (age == 25)))
         | ((work > 0) & (period.start.year >= 2017))
-        | (person("esa_contrib_assessed_weekly_pension", period) > 0)
-        | (person("private_pension_income", period) > 0)
+        | (weekly > 0)
+        | (annual > 0)
     )
-    use = has_award & full & ~(ambiguous & (person("esa_contrib_reported", period) > 0))
+    use = (
+        has_award
+        & full
+        & ~keep_report
+        & ~(ambiguous & (person("esa_contrib_reported", period) > 0))
+    )
     assessment = min_(assessment, WEEKS_IN_YEAR)
     remaining = WEEKS_IN_YEAR - assessment
     return use * min_(support, remaining), use * min_(work, remaining), use * assessment

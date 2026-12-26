@@ -393,10 +393,9 @@ def with_pension(pension, **facts):
     return claimant(pension=pension, private_pension_income=52 * pension, **facts)
 
 
-def test_a_pension_that_ends_the_payment_leaves_the_hospital_premium_out():
-    # In 2025-26 £140.55 a week is gone at a pension of 85 + 2 x 140.55 =
-    # £366.10. Limited capability for work rules the disability premium out on
-    # both sides (SI 2006/213 Sch 3 para 13(9)).
+def test_hospital_support_group_keeps_report_and_main_premiums():
+    # In law the missing support component and enhanced premium replace the
+    # disability premium (HB about £5,891 at £367 a week, SI 2006/213 Sch 3).
     homes = [
         (
             "SCOTLAND",
@@ -430,16 +429,16 @@ def test_a_pension_that_ends_the_payment_leaves_the_hospital_premium_out():
     def result(variable):
         return simulation.calculate(variable, 2025).tolist()
 
-    assert result("esa_contrib") == pytest.approx([2.60, 0, 0], abs=0.01)
-    assert result("has_own_esa_award") == [True, True, False]
+    assert result("esa_contrib") == pytest.approx([0, 0, 0], abs=0.01)
+    assert result("has_own_esa_award") == [False, False, False]
     assert result("housing_benefit_hospital_disability_premium") == pytest.approx(
-        [0, 0, 2_246.40], abs=0.01
+        [2_246.40] * 3, abs=0.01
     )
     assert result("council_tax_reduction_working_age_adult_premiums") == (
-        pytest.approx([0, 0, 2_246.40], abs=0.01)
+        pytest.approx([2_246.40] * 3, abs=0.01)
     )
     assert result("housing_benefit") == pytest.approx(
-        [3_560.82, 3_535.13, 4_995.29], abs=0.02
+        [5_022.33, 4_995.29, 4_995.29], abs=0.01
     )
 
 
@@ -771,3 +770,45 @@ def test_tax_credit_income_needs_previous_year_comparison(inputs, expected):
     assert sim.calculate("working_tax_credit_pre_minimum", 2019)[0] == pytest.approx(
         expected, abs=0.01
     )
+
+
+@pytest.mark.parametrize("year", [2016, 2019, 2023, 2025, 2026])
+def test_missing_weekly_pension_and_overlaps_keep_the_report(year):
+    main, _, support, _ = RATES[year]
+    annual = 52 * (main + support)
+    people = []
+    for pension in (85, 85.01, 20000 / 52):
+        person = claimant(52, private_pension_income=52 * pension)
+        del person["esa_contrib_assessed_weekly_pension"]
+        people.append(person)
+    people.extend(
+        [
+            claimant(52, private_pension_income=20000, pension=0),
+            claimant(52, widowed_parents_allowance_reported=7527),
+            claimant(52, maternity_allowance_reported=5626),
+            claimant(51),
+            claimant(52),
+        ]
+    )
+    assert award(year, *people) == pytest.approx(
+        [annual, 0, 0, annual, 0, 0, 0, annual], abs=0.01
+    )
+
+
+@pytest.mark.parametrize("year", [2016, 2019, 2023, 2025, 2026])
+def test_hospital_fallback_depends_on_group_and_year(year):
+    main, _, support, _ = RATES[year]
+    patients = [
+        claimant(**facts, **{IN_HOSPITAL: True})
+        for facts in (dict(support=52), dict(work_related=52), dict(assessment=52))
+    ]
+    usual = 0 if year < 2017 else 52 * main
+    assert award(year, *patients, claimant(52)) == pytest.approx(
+        [0, usual, usual, 52 * (main + support)], abs=0.01
+    )
+
+
+def test_prior_year_pension_cannot_resolve_this_years_deduction():
+    person = claimant(52, private_pension_income=20000)
+    person["esa_contrib_assessed_weekly_pension"] = {2024: 0}
+    assert award(2025, person) == pytest.approx([0], abs=0.01)
