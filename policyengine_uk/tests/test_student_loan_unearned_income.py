@@ -189,7 +189,7 @@ def test_nothing_below_nil_or_over_the_balance():
 
 def test_plan_2_interest_reads_the_same_income():
     """Pay at the lower threshold of £29,385 in 2026/27, with RPI set to 3%. The
-    rate rises by 3 points over the £21,860 to the higher threshold."""
+    rate rises by 3 points over the £23,500 to the higher threshold of £52,885."""
     borrowers = [
         pay(29_385, savings_interest_income=interest, student_loan_plan="PLAN_2")
         for interest in (0, 2_000, 2_000.01, 2_001)
@@ -200,8 +200,20 @@ def test_plan_2_interest_reads_the_same_income():
     }
     rates = calculate(borrowers, variable="plan_2_interest_rate", reform=reform)
     added = [0, 0, 2_000.01, 2_001, 0]
-    expected = [0.03 + 0.03 * amount / 21_860 for amount in added]
+    expected = [0.03 + 0.03 * amount / 23_500 for amount in added]
     assert rates == pytest.approx(expected, abs=1e-8)
+
+
+def test_interest_of_500_is_left_out_of_the_2016_plan_2_rate():
+    """£23,000 of pay is £2,000 over the lower threshold of £21,000, and the higher
+    one is £41,000. RPI was 0.9% for five months and 1.6% for seven."""
+    borrower = pay(
+        23_000, age=30, savings_interest_income=500, student_loan_plan="PLAN_2"
+    )
+    rates = calculate([borrower], 2016, variable="student_loan_interest_rate")
+    expected = (5 * 0.009 + 7 * 0.016) / 12 + 0.03 * 2_000 / 20_000
+    assert expected == pytest.approx(0.01608333, abs=1e-8)
+    assert rates == pytest.approx([expected], abs=1e-8)
 
 
 def test_a_reform_to_the_limit():
