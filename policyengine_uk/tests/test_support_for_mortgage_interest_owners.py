@@ -382,3 +382,20 @@ def test_assessment_ends_without_uc_for_pension_credit_owner(region, debt, age, 
     assert loans([owner, adult], [["owner", "adult"]], year, region)[
         0
     ] == pytest.approx(expected, abs=0.01)
+
+
+@pytest.mark.parametrize("region", ["SOUTH_EAST", "NORTHERN_IRELAND"])
+@pytest.mark.parametrize("age", [24, 25])
+@pytest.mark.parametrize("year", [2025, 2026])
+@pytest.mark.parametrize(
+    "months, expected",
+    [(0, 1_830), (2, 3_050), (3, 3_660), (5, 4_880), (8, 6_710), (9, 7_320)],
+)
+def test_esa_wait_continues_on_move_to_uc(region, age, year, months, expected):
+    owner = esa_family("owner", age, 200_000)
+    owner[4]["would_claim_uc_at_legacy_closure"] = True
+    owner[4][SMI + "months_on_benefit"] = months
+    # £610 per month after nine months on ESA and UC together (regulation 21(5)).
+    assert loans([owner], [["owner"]], year, region)[0] == pytest.approx(
+        expected, abs=0.01
+    )

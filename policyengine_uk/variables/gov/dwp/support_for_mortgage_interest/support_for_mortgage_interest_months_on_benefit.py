@@ -21,10 +21,11 @@ class support_for_mortgage_interest_months_on_benefit(Variable):
         "Credit that ended less than a month before. The same goes for a "
         "claimant whose Universal Credit starts again within six months, or "
         "whose older benefit starts again within 52 weeks. "
-        "The model does not work out the wait "
-        "for someone who moved before it was over: regulation 21(5) sets 273 days "
-        "from the start of the older benefit, and GOV.UK says three months over "
-        "the two benefits together."
+        "For a move to Universal Credit at closure before the wait ends, enter "
+        "the months already served on the older benefit at the start of the year. "
+        "GOV.UK counts three months across both benefits. The model follows "
+        "regulation 21(5) and counts 273 days (39 weeks) from the start of the "
+        "older benefit."
     )
     definition_period = YEAR
     unit = "month"
