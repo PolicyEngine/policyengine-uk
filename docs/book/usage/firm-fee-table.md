@@ -197,6 +197,8 @@ from model year 2026.
 | `hmrc_penalties.senior_accounting_officer` | HM Revenue and Customs | flat | input: financial years for which the company failed to notify HMRC of its senior accounting officer | UK | 2009-07-21 | Finance Act 2009 Sch 46 para 7 |
 | `hmrc_penalties.cis_late_return_initial` | HM Revenue and Customs | flat | input: late CIS monthly returns | UK | 2026-12-24 | Finance Act 2009 Schedule 55 paragraphs 8 and 9 (returns under the Construction Industry Scheme), revised text read 24 December 2026 |
 | `hmrc_penalties.cis_late_return_2_months` | HM Revenue and Customs | flat | input: cIS monthly returns still outstanding after 2 months | UK | 2026-12-24 | Finance Act 2009 Schedule 55 paragraphs 8 and 9 (returns under the Construction Industry Scheme), revised text read 24 December 2026 |
+| `hmrc_penalties.sdlt_late_return_within_3_months` | HM Revenue and Customs | flat | input: sDLT returns delivered late but within three months of the filing date | England, Northern Ireland | 2026-12-24 | Finance Act 2003 Sch 10 para 3(2), revised text read 24 December 2026 |
+| `hmrc_penalties.sdlt_late_return_later` | HM Revenue and Customs | flat | input: sDLT returns delivered more than three months after the filing date | England, Northern Ireland | 2026-12-24 | Finance Act 2003 Sch 10 para 3(2), revised text read 24 December 2026 |
 | `hmrc_penalties.pillar_two_information_return_late_3_months` | HM Revenue and Customs | flat | input: pillar Two information returns submitted late but within three months | UK | 2026-12-24 | Finance (No. 2) Act 2023 Sch 14 paras 42 and 43, revised text read 24 December 2026 |
 | `hmrc_penalties.pillar_two_information_return_late_6_months` | HM Revenue and Customs | flat | input: pillar Two information returns submitted three to six months late | UK | 2026-12-24 | Finance (No. 2) Act 2023 Sch 14 paras 42 and 43, revised text read 24 December 2026 |
 | `hmrc_penalties.pillar_two_self_assessment_return_late_3_months` | HM Revenue and Customs | flat | input: pillar Two self-assessment returns or below-threshold notifications submitted late but within three months | UK | 2026-12-24 | Finance (No. 2) Act 2023 Sch 14 paras 42 and 43, revised text read 24 December 2026 |
@@ -269,6 +271,7 @@ from model year 2026.
 | `hmrc_penalties.ppt_late_payment_11_months` | HM Revenue and Customs | rate | input: plastic packaging tax still unpaid 11 months after the penalty date, in pounds | UK | 2023-04-01 | Finance Act 2009 Schedule 56 paragraph 3(1)(aza) and 3(4), inserted by F(No.2)A 2023 s.338 for accounting periods from 1 April 2023 |
 | `hmrc_penalties.dst_return_tax_geared` | HM Revenue and Customs | rate | input: unpaid Digital Services Tax on returns filed 18 months to 2 years after the end of the accounting period, in pounds | UK | 2020-04-01 | Finance Act 2020 Schedule 8 paragraph 53(2)(a); s.61(2)(a), first accounting periods from 1 April 2020 |
 | `hmrc_penalties.dst_return_tax_geared_over_2_years` | HM Revenue and Customs | rate | input: unpaid Digital Services Tax on returns filed more than 2 years after the end of the accounting period, in pounds | UK | 2020-04-01 | Finance Act 2020 Schedule 8 paragraph 53(2)(b); s.61(2)(a), first accounting periods from 1 April 2020 |
+| `hmrc_penalties.ccl_regulations_failure` | HM Revenue and Customs | flat | input: climate Change Levy return or payment failures penalised | UK | 2001-04-01 | Finance Act 2000 Schedule 6 paragraph 41(3), revised text read 24 December 2026 |
 | `hmrc_penalties.gift_aid_intermediary_records_failure` | HM Revenue and Customs | flat | input: gift Aid donor intermediary record-keeping failures | UK | 2017-04-06 | Donations to Charity (Gift Aid Declarations) Regulations 2016 (SI 2016/1195) reg 12(1) and (2), in force 6 April 2017 |
 | `hmrc_penalties.gift_aid_intermediary_record_not_produced` | HM Revenue and Customs | flat | input: gift Aid donor intermediary records not produced on notice | UK | 2017-04-06 | Donations to Charity (Gift Aid Declarations) Regulations 2016 (SI 2016/1195) reg 12(4), in force 6 April 2017 |
 | `hmrc_penalties.alcohol_wholesaler_contravention` | HM Revenue and Customs | flat | input: alcohol wholesaler registration contraventions | UK | 2015-10-01 | Wholesaling of Controlled Liquor Regulations 2015 (SI 2015/1516) reg 21(2), in force 1 October 2015 |
@@ -302,6 +305,7 @@ from model year 2026.
 | `companies_house_late_filing.public_3_to_6_months` | The Registrar of Companies | flat | input: accounts filed 3 to 6 months late by a public company (count a doubled penalty twice) | UK | 2009-02-01 | Companies (Late Filing Penalties) and Limited Liability Partnerships (Filing Periods and Late Filing Penalties) Regulations 2008 (SI 2008/497), reg 4 |
 | `companies_house_late_filing.public_over_6_months` | The Registrar of Companies | flat | input: accounts filed more than 6 months late by a public company (count a doubled penalty twice) | UK | 2009-02-01 | Companies (Late Filing Penalties) and Limited Liability Partnerships (Filing Periods and Late Filing Penalties) Regulations 2008 (SI 2008/497), reg 4 |
 | `uk_ets_penalties.excess_emissions` | The UK ETS regulator | flat | input: allowances not surrendered by the deadline | UK | 2025-04-30 | Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265), art 52; ONS D7BT |
+| `uk_ets_penalties.understatement` | The UK ETS regulator | flat | input: allowances of understated emissions | UK | 2025-04-30 | Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265), art 52; ONS D7BT |
 | `parking_england.band_1_higher_full` | The council | flat | input: band 1 higher-level penalty charge notices paid in full | UK | 2022-05-31 | SI 2022/71 Sch 3 Part 1 Table 1 |
 | `parking_england.band_1_higher_discounted` | The council | flat | input: band 1 higher-level penalty charge notices paid at the discount | UK | 2022-05-31 | SI 2022/71 Sch 3 Part 1 Table 1 |
 | `parking_england.band_1_higher_after_charge_certificate` | The council | flat | input: band 1 higher-level penalty charge notices paid after a charge certificate | UK | 2022-05-31 | SI 2022/71 Sch 3 Part 1 Table 1 |
@@ -335,12 +339,6 @@ from model year 2026.
 | `victim_surcharge_england_wales.fine_rate` | His Majesty's Courts and Tribunals Service | rate | input: fines of £5,000 or less imposed on the firm for offences from 16 June 2022, in pounds | UK | 2022-06-16 | Criminal Justice Act 2003 (Surcharge) Order 2012 (SI 2012/1696), art 6 and Schedule Table 3 (as substituted by SI 2022/584) |
 | `victim_surcharge_england_wales.fine_cap` | His Majesty's Courts and Tribunals Service | flat | input: fines above £5,000 imposed on the firm for offences from 16 June 2022 | UK | 2022-06-16 | Criminal Justice Act 2003 (Surcharge) Order 2012 (SI 2012/1696), art 6 and Schedule Table 3 (as substituted by SI 2022/584) |
 | `victim_surcharge_england_wales.conditional_discharge` | His Majesty's Courts and Tribunals Service | flat | input: conditional discharges ordered against the firm for offences from 16 June 2022 | UK | 2022-06-16 | Criminal Justice Act 2003 (Surcharge) Order 2012 (SI 2012/1696), art 6 and Schedule Table 3 (as substituted by SI 2022/584) |
-| `right_to_rent.lodger_first_breach` | The Home Office | flat | input: disqualified lodgers penalised (lodger, first breach) | UK | 2024-02-13 | Home Office, Code of practice for landlords and their agents: the right to rent scheme, 1 October 2026 (accessible HTML), Stage 3 table and Faster Payment Option |
-| `right_to_rent.lodger_first_breach_fast_payment` | The Home Office | flat | input: disqualified lodgers penalised (lodger, first breach, paid within 21 days) | UK | 2024-02-13 | Home Office, Code of practice for landlords and their agents: the right to rent scheme, 1 October 2026 (accessible HTML), Stage 3 table and Faster Payment Option |
-| `right_to_rent.lodger_repeat_breach` | The Home Office | flat | input: disqualified lodgers penalised (lodger, repeat breach) | UK | 2024-02-13 | Home Office, Code of practice for landlords and their agents: the right to rent scheme, 1 October 2026 (accessible HTML), Stage 3 table and Faster Payment Option |
-| `right_to_rent.occupier_first_breach` | The Home Office | flat | input: disqualified other occupiers penalised (other occupier, first breach) | UK | 2024-02-13 | Home Office, Code of practice for landlords and their agents: the right to rent scheme, 1 October 2026 (accessible HTML), Stage 3 table and Faster Payment Option |
-| `right_to_rent.occupier_first_breach_fast_payment` | The Home Office | flat | input: disqualified other occupiers penalised (other occupier, first breach, paid within 21 days) | UK | 2024-02-13 | Home Office, Code of practice for landlords and their agents: the right to rent scheme, 1 October 2026 (accessible HTML), Stage 3 table and Faster Payment Option |
-| `right_to_rent.occupier_repeat_breach` | The Home Office | flat | input: disqualified other occupiers penalised (other occupier, repeat breach) | UK | 2024-02-13 | Home Office, Code of practice for landlords and their agents: the right to rent scheme, 1 October 2026 (accessible HTML), Stage 3 table and Faster Payment Option |
 | `removed_vehicles.police_removal_on_road_upright_undamaged_le_3_5t` | The police or removal authority | flat | input: vehicles removed by the police, on road upright undamaged up to 3.5 tonnes | UK | 2023-04-06 | Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331 |
 | `removed_vehicles.police_removal_on_road_upright_undamaged_3_5_to_7_5t` | The police or removal authority | flat | input: vehicles removed by the police, on road upright undamaged 3.5 to 7.5 tonnes | UK | 2023-04-06 | Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331 |
 | `removed_vehicles.police_removal_on_road_upright_undamaged_7_5_to_18t` | The police or removal authority | flat | input: vehicles removed by the police, on road upright undamaged 7.5 to 18 tonnes | UK | 2023-04-06 | Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331 |
@@ -3127,22 +3125,16 @@ firm is based, so they are not limited by the firm's nation. Two laws word the a
 openly than the others: the tribunal may vary a decision on the tax adviser penalty, and the
 Scottish Ministers may modify a reservoir penalty notice. Both laws state the sum itself.
 
-**When a penalty counts as fixed.** A penalty is a row where the law sets the sum, so that
-whoever decides the penalty, and the tribunal on appeal, must keep to that sum once the
-breach is shown. It stays a row if HMRC can afterwards forgive part of a penalty already
-due, as section 102 of the Taxes Management Act 1970 allows, or if a reasonable excuse or
-special circumstances can remove or reduce it. It is documented, not a row, where the body
-or the tribunal can choose a lower sum when it decides the penalty, because the sum in the
-law is then only a ceiling. Landfill Tax, Aggregates Levy, Climate Change Levy and Stamp
-Duty Land Tax penalties are of that kind. Appeal words such as "vary" or "substitute
-another amount" do not make the sum a ceiling: only words that let the decider pick any
-amount do. Nor does a power to reduce a penalty because the person has disclosed what was
-missing. Where the law sets several sums by the facts, each sum is its own row. The seventh
-check, below, gives the detail.
+**When a penalty is a row.** A penalty is coded when the law states its amount. Where the
+body or the tribunal may lower that amount, the description says so, and the user enters
+only penalties charged in full. A sum the law gives as a maximum, or leaves to the body to
+decide case by case, is documented, not coded. A reasonable excuse or special circumstances
+that can remove or reduce a stated sum do not change this. Where the law sets several sums
+by the facts, each sum is its own row.
 
 **Not coded:**
 
-- Stamp Duty Land Tax late return penalties of £100 and £200 (Finance Act 2003 Sch 10 para 3), which were rows before this check: the tribunal may reduce a penalty under that Part to any amount, including nil (Sch 14 para 5(4)(c)), so the sum is a ceiling.
+- Right to rent penalties. The Immigration Act 2014 gives only a maximum: the sum is what the Secretary of State considers appropriate, up to £20,000 (ss.23(2) and 25(4)). The published sums are in a code of practice that lists the factors considered (s.32(2)). Penalties for employing someone without the right to work are out for the same reason: the notice names a sum up to a prescribed maximum (Immigration, Asylum and Nationality Act 2006 s.15(2)), with the factors in a code (s.19(1)).
 - The £60 vehicle exhaust emissions fixed penalty (SI 2002/1808 and the Welsh and Scottish versions): the notice goes to the person using the vehicle at a roadside test.
 - The Electoral Commission's £200 fixed monetary penalty (SI 2010/2860): no offence was read for which a business is the one liable.
 - Tobacco and vape retail licence fixed penalties at level 4 on the standard scale (Tobacco and Vapes Act 2026): no start date has been appointed.
@@ -3152,8 +3144,8 @@ check, below, gives the detail.
 Built on 26 December 2026. This check went back to penalties the earlier checks had left
 open: provisions not read, start dates not found, and appeal wording not settled. Each sum
 and the person liable were read in the law. Where the law gives no start date, the row's
-description says how the date was chosen. One row was removed, ten were
-reworded and the rows below were added. The ten are three Insurance Premium Tax rows, which
+description says how the date was chosen. Ten rows were reworded and the rows below were
+added. The ten are three Insurance Premium Tax rows, which
 now say how to count a late return and a late payment for the same period, and five Welsh and
 two Scottish late return rows, which now say the penalty may be reduced for disclosure.
 
@@ -3206,12 +3198,11 @@ two Scottish late return rows, which now say the penalty may be reduced for disc
 | `revenue_scotland_penalties.sat_late_return_12_months` | Revenue Scotland | rate | input: scottish aggregates tax that returns still not made 12 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds | Scotland | 2026-04-01 | Revenue Scotland and Tax Powers Act 2014 (asp 16) s.167(3), revised text read 26 December 2026; aggregates tax added from 1 April 2026 (SSI 2026/84 reg 2(c)) |
 | `revenue_scotland_penalties.sat_late_return_12_months_minimum` | Revenue Scotland | flat | input: scottish aggregates tax returns still not made 12 months after the penalty date, where 5% of the tax the return would have shown is £300 or less (£6,000 or less) | Scotland | 2026-04-01 | Revenue Scotland and Tax Powers Act 2014 (asp 16) s.167(3), revised text read 26 December 2026; aggregates tax added from 1 April 2026 (SSI 2026/84 reg 2(c)) |
 
-**How appeal words and reductions are read.**
-
-- Words that give the decider a free choice of amount make the sum in the law a ceiling, so the penalty is documented and is not a row. Climate Change Levy is an example: HMRC or the tribunal "may reduce the penalty to such amount (including nil) as they think proper".
-- Words that only name what the tribunal may do with a decision do not. "Confirm, vary or cancel", "quash or vary" and "substitute another amount" leave the one sum the law states. This is a reading of the words, and no court decision on them was looked for. It is least certain for the vaping and share scheme penalties: if it were wrong, those rows would go.
-- A power to reduce a penalty for disclosure does not make the sum a ceiling, even with no lower limit, because it opens only when the person has disclosed what the missing return withheld. The Welsh Revenue Authority and Revenue Scotland have this power over late return penalties. Sending the late return is itself much of the disclosure, so a reduction may often be possible. The rows give the sum before any reduction, so enter only penalties charged in full.
-- Where the law sets several sums by the facts, such as how many units were found or how many times it has happened, each sum is its own row.
+**How reductions are read.** A power to lower a stated sum does not remove a row, whoever
+holds it and whenever it is used. The Welsh Revenue Authority and Revenue Scotland may
+reduce late return penalties because the person has disclosed what was missing. Sending the
+late return is itself much of the disclosure, so a reduction may often be possible. The rows
+give the sum before any reduction, so enter only penalties charged in full.
 
 **Limits to note.**
 
@@ -3227,9 +3218,8 @@ two Scottish late return rows, which now say the penalty may be reduced for disc
 
 **Not coded:**
 
-- The £250 Climate Change Levy penalty for a return or payment that regulations require and that was not made in time (Finance Act 2000 Sch 6 para 41(3)), which was a row before this check: HMRC or the tribunal may reduce it to any amount, including nil (para 104(1)(a)), so the sum is a ceiling.
-- The other set sums for Climate Change Levy, for the same reason: £50, or the levy wrongly shown if more, for an invoice (para 141A), £250 (paras 57, 116, 125 and 146) and £10,000 (para 114).
-- Advance tax clearance penalties of £5,000 for not telling HMRC of a change, £5,000 for not giving required information and £10,000 for a false or misleading statement (Finance Act 2026 ss.269(5), 270(4) and 271(3)): the Act leaves the rules on assessment, review and appeal to regulations (s.273(4)), and none were found. The sums can be added when the regulations are made, unless they let a lower sum be chosen.
+- The other set sums for Climate Change Levy, not yet built: £50, or the levy wrongly shown if more, for an invoice (para 141A), £250 (paras 57, 116, 125 and 146) and £10,000 (para 114).
+- Advance tax clearance penalties of £5,000 for not telling HMRC of a change, £5,000 for not giving required information and £10,000 for a false or misleading statement (Finance Act 2026 ss.269(5), 270(4) and 271(3)): the Act leaves the rules on assessment, review and appeal to regulations (s.273(4)), and none were found. The sums can be added when the regulations are made.
 - The £5,000 and £10,000 penalties for a relevant individual of a tax adviser (Finance Act 2026 s.235): the individual is liable, not the business.
 - The daily and inaccurate return penalties for a registered pension scheme return (Finance Act 2004 s.257(2) and (4)), which are maxima.
 - The Welsh penalties for a return still missing after 12 months where information is deliberately withheld (Tax Collection and Management (Wales) Act 2016 ss.120(2) and 120F(3)): £300 or a greater sum of up to 95% of the tax, so a range.
@@ -3406,7 +3396,7 @@ Built on 24 December 2026, after reading each source on legislation.gov.uk.
 
 - Late returns and late payment for the annual tax on enveloped dwellings, the soft drinks levy and plastic packaging tax; late Digital Services Tax and interest restriction returns; flat Economic Crime Levy penalties.
 - An unpublished tax strategy, an unnotified uncertain tax treatment, a country-by-country report failure, an unmet information notice, and VAT records not preserved.
-- Flat excise and Insurance Premium Tax penalties; Gift Aid donor intermediary, alcohol wholesaler registration and Reserved Investor Fund information penalties; tobacco track and trace penalties.
+- Flat excise, Insurance Premium Tax and Climate Change Levy penalties; Gift Aid donor intermediary, alcohol wholesaler registration and Reserved Investor Fund information penalties; tobacco track and trace penalties.
 - Machine games duty late returns (£100 to £400) and payment defaults (2% to 4%) from 1 February 2013, and an interest restriction return submitted by a company that was not appointed (£1,000, periods ending on or after 31 March 2026).
 
 **Leftover penalties, added on 25 December 2026:**
@@ -3440,7 +3430,6 @@ where the sum applies. Each case goes in one of the two. The model does not chec
 - Vehicles for sale or repair on a road (£100) and abandoned vehicles (£200), England from 6 April 2006 and Wales from 15 March 2007.
 
 **Not coded:**
-- The UK ETS penalty for understated emissions. It was removed, because art 48(1) of SI 2020/1265 lets the regulator set a lower sum, and of the art 52 penalties art 48(3)(a) protects only the excess emissions penalty.
 - The other UK ETS civil penalties. Arts 54, 59 and 65A(a) are formulas on the carbon price, and the rest fall under art 48.
 - Variable monetary penalties, sums for individuals, and the early discount a Northern Ireland council may offer on the commercial waste receptacle penalty. The £100 itself is stated in art 22B(2) and stays built.
 - The Northern Ireland EU ETS excess emissions penalty: €100 per allowance, raised by the EU price index and converted at an official rate. Neither figure was read.

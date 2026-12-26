@@ -1737,3 +1737,46 @@
   output:
     # 3 x 100 = 300. FA 2004 s.257(1).
     firm_fee__hmrc_penalties__pension_scheme_return_not_made: [300]
+
+- name: hmrc_penalties.sdlt_late_return_within_3_months, nothing in 2026, before it starts on 2026-12-24.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdlt_late_return_within_3_months: [2]
+  output:
+    firm_fee__hmrc_penalties__sdlt_late_return_within_3_months: [0]
+
+- name: hmrc_penalties.sdlt_late_return_later, nothing in 2026, before it starts on 2026-12-24.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdlt_late_return_later: [2]
+  output:
+    firm_fee__hmrc_penalties__sdlt_late_return_later: [0]
+
+- name: hmrc_penalties.sdlt_late_return_within_3_months, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__hmrc_penalties__sdlt_late_return_within_3_months: [2]
+  output:
+    firm_fee__hmrc_penalties__sdlt_late_return_within_3_months: [0]
+
+- name: hmrc_penalties.sdlt_late_return_later, nothing for a firm in Wales.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__hmrc_penalties__sdlt_late_return_later: [2]
+  output:
+    firm_fee__hmrc_penalties__sdlt_late_return_later: [0]
+
+- name: hmrc_penalties.ccl_regulations_failure, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ccl_regulations_failure: [3]
+  output:
+    # 3 x 250 = 750. FA 2000 Sch 6 para 41(3).
+    firm_fee__hmrc_penalties__ccl_regulations_failure: [750]

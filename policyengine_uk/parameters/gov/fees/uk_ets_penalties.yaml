@@ -1,18 +1,14 @@
 description: "Penalties under the UK Emissions Trading Scheme."
 metadata:
   label: "UK ETS regulators (civil penalties)"
-# SI 2020/1265 art 52: £100 per allowance not surrendered, uprated by CPI from March 2021 (109.4) to the March before the
-# surrender deadline. Values are £100 x CPI(March 2025, 136.5) / 109.4 = £124.77 for the
-# 30 April 2025 deadline and x 141.0 / 109.4 = £128.88 for 30 April 2026, rounded to the
-# penny (ONS series D7BT); dated by surrender deadline, so model year Y covers the
+# SI 2020/1265 art 52: £100 per allowance not surrendered (£20 where the shortfall comes from
+# understated emissions, art 52(10)), uprated by CPI from March 2021 (109.4) to the March before
+# the surrender deadline. The factor is 136.5 / 109.4 for the 30 April 2025 deadline and
+# 141.0 / 109.4 for 30 April 2026 (ONS series D7BT): £124.77 and £128.88, and £24.95 and
+# £25.78, rounded to the penny. They are dated by surrender deadline, so model year Y covers the
 # allowances due for scheme year Y-1. Earlier years are not coded and read 0. The 2026
 # value is carried forward, not a forecast. The penalty is paid on top of the
 # allowances the firm must still surrender (firm_uk_ets_cost).
-# The £20 penalty per allowance of understated emissions (art 52(10)) is not coded: art
-# 48(1) lets the regulator impose "a non-escalating penalty of an amount lower than the
-# amount referred to", and of the art 52 penalties art 48(3)(a) excludes only the excess emissions penalty. The
-# other civil penalties (arts 54 to 68) are documented, not coded: arts 54, 59 and 65A(a)
-# are formulas on the carbon price, and the rest fall under art 48.
 excess_emissions:
   description: "The penalty per allowance the operator failed to surrender by 30 April."
   metadata:
@@ -56,3 +52,46 @@ excess_emissions:
     metadata:
       unit: currency-GBP
       label: "UK ETS excess emissions penalty"
+understatement:
+  description: "The penalty on an operator, aircraft operator or maritime operator for each allowance not surrendered because its emissions, as determined by the regulator, were more than its verified emissions: £20 times the inflation factor (SI 2020/1265 art 52(4) to (11)). It replaces the £100 penalty for those allowances. The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full."
+  metadata:
+    label: "UK ETS understated emissions penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The UK ETS regulator
+      nations: UK
+      units:
+        input:
+          label: "Allowances of understated emissions"
+          unit: allowance
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-30: true
+    metadata:
+      unit: bool
+      label: "UK ETS understated emissions penalty in force"
+  amount:
+    description: "UK ETS understated emissions penalty."
+    values:
+      2025-04-30:
+        value: 24.95
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265), art 52(10); ONS D7BT"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/52
+            - title: "ONS, CPI index 2015=100 (D7BT), used for the art 52 uprating; rounded to the penny"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+      2026-04-30:
+        value: 25.78
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265), art 52(10); ONS D7BT"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/52
+            - title: "ONS, CPI index 2015=100 (D7BT), used for the art 52 uprating; rounded to the penny"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS understated emissions penalty"

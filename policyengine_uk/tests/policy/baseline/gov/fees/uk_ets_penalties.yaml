@@ -1,0 +1,25 @@
+- name: uk_ets_penalties.understatement, 100 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__understatement: [100]
+  output:
+    # 100 x 20 x 141.0 / 109.4, with the factor rounded to the penny: 25.78. SI 2020/1265 art 52(10) and (11).
+    firm_fee__uk_ets_penalties__understatement: [2_578]
+
+- name: uk_ets_penalties.understatement, 100 units in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__understatement: [100]
+  output:
+    # 100 x 24.95 (20 x 136.5 / 109.4).
+    firm_fee__uk_ets_penalties__understatement: [2_495]
+
+- name: uk_ets_penalties.understatement, nothing in 2024, before the first coded deadline.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__understatement: [100]
+  output:
+    firm_fee__uk_ets_penalties__understatement: [0]
