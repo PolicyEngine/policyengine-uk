@@ -3,8 +3,14 @@
 import pytest
 
 from policyengine_uk import Simulation
-from policyengine_uk.tests.test_claimant_rent import YEAR, shared_home
+from policyengine_uk.tests.test_claimant_rent import YEAR, property_system, shared_home
 from policyengine_uk.tests.test_non_dependant_by_rent import check_deductions
+
+
+@pytest.fixture(scope="module", autouse=True)
+def release_property_system():
+    yield
+    property_system.cache_clear()
 
 
 def tenancy(first, second):
