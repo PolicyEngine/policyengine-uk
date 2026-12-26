@@ -10,6 +10,9 @@ A child qualifies until the last day of the week, which starts on Sunday, in
 which falls the 1 September following the 11th birthday, or the 16th if
 disabled (SI 2015/448 regs 2 and 5).
 
+A child is disabled if any benefit that regulation 5(5) lists is paid for them,
+or if they are certified as blind.
+
 The top-up is 20% of the spending, up to £2,000 a year, or £4,000 for a
 disabled child. The model spreads both evenly over the year.
 """
@@ -24,9 +27,10 @@ from policyengine_uk import Simulation
 TFC = "tax_free_childcare"
 
 
-def simulate(year, families, variables, reform=None):
+def simulate(year, families, variables, reform=None, periods=None):
     """One simulation of many households: each is (region, benefit units), and
-    a benefit unit is a list of people's inputs. Returns each variable's
+    a benefit unit is a list of people's inputs. ``periods`` has a number of
+    eligible declaration periods for each household. Returns each variable's
     values, and (household, benefit unit, person) for each person."""
     people, benunits, households, index = {}, {}, {}, []
     for h, (region, units) in enumerate(families):
@@ -41,6 +45,10 @@ def simulate(year, families, variables, reform=None):
                 "members": names,
                 "would_claim_uc": {year: False},
             }
+            if periods is not None:
+                benunits[f"b{h}_{b}"][
+                    "tax_free_childcare_eligible_declaration_periods"
+                ] = {year: periods[h]}
             members += names
         households[f"h{h}"] = {"members": members, "region": {year: region}}
     situation = {"people": people, "benunits": benunits, "households": households}
@@ -255,3 +263,156 @@ def test_a_reform_to_the_age_limit_moves_the_last_september():
         reform={"gov.hmrc.tax_free_childcare.age.standard": {"2026": 13}},
     )
     assert result[TFC][1] == pytest.approx(503.01, abs=0.01)
+
+
+LONG_BENEFITS = [
+    ("LONDON", dict(dla_sc_category="MIDDLE")),
+    ("WALES", dict(dla_sc_category="LOWER")),
+    ("NORTHERN_IRELAND", dict(dla_m_category="LOWER")),
+    # Legacy categories pay Child Disability Payment in Scotland by 2026.
+    ("SCOTLAND", dict(dla_sc_category="LOWER")),
+    ("SCOTLAND", dict(cdp_mobility_category="LOWER")),
+]
+FROM_16_BENEFITS = [
+    ("LONDON", dict(pip_dl_category="STANDARD")),
+    ("NORTHERN_IRELAND", dict(pip_m_category="STANDARD")),
+    ("WALES", dict(armed_forces_independence_payment=10_000)),
+    # Adult Disability Payment.
+    ("SCOTLAND", dict(adp_daily_living_category="STANDARD")),
+    ("SCOTLAND", dict(adp_mobility_category="STANDARD")),
+]
+
+
+def test_a_benefit_for_the_child_moves_the_last_september():
+    """2026-27, £3,650 of childcare, a top-up of £730 over the whole year. A
+    child born on 5 May 2015 stops on 5 September 2026, after 153 days: £306.
+    With a disability benefit paid for them they have the whole year. A child
+    born on 5 October 2009 stops on that day with a disability benefit, and
+    stopped in 2021 without one."""
+    young = child(date(2015, 5, 5), 2026, 3_650)
+    old = child(date(2009, 10, 5), 2026, 3_650)
+    families = [("LONDON", [[PARENT, young]]), ("LONDON", [[PARENT, old]])]
+    families += [(r, [[PARENT, {**young, **b}]]) for r, b in LONG_BENEFITS]
+    families += [(r, [[PARENT, {**old, **b}]]) for r, b in FROM_16_BENEFITS]
+    result, _ = simulate(2026, families, [TFC])
+    assert result[TFC][1::2] == pytest.approx(
+        [306, 0] + [730] * len(LONG_BENEFITS) + [306] * len(FROM_16_BENEFITS), abs=0.01
+    )
+
+
+def test_a_benefit_for_the_child_raises_the_limit():
+    """£40,000 of childcare for a child of 5: £4,000 with Disability Living
+    Allowance and £2,000 without. The benefit has to be paid for the child
+    themselves: a parent's Personal Independence Payment or a brother's
+    Disability Living Allowance does not count, nor does the mobility
+    component for a child of 2, which is not paid before the age of 5."""
+    five = child(date(2021, 2, 1), 2026, 40_000)
+    two = child(date(2024, 2, 1), 2026, 40_000, dla_m_category="LOWER")
+    on_dla = dict(five, dla_sc_category="LOWER")
+    result, _ = simulate(
+        2026,
+        [
+            ("LONDON", [[PARENT, five, on_dla]]),
+            ("LONDON", [[dict(PARENT, pip_dl_category="ENHANCED"), five]]),
+            ("LONDON", [[PARENT, two]]),
+        ],
+        [TFC],
+    )
+    assert result[TFC] == pytest.approx([0, 2_000, 4_000, 0, 2_000, 0, 2_000])
+
+
+def test_the_birthday_on_1_september_of_a_child_on_a_benefit():
+    """Born on 31 August 2009, a child on Disability Living Allowance stops on
+    Saturday 6 September 2025, after 154 days of 2025-26: £1,200 x 154 / 365 =
+    £506.30. Born on 1 September 2009, they have the whole year."""
+    result, _ = simulate(
+        2025,
+        [
+            ("LONDON", [[PARENT, child(born, 2025, dla_sc_category="HIGHER")]])
+            for born in (date(2009, 8, 31), date(2009, 9, 1))
+        ],
+        [TFC],
+    )
+    assert result[TFC][1::2] == pytest.approx([506.30, 1_200], abs=0.01)
+
+
+def test_a_benefit_for_the_child_opens_the_scheme_for_the_household():
+    """2017-18: the scheme opened on 21 April 2017 for a child of 8 on
+    Disability Living Allowance and for a sibling of 10, 350 days: £1,150.68
+    each. Without the benefit it opened on 15 January 2018 for the younger, 81
+    days: £266.30 each."""
+    eight, ten = child(date(2009, 4, 6), 2017), child(date(2007, 4, 6), 2017)
+    result, _ = simulate(
+        2017,
+        [
+            ("LONDON", [[PARENT, dict(eight, dla_sc_category="MIDDLE"), ten]]),
+            ("LONDON", [[PARENT, eight, ten]]),
+        ],
+        [TFC],
+    )
+    assert result[TFC] == pytest.approx(
+        [0, 1_150.68, 1_150.68, 0, 266.30, 266.30], abs=0.01
+    )
+
+
+def test_a_number_of_declaration_periods_cuts_the_year_once():
+    """2026-27, £2,000 of childcare for each of two children: £400 over the
+    year. One quarter is £100 for both, though the older stops on 5 September,
+    after 153 days: it can fall before then. Two quarters are £200, but no
+    more than those 153 days for the older: £167.67. Three, four and no entry
+    are all £167.67 for the older."""
+    unit = [
+        PARENT,
+        child(date(2015, 5, 5), 2026, 2_000),
+        child(date(2020, 5, 5), 2026, 2_000),
+    ]
+    families = [("LONDON", [unit])] * 5
+    result, _ = simulate(2026, families, [TFC], periods=[0, 1, 2, 3, 4])
+    assert result[TFC].reshape(5, 3) == pytest.approx(
+        np.array(
+            [[0, 0, 0], [0, 100, 100], [0, 167.67, 200], [0, 167.67, 300]]
+            + [[0, 167.67, 400]]
+        ),
+        abs=0.01,
+    )
+    no_entry, _ = simulate(2026, families[:1], [TFC])
+    assert no_entry[TFC].tolist() == result[TFC][-3:].tolist()
+
+
+def test_a_number_of_declaration_periods_shares_out_the_limit():
+    """£40,000 of childcare for a child who stops on 5 September 2026: one
+    quarter has a limit of £500, or £1,000 for a child of 16 on Personal
+    Independence Payment. £10,000 reaches the limit exactly, and £9,000 stays
+    below it: £450."""
+    young, old = date(2015, 5, 5), date(2009, 10, 5)
+    children = [child(young, 2026, x) for x in (40_000, 10_000, 9_000)]
+    children.append(child(old, 2026, 40_000, pip_dl_category="STANDARD"))
+    result, _ = simulate(
+        2026, [("LONDON", [[PARENT, c]]) for c in children], [TFC], periods=[1] * 4
+    )
+    assert result[TFC][1::2] == pytest.approx([500, 500, 450, 1_000], abs=0.01)
+
+
+def test_a_number_of_declaration_periods_is_weighed_against_universal_credit():
+    """A child of 13 on Disability Living Allowance, £10,000 of childcare and a
+    parent on £48,000. A year of the top-up, £2,000, beats the award; one
+    quarter, £500, does not, so the family keeps its Universal Credit."""
+    born = date(2013, 5, 5)
+    parent = dict(age=39, employment_income=48_000.0, hours_worked=1900.0)
+    parent |= dict(is_parent=True, is_claimant_or_partner=True)
+    values = {}
+    for quarters in (None, 1):
+        people = {"parent": parent, "child": child(born, 2026, 10_000, dla_sc_category="MIDDLE")}
+        unit = {"members": list(people)}
+        if quarters is not None:
+            unit["tax_free_childcare_eligible_declaration_periods"] = {2026: quarters}
+        sim = Simulation(
+            situation={
+                "people": {p: {k: {2026: v} for k, v in d.items()} for p, d in people.items()},
+                "benunits": {"b": unit},
+                "households": {"h": {"members": list(people), "region": {2026: "LONDON"}}},
+            }
+        )
+        values[quarters] = (sim.calculate(TFC, 2026).sum(), sim.calculate("universal_credit", 2026).sum())
+    assert values[None] == pytest.approx((2_000, 0), abs=0.01)
+    assert values[1][0] == 0 and values[1][1] > 500
