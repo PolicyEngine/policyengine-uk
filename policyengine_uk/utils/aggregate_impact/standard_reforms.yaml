@@ -113,7 +113,7 @@ reforms:
   - id: employee_nics_main_10pc
     name: Raise Class 1 main employee NICs rate to 10%
     parameters:
-      gov.hmrc.national_insurance.class_1.rates.employee.main: 0.1
+      gov.hmrc.national_insurance.class_1.employee_scale[1].rate: 0.1
     responds:
       variable: national_insurance
       direction: up

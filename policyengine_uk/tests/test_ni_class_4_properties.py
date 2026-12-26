@@ -136,10 +136,10 @@ def simulate(policy, people):
     # A bare reform value only applies from 2023, so give an explicit range.
     all_years = "2000-01-01.2100-12-31"
     reform = {
-        f"{CLASS_4}.thresholds.lower_profits_limit": {all_years: policy["lpl"]},
-        f"{CLASS_4}.thresholds.upper_profits_limit": {all_years: policy["upl"]},
-        f"{CLASS_4}.rates.main": {all_years: policy["main_rate"]},
-        f"{CLASS_4}.rates.additional": {all_years: policy["additional_rate"]},
+        f"{CLASS_4}.contribution_scale[1].threshold": {all_years: policy["lpl"]},
+        f"{CLASS_4}.contribution_scale[2].threshold": {all_years: policy["upl"]},
+        f"{CLASS_4}.contribution_scale[1].rate": {all_years: policy["main_rate"]},
+        f"{CLASS_4}.contribution_scale[2].rate": {all_years: policy["additional_rate"]},
     }
     if policy.get("class_2_flat_rate") is not None:
         reform[CLASS_2_FLAT_RATE] = {all_years: policy["class_2_flat_rate"]}
@@ -156,10 +156,10 @@ def simulate(policy, people):
         ]
     }
     ni = sim.tax_benefit_system.parameters(f"{year}-01-01").gov.hmrc.national_insurance
-    assert ni.class_4.thresholds.lower_profits_limit == policy["lpl"]
-    assert ni.class_4.thresholds.upper_profits_limit == policy["upl"]
-    assert ni.class_4.rates.main == policy["main_rate"]
-    assert ni.class_4.rates.additional == policy["additional_rate"]
+    assert ni.class_4.contribution_scale.components[1].threshold == policy["lpl"]
+    assert ni.class_4.contribution_scale.components[2].threshold == policy["upl"]
+    assert ni.class_4.contribution_scale.components[1].rate == policy["main_rate"]
+    assert ni.class_4.contribution_scale.components[2].rate == policy["additional_rate"]
     values["class_2_flat_rate"] = ni.class_2.flat_rate
     values["trading_allowance"] = sim.tax_benefit_system.parameters(
         f"{year}-01-01"
