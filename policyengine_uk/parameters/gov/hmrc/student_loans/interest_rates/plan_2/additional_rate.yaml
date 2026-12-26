@@ -25,8 +25,11 @@ metadata:
     For income at or above the upper threshold, the total rate is:
     base_rate + additional_rate (i.e., RPI + 3%)
 
-    Until 5 April 2016 a borrower who had finished or left the course paid the
-    base rate alone, at any income (Regulation 21A(3)(b)).
+    This is the rate from the tax year after the one in which the borrower
+    completed or left the course. course_period_additional_rate has the extra
+    before that. Until 5 April 2016 borrowers paid the base rate (RPI) alone, at
+    any income, from the tax year after the one in which they completed or left
+    the course (Regulation 21A(3)(b)).
 
 values:
   2012-09-01: 0

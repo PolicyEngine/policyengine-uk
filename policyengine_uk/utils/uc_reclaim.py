@@ -50,8 +50,9 @@ def check_reclaim_calculation(variable_name, period):
 def check_reclaim_input(period):
     """Accept one calendar month, written one way.
 
-    Core keeps inputs under the text supplied, so a second spelling of a month
-    could replace another household's amount.
+    Core before 3.49.27 kept inputs under the text supplied, so a second
+    spelling of a month could replace another household's amount. Later cores
+    read every spelling as the same month; the rule stays.
     """
     check_reclaim_start(period)
     parsed = parse_period(period)
