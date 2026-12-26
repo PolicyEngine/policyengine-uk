@@ -1,0 +1,10 @@
+description: Share of the domestic rates bill that Lone Pensioner Allowance takes off in Northern Ireland.
+values:
+  2008-04-01: 0.2
+metadata:
+  label: Lone Pensioner Allowance rate
+  unit: /1
+  period: year
+  reference:
+    - title: The Rate Relief (Lone Pensioner Allowance) Regulations (Northern Ireland) 2008, regulation 8(1)
+      href: https://www.legislation.gov.uk/nisr/2008/124/regulation/8
