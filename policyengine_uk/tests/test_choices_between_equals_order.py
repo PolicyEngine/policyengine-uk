@@ -305,6 +305,43 @@ def test_assessed_parent_precedes_an_unassessed_head_of_the_same_age(income, amo
         )
 
 
+@pytest.mark.parametrize(
+    "children, income, amount",
+    [
+        (1, 20_107.23, 0.01),
+        (1, 20_107.24, 0),
+        (2, 28_914.47, 0.01),
+        (2, 28_914.48, 0),
+    ],
+)
+def test_missing_assessment_cannot_restore_an_exhausted_grant(children, income, amount):
+    # Regulation 47(2C). The children's shared income leaves one penny
+    # of £199.62 × 52 + £9,727 or £342.24 × 52 + £11,118, then nothing.
+    people = student_parents(30, "TERTIARY", 3, second={ASSESSMENT: income})
+    people["child"]["childcare_expenses"] = 15_000
+    if children == 2:
+        people["other"] = {**people["child"], "age": 5}
+    for result in in_every_order(people, ["childcare_grant"]):
+        assert sum(result["childcare_grant"].values()) == pytest.approx(
+            amount, abs=0.001
+        )
+
+
+@pytest.mark.parametrize(
+    "exception",
+    [
+        {"would_claim_childcare_grant": False},
+        {"childcare_grant_full_time_student": False},
+    ],
+)
+def test_assessment_on_a_nonclaimant_does_not_block_the_proxy(exception):
+    people = student_parents(
+        30, "TERTIARY", 3, second={ASSESSMENT: 20_107.24, **exception}
+    )
+    for result in in_every_order(people, ["childcare_grant"]):
+        assert result["childcare_grant"] == {"first": 4_250, "second": 0, "child": 0}
+
+
 def test_two_stated_family_heads_rank_before_an_unstated_household_head():
     # The marginal rate is simulated for the first two only: 18% on gains of
     # £10,000 over the £3,000 exempt amount, within the basic rate band.
