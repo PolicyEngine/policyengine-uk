@@ -8,6 +8,7 @@ from policyengine_uk.variables.gov.dfe.maintenance_loans.maintenance_loan_living
     MaintenanceLoanLivingArrangement,
     can_use_parent_evidence,
     in_parents_unit,
+    inferred_parent_ages,
 )
 import numpy as np
 
@@ -41,6 +42,11 @@ def unique_parent_unit(person, period, unit_income):
         & (person.household.max((eldest & ~first) * age) < cutoff)
         & ~person.benunit.any(first)
     )
+    claimant = person("is_claimant_or_partner", period)
+    if not is_supplied_input(person, "is_claimant_or_partner", period, claimant):
+        youngest, other = inferred_parent_ages(person, period, claimant, age)
+        unique &= person.household.max(where(first, youngest, 0)) >= cutoff
+        unique &= person.household.max(first * other) < cutoff
     return unique, person.household.sum(first * unit_income)
 
 
@@ -55,10 +61,14 @@ class maintenance_loan_household_income(Variable):
         "a sponsor even in rented homes or with older parents. This requires exactly one other "
         "unit with an adult at least 15 years older. For that route and newly "
         "identified children in their parents' unit, count claimant and partner "
-        "income before general loss relief less pension contributions, plus "
-        "the student's own income. Enter parents' pay for the reference year. "
-        "Deduct £1,130 per other dependent child, using HBAI dependency as a "
-        "proxy. Supply assessed income if dependency or family ties differ. "
+        "income before general loss relief. Deduct parents' pension payments "
+        "that get tax relief from each parent's own income down to zero, then "
+        "add the student's applicable income. Enter reference-year pay. "
+        "Deduct £1,130 per other dependent child, counting HBAI dependants and "
+        "under-20s in non-advanced education. A dependent child in the student's "
+        "own unit rules out the separate-unit route. Enter is_claimant_or_partner "
+        "for everyone if ages leave parent roles unclear. Supply assessed income "
+        "if dependency or family ties differ. "
         "Otherwise the existing sponsor and benefit-unit income estimates apply. "
         "A student is dependent only if none of the independence tests the model can see applies "
         "(Education (Student Support) Regulations 2011 Sch 4 para 2(1)): aged under 25 on the first "
@@ -113,12 +123,20 @@ class maintenance_loan_household_income(Variable):
         entered = supplied_input(person, "maintenance_loan_living_arrangement", period)
         claimant = person("is_claimant_or_partner", period)
         net = person("net_income", period)
-        child = person("is_hbai_dependent_child", period) & ~claimant
+        child = ~claimant & (
+            person("is_hbai_dependent_child", period)
+            | (
+                (person("age", period) < 20)
+                & person("is_in_non_advanced_education", period)
+            )
+        )
         # Schedule 4 paras 3(2)-(3) and 5(2)(a). The student does not
         # attract the deduction even if recorded as a dependent child.
         allowance = p.household_income.dependent_child_deduction
-        parental_income = parental_taxable_income(person, period, net) - person(
-            "pension_contributions", period
+        parental_income = max_(
+            0,
+            parental_taxable_income(person, period, net)
+            - person("pension_contributions_relief", period),
         )
         unit_income = person.benunit.sum(claimant * parental_income - child * allowance)
         same_unit = in_parents_unit(person, period)
@@ -126,7 +144,7 @@ class maintenance_loan_household_income(Variable):
         if entered is not None:
             candidate &= entered == MaintenanceLoanLivingArrangement.LIVING_WITH_PARENTS
             unique, other_income = unique_parent_unit(person, period, unit_income)
-            separate = claimant & ~is_couple & unique
+            separate = claimant & ~is_couple & unique & ~person.benunit.any(child)
             income = where(separate, other_income, income)
             candidate &= same_unit | separate
         else:

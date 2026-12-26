@@ -26,6 +26,18 @@ def can_use_parent_evidence(person, period):
     return england & ~(earnings & (person("net_income", period) > 0))
 
 
+def inferred_parent_ages(person, period, claimant, age):
+    """Age bounds for a student, evaluated in the potential parents' unit."""
+    unit = person.benunit
+    flagged = person("is_parent", period)
+    youngest = unit.min(where(claimant, age, np.inf))
+    oldest = unit.max(where(claimant, age, 0))
+    mixed = unit.any(claimant & flagged) & unit.any(claimant & ~flagged)
+    ambiguous = mixed & (oldest - youngest >= 16)
+    # A zero lower bound rules out the whole unit for every student.
+    return where(ambiguous, 0, youngest), unit.max(where(claimant, 0, age))
+
+
 def in_parents_unit(person, period):
     """A child of the unit, with evidence of a parent rather than a flatmate."""
     claimant = person("is_claimant_or_partner", period)
@@ -35,10 +47,18 @@ def in_parents_unit(person, period):
     # Two adults alone may be partners. A third student in a shared
     # flat can also be neither claimant nor partner.
     age = person("age", period)
+    youngest, other = inferred_parent_ages(person, period, claimant, age)
+    # An older adult, a student and a young child could be a couple
+    # with their child. Explicit roles above resolve that ambiguity.
+    possible_partner = (person.benunit.sum(claimant) == 1) & (
+        person.benunit.min(age) <= age - 15
+    )
     return (
         child
         & (person.benunit.nb_persons() > 2)
-        & (person.benunit.max(age * claimant) >= age + 15)
+        & (youngest >= age + 15)
+        & (other < age + 15)
+        & ~possible_partner
     )
 
 
@@ -54,7 +74,11 @@ class maintenance_loan_living_arrangement(Variable):
         "enter the assessed annual maintenance loan directly. Without an entry, "
         "dependent students listed as children in a parent's unit are assumed "
         "at home. Supply is_claimant_or_partner for everyone to distinguish a "
-        "lone parent and adult child from partners. "
+        "lone parent and adult child from partners. Enter is_parent for a student "
+        "caring for a child in the parents' unit. Otherwise the model can treat "
+        "the child as the student's sibling and the student as dependent. "
+        "For an independent student in that unit, enter residence and assessed "
+        "household income as well. "
         "For students in their own unit, enter LIVING_WITH_PARENTS each year "
         "if the home is rented, the parents are over 35 years older, or the "
         "student has a partner or child. Otherwise the model estimates residence "
