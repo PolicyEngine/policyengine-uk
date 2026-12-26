@@ -1,5 +1,9 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.income_tax import income_tax_base
+from policyengine_uk.utils.income_tax import (
+    income_tax_base,
+    income_tax_base_name,
+    supplied_tax_input,
+)
 
 
 class savings_allowance(Variable):
@@ -35,6 +39,27 @@ class savings_allowance(Variable):
             person, "net_income", period
         ) - income_tax_base(person, "allowances", period)
         gross_gift = person("gift_aid_grossed_up", period)
+        ani = supplied_tax_input(person, "adjusted_net_income", period)
+        if (
+            ani is not None
+            and income_tax_base_name(person, "allowances") == "allowances"
+            and supplied_tax_input(person, "net_income", period) is None
+            and supplied_tax_input(person, "allowances", period) is None
+        ):
+            # Gift relief and pension relief cancel against their add-backs.
+            # Compare in pence before adding Gift Aid to both sides.
+            gifts = person("relievable_investment_gifts", period)
+            deductions = (
+                "personal_allowance",
+                "blind_persons_allowance",
+                "covenanted_payments",
+                "other_deductions",
+            )
+            pence = np.rint(ani.astype(np.float64) * 100)
+            for name in deductions:
+                pence -= np.rint(person(name, period).astype(np.float64) * 100)
+            taxable_income = where(gifts > 0, pence / 100, taxable_income)
+            gross_gift = where(gifts > 0, 0, gross_gift)
         basic_rate_limit = thresholds[1] + gross_gift
         higher_rate_limit = thresholds[2] + gross_gift
         # Income up to a limit is charged at the lower rate and only income

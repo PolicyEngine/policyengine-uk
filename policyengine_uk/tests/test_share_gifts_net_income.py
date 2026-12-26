@@ -247,3 +247,30 @@ def test_gifts_either_side_of_limit(limit):
     assert actual == pytest.approx(expected, abs=0.01)
     assert list(actual < limit) == [x < limit for x in expected]
     assert list(actual > limit) == [x > limit for x in expected]
+
+
+@pytest.mark.parametrize("penny, allowance", [(-1, 1_000), (0, 1_000), (1, 500)])
+def test_supplied_income_at_savings_limit(penny, allowance):
+    inputs = {
+        "age": 40,
+        "adjusted_net_income": 50_270 + penny / 100,
+        "savings_interest_income": 22_309.38,
+        "dividend_income": 121_184.30 + penny / 100,
+        "charitable_investment_gifts": 93_223.68,
+    }
+    sim = Simulation(
+        situation={
+            "people": {"donor": {k: {2022: v} for k, v in inputs.items()}},
+            "households": {
+                "home": {"members": ["donor"], "region": {2022: "SCOTLAND"}}
+            },
+        }
+    )
+    assert sim.calculate("savings_allowance", 2022)[0] == pytest.approx(
+        allowance, abs=0.01
+    )
+    if penny == 0:
+        # £37,700 less £5,000 starting rate, £1,000 savings and £2,000 dividend bands.
+        assert sim.calculate("income_tax", 2022)[0] == pytest.approx(
+            29_700 * 0.0875, abs=0.01
+        )
