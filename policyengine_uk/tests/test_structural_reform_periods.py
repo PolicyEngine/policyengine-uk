@@ -1277,6 +1277,31 @@ def test_a_definition_edited_in_place_has_the_last_word(edit, paid, order):
     assert money(simulation, "scottish_child_payment", 2027)[1] == paid
 
 
+@pytest.mark.parametrize(
+    "order", ["switch-clear", "clear-switch", "switch-read-clear", "dict-clear"]
+)
+def test_clearing_payment_formulas_keeps_the_payment_input_only(order):
+    def modifier(simulation):
+        for step in order.split("-"):
+            if step == "switch":
+                switch_on(simulation)
+            elif step == "read":
+                equals(money(simulation, "scottish_child_payment", 2027), [0, 2_080])
+            elif step == "clear":
+                simulation.tax_benefit_system.variables[
+                    "scottish_child_payment"
+                ].formulas.clear()
+                simulation.reset_calculations()
+
+    scenario = Scenario(simulation_modifier=modifier)
+    if order == "dict-clear":
+        scenario = (
+            Scenario.from_reform({SCP: {"2027-04-06.2028-04-05": True}}) + scenario
+        )
+    simulation = Simulation(situation=scp_family(2027), scenario=scenario)
+    equals(money(simulation, "scottish_child_payment", 2027), [0, 0])
+
+
 def test_a_removed_and_then_relabelled_payment_still_takes_the_bonus():
     def modifier(simulation):
         class scottish_child_payment(Variable):

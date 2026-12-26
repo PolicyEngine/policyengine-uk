@@ -281,11 +281,17 @@ def on_new_definition(variable, old, new):
         for start, formula in variable.formulas.items()
         if old.formulas.get(start) is not formula
     }
+    # A modifier can also delete formulas in place. In particular, clearing
+    # the last formula must leave the variable input-only even if the routed
+    # definition starts on a different date.
+    deleted = old.formulas.keys() - variable.formulas.keys()
     first = min(stated, default=None)
     kept = {
         start: formula
         for start, formula in new.formulas.items()
-        if first is None or start < first
+        if (first is None or start < first)
+        and start not in deleted
+        and (not deleted or variable.formulas)
     }
     variable = variable.clone()
     variable.formulas.clear()
