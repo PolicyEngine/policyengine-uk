@@ -1,0 +1,17 @@
+description: Whether only one person can have Carer's Allowance or Carer Support Payment, or the Universal Credit carer element, for the same severely disabled person.
+# Before 3 November 2015 one person only could have the allowance (s. 70(7)), and
+# one joint claimant only the element (reg. 29(3)), but they could be different
+# people. The model reads the year on 30 April, so the rule counts from 2016-17.
+# Northern Ireland's own dates were not read; Great Britain's are used.
+values:
+  2013-04-29: false
+  2015-11-03: true
+metadata:
+  period: year
+  unit: bool
+  label: Universal Credit carer element excluded by a partner's carer benefit
+  reference:
+    - title: Social Security Contributions and Benefits Act 1992 s. 70(7ZA) and (7A)
+      href: https://www.legislation.gov.uk/ukpga/1992/4/section/70
+    - title: Universal Credit and Miscellaneous Amendments Regulations 2015 regs. 11 and 13
+      href: https://www.legislation.gov.uk/uksi/2015/1754
