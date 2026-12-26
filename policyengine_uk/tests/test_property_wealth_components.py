@@ -366,12 +366,12 @@ def test_seven_source_terms_reconcile_to_six_saved_components():
     assert _value(sim, "total_wealth") == sum(source_values.values())
 
 
-def test_london_mixed_property_has_150000_gross_and_105000_uk_land():
+def test_london_mixed_property_has_150000_gross_and_107400_uk_land():
     sim = _simulation(COMPONENT_VALUES)
 
     assert _value(sim, "property_wealth") == 150_000
     assert _value(sim, "total_wealth") == 150_000
-    assert _value(sim, "household_land_value") == 105_000
+    assert _value(sim, "household_land_value") == 107_400
 
 
 @PROPERTY_SETTINGS
@@ -447,7 +447,7 @@ def test_overseas_only_household_has_no_household_lvt():
     domestic = _simulation(COMPONENT_VALUES, reform=reform)
 
     assert _value(overseas, "LVT") == 0
-    assert _value(domestic, "LVT") == pytest.approx(1_050)
+    assert _value(domestic, "LVT") == pytest.approx(1_074)
 
 
 @pytest.mark.parametrize(
@@ -552,7 +552,7 @@ def _assert_projected_component_accounting(sim, assets, year):
     )
     land = (
         total - projected["owned_land"] - projected["overseas_property_value"]
-    ) * 0.85 + projected["owned_land"]
+    ) * 0.874 + projected["owned_land"]
     assert _value(sim, "household_land_value", year) == pytest.approx(land, rel=2e-6)
     assert _value(sim, "household_land_value", f"{year}-01") == _value(
         sim, "household_land_value", year
@@ -605,7 +605,8 @@ def test_legacy_stored_total_overrides_formula_until_removed_by_data_release():
 # JSA, ESA and Income Support capital of both rows, and row 9's Universal
 # Credit capital, independently of the new inputs. Rows 8 and 9 stop before
 # Pension Credit capital, which the formula sets to nil while no member has
-# reached the qualifying age.
+# reached the qualifying age. Land is home and other property value times the
+# regional share now in intensity.yaml, not the share main had at 2da212ab.
 WEALTH_AND_LAND = ("property_wealth", "total_wealth", "household_land_value")
 CAPITAL = (
     "uc_assessable_capital",
@@ -621,7 +622,7 @@ ZERO_INPUT_GRID = (
         "LONDON",
         {"savings": 5_000, "main_residence_value": 200_000},
         None,
-        (200_000, 205_000, 170_000, 5_000, 0, 0, 5_000, 5_000, 5_000),
+        (200_000, 205_000, 174_800, 5_000, 0, 0, 5_000, 5_000, 5_000),
     ),
     (
         (40,),
@@ -635,14 +636,14 @@ ZERO_INPUT_GRID = (
         "WALES",
         {"savings": 9_000, "main_residence_value": 150_000},
         None,
-        (150_000, 159_000, 70_500, 9_000, 0, 0, 9_000, 9_000, 9_000),
+        (150_000, 159_000, 98_400, 9_000, 0, 0, 9_000, 9_000, 9_000),
     ),
     (
         (70,),
         "SCOTLAND",
         {"savings": 12_000, "main_residence_value": 300_000},
         None,
-        (300_000, 312_000, 132_000, 12_000, 0, 12_000, 12_000, 12_000, 12_000),
+        (300_000, 312_000, 189_000, 12_000, 0, 12_000, 12_000, 12_000, 12_000),
     ),
     (
         (72, 69),
@@ -674,7 +675,7 @@ ZERO_INPUT_GRID = (
             "non_residential_property_value": 80_000,
         },
         None,
-        (630_000, 630_000, 535_500, 207_000),
+        (630_000, 630_000, 550_620, 207_000),
     ),
     (
         (45,),
@@ -686,7 +687,7 @@ ZERO_INPUT_GRID = (
             "private_pension_wealth": 90_000,
         },
         None,
-        (255_000, 355_000, 122_400),
+        (255_000, 355_000, 173_145),
     ),
 )
 

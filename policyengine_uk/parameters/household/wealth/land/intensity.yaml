@@ -7,58 +7,62 @@ corporate_wealth:
 property_wealth_by_region:
   description: >
     Region-specific land intensity of property wealth, i.e. the fraction of
-    average house price attributable to land.  Derived via the residual method:
-    intensity = (mhclg_land_per_ha / dwellings_per_ha) / avg_house_price,
-    using MHCLG 2023 central-scenario densities and UK HPI Dec 2025 prices.
-    England regions use MHCLG local authority data aggregated to region.
-    Scotland, Wales and Northern Ireland are interpolated from the nearest
-    English regions by house price (MHCLG covers England only): Scotland and
-    Northern Ireland from North East/North West, Wales from North West.
-    UNKNOWN uses the dwelling-weighted mean across regions.
+    home value attributable to land.
+    England and Wales use the land share of owner-occupied homes in Microcosm's
+    housing stock table (Middle layer Super Output Area by council tax band).
+    There, land is a home's value less its depreciated rebuild cost, with costs
+    scaled by 0.807 so that land under all homes meets a national total set from
+    the ONS balance sheet. No cap on a home's land is applied.
+    Scotland and Northern Ireland are placeholders, because the table does not
+    cover them. They keep the position between the North East and the North West
+    that their earlier share had.
+    UNKNOWN is the dwelling-weighted mean across regions.
+    The shares describe homes, and are also applied to non-residential and
+    unclassified property. scripts/build_regional_land_shares.py prints them.
   metadata:
     label: Regional property wealth land intensity
     unit: /1
     reference:
-      - title: MHCLG Land Value Estimates for Policy Appraisal 2023
-        href: https://www.gov.uk/government/publications/land-value-estimates-for-policy-appraisal-2023
-      - title: UK House Price Index Dec 2025
-        href: https://www.gov.uk/government/statistics/uk-house-price-index-for-december-2025
+      - title: Microcosm housing stock table, structure block (built 13 November 2026)
+        href: https://github.com/PolicyEngine/microcosm/blob/5e9e35dac8a3203802aa5353bd6ba7463d8d07ec/packages/microcosm-build/src/microcosm/build/uk/stock_cells_structure.json
+      - title: Microcosm regional land share calculation
+        href: https://github.com/PolicyEngine/microcosm/blob/5e9e35dac8a3203802aa5353bd6ba7463d8d07ec/packages/microcosm-build/src/microcosm/build/uk_runtime/household_land_overlay.py
   LONDON:
     values:
-      2023-01-01: 0.85
+      2023-01-01: 0.874
   SOUTH_EAST:
     values:
-      2023-01-01: 0.65
+      2023-01-01: 0.787
   EAST_OF_ENGLAND:
     values:
-      2023-01-01: 0.60
+      2023-01-01: 0.759
   SOUTH_WEST:
     values:
-      2023-01-01: 0.58
+      2023-01-01: 0.756
   WEST_MIDLANDS:
     values:
-      2023-01-01: 0.52
+      2023-01-01: 0.705
   EAST_MIDLANDS:
     values:
-      2023-01-01: 0.48
+      2023-01-01: 0.679
   NORTH_WEST:
     values:
-      2023-01-01: 0.47
+      2023-01-01: 0.696
   YORKSHIRE:
     values:
-      2023-01-01: 0.46
+      2023-01-01: 0.684
   SCOTLAND:
     values:
-      2023-01-01: 0.44
+      2023-01-01: 0.63
   WALES:
     values:
-      2023-01-01: 0.47
+      2023-01-01: 0.656
   NORTH_EAST:
     values:
-      2023-01-01: 0.42
+      2023-01-01: 0.594
   NORTHERN_IRELAND:
     values:
-      2023-01-01: 0.44
+      2023-01-01: 0.63
   UNKNOWN:
     values:
-      2023-01-01: 0.57
+      2023-01-01: 0.73

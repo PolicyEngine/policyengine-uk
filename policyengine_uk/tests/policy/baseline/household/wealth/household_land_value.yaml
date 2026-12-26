@@ -1,4 +1,4 @@
-- name: London household - high land intensity (0.85)
+- name: London household - high land intensity (0.874)
   period: 2023
   absolute_error_margin: 1
   input:
@@ -6,9 +6,9 @@
     residential_property_value: 500000
     owned_land: 0
   output:
-    household_land_value: 425000
+    household_land_value: 437000
 
-- name: North East household - low land intensity (0.42)
+- name: North East household - low land intensity (0.594)
   period: 2023
   absolute_error_margin: 1
   input:
@@ -16,7 +16,7 @@
     residential_property_value: 500000
     owned_land: 0
   output:
-    household_land_value: 210000
+    household_land_value: 297000
 
 - name: South East household with owned land
   period: 2023
@@ -26,7 +26,7 @@
     residential_property_value: 400000
     owned_land: 50000
   output:
-    household_land_value: 310000
+    household_land_value: 364800
 
 - name: Scotland household
   period: 2023
@@ -36,7 +36,7 @@
     residential_property_value: 200000
     owned_land: 0
   output:
-    household_land_value: 88000
+    household_land_value: 126000
 
 - name: Wales household
   period: 2023
@@ -46,7 +46,7 @@
     residential_property_value: 200000
     owned_land: 10000
   output:
-    household_land_value: 104000
+    household_land_value: 141200
 
 - name: Zero domestic building value still counts owned land
   period: 2023
@@ -58,7 +58,7 @@
   output:
     household_land_value: 25000
 
-- name: Unknown region uses dwelling-weighted average (0.57)
+- name: Unknown region uses dwelling-weighted average (0.73)
   period: 2023
   absolute_error_margin: 1
   input:
@@ -66,7 +66,7 @@
     residential_property_value: 300000
     owned_land: 0
   output:
-    household_land_value: 171000
+    household_land_value: 219000
 
 - name: East Midlands household
   period: 2023
@@ -76,7 +76,7 @@
     residential_property_value: 250000
     owned_land: 0
   output:
-    household_land_value: 120000
+    household_land_value: 169750
 
 - name: Northern Ireland household
   period: 2023
@@ -86,7 +86,7 @@
     residential_property_value: 200000
     owned_land: 0
   output:
-    household_land_value: 88000
+    household_land_value: 126000
 
 - name: UK land-only holdings enter property wealth and household land once
   period: 2026
@@ -128,8 +128,8 @@
   output:
     property_wealth: 150000
     total_wealth: 150000
-    household_land_value: 105000
-    LVT: 2100
+    household_land_value: 107400
+    LVT: 2148
 
 - name: Unclassified other real estate uses the regional land approximation
   period: 2026
@@ -140,7 +140,7 @@
   output:
     property_wealth: 20000
     total_wealth: 20000
-    household_land_value: 17000
+    household_land_value: 17480
 
 - name: Large overseas holdings cannot reduce directly owned UK land through float32 cancellation
   period: 2026
@@ -163,4 +163,4 @@
     overseas_property_value: 30000
   output:
     property_wealth: 900000
-    household_land_value: 105000
+    household_land_value: 107400

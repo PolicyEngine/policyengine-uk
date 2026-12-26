@@ -71,8 +71,10 @@ contribute to worldwide wealth and contribute zero to UK household land.
 `total_wealth` receives all property categories through `property_wealth`;
 adding land, overseas or other property separately would duplicate them.
 
-`household_land_value.py` retains the existing regional intensities and the
-dwelling-weighted fallback for an unknown region. Summing the domestic base
+`household_land_value.py` reads regional intensities, with a dwelling-weighted
+fallback for an unknown region. For England and Wales they come from
+Microcosm's housing stock table; Scotland and Northern Ireland are placeholders.
+`scripts/build_regional_land_shares.py` prints them. Summing the domestic base
 directly avoids subtracting components from an already rounded aggregate,
 so float32 cancellation cannot reduce land below directly owned UK land.
 Unclassified other real

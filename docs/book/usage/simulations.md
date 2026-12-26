@@ -104,7 +104,7 @@ different paths. The fallback uses `region`, not the default or a supplied
 `local_authority`.
 
 For example, a London household with a £100,000 main home and no other property
-has £85,000 of estimated land under the existing regional intensity. Supplying
+has £87,400 of estimated land under the regional intensity. Supplying
 £25,000 of main-home land with the flag set to `True` changes
 `household_land_value` to £25,000 and leaves `property_wealth` at £100,000.
 The land already belongs to that property's value and adds nothing to
