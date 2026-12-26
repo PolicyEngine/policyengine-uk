@@ -88,18 +88,34 @@ and mobility supplements. Enter a mobility supplement included in `afcs`
 as `war_pension_mobility_supplement`. This defaults to zero. Attendance
 additions within a gross payment remain unidentified.
 
-By default the model spreads Maternity Allowance over 52 weeks. For a
-shorter period enter the actual annual total and `maternity_allowance_weeks`.
+The model estimates Maternity Allowance weeks by dividing the annual total
+by the year's flat weekly rate. More than 39 weeks implies multiple claims.
+Totals above 52 full-rate weeks are spread over the year. Enter the actual
+annual total and `maternity_allowance_weeks` for a lower rate.
 Only paid weeks can lose their entire award to that payment. Other income
 is treated as uniform across weeks. If both adults receive Maternity
 Allowance, the model assumes both spells end together.
 
 Under [Schedule 2 paragraphs 11 and 12](https://www.legislation.gov.uk/uksi/1987/1967/schedule/2),
-adult SDA, DLA or a separately identified war pension mobility supplement
-qualifies the family for one Income Support disability premium. A child's
+adult SDA, either component of DLA or PIP, Armed Forces Independence Payment,
+Attendance Allowance, certified blindness, long-term Incapacity Benefit or a
+separately identified war pension mobility supplement qualifies the family
+for one Income Support disability premium. Scottish Adult Disability Payment
+qualifies through the shared premium from 2022. Enter
+`incapacity_benefit_long_term` as 1 for long-term or 0 for short-term receipt.
+If the distinction determines the premium and the term is unknown, the
+previous means test applies. A child's
 payment does not qualify. For these working-age families with a disability
 premium, [Schedule 8 paragraph 4](https://www.legislation.gov.uk/uksi/1987/1967/schedule/8/paragraph/4)
 disregards up to £20 a week of net earnings separately from war pensions.
+
+Otherwise, [Schedule 8 paragraphs 6 to 6B](https://www.legislation.gov.uk/uksi/1987/1967/schedule/8)
+allow carers with a carer premium up to £20 a week of their own net earnings.
+Two carers share that limit. An ordinary working partner can contribute up
+to £5 within it. Couples retain at least their usual disregard, capped at
+net earnings. These allowances do not stack with the lone-parent or disability
+disregard. Regulation 38(11) prevents a self-employment loss from reducing
+earnings from another job.
 
 Paragraph 54 exempts the supplementary part of a war widow’s or widower’s
 pension in full. Include it in `war_widows_pension` and enter that part
