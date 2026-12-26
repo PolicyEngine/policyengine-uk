@@ -829,3 +829,40 @@
     firm_fee_units__welsh_revenue_authority_penalties__ldt_late_return_12_months_minimum: [2]
   output:
     firm_fee__welsh_revenue_authority_penalties__ldt_late_return_12_months_minimum: [0]
+
+- name: welsh_revenue_authority_penalties.reimbursement_not_repaid, 5000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__reimbursement_not_repaid: [5000]
+  output:
+    # 5,000 x 1 = 5,000. WSI 2018/88 regulation 8(2).
+    firm_fee__welsh_revenue_authority_penalties__reimbursement_not_repaid: [5000]
+
+- name: welsh_revenue_authority_penalties.reimbursement_not_repaid, 5000 units in 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__reimbursement_not_repaid: [5000]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__reimbursement_not_repaid: [5000]
+
+- name: welsh_revenue_authority_penalties.reimbursement_not_repaid, nothing in 2017, before it starts on 2018-04-01.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__reimbursement_not_repaid: [5000]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__reimbursement_not_repaid: [0]
+
+- name: welsh_revenue_authority_penalties.reimbursement_not_repaid, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__welsh_revenue_authority_penalties__reimbursement_not_repaid: [5000]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__reimbursement_not_repaid: [0]

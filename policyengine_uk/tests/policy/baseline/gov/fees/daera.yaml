@@ -614,3 +614,136 @@
     firm_fee_units__daera__cattle_valuation_appeal: [3]
   output:
     firm_fee__daera__cattle_valuation_appeal: [0]
+
+- name: daera.zoo_licence_application, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__zoo_licence_application: [2]
+  output:
+    # 2 x 100 = 200. SR 2003/115 regulation 15(1).
+    firm_fee__daera__zoo_licence_application: [200]
+
+- name: daera.zoo_licence_application, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__daera__zoo_licence_application: [2]
+  output:
+    firm_fee__daera__zoo_licence_application: [0]
+
+- name: daera.seed_potato_up_to_1ha, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__seed_potato_up_to_1ha: [3]
+  output:
+    # 3 x 46 = 138. SR 2009/59 Schedule.
+    firm_fee__daera__seed_potato_up_to_1ha: [138]
+
+- name: daera.seed_potato_up_to_1ha, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__daera__seed_potato_up_to_1ha: [3]
+  output:
+    firm_fee__daera__seed_potato_up_to_1ha: [0]
+
+- name: daera.seed_potato_over_1ha, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__seed_potato_over_1ha: [10]
+  output:
+    # 10 x 23 = 230. SR 2009/59 Schedule.
+    firm_fee__daera__seed_potato_over_1ha: [230]
+
+- name: daera.seed_potato_over_1ha, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__daera__seed_potato_over_1ha: [10]
+  output:
+    firm_fee__daera__seed_potato_over_1ha: [0]
+
+- name: daera.seed_potato_up_to_1ha_late, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__seed_potato_up_to_1ha_late: [3]
+  output:
+    # 3 x 56 = 168. SR 2009/59 Schedule.
+    firm_fee__daera__seed_potato_up_to_1ha_late: [168]
+
+- name: daera.seed_potato_up_to_1ha_late, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__daera__seed_potato_up_to_1ha_late: [3]
+  output:
+    firm_fee__daera__seed_potato_up_to_1ha_late: [0]
+
+- name: daera.seed_potato_over_1ha_late, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__seed_potato_over_1ha_late: [10]
+  output:
+    # 10 x 28 = 280. SR 2009/59 Schedule.
+    firm_fee__daera__seed_potato_over_1ha_late: [280]
+
+- name: daera.seed_potato_over_1ha_late, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__daera__seed_potato_over_1ha_late: [10]
+  output:
+    firm_fee__daera__seed_potato_over_1ha_late: [0]
+
+- name: daera.seed_potato_pbtc_hour, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__seed_potato_pbtc_hour: [3]
+  output:
+    # 3 x 40 = 120. SR 2009/59 Schedule.
+    firm_fee__daera__seed_potato_pbtc_hour: [120]
+
+- name: daera.seed_potato_pbtc_hour, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__daera__seed_potato_pbtc_hour: [3]
+  output:
+    firm_fee__daera__seed_potato_pbtc_hour: [0]
+
+- name: daera.seed_potato_tuber_inspection, 100 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__seed_potato_tuber_inspection: [100]
+  output:
+    # 100 x 4.8 = 480. SR 2006/187 Schedule.
+    firm_fee__daera__seed_potato_tuber_inspection: [480]
+
+- name: daera.seed_potato_tuber_inspection, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__daera__seed_potato_tuber_inspection: [100]
+  output:
+    firm_fee__daera__seed_potato_tuber_inspection: [0]

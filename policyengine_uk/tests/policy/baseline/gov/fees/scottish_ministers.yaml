@@ -3080,3 +3080,22 @@
     firm_fee_units__scottish_ministers__live_animal_check_transhipment: [10]
   output:
     firm_fee__scottish_ministers__live_animal_check_transhipment: [0]
+
+- name: scottish_ministers.co2_storage_licence, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__co2_storage_licence: [2]
+  output:
+    # 2 x 2,100 = 4,200. SSI 2011/24 regulation 3(1).
+    firm_fee__scottish_ministers__co2_storage_licence: [4200]
+
+- name: scottish_ministers.co2_storage_licence, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__co2_storage_licence: [2]
+  output:
+    firm_fee__scottish_ministers__co2_storage_licence: [0]

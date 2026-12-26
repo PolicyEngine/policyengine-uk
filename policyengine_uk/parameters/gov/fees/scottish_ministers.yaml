@@ -1,4 +1,4 @@
-description: "Electricity consent application fees, hazardous substances and planning appeal fees, animal health fees and other sums firms pay the Scottish Ministers."
+description: "Electricity consent application fees, hazardous substances and planning appeal fees, animal health fees, a CO2 storage licence fee and other sums firms pay the Scottish Ministers."
 metadata:
   label: "Scottish Ministers"
 # Section 36 and 37 consent fees, SSI 2019/176 as substituted by SSI 2022/310 from
@@ -3695,3 +3695,36 @@ live_animal_check_transhipment:
     metadata:
       unit: currency-GBP
       label: "Border check on live animals, document check on animals travelling onward, Scotland"
+co2_storage_licence:
+  description: "Fee to apply to the Scottish Ministers for a licence to explore for or store carbon dioxide in waters they license: £2,100 (SSI 2011/24 regulation 3(1)). Licences from the North Sea Transition Authority have their own row. Carried forward, not a forecast."
+  metadata:
+    label: "CO2 storage licence application fee, Scottish waters"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Applications to the Scottish Ministers for a CO2 storage licence"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-04-01: true
+    metadata:
+      unit: bool
+      label: "CO2 storage licence application fee, Scottish waters in force"
+  amount:
+    description: "CO2 storage licence application fee, Scottish waters."
+    values:
+      2011-04-01:
+        value: 2100
+        metadata:
+          reference:
+            - title: "Storage of Carbon Dioxide (Licensing etc.) (Scotland) Regulations 2011 regulation 3(1)"
+              href: https://www.legislation.gov.uk/ssi/2011/24
+    metadata:
+      unit: currency-GBP
+      label: "CO2 storage licence application fee, Scottish waters"

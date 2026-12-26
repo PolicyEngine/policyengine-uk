@@ -88,3 +88,151 @@
     firm_fee_units__pensions_regulator__information_notice_fixed_penalty: [2]
   output:
     firm_fee__pensions_regulator__information_notice_fixed_penalty: [800]
+
+- name: pensions_regulator.master_trust_information_fixed_penalty, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__pensions_regulator__master_trust_information_fixed_penalty: [2]
+  output:
+    # 2 x 500 = 1,000. SI 2018/1030 regulation 15(1).
+    firm_fee__pensions_regulator__master_trust_information_fixed_penalty: [1000]
+
+- name: pensions_regulator.master_trust_information_fixed_penalty, 2 units in 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__pensions_regulator__master_trust_information_fixed_penalty: [2]
+  output:
+    firm_fee__pensions_regulator__master_trust_information_fixed_penalty: [1000]
+
+- name: pensions_regulator.master_trust_information_fixed_penalty, nothing in 2018, before it starts on 2018-10-01.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__pensions_regulator__master_trust_information_fixed_penalty: [2]
+  output:
+    firm_fee__pensions_regulator__master_trust_information_fixed_penalty: [0]
+
+- name: pensions_regulator.master_trust_information_fixed_penalty, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__pensions_regulator__master_trust_information_fixed_penalty: [2]
+  output:
+    firm_fee__pensions_regulator__master_trust_information_fixed_penalty: [0]
+
+- name: pensions_regulator.ni_master_trust_information_fixed_penalty, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__pensions_regulator__ni_master_trust_information_fixed_penalty: [2]
+  output:
+    # 2 x 500 = 1,000. SR 2024/78 regulation 15(1).
+    firm_fee__pensions_regulator__ni_master_trust_information_fixed_penalty: [1000]
+
+- name: pensions_regulator.ni_master_trust_information_fixed_penalty, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__pensions_regulator__ni_master_trust_information_fixed_penalty: [2]
+  output:
+    firm_fee__pensions_regulator__ni_master_trust_information_fixed_penalty: [1000]
+
+- name: pensions_regulator.ni_master_trust_information_fixed_penalty, nothing in 2023, before it starts on 2024-03-27.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__pensions_regulator__ni_master_trust_information_fixed_penalty: [2]
+  output:
+    firm_fee__pensions_regulator__ni_master_trust_information_fixed_penalty: [0]
+
+- name: pensions_regulator.ni_master_trust_information_fixed_penalty, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__pensions_regulator__ni_master_trust_information_fixed_penalty: [2]
+  output:
+    firm_fee__pensions_regulator__ni_master_trust_information_fixed_penalty: [0]
+
+- name: pensions_regulator.ni_master_trust_authorisation, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__pensions_regulator__ni_master_trust_authorisation: [1]
+  output:
+    # 1 x 23,000 = 23,000. SR 2024/78 regulation 4(4).
+    firm_fee__pensions_regulator__ni_master_trust_authorisation: [23000]
+
+- name: pensions_regulator.ni_master_trust_authorisation, 1 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__pensions_regulator__ni_master_trust_authorisation: [1]
+  output:
+    firm_fee__pensions_regulator__ni_master_trust_authorisation: [23000]
+
+- name: pensions_regulator.ni_master_trust_authorisation, nothing in 2023, before it starts on 2024-03-27.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__pensions_regulator__ni_master_trust_authorisation: [1]
+  output:
+    firm_fee__pensions_regulator__ni_master_trust_authorisation: [0]
+
+- name: pensions_regulator.ni_master_trust_authorisation, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__pensions_regulator__ni_master_trust_authorisation: [1]
+  output:
+    firm_fee__pensions_regulator__ni_master_trust_authorisation: [0]
+
+- name: pensions_regulator.ni_cdc_authorisation, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__pensions_regulator__ni_cdc_authorisation: [1]
+  output:
+    # 1 x 77,000 = 77,000. SR 2024/15 regulation 7(1).
+    firm_fee__pensions_regulator__ni_cdc_authorisation: [77000]
+
+- name: pensions_regulator.ni_cdc_authorisation, 1 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__pensions_regulator__ni_cdc_authorisation: [1]
+  output:
+    firm_fee__pensions_regulator__ni_cdc_authorisation: [77000]
+
+- name: pensions_regulator.ni_cdc_authorisation, nothing in 2023, before it starts on 2024-01-26.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__pensions_regulator__ni_cdc_authorisation: [1]
+  output:
+    firm_fee__pensions_regulator__ni_cdc_authorisation: [0]
+
+- name: pensions_regulator.ni_cdc_authorisation, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__pensions_regulator__ni_cdc_authorisation: [1]
+  output:
+    firm_fee__pensions_regulator__ni_cdc_authorisation: [0]

@@ -717,3 +717,31 @@
     firm_fee_units__revenue_scotland_penalties__debtor_contact_details: [2]
   output:
     firm_fee__revenue_scotland_penalties__debtor_contact_details: [0]
+
+- name: revenue_scotland_penalties.computer_records_obstruction, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__computer_records_obstruction: [2]
+  output:
+    # 2 x 300 = 600. RSTPA 2014 s.151(6).
+    firm_fee__revenue_scotland_penalties__computer_records_obstruction: [600]
+
+- name: revenue_scotland_penalties.computer_records_obstruction, 2 units in 2015.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__computer_records_obstruction: [2]
+  output:
+    firm_fee__revenue_scotland_penalties__computer_records_obstruction: [600]
+
+- name: revenue_scotland_penalties.computer_records_obstruction, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__revenue_scotland_penalties__computer_records_obstruction: [2]
+  output:
+    firm_fee__revenue_scotland_penalties__computer_records_obstruction: [0]

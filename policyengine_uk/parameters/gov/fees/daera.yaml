@@ -1,4 +1,4 @@
-description: "The carrier bag levy and its penalties, marine licence fees, plant health import fees, residues surveillance charges, and wild animal licence and cattle valuation appeal fees DAERA charges firms in Northern Ireland."
+description: "The carrier bag levy and its penalties, marine licence fees, plant health import fees, residues surveillance charges, seed potato and zoo licence fees, and wild animal licence and cattle valuation appeal fees DAERA charges firms in Northern Ireland."
 metadata:
   label: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
 # Carrier bag levy from 1 April 2022; marine construction licence fees for 2026-27
@@ -1378,3 +1378,234 @@ cattle_valuation_appeal:
     metadata:
       unit: currency-GBP
       label: "Cattle valuation appeal fee, Northern Ireland"
+zoo_licence_application:
+  description: "Fee to apply for the grant, renewal, transfer or surrender of a zoo licence in Northern Ireland: £100 (SR 2003/115 regulation 15(1)). The Department may also recover inspection costs, which are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Zoo licence application fee, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Applications to grant, renew, transfer or surrender a zoo licence in Northern Ireland"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2003-03-31: true
+    metadata:
+      unit: bool
+      label: "Zoo licence application fee, Northern Ireland in force"
+  amount:
+    description: "Zoo licence application fee, Northern Ireland."
+    values:
+      2003-03-31:
+        value: 100
+        metadata:
+          reference:
+            - title: "Zoos Licensing Regulations (Northern Ireland) 2003 regulation 15(1)"
+              href: https://www.legislation.gov.uk/nisr/2003/115
+    metadata:
+      unit: currency-GBP
+      label: "Zoo licence application fee, Northern Ireland"
+seed_potato_up_to_1ha:
+  description: "Seed potato crop inspection fee, crop of up to 1 hectare, applied for by 30 May: £46 (SR 2009/59 Schedule, as substituted by SR 2011/63). Carried forward, not a forecast."
+  metadata:
+    label: "Seed potato crop inspection fee, Northern Ireland, crop of up to 1 hectare, applied for by 30 May"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Seed potato crops of up to 1 hectare put forward by 30 May in Northern Ireland"
+          unit: crop
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-04-01: true
+    metadata:
+      unit: bool
+      label: "Seed potato crop inspection fee, Northern Ireland, crop of up to 1 hectare, applied for by 30 May in force"
+  amount:
+    description: "Seed potato crop inspection fee, Northern Ireland, crop of up to 1 hectare, applied for by 30 May."
+    values:
+      2011-04-01:
+        value: 46
+        metadata:
+          reference:
+            - title: "Seed Potatoes (Crop Fees) Regulations (Northern Ireland) 2009 Schedule, as substituted by SR 2011/63"
+              href: https://www.legislation.gov.uk/nisr/2009/59
+    metadata:
+      unit: currency-GBP
+      label: "Seed potato crop inspection fee, Northern Ireland, crop of up to 1 hectare, applied for by 30 May"
+seed_potato_over_1ha:
+  description: "Seed potato crop inspection fee, crop over 1 hectare, applied for by 30 May, per half hectare: £23 for each half hectare or part, counted over the whole crop (SR 2009/59 Schedule, as substituted by SR 2011/63). Carried forward, not a forecast."
+  metadata:
+    label: "Seed potato crop inspection fee, Northern Ireland, crop over 1 hectare, applied for by 30 May, per half hectare"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Half hectares of seed potato crops over 1 hectare put forward by 30 May in Northern Ireland"
+          unit: half-hectare
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-04-01: true
+    metadata:
+      unit: bool
+      label: "Seed potato crop inspection fee, Northern Ireland, crop over 1 hectare, applied for by 30 May, per half hectare in force"
+  amount:
+    description: "Seed potato crop inspection fee, Northern Ireland, crop over 1 hectare, applied for by 30 May, per half hectare."
+    values:
+      2011-04-01:
+        value: 23
+        metadata:
+          reference:
+            - title: "Seed Potatoes (Crop Fees) Regulations (Northern Ireland) 2009 Schedule, as substituted by SR 2011/63"
+              href: https://www.legislation.gov.uk/nisr/2009/59
+    metadata:
+      unit: currency-GBP
+      label: "Seed potato crop inspection fee, Northern Ireland, crop over 1 hectare, applied for by 30 May, per half hectare"
+seed_potato_up_to_1ha_late:
+  description: "Seed potato crop inspection fee, crop of up to 1 hectare, applied for after 30 May: £56 (SR 2009/59 Schedule, as substituted by SR 2011/63). Carried forward, not a forecast."
+  metadata:
+    label: "Seed potato crop inspection fee, Northern Ireland, crop of up to 1 hectare, applied for after 30 May"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Seed potato crops of up to 1 hectare put forward after 30 May in Northern Ireland"
+          unit: crop
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-04-01: true
+    metadata:
+      unit: bool
+      label: "Seed potato crop inspection fee, Northern Ireland, crop of up to 1 hectare, applied for after 30 May in force"
+  amount:
+    description: "Seed potato crop inspection fee, Northern Ireland, crop of up to 1 hectare, applied for after 30 May."
+    values:
+      2011-04-01:
+        value: 56
+        metadata:
+          reference:
+            - title: "Seed Potatoes (Crop Fees) Regulations (Northern Ireland) 2009 Schedule, as substituted by SR 2011/63"
+              href: https://www.legislation.gov.uk/nisr/2009/59
+    metadata:
+      unit: currency-GBP
+      label: "Seed potato crop inspection fee, Northern Ireland, crop of up to 1 hectare, applied for after 30 May"
+seed_potato_over_1ha_late:
+  description: "Seed potato crop inspection fee, crop over 1 hectare, applied for after 30 May, per half hectare: £28 for each half hectare or part, counted over the whole crop (SR 2009/59 Schedule, as substituted by SR 2011/63). Carried forward, not a forecast."
+  metadata:
+    label: "Seed potato crop inspection fee, Northern Ireland, crop over 1 hectare, applied for after 30 May, per half hectare"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Half hectares of seed potato crops over 1 hectare put forward after 30 May in Northern Ireland"
+          unit: half-hectare
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-04-01: true
+    metadata:
+      unit: bool
+      label: "Seed potato crop inspection fee, Northern Ireland, crop over 1 hectare, applied for after 30 May, per half hectare in force"
+  amount:
+    description: "Seed potato crop inspection fee, Northern Ireland, crop over 1 hectare, applied for after 30 May, per half hectare."
+    values:
+      2011-04-01:
+        value: 28
+        metadata:
+          reference:
+            - title: "Seed Potatoes (Crop Fees) Regulations (Northern Ireland) 2009 Schedule, as substituted by SR 2011/63"
+              href: https://www.legislation.gov.uk/nisr/2009/59
+    metadata:
+      unit: currency-GBP
+      label: "Seed potato crop inspection fee, Northern Ireland, crop over 1 hectare, applied for after 30 May, per half hectare"
+seed_potato_pbtc_hour:
+  description: "Seed potato crop inspection fee, grade PBTC crop, per hour of inspection: £40 (SR 2009/59 Schedule, as substituted by SR 2011/63). Carried forward, not a forecast."
+  metadata:
+    label: "Seed potato crop inspection fee, Northern Ireland, grade PBTC crop, per hour of inspection"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Hours of inspection of PBTC seed potato crops in Northern Ireland (at least 1 per application)"
+          unit: hour
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-04-01: true
+    metadata:
+      unit: bool
+      label: "Seed potato crop inspection fee, Northern Ireland, grade PBTC crop, per hour of inspection in force"
+  amount:
+    description: "Seed potato crop inspection fee, Northern Ireland, grade PBTC crop, per hour of inspection."
+    values:
+      2011-04-01:
+        value: 40
+        metadata:
+          reference:
+            - title: "Seed Potatoes (Crop Fees) Regulations (Northern Ireland) 2009 Schedule, as substituted by SR 2011/63"
+              href: https://www.legislation.gov.uk/nisr/2009/59
+    metadata:
+      unit: currency-GBP
+      label: "Seed potato crop inspection fee, Northern Ireland, grade PBTC crop, per hour of inspection"
+seed_potato_tuber_inspection:
+  description: "Fee to inspect seed potato tubers before sealing, with labels, for each tonne or part: £4.80 (SR 2006/187 Schedule, as substituted by SR 2011/97). Carried forward, not a forecast."
+  metadata:
+    label: "Seed potato tuber inspection fee, Northern Ireland, per tonne"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Tonnes of seed potatoes inspected before sealing in Northern Ireland"
+          unit: tonne
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-09-01: true
+    metadata:
+      unit: bool
+      label: "Seed potato tuber inspection fee, Northern Ireland, per tonne in force"
+  amount:
+    description: "Seed potato tuber inspection fee, Northern Ireland, per tonne."
+    values:
+      2011-09-01:
+        value: 4.8
+        metadata:
+          reference:
+            - title: "Seed Potatoes (Tuber Inspection Fees) Regulations (Northern Ireland) 2006 Schedule, as substituted by SR 2011/97"
+              href: https://www.legislation.gov.uk/nisr/2006/187
+    metadata:
+      unit: currency-GBP
+      label: "Seed potato tuber inspection fee, Northern Ireland, per tonne"

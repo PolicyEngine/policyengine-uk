@@ -1449,3 +1449,36 @@ ldt_late_return_12_months_minimum:
     metadata:
       unit: currency-GBP
       label: "Landfill disposals tax return 12 months late penalty, minimum, Wales"
+reimbursement_not_repaid:
+  description: "Penalty on a claimant who does not make a repayment due to the Welsh Revenue Authority under reimbursement arrangements in time: 100% of the repayment (WSI 2018/88 regulation 8(2)). The Authority may reduce the penalty in special circumstances (Tax Collection and Management (Wales) Act 2016 section 125): enter only repayments penalised in full. The repayment itself is not in this row. Carried forward, not a forecast."
+  metadata:
+    label: "Tax repaid to customers and not passed on, Wales"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Repayments due to the Welsh Revenue Authority and not made in time under reimbursement arrangements, penalised in full"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2018-04-01: true
+    metadata:
+      unit: bool
+      label: "Tax repaid to customers and not passed on, Wales in force"
+  rate:
+    description: "Tax repaid to customers and not passed on, Wales."
+    values:
+      2018-04-01:
+        value: 1
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Reimbursement Arrangements) (Wales) Regulations 2018 (WSI 2018/88) regulation 8(2), in force 1 April 2018"
+              href: https://www.legislation.gov.uk/wsi/2018/88
+    metadata:
+      unit: /1
+      label: "Tax repaid to customers and not passed on, Wales"

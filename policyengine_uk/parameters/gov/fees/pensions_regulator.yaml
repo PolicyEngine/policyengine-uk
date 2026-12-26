@@ -1,4 +1,4 @@
-description: "Penalties the Pensions Regulator charges employers that fail their automatic enrolment duties, and its fixed penalty for not complying with a notice."
+description: "Penalties the Pensions Regulator charges employers that fail their automatic enrolment duties, its fixed penalties for not complying with a notice, and its scheme authorisation fees."
 metadata:
   label: "The Pensions Regulator (penalties)"
 # Great Britain: SI 2010/5 regs 12 and 13, from 1 July 2012. Northern Ireland: SR 2010/186
@@ -316,3 +316,135 @@ information_notice_fixed_penalty:
     metadata:
       unit: currency-GBP
       label: "Pensions Regulator section 77A fixed penalty"
+master_trust_information_fixed_penalty:
+  description: "Fixed penalty the Pensions Regulator may give a person who does not comply with its information notice about a master trust: £500 (Pension Schemes Act 2017 section 17(1); SI 2018/1030 regulation 15(1)). This is separate from the £400 fixed penalty in information_notice_fixed_penalty. Not coded: the escalating penalty of £1,000 on day 1 rising by £1,000 a day to £10,000 a day from day 10 (regulation 15(2) to (5)), which needs each day count. Carried forward, not a forecast."
+  metadata:
+    label: "Master trust fixed penalty for not giving information"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The Pensions Regulator"
+      nations: GB
+      units:
+        input:
+          label: "Master trust information fixed penalty notices in Great Britain"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-10-01: true
+    metadata:
+      unit: bool
+      label: "Master trust fixed penalty for not giving information in force"
+  amount:
+    description: "Master trust fixed penalty for not giving information."
+    values:
+      2018-10-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "Occupational Pension Schemes (Master Trusts) Regulations 2018 (SI 2018/1030) regulation 15(1)"
+              href: https://www.legislation.gov.uk/uksi/2018/1030
+    metadata:
+      unit: currency-GBP
+      label: "Master trust fixed penalty for not giving information"
+ni_master_trust_information_fixed_penalty:
+  description: "Fixed penalty the Pensions Regulator may give a person who does not comply with its information notice about a master trust: £500 (Pension Schemes Act (Northern Ireland) 2021 section 17(1); SR 2024/78 regulation 15(1)). This is separate from the £400 fixed penalty in information_notice_fixed_penalty. Not coded: the escalating penalty of £1,000 on day 1 rising by £1,000 a day to £10,000 a day from day 10 (regulation 15(2) to (5)), which needs each day count. Carried forward, not a forecast."
+  metadata:
+    label: "Master trust fixed penalty for not giving information, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The Pensions Regulator"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Master trust information fixed penalty notices in Northern Ireland"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-03-27: true
+    metadata:
+      unit: bool
+      label: "Master trust fixed penalty for not giving information, Northern Ireland in force"
+  amount:
+    description: "Master trust fixed penalty for not giving information, Northern Ireland."
+    values:
+      2024-03-27:
+        value: 500
+        metadata:
+          reference:
+            - title: "Occupational Pension Schemes (Master Trusts) Regulations (Northern Ireland) 2024 (SR 2024/78) regulation 15(1)"
+              href: https://www.legislation.gov.uk/nisr/2024/78
+    metadata:
+      unit: currency-GBP
+      label: "Master trust fixed penalty for not giving information, Northern Ireland"
+ni_master_trust_authorisation:
+  description: "Fee to apply for authorisation of a new master trust under the Northern Ireland rules: £23,000 (SR 2024/78 regulation 4(4)). The higher sum for a scheme already running before 27 March 2024 is not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Master trust authorisation application fee, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Pensions Regulator"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Master trust authorisation applications under the Northern Ireland rules (new schemes)"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-03-27: true
+    metadata:
+      unit: bool
+      label: "Master trust authorisation application fee, Northern Ireland in force"
+  amount:
+    description: "Master trust authorisation application fee, Northern Ireland."
+    values:
+      2024-03-27:
+        value: 23000
+        metadata:
+          reference:
+            - title: "Occupational Pension Schemes (Master Trusts) Regulations (Northern Ireland) 2024 (SR 2024/78) regulation 4(4)"
+              href: https://www.legislation.gov.uk/nisr/2024/78
+    metadata:
+      unit: currency-GBP
+      label: "Master trust authorisation application fee, Northern Ireland"
+ni_cdc_authorisation:
+  description: "Fee to apply for authorisation of a collective money purchase scheme under the Northern Ireland rules: £77,000 (SR 2024/15 regulation 7(1)). Further sections of the same scheme pay a sum the Regulator sets, which is not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Collective money purchase scheme authorisation fee, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Pensions Regulator"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Collective money purchase scheme authorisation applications under the Northern Ireland rules"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-01-26: true
+    metadata:
+      unit: bool
+      label: "Collective money purchase scheme authorisation fee, Northern Ireland in force"
+  amount:
+    description: "Collective money purchase scheme authorisation fee, Northern Ireland."
+    values:
+      2024-01-26:
+        value: 77000
+        metadata:
+          reference:
+            - title: "Occupational Pension Schemes (Collective Money Purchase Schemes) Regulations (Northern Ireland) 2024 (SR 2024/15) regulation 7(1)"
+              href: https://www.legislation.gov.uk/nisr/2024/15
+    metadata:
+      unit: currency-GBP
+      label: "Collective money purchase scheme authorisation fee, Northern Ireland"

@@ -1012,3 +1012,234 @@ scotland_road_works_inspection:
     metadata:
       unit: currency-GBP
       label: "Scotland road works inspection fee"
+wales_overrun_other_street_major:
+  description: "Charge on an undertaker for each day or part of a day its major or standard works run beyond the longer of the prescribed and a reasonable period, street outside road categories 2 to 4: £2,500 (WSI 2009/1268 regulation 8 Table 1 item 1). The highway authority may reduce or waive the charge (regulation 8(12)): enter only days charged in full. Most works in streets that are not traffic-sensitive are exempt (regulation 8(2)). Carried forward, not a forecast."
+  metadata:
+    label: "Street works overrun charge, Wales, street outside road categories 2 to 4, major or standard works"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Highway authority"
+      nations: WALES
+      units:
+        input:
+          label: "Days of overrun of major or standard works in Wales, street outside road categories 2 to 4, charged in full"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2009-06-01: true
+    metadata:
+      unit: bool
+      label: "Street works overrun charge, Wales, street outside road categories 2 to 4, major or standard works in force"
+  amount:
+    description: "Street works overrun charge, Wales, street outside road categories 2 to 4, major or standard works."
+    values:
+      2009-06-01:
+        value: 2500
+        metadata:
+          reference:
+            - title: "Street Works (Charges for Unreasonably Prolonged Occupation of the Highway) (Wales) Regulations 2009 regulation 8, Table 1 item 1"
+              href: https://www.legislation.gov.uk/wsi/2009/1268
+    metadata:
+      unit: currency-GBP
+      label: "Street works overrun charge, Wales, street outside road categories 2 to 4, major or standard works"
+wales_overrun_other_street_minor:
+  description: "Charge on an undertaker for each day or part of a day its minor or immediate works run beyond the longer of the prescribed and a reasonable period, street outside road categories 2 to 4: £500 (WSI 2009/1268 regulation 8 Table 1 item 1). The highway authority may reduce or waive the charge (regulation 8(12)): enter only days charged in full. Most works in streets that are not traffic-sensitive are exempt (regulation 8(2)). Carried forward, not a forecast."
+  metadata:
+    label: "Street works overrun charge, Wales, street outside road categories 2 to 4, minor or immediate works"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Highway authority"
+      nations: WALES
+      units:
+        input:
+          label: "Days of overrun of minor or immediate works in Wales, street outside road categories 2 to 4, charged in full"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2009-06-01: true
+    metadata:
+      unit: bool
+      label: "Street works overrun charge, Wales, street outside road categories 2 to 4, minor or immediate works in force"
+  amount:
+    description: "Street works overrun charge, Wales, street outside road categories 2 to 4, minor or immediate works."
+    values:
+      2009-06-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "Street Works (Charges for Unreasonably Prolonged Occupation of the Highway) (Wales) Regulations 2009 regulation 8, Table 1 item 1"
+              href: https://www.legislation.gov.uk/wsi/2009/1268
+    metadata:
+      unit: currency-GBP
+      label: "Street works overrun charge, Wales, street outside road categories 2 to 4, minor or immediate works"
+wales_overrun_category_2_major:
+  description: "Charge on an undertaker for each day or part of a day its major or standard works run beyond the longer of the prescribed and a reasonable period, road category 2 street: £2,000 (WSI 2009/1268 regulation 8 Table 1 item 2). The highway authority may reduce or waive the charge (regulation 8(12)): enter only days charged in full. Most works in streets that are not traffic-sensitive are exempt (regulation 8(2)). Carried forward, not a forecast."
+  metadata:
+    label: "Street works overrun charge, Wales, road category 2 street, major or standard works"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Highway authority"
+      nations: WALES
+      units:
+        input:
+          label: "Days of overrun of major or standard works in Wales, road category 2 street, charged in full"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2009-06-01: true
+    metadata:
+      unit: bool
+      label: "Street works overrun charge, Wales, road category 2 street, major or standard works in force"
+  amount:
+    description: "Street works overrun charge, Wales, road category 2 street, major or standard works."
+    values:
+      2009-06-01:
+        value: 2000
+        metadata:
+          reference:
+            - title: "Street Works (Charges for Unreasonably Prolonged Occupation of the Highway) (Wales) Regulations 2009 regulation 8, Table 1 item 2"
+              href: https://www.legislation.gov.uk/wsi/2009/1268
+    metadata:
+      unit: currency-GBP
+      label: "Street works overrun charge, Wales, road category 2 street, major or standard works"
+wales_overrun_category_2_minor:
+  description: "Charge on an undertaker for each day or part of a day its minor or immediate works run beyond the longer of the prescribed and a reasonable period, road category 2 street: £500 (WSI 2009/1268 regulation 8 Table 1 item 2). The highway authority may reduce or waive the charge (regulation 8(12)): enter only days charged in full. Most works in streets that are not traffic-sensitive are exempt (regulation 8(2)). Carried forward, not a forecast."
+  metadata:
+    label: "Street works overrun charge, Wales, road category 2 street, minor or immediate works"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Highway authority"
+      nations: WALES
+      units:
+        input:
+          label: "Days of overrun of minor or immediate works in Wales, road category 2 street, charged in full"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2009-06-01: true
+    metadata:
+      unit: bool
+      label: "Street works overrun charge, Wales, road category 2 street, minor or immediate works in force"
+  amount:
+    description: "Street works overrun charge, Wales, road category 2 street, minor or immediate works."
+    values:
+      2009-06-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "Street Works (Charges for Unreasonably Prolonged Occupation of the Highway) (Wales) Regulations 2009 regulation 8, Table 1 item 2"
+              href: https://www.legislation.gov.uk/wsi/2009/1268
+    metadata:
+      unit: currency-GBP
+      label: "Street works overrun charge, Wales, road category 2 street, minor or immediate works"
+wales_overrun_category_3_4_major:
+  description: "Charge on an undertaker for each day or part of a day its major or standard works run beyond the longer of the prescribed and a reasonable period, traffic-sensitive street in road category 3 or 4: £750 (WSI 2009/1268 regulation 8 Table 1 item 3). The highway authority may reduce or waive the charge (regulation 8(12)): enter only days charged in full. Most works in streets that are not traffic-sensitive are exempt (regulation 8(2)). Carried forward, not a forecast."
+  metadata:
+    label: "Street works overrun charge, Wales, traffic-sensitive street in road category 3 or 4, major or standard works"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Highway authority"
+      nations: WALES
+      units:
+        input:
+          label: "Days of overrun of major or standard works in Wales, traffic-sensitive street in road category 3 or 4, charged in full"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2009-06-01: true
+    metadata:
+      unit: bool
+      label: "Street works overrun charge, Wales, traffic-sensitive street in road category 3 or 4, major or standard works in force"
+  amount:
+    description: "Street works overrun charge, Wales, traffic-sensitive street in road category 3 or 4, major or standard works."
+    values:
+      2009-06-01:
+        value: 750
+        metadata:
+          reference:
+            - title: "Street Works (Charges for Unreasonably Prolonged Occupation of the Highway) (Wales) Regulations 2009 regulation 8, Table 1 item 3"
+              href: https://www.legislation.gov.uk/wsi/2009/1268
+    metadata:
+      unit: currency-GBP
+      label: "Street works overrun charge, Wales, traffic-sensitive street in road category 3 or 4, major or standard works"
+wales_overrun_category_3_4_minor:
+  description: "Charge on an undertaker for each day or part of a day its minor or immediate works run beyond the longer of the prescribed and a reasonable period, traffic-sensitive street in road category 3 or 4: £250 (WSI 2009/1268 regulation 8 Table 1 item 3). The highway authority may reduce or waive the charge (regulation 8(12)): enter only days charged in full. Most works in streets that are not traffic-sensitive are exempt (regulation 8(2)). Carried forward, not a forecast."
+  metadata:
+    label: "Street works overrun charge, Wales, traffic-sensitive street in road category 3 or 4, minor or immediate works"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Highway authority"
+      nations: WALES
+      units:
+        input:
+          label: "Days of overrun of minor or immediate works in Wales, traffic-sensitive street in road category 3 or 4, charged in full"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2009-06-01: true
+    metadata:
+      unit: bool
+      label: "Street works overrun charge, Wales, traffic-sensitive street in road category 3 or 4, minor or immediate works in force"
+  amount:
+    description: "Street works overrun charge, Wales, traffic-sensitive street in road category 3 or 4, minor or immediate works."
+    values:
+      2009-06-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "Street Works (Charges for Unreasonably Prolonged Occupation of the Highway) (Wales) Regulations 2009 regulation 8, Table 1 item 3"
+              href: https://www.legislation.gov.uk/wsi/2009/1268
+    metadata:
+      unit: currency-GBP
+      label: "Street works overrun charge, Wales, traffic-sensitive street in road category 3 or 4, minor or immediate works"
+wales_overrun_signing_only:
+  description: "Single charge where the works overran only because one item of signing, lighting or guarding was left and the undertaker removed it when asked: £100 (WSI 2009/1268 regulation 8(9) to (11)). The highway authority may reduce or waive the charge (regulation 8(12)): enter only cases charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Street works overrun single charge, Wales, one signing item left"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Highway authority"
+      nations: WALES
+      units:
+        input:
+          label: "Street works in Wales charged only for one signing item left behind"
+          unit: case
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2009-06-01: true
+    metadata:
+      unit: bool
+      label: "Street works overrun single charge, Wales, one signing item left in force"
+  amount:
+    description: "Street works overrun single charge, Wales, one signing item left."
+    values:
+      2009-06-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Street Works (Charges for Unreasonably Prolonged Occupation of the Highway) (Wales) Regulations 2009 regulation 8(9)"
+              href: https://www.legislation.gov.uk/wsi/2009/1268
+    metadata:
+      unit: currency-GBP
+      label: "Street works overrun single charge, Wales, one signing item left"

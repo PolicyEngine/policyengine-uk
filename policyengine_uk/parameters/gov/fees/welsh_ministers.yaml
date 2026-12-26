@@ -1,4 +1,4 @@
-description: "Building control profession, infrastructure consent, onshore petroleum, plant health and animal health fees firms pay the Welsh Ministers."
+description: "Building control profession, infrastructure consent, onshore petroleum, plant health, animal health and property tribunal fees firms pay the Welsh Ministers."
 metadata:
   label: "Welsh Ministers"
 # Amounts as published by the Welsh Government, in WSI 2018/969 or, for plant and
@@ -4042,3 +4042,465 @@ live_animal_check_transhipment:
     metadata:
       unit: currency-GBP
       label: "Border check on live animals, document check on animals travelling onward, Wales"
+property_tribunal_application:
+  description: "Fee for an application to a residential property tribunal in Wales, such as an appeal on an improvement notice, a house in multiple occupation licence, a landlord licence or a rent stopping order: £155 (WSI 2016/1110 regulations 44, 45, 47 and 48). No fee is due from an applicant on certain benefits. Carried forward, not a forecast."
+  metadata:
+    label: "Residential property tribunal application fee, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Applications to a residential property tribunal in Wales, other than on mobile homes"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-11-23: true
+    metadata:
+      unit: bool
+      label: "Residential property tribunal application fee, Wales in force"
+  amount:
+    description: "Residential property tribunal application fee, Wales."
+    values:
+      2016-11-23:
+        value: 155
+        metadata:
+          reference:
+            - title: "Residential Property Tribunal Procedures and Fees (Wales) Regulations 2016 regulations 44, 45, 47 and 48"
+              href: https://www.legislation.gov.uk/wsi/2016/1110
+    metadata:
+      unit: currency-GBP
+      label: "Residential property tribunal application fee, Wales"
+property_tribunal_mobile_homes_1:
+  description: "Fee for an application under the Mobile Homes (Wales) Act 2013 with one matter, counting provisions for a single pitch or home and pitches or homes where there are more: £155 (WSI 2016/1110 regulation 46(3)). No fee is due from an applicant on certain benefits. Carried forward, not a forecast."
+  metadata:
+    label: "Residential property tribunal fee, mobile homes, one matter, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Mobile homes applications to a residential property tribunal in Wales with one matter"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-11-23: true
+    metadata:
+      unit: bool
+      label: "Residential property tribunal fee, mobile homes, one matter, Wales in force"
+  amount:
+    description: "Residential property tribunal fee, mobile homes, one matter, Wales."
+    values:
+      2016-11-23:
+        value: 155
+        metadata:
+          reference:
+            - title: "Residential Property Tribunal Procedures and Fees (Wales) Regulations 2016 regulation 46(3)"
+              href: https://www.legislation.gov.uk/wsi/2016/1110
+    metadata:
+      unit: currency-GBP
+      label: "Residential property tribunal fee, mobile homes, one matter, Wales"
+property_tribunal_mobile_homes_2:
+  description: "Fee for an application under the Mobile Homes (Wales) Act 2013 with two matters, counting provisions for a single pitch or home and pitches or homes where there are more: £205 (WSI 2016/1110 regulation 46(3)). No fee is due from an applicant on certain benefits. Carried forward, not a forecast."
+  metadata:
+    label: "Residential property tribunal fee, mobile homes, two matters, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Mobile homes applications to a residential property tribunal in Wales with two matters"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-11-23: true
+    metadata:
+      unit: bool
+      label: "Residential property tribunal fee, mobile homes, two matters, Wales in force"
+  amount:
+    description: "Residential property tribunal fee, mobile homes, two matters, Wales."
+    values:
+      2016-11-23:
+        value: 205
+        metadata:
+          reference:
+            - title: "Residential Property Tribunal Procedures and Fees (Wales) Regulations 2016 regulation 46(3)"
+              href: https://www.legislation.gov.uk/wsi/2016/1110
+    metadata:
+      unit: currency-GBP
+      label: "Residential property tribunal fee, mobile homes, two matters, Wales"
+property_tribunal_mobile_homes_3_to_4:
+  description: "Fee for an application under the Mobile Homes (Wales) Act 2013 with three or four matters, counting provisions for a single pitch or home and pitches or homes where there are more: £410 (WSI 2016/1110 regulation 46(3)). No fee is due from an applicant on certain benefits. Carried forward, not a forecast."
+  metadata:
+    label: "Residential property tribunal fee, mobile homes, three or four matters, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Mobile homes applications to a residential property tribunal in Wales with three or four matters"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-11-23: true
+    metadata:
+      unit: bool
+      label: "Residential property tribunal fee, mobile homes, three or four matters, Wales in force"
+  amount:
+    description: "Residential property tribunal fee, mobile homes, three or four matters, Wales."
+    values:
+      2016-11-23:
+        value: 410
+        metadata:
+          reference:
+            - title: "Residential Property Tribunal Procedures and Fees (Wales) Regulations 2016 regulation 46(3)"
+              href: https://www.legislation.gov.uk/wsi/2016/1110
+    metadata:
+      unit: currency-GBP
+      label: "Residential property tribunal fee, mobile homes, three or four matters, Wales"
+property_tribunal_mobile_homes_5_plus:
+  description: "Fee for an application under the Mobile Homes (Wales) Act 2013 with five or more matters, counting provisions for a single pitch or home and pitches or homes where there are more: £515 (WSI 2016/1110 regulation 46(3)). No fee is due from an applicant on certain benefits. Carried forward, not a forecast."
+  metadata:
+    label: "Residential property tribunal fee, mobile homes, five or more matters, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Mobile homes applications to a residential property tribunal in Wales with five or more matters"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-11-23: true
+    metadata:
+      unit: bool
+      label: "Residential property tribunal fee, mobile homes, five or more matters, Wales in force"
+  amount:
+    description: "Residential property tribunal fee, mobile homes, five or more matters, Wales."
+    values:
+      2016-11-23:
+        value: 515
+        metadata:
+          reference:
+            - title: "Residential Property Tribunal Procedures and Fees (Wales) Regulations 2016 regulation 46(3)"
+              href: https://www.legislation.gov.uk/wsi/2016/1110
+    metadata:
+      unit: currency-GBP
+      label: "Residential property tribunal fee, mobile homes, five or more matters, Wales"
+leasehold_tribunal_charge_up_to_500:
+  description: "Fee to ask a leasehold valuation tribunal in Wales to decide a service charge, insurance premium or administration charge of £500 or less: £50 (WSI 2004/683 regulation 3(2)). No fee is due from an applicant on certain benefits. An application under several provisions pays only the highest fee. Carried forward, not a forecast."
+  metadata:
+    label: "Leasehold valuation tribunal fee, disputed charge of £500 or less, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Leasehold valuation tribunal applications in Wales on a charge of £500 or less"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2004-03-31: true
+    metadata:
+      unit: bool
+      label: "Leasehold valuation tribunal fee, disputed charge of £500 or less, Wales in force"
+  amount:
+    description: "Leasehold valuation tribunal fee, disputed charge of £500 or less, Wales."
+    values:
+      2004-03-31:
+        value: 50
+        metadata:
+          reference:
+            - title: "Leasehold Valuation Tribunals (Fees) (Wales) Regulations 2004 regulation 3(2)"
+              href: https://www.legislation.gov.uk/wsi/2004/683
+    metadata:
+      unit: currency-GBP
+      label: "Leasehold valuation tribunal fee, disputed charge of £500 or less, Wales"
+leasehold_tribunal_charge_500_to_1000:
+  description: "Fee to ask a leasehold valuation tribunal in Wales to decide a service charge, insurance premium or administration charge of more than £500 and up to £1,000: £70 (WSI 2004/683 regulation 3(2)). No fee is due from an applicant on certain benefits. An application under several provisions pays only the highest fee. Carried forward, not a forecast."
+  metadata:
+    label: "Leasehold valuation tribunal fee, disputed charge of more than £500 and up to £1,000, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Leasehold valuation tribunal applications in Wales on a charge of more than £500 and up to £1,000"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2004-03-31: true
+    metadata:
+      unit: bool
+      label: "Leasehold valuation tribunal fee, disputed charge of more than £500 and up to £1,000, Wales in force"
+  amount:
+    description: "Leasehold valuation tribunal fee, disputed charge of more than £500 and up to £1,000, Wales."
+    values:
+      2004-03-31:
+        value: 70
+        metadata:
+          reference:
+            - title: "Leasehold Valuation Tribunals (Fees) (Wales) Regulations 2004 regulation 3(2)"
+              href: https://www.legislation.gov.uk/wsi/2004/683
+    metadata:
+      unit: currency-GBP
+      label: "Leasehold valuation tribunal fee, disputed charge of more than £500 and up to £1,000, Wales"
+leasehold_tribunal_charge_1000_to_5000:
+  description: "Fee to ask a leasehold valuation tribunal in Wales to decide a service charge, insurance premium or administration charge of more than £1,000 and up to £5,000: £100 (WSI 2004/683 regulation 3(2)). No fee is due from an applicant on certain benefits. An application under several provisions pays only the highest fee. Carried forward, not a forecast."
+  metadata:
+    label: "Leasehold valuation tribunal fee, disputed charge of more than £1,000 and up to £5,000, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Leasehold valuation tribunal applications in Wales on a charge of more than £1,000 and up to £5,000"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2004-03-31: true
+    metadata:
+      unit: bool
+      label: "Leasehold valuation tribunal fee, disputed charge of more than £1,000 and up to £5,000, Wales in force"
+  amount:
+    description: "Leasehold valuation tribunal fee, disputed charge of more than £1,000 and up to £5,000, Wales."
+    values:
+      2004-03-31:
+        value: 100
+        metadata:
+          reference:
+            - title: "Leasehold Valuation Tribunals (Fees) (Wales) Regulations 2004 regulation 3(2)"
+              href: https://www.legislation.gov.uk/wsi/2004/683
+    metadata:
+      unit: currency-GBP
+      label: "Leasehold valuation tribunal fee, disputed charge of more than £1,000 and up to £5,000, Wales"
+leasehold_tribunal_charge_5000_to_15000:
+  description: "Fee to ask a leasehold valuation tribunal in Wales to decide a service charge, insurance premium or administration charge of more than £5,000 and up to £15,000: £200 (WSI 2004/683 regulation 3(2)). No fee is due from an applicant on certain benefits. An application under several provisions pays only the highest fee. Carried forward, not a forecast."
+  metadata:
+    label: "Leasehold valuation tribunal fee, disputed charge of more than £5,000 and up to £15,000, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Leasehold valuation tribunal applications in Wales on a charge of more than £5,000 and up to £15,000"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2004-03-31: true
+    metadata:
+      unit: bool
+      label: "Leasehold valuation tribunal fee, disputed charge of more than £5,000 and up to £15,000, Wales in force"
+  amount:
+    description: "Leasehold valuation tribunal fee, disputed charge of more than £5,000 and up to £15,000, Wales."
+    values:
+      2004-03-31:
+        value: 200
+        metadata:
+          reference:
+            - title: "Leasehold Valuation Tribunals (Fees) (Wales) Regulations 2004 regulation 3(2)"
+              href: https://www.legislation.gov.uk/wsi/2004/683
+    metadata:
+      unit: currency-GBP
+      label: "Leasehold valuation tribunal fee, disputed charge of more than £5,000 and up to £15,000, Wales"
+leasehold_tribunal_charge_over_15000:
+  description: "Fee to ask a leasehold valuation tribunal in Wales to decide a service charge, insurance premium or administration charge of more than £15,000: £350 (WSI 2004/683 regulation 3(2)). No fee is due from an applicant on certain benefits. An application under several provisions pays only the highest fee. Carried forward, not a forecast."
+  metadata:
+    label: "Leasehold valuation tribunal fee, disputed charge of more than £15,000, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Leasehold valuation tribunal applications in Wales on a charge of more than £15,000"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2004-03-31: true
+    metadata:
+      unit: bool
+      label: "Leasehold valuation tribunal fee, disputed charge of more than £15,000, Wales in force"
+  amount:
+    description: "Leasehold valuation tribunal fee, disputed charge of more than £15,000, Wales."
+    values:
+      2004-03-31:
+        value: 350
+        metadata:
+          reference:
+            - title: "Leasehold Valuation Tribunals (Fees) (Wales) Regulations 2004 regulation 3(2)"
+              href: https://www.legislation.gov.uk/wsi/2004/683
+    metadata:
+      unit: currency-GBP
+      label: "Leasehold valuation tribunal fee, disputed charge of more than £15,000, Wales"
+leasehold_tribunal_dwellings_up_to_5:
+  description: "Fee to ask a leasehold valuation tribunal in Wales to dispense with consultation, rule on an insurer, appoint a manager or vary leases, for 5 or fewer dwellings: £150 (WSI 2004/683 regulation 3(4)). No fee is due from an applicant on certain benefits. An application under several provisions pays only the highest fee. Carried forward, not a forecast."
+  metadata:
+    label: "Leasehold valuation tribunal fee, 5 or fewer dwellings, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Leasehold valuation tribunal applications in Wales on consultation, insurers, managers or lease changes, 5 or fewer dwellings"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2004-03-31: true
+    metadata:
+      unit: bool
+      label: "Leasehold valuation tribunal fee, 5 or fewer dwellings, Wales in force"
+  amount:
+    description: "Leasehold valuation tribunal fee, 5 or fewer dwellings, Wales."
+    values:
+      2004-03-31:
+        value: 150
+        metadata:
+          reference:
+            - title: "Leasehold Valuation Tribunals (Fees) (Wales) Regulations 2004 regulation 3(4)"
+              href: https://www.legislation.gov.uk/wsi/2004/683
+    metadata:
+      unit: currency-GBP
+      label: "Leasehold valuation tribunal fee, 5 or fewer dwellings, Wales"
+leasehold_tribunal_dwellings_6_to_10:
+  description: "Fee to ask a leasehold valuation tribunal in Wales to dispense with consultation, rule on an insurer, appoint a manager or vary leases, for 6 to 10 dwellings: £250 (WSI 2004/683 regulation 3(4)). No fee is due from an applicant on certain benefits. An application under several provisions pays only the highest fee. Carried forward, not a forecast."
+  metadata:
+    label: "Leasehold valuation tribunal fee, 6 to 10 dwellings, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Leasehold valuation tribunal applications in Wales on consultation, insurers, managers or lease changes, 6 to 10 dwellings"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2004-03-31: true
+    metadata:
+      unit: bool
+      label: "Leasehold valuation tribunal fee, 6 to 10 dwellings, Wales in force"
+  amount:
+    description: "Leasehold valuation tribunal fee, 6 to 10 dwellings, Wales."
+    values:
+      2004-03-31:
+        value: 250
+        metadata:
+          reference:
+            - title: "Leasehold Valuation Tribunals (Fees) (Wales) Regulations 2004 regulation 3(4)"
+              href: https://www.legislation.gov.uk/wsi/2004/683
+    metadata:
+      unit: currency-GBP
+      label: "Leasehold valuation tribunal fee, 6 to 10 dwellings, Wales"
+leasehold_tribunal_dwellings_over_10:
+  description: "Fee to ask a leasehold valuation tribunal in Wales to dispense with consultation, rule on an insurer, appoint a manager or vary leases, for more than 10 dwellings: £350 (WSI 2004/683 regulation 3(4)). No fee is due from an applicant on certain benefits. An application under several provisions pays only the highest fee. Carried forward, not a forecast."
+  metadata:
+    label: "Leasehold valuation tribunal fee, more than 10 dwellings, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Leasehold valuation tribunal applications in Wales on consultation, insurers, managers or lease changes, more than 10 dwellings"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2004-03-31: true
+    metadata:
+      unit: bool
+      label: "Leasehold valuation tribunal fee, more than 10 dwellings, Wales in force"
+  amount:
+    description: "Leasehold valuation tribunal fee, more than 10 dwellings, Wales."
+    values:
+      2004-03-31:
+        value: 350
+        metadata:
+          reference:
+            - title: "Leasehold Valuation Tribunals (Fees) (Wales) Regulations 2004 regulation 3(4)"
+              href: https://www.legislation.gov.uk/wsi/2004/683
+    metadata:
+      unit: currency-GBP
+      label: "Leasehold valuation tribunal fee, more than 10 dwellings, Wales"
+leasehold_tribunal_hearing:
+  description: "Fee for a hearing at a leasehold valuation tribunal in Wales: £150 (WSI 2004/683 regulation 5). No fee is due from an applicant on certain benefits. Carried forward, not a forecast."
+  metadata:
+    label: "Leasehold valuation tribunal hearing fee, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Welsh Ministers"
+      nations: WALES
+      units:
+        input:
+          label: "Leasehold valuation tribunal hearings in Wales charged to the firm"
+          unit: hearing
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2004-03-31: true
+    metadata:
+      unit: bool
+      label: "Leasehold valuation tribunal hearing fee, Wales in force"
+  amount:
+    description: "Leasehold valuation tribunal hearing fee, Wales."
+    values:
+      2004-03-31:
+        value: 150
+        metadata:
+          reference:
+            - title: "Leasehold Valuation Tribunals (Fees) (Wales) Regulations 2004 regulation 5"
+              href: https://www.legislation.gov.uk/wsi/2004/683
+    metadata:
+      unit: currency-GBP
+      label: "Leasehold valuation tribunal hearing fee, Wales"

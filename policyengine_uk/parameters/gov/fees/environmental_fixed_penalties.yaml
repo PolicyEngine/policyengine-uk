@@ -3410,3 +3410,135 @@ offshore_environmental_500_early:
     metadata:
       unit: currency-GBP
       label: "Offshore environmental fixed monetary penalty (£500 tier) paid early"
+wales_deposit_return_higher_full:
+  description: "Fixed monetary penalty under the Welsh deposit return scheme for breaches set at £1,000, such as not charging a deposit, no return point, or supplying without the logo: £1,000 (WSI 2026/103 Schedule 6). Variable penalties are not coded. Made law with a fixed start date; the model reads 0 before it. Carried forward, not a forecast."
+  metadata:
+    label: "Deposit return scheme fixed monetary penalty, Wales (£1,000 breaches)"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Deposit scheme enforcement authority"
+      nations: WALES
+      units:
+        input:
+          label: "Deposit return scheme fixed monetary penalty notices in Wales (£1,000 breaches) paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-10-01: true
+    metadata:
+      unit: bool
+      label: "Deposit return scheme fixed monetary penalty, Wales (£1,000 breaches) in force"
+  amount:
+    description: "Deposit return scheme fixed monetary penalty, Wales (£1,000 breaches)."
+    values:
+      2027-10-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Deposit Scheme for Drinks Containers (Wales) Regulations 2026 (WSI 2026/103) Schedule 6, as made, in force 1 October 2027"
+              href: https://www.legislation.gov.uk/wsi/2026/103/made
+    metadata:
+      unit: currency-GBP
+      label: "Deposit return scheme fixed monetary penalty, Wales (£1,000 breaches)"
+wales_deposit_return_higher_late:
+  description: "Fixed monetary penalty under the Welsh deposit return scheme for breaches set at £1,000, such as not charging a deposit, no return point, or supplying without the logo, not paid within 56 days, plus 50% (WSI 2026/103 Schedule 6 paragraph 7(2)): £1,500. Made law with a fixed start date; the model reads 0 before it. Carried forward, not a forecast."
+  metadata:
+    label: "Deposit return scheme fixed monetary penalty, Wales (£1,000 breaches) paid late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Deposit scheme enforcement authority"
+      nations: WALES
+      units:
+        input:
+          label: "Deposit return scheme fixed monetary penalty notices in Wales (£1,000 breaches) paid late"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-10-01: true
+    metadata:
+      unit: bool
+      label: "Deposit return scheme fixed monetary penalty, Wales (£1,000 breaches) paid late in force"
+  amount:
+    description: "Deposit return scheme fixed monetary penalty, Wales (£1,000 breaches) paid late."
+    values:
+      2027-10-01:
+        value: 1500
+        metadata:
+          reference:
+            - title: "Deposit Scheme for Drinks Containers (Wales) Regulations 2026 (WSI 2026/103) Schedule 6, as made, in force 1 October 2027"
+              href: https://www.legislation.gov.uk/wsi/2026/103/made
+    metadata:
+      unit: currency-GBP
+      label: "Deposit return scheme fixed monetary penalty, Wales (£1,000 breaches) paid late"
+wales_deposit_return_lower_full:
+  description: "Fixed monetary penalty under the Welsh deposit return scheme for breaches set at £500, mainly information and display duties: £500 (WSI 2026/103 Schedule 6). Variable penalties are not coded. Made law with a fixed start date; the model reads 0 before it. Carried forward, not a forecast."
+  metadata:
+    label: "Deposit return scheme fixed monetary penalty, Wales (£500 breaches)"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Deposit scheme enforcement authority"
+      nations: WALES
+      units:
+        input:
+          label: "Deposit return scheme fixed monetary penalty notices in Wales (£500 breaches) paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-10-01: true
+    metadata:
+      unit: bool
+      label: "Deposit return scheme fixed monetary penalty, Wales (£500 breaches) in force"
+  amount:
+    description: "Deposit return scheme fixed monetary penalty, Wales (£500 breaches)."
+    values:
+      2027-10-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "Deposit Scheme for Drinks Containers (Wales) Regulations 2026 (WSI 2026/103) Schedule 6, as made, in force 1 October 2027"
+              href: https://www.legislation.gov.uk/wsi/2026/103/made
+    metadata:
+      unit: currency-GBP
+      label: "Deposit return scheme fixed monetary penalty, Wales (£500 breaches)"
+wales_deposit_return_lower_late:
+  description: "Fixed monetary penalty under the Welsh deposit return scheme for breaches set at £500, mainly information and display duties, not paid within 56 days, plus 50% (WSI 2026/103 Schedule 6 paragraph 7(2)): £750. Made law with a fixed start date; the model reads 0 before it. Carried forward, not a forecast."
+  metadata:
+    label: "Deposit return scheme fixed monetary penalty, Wales (£500 breaches) paid late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Deposit scheme enforcement authority"
+      nations: WALES
+      units:
+        input:
+          label: "Deposit return scheme fixed monetary penalty notices in Wales (£500 breaches) paid late"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-10-01: true
+    metadata:
+      unit: bool
+      label: "Deposit return scheme fixed monetary penalty, Wales (£500 breaches) paid late in force"
+  amount:
+    description: "Deposit return scheme fixed monetary penalty, Wales (£500 breaches) paid late."
+    values:
+      2027-10-01:
+        value: 750
+        metadata:
+          reference:
+            - title: "Deposit Scheme for Drinks Containers (Wales) Regulations 2026 (WSI 2026/103) Schedule 6, as made, in force 1 October 2027"
+              href: https://www.legislation.gov.uk/wsi/2026/103/made
+    metadata:
+      unit: currency-GBP
+      label: "Deposit return scheme fixed monetary penalty, Wales (£500 breaches) paid late"
