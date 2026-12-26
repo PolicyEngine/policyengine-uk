@@ -741,3 +741,33 @@ def test_partial_year_keeps_childcare():
     assert sum(sim.calculate("tax_free_childcare", 2019)) == pytest.approx(
         920, abs=0.01
     )
+
+
+@pytest.mark.parametrize(
+    "inputs, expected",
+    [
+        ({}, 1590.20),  # Reg 7 steps 1-2: round each element up daily for the 366 days.
+        (
+            {
+                "tax_credits_applicable_income": 15501.20,
+                "WTC_maximum_rate": 366 * (5.36 + 5.50 + 2.22),
+            },
+            1063.99,
+        ),
+    ],
+)
+def test_tax_credit_income_needs_previous_year_comparison(inputs, expected):
+    # TCA s7(3): £14,200 + 52 × £73.10 less the £2,500 increase disregard.
+    family = [
+        claimant(work_related=52),
+        {"age": 40, "employment_income": 14200},
+        {"age": 6},
+    ]
+    sim = simulate(
+        2019,
+        [("ENGLAND", [family])],
+        family_inputs={"would_claim_WTC": True, "WTC_maximum_rate": 4780, **inputs},
+    )
+    assert sim.calculate("working_tax_credit_pre_minimum", 2019)[0] == pytest.approx(
+        expected, abs=0.01
+    )

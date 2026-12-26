@@ -1,4 +1,9 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.variables.gov.dwp.tax_credits_current_year_income import (
+    SOCIAL_SECURITY_INCOME,
+    claim_income,
+)
 
 # The branch in which tax credits are paid without the income test.
 PENSION_CREDIT_PASSPORT_BRANCH = "tax_credits_pension_credit_passport"
@@ -55,8 +60,9 @@ class tax_credits_applicable_income(Variable):
     entity = BenUnit
     label = "Applicable income for Tax Credits"
     documentation = (
-        "The income the tax credit income test applies to: the current year "
-        "income, or nil while the claimant or either joint claimant is "
+        "Income for the taper. Enter relevant income after comparing years. "
+        "Otherwise use current income with reported contributory ESA, since "
+        "the prior income is unknown. The taper uses nil while a claimant is "
         "entitled to a benefit prescribed for TCA 2002 s.7(2)."
     )
     definition_period = YEAR
@@ -68,6 +74,29 @@ class tax_credits_applicable_income(Variable):
 
     def formula(benunit, period, parameters):
         income = benunit("tax_credits_current_year_income", period)
+        # Without previous-year income we cannot tell how much of a
+        # calculated award changes relevant income (s.7(3)). Keep the
+        # report in the taper unless the user supplied the income.
+        person = benunit.members
+        assessed = benunit.any(
+            person("has_assessed_esa_contrib_award", period)
+            & person("is_claimant_or_partner", period)
+        )
+        if assessed.any() and not is_supplied_input(
+            benunit, "tax_credits_current_year_income", period, income
+        ):
+            reported = claim_income(
+                benunit,
+                period,
+                parameters,
+                [
+                    "esa_contrib_reported"
+                    if name == "esa_contrib_reported_or_calculated"
+                    else name
+                    for name in SOCIAL_SECURITY_INCOME
+                ],
+            )
+            income = where(assessed, reported, income)
         # TCA 2002 s.7(2) and SI 2002/2008 reg 4(1): no income test while "the
         # person, or either of the persons" claiming is entitled to Income
         # Support, income-based JSA or income-related ESA. That is the claimant's

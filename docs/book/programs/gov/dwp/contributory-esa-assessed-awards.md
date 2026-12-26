@@ -3,8 +3,9 @@
 By default `esa_contrib` pays `esa_contrib_reported`, the amount a survey or a
 user reports. To have the model work out the award instead, set
 `esa_contrib_use_assessed_award` to `true` and enter the facts below. The
-calculated award then replaces the reported one, even when it is zero. No
-dataset supplies these facts, so population results use reported amounts.
+calculation only replaces the report for a complete year with the conditions
+met. A missing condition or an incomplete set of weeks leaves the report in
+place. No dataset supplies these facts.
 
 | Input | Meaning | Default |
 | --- | --- | --- |
@@ -15,13 +16,26 @@ dataset supplies these facts, so population results use reported amounts.
 | `esa_contrib_assessed_assessment_phase_weeks` | Whole weeks payable in the assessment phase. | `0` |
 | `esa_contrib_assessed_weekly_pension` | Weekly pension payments that can reduce the award. | `0` |
 
-Enter payable weeks for each year. A year without its own weeks pays nothing.
-The model pays at most 52 weeks in a year. Count the 365 days across years
+Enter weeks for each year separately. Enter 52 weeks in one phase or group,
+or 13 weeks of assessment followed by 39 in just one group. Extra weeks in
+that last phase are capped at 52 weeks overall. For example, 60 support weeks
+count as 52. Entering 40 weeks in each phase leaves the report unchanged.
+
+Use a reported amount for a shorter award. The weeks do not identify which
+monthly Universal Credit assessment periods or weekly benefit payments
+overlap the award. A report without dates keeps the existing annual rules.
+Do the same if the pension changes, a birthday changes the rate, or the
+claimant has a protected rate. A positive report takes precedence if there
+is pension income, an assessment at age 24 or 25, or work-related activity
+from 2017 onwards. Without a report the calculation assumes a constant
+weekly pension, the age on 6 October and no protection.
+
+Count the 365 days across years
 for the same pair of contribution years. Leave out days in the support group,
 other days entitled to the support component and assessment days immediately
 followed by either. For example, 13 assessment weeks followed immediately by
 the support group leave all 52 later work-related weeks available. In 2025-26
-that is £4,786.60 at £92.05 a week. Entering 39 weeks loses £1,196.65.
+that is £4,786.60 at £92.05 a week. Entering only 39 weeks leaves the report in place.
 A new period can start if both contribution conditions are met again and the
 second condition uses a pair including a year later than the previous pair's
 last year (Welfare Reform Act 2007 section 1A(3) and (5)).
@@ -50,32 +64,23 @@ the allowance and still has limited capability for work, so keep
 `esa_contrib_assessed_conditions_met` at `true` and enter the weeks. Housing
 Benefit and Council Tax Reduction then give no disability premium for a hospital
 stay, the person can't get Income Support, and the childcare schemes still count
-the parent as unable to work. In these rules an award of any length counts
-for the whole year.
+the parent as unable to work.
 
-For an otherwise qualifying young person, a positive calculated award
-removes only its weeks from Child Benefit and the Pension Credit child
-addition. Universal Credit uses the same fraction of the year for child
-amounts because the weeks do not identify individual assessment periods.
-For example, one week leaves 51 × £26.05 = £1,328.55 Child Benefit for an
-only child in 2025-26. A younger sibling can move up during the exclusion.
-If siblings both receive ESA, the model assumes their awards start together.
-A positive reported award still excludes the whole year. A nil payment
-alone excludes no weeks.
+A positive calculated or reported payment excludes an otherwise qualifying
+young person for the year from Child Benefit and the child amounts of
+Universal Credit and Pension Credit. A nil payment alone does not.
 
-Universal Credit takes over the decision about the person's group:
+Universal Credit uses the group in a complete award. The support group gives
+limited capability for work and work-related activity. The work-related
+activity group gives limited capability for work and, through 2016-17, the
+lower health element. The work allowance follows the decision. Set
+`uc_limited_capability_for_WRA` or `uc_limited_capability_for_work` to
+enter a different decision.
 
-- At least 26 weeks in the support group in the year give limited capability for
-  work and work-related activity, and the higher health element.
-- At least 26 weeks in the two groups together give limited capability for work.
-  Until 2016-17 that brings the lower health element.
-
-The model gives an element for a whole year or not at all, so it uses the answer
-that holds for at least half of the 52 weeks. The work allowance follows the same
-answer. With fewer weeks it falls back on `is_disabled_for_benefits`, but an
-award with no support group weeks in the year always rules the higher element
-out. To give another answer, set `uc_limited_capability_for_WRA` or
-`uc_limited_capability_for_work`.
+Tax credits include the payment in current-year income. Without a comparison
+with the previous year, the taper keeps the reported ESA amount. Enter
+`tax_credits_applicable_income` if the relevant income is known (Tax Credits
+Act 2002 section 7).
 
 From 6 April 2026, a person newly qualifying for the support group without
 protection also needs `uc_receives_new_claimant_health_element` set to
@@ -98,33 +103,18 @@ work out part weeks, sanctions, or the rules for hospital and prison. From April
 2017 it pays no work-related activity component, so it leaves out people who
 kept that component after 3 April 2017.
 
-For unprotected claimants under 25, the model applies the main rate for
-work-related weeks even from 3 April to 22 June 2017. For example, a
-24-year-old claims on 10 April after eight weeks of extended sickness on
-Jobseeker's Allowance. Five assessment weeks and five work-related weeks
-ending 18 June should pay 10 × £57.90 = £579. The model pays £655, £76 too
-much. Enter a reported amount for this interval (SI 2017/204 regulation 3
-and SI 2017/581 regulations 1 and 8).
+For claimants under 25 in the work-related group in 2017-18, the calculation
+uses the rate from 23 June. Report the award if earlier weeks need the lower
+rate (SI 2017/204 regulation 3 and SI 2017/581 regulations 1 and 8).
 
 It doesn't take off a councillor's allowance either. Permanent health insurance
 payments count as pension payments, unless the employee paid more than half of
 the premium, so include them in `esa_contrib_assessed_weekly_pension`.
 
-One support group week in a year in which some of the award is paid exempts the
-family from the benefit cap for the whole year, as a reported award does. So for
-about half a year in the support group, in a family that the cap would otherwise
-reduce, net income can be further from the law than with the switch off.
-For example, a single London council tenant aged 50 with £24,000 rent,
-no children or earnings and one support week in 2025-26 gets £28,661.13
-Universal Credit in the model. With one exempt assessment period including
-the health element, the estimate is about £18,236 (UC regulations 73, 80A
-and 83).
-
 Some facts need their own input:
 
-- When the 365 counted days run out, limited
-  capability for work can go on. Set `uc_limited_capability_for_work` if the
-  weeks left to enter are fewer than 26.
+- When the 365 counted days run out, limited capability for work can go on.
+  Set `uc_limited_capability_for_work` if it does.
 - Housing Benefit does not read the group for its main-phase personal allowance.
   Set `housing_benefit_has_main_phase_esa` for that. The £20 earnings disregard
   and the components for that phase are not modelled.
