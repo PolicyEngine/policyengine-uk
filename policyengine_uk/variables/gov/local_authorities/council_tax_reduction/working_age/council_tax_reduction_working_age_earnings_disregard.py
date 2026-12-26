@@ -14,7 +14,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._earnings import (
     london_disregard_schemes,
-    working_age_earnings,
+    london_payroll_report,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_newham,
@@ -24,10 +24,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
 
 
 def _exempt_work_disregard(benunit, period, parameters, earnings, partner_limit):
-    """Schedule 7 para 12 allows the higher of the applicable work limits.
-
-    ``earnings`` are each person's weekly net earnings under the scheme, which
-    the disregard comes off. The ESA limit is tested on ESA's own measure."""
+    """Schedule 7 para 12 allows the higher of the applicable work limits."""
     person = benunit.members
     p = parameters(period).gov.dwp.ESA.exempt_work
     limit = where(
@@ -35,27 +32,17 @@ def _exempt_work_disregard(benunit, period, parameters, earnings, partner_limit)
         person("esa_exempt_work_higher_earnings_limit", period),
         p.lower_earnings_limit,
     )
-    under_esa_rules = (person("esa_contrib", period) > 0) | person(
-        "receives_limited_capability_for_work_credits", period
-    )
-    qualifies = under_esa_rules | (
-        add(person, period, ["incapacity_benefit", "sda"]) > 0
-    )
+    qualifies = (
+        add(person, period, ["esa_contrib", "incapacity_benefit", "sda"]) > 0
+    ) | person("receives_limited_capability_for_work_credits", period)
     worker = working_age_applicant_or_partner(person, period) & qualifies
-    # ESA regulation 45 tests the worker's own weekly net earnings, worked out
-    # under ESA regulations 88 and 96, which take off the same amounts. They
-    # leave out statutory sick, maternity and paternity pay (reg 95(2)(b)).
-    esa_earnings, _ = working_age_earnings(
-        person, period, parameters, statutory_pay_counts=False
+    # A payroll report can cover leave alone. Schedule 7 para 12(1)(b)
+    # requires work. Preserve the existing assessment without a report.
+    _, reported = london_payroll_report(person, period, parameters)
+    works = (person("employment_income", period) > 0) | (
+        person("self_employment_income", period) > 0
     )
-    # Someone with statutory pay and no earnings from work has no exempt work to
-    # test this way, so their statutory pay still counts against the limit.
-    tested = where(
-        under_esa_rules & (esa_earnings > 0), esa_earnings / WEEKS_IN_YEAR, earnings
-    )
-    # Earnings may equal the limit ("do not exceed", reg 45(4)). Half a penny a
-    # year allows for the rounding of single-precision amounts.
-    exempt = worker & (earnings > 0) & (tested <= limit + 0.005 / WEEKS_IN_YEAR)
+    exempt = worker & (~reported | works) & (earnings > 0) & (earnings <= limit)
     # The family earnings cap limits this to the partner's actual earnings.
     worker_pay = benunit.sum(exempt * earnings)
     return min_(benunit.max(exempt * limit), worker_pay + partner_limit)
@@ -205,33 +192,11 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         "without the £17.10. Wales and the London schemes use the Secretary "
         "of State's Universal Credit income figure without further disregards. "
         "The London schemes also allow exempt work and disregard all earnings "
-        "on passporting benefits. Exempt work is work of the kind described "
-        "in regulation 45(2) to (4) of the ESA Regulations 2008, regulation "
-        "39(1)(a) to (c) of the ESA Regulations 2013 (named only by Newham) "
-        "or regulation 17(2) to (4) of the Incapacity for Work Regulations "
-        "1995, so each benefit's own rules decide which earnings the limit "
-        "tests. For ESA, "
-        "regulation 88 of the 2008 Regulations applies regulations 91(2) and "
-        "92 to 99, and regulation 39(5) of the 2013 Regulations applies Part "
-        "10. They take off the same income tax, Class 1 and half of pension "
-        "contributions as paragraph 52(3), so the model tests the scheme's "
-        "net earnings, but without statutory sick, maternity and paternity "
-        "pay. ESA leaves out pay for time off sick or on parental leave "
-        "(regulations 95(2)(b) and 80(2)(b)), and the scheme counts it. The "
-        "model takes off the statutory pay's share of the tax and Class 1 "
-        "with it, in proportion to gross pay, as no record splits them. "
-        "Employer-paid leave pay above the statutory amounts isn't separated "
-        "from wages. Regulation 17 does not define earnings. "
-        "For incapacity benefit and severe disablement allowance the model "
-        "assumes the scheme's net earnings, which match regulations 9 and 10 "
-        "of the Computation of Earnings Regulations 1996 apart from their "
-        "childcare deduction and Schedule 1 disregards. The model has no record "
-        "of the Secretary of State's decision that work is exempt. It "
-        "assumes that a claimant with one of the listed benefits or "
-        "credits who earns up to the limit is in exempt work. It tests "
-        "annual earnings divided by 52 and the usual weekly hours, not each "
-        "week. It uses the higher limit only below 16 hours, so it omits "
-        "supervised work, which may take longer. It also omits special "
+        "on passporting benefits. With a payroll report, exempt work requires "
+        "positive wages or trade profit. The model compares annual net earnings "
+        "including statutory pay divided by 52 with the weekly limit. It cannot "
+        "identify individual working weeks or separate leave periods as ESA "
+        "regulations 45(4) and 95(2)(b) require. It omits supervised work and special "
         "occupations. The disregard cannot exceed net earnings."
     )
     definition_period = YEAR
