@@ -154,15 +154,18 @@ def test_scottish_school_age_passport():
     assert values(sim, "best_start_grant", 2025) == near([319.80, 0])
 
 
-def test_scottish_paternity_passport_with_second_family():
+@pytest.mark.parametrize("wage, ni", [(9000, 0), (9500, 4.80)])
+def test_scottish_paternity_passport_with_second_family(wage, ni):
     homes = [
         (
             "SCOTLAND",
             [
                 [
-                    father(120, weeks=w, employment_income=9000),
+                    father(120, weeks=w, employment_income=wage),
                     dict(
-                        age=32, employment_income=9000, private_pension_income=2575.54
+                        age=32,
+                        employment_income=18000 - wage,
+                        private_pension_income=2575.54,
                     ),
                     dict(age=5, date_of_birth=20160601),
                 ],
@@ -179,3 +182,16 @@ def test_scottish_paternity_passport_with_second_family():
         [0, 0, 520, 0, 0, 0, 0, 0]
     )
     assert values(sim, "best_start_grant", 2021) == near([252.50, 0, 0, 0])
+    before, after = values(sim, "household_net_income", 2021)
+    assert before - after == near(6.80 + 520 + 252.50 + ni - 108)
+
+
+def test_later_core_weeks_without_an_amount():
+    class WeeksOnly(Leave):
+        def load_dataset(self):
+            data = super().load_dataset()
+            del data[SMP]["2026"]
+            return data
+
+    sim = Simulation(dataset=WeeksOnly())
+    assert values(sim, SMP + "_received", 2026) == near([4469.36, 4643.20])
