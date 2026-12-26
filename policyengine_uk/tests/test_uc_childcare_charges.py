@@ -413,3 +413,61 @@ def test_non_uc_mobility_only_pip(region, expected):
     assert sim.calculate("universal_credit", YEAR)[0] == 0
     deduction = "council_tax_reduction_working_age_childcare_deduction"
     assert sim.calculate(deduction, YEAR)[0] == expected
+
+
+@pytest.mark.parametrize("subset", [False, True])
+def test_september_omissions_in_household_subset(subset):
+    from policyengine_uk.utils.household_subset import household_subset
+
+    flag = "is_before_first_september_following_16th_birthday"
+    family = ["parent", "young", "older"]
+    other = ["other", "child"]
+    sim = Simulation(
+        situation={
+            "people": {
+                "parent": {"age": {YEAR: 35}, "employment_income": {YEAR: 42_000}},
+                "young": {"age": {YEAR: 6}},
+                "older": {
+                    "age": {YEAR: 17},
+                    "date_of_birth": {YEAR: 20080901},
+                    "childcare_expenses": {YEAR: 6_000},
+                },
+                "other": {"age": {YEAR: 40}, "employment_income": {YEAR: 150_000}},
+                "child": {"age": {YEAR: 16}, flag: {YEAR: True}},
+            },
+            "benunits": {
+                "family": {
+                    "members": family,
+                    "would_claim_uc": {YEAR: True},
+                    "uc_deduction_random_draw": {YEAR: 0.2},
+                    "uc_latent_deduction_rate": {YEAR: 0.15},
+                    "uc_deduction_combination": {YEAR: "ADVANCE_ONLY"},
+                },
+                "other": {"members": other, "would_claim_uc": {YEAR: True}},
+            },
+            "households": {
+                "home": {"members": family, "region": {YEAR: "LONDON"}},
+                "elsewhere": {"members": other, "region": {YEAR: "LONDON"}},
+            },
+        },
+        reform={
+            "gov.dwp.universal_credit.means_test.reduction_rate": {
+                "2025-01-01.2100-12-31": 0.50
+            }
+        },
+    )
+    if subset:
+        with household_subset(sim, "home", [True, True, True, False, False]) as homes:
+            single = homes.simulation
+            assert single.persons.count == 3
+            for copy in (single, single.clone(), single.get_branch("copy")):
+                assert copy.calculate(ELEMENT, YEAR)[0] == 5_100
+    else:
+        # 15% of the £400.14 monthly standard allowance for 12 months.
+        assert sim.calculate("uc_deductions", YEAR)[0] == pytest.approx(
+            720.25, abs=0.01
+        )
+        assert sim.calculate("uc_award_carries_deductions", YEAR)[0]
+        assert sim.calculate("universal_credit", YEAR)[0] == pytest.approx(
+            3_987.35, abs=0.01
+        )
