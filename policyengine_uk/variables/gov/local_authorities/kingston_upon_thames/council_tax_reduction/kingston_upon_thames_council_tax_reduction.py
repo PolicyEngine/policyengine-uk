@@ -4,6 +4,9 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._lega
     applicant_has_universal_credit,
     legacy_council_tax_reduction,
 )
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._student_income_periods import (
+    average_over_periods,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_kingston_upon_thames_working_age,
 )
@@ -32,7 +35,7 @@ class kingston_upon_thames_council_tax_reduction(Variable):
             max_(0, capital - ctr.means_test.tariff_income_threshold)
             / ctr.means_test.tariff_income_step
         )
-        return legacy_council_tax_reduction(
+        reduction = legacy_council_tax_reduction(
             benunit,
             period,
             ctr,
@@ -43,4 +46,11 @@ class kingston_upon_thames_council_tax_reduction(Variable):
                 0,
                 weekly_tariff_income * WEEKS_IN_YEAR,
             ),
+        )
+        return average_over_periods(
+            benunit,
+            period,
+            parameters,
+            "kingston_upon_thames_council_tax_reduction",
+            reduction,
         )

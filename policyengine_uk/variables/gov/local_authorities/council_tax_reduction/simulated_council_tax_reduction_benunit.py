@@ -4,6 +4,9 @@ from policyengine_uk.utils.part_2_capital import (
     part_2_capital_total,
     pension_credit_supplies_capital,
 )
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._student_income_periods import (
+    average_over_periods,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_england_pensioner_scheme,
     is_newham_working_age,
@@ -34,7 +37,14 @@ class simulated_council_tax_reduction_benunit(Variable):
         "regulations nor Newham's scheme says how to share the bill in this "
         "case. The model keeps the pensioner's award and divides any remaining "
         "tax between those working-age claims in proportion to their awards "
-        "if the total would exceed the bill."
+        "if the total would exceed the bill. "
+        "\n\nWhere an applicant or partner has student income in some assessment "
+        "periods of the year only, in Scotland, Wales, Kingston upon Thames, "
+        "Merton, Newham or Westminster, this is the average over the twelve "
+        "periods of the reduction that each period's circumstances would give "
+        "all year: the schemes work by the week, and a week's reduction can't "
+        "go below nil. The variables for income and applicable amounts hold "
+        "the year's figures, so they don't add up to it."
     )
     definition_period = YEAR
     unit = GBP
@@ -165,21 +175,26 @@ class simulated_council_tax_reduction_benunit(Variable):
         newham = is_newham_working_age(
             benunit.household("local_authority", period), country, has_pensioner
         )
-        if not (newham & (local_ctr > 0) & (share < 1)).any():
-            return award
-
-        # Newham para 29(5) counts students excluded by SI 2012/2885
-        # Sch 1 para 7(5). Only claims counting more people have a smaller share.
-        person = benunit.members
-        pensioner_share = benunit.max(
-            person.household.max(benunit.project(share * (national_ctr > 0)))
-        )
-        limited = newham & (share < pensioner_share)
-        other_awards = household_total_over_families(benunit, award, ~limited)
-        claims = household_total_over_families(benunit, award, limited)
-        remaining = max_(0, bill - other_awards)
-        return where(
-            limited & (claims > remaining),
-            award * remaining / where(claims > 0, claims, 1),
+        if (newham & (local_ctr > 0) & (share < 1)).any():
+            # Newham para 29(5) counts students excluded by SI 2012/2885
+            # Sch 1 para 7(5). Only claims counting more people have a smaller share.
+            person = benunit.members
+            pensioner_share = benunit.max(
+                person.household.max(benunit.project(share * (national_ctr > 0)))
+            )
+            limited = newham & (share < pensioner_share)
+            other_awards = household_total_over_families(benunit, award, ~limited)
+            claims = household_total_over_families(benunit, award, limited)
+            remaining = max_(0, bill - other_awards)
+            award = where(
+                limited & (claims > remaining),
+                award * remaining / where(claims > 0, claims, 1),
+                award,
+            )
+        return average_over_periods(
+            benunit,
+            period,
+            parameters,
+            "simulated_council_tax_reduction_benunit",
             award,
         )
