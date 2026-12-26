@@ -1,8 +1,5 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.supplied_inputs import stored_as_input
-from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_claimant_has_limited_capability_for_work import (
-    hb_excludes_disability_premium,
-)
 
 
 class housing_benefit_applicable_amount(Variable):
@@ -103,8 +100,8 @@ class housing_benefit_applicable_amount(Variable):
         if not stored_as_input(
             benunit, "benefits_premiums", period
         ) and not stored_as_input(benunit, "working_age_benefits_premiums", period):
-            excluded = ~pension_age_regulations & hb_excludes_disability_premium(
-                benunit, period
+            excluded = ~pension_age_regulations & benunit(
+                "housing_benefit_claimant_has_limited_capability_for_work", period
             )
             premiums = premiums - where(
                 excluded, benunit("disability_premium", period), 0

@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
+    scottish_mixed_age_disability_premium,
+)
 from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_legacy_benefits import (
     meets_legacy_disability_premium_condition,
 )
@@ -65,6 +68,9 @@ class council_tax_reduction_premiums(Variable):
         # premiums only in Scotland. The enhanced disability premium takes the
         # scheme's own condition (council_tax_reduction_enhanced_disability_
         # premium).
+        extra_couple = scottish_mixed_age_disability_premium(benunit, period) & (
+            benunit("disability_premium", period) == 0
+        )
         benefit_unit_premiums = where(
             pensioner,
             # A pensioner's premiums include the disabled child and enhanced
@@ -76,6 +82,9 @@ class council_tax_reduction_premiums(Variable):
                 "council_tax_reduction_pensioner_child_disability_premiums", period
             ),
             benunit("working_age_benefits_premiums", period)
+            + extra_couple
+            * parameters(period).gov.dwp.disability_premia.disability_couple
+            * WEEKS_IN_YEAR
             + (
                 benunit("council_tax_reduction_severe_disability_premium", period)
                 - benunit("severe_disability_premium", period)

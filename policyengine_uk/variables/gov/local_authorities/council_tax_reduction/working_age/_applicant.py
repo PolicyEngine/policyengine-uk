@@ -261,6 +261,27 @@ def _disability_benefit_stopped_in_hospital(benunit, period, parameters):
     )
 
 
+def scottish_mixed_age_disability_premium(benunit, period):
+    """SSI 2021/249 Sch 1 para 11(b), amended on 20 June 2022.
+
+    At the annual 30 April assessment from 2023, either partner may
+    receive the award if at least one is below pension age.
+    """
+    person = benunit.members
+    claimant = person("is_claimant_or_partner", period)
+    pension_age = person("has_attained_state_pension_credit_qualifying_age", period)
+    return (
+        is_scotland_scheme(benunit.household("country", period))
+        & (period.start.year >= 2023)
+        & benunit.any(claimant & ~pension_age)
+        & benunit.any(
+            claimant
+            & pension_age
+            & meets_legacy_disability_premium_condition(person, period)
+        )
+    )
+
+
 def working_age_adult_premium_conditions(benunit, period, parameters):
     """Whether the applicant's family qualifies for the disability, enhanced
     disability and severe disability premiums, and whether the severe
@@ -276,7 +297,9 @@ def working_age_adult_premium_conditions(benunit, period, parameters):
     hospital.
     """
     dwp = parameters(period).gov.dwp.disability_premia
-    disability = benunit("disability_premium", period) > 0
+    disability = (
+        benunit("disability_premium", period) > 0
+    ) | scottish_mixed_age_disability_premium(benunit, period)
     enhanced = benunit("council_tax_reduction_enhanced_disability_premium", period) > 0
     severe_weekly = (
         benunit("council_tax_reduction_severe_disability_premium", period)

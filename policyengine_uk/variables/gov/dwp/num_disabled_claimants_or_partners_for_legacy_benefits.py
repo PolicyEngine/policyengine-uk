@@ -30,7 +30,7 @@ class num_disabled_claimants_or_partners_for_legacy_benefits(Variable):
     documentation = (
         "Claimants and partners satisfying the model's disability indicator "
         "or receiving a qualifying disability benefit. "
-        "The count is restricted to claimants and partners."
+        "The count is restricted to claimants and partners below Pension Credit age."
     )
     definition_period = YEAR
     reference = (
@@ -48,5 +48,6 @@ class num_disabled_claimants_or_partners_for_legacy_benefits(Variable):
         person = benunit.members
         return benunit.sum(
             person("is_claimant_or_partner", period)
+            & ~person("has_attained_state_pension_credit_qualifying_age", period)
             & meets_legacy_disability_premium_condition(person, period)
         )

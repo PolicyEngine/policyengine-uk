@@ -280,8 +280,11 @@ the ordinary disability premium, as do Scottish replacement awards,
 Attendance Allowance, Armed Forces Independence Payment and Severe
 Disablement Allowance. The existing `is_disabled_for_benefits` indicator
 also qualifies. A family receives the ordinary premium at most once.
-Housing Benefit checks the recipient’s age and the claimant’s limited
-capability for work separately. The enhanced and severe premiums have
+The recipient must be below Pension Credit age for the ordinary premium.
+In Scottish working-age Council Tax Reduction from the 2023 annual
+scenario, either partner may receive the award if one is below pension
+age. Housing Benefit also checks the claimant’s limited capability for
+work. The enhanced and severe premiums have
 their own tests.
 
 Use `receives_other_disability_premium_benefit` for the person with a

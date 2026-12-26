@@ -453,3 +453,22 @@ def test_income_support_premium_and_hb_limited_capability_exclusion():
         90.50 + 42.50
     )
     assert sim.calculate("housing_benefit_applicable_amount", 2024)[0] == 52 * 90.50
+
+
+@pytest.mark.parametrize(
+    "country,year,weekly",
+    [("SCOTLAND", 2022, 0), ("SCOTLAND", 2026, 64), ("WALES", 2026, 0)],
+)
+def test_mixed_age_ctr_mobility_only(country, year, weekly):
+    data = home(2, year, age=60)
+    data["people"]["partner"] = {"age": {year: 70}, "dla_m_category": {year: "LOWER"}}
+    family = data["benunits"]["family"]
+    family["members"].append("partner")
+    family["jsa_income"] = {year: 3000}
+    dwelling = data["households"]["home"]
+    dwelling["members"].append("partner")
+    dwelling["country"] = {year: country}
+    del dwelling["local_authority"]
+    sim = Simulation(situation=data)
+    assert sim.calculate("benefits_premiums", year)[0] == 0
+    assert sim.calculate("council_tax_reduction_premiums", year)[0] == weekly * 52

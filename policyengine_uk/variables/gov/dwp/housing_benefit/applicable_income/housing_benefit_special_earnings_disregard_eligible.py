@@ -1,7 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_claimant_has_limited_capability_for_work import (
-    hb_excludes_disability_premium,
-)
 from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_severe_disability_premium import (
     _working_age_hospital_scope,
 )
@@ -71,11 +68,14 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
         # the disability premium or the severe disability premium. The
         # disability premium can come from a hospital stay
         # (Sch. 3 para. 13(1)(a)(iii) to (iiid)).
-        working = (
-            (
-                (benunit("disability_premium", period) > 0)
-                & ~hb_excludes_disability_premium(benunit, period)
+        # Earlier years can supply the premium directly without the award inputs.
+        ordinary = benunit("disability_premium", period) > 0
+        if period.start.year >= FIRST_PREMIUM_RATE_YEAR:
+            ordinary = ordinary & ~benunit(
+                "housing_benefit_claimant_has_limited_capability_for_work", period
             )
+        working = (
+            ordinary
             | (benunit("housing_benefit_hospital_disability_premium", period) > 0)
             | (benunit("severe_disability_premium", period) > 0)
         )
