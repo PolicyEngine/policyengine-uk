@@ -176,10 +176,23 @@ def test_zero_earnings_surviving_old_award_wrong_cause_and_ineligible_reclaim():
 @pytest.mark.parametrize(
     "prior,current,expected",
     [
+        # The 2021 to 2026 determinations run to 31 March 2027.
+        ("2021-02", "2021-03", False),
+        ("2021-03", "2021-04", True),
+        ("2022-02", "2022-03", True),
         ("2022-03", "2022-04", True),
         ("2023-02", "2023-03", True),
-        ("2022-02", "2022-03", False),
-        ("2023-03", "2023-04", False),
+        ("2023-03", "2023-04", True),
+        ("2024-03", "2024-04", True),
+        ("2025-03", "2025-04", True),
+        ("2026-03", "2026-04", True),
+        ("2027-02", "2027-03", True),
+        ("2027-03", "2027-04", False),
+        # The taper changed on 24 November 2021.
+        ("2021-09", "2021-10", True),
+        ("2021-10", "2021-11", False),
+        ("2021-11", "2021-12", False),
+        ("2021-12", "2022-01", True),
         ("2022-05", "2022-07", False),  # non-consecutive
         ("2022-02", "2022-09", False),  # over six months
     ],
@@ -296,24 +309,6 @@ def test_core_builder_fresh_mid_month_calculation():
     _assert_july(sim, [True], [391.07], [119.82])
 
 
-@pytest.mark.parametrize("method", ["calculate", "calculate_add"])
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason=(
-        "Core 3.43.0 simulations/simulation.py:2480 reads July's cache key "
-        "and line 2986 subdivides sums from the first of July."
-    ),
-)
-def test_core_mid_month_calculation_after_july(method):
-    sim = _core_simulation()
-    for name in OUTPUTS:
-        sim.calculate(name, "2022-07")
-    calculate = getattr(sim, method)
-    results = [calculate(name, MID_MONTH)[0] for name in OUTPUTS]
-    assert results == [False, 0, 0]
-
-
 MIDS = pytest.mark.parametrize(
     "mid", [MID_MONTH, period(MID_MONTH)], ids=["string", "period"]
 )
@@ -333,45 +328,13 @@ def test_mid_month_get_array_cannot_return_july(mid):
                 sim.get_array(name, mid)
 
 
-@MIDS
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason=(
-        "Core 3.43.0 simulations/simulation.py:3433 reads the monthly key "
-        "from data_storage/in_memory_storage.py:207 without a formula."
-    ),
-)
-def test_core_mid_month_get_array_cannot_return_july(mid):
-    assert _core_simulation().get_array("uc_reclaim_earnings", mid) is None
-
-
-@pytest.mark.parametrize("route", ["axis", "scalar"])
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason=(
-        "Core 3.43.0 simulations/simulation_builder.py:618 drops the day "
-        "from the default before an axis or an undated amount uses it."
-    ),
-)
-def test_core_mid_month_default_cannot_supply_july(route):
+def test_core_mid_month_default_cannot_supply_july():
+    # Core 3.43.0 dropped the day from a mid-month default before an axis or
+    # an undated amount used it, so either supplied July. From 3.49.27 core
+    # refuses a default period that starts after the first.
     builder = SimulationBuilder()
-    builder.set_default_period(MID_MONTH)
-    history = _history()
-    earnings = history["uc_reclaim_earnings"]
-    del earnings["2022-07"]
-    if route == "scalar":
-        history["uc_reclaim_earnings"] = 0
-    situation = _situation(history)
-    if route == "axis":
-        situation["axes"] = [
-            [dict(name="uc_reclaim_earnings", min=0, max=500, count=2)]
-        ]
-    sim = builder.build_from_dict(CountryTaxBenefitSystem(), situation)
-    if route == "scalar":
-        sim.set_input("uc_reclaim_earnings", "2022-06", [earnings["2022-06"]])
-    assert not sim.calculate("uc_first_reclaim_supported", "2022-07").any()
+    with pytest.raises(ValueError, match="A month cannot start on 2022-07-15"):
+        builder.set_default_period(MID_MONTH)
 
 
 @pytest.mark.parametrize("value", [0, 500, None])
@@ -380,8 +343,8 @@ def test_core_mid_month_default_cannot_supply_july(route):
     "route", ["family", "flat", "axis", "default", "data frame", "set_input"]
 )
 def test_a_month_has_one_spelling(route, key, value):
-    # Core keeps inputs under the text supplied, so one household's second
-    # spelling could replace another household's amount.
+    # Core before 3.49.27 kept inputs under the text supplied, so one
+    # household's second spelling could replace another household's amount.
     name = "uc_reclaim_earnings"
     history = _history()
     history[name][key] = value
@@ -507,8 +470,9 @@ def test_disregard_uses_new_claim_month_only():
     path = "gov.dwp.universal_credit.means_test.surplus_earnings_disregard"
     baseline = _simulate(_history())
     parameter = baseline.tax_benefit_system.parameters.get_child(path)
-    for offset in range(12):
-        assert parameter(period("2022-04").offset(offset).start) == 2_500
+    # April 2021 to March 2027.
+    for offset in range(72):
+        assert parameter(period("2021-04").offset(offset).start) == 2_500
 
     sim = Simulation(
         situation=_situation(_history()),
@@ -527,6 +491,35 @@ def test_mid_month_sum_cannot_be_rounded_to_the_first_of_the_month():
         sim.calculate_add("uc_first_reclaim_surplus", "month:2022-07-15")
 
 
+@pytest.mark.parametrize("months_first", [True, False])
+@pytest.mark.parametrize("claims", [("12",), ("07", "12")])
+@pytest.mark.parametrize(
+    "span", ["2026", 2026, period("2026"), "month:2026-07:6", "day:2026-12-01:1"]
+)
+def test_only_one_month_can_be_read(span, claims, months_first):
+    # Core answers a year with December's decision, or the sum of the awards.
+    history = {name: {} for name in _history()}
+    for claim in claims:
+        for name, values in _history().items():
+            history[name][f"2026-{int(claim) - 1:02}"] = values["2022-06"]
+            history[name][f"2026-{claim}"] = values["2022-07"]
+    sim = _simulate(history)
+
+    def read_months():
+        for claim in claims:
+            assert sim.calculate(OUTPUTS[0], f"2026-{claim}").all()
+
+    if months_first:
+        read_months()
+    for name in OUTPUTS:
+        for read in (sim.calculate, sim.calculate_add):
+            with pytest.raises(ValueError, match="one calendar month"):
+                read(name, span)
+    read_months()
+    # The annual award still answers for the year.
+    assert sim.calculate("universal_credit", 2026).shape == (1,)
+
+
 @pytest.mark.parametrize("calendar_first", [True, False])
 def test_mid_month_lookup_cannot_share_calendar_month_results(calendar_first):
     sim = _simulate(_history())
@@ -539,12 +532,19 @@ def test_mid_month_lookup_cannot_share_calendar_month_results(calendar_first):
                     sim.calculate(name, MID_MONTH)
 
 
-@pytest.mark.parametrize("route", ["flat", "set_input"])
-def test_mid_month_writes_cannot_replace_calendar_month_facts(route):
+@pytest.mark.parametrize(
+    ("route", "message"),
+    [
+        # From 3.49.27 core refuses to store the input before the model can.
+        pytest.param("flat", "anchored mid-month", id="flat"),
+        pytest.param("set_input", "one calendar month", id="set_input"),
+    ],
+)
+def test_mid_month_writes_cannot_replace_calendar_month_facts(route, message):
     name = "uc_reclaim_earnings"
     period = "month:2022-07-15"
     sim = _simulate(_history())
-    with pytest.raises(ValueError, match="one calendar month"):
+    with pytest.raises(ValueError, match=message):
         if route == "flat":
             Simulation(situation={name: {period: 500}})
         else:
