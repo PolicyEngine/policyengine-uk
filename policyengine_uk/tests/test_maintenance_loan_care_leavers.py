@@ -198,3 +198,39 @@ def test_final_year_maxima():
         11_800,
         13_096,
     ]
+
+
+def test_adult_grant_with_separate_sponsor():
+    homes = []
+    for sponsor, income in [(-50_000, 25_000), (60_000, 25_000), (60_000, 40_669)]:
+        home = home_with_an_older_adult(
+            maintenance_loan_care_leaver=True,
+            adult_dependants_grant_has_other_adult_dependant=True,
+            net_income=income,
+        )
+        home[0][0]["net_income"] = sponsor
+        homes.append(home)
+    # The last student's £873 excess contributes 100 complete £8.73 steps.
+    assert calculate("adult_dependants_grant", 2026, homes)[1::2] == [
+        3_545,
+        3_545,
+        3_445,
+    ]
+
+
+def test_adult_grant_partner_taper():
+    homes = [
+        [
+            [
+                dict(
+                    age=26,
+                    maintenance_loan_in_higher_education=True,
+                    maintenance_loan_care_leaver=True,
+                    net_income=0,
+                ),
+                dict(age=27, net_income=income),
+            ]
+        ]
+        for income in (8_746, 9_746, 16_000)
+    ]
+    assert calculate("adult_dependants_grant", 2026, homes)[::2] == [3_545, 3_045, 0]

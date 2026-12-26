@@ -24,6 +24,14 @@ class adult_dependants_grant_eligible(Variable):
             "adult_dependants_grant_adult_receives_student_finance", period
         )
         household_income = person("adult_dependants_grant_household_income", period)
+        # Reg 47(1B) tests dependants, not the student. Retain the existing
+        # household test for students outside the care-leaver rules.
+        income_test = where(
+            person("maintenance_loan_care_leaver", period),
+            person("adult_dependants_grant_dependants_income", period)
+            <= p.income_limit,
+            household_income < p.income_limit,
+        )
         receives_postgraduate_loan = person(
             "adult_dependants_grant_receives_postgraduate_loan", period
         )
@@ -34,5 +42,5 @@ class adult_dependants_grant_eligible(Variable):
             & adult_eligible
             & ~adult_receives_student_finance
             & ~receives_postgraduate_loan
-            & (household_income < p.income_limit)
+            & income_test
         )
