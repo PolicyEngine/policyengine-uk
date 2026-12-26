@@ -273,9 +273,9 @@ class council_tax_reduction_tax_deduction(Variable):
                     estimated = where(use_report, estimated - wage_tax, estimated)
                     payroll = total(where(use_report, reported, 0))
             deductible_tax = total(estimated) - uncounted_rent_tax
-            # The schemes take Class 1 off pay and Classes 2 and 4 off profit
-            # (SI 2012/2886 Sch paras 52(3) and 62; Oxford para 18), and none
-            # takes voluntary Class 3 contributions off any income.
+            # SI 2012/2886 Sch paras 52(3) and 62 cover employment and
+            # trading deductions. The general model deduction retains entered
+            # Class 2 and excludes voluntary Class 3.
             contributions = total(legacy_national_insurance(person, period))
             area = benunit.household("local_authority", period)
             areas, _ = london_disregard_schemes(benunit, period, parameters)

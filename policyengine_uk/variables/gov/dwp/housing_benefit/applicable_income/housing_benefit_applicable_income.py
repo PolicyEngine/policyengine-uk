@@ -266,9 +266,10 @@ def hb_income_before_deductions(benunit, period, parameters):
         estimated_tax=estimated_tax,
         counted_income_changes=counted_income_changes,
     )
-    # HB Regs 2006 regs 36 and 39 and HB (SPC) Regs 2006 regs 36 and 40 deduct
-    # Classes 1, 2 and 4 (NI: SR 2006/405 regs 33 and 36, SR 2006/406 regs 34
-    # and 38). Nothing deducts voluntary Class 3 contributions.
+    # SI 2006/213 regs 36 and 39 and SI 2006/214 regs 36 and 40
+    # (NI: SR 2006/405 regs 33 and 36, SR 2006/406 regs 34 and 38)
+    # cover Class 1 and Class 4, excluding voluntary Class 3. The model
+    # still deducts entered Class 2 after its removal on 6 April 2024.
     national_insurance = benunit.sum(
         legacy_national_insurance(person, period, exact=True) * members
     )

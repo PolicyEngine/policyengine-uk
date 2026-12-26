@@ -94,8 +94,9 @@ class income_support_applicable_income(Variable):
             IS.means_test.pension_contribution_deduction_rate,
             statutory_pay_is_earnings=False,
         )
-        # Reg 36(3) and Sch 9 para 4 deduct Class 1 and reg 39(2) deducts
-        # Classes 2 and 4. Nothing deducts voluntary Class 3 contributions.
+        # Reg 36(3) and Sch 9 para 4 cover Class 1 and reg 39(2) covers
+        # Class 4. The model still deducts entered Class 2 after its removal
+        # on 6 April 2024. Voluntary Class 3 is excluded.
         national_insurance = legacy_national_insurance(person, period)
         tax = income_tax + benunit.sum(national_insurance * members)
         income += add_for_members(benunit, period, ["social_security_income"], members)

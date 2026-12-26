@@ -3,7 +3,7 @@
 #   by way of National Insurance Contributions" from income taken into account.
 #   Class 3 is paid by choice (SSCBA 1992 s. 13) and deducted from nothing. For
 #   traders, reg 17(11) applies Computation of Earnings Regs 1996 reg 14(2)
-#   instead: Class 4, and Class 2 under s. 11(2) or (8) but not under s. 11(6),
+#   instead: Class 4, and before 6 April 2024 Class 2 under s. 11(2) or (8) but not under s. 11(6),
 #   which is the one paid by choice.
 # - Housing Benefit: SI 2006/214 reg 36 deducts primary Class 1 from pay, and
 #   reg 33(12) disregards tax alone. SI 2006/213 reg 36 and Sch 5 para 1 match.
@@ -46,9 +46,9 @@
     guarantee_credit: 1_929.20
 
 - name: Pension Credit takes a partner's Class 1 off income but not their Class 3
-  # This checks the income only. A couple with one partner under pension age
-  # gets Pension Credit only where the award began before 15 May 2019 (SI
-  # 2019/37 art 4).
+  # Income only. SI 2019/37 art 4 protects entitlement to Pension Credit
+  # or qualifying Housing Benefit on 14 May 2019 while entitlement to at
+  # least one continues as part of the same mixed-age couple.
   period: 2026
   absolute_error_margin: 0.01
   input:
