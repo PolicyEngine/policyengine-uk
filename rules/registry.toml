@@ -360,6 +360,23 @@ invocation = 'pytest "$TESTS"'
 # --- Parameters and uprating -------------------------------------------------
 
 [[rule]]
+id = "uk.parameters.old-national-insurance-paths-unused"
+category = "parameters"
+statement = "No formula, reform or parameter file names a National Insurance rate or threshold by its old path. They use the paths of the three scales, such as class_1.employee_scale."
+rationale = "policyengine_uk/tests/code_health/test_old_national_insurance_paths_unused.py"
+scope = ["policyengine_uk/**/*.py", "policyengine_uk/**/*.yaml"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_old_national_insurance_paths_unused.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
 id = "uk.parameters.energy-price-level"
 category = "parameters"
 statement = "uprating_indices.yaml grows no energy spending input, because a dataset without a declared price year keeps its energy spending as recorded."
