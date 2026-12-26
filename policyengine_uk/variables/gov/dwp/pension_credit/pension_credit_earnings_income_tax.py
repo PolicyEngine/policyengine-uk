@@ -283,6 +283,18 @@ def counted_tax_on_profit(person, period, traders):
     """
     deduction = "legacy_means_test_deducted_income_tax"
     election = "makes_marriage_allowance_election"
+    inputs = {election: person(election, period)}
+    # Pay is the top slice. Measure the tax added by profit beneath it.
+    parameters = person.simulation.tax_benefit_system.parameters
+    wages = person.benunit.any(has_wages(person, period, parameters))
+    before = person(deduction, period)
+    if (wages & traders).any():
+        for source in earnings_sources(parameters, period, NO_WAGES):
+            inputs[source] = where(wages, 0, person(source, period))
+        without_pay = person_variable_with_inputs(
+            person.simulation, period, inputs, deduction
+        )
+        before = where(wages, without_pay, before)
     other = person_variable_with_inputs(
         person.simulation,
         period,
@@ -290,11 +302,11 @@ def counted_tax_on_profit(person, period, traders):
             "self_employment_income": where(
                 traders, 0, person("self_employment_income", period)
             ),
-            election: person(election, period),
+            **inputs,
         },
         deduction,
     )
-    return person(deduction, period) - other
+    return before - other
 
 
 class pension_credit_self_employment_income_tax(Variable):

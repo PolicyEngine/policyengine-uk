@@ -404,3 +404,31 @@ def test_trader_giving_marriage_allowance(nation):
     assert values(sim, "housing_benefit")[::2] == pytest.approx(
         [6_974.54, 7_182.54], abs=0.01
     )
+
+
+def test_trade_beneath_pay():
+    sim = trading_tenants(
+        [
+            [
+                pensioner(age=79, would_claim_marriage_allowance=True),
+                pensioner(
+                    age=72,
+                    self_employment_income=10_660,
+                    employment_income=3_000,
+                    would_claim_marriage_allowance=True,
+                ),
+            ],
+            [pensioner(age=79, self_employment_income=9_000, employment_income=3_000)],
+        ],
+        6_000,
+    )
+    # With no pay, the recipient's £12 of tax is covered by the transfer.
+    # Pay adds £400. PC replaces the nil tax on profit with £12.
+    assert values(sim, "income_tax") == pytest.approx([0, 400, 268])
+    assert values(sim, "pension_credit_income") == pytest.approx(
+        [13_660 - 400 - 12 - 520, 12_000 - 268 - 260]
+    )
+    assert values(sim, "pension_credit")[0] == pytest.approx(616.84, abs=0.01)
+    assert values(sim, "housing_benefit_applicable_income") == pytest.approx(
+        [12_728 + 616.84, 11_472], abs=0.01
+    )
