@@ -60,6 +60,11 @@ from policyengine_uk.utils.entered_fractions import (
     record_entered_fractions,
 )
 from policyengine_uk.utils.entity_ids import ENTITY_ID_VARIABLES, check_entity_ids
+from policyengine_uk.utils.entry_gaps import (
+    forget_entry_gap,
+    move_entry_gaps,
+    record_entry_gaps,
+)
 from policyengine_uk.utils.scenario import ConstructionReformState, Scenario
 from policyengine_uk.data.economic_assumptions import (
     BEREAVEMENT_SPLIT_INPUTS,
@@ -1244,6 +1249,7 @@ class Simulation(CoreSimulation):
             period,
             self.__dict__.get("_entry_lost_fractions"),
         )
+        forget_entry_gap(self, variable, branch, period)
         if variable in (FLAT_SHARE, ADDON_WEEKLY_BASE):
             # An accepted array write supplies every row, even for an
             # unchanged zero. Clones share the old mapping until a write.
@@ -1800,6 +1806,7 @@ class Simulation(CoreSimulation):
         builder.build_from_dict(self.tax_benefit_system, situation, self)
         record_split_omissions(self.persons, situation, builder)
         record_entered_fractions(self, situation, builder)
+        record_entry_gaps(self, situation, builder)
         self.has_axes = builder.has_axes
         self._capture_cgt_supplied_inputs()
 
@@ -2309,6 +2316,7 @@ class Simulation(CoreSimulation):
         self.built_from_dataset = built_from_dataset
         self.__dict__.pop("_state_pension_split_decisions", None)
         self.__dict__.pop("_entered_fractions", None)
+        self.__dict__.pop("_entry_gaps", None)
         if getattr(self, "_fast_cache", None) is not None:
             self._fast_cache = {}
         if getattr(self, "_user_input_keys", None) is not None:
@@ -2532,8 +2540,10 @@ class Simulation(CoreSimulation):
             or variable_target not in CGT_INPUTS
         ):
             marks = self.__dict__.get("_entered_fractions")
+            gaps = self.__dict__.get("_entry_gaps")
             self._move_default_values(variable_donor, variable_target)
             move_marks(self, marks, variable_donor, variable_target)
+            move_entry_gaps(self, gaps, variable_donor, variable_target)
             return
 
         for simulation in list(self.branches.values()) + [self]:

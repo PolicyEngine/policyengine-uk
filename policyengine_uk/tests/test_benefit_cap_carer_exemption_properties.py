@@ -7,8 +7,10 @@ Ireland: SR 2006/405 regs 73F(1)(h) and 73G exempt carers from the start.
 By hand for a lone parent of five on Carer's Allowance in 2015-16, with
 council rent of 9,000: Carer's Allowance 62.10 x 52 = 3,229.20; Income Support
 (73.10 + 34.60) x 52 = 5,600.40, less 3,229.20, = 2,371.20; Child Tax Credit
-14,445; Child Benefit 3,926; Housing Benefit 9,000. In all 32,971.40, or
-29,742.20 without the Carer's Allowance. The limit was 500 a week, 26,000.
+545.34 + 5 x 2,781.60 = 14,453.34; Child Benefit 3,926; Housing Benefit 9,000.
+In all 32,979.74, or 29,750.54 without the Carer's Allowance. In 2016-17, with
+365 days, Child Tax Credit is 547.50 + 5 x 2,781.30 = 14,454, or 0.66 more. The
+limit was 500 a week, 26,000.
 """
 
 import numpy as np
@@ -61,13 +63,14 @@ def test_housing_benefit_cap(year):
         np.testing.assert_array_equal(exempt, True)
         assert np.ptp(counted) < 0.01
     else:
+        total = 32_979.74 if year == 2015 else 32_980.40
         np.testing.assert_allclose(
-            counted, [29_742.20, 32_971.40, 32_971.40, 32_971.40], atol=0.01
+            counted, [total - 3_229.20, total, total, total], atol=0.01
         )
         np.testing.assert_array_equal(exempt, [True, False, False, False])
         reduction = simulation.calculate("housing_benefit_benefit_cap_reduction", year)
-        # 32,971.40 is 6,971.40 over 500 x 52 = 26,000, in London too.
-        np.testing.assert_allclose(reduction, [0, *[6_971.40] * 3], atol=0.01)
+        # 6,979.74 or 6,980.40 over 500 x 52 = 26,000, in London too.
+        np.testing.assert_allclose(reduction, [0, *[total - 26_000] * 3], atol=0.01)
 
 
 @pytest.mark.parametrize("year,exempts", [(2015, False), (2016, False), (2017, True)])
