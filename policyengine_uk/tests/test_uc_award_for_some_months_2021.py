@@ -1,0 +1,322 @@
+"""Payments that follow a Universal Credit award for only some of 2021-22.
+
+The £20 uplift was in the six assessment periods that end before 6 October
+2021, and the 55% taper in the five from 6 November. So a family can have an
+award in the first six, in the last five, or in all but October's. What such an
+award opens or closes is due by its weeks, quarters, terms or day.
+
+Each amount is worked out by hand: monthly amounts to the penny (UC Regulations
+2013 reg. 6(1)), and pay after 2021-22's income tax and National Insurance.
+"""
+
+import numpy as np
+import pytest
+
+from policyengine_uk import Simulation
+from policyengine_uk.utils.uc_award_periods import (
+    awarded_between,
+    count_quarters_without,
+    weeks_with_award,
+)
+
+YEAR = 2021
+CARER = "uc_has_regular_and_substantial_caring_responsibilities"
+SPRING = [True] * 6 + [False] * 6
+WINTER = [False] * 7 + [True] * 5
+NOT_OCTOBER = [True] * 6 + [False] + [True] * 5
+
+
+def simulate(home, families, reform=None):
+    """``families`` are (people, family values); everyone shares one home."""
+    people, benunits, members = {}, {}, []
+    for number, (persons, values) in enumerate(families):
+        names = [f"p{number}_{i}" for i in range(len(persons))]
+        for name, person in zip(names, persons):
+            people[name] = {k: {YEAR: v} for k, v in person.items()}
+        benunits[f"family{number}"] = {
+            "members": names,
+            **{k: {YEAR: v} for k, v in values.items()},
+        }
+        members += names
+    return Simulation(
+        situation={
+            "people": people,
+            "benunits": benunits,
+            "households": {
+                "home": {
+                    "members": members,
+                    **{k: {YEAR: v} for k, v in home.items()},
+                }
+            },
+        },
+        reform=reform,
+    )
+
+
+def amounts(simulation, names):
+    return {
+        name: float(simulation.calculate(name, YEAR, map_to="household")[0])
+        for name in names
+    }
+
+
+def worker(pay, age=35, hours=37.5, **more):
+    return {"age": age, "employment_income": pay, "weekly_hours": hours, **more}
+
+
+OWNED = {"tenure_type": "OWNED_OUTRIGHT", "council_tax": 1_500}
+CLAIMS = {"would_claim_uc": True}
+OTHERS = {"would_claim_uc": False}
+
+
+def council_rent(rent, **more):
+    return {
+        "tenure_type": "RENT_FROM_COUNCIL",
+        "rent": rent,
+        "council_tax": 1_500,
+        **more,
+    }
+
+
+HOMES = {
+    # Net pay is 1,924.84 a month. From November 799.00 - 55% x (1,924.84 -
+    # 557) = 46.69, five times. 151 days are 22 weeks, at £10 for each child.
+    "Scottish Child Payment from November": (
+        {"region": "SCOTLAND", **OWNED},
+        [([worker(28_600), {"age": 3}, {"age": 1}], CLAIMS)],
+        {"universal_credit": 233.45, "scottish_child_payment": 440},
+    ),
+    # A pension of 1,000 a month leaves 509.91 + 2 x 237.08 + 86.67 - 1,000 =
+    # 70.74, six times, and nothing without the uplift. The 183 days touch 27
+    # weeks.
+    "Scottish Child Payment until October": (
+        {"region": "SCOTLAND", **OWNED},
+        [
+            (
+                [
+                    {"age": 35, "private_pension_income": 12_000},
+                    {"age": 35},
+                    {"age": 3},
+                    {"age": 1},
+                ],
+                CLAIMS,
+            )
+        ],
+        {"universal_credit": 424.44, "scottish_child_payment": 540},
+    ),
+    # 324.84 + 282.50 + 237.08 + 85% of 333.33 is 1,127.75, less 55% x
+    # (2,444.09 - 557): 89.85, five times. The top-up is 20% of £4,000 in the
+    # two quarters without an award. By the year the family lost all of it.
+    "Tax-Free Childcare until October, then Universal Credit": (
+        {"region": "SCOTLAND", **OWNED},
+        [
+            (
+                [
+                    worker(37_900),
+                    {"age": 3, "childcare_expenses": 4_000},
+                    {"age": 2},
+                    {"age": 7},
+                ],
+                CLAIMS,
+            )
+        ],
+        {
+            "universal_credit": 449.25,
+            "tax_free_childcare": 400,
+            "scottish_child_payment": 440,
+        },
+    ),
+    # On Universal Credit, Housing Benefit pays the £14,000 of rent in full (SI
+    # 2006/213 reg. 2(3B)); without it, £1,644.44. 5/12 and 7/12 of the year.
+    "Housing Benefit in temporary accommodation": (
+        {"region": "LONDON", **council_rent(14_000)},
+        [
+            (
+                [worker(31_500), {"age": 8}, {"age": 5}],
+                {"in_specified_or_temporary_accommodation": True, **CLAIMS},
+            )
+        ],
+        {"housing_benefit": 5 / 12 * 14_000 + 7 / 12 * 1_644.44},
+    ),
+    # With Universal Credit the pension-age scheme doesn't cover the couple, and
+    # the model simulates no other in the North West. £1,113.13 is the
+    # reduction without an award.
+    "Council Tax Reduction for a couple either side of pension age": (
+        {"region": "NORTH_WEST", **council_rent(6_000, council_tax=1_800)},
+        [([worker(20_300, 60), {"age": 68, "state_pension_reported": 2_000}], CLAIMS)],
+        {"council_tax_benefit": 7 / 12 * 1_113.13},
+    ),
+    # The son's award has the carer element until October, so his mother has no
+    # severe disability addition then (£67.30 a week, half the year). He gets
+    # Personal Independence Payment, so he is no bar to it in the other half.
+    "Pension Credit and a carer's Universal Credit": (
+        {"region": "NORTH_WEST", **OWNED},
+        [
+            (
+                [{"age": 80, "state_pension_reported": 7_000, "aa_category": "HIGHER"}],
+                OTHERS,
+            ),
+            (
+                [worker(10_850, 50, 20, pip_dl_category="STANDARD", **{CARER: True})],
+                CLAIMS,
+            ),
+        ],
+        {"pension_credit": 5_708.80 - 67.30 * 52 / 2},
+    ),
+    # A baby born on 12 April 2021: the last day to apply is 12 October, before
+    # the first award. By the year the family got £606.
+    "Best Start Grant for a baby born too early": (
+        {"region": "SCOTLAND", **OWNED},
+        [
+            (
+                [
+                    worker(26_700),
+                    {"age": 35},
+                    {"age": 0, "months_since_last_birthday": 5.8},
+                ],
+                CLAIMS,
+            )
+        ],
+        {"best_start_grant": 0, "scottish_child_payment": 220},
+    ),
+    # The same with a baby born on 6 July.
+    "Best Start Grant for a baby born in July": (
+        {"region": "SCOTLAND", **OWNED},
+        [
+            (
+                [
+                    worker(26_700),
+                    {"age": 35},
+                    {"age": 0, "months_since_last_birthday": 3},
+                ],
+                CLAIMS,
+            )
+        ],
+        {"best_start_grant": 606, "scottish_child_payment": 220},
+    ),
+    # One parent works, the other cares, earns too much for Carer's Allowance
+    # and too little for the 30 hours. The carer element opens the place, from
+    # the term after the first award: one of the child's three.
+    "Thirty hours of childcare through the carer element": (
+        {"region": "NORTH_WEST", **OWNED},
+        [
+            (
+                [
+                    worker(21_200),
+                    worker(6_900, hours=14, **{CARER: True}),
+                    {"age": 3, "months_since_last_birthday": 7},
+                ],
+                CLAIMS,
+            )
+        ],
+        {"extended_childcare_entitlement": 1_117.20},
+    ),
+    # Net pay is 500 a month. 1,645.25 less 63% x 207 is 1,514.84, with the
+    # uplift 1,601.51, and from November 1,554.50. With 91.65 of Child Benefit
+    # only the first is above the cap of 1,666.67, by 26.49, six times.
+    "The benefit cap in the months with the uplift": (
+        {"region": "NORTH_WEST", **council_rent(13_000)},
+        [([worker(6_000, hours=14), {"age": 3}], CLAIMS)],
+        {"universal_credit": 6 * 1_575.02 + 1_514.84 + 5 * 1_554.50},
+    ),
+}
+
+
+@pytest.mark.parametrize("name", HOMES)
+def test_a_payment_that_follows_the_award(name):
+    home, families, expected = HOMES[name]
+    paid = amounts(simulate(home, families), expected)
+    assert paid == pytest.approx(expected, abs=0.05)
+
+
+def test_income_that_reaches_the_maximum_to_the_half_penny():
+    """A tenant in Scotland with children of 3 and 1 and rent of 5,744.52. From
+    November 55% x (2,658.10 - 335) is 1,277.705, or 1,277.71: the whole of 324.84
+    + 2 x 237.08 + 478.71. Two pence a month less leaves two pence, five times."""
+    paid = []
+    for month in (2_658.10, 2_658.08):
+        families = [
+            (
+                [{"age": 40}, {"age": 3}, {"age": 1}],
+                {"uc_earned_income_before_work_allowance": month * 12, **CLAIMS},
+            )
+        ]
+        simulation = simulate(
+            {"region": "SCOTLAND", **council_rent(5_744.52)}, families
+        )
+        names = ["universal_credit", "scottish_child_payment"]
+        paid.append(amounts(simulation, names))
+    assert paid[0] == {"universal_credit": 0, "scottish_child_payment": 0}
+    assert paid[1] == pytest.approx(
+        {"universal_credit": 0.10, "scottish_child_payment": 440}, abs=0.005
+    )
+
+
+def test_the_same_tenant_with_pay():
+    """41,733 of pay in Scotland leaves 2,658.10 a month."""
+    families = [([worker(41_733, 40), {"age": 3}, {"age": 1}], CLAIMS)]
+    simulation = simulate({"region": "SCOTLAND", **council_rent(5_744.52)}, families)
+    names = ["universal_credit", "scottish_child_payment"]
+    assert amounts(simulation, names) == {name: 0 for name in names}
+
+
+@pytest.mark.parametrize(
+    "of_family, person",
+    [
+        # An award the user enters counts for the year.
+        ({"universal_credit": 200}, {}),
+        # So does an award of another benefit in SSI 2020/351 reg. 14.
+        ({}, {"child_tax_credit_reported": 2_000}),
+    ],
+)
+def test_what_keeps_the_scottish_child_payment_all_year(of_family, person):
+    values = {"would_claim_uc": not person, **of_family}
+    families = [([worker(16_000, **person), {"age": 3}, {"age": 1}], values)]
+    simulation = simulate({"region": "SCOTLAND", **OWNED}, families)
+    paid = amounts(simulation, ["scottish_child_payment"])
+    assert paid["scottish_child_payment"] == pytest.approx(2 * 520)
+
+
+def test_a_reform_keeps_the_parts_of_the_year():
+    """A taper of 40% all year leaves an award in every period; 63% leaves none
+    from October, so what follows the award ends too."""
+    home, families, _ = HOMES["Scottish Child Payment from November"]
+    rate = "gov.dwp.universal_credit.means_test.reduction_rate"
+    for value, expected in ((0.4, 1_040), (0.63, 0)):
+        simulation = simulate(home, families, {rate: {"2021": value}})
+        paid = amounts(simulation, ["scottish_child_payment", "council_tax_benefit"])
+        assert paid["scottish_child_payment"] == pytest.approx(expected)
+
+
+def by_family(periods):
+    return [np.array([on]) for on in periods]
+
+
+@pytest.mark.parametrize(
+    "periods, weeks, quarters",
+    [
+        ([False] * 12, 0, 4),
+        (SPRING, 27, 2),
+        (WINTER, 22, 2),
+        (NOT_OCTOBER, 49, 0),
+        ([True] * 12, 52, 0),
+    ],
+)
+def test_weeks_and_quarters(periods, weeks, quarters):
+    """6 April to 5 October has 183 days, and 6 November to 5 April 151."""
+    assert weeks_with_award(by_family(periods), YEAR) == [weeks]
+    assert count_quarters_without(by_family(periods)) == [quarters]
+
+
+@pytest.mark.parametrize(
+    "periods, first, last, open_",
+    [
+        # The last award's period ends on 5 October and the next on 5 November.
+        (SPRING, 20211105, 20220401, True),
+        (SPRING, 20211106, 20220401, False),
+        (WINTER, 20210406, 20211105, False),
+        (WINTER, 20210406, 20211106, True),
+    ],
+)
+def test_a_window_to_apply(periods, first, last, open_):
+    assert awarded_between(by_family(periods), YEAR, first, last) == [open_]

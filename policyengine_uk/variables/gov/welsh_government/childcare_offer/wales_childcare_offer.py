@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_award_periods import averaged_over_the_year
 
 
 class wales_childcare_offer(Variable):
@@ -12,4 +13,9 @@ class wales_childcare_offer(Variable):
     definition_period = YEAR
     unit = GBP
     defined_for = "wales_childcare_offer_eligible"
-    adds = ["wales_childcare_offer_per_child"]
+
+    def formula(benunit, period, parameters):
+        value = add(benunit, period, ["wales_childcare_offer_per_child"])
+        return averaged_over_the_year(
+            benunit, period, parameters, "wales_childcare_offer", value
+        )
