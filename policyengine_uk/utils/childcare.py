@@ -44,10 +44,21 @@ def critical_worker_income(person, period, parameters):
     def pence(name):
         held = person(name, period)
         amount = whole_pence(held)
-        entries = getattr(person.simulation, "_childcare_pennies", {}).get(
-            (name, period)
-        )
-        if entries and is_supplied_input(person, name, period, held):
+        pennies = getattr(person.simulation, "_childcare_pennies", {})
+        entries = pennies.get((name, period))
+        # Simulation moves pay entered in a situation to the pre-response
+        # input. Recover its pennies only while the computed pay still agrees.
+        source = name
+        if (
+            pennies
+            and name == "employment_income"
+            and not is_supplied_input(person, name, period, held)
+        ):
+            source = "employment_income_before_lsr"
+            entries = entries or pennies.get((source, period))
+        if entries and is_supplied_input(
+            person, source, period, person(source, period)
+        ):
             for row, value in entries.items():
                 if held[row] == np.float32(value):
                     amount[row] = round(value * 100)
