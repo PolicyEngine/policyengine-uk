@@ -33,7 +33,8 @@ RULES = {
 def reduction(year, net, eligible, housing, maximum):
     """The yearly reduction for net earnings of ``net`` a month, at most the
     maximum amount of each assessment period, on average ``maximum`` a month. In
-    2021-22 the first six periods have £86.67 more (SI 2021/313 reg. 2)."""
+    2021-22 the first six periods have £86.67 more (SI 2021/313 reg. 2), and
+    each amount is in whole pence, half a penny up (reg. 6(1))."""
 
     def month(rules, maximum=maximum):
         lower, higher, taper = rules
@@ -41,9 +42,17 @@ def reduction(year, net, eligible, housing, maximum):
         return min(max(net - allowance, 0) * taper, maximum)
 
     if year == 2021:
-        plain = maximum - 6 * 86.67 / 12
-        old, new = (293, 515, 0.63), (335, 557, 0.55)
-        return 6 * month(old, plain + 86.67) + month(old, plain) + 5 * month(new, plain)
+        plain = round((maximum - 6 * 86.67 / 12) * 100)
+        award = 0
+        for periods, most, (lower, higher, percent) in [
+            (6, plain + 8_667, (293, 515, 63)),
+            (1, plain, (293, 515, 63)),
+            (5, plain, (335, 557, 55)),
+        ]:
+            allowance = (lower if housing else higher) if eligible else 0
+            above = max(round(net * 100) - allowance * 100, 0)
+            award += periods * max(most - (above * percent + 50) // 100, 0)
+        return max(maximum * 12 - award / 100, 0)
     return 12 * month(RULES[year])
 
 
@@ -171,8 +180,8 @@ def test_one_taper_all_year_still_meets_two_maximum_amounts():
     """With 63% kept all year, a single person of 40 with net earnings of 580 a
     month has 46.11 in each of the six periods with the uplift, or 276.66, and
     nothing after it. The taper changes nothing without earnings: 4,600 a year
-    of Maternity Allowance, a twelfth each period and not rounded to the penny,
-    leaves 6 x 411.51 - 4,600 / 2 = 169.06 either way."""
+    of Maternity Allowance, or 383.33 a month, leaves 6 x (411.51 - 383.33) =
+    169.08 either way."""
     kept = {MEANS_TEST + "reduction_rate": {"2021": 0.63}}
     families = [(580, 1, 0, 0, region) for region in REGIONS]
     award = simulate(families, 2021, kept).calculate("universal_credit", 2021)[::2]
@@ -190,7 +199,7 @@ def test_one_taper_all_year_still_meets_two_maximum_amounts():
             reform=reform,
         )
         award = simulation.calculate("universal_credit", 2021)
-        np.testing.assert_allclose(award, 169.06, atol=0.01)
+        np.testing.assert_allclose(award, 169.08, atol=0.01)
 
 
 def test_earnings_entered_for_people():
@@ -220,12 +229,13 @@ def test_earnings_entered_for_people():
         }
     )
     net = 17_262.16 / 12
-    expected = 7 * 0.63 * (net - 293) + 5 * 0.55 * (net - 335)
-    assert expected == pytest.approx(8_086.38, abs=0.01)
+    assert net == pytest.approx(1_438.51, abs=0.005)
+    # 63% of 1,145.51 is 721.67 and 55% of 1,103.51 is 606.93.
+    expected = 7 * 721.67 + 5 * 606.93
     paid = simulation.calculate("uc_income_reduction", year)[0]
-    assert paid == pytest.approx(expected, abs=0.02)
+    assert paid == pytest.approx(expected, abs=0.01)
     award = simulation.calculate("universal_credit", year)[0]
-    assert award == pytest.approx(13_808.10 - 8_086.38, abs=0.02)
+    assert award == pytest.approx(5_721.76, abs=0.01)
 
 
 def test_income_above_the_limit_leaves_exactly_nothing():
@@ -271,6 +281,9 @@ def test_income_above_the_limit_leaves_exactly_nothing():
         ({"employment_income": 7_800}, 12.06, 0),
         # 653.19 a month: 63% is 411.5097, to the penny all of 411.51.
         ({"employment_income": 7_838.28}, 0, 0),
+        # A pension of 324.84 a month: six times the uplift of 86.67, and none
+        # in December, to the penny.
+        ({"private_pension_income": 3_898.08}, 520.02, 0),
         # A pension of 400 a month: six periods of 11.51, none after them.
         ({"private_pension_income": 4_800}, 69.06, 0),
         ({"employment_income": 7_800, "universal_credit": 12}, 12, 200),
