@@ -9,6 +9,7 @@ from policyengine_uk.utils.supplied_inputs import (
     _is_model_value,
     stored_supplied_value,
 )
+from policyengine_uk.utils.uc_award_periods import averaged_over_the_year
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_supported_scheme,
 )
@@ -190,7 +191,10 @@ class council_tax_benefit(Variable):
         "model simulates and one it does not, the family keeps its "
         "current-law reduction, within the bill: the gap between a simulated "
         "and a reported amount is not an effect of the reform, and the model "
-        "cannot work out what the other scheme would pay."
+        "cannot work out what the other scheme would pay. Where a family's "
+        "Universal Credit covers only some months of 2021-22, the reduction is "
+        "worked out with the award for those months and without it for the "
+        "others, and each counts for its share of the year."
     )
     definition_period = YEAR
     unit = GBP
@@ -244,4 +248,19 @@ class council_tax_benefit(Variable):
         award = _select_council_tax_benefit(
             claimant, supported, simulated, reported_claim, not_claiming
         )
-        return _hold_at_current_law(benunit, period, claimant, supported, award)
+        award = _hold_at_current_law(benunit, period, claimant, supported, award)
+
+        def simulated_in_some_month():
+            # An award can take a couple out of the pension-age scheme, so the
+            # year's schemes don't show it.
+            old = person("has_attained_state_pension_credit_qualifying_age", period)
+            return household_simulates | benunit.any(old)
+
+        return averaged_over_the_year(
+            benunit,
+            period,
+            parameters,
+            "council_tax_benefit",
+            award,
+            concerns=simulated_in_some_month,
+        )
