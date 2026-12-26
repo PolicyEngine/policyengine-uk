@@ -3140,7 +3140,6 @@ and reductions for disclosure are read.
 **Not coded:**
 
 - Stamp Duty Land Tax late return penalties of £100 and £200 (Finance Act 2003 Sch 10 para 3), which were rows before this check: the tribunal may reduce a penalty under that Part to any amount, including nil (Sch 14 para 5(4)(c)), so the sum is a ceiling.
-- Advance tax clearance penalties of £5,000 for not telling HMRC of a change, £5,000 for not giving required information and £10,000 for a false or misleading statement (Finance Act 2026 ss.269(5), 270(4) and 271(3)): the Act leaves the rules on assessment, review and appeal to regulations (s.273(4)), and none were found. The sums can be added when the regulations are made, unless they let a lower sum be chosen.
 - The £60 vehicle exhaust emissions fixed penalty (SI 2002/1808 and the Welsh and Scottish versions): the notice goes to the person using the vehicle at a roadside test.
 - The Electoral Commission's £200 fixed monetary penalty (SI 2010/2860): no offence was read for which a business is the one liable.
 - Tobacco and vape retail licence fixed penalties at level 4 on the standard scale (Tobacco and Vapes Act 2026): no start date has been appointed.
@@ -3200,7 +3199,7 @@ rows below were added.
 **Limits to note.**
 
 - The Welsh visitor levy applies only where a council introduces it. The rows start on 1 April 2027, the day it starts in Cardiff, which comes from the Welsh Government's page on which councils charge the levy and not from the law. No penalty arises on that first day.
-- Start dates the law does not give. Neither vaping provision (Finance Act 2026 ss.125 and 126) states one. The rows start on 1 October 2026, when new products must be stamped and the duty the lost stamp sum is worked from begins. Older stock counts only from 1 April 2027. The £60 for a missing business date starts on 6 April 2026, the day after the first tax year it covers ends.
+- Start dates the law does not give. Neither vaping provision (Finance Act 2026 ss.125 and 126) states one. The rows start on 1 October 2026, when new products must be stamped and the duty the lost stamp sum is worked from begins. Older stock counts only from 1 April 2027. The £60 for a missing business date starts on 6 April 2026, the day after the first tax year it covers ends. The share scheme rows start on 7 July 2015, the first day a return for 2014-15 could be late.
 - The £11 for a lost or unused vaping stamp is five times the £2.20 duty, so it needs changing if the duty changes. It is not verified for a stamp lost before 1 October 2026.
 - No rule on how HMRC assesses the two vaping penalties was found in Part 4 of the Finance Act 2026. The Act does give a right of appeal against them.
 - For the soft drinks industry levy, Finance Act 2017 Sch 9 para 2(1) refers to a requirement under section 53(2)(a), but the power to direct a person to keep records is in section 53(3)(a). The £200 a day row reads the paragraph as meaning that power.
@@ -3211,6 +3210,7 @@ rows below were added.
 
 - The £250 Climate Change Levy penalty for a return or payment that regulations require and that was not made in time (Finance Act 2000 Sch 6 para 41(3)), which was a row before this check: HMRC or the tribunal may reduce it to any amount, including nil (para 104(1)(a)), so the sum is a ceiling.
 - The other set sums for Climate Change Levy, for the same reason: £50, or the levy wrongly shown if more, for an invoice (para 141A), £250 (paras 57, 116, 125 and 146) and £10,000 (para 114).
+- Advance tax clearance penalties of £5,000 for not telling HMRC of a change, £5,000 for not giving required information and £10,000 for a false or misleading statement (Finance Act 2026 ss.269(5), 270(4) and 271(3)): the Act leaves the rules on assessment, review and appeal to regulations (s.273(4)), and none were found. The sums can be added when the regulations are made, unless they let a lower sum be chosen.
 - The £5,000 and £10,000 penalties for a relevant individual of a tax adviser (Finance Act 2026 s.235): the individual is liable, not the business.
 - The daily and inaccurate return penalties for a registered pension scheme return (Finance Act 2004 s.257(2) and (4)), which are maxima.
 - The Welsh penalties for a return still missing after 12 months where information is deliberately withheld (Tax Collection and Management (Wales) Act 2016 ss.120(2) and 120F(3)): £300 or a greater sum of up to 95% of the tax, so a range.
