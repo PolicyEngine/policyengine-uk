@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_award_periods import award_for_the_year, split_year
 
 
 class uc_benefit_cap_reduction(Variable):
@@ -20,7 +21,8 @@ class uc_benefit_cap_reduction(Variable):
         "further. That applied amount is the Universal Credit part of "
         "benefit_cap_reduction. It is multiplied by the share of the year the "
         "cap is in operation where the family lives "
-        "(benefit_cap_share_of_year_in_operation)."
+        "(benefit_cap_share_of_year_in_operation). In 2021-22, when the award "
+        "changed between assessment periods, the cap applies to each of them."
     )
     definition_period = YEAR
     unit = GBP
@@ -38,9 +40,27 @@ class uc_benefit_cap_reduction(Variable):
         # uc_benefit_cap_welfare_benefits leaves it out, so Universal Credit
         # caps a family paid both on its other benefits.
         welfare_benefits = benunit("uc_benefit_cap_welfare_benefits", period)
-        excess = max_(welfare_benefits - benunit("uc_benefit_cap", period), 0)
-        reduction = max_(excess - benunit("uc_childcare_element", period), 0)
+        cap = benunit("uc_benefit_cap", period)
+        childcare = benunit("uc_childcare_element", period)
         award = benunit("universal_credit_pre_benefit_cap", period)
+
+        def reduction_from(welfare_benefits):
+            return max_(max_(welfare_benefits - cap, 0) - childcare, 0)
+
+        reduction = reduction_from(welfare_benefits)
+        periods = split_year(benunit, period, parameters)
+        if periods is not None and not award_for_the_year(benunit, period):
+            # The cap applies to each assessment period (reg. 79(2)), so test
+            # each one's award, as if it lasted all year, where they differ.
+            in_the_year = sum(amount for _, amount in periods)
+            reductions = [
+                (amount > 0)
+                * reduction_from(
+                    welfare_benefits + (amount * MONTHS_IN_YEAR - in_the_year) / 100
+                )
+                for _, amount in periods
+            ]
+            reduction = sum(reductions) / MONTHS_IN_YEAR
         share = benunit("benefit_cap_share_of_year_in_operation", period)
         # In a part year the cap can take at most that share of the award, so
         # limit the reduction to the award before taking the share.
