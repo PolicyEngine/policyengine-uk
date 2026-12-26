@@ -700,7 +700,7 @@ enforcement_notice_failure_daily:
       unit: currency-GBP
       label: "UK ETS enforcement notice daily penalty"
 deficit_notice_failure_daily:
-  description: "UK ETS daily penalty for not surrendering the allowances a deficit notice requires, from the day of the initial notice: £1,000 a day, with no maximum (SI 2020/1265 art 65A(2)(b)). The other part of the penalty, 1.5 times the carbon price for each allowance (art 65A(2)(a)), is not coded. The regulator may impose a lower penalty (art 48(1) and (3)(d)) or none (art 47(1)). Enter only penalties charged in full. In force from 1 January 2025 (SI 2024/1366). Carried forward, not a forecast."
+  description: "UK ETS daily penalty for not surrendering the allowances a deficit notice requires, from the day of the initial notice: £1,000 a day, with no maximum (SI 2020/1265 art 65A(2)(b)). The other part of the penalty, 1.5 times the carbon price for each allowance (art 65A(2)(a)), is not coded. The regulator may impose a lower daily rate or no daily penalty (arts 47(2)(d) and 48(1)(b) and (3)(d)). Enter only penalties charged in full. In force from 1 January 2025 (SI 2024/1366). Carried forward, not a forecast."
   metadata:
     label: "UK ETS deficit notice daily penalty"
     fee:

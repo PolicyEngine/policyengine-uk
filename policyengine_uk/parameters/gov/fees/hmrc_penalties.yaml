@@ -1045,7 +1045,7 @@ cis_late_return_2_months:
       unit: currency-GBP
       label: "Late CIS monthly return penalty, 2 months"
 sdlt_late_return_within_3_months:
-  description: "SDLT land transaction return delivered late, within three months after the filing date: £100 (FA 2003 Sch 10 para 3(2)). The tax-geared penalty after 12 months (para 4) is a maximum and is not coded. HMRC may mitigate it (FA 2003 s.99(2)); on appeal the tribunal may reduce it to any amount, including nil (Sch 14 para 5(4)(c)). Enter only penalties charged in full. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  description: "SDLT land transaction return delivered late, within three months after the filing date: £100 (FA 2003 Sch 10 para 3(2)). HMRC may mitigate it (FA 2003 s.99(2)); on appeal the tribunal may reduce it to any amount, including nil (Sch 14 para 5(4)(c)). Enter only penalties charged in full. The tax-geared penalty after 12 months (para 4) is a maximum and is not coded. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
   metadata:
     label: "SDLT late return, within three months"
     fee:
@@ -5498,7 +5498,7 @@ ccl_incorrect_invoice_minimum:
       unit: currency-GBP
       label: "Climate Change Levy incorrect invoice penalty, minimum"
 ppt_requirement_failure:
-  description: "Plastic packaging tax penalty for failing to comply with a relevant requirement, such as on the register, payment, records, security, statements or tax representatives: £500 (FA 2021 s.80(1)(a) and (7)). It does not apply where another penalty does (s.80(3)(b)), and a reasonable excuse removes it (s.80(4)). HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (FA 2021 s.80(6)(a)). Enter only penalties charged in full. In force for all purposes from 1 April 2022 (SI 2021/1409 reg 4)."
+  description: "Plastic packaging tax penalty for failing to comply with a relevant requirement, such as on the register, payment, records, security or tax representatives: £500 (FA 2021 s.80(1)(a) and (7)). It does not apply where another penalty does (s.80(3)(b)), and a reasonable excuse removes it (s.80(4)). HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (FA 2021 s.80(6)(a)). Enter only penalties charged in full. In force from 1 April 2022 (SI 2021/1409 reg 4), except that no start for requirements on statements (s.80(7)(e)) was found."
   metadata:
     label: "Plastic packaging tax requirement failure penalty"
     fee:
@@ -5531,7 +5531,7 @@ ppt_requirement_failure:
       unit: currency-GBP
       label: "Plastic packaging tax requirement failure penalty"
 ppt_requirement_failure_daily:
-  description: "Plastic packaging tax daily penalty for each day, after the first, that a failure to comply with a relevant requirement continues: £40 (FA 2021 s.80(1)(b)). A reasonable excuse removes it (s.80(4)). HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (FA 2021 s.80(6)(a)). Enter only penalties charged in full. In force for all purposes from 1 April 2022 (SI 2021/1409 reg 4)."
+  description: "Plastic packaging tax daily penalty for each day, after the first, that a failure to comply with a relevant requirement continues: £40 (FA 2021 s.80(1)(b)). A reasonable excuse removes it (s.80(4)). HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (FA 2021 s.80(6)(a)). Enter only penalties charged in full. In force from 1 April 2022 (SI 2021/1409 reg 4), except that no start for requirements on statements (s.80(7)(e)) was found."
   metadata:
     label: "Plastic packaging tax requirement failure daily penalty"
     fee:

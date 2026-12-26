@@ -4,7 +4,7 @@ metadata:
 # SI 2023/1394 arts 97 to 106. The administrator may waive or lower any of them (art 96).
 # Publication and a block on trading are penalties too, but carry no sum.
 payment_unpaid:
-  description: "Vehicle Emissions Trading Schemes penalty for not making the payment due under a payment notice: the amount in the notice that remains outstanding (SI 2023/1394 art 97(2)(a)(i)). The administrator may waive or lower it (art 96). Enter only penalties charged in full. The Order has applied in Northern Ireland since 1 January 2025 (art 2(3)), so a firm there can owe it only from then. In force from 3 January 2024 (art 1(b)). Carried forward, not a forecast."
+  description: "Vehicle Emissions Trading Schemes penalty for not making the payment due under a payment notice: the amount in the notice that remains outstanding (SI 2023/1394 art 97(2)(a)(i)). The payment itself is in the four Department for Transport payment rows (department_for_transport). Art 97 does not say whether paying the penalty settles the payment, so enter here only an amount the administrator charged as a penalty. The administrator may waive or lower it (art 96). Enter only penalties charged in full. The Order has applied in Northern Ireland since 1 January 2025 (art 2(3)), so a firm there can owe it only from then. In force from 3 January 2024 (art 1(b)). Carried forward, not a forecast."
   metadata:
     label: "Vehicle Emissions Trading Schemes unpaid payment penalty"
     fee:
