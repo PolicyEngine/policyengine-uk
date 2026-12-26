@@ -305,7 +305,7 @@ def personal_reliefs_for_income_tax(
 
 def step_2_reliefs(person, period):
     # Trade loss relief is already deducted in net income.
-    return add(person, period, ["charitable_investment_gifts", "other_deductions"])
+    return add(person, period, ["relievable_investment_gifts", "other_deductions"])
 
 
 def non_pension_reliefs_at_step_3(person, period):
@@ -376,12 +376,78 @@ def step_3_income(person, period, parameters):
     )
 
 
-def net_income_from_adjusted_net_income(person, period, adjusted_net_income):
+def income_after_trade_losses(person, period):
+    return np.maximum(
+        0,
+        person("net_income_before_trade_loss_relief", period)
+        - person("trade_loss_relief_against_general_income", period),
+    )
+
+
+def investment_gift_relief(person, period, parameters, income=None):
+    """ITA 2007 s.25(4): only income left after employee relief is available."""
+    gifts = person("relievable_investment_gifts", period)
+    if not np.any(gifts):
+        return gifts
+    if income is None:
+        # Supplied ANI cannot reveal how much income a gift exhausted.
+        # Without independent evidence of income, restore no gift.
+        income = income_after_trade_losses(person, period)
+    available = np.maximum(
+        0, income - employee_pension_relief(person, period, parameters)
+    )
+    return np.minimum(gifts, available)
+
+
+def _highest_pence(stored, sign=1):
+    """The most (sign 1) or least (sign -1) whole pence a stored amount may be.
+
+    Below £131,072 a 32-bit amount names one penny. Above it, or where a sum
+    of 32-bit amounts is a step off, take the penny that leaves more income.
+    """
+    held = np.asarray(stored, dtype=np.float32)
+    amount = held.astype(np.float64)
+    step = np.spacing(np.abs(held)).astype(np.float64)
+    named = (np.rint(amount * 100) / 100).astype(np.float32) == held
+    reach = np.where(named, step / 2, step)
+    pence = sign * np.floor(sign * amount * 100 + reach * 100 + 1e-6)
+    return pence
+
+
+def income_after_investment_gift(person, period, parameters, income, relief):
+    """Income less the gift, in pounds, never a penny too low.
+
+    A penny lost in 32-bit storage would drop someone at £60,000 or £100,000
+    below the limit, further from the law than ignoring the gift. So add the
+    components in pence, unless a reform or an entry changed the total.
+    """
+    income = np.asarray(income)
+    if not np.any(relief > 0):
+        return income
+    components = parameters(
+        period
+    ).gov.hmrc.income_tax.adjusted_net_income_components
+    loss = person("trade_loss_relief_against_general_income", period)
+    pence = -_highest_pence(loss, -1)
+    for name in components:
+        pence = pence + _highest_pence(person(name, period))
+    near = 4 * np.spacing(np.abs(income).astype(np.float32)).astype(np.float64)
+    pence = np.where(
+        np.abs(pence / 100 - income) <= near + 0.02, pence, _highest_pence(income)
+    )
+    left = (pence - _highest_pence(relief, -1)) / 100
+    return np.where(relief > 0, np.maximum(0, left), income)
+
+
+def net_income_from_adjusted_net_income(
+    person, period, adjusted_net_income, gift_relief
+):
     """Restore the model's pre-allowance base from supplied s.58 ANI."""
     return (
         adjusted_net_income
         + person("gift_aid_grossed_up", period)
         + person("pension_contributions_relief", period)
+        + gift_relief
     )
 
 

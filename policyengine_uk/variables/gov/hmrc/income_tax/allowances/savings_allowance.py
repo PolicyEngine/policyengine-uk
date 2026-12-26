@@ -1,5 +1,7 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.income_tax import income_tax_base
+from policyengine_uk.utils.income_tax import income_tax_base, investment_gift_relief
+from policyengine_uk.utils.single_precision import whole_pence
+from policyengine_uk.utils.supplied_inputs import supplied_input
 
 
 class savings_allowance(Variable):
@@ -34,6 +36,19 @@ class savings_allowance(Variable):
         taxable_income = income_tax_base(
             person, "net_income", period
         ) - income_tax_base(person, "allowances", period)
+        ani = supplied_input(person, "adjusted_net_income", period)
+        if ani is not None:
+            # Restoring a gift to supplied income and deducting it again can
+            # leave a 32-bit step over a limit. Work it out in whole pence,
+            # where a gift relieved in full cancels.
+            relief = investment_gift_relief(person, period, parameters)
+            pence = whole_pence(ani) + whole_pence(person("gift_aid_grossed_up", period))
+            pence += whole_pence(person("pension_contributions_relief", period))
+            pence += whole_pence(relief)
+            for name in person.simulation.tax_benefit_system.variables["allowances"].adds:
+                pence -= whole_pence(person(name, period))
+            same = np.abs(pence / 100 - taxable_income) < 0.1
+            taxable_income = where((relief > 0) & same, pence / 100, taxable_income)
         gross_gift = person("gift_aid_grossed_up", period)
         basic_rate_limit = thresholds[1] + gross_gift
         higher_rate_limit = thresholds[2] + gross_gift
