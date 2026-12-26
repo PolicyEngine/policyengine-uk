@@ -14,7 +14,7 @@ place. No dataset supplies these facts.
 | `esa_contrib_assessed_support_group_weeks` | Whole weeks payable in the support group. | `0` |
 | `esa_contrib_assessed_work_related_group_weeks` | Whole weeks payable after the assessment phase, outside the support group. | `0` |
 | `esa_contrib_assessed_assessment_phase_weeks` | Whole weeks payable in the assessment phase. | `0` |
-| `esa_contrib_assessed_weekly_pension` | Weekly pension payments that can reduce the award. | `0` |
+| `esa_contrib_assessed_weekly_pension` | Weekly pension payments that can reduce the award. | Omitted (`-1`) |
 
 Enter weeks for each year separately. Enter 52 weeks in one phase or group,
 or 13 weeks of assessment followed by 39 in just one group. Extra weeks in
@@ -29,6 +29,12 @@ claimant has a protected rate. A positive report takes precedence if there
 is pension income, an assessment at age 24 or 25, or work-related activity
 from 2017 onwards. Without a report the calculation assumes a constant
 weekly pension, the age on 6 October and no protection.
+
+If the weekly pension is missing, the model assumes zero unless
+`private_pension_income` exceeds £85 × 52. Above that limit it keeps the
+reported award. Enter zero explicitly if none of the pension counts.
+The report also stands if the person receives Widowed Parent's Allowance
+or Maternity Allowance that year. The model cannot work out the overlap.
 
 Count the 365 days across years
 for the same pair of contribution years. Leave out days in the support group,
@@ -61,10 +67,15 @@ Universal Credit is £12,000 + 12 × (£400.14 + £423.27) − £6,788.60 − £
 
 A large pension can reduce the payment to nil. The person is still entitled to
 the allowance and still has limited capability for work, so keep
-`esa_contrib_assessed_conditions_met` at `true` and enter the weeks. Housing
-Benefit and Council Tax Reduction then give no disability premium for a hospital
-stay, the person can't get Income Support, and the childcare schemes still count
-the parent as unable to work.
+`esa_contrib_assessed_conditions_met` at `true` and enter the weeks. A calculated award rules out Income Support and the childcare schemes
+still count the parent as unable to work.
+
+When disability payments stop in hospital, the model keeps the report for
+the support group and, before 2017, for every group. Housing Benefit lacks
+the support component and enhanced disability premium that would replace
+the disability premium for a support-group patient. Scotland's Council Tax
+Reduction includes one support component for a calculated support award
+on Universal Credit when there is no disability premium.
 
 A positive calculated or reported payment excludes an otherwise qualifying
 young person for the year from Child Benefit and the child amounts of
@@ -78,7 +89,8 @@ lower health element. The work allowance follows the decision. Set
 enter a different decision.
 
 Tax credits include the payment in current-year income. Without a comparison
-with the previous year, the taper keeps the reported ESA amount. Enter
+with the previous year, the taper uses reported ESA and the carer benefits payable
+with that report. Enter
 `tax_credits_applicable_income` if the relevant income is known (Tax Credits
 Act 2002 section 7).
 
