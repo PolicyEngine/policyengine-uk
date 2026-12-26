@@ -1,0 +1,8 @@
+- name: Working age ends at the 65th birthday in both age formats
+  period: 2024
+  input:
+    age: [17.5, 18, 64, 64.5, 65]
+    months_since_last_birthday: [6, 0, 6, 6, 0]
+  output:
+    age_18_64: [false, true, true, true, false]
+    age_over_64: [false, false, false, false, true]

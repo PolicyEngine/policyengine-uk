@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.gift_aid import grossed_up_gift
 
 
 class gift_aid(Variable):
@@ -29,4 +30,4 @@ class gift_aid_grossed_up(Variable):
         basic_rate = parameters(period).gov.hmrc.income_tax.rates.uk.rates[0]
         # Grossed up amount = gift_aid / (1 - basic_rate)
         # With basic_rate = 0.2: gift_aid / 0.8 = gift_aid * 1.25
-        return gift_aid / (1 - basic_rate)
+        return grossed_up_gift(gift_aid, basic_rate)

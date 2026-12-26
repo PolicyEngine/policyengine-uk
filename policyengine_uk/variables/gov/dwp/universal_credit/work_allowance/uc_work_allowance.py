@@ -37,7 +37,9 @@ class uc_work_allowance(Variable):
         "Twelve times the monthly work allowance in regulation 22. Until 11 "
         "April 2016 (model year 2015) the amount depended on whether the "
         "claim was single or joint, and people with neither a child nor "
-        "limited capability for work had one too."
+        "limited capability for work had one too. Universal Credit reached "
+        "Northern Ireland only on 27 September 2017, but the model pays it "
+        "there earlier too, with the amounts from April 2016."
     )
     definition_period = YEAR
     unit = GBP
@@ -58,9 +60,12 @@ class uc_work_allowance(Variable):
         )
         before = p.work_allowance_before_april_2016
         if before.in_effect:
-            monthly_allowance = where(
+            first_amounts = where(
                 housing,
                 allowance_before_april_2016(benunit, period, before.with_housing),
                 allowance_before_april_2016(benunit, period, before.without_housing),
             )
+            country = benunit.household("country", period)
+            in_ni = country == country.possible_values.NORTHERN_IRELAND
+            monthly_allowance = where(in_ni, monthly_allowance, first_amounts)
         return monthly_allowance * MONTHS_IN_YEAR
