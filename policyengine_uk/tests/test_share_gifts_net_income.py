@@ -168,3 +168,82 @@ def test_negative_gift_is_nil(household, supplied, gift):
     assert value("net_income") == 100_000
     assert value("allowances") == 12_570 + relief
     assert value("income_tax") == pytest.approx(27_432 - 0.4 * relief)
+
+
+def test_childcare_penny_above_limit():
+    people = {
+        "donor": {
+            "age": {2026: 40},
+            "employment_income": {2026: 140_409.71},
+            "charitable_investment_gifts": {2026: 40_409.70},
+        },
+        "partner": {"age": {2026: 38}, "employment_income": {2026: 30_000}},
+        "child": {"age": {2026: 2}, "childcare_expenses": {2026: 8_000}},
+    }
+    sim = Simulation(
+        situation={
+            "people": people,
+            "benunits": {"family": {"members": list(people)}},
+            "households": {
+                "home": {"members": list(people), "region": {2026: "LONDON"}}
+            },
+        }
+    )
+    assert not sim.calculate(
+        "extended_childcare_entitlement_meets_income_requirements", 2026
+    )[0]
+    assert not sim.calculate("tax_free_childcare_meets_income_requirements", 2026)[0]
+    assert sim.calculate("extended_childcare_entitlement", 2026)[0] == pytest.approx(
+        0, abs=0.01
+    )
+
+
+def test_full_charge_at_pension_limit():
+    sim = Simulation(
+        situation={
+            "people": {
+                "parent": {
+                    "age": {2018: 65},
+                    "private_pension_income": {2018: 96_227.62},
+                    "charitable_investment_gifts": {2018: 36_227.62},
+                },
+                "child": {"age": {2018: 8}},
+            },
+            "benunits": {
+                "family": {
+                    "members": ["parent", "child"],
+                    "child_benefit": {2018: 1_076.40},
+                }
+            },
+        }
+    )
+    # £60,000 reaches the last 1% step, so charge all 52 × £20.70 rounded down.
+    assert sim.calculate("CB_HITC", 2018)[0] == pytest.approx(1_076, abs=0.01)
+
+
+def test_full_personal_allowance_withdrawal(household):
+    value = household(131_624.77, 6_484.77)
+    assert value("personal_allowance") == pytest.approx(0, abs=0.01)
+
+
+@pytest.mark.parametrize("limit", [60_000, 80_000, 100_000, 125_140])
+def test_gifts_either_side_of_limit(limit):
+    # Keep each input penny distinguishable even when their sum is not.
+    rng = Random(3533)
+    people = {}
+    expected = []
+    for _ in range(300):
+        gift = rng.randint(500_000, 10_000_000)
+        for penny in (-1, 0, 1):
+            people[str(len(people))] = {
+                "age": {2026: 45},
+                "employment_income": {2026: limit + penny / 100},
+                "private_pension_income": {2026: gift / 100},
+                "charitable_investment_gifts": {2026: gift / 100},
+            }
+            expected.append(limit + penny / 100)
+    sim = Simulation(situation={"people": people})
+    actual = sim.calculate("adjusted_net_income", 2026)
+    assert actual == pytest.approx(expected, abs=0.01)
+    assert list(actual < limit) == [x < limit for x in expected]
+    assert list(actual > limit) == [x > limit for x in expected]
