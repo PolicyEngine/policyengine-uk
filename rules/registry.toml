@@ -1,0 +1,936 @@
+# Rules registry for policyengine-uk.
+#
+# It names the source checks that pull requests to this repository must pass:
+# what each one says, the test or command that enforces it, and the CI job that
+# runs it. It also includes the formula rules that policyengine-core shares with
+# country packages, with the exceptions to them.
+#
+# The checks come from the installed policyengine-core. The Lint job in
+# .github/workflows/pr_code_changes.yaml runs both on every pull request and
+# merge queue group:
+#   policyengine-core rules guard      keeps this file true: every test file in
+#                                      policyengine_uk/tests/code_health has a
+#                                      rule, and every rule's test and CI job
+#                                      exist
+#   policyengine-core check-formulas   fails when an included formula rule has
+#                                      more findings than in the base branch
+#
+# When to run them, and how to add an exception:
+# docs/engineering/skills/model-structure.md#formulas-and-policyengine-core
+
+schema_version = 1
+repo = "policyengine-uk"
+issue_repository = "PolicyEngine/policyengine-uk"
+
+[repository]
+rule_prefix = "uk"
+pr_workflow = ".github/workflows/pr_code_changes.yaml"
+script_directories = [".github"]
+test_directories = ["policyengine_uk/tests"]
+packages = ["."]
+file_exception_directories = ["policyengine_uk/tests"]
+# No docs/generated/rules.md and no generated block in AGENTS.md: this file is
+# the list.
+generated_docs = false
+
+[[category]]
+id = "quality"
+title = "Code quality"
+
+[[category]]
+id = "formulas"
+title = "Formulas and variables"
+
+[[category]]
+id = "parameters"
+title = "Parameters and uprating"
+
+[[category]]
+id = "core"
+title = "Use of policyengine-core"
+
+[[category]]
+id = "tests"
+title = "Tests"
+
+[[category]]
+id = "ci"
+title = "CI workflows"
+
+[[category]]
+id = "releases"
+title = "Changelog and releases"
+
+[[category]]
+id = "docs"
+title = "Documentation"
+
+[discovery]
+# Every job of this workflow enforces a rule or is listed below with the reason
+# it doesn't.
+workflows = [".github/workflows/pr_code_changes.yaml"]
+# Every test here needs a rule. The two patterns are the file names that pytest
+# collects, in this folder and below it.
+guard_test_globs = [
+  "policyengine_uk/tests/code_health/**/test_*.py",
+  "policyengine_uk/tests/code_health/**/*_test.py",
+]
+
+[[discovery.ignore_jobs]]
+job = "Changes"
+reason = "It decides whether the pull request changed code, and checks nothing."
+
+[[discovery.ignore_jobs]]
+job = "Python-Compat"
+reason = "It installs and imports the package on each supported Python version. It checks the package, not a rule about its source."
+
+[[discovery.ignore_jobs]]
+job = "Release-Build"
+reason = "It builds the package as a release does and checks the commit the wheel records. It checks the built files, not a rule about the source."
+
+[[discovery.ignore_jobs]]
+job = "Docs"
+reason = "It builds the documentation. The rule about the pages' links and table of contents is uk.docs.docs-toc."
+
+[[discovery.ignore_jobs]]
+job = "Test"
+reason = "It calls .github/workflows/test-suite.yaml, whose Python job the rules below name."
+
+# --- Code quality --------------------------------------------------------------
+
+[[rule]]
+id = "uk.quality.ruff-format"
+category = "quality"
+statement = "All Python files and Jupyter notebooks, except the notebook that pyproject.toml excludes, are formatted with ruff format, by the Ruff version that uv.lock pins."
+rationale = "docs/engineering/skills/github-prs.md#required-lint-and-format"
+scope = ["**/*.py", "**/*.ipynb"]
+tier = "mechanical"
+status = "enforced"
+autofix = true
+[rule.enforcer]
+kind = "ruff"
+mode = "format"
+[[rule.ci]]
+workflow = ".github/workflows/pr_code_changes.yaml"
+job = "Lint"
+invocation = "ruff format --check ."
+
+[[rule]]
+id = "uk.quality.ruff-lint"
+category = "quality"
+statement = "All Python files and Jupyter notebooks, except the notebook that pyproject.toml excludes, pass ruff check with Ruff's pycodestyle error rules (E) and Pyflakes rules (F), except the rules that pyproject.toml ignores."
+rationale = "docs/engineering/skills/github-prs.md#required-lint-and-format"
+scope = ["**/*.py", "**/*.ipynb"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "ruff"
+mode = "lint"
+codes = ["E", "F"]
+[[rule.ci]]
+workflow = ".github/workflows/pr_code_changes.yaml"
+job = "Lint"
+invocation = "ruff check ."
+
+[[rule]]
+id = "uk.quality.ruff-lint-package"
+category = "quality"
+statement = "In policyengine_uk, no definition replaces an unused earlier one of the same name (F811) and no code uses an undefined name (F821). pyproject.toml ignores both rules, so the Lint job selects them by name."
+rationale = "docs/engineering/skills/github-prs.md#required-lint-and-format"
+scope = ["policyengine_uk/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "ruff"
+mode = "lint"
+codes = ["F811", "F821"]
+[[rule.ci]]
+workflow = ".github/workflows/pr_code_changes.yaml"
+job = "Lint"
+invocation = "ruff check --select F811,F821 policyengine_uk"
+
+[[rule]]
+id = "uk.quality.simulation-methods-defined-once"
+category = "quality"
+statement = "Each method of the classes in policyengine_uk/simulation.py and policyengine_uk/microsimulation.py is defined once, so a method that two pull requests add can't silently replace the other's."
+rationale = "policyengine_uk/tests/code_health/test_simulation_methods_defined_once.py"
+scope = ["policyengine_uk/simulation.py", "policyengine_uk/microsimulation.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_simulation_methods_defined_once.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+# --- Formulas and variables --------------------------------------------------
+
+[[rule]]
+id = "uk.formulas.aggregation-lists"
+category = "formulas"
+statement = "No list of variable names repeats an entry: the named aggregation constants, each variable's adds and subtracts, the lists written in the package's source, and the parameters that hold lists of names. An entry listed twice is counted twice."
+rationale = "policyengine_uk/tests/code_health/test_aggregation_lists.py"
+scope = ["policyengine_uk/**/*.py", "policyengine_uk/parameters/**/*.yaml"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_aggregation_lists.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.formulas.benefit-cap-lists-unique"
+category = "formulas"
+statement = "The lists of benefits that count towards the Housing Benefit and Universal Credit benefit caps, and of family benefits in a non-dependant's gross income, name each benefit once."
+rationale = "docs/engineering/skills/model-structure.md#variables-and-parameters"
+scope = ["policyengine_uk/variables/gov/dwp/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_benefit_cap_lists_unique.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.formulas.cached-arrays-not-written-in-place"
+category = "formulas"
+statement = "Model code writes into no array that it read from the simulation, because policyengine-core returns the array it keeps. Copy the array first, or build a new one."
+rationale = "policyengine_uk/tests/code_health/test_cached_arrays_not_written_in_place.py"
+scope = ["policyengine_uk/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_cached_arrays_not_written_in_place.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.formulas.formulas-do-not-read-the-clock"
+category = "formulas"
+statement = "No module under policyengine_uk/variables reads today's date or the time, so the same inputs give the same results on any day."
+rationale = "policyengine_uk/tests/code_health/test_formulas_do_not_read_the_clock.py"
+scope = ["policyengine_uk/variables/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_formulas_do_not_read_the_clock.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.formulas.household-benefits-in-government-spending"
+category = "formulas"
+statement = "Every benefit in household_benefits is also in gov_spending, or is listed with the reason government doesn't pay it, and under each reform that changes what either adds, the two totals differ only by the items that gov_spending alone lists."
+rationale = "policyengine_uk/tests/code_health/test_household_benefits_in_government_spending.py"
+scope = ["policyengine_uk/variables/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_household_benefits_in_government_spending.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.formulas.household-income-lists"
+category = "formulas"
+statement = "Every item of gov_spending is also in household_benefits, or is listed with the reason it isn't household income, and winter heating payments are in every list that adds up household income."
+rationale = "policyengine_uk/tests/code_health/test_household_income_lists.py"
+scope = ["policyengine_uk/variables/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_household_income_lists.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.formulas.input-variable-definitions"
+category = "formulas"
+statement = "A variable that is an input has no defined_for, formula, adds or subtracts."
+rationale = "docs/engineering/skills/model-structure.md#variables-and-parameters"
+scope = ["policyengine_uk/variables/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_input_variable_definitions.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.formulas.no-engine-time-randomness"
+category = "formulas"
+statement = "No code of the package newly draws a random number, or hashes an entity ID in place of one, while a simulation is built or run. The test lists the places that still do, whose number may only fall; the one sampling tool, Simulation.subsample; and the reviewed hashes that aren't draws. A new draw goes in the dataset, as an input."
+rationale = "policyengine_uk/tests/code_health/test_no_engine_time_randomness.py"
+scope = ["policyengine_uk/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_no_engine_time_randomness.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.formulas.no-generic-child-adult-flags"
+category = "formulas"
+statement = "No model code, other than those variables' own files, reads the deprecated generic child and adult variables, whose age limits of 18 have no basis in law. The variables stay, labelled as deprecated, for the packages that still read them. Each programme uses its own definition."
+rationale = "policyengine_uk/tests/code_health/test_no_generic_child_adult_flags.py"
+scope = ["policyengine_uk/**/*.py", "policyengine_uk/**/*.yaml"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_no_generic_child_adult_flags.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.formulas.stored-draw-reads"
+category = "formulas"
+statement = "Package code reads a random draw that the dataset holds only through Simulation.calculate, which checks where the value came from."
+rationale = "policyengine_uk/tests/code_health/test_stored_draw_reads.py"
+scope = ["policyengine_uk/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_stored_draw_reads.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.formulas.variables"
+category = "formulas"
+statement = "Every variable has a label, and its value type fits its name: a whole number for num_, true or false for is_."
+rationale = "docs/engineering/skills/model-structure.md#variables-and-parameters"
+scope = ["policyengine_uk/variables/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_variables.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+# --- Parameters and uprating -------------------------------------------------
+
+[[rule]]
+id = "uk.parameters.old-national-insurance-paths-unused"
+category = "parameters"
+statement = "No formula, reform or parameter file names a National Insurance rate or threshold by its old path. They use the paths of the three scales, such as class_1.employee_scale."
+rationale = "policyengine_uk/tests/code_health/test_old_national_insurance_paths_unused.py"
+scope = ["policyengine_uk/**/*.py", "policyengine_uk/**/*.yaml"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_old_national_insurance_paths_unused.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.parameters.energy-price-level"
+category = "parameters"
+statement = "uprating_indices.yaml grows no energy spending input, because a dataset without a declared price year keeps its energy spending as recorded."
+rationale = "policyengine_uk/tests/code_health/test_energy_price_level.py"
+scope = ["policyengine_uk/data/**/*", "policyengine_uk/variables/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_energy_price_level.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.parameters.labour-supply-parameters-are-read"
+category = "parameters"
+statement = "Every labour supply parameter is read by a formula or by the labour supply dynamics."
+rationale = "policyengine_uk/tests/code_health/test_labour_supply_parameters_are_read.py"
+scope = [
+  "policyengine_uk/parameters/gov/**/*.yaml",
+  "policyengine_uk/dynamics/**/*.py",
+  "policyengine_uk/variables/**/*.py",
+  "policyengine_uk/utils/labour_supply_responses.py",
+]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_labour_supply_parameters_are_read.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.parameters.parameters-have-references"
+category = "parameters"
+statement = "Every file under policyengine_uk/parameters/gov that has dated values, other than the proposals in gov/contrib and the files that the test lists, cites a source at some level: a link, or a law named with its year."
+rationale = "policyengine_uk/tests/code_health/test_parameters_have_references.py"
+scope = ["policyengine_uk/parameters/gov/**/*.yaml"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_parameters_have_references.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.parameters.uprating-declarations"
+category = "parameters"
+statement = "Every variable that declares uprating is in uprating_indices.yaml under the same index, or is a listed exception that still holds."
+rationale = "policyengine_uk/tests/code_health/test_uprating_declarations.py"
+scope = ["policyengine_uk/data/**/*", "policyengine_uk/variables/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_uprating_declarations.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+# --- Use of policyengine-core ------------------------------------------------
+
+[[rule]]
+id = "uk.core.core-approval-list"
+category = "core"
+statement = "Each test file that core_approval_tests.txt lists exists, is listed once, needs no dataset and marks no test as an expected failure, so that policyengine.py can run these tests before it pins a policyengine-core version."
+rationale = "policyengine_uk/tests/code_health/test_core_approval_list.py"
+scope = ["policyengine_uk/tests/core_approval_tests.txt", "policyengine_uk/tests/**/test_*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_core_approval_list.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.core.no-core-public-api-functions"
+category = "core"
+statement = "No code uses the policyengine-core functions that call API v1 over the network, such as Reform.from_api and those in policyengine_core.charts.api."
+rationale = "policyengine_uk/tests/code_health/test_no_core_public_api_functions.py"
+scope = ["policyengine_uk/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_no_core_public_api_functions.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.core.weekly-uv-lock"
+category = "core"
+statement = "The weekly update of uv.lock upgrades every package, policyengine-core included."
+rationale = "policyengine_uk/tests/code_health/test_weekly_uv_lock.py"
+scope = [".github/workflows/weekly-uv-lock.yaml"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_weekly_uv_lock.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+# --- Tests -------------------------------------------------------------------
+
+[[rule]]
+id = "uk.tests.test-module-caches-released"
+category = "tests"
+statement = "A test module clears each functools cache that it defines, imports or fills when its tests finish, so the cached systems and simulations don't stay in memory."
+rationale = "policyengine_uk/tests/code_health/test_test_module_caches_released.py"
+scope = ["policyengine_uk/tests/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_test_module_caches_released.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+# --- CI workflows ------------------------------------------------------------
+
+[[rule]]
+id = "uk.ci.aggregate-impact-workflow"
+category = "ci"
+statement = "The aggregate impact job compares a pull request's merge commit with that commit's first parent, and only totals leave the job, never household-level data."
+rationale = "policyengine_uk/tests/code_health/test_aggregate_impact_workflow.py"
+scope = [".github/workflows/aggregate-impact.yaml"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_aggregate_impact_workflow.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.ci.check-fix-pr"
+category = "ci"
+statement = "The Fix evidence check passes a pull request that fixes a bug only when it changes a test that runs and names it in its description, or gives a reason and changes no model code or dependency."
+rationale = "policyengine_uk/tests/code_health/test_check_fix_pr.py"
+scope = [".github/check_fix_pr.py", ".github/workflows/pr_fix_evidence.yaml"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_check_fix_pr.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.ci.ci-runner-variables"
+category = "ci"
+statement = "Only the listed CI jobs can move to the runner that a repository variable names, and each of them has a read-only GitHub token."
+rationale = "policyengine_uk/tests/code_health/test_ci_runner_variables.py"
+scope = [".github/workflows/*"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_ci_runner_variables.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.ci.ci-test-shards"
+category = "ci"
+statement = "The Test job runs every test in exactly one of its parallel jobs, and passes only when each test passed or has an accepted outcome in .github/test_outcome_allowlist.toml."
+rationale = "policyengine_uk/tests/code_health/test_ci_test_shards.py"
+scope = [
+  ".github/workflows/test-suite.yaml",
+  ".github/workflows/pr_code_changes.yaml",
+  ".github/workflows/code_changes.yaml",
+  ".github/workflows/versioning.yaml",
+  ".github/check_test_shards.py",
+  ".github/changed_code.py",
+  ".github/pytest_outcome_log.py",
+  ".github/test_outcome_allowlist.toml",
+  "policyengine_uk/tests/conftest.py",
+  "policyengine_uk/tests/shard_durations.toml",
+]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_ci_test_shards.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+# --- Changelog and releases --------------------------------------------------
+
+[[rule]]
+id = "uk.releases.changelog-fragments"
+category = "releases"
+statement = "The changelog check accepts a note in changelog.d only when it is named <name>.<type>.md with a type that pyproject.toml configures, so towncrier writes it to CHANGELOG.md, and the version bump follows from their types alone."
+rationale = "policyengine_uk/tests/code_health/test_changelog_fragments.py"
+scope = [
+  "changelog.d/*",
+  "pyproject.toml",
+  ".github/bump_version.py",
+  ".github/check_changelog_fragments.py",
+  ".github/workflows/pr_changelog.yaml",
+  ".github/workflows/versioning.yaml",
+]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_changelog_fragments.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.releases.prepare-release"
+category = "releases"
+statement = "A release adds one commit to main that changes only the version and the changelog, never rewrites main's history, and tags that commit."
+rationale = "policyengine_uk/tests/code_health/test_prepare_release.py"
+scope = [
+  ".github/prepare_release.py",
+  ".github/publish-git-tag.sh",
+  ".github/workflows/versioning.yaml",
+]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_prepare_release.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.releases.release-artifacts"
+category = "releases"
+statement = "A release publishes the wheel and source archive that it tested, holding exactly the commit's files, and nothing else."
+rationale = "policyengine_uk/tests/code_health/test_release_artifacts.py"
+scope = [".github/release_artifacts.py", ".github/workflows/versioning.yaml"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_release_artifacts.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.releases.version-bump"
+category = "releases"
+statement = "Raising the version changes pyproject.toml and this package's own entry in uv.lock together, and no other entry."
+rationale = "policyengine_uk/tests/code_health/test_version_bump.py"
+scope = [".github/bump_version.py", "pyproject.toml", "uv.lock"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_version_bump.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+# --- Documentation -----------------------------------------------------------
+
+[[rule]]
+id = "uk.docs.docs-toc"
+category = "docs"
+statement = "The documentation's table of contents, in myst.yml, lists every page under docs/book and every notebook under docs, except the notebooks that the test lists with a reason. Each of its entries matches a page, no file entry is repeated, and every relative link in a listed page reaches a page, heading or file. A pull request that changes only documentation gets this check in the merge queue."
+rationale = "policyengine_uk/tests/code_health/test_docs_toc.py"
+scope = ["myst.yml", "docs/**/*.md", "docs/**/*.ipynb"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_docs_toc.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+# --- Core's shared formula rules ---------------------------------------------
+#
+# policyengine-core states these rules and has the check that finds what breaks
+# them. The rows below accept each read of current law that main has and that
+# doesn't use one of core's declared calls. What main already has under the other
+# rules fails nothing, and isn't listed. core.formulas.supplied-inputs and
+# core.formulas.survey-data are left out: core has no public call yet that a
+# formula could use instead.
+
+[[include]]
+package = "policyengine_uk"
+check = "check-formulas"
+rules = [
+  "core.formulas.current-law",
+  "core.formulas.population-calls",
+  "core.formulas.branches",
+  "core.formulas.stored-values",
+  "core.formulas.state-outside-values",
+  "core.formulas.parameters-argument",
+  "core.formulas.dated-parameters",
+  "core.formulas.formula-functions",
+  "core.formulas.variable-definitions",
+  "core.formulas.outside-data",
+  "core.formulas.stores-values",
+  "core.formulas.growth",
+]
+[[include.ci]]
+workflow = ".github/workflows/pr_code_changes.yaml"
+job = "Lint"
+invocation = "policyengine-core check-formulas"
+
+# Shared helpers that recalculate current law with some inputs held fixed, or
+# compare the two systems' rules. These stay.
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/utils/labour_supply_responses.py"
+function = "measurement_branches"
+finding = "simulation.current_law_simulation()"
+reason = "Shared helper. It calculates current law again with each person's employment income and capital gains before any response held fixed, to measure labour supply responses."
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/utils/capital_gains.py"
+function = "measure_capital_gains_mtrs"
+finding = "simulation.current_law_simulation()"
+reason = "Shared helper. It calculates current law's marginal rates again at the same gains as the reform's."
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/utils/capital_gains.py"
+function = "rules_match_baseline"
+finding = "simulation.current_law_system"
+reason = "Shared helper. It compares the two systems' rules, to skip a measurement whose result is zero."
+
+# Reads that end as each row says. The pull request that ends one deletes its row.
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/contrib/policyengine/employer_ni/baseline_employer_cost.py"
+function = "baseline_employer_cost.formula"
+finding = "person.simulation.current_law_system.parameters(period)"
+reason = "Core has no parameters.current_law(period) yet."
+until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/contrib/policyengine/employer_ni/employer_ni_fixed_employer_cost_change.py"
+function = "employer_ni_fixed_employer_cost_change.formula"
+finding = "person.simulation.current_law_system.parameters(period)"
+reason = "Core has no parameters.current_law(period) yet."
+until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/gov/hmrc/baseline_vat.py"
+function = "baseline_vat.formula"
+finding = "parameters(period).baseline"
+reason = "Core has no parameters.current_law(period) yet, so it reads the copy of current law's parameters kept on the parameter tree."
+until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/gov/hmrc/baseline_private_school_vat.py"
+function = "baseline_private_school_vat.formula"
+finding = "parameters(period).baseline"
+reason = "Core has no parameters.current_law(period) yet, so it reads the copy of current law's parameters kept on the parameter tree."
+until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/gov/hmrc/baseline_private_school_vat.py"
+function = "baseline_private_school_vat.formula"
+finding = "parameters.baseline"
+reason = "Core has no parameters.current_law(period) yet, so it reads the copy of current law's parameters kept on the parameter tree."
+until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/gov/hmrc/domestic_energy_vat.py"
+function = "baseline_domestic_energy_vat.formula"
+finding = "household.simulation.tax_benefit_system.parameters.baseline"
+reason = "Core has no parameters.current_law(period) yet, so it reads the copy of current law's parameters kept on the parameter tree."
+until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/gov/hmrc/fuel_duty_vat_change.py"
+function = "fuel_duty_vat_change.formula_2015"
+finding = "household.simulation.tax_benefit_system.parameters.baseline"
+reason = "Core has no parameters.current_law(period) yet, so it reads the copy of current law's parameters kept on the parameter tree."
+until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/utils/trading_allowance.py"
+function = "trading_allowance_reliefs"
+finding = "parameters(f'{_data_year(person, period)}-04-30').baseline"
+reason = "Core has no parameters.current_law(period) yet, so it reads the copy of current law's parameters kept on the parameter tree."
+until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/gov/dwp/universal_credit/deductions/_deduction_amounts.py"
+function = "reference_standard_allowance"
+finding = "parameters(f'{period.start.year}-04-30').baseline"
+reason = "Core has no parameters.current_law(period) yet, so it reads the copy of current law's parameters kept on the parameter tree."
+until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/utils/state_pension.py"
+function = "current_law_state_pension"
+finding = "policyengine_uk.tax_benefit_system.processed_parameters"
+reason = "Core has no parameters.current_law(period) yet, so it imports the package's own unreformed parameters."
+until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/utils/capital_gains.py"
+function = "_resolve"
+finding = "policyengine_uk.tax_benefit_system.processed_parameters"
+reason = "Core has no parameters.current_law(period) yet, so it imports the package's own unreformed parameters."
+until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/gov/dwp/universal_credit/income/reclaim/_amounts.py"
+function = "taper_rate"
+finding = "policyengine_uk.tax_benefit_system.projected_timelines"
+reason = "It reads the taper rate on the day a month starts. The parameters argument holds one value for each year, so it takes the dates from the simulation's own system, or from the package's unreformed parameters when that system has no dates of its own."
+until = "The function reads the dated values from its parameters argument (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/gov/dwp/universal_credit/transitional_element/_transitional_protection.py"
+function = "_national_living_wage"
+finding = "policyengine_uk.tax_benefit_system.projected_timelines"
+reason = "It reads the National Living Wage on the first day of each assessment period, and uses current law's own dates to tell a projected rate from one that was set. The parameters argument holds one value for each year, so it takes the dates from the simulation's own system, or from the package's unreformed parameters when that system has no dates of its own."
+until = "Projected rates are dated 1 April or marked as projections, and the function reads the dated values from its parameters argument (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/utils/uc_assessment_periods.py"
+function = "assessment_period_values"
+finding = "policyengine_uk.tax_benefit_system.projected_timelines"
+reason = "It splits a year into assessment periods only when current law itself changed the amount within that year, so it reads current law's own dates. The parameters argument holds one value for each year, so the dates of the simulation's own values come from its system, or from current law when that system has no dates of its own."
+until = "The formula that calls the function passes it the parameters argument, and the function reads the dated values, the simulation's own and current law's, from there (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/gov/hmrc/private_school_vat.py"
+function = "exempt_in_spring_2025"
+finding = "policyengine_uk.tax_benefit_system.projected_timelines"
+reason = "It reads the VAT exemption in the spring term of 2025. The parameters argument holds one value for each year, so it takes the dates from the simulation's own system, or from the package's unreformed parameters when that system has no dates of its own."
+until = "The function reads the dated values from its parameters argument (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/scenarios/uc_reform.py"
+function = "_lcwra_amount_is_overridden"
+finding = "policyengine_uk.tax_benefit_system.reform_parameter_defines"
+reason = "It asks which parameters current law defines, to find a reform's own LCWRA amount."
+until = "The function asks the simulation's own system (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/scenarios/uc_reform.py"
+function = "_lcwra_amount_is_overridden"
+finding = "policyengine_uk.tax_benefit_system.parameter_reads_calendar_years"
+reason = "It asks which parameters are read by calendar year, to find a reform's own LCWRA amount."
+until = "The function asks the simulation's own system (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/gov/dwp/universal_credit/deductions/uc_award_carries_deductions.py"
+function = "uc_award_carries_deductions.formula"
+finding = "simulation.supplied_current_law_value('universal_credit_pre_benefit_cap', period)"
+reason = "It uses the awards that a finished current-law run supplied, before it calculates any."
+until = "Core has a public branch that holds chosen households, and this read uses it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/gov/dwp/universal_credit/deductions/uc_award_carries_deductions.py"
+function = "uc_award_carries_deductions.formula"
+finding = "simulation.current_law_simulation()"
+reason = "It calculates current law's award only for the households that hold one, to save time."
+until = "Core has a public branch that holds chosen households, and this read uses it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/gov/dwp/council_tax_benefit.py"
+function = "_hold_at_current_law"
+finding = "simulation.current_law_simulation()"
+reason = "It reads who has reached Pension Credit age under current law, to choose the households that a reform could move between a simulated and a reported Council Tax Reduction."
+until = "The function reads that with benunit.members.current_law(...), and checks in another way that both simulations hold the same people (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/gov/dwp/council_tax_benefit.py"
+function = "_current_law_on_the_same_inputs"
+finding = "simulation.current_law_simulation()"
+reason = "It calculates current law again for chosen households, on the inputs that the simulation has now."
+until = "Core has a public branch that holds chosen households, and this read uses it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/utils/household_subset.py"
+function = "_restricted_branch"
+finding = "getattr(simulation, 'baseline', None)"
+reason = "The branch it makes needs a current-law simulation that holds the same households."
+until = "Core has a public branch that holds chosen households, and this read uses it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
