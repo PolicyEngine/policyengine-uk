@@ -8,5 +8,10 @@ class car_co2_emissions(Variable):
     entity = Person
     definition_period = YEAR
     label = "Car CO2 emissions in grams per kilometre"
+    documentation = (
+        "Missing emissions use the lowest band without establishing zero "
+        "emissions. Enter zero for a certified zero on the CO2 schedules. "
+        "Electric fuel already establishes zero emissions."
+    )
     unit = "g/km"
     quantity_type = STOCK

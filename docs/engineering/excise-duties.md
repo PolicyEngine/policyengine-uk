@@ -157,10 +157,15 @@ Supply one car for each person who keeps a car:
   2022 registration this raises the 2023/24 renewal from £180 to £570.
 - `car_engine_size`, in cc, for cars first registered before 1 March 2001.
 - `car_is_ved_exempt`, for an applicable exemption, including an eligible
-  historic or disabled person's vehicle.
+  historic or disabled person's vehicle. The default is false.
+  Under [Schedule 2 paragraph 1A](https://www.legislation.gov.uk/ukpga/1994/22/schedule/2/paragraph/1A),
+  registration before 1 January of the rate year minus 40 years proves the
+  car is old enough. For 2023/24 this means before 1 January 1983. Enter true
+  if it was built before the cutoff but registered on or after it.
   Enter this separately even if enhanced PIP mobility is recorded.
 - `car_is_qualifying_taxi`, for a taxi meeting the [2019 regulations](https://www.legislation.gov.uk/uksi/2019/1071).
-  From April 2019 this removes only the higher rate. The ordinary charge remains.
+  The default is false. From April 2019 qualification removes only the higher
+  rate. The ordinary charge remains.
 
 Without a registration date the result is zero. `num_vehicles` and
 `owns_vehicle` do not create a taxable car, since they cannot identify its

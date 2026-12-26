@@ -232,6 +232,44 @@ def test_couple_and_second_family_each_pay_for_their_own_car():
         assert simulation.calculate("vehicle_excise_duty", year).tolist() == [640]
 
 
+@pytest.mark.parametrize(
+    "year, cutoff, rate",
+    [
+        (2015, 1975, 230),
+        (2016, 1976, 235),
+        (2017, 1977, 245),
+        (2023, 1983, 325),
+        (2026, 1986, 375),
+        (2030, 1990, 390),
+    ],
+)
+def test_historic_car_registration(year, cutoff, rate):
+    # Schedule 2 paragraph 1A requires construction strictly before 1 January.
+    boundary = date(cutoff, 1, 1)
+    rows = [
+        car((boundary + timedelta(days=offset)).isoformat(), engine=2000)
+        for offset in (-1, 0, 1)
+    ]
+    built_earlier = {**rows[2], "car_is_ved_exempt": True}
+    rows.extend([built_earlier, car("1960-01-01", engine=2000), {}])
+    assert cars(year, rows) == [0, rate, rate, 0, 0, 0]
+
+
+def test_exemption_and_emissions_inputs_in_2023():
+    new = car("2023-06-01", 256)
+    renewal = car("2022-06-01", 45, "ALTERNATIVE_FUEL", 60_000)
+    missing = {k: v for k, v in renewal.items() if k != "car_co2_emissions"}
+    rows = [
+        new,
+        {**new, "car_is_ved_exempt": True},
+        renewal,
+        {**renewal, "car_is_qualifying_taxi": True},
+        missing,
+        {**missing, "car_co2_emissions": 0},
+    ]
+    assert cars(2023, rows) == [2605, 0, 560, 170, 560, 0]
+
+
 def test_an_exempt_car_and_no_car_pay_nothing():
     exempt = {**car("2010-05-01", 260), "car_is_ved_exempt": True}
     for year in (2015, 2019, 2023):

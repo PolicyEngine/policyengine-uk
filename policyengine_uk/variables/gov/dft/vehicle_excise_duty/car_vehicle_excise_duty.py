@@ -111,5 +111,10 @@ class car_vehicle_excise_duty(Variable):
             where(taxi_exemption, p.standard_rate, own_rate),
             charge,
         )
-        exempt = person("car_is_ved_exempt", period)
+        # Registration proves construction by that date. A later registration
+        # can still qualify through the explicit exemption input.
+        cutoff = date(period.start.year - p.historic_vehicle_cutoff, 1, 1)
+        exempt = (registration < np.datetime64(cutoff)) | person(
+            "car_is_ved_exempt", period
+        )
         return where((registration < year_end) & ~exempt, charge, 0)
