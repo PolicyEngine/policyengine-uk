@@ -1160,6 +1160,46 @@
     oxford_council_tax_reduction: 1_350
     oxford_council_tax_reduction_universal_credit_other_income: 3_748.55
     oxford_council_tax_reduction_universal_credit_income: 25_026.34
+    # 27,314.94 + 135.20 - 450 lost council support.
+    household_net_income: 27_000.14
+
+- name: Oxford gives full council support to the same carer without the additional payment
+  # UC 23,781.59 + other income 3,613.35 + energy payment 100
+  # less 180, with council tax fully covered.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        is_carer_for_benefits: true
+        carers_allowance: 0
+        would_claim_carers_allowance: false
+        carer_support_payment: 1_123.85
+        scottish_carer_supplement: 152.10
+        carer_additional_people_count: 0
+      person2:
+        age: 5
+      person3:
+        age: 8
+    benunits:
+      benunit:
+        members: [person1, person2, person3]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 10_000
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    oxford_council_tax_reduction_universal_credit_income: 24_891.14
+    oxford_council_tax_reduction: 1_800
+    household_net_income: 27_314.94
 
 - name: Oxford counts a whole carer support payment above a year of Carer's Allowance
   # The model takes the carer support payment it is given. Here it holds
