@@ -11,6 +11,7 @@ work_related_activity:
     label: Merton Council Tax Reduction work-related activity component
     unit: currency-GBP
     period: week
+    uprating: gov.benefit_uprating_cpi
     reference: &sources
       - title: Merton Council Tax Reduction Scheme 2025-26, Schedule 3 paragraphs 18 to 24
         href: https://www.merton.gov.uk/sites/default/files/2025-03/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202025-26.pdf
@@ -26,4 +27,5 @@ support:
     label: Merton Council Tax Reduction support component
     unit: currency-GBP
     period: week
+    uprating: gov.benefit_uprating_cpi
     reference: *sources

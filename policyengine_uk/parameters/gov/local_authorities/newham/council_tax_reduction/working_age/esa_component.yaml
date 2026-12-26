@@ -13,6 +13,7 @@ work_related_activity:
     label: Newham Council Tax Reduction work-related activity component
     unit: currency-GBP
     period: week
+    uprating: gov.benefit_uprating_cpi
     reference: &sources
       - title: Newham Council Tax Reduction Scheme 2023-24, Schedule 3 paragraphs 18 to 24
         href: https://www.newham.gov.uk/downloads/file/5876/council-tax-reduction-scheme-2023
@@ -34,4 +35,5 @@ support:
     label: Newham Council Tax Reduction support component
     unit: currency-GBP
     period: week
+    uprating: gov.benefit_uprating_cpi
     reference: *sources
