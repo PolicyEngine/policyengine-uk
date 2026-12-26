@@ -21,7 +21,9 @@ class plan_2_interest_rate(Variable):
         "which they complete or leave the course. Until that tax year ends, the "
         "law charges RPI+3% at any income. Answer yes or no to "
         "in_plan_2_course_period to apply these rules. Without an answer "
-        "the previous income-based estimate applies. "
+        "the previous income-based estimate applies. The income is the one "
+        "repayments are worked out on: Class 1 earnings, or total income for a "
+        "borrower whom the model takes to file a tax return (reg. 21A(11)). "
         "RPI is the rise to the March before the academic year. Caps apply in "
         "some months, and the value is the average over the tax year."
     )
@@ -34,7 +36,7 @@ class plan_2_interest_rate(Variable):
 
     def formula(person, period, parameters):
         # Interest income is the repayment income (SI 2009/470 reg. 21A(11)),
-        # which leaves out benefits in kind (regs. 29(4)(e) and 41).
+        # for a borrower who files a tax return and for one who doesn't.
         income = plan_2_interest_income(person, period, parameters)
         p = parameters(period).gov.hmrc.student_loans
         gov = person.simulation.tax_benefit_system.parameters.gov

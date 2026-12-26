@@ -63,8 +63,8 @@ def rates_without_rpi(year, pay):
     # The rate in April to August is the previous September's.
     reform = {rpi: {str(year - 1): 0, str(year): 0}}
     # From 2029-30 the model lowers pay a little, for the limit on salary
-    # sacrifice. Taxable pay is entered here, so that each income is exact.
-    return interest_rates(year, pay, reform, income="taxable_employment_income")
+    # sacrifice. Class 1 earnings are entered here, so that each income is exact.
+    return interest_rates(year, pay, reform, income="ni_class_1_income")
 
 
 def assert_extra_runs_between(year, lower, higher):
