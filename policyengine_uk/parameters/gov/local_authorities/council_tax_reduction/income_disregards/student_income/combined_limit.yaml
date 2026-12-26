@@ -1,0 +1,14 @@
+description: Council Tax Reduction disregards no more than this weekly amount of a family's student loans and Widowed Parent's Allowance together, where the applicant has no award of Universal Credit.
+values:
+  2013-04-01: 20
+metadata:
+  period: week
+  unit: currency-GBP
+  label: council tax reduction limit on student loan and Widowed Parent's Allowance disregards
+  reference:
+    - title: Council Tax Reduction England default scheme, Schedule 8 paragraph 40
+      href: https://www.legislation.gov.uk/uksi/2012/2886/appendix/8/paragraph/40
+    - title: Council Tax Reduction Wales prescribed working-age scheme, Schedule 9 paragraph 40
+      href: https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/40
+    - title: Council Tax Reduction Scotland working-age Schedule 4 paragraph 40 (to 31 March 2022)
+      href: https://www.legislation.gov.uk/ssi/2012/303/schedule/4/paragraph/40/2022-03-31

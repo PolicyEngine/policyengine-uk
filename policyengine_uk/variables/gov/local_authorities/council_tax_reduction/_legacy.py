@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
     deduction_per_family,
     has_earned_income,
+    student_money_received,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
     is_full_time_ctr_student,
@@ -227,7 +228,14 @@ def legacy_council_tax_reduction(
     )
     would_claim = benunit("would_claim_council_tax_reduction", period)
     applicable_amount = benunit("council_tax_reduction_applicable_amount", period)
-    applicable_income = benunit("council_tax_reduction_applicable_income", period)
+    # The Secretary of State's figure includes student income. Without an award
+    # of Universal Credit the councils work it out themselves (Default Scheme
+    # paras 76 and 81).
+    applicable_income = benunit(
+        "council_tax_reduction_applicable_income", period
+    ) + add(
+        benunit, period, ["council_tax_reduction_working_age_student_income"]
+    ).astype(np.float32)
     has_uc_award = applicant_has_universal_credit(benunit, period)
     uc_applicable_amount = benunit("uc_maximum_amount", period)
     # The councils use "the calculation or estimate of the amount of the
@@ -374,6 +382,7 @@ def normal_gross_income_non_dep_deduction(
     additional_gross_income=0,
     exempt_for_child_benefit=True,
     use_either_partners_work=False,
+    count_student_money=True,
 ):
     """The deduction a non-dependant brings under one council's scheme.
 
@@ -400,6 +409,10 @@ def normal_gross_income_non_dep_deduction(
     gross_income = (
         add(person, period, gross_income_components) + additional_gross_income
     )
+    # Student grants and loans aren't among the sums that para 30(9) of the
+    # Default Scheme and of the councils' schemes leaves out.
+    if count_student_money:
+        gross_income = gross_income + student_money_received(person, period)
     # A couple's joint income (para 30(4) of each scheme; Oxford para 44);
     # another adult in the family is a non-dependant in their own right, on
     # their own income.
