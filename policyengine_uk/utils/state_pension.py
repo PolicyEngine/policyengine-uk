@@ -119,12 +119,12 @@ def _abolished(simulation, name, period) -> bool:
         return False
 
 
-def record_split_omissions(person, situation, builder):
+def record_split_omissions(person, situation, builder, *, extra_names=()):
     """Keep the row information lost when Core fills other people with zero."""
     people = situation.get("people", {})
     if len(people) < 2:
         return
-    for name in (FLAT_SHARE, ADDON_WEEKLY_BASE):
+    for name in (FLAT_SHARE, ADDON_WEEKLY_BASE, *extra_names):
         if name not in builder.input_buffer:
             continue
         # Core reads every way of writing a period as the same one, so
