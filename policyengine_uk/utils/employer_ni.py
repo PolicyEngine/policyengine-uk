@@ -38,7 +38,18 @@ def secondary_class_1_threshold(person, period, class_1):
     )
     # In the earnings' float32, so that where no zero rate applies the charge
     # is computed exactly as with the scalar secondary threshold.
-    return np.asarray(weekly * WEEKS_IN_YEAR, dtype=np.float32)
+    annual = np.asarray(weekly * WEEKS_IN_YEAR, dtype=np.float32)
+    # NIC Act 2022 ss.1 and 6 allow alternative elections. Use the highest
+    # available threshold. Both elected limits are already annual (s.8).
+    veteran = person("claims_veteran_employer_ni_relief", period)
+    site = person("claims_special_tax_site_employer_ni_relief", period)
+    return max_(
+        annual,
+        max_(
+            where(veteran, thresholds.veteran_upper_secondary_threshold, 0),
+            where(site, thresholds.special_tax_site_upper_secondary_threshold, 0),
+        ),
+    ).astype(np.float32)
 
 
 def salary_sacrifice_cost_terms(person, period, current_law=False):
