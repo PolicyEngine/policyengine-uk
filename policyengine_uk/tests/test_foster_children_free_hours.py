@@ -629,6 +629,86 @@ def test_own_child_limit_includes_fostering_pay(pay, expected):
 
 
 def test_fostering_pay_alone_must_meet_ordinary_minimum():
+    # Model limit: regs 17(3)(a) and 16(3)(a)(i) waive the minimum in law.
     carer = adult(0, ONLY_FOSTERING, {"self_employment_income": 1000})
     family = [carer, three(2026, FOSTERED), three(2026)]
     assert award(2026, family)[0] == pytest.approx([0, 0, 0], abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "year,age,born,expected",
+    [
+        (2023, 3, 20200115, 3351.60),
+        (2026, 3, 20230115, 3767.70),
+        (2026, 2, 20240115, 10146.00),
+        (2026, 1, 20250615, 13725.60),
+        (2031, 1, 20300615, 15564.35),
+    ],
+)
+@pytest.mark.parametrize("leave", [False, True])
+def test_own_child_with_exempt_partner_or_new_foster_carer(
+    year, age, born, expected, leave
+):
+    # Reg 15(4) allows an exempt partner beside a worker. Reg 17(3)(b)
+    # allows a new trader even without profit. Neither needs a leave waiver.
+    own = {"age": age, "date_of_birth": born, "is_child_parental_leave_is_for": leave}
+    children = [three(year, FOSTERED), own]
+    absence = ON_LEAVE if leave else {}
+    families = []
+    for exception, answer in itertools.product(
+        [UNABLE, {"receives_carers_allowance": True}], [False, True, None]
+    ):
+        partner = adult(0, exception)
+        if answer is not None:
+            partner["foster_parent_work_agreed_for_free_hours"] = answer
+        families.append([adult(0, ONLY_FOSTERING, absence), partner, *children])
+    amounts = [expected] * len(families)
+    after_targeted = expected - 15 * 38 * 8.90 if age == 2 else expected
+    for profit in (0, -1000, 1):
+        trader = adult(
+            0,
+            ONLY_FOSTERING,
+            absence,
+            {
+                "self_employment_income": profit,
+                "tax_free_childcare_self_employment_start_up_period": True,
+            },
+        )
+        families.extend([[trader, *children], [trader, trader, *children]])
+        # Non-zero trading income triggers the second carer's UC minimum
+        # income floor here, taking earnings above the £15,400 targeted
+        # limit unless they also qualify for the separate UC start-up.
+        amounts.extend([after_targeted, expected if profit else after_targeted])
+        if age == 2:
+            uc_trader = {**trader, "uc_is_in_startup_period": True}
+            families.append([uc_trader, uc_trader, *children])
+            amounts.append(after_targeted)
+
+    for family_members, result, top_up in zip(
+        families, award(year, *families), amounts
+    ):
+        assert result[-2:] == pytest.approx([0, top_up], abs=0.01), family_members
+
+
+def test_partner_job_ended_before_declaration_for_june_baby():
+    child = {"age": 1, "date_of_birth": 20300615, **FOSTERED}
+    carer = adult(30000, FOSTER_PARENT)
+    ended = adult(30000, {"foster_parent_work_agreed_for_free_hours": False})
+    omitted = adult(30000)
+    results = award(2031, [carer, ended, child], [carer, omitted, child])
+    assert [row[-1] for row in results] == pytest.approx([0, 15564.35], abs=0.01)
+
+
+def test_exempt_carer_can_count_fostering_beside_exempt_former_worker():
+    # Both adults can use the exception, but one must qualify as a worker.
+    # The ordinary calculation counted the partner's former employment.
+    allowance = {"receives_carers_allowance": True}
+    carer = adult(0, ONLY_FOSTERING, allowance, {"self_employment_income": 1000})
+    ended = {"foster_parent_work_agreed_for_free_hours": False}
+    children = [three(2026, FOSTERED), three(2026)]
+    results = award(
+        2026,
+        [carer, adult(30000, allowance, ended), *children],
+        [carer, adult(30000, ended), *children],
+    )
+    assert [row[-1] for row in results] == pytest.approx([3767.70, 0], abs=0.01)

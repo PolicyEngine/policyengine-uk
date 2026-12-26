@@ -269,16 +269,25 @@ def foster_family_meets_conditions(
     # placement. Fostering pay can meet reg 17 for an own child.
     declined = adult & ~current
     if period.start.year >= 2023 and np.any(declined):
-        fostering_pay = foster_parent & (person("self_employment_income", period) > 0)
-        only_fostering = person.benunit.any(declined) & ~person.benunit.any(
-            declined & ~fostering_pay
+        start_up = person("tax_free_childcare_self_employment_start_up_period", period)
+        fostering_pay = foster_parent & (
+            (person("self_employment_income", period) > 0) | start_up
+        )
+        counted = current | fostering_pay
+        # A low-paid carer may already qualify through a partner whose job
+        # ended. Reg 17(3)(a) lets the carer be the worker instead if the
+        # partner qualifies by exception. Recheck both adults below.
+        meets_without_parental_leave = meets_without_parental_leave | (
+            fostering_pay
+            & may_use_exception
+            & person("extended_childcare_entitlement_work_condition", period)
         )
         ordinary = where(
             leave_for_child,
-            all_meet(meets_without_parental_leave),
-            all_meet(meets_without_parental_leave | (adult & on_parental_leave)),
+            all_meet(counted & meets_without_parental_leave),
+            all_meet(
+                counted & (meets_without_parental_leave | (adult & on_parental_leave))
+            ),
         )
-        qualifies |= (
-            ~person("is_looked_after_child", period) & only_fostering & ordinary
-        )
+        qualifies |= ~person("is_looked_after_child", period) & ordinary
     return qualifies
