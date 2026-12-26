@@ -1,18 +1,28 @@
-"""Couple-only carer award selection, without reading its own final awards."""
+"""Which partner has the carer benefit when a couple care for one person.
 
-from contextvars import ContextVar
+The couple elect one of them (SSCBA 1992 s. 70(7ZA)), who alone can also have
+the Universal Credit carer element for that person (s. 70(7A)). The data don't
+record the election. The model assumes that a couple knows its best choice:
+``elect_carer`` works out the couple's taxes and benefits with each partner as
+the carer and keeps the larger total.
+"""
 
 import numpy as np
 
-from policyengine_uk.utils.benefit_unit import HALF_PENNY
-from policyengine_uk.utils.household_subset import household_subset
-from policyengine_uk.utils.rank_members import rank_members
+from policyengine_uk.programs import budget_variables_in_effect
+from policyengine_uk.utils.household_subset import (
+    WHOLE_POPULATION,
+    household_subset,
+    whole_population_value,
+)
 from policyengine_uk.utils.stated_heads import stated_heads
-from policyengine_uk.utils.uc_lcwra import assessed_lcwra
 from policyengine_uk.utils.supplied_inputs import (
+    is_supplied_input,
     stored_supplied_value,
     supplied_input,
 )
+
+ELECTION = "is_elected_couple_carer"
 
 
 def _supplied_receipt(person, period, receipt_name, amount_name):
@@ -21,6 +31,18 @@ def _supplied_receipt(person, period, receipt_name, amount_name):
         return receipt
     amount = supplied_input(person, amount_name, period)
     return np.zeros(person.count, dtype=bool) if amount is None else amount > 0
+
+
+def _supplied_payment(person, period):
+    """Who an input says is paid a carer benefit."""
+    receives = supplied_input(person, "receives_carer_benefit", period)
+    if receives is not None:
+        return receives
+    return _supplied_receipt(
+        person, period, "receives_carers_allowance", "carers_allowance"
+    ) | _supplied_receipt(
+        person, period, "receives_carer_support_payment", "carer_support_payment"
+    )
 
 
 def unlimited_carer_benefit_entitlement(person, period, barred_by_education=0):
@@ -47,14 +69,7 @@ def unlimited_carer_benefit_entitlement(person, period, barred_by_education=0):
             if name == "carer_support_payment":
                 amount = amount + barred_by_education
         amounts.append(amount)
-    receives = supplied_input(person, "receives_carer_benefit", period)
-    if receives is None:
-        receives = _supplied_receipt(
-            person, period, "receives_carers_allowance", "carers_allowance"
-        ) | _supplied_receipt(
-            person, period, "receives_carer_support_payment", "carer_support_payment"
-        )
-    return (amounts[0] + amounts[1] > 0) | receives
+    return (amounts[0] + amounts[1] > 0) | _supplied_payment(person, period)
 
 
 def _pay_before_response(person, period):
@@ -103,108 +118,256 @@ def elder_then_less_work(person, period):
     )
 
 
-# Some means tests rebuild simulations without the parent branch chain.
-# Keep the trial local to this calculation even across those copies.
-_TRIAL_ELECTION = ContextVar("trial_carer_election", default=False)
+# Branches in which another rule asks about the same couple with one of its own
+# results changed: tax without their earnings, say, or Pension Credit without
+# their ESA. The couple make no new election for such a question. Any other
+# branch, such as the higher pay that a marginal rate is measured at, is a
+# position of its own, in which they choose again.
+SAME_COUPLE_BRANCHES = frozenset(
+    {
+        "cps_separate_income",
+        "cps_split_income",
+        "esa_income_limit",
+        "esa_income_pension_credit_bar",
+        "marriage_allowance_receiving",
+        "marriage_allowance_relinquishing",
+        "marriage_allowance_without_election",
+        "means_test_adjusted_inputs",
+        "pension_credit_capital_rounding",
+        "property_allowance_not_used",
+        "property_allowance_used",
+        "tax_credits_pension_credit_passport",
+        "uc_non_dep_pension_credit",
+    }
+)
 
 
-def _paid_uc_with_non_limited_carer(person, period, mixed):
-    """Test payment with the proposed election, without reading our own award.
-
-    The trial and its descendants make the election unconditionally. Only
-    the parent checks payment. A carer-element award is cap exempt and
-    deductions leave a penny. The existing award reader also respects
-    supplied UC and avoids the cycle through tax credits and Pension Credit.
-    """
-    if _TRIAL_ELECTION.get():
-        return True
-    with household_subset(person.simulation, "carer_election", mixed) as households:
-        simulation = households.simulation
-        name = "uc_with_non_limited_carer"
-        while (
-            name in simulation.branches
-            or name in simulation._get_visible_branch_names()
-        ):
-            name += "_"
-        branch = simulation.get_branch(name)
-        token = _TRIAL_ELECTION.set(True)
-        try:
-            trial = branch.populations["person"]
-            return households.expand(trial("has_uc_award_with_carer_element", period))
-        finally:
-            _TRIAL_ELECTION.reset(token)
-            simulation.branches.pop(name, None)
+def election_already_settled(person, period):
+    """The election of the simulation this one was made from, where this one
+    only holds some of its households or asks about the same couples (see
+    ``SAME_COUPLE_BRANCHES``), and None elsewhere."""
+    simulation = person.simulation
+    parent = getattr(simulation, "parent_branch", None)
+    if parent is None:
+        return None
+    whole = getattr(simulation, WHOLE_POPULATION, None)
+    if whole is not None and whole[0] is parent:
+        return whole_population_value(person, ELECTION, period)
+    if simulation.branch_name.rstrip("_") in SAME_COUPLE_BRANCHES:
+        return parent.populations["person"](ELECTION, period)
+    return None
 
 
-def limit_carer_benefit_to_one_partner(person, period, candidate, annual=None):
-    """One candidate award for a same-target couple, before overlap reductions.
+def _candidate_award(person, period, parameters):
+    """The carer benefit each person could have if their partner had none,
+    before overlapping benefits. An input can give a benefit to someone whom
+    education would bar; they stand with the award they would have."""
+    # That module reads the taper's, which reads this one.
+    from policyengine_uk.utils.carer_support_payment import award_barred_by_education
 
-    The couple jointly elect which of them has the entitlement (SSCBA 1992
-    s.70(7ZA)(a)). The data don't record the election, so the model takes the
-    one that gives the larger award, as it does for other elections it models.
-    The model's own awards differ only under the Carer's Allowance earnings
-    taper, though supplied awards can differ in any year. In the year the
-    taper starts, the restriction runs on each part of the year, and annual,
-    each person's award over the whole year, decides between equal awards in
-    a part, so a partner with the award all year keeps it in weeks where the
-    other's award equals theirs. Where the awards are still equal, prefer an
-    eligible reported recipient. For paid UC, prefer a partner without limited
-    capability for work and work-related activity. That element would take the
-    place of the carer element, which only the one with the entitlement can have
-    (s.70(7ZA) and (7A)). A stated family head comes before age unless
-    only that partner meets the earnings test for a qualifying child. Before
-    comparing pay, prefer an award not cancelled by overlapping benefits. Other
-    members and units with other than two claimant/partner flags are outside
-    this couple-only restriction.
+    award = np.maximum(person("carers_allowance_pre_couple_limit", period), 0)
+    award = award + np.maximum(
+        person("carer_support_payment_pre_couple_limit", period), 0
+    )
+    barred = award_barred_by_education(person, period, parameters)
+    if not (barred > 0).any():
+        return award
+    holds = (barred > 0) & unlimited_carer_benefit_entitlement(person, period)
+    return award + np.where(holds, barred, 0)
+
+
+def _entered_facts(person):
+    """Every fact entered for each person, one at a time, by variable and
+    period. Two people alike in all of them are the same to the model."""
+    simulation = person.simulation
+    variables = simulation.tax_benefit_system.variables
+    visible = simulation._get_visible_branch_names()
+    keys = {
+        (name, str(period), visible.index(branch)): period
+        for name, branch, period in tuple(simulation._user_input_keys)
+        if branch in visible
+        and name in variables
+        and variables[name].entity.is_person
+        and not name.endswith("_id")
+    }
+    for (name, _, place), period in sorted(keys.items(), key=lambda item: item[0]):
+        entered = stored_supplied_value(person.get_holder(name), period, visible[place])
+        if entered is not None:
+            yield np.unique(np.asarray(entered), return_inverse=True)[1]
+
+
+def _fixed_order(person, period, reported, award, chooses_benefit):
+    """What decides between two partners when the choice makes no difference to
+    their total, most important first. The order they are listed in never does."""
+    yield ~reported
+    yield -award
+    family_head = person("is_benunit_head", period)
+    stated = is_supplied_input(person, "is_benunit_head", period, family_head)
+    not_head = ~np.asarray(family_head, dtype=bool)
+    if stated:
+        yield chooses_benefit & not_head
+    age, earns_enough, pay, hours, *_ = elder_then_less_work(person, period)
+    yield from (age, earns_enough, pay, hours)
+    if stated:
+        yield not_head
+    yield ~np.asarray(person("is_household_head", period), dtype=bool)
+    yield from _entered_facts(person)
+
+
+def _first_of_each_couple(person, couple, keys):
+    """The partner in each couple with the lower value of the first key they
+    differ in. ``couple`` marks both partners of each."""
+    family = person.benunit.members_entity_id
+    rows = np.flatnonzero(couple)
+    rows = rows[np.argsort(family[rows], kind="stable")]
+    one, other = rows[::2], rows[1::2]
+    first = np.ones(len(one), dtype=bool)
+    tied = np.ones(len(one), dtype=bool)
+    for key in keys:
+        if not tied.any():
+            break
+        key = np.asarray(key)
+        first[tied & (key[other] < key[one])] = False
+        tied &= key[other] == key[one]
+    chosen = np.zeros(person.count, dtype=bool)
+    chosen[np.where(first, one, other)] = True
+    return chosen
+
+
+# Public services that household_benefits counts and no carer benefit moves.
+SERVICES = {"nhs_spending", "dfe_education_spending", "dft_subsidy_spending"}
+# The taxes in household_tax that can follow a benefit.
+TAXES = {"income_tax", "student_loan_repayments", "tv_licence"}
+# Totals this close are equal: 32-bit amounts are good to a fraction of a penny.
+PENNY = 0.01
+
+
+def _total_with(simulation, period, elected):
+    """Each family's benefits less taxes with the given partners as the carers,
+    worked out on a branch that is then dropped. A household's own amounts,
+    such as its TV licence, count for each family in it."""
+    name = "carer_election_trial"
+    while name in simulation.branches or name in simulation._get_visible_branch_names():
+        name += "_"
+    branch = simulation.get_branch(name)
+    try:
+        branch.set_input(ELECTION, period, elected)
+        parameters = branch.tax_benefit_system.parameters(period)
+        signs = {
+            name: 1
+            for name in budget_variables_in_effect("benefit", parameters)
+            if name not in SERVICES
+        }
+        for name_of_tax in budget_variables_in_effect("tax", parameters):
+            if name_of_tax in TAXES:
+                signs[name_of_tax] = -1
+        family = branch.populations["benunit"]
+        total = np.zeros(family.count)
+        for variable, sign in signs.items():
+            entity = branch.tax_benefit_system.variables[variable].entity.key
+            if entity == "person":
+                amount = family.sum(np.float64(family.members(variable, period)))
+            elif entity == "benunit":
+                amount = np.float64(family(variable, period))
+            else:
+                amount = np.float64(family.household(variable, period))
+            total += sign * amount
+        return total
+    finally:
+        del simulation.branches[name]
+
+
+def _better_of_both(person, period, first, choosing):
+    """``first``, but with the other partner in each couple in ``choosing`` whom
+    that leaves better off by more than a penny.
+
+    Each trial changes one couple in a home, and compares it with the same
+    position, so two couples who share a home don't decide for each other."""
+    turn = person.get_rank(
+        person.household, np.zeros(person.count), condition=choosing & first
+    )
+    turn = np.where(choosing, person.benunit.max(turn), -1).astype(int)
+    with household_subset(person.simulation, "carer_election", choosing) as homes:
+        simulation = homes.simulation
+        first_here, turn_here = homes.take(first), homes.take(turn)
+        choosing_here = homes.take(choosing)
+        project = simulation.populations["benunit"].project
+        start = _total_with(simulation, period, first_here)
+        best = first_here
+        for n in range(turn.max() + 1):
+            swap = choosing_here & (turn_here == n)
+            swapped = _total_with(simulation, period, first_here ^ swap)
+            best = np.where(swap & project(swapped > start + PENNY), ~best, best)
+        best = homes.expand(best)
+    return np.where(choosing, best, first)
+
+
+def elect_carer(person, period, parameters):
+    """The partner who counts as the carer in each couple caring for the same
+    person: one of the two in each such family, and nobody elsewhere.
+
+    A benefit reported for one of them stays with that partner. Otherwise,
+    where both could have the carer benefit, the couple take the election that
+    leaves them more in total (``_total_with``). So do couples where neither
+    has the benefit, both care and a child is under 5, because the free
+    childcare for working parents can depend on who has the Universal Credit
+    carer element; nothing else does. ``_fixed_order`` decides the rest, and
+    equal totals.
     """
     benunit = person.benunit
     partner = person("is_claimant_or_partner", period)
-    largest = benunit.max(np.where(partner, candidate, 0))
-    eligible = partner & (candidate > 0) & (candidate >= largest)
-    if annual is not None:
-        largest_annual = benunit.max(np.where(eligible, annual, 0))
-        eligible = eligible & (annual >= largest_annual)
-    reported = eligible & (person("carers_allowance_reported", period) > 0)
-    preferred = np.where(benunit.any(reported), reported, eligible)
-    limited = supplied_input(person, "uc_limited_capability_for_WRA", period)
-    if limited is None:
-        limited = assessed_lcwra(person, period)
-    able = preferred & ~np.asarray(limited, dtype=bool)
-    age, earns_enough, pay, hours, *family_head, household_head = elder_then_less_work(
-        person, period
-    )
-    # Only a stated head can displace the elder. Keep the element's usual
-    # order in families without one, including in mixed simulations.
-    priority = ()
-    if family_head:
-        (not_head,) = family_head
-        has_head = benunit.any(preferred & ~not_head)
-        priority = (has_head & earns_enough, not_head)
-    # Parts of a taper year are weekly. Compare annual amounts throughout.
-    award = candidate if annual is None else annual
-    overlap = person("carers_allowance_overlapping_benefits", period)
-    cancelled = award - overlap < HALF_PENNY
-    rank = rank_members(
-        person,
-        period,
-        preferred,
-        *priority,
-        age,
-        earns_enough,
-        cancelled,
-        pay,
-        hours,
-        household_head,
-    )
-    selected = preferred & (rank == 0)
-    restricted = (
+    couple = (
         partner
         & (benunit.sum(partner) == 2)
         & benunit("partners_care_for_same_severely_disabled_person", period)
     )
-    # Trial only elections that would actually displace a limited carer.
-    mixed = restricted & benunit.any(able) & benunit.any(selected & ~able)
-    if mixed.any():
-        paid = _paid_uc_with_non_limited_carer(person, period, mixed)
-        selected = np.where(mixed & benunit.any(able & paid), able, selected)
-    return np.where(restricted & ~selected, 0, candidate)
+    award = _candidate_award(person, period, parameters)
+    could_have = couple & (award > 0)
+    given = supplied_input(person, "is_entitled_to_carer_benefit", period)
+    if given is None:
+        given = _supplied_payment(person, period)
+    reported = could_have & ((person("carers_allowance_reported", period) > 0) | given)
+    both_could = couple & (benunit.sum(could_have) == 2)
+    first = _first_of_each_couple(
+        person, couple, _fixed_order(person, period, reported, award, both_could)
+    )
+    hours = parameters(period).gov.dwp.carers_allowance.min_hours
+    cares = (person("care_hours", period) >= hours) & person(
+        "cares_for_severely_disabled_person", period
+    )
+    entered = supplied_input(person, "is_carer_for_benefits", period)
+    if entered is not None:
+        cares = entered
+    element_only = (
+        couple
+        & ~benunit.any(could_have)
+        & (benunit.sum(couple & cares) == 2)
+        & benunit.any(person("age", period) < 5)
+    )
+    choosing = (both_could & (benunit.sum(reported) != 1)) | element_only
+    if not choosing.any():
+        return first
+    return _better_of_both(person, period, first, choosing)
+
+
+def limit_carer_benefit_to_one_partner(person, period, candidate):
+    """``candidate``, a carer benefit each person could have, kept for one of
+    two partners who care for the same person.
+
+    Only one of them has the entitlement (SSCBA 1992 s. 70(7ZA)(a)): the one
+    the couple elect (``elect_carer``), or the other where that partner has no
+    candidate award. In the year the earnings taper starts, this runs on each
+    part of the year, so a partner whose award starts with the taper can leave
+    the weeks before it to the other. A family with other than two partners,
+    and anyone else in it, keeps every candidate award."""
+    benunit = person.benunit
+    partner = person("is_claimant_or_partner", period)
+    couple = (
+        partner
+        & (benunit.sum(partner) == 2)
+        & benunit("partners_care_for_same_severely_disabled_person", period)
+    )
+    could_have = couple & (candidate > 0)
+    elected = could_have & person(ELECTION, period)
+    has_it = elected | (could_have & ~benunit.any(elected))
+    return np.where(couple & ~has_it, 0, candidate)
