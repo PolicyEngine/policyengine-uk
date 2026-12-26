@@ -49,9 +49,7 @@ class domestic_rates_less_reliefs(Variable):
         if is_supplied_input(person, "is_claimant_or_partner", period, roles):
             ambiguous = household.any(adult & ~person.benunit.any(roles))
         else:
-            ambiguous = household.any(
-                adult & ~roles & ~person.benunit.any(person("is_parent", period))
-            )
+            ambiguous = household.any(adult & ~roles)
         bill = max_(gross, 0)
         rate_relief = add(
             household, period, ["universal_credit_rate_relief_above_report"]
