@@ -1,5 +1,11 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_award_periods import in_assessment_period
 from policyengine_uk.utils.winter_heating import is_on_relevant_benefit
+
+# The qualifying week, 20 to 26 September 2021, falls in the sixth of the
+# assessment periods that run from the 6th of a month to the 5th of the next,
+# starting in April.
+SEPTEMBER = 5
 
 
 class is_on_winter_fuel_payment_relevant_benefit(Variable):
@@ -31,4 +37,13 @@ class is_on_winter_fuel_payment_relevant_benefit(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.dwp.winter_fuel_payment.eligibility
-        return is_on_relevant_benefit(person, period, p)
+        # A carer's Universal Credit for some months of 2021-22 opens or ends
+        # Pension Credit: the qualifying week decides.
+        return in_assessment_period(
+            person,
+            period,
+            parameters,
+            "is_on_winter_fuel_payment_relevant_benefit",
+            is_on_relevant_benefit(person, period, p),
+            SEPTEMBER,
+        )
