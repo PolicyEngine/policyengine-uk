@@ -2310,6 +2310,22 @@ def test_rate_test_reads_the_amounts_behind_the_income_it_tests():
     ].tolist() == [True] * denied + [False] * len(reaches)
 
 
+def test_investment_gift_at_marriage_allowance_limit():
+    simulation = explicit_couples(
+        2026,
+        [
+            dict(
+                employment_income=40_300,
+                savings_interest_income=9_000,
+                dividend_income=1_570,
+                charitable_investment_gifts=100,
+            )
+        ],
+    )
+    # £37,700 at 20%, less the £252 Marriage Allowance reduction.
+    assert simulation.calculate("income_tax", 2026)[0] == pytest.approx(7_288, abs=0.01)
+
+
 def test_held_error_follows_the_formulas_behind_the_rate_test():
     """``_held_error`` checks each amount the model holds against the float64
     sum of the amounts its formula reads (``SUMS``), so its bound stays small
