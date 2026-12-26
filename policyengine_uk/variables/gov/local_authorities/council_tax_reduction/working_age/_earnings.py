@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.class_2 import class_2_liable
+from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 from policyengine_uk.utils.uc_income_tax import (
     earnings_tax_reductions,
     uc_payroll_report,
@@ -23,7 +24,7 @@ STATUTORY_PAY = [
 # Taxable income in earned_income_tax's base, other than earnings, that the
 # working-age schemes do not count as unearned income. Property income is
 # outside that base (property_income_tax), as are savings and dividends.
-NOT_COUNTED_TAXABLE_UNEARNED = ["scottish_carer_supplement"]
+NOT_COUNTED_TAXABLE_UNEARNED = list(TAXED_BUT_NOT_COUNTED_BENEFITS)
 
 
 def london_disregard_schemes(benunit, period, parameters):
@@ -230,9 +231,9 @@ def working_age_unearned_income_tax(person, period, parameters):
     lowest slice) bears those reductions first, so the formula takes them off
     earned_income_tax too. Less the tax on earnings, the rest is tax on
     pensions and benefits, shared pro rata with the taxable ones the schemes
-    do not count (the Scottish Carer Supplement). The tax on miscellaneous
-    income, which the schemes count as unearned income, is added
-    (_pay_and_miscellaneous_tax).
+    do not count (Carer's Allowance Supplement and the Scottish Carer
+    Supplement). The tax on miscellaneous income, which the schemes count as
+    unearned income, is added (_pay_and_miscellaneous_tax).
     """
     other_non_savings_tax = max_(
         0,

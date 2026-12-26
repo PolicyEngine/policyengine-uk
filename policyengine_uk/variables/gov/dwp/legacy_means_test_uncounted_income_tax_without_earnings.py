@@ -1,18 +1,37 @@
+from functools import partial
+
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import supplied_tax_input
+from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
+from policyengine_uk.variables.gov.dwp.legacy_means_test_income_tax import (
+    tax_without_capital_and_charges,
+)
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     DECISION,
     NO_EARNINGS,
     PRE_CHARGE_TAX,
     earnings_sources,
+    limit_uncounted_benefit_tax,
     person_variable_with_inputs,
+    without_uncounted_benefits,
 )
 
 
 def _excluded_tax(person, period):
-    return max_(
-        0,
-        person(PRE_CHARGE_TAX, period) - person("legacy_means_test_income_tax", period),
+    excluded = person(PRE_CHARGE_TAX, period) - person(
+        "legacy_means_test_income_tax", period
+    )
+    # An uncounted benefit can end a couple's Marriage Allowance election,
+    # which raises one partner's tax and lowers the other's. Keep both signs.
+    has_uncounted_benefit = add(person, period, list(TAXED_BUT_NOT_COUNTED_BENEFITS))
+    return where(
+        person.household.any(has_uncounted_benefit != 0), excluded, max_(0, excluded)
+    )
+
+
+def _tax_and_part_without_capital(person, period):
+    return person(PRE_CHARGE_TAX, period), tax_without_capital_and_charges(
+        person, period
     )
 
 
@@ -26,14 +45,18 @@ class legacy_means_test_uncounted_income_tax_without_earnings(Variable):
         "income and statutory sick, maternity and paternity pay) or "
         "self-employment income, that is not tax on income the legacy means "
         "tests take into account: the tax on rent from property, interest and "
-        "dividends, and the other Step 7 charges. Rent from boarders, lodgers "
+        "dividends, the tax that Carer's Allowance Supplement and the "
+        "Scottish Carer Supplement add (no more than they add to the "
+        "person's actual tax), and the other Step 7 charges. "
+        "Rent from boarders, lodgers "
         "and sub-tenants in the home falls outside that list: the tests count "
         "it, so legacy_means_test_income_tax holds its tax "
         "(rent_a_room_income_tax). Where nobody in the household has wages "
         "or trade, subtract any supplied legacy_means_test_income_tax from "
         "actual pre-charge tax, even if that tax is also supplied. Otherwise "
         "calculate both taxes without wages or trade. Only their difference, "
-        "floored at nil, is excluded from actual tax. A supplied "
+        "floored at nil unless the household has one of those two supplements, "
+        "is excluded from actual tax. A supplied "
         "earnings assessment does not change that difference. "
         "Income Support, Housing Benefit, Pension "
         "Credit and council tax reduction treat income derived from capital "
@@ -67,13 +90,25 @@ class legacy_means_test_uncounted_income_tax_without_earnings(Variable):
             or supplied_tax_input(person, PRE_CHARGE_TAX, period) is None
         ):
             return _excluded_tax(person, period)
-        calculated = person_variable_with_inputs(
+        without_earnings = partial(
+            person_variable_with_inputs,
             person.simulation,
             period,
-            dict.fromkeys(sources, np.zeros(person.count)),
-            _excluded_tax,
-            recalculate=(PRE_CHARGE_TAX, "legacy_means_test_income_tax"),
+            output=_tax_and_part_without_capital,
+            recalculate=(PRE_CHARGE_TAX,),
         )
+        inputs = dict.fromkeys(sources, np.zeros(person.count))
+        tax, rest = without_earnings(inputs)
+        calculated = max_(0, tax - rest)
+        # The tax the uncounted benefits add. Its branch is beside the first
+        # one: inside it, a large simulation would pass Python's limit on
+        # nested calls.
+        benefits = without_uncounted_benefits(person, period)
+        if benefits:
+            other_tax, other_rest = without_earnings({**inputs, **benefits})
+            calculated = max_(0, other_tax - other_rest) + limit_uncounted_benefit_tax(
+                person, period, tax - other_tax
+            )
         if counted is None:
             return calculated
         return where(
