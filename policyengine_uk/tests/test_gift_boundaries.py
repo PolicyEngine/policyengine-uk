@@ -144,3 +144,21 @@ def test_gift_at_basic_limit(
         assert sim.calculate("marriage_allowance_tax_reduction", year)[
             0
         ] == pytest.approx(0 if penny > 0 else 252, abs=0.01)
+
+
+def test_dividend_credit_in_2015_charge():
+    sim = family(
+        2015,
+        {
+            "parent": dict(
+                age=40, dividend_income=54_000, charitable_investment_gifts=6_000
+            ),
+            "child": dict(age=5),
+        },
+        would_claim_child_benefit=True,
+    )
+    # £54,000 + £6,000 credit less £6,000 gift. 40% of floor(52 × £20.70).
+    assert sim.calculate("CB_HITC", 2015)[0] == pytest.approx(430, abs=0.01)
+    assert sim.calculate("adjusted_net_income", 2015)[0] == pytest.approx(
+        54_000, abs=0.01
+    )

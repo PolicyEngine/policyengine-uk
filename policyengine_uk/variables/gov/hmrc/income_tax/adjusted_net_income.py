@@ -71,6 +71,9 @@ class adjusted_net_income(Variable):
                 total
                 - _pence(person("trade_loss_relief_against_general_income", period)),
             )
+        if period.start.year == 2015:
+            # ITTOIA ss.397-398. Remove once #3598 includes this in dividends.
+            total += np.rint(_pence(person("taxable_dividend_income", period)) / 9)
         adjusted = (
             max_(0, total - _pence(relief, deduction=True))
             - _pence(aid, deduction=True)
