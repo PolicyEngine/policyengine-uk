@@ -88,7 +88,10 @@ def test_plan_2_rates_are_the_published_ones(year):
     lowest = rate("plan_2_interest_rate", year)
     highest = rate("plan_2_interest_rate", year, pay=100_000)
     assert lowest == pytest.approx(published_plan_2(year, 0), abs=1e-6)
-    assert highest == pytest.approx(published_plan_2(year, 1), abs=1e-6)
+    # Until 5 April 2016 only borrowers on a course paid the highest rate. After
+    # it the rate was RPI alone at any income (reg. 21A(3) as it stood).
+    charged = published_plan_2(year, 1 if year >= 2016 else 0)
+    assert highest == pytest.approx(charged, abs=1e-6)
 
 
 @pytest.mark.parametrize("year", range(2017, 2026))
@@ -382,8 +385,9 @@ def plan_2_borrowers(year, rpi, incomes):
                 )
             ),
             dict(taxable_employment_income=29385.01),
-            # One penny above the threshold, capped from September.
-            (5 * (0.07 + 0.03 * 0.01 / 21860) + 7 * 0.06) / 12,
+            # One penny above the threshold, capped from September. The
+            # thresholds are 52,885 - 29,385 = 23,500 apart.
+            (5 * (0.07 + 0.03 * 0.01 / 23500) + 7 * 0.06) / 12,
         ),
     ],
 )
@@ -441,8 +445,9 @@ def test_drawn_income_splits_match_single_income(year, rpi, limit):
 )
 def test_plan_2_interest_preserves_income_adjustments(inputs):
     # Each route gives £29,385.01 after adjustments, so September's cap applies.
+    # The thresholds are 52,885 - 29,385 = 23,500 apart.
     sim = plan_2_borrowers(2026, 0.07, [inputs])
-    expected = (5 * (0.07 + 0.03 * 0.01 / 21_860) + 7 * 0.06) / 12
+    expected = (5 * (0.07 + 0.03 * 0.01 / 23_500) + 7 * 0.06) / 12
     assert sim.calculate("plan_2_interest_rate", 2026)[0] == pytest.approx(
         expected, abs=5e-9
     )
