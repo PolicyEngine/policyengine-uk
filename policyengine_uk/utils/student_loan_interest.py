@@ -69,7 +69,9 @@ def plan_2_interest_income(person, period, parameters):
             total += pence("basic_income", period)
         return total
 
-    return student_loan_income(pence, period) / 100
+    # These amounts are in whole pence already.
+    income = student_loan_income(pence, period, parameters, pence=lambda x: x)
+    return income / 100
 
 
 def average_over_tax_year(monthly_rate, period):

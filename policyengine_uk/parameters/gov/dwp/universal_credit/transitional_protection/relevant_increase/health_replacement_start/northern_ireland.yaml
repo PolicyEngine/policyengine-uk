@@ -1,0 +1,10 @@
+description: From this date in Northern Ireland, given as year, month and day, only the difference reduces the Universal Credit transitional element when the higher health element replaces the lower one.
+values:
+  0001-01-01: [2022, 8, 1]
+metadata:
+  label: Universal Credit health element replacement start date in Northern Ireland
+  period: year
+  unit: date
+  reference:
+    - title: The Universal Credit (Transitional Provisions) (Amendment) Regulations (Northern Ireland) 2022, regulations 1(1) and 10(3)
+      href: https://www.legislation.gov.uk/nisr/2022/194/regulation/10
