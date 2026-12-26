@@ -3,6 +3,7 @@
 import numpy as np
 import pytest
 
+from policyengine_uk import Simulation
 from policyengine_uk.tests.test_claimant_rent import YEAR, property_system, shared_home
 
 
@@ -90,12 +91,12 @@ def test_rents_supplied_after_construction():
     check_deductions(sim, [265.20, 795.60])
 
 
-def test_repeated_twelve_month_key_suggests_calendar_year(monkeypatch):
+def test_repeated_twelve_month_key_splits_by_rent(monkeypatch):
     monkeypatch.setattr(
         "policyengine_uk.tests.test_claimant_rent.YEAR", "month:2026-01:12"
     )
-    with pytest.raises(ValueError, match="Use 2026"):
-        home([3000, 9000])
+    # Equivalent annual periods preserve each family’s own rent.
+    check_deductions(home([3000, 9000]), [265.20, 795.60])
 
 
 def test_three_shared_non_dependants_and_one_paying_tenant():
@@ -130,3 +131,68 @@ def test_lodging_payment_is_separate():
 
 def test_incomplete_personal_payments():
     check_deductions(home([3000, None], personal=True), [530.40, 530.40])
+
+
+@pytest.mark.parametrize("key", ["month:2026-01:12", "year:2026"])
+@pytest.mark.parametrize(
+    "rents, expected",
+    [
+        ([2300, 9700], [203.32, 857.48]),
+        ([6000, 6000], [530.40, 530.40]),
+        ([2000, 4000, 6000], [176.80, 353.60, 530.40]),
+    ],
+)
+def test_repeated_annual_rent_period(key, rents, expected):
+    people, families = {}, {}
+    for i, rent in enumerate([*rents, None]):
+        name = str(i)
+        people[name] = {
+            "age": {YEAR: 75 if rent else 30},
+            "is_household_head": {YEAR: i == 0},
+            "is_liable_for_household_rent": {YEAR: rent is not None},
+        }
+        families[name] = {"members": [name]}
+        if rent:
+            families[name]["benunit_rent"] = {key if i < 2 else YEAR: rent}
+    sim = Simulation(
+        situation={
+            "people": people,
+            "benunits": families,
+            "households": {
+                "home": {
+                    "members": list(people),
+                    "rent": {YEAR: 12000},
+                    "tenure_type": {YEAR: "RENT_FROM_COUNCIL"},
+                }
+            },
+        }
+    )
+    check_deductions(sim, expected)
+    assert sim.calculate("housing_benefit", YEAR)[:-1] == pytest.approx(
+        [rent - charge for rent, charge in zip(rents, expected)], abs=0.01
+    )
+
+
+@pytest.mark.parametrize("key", ["month:2026-01:12", "year:2026"])
+def test_repeated_rent_period_in_separate_homes(key):
+    rents = {"a": 2300, "b": 9700}
+    sim = Simulation(
+        situation={
+            "people": {name: {"age": {YEAR: 75}} for name in rents},
+            "benunits": {
+                name: {"members": [name], "benunit_rent": {key: rent}}
+                for name, rent in rents.items()
+            },
+            "households": {
+                name: {
+                    "members": [name],
+                    "rent": {YEAR: rent},
+                    "tenure_type": {YEAR: "RENT_FROM_COUNCIL"},
+                }
+                for name, rent in rents.items()
+            },
+        }
+    )
+    assert sim.calculate("housing_benefit_eligible_rent", YEAR) == pytest.approx(
+        [2300, 9700], abs=0.01
+    )
