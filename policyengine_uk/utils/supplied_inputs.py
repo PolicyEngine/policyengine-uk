@@ -167,6 +167,8 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "uc_maximum_childcare_element_amount",
         "universal_childcare_entitlement",
         "universal_credit",
+        "winter_fuel_allowance",
+        "winter_fuel_payment",
         # Stored inputs the dataset build assigns. Their readers ask whether a
         # dataset supplied them before they read them.
         "pip_phase_in_draw",
