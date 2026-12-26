@@ -34,31 +34,9 @@ From the review at 2253efb286:
 5. A charge masked in a formula's result. A branch must hold the mask with
    the amount (2253efb286 dropped it and charged a masked amount).
 
-From the three cases being worked out together, each on its own copy of the
-couples' households:
-
-6. A receipt the reform gives a spouse with no election, or one stored in the
-   simulation, as an input or as the model's own value. The cases that propose
-   no receipt must still count it.
-7. That receipt, and a charge on what is left of it in a counterfactual with
-   earnings set to nil. The cases that propose no receipt must let such a
-   counterfactual work it out again, not fix it.
-8. A charge on the wealthiest tenth of households. The copies of one household
-   must not be ranked against each other.
-9. A charge on what the partner would receive in a counterfactual that sets the
-   election itself. The cases that propose no receipt must let such a
-   counterfactual work it out, not fix it at nil.
-10. A charge shared equally among all households. The copies of the couple's
-    household must not take shares of it.
-
-Each choice works income tax out once (test_one_choice_makes_one_tax_calculation)
-where every formula is the model's own and the simulation stores no receipt. The
-reforms here bring formulas of their own, so their cases are weighed one after
-another.
-
 Known limits, expected to fail:
 
-11. A charge on what a landlord giving up allowance lets beyond their net
+6. A charge on what a landlord giving up allowance lets beyond their net
    income in a counterfactual with earnings set to nil. The landlord's route
    settles on the property allowance with their earnings and on actual
    expenses without them. A counterfactual made from a simulation with the
@@ -67,11 +45,33 @@ Known limits, expected to fail:
    no election. Holding the route as calculated passes this case and fails
    case 4, since a measurement branch then chooses the route again under the
    branch's own election: no one rule passes both.
-12. A charge on a spouse whose partner gives up allowance. The comparison
-    counts the rise in the elector's own tax and the fall in the
-    recipient's, so a charge the election puts on the recipient is missed
-    and the model elects where no election costs less. fdaa44a9b5 has the
-    same limit.
+7. A charge on a spouse whose partner gives up allowance. The comparison
+   counts the rise in the elector's own tax and the fall in the
+   recipient's, so a charge the election puts on the recipient is missed
+   and the model elects where no election costs less. fdaa44a9b5 has the
+   same limit.
+
+From the three cases being worked out together, each on its own copy of the
+couples' households:
+
+8. A receipt the reform gives a spouse with no election, or one stored in the
+   simulation, as an input or as the model's own value. The cases that propose
+   no receipt must still count it.
+9. That receipt, and a charge on what is left of it in a counterfactual with
+   earnings set to nil. The cases that propose no receipt must let such a
+   counterfactual work it out again, not fix it.
+10. A charge on the wealthiest tenth of households. The copies of one household
+    must not be ranked against each other.
+11. A charge on what the partner would receive in a counterfactual that sets the
+    election itself. The cases that propose no receipt must let such a
+    counterfactual work it out, not fix it at nil.
+12. A charge shared equally among all households. The copies of the couple's
+    household must not take shares of it.
+
+Each choice works income tax out once (test_one_choice_makes_one_tax_calculation)
+where every formula is the model's own and the simulation stores no receipt. The
+reforms here bring formulas of their own, so their cases are weighed one after
+another.
 """
 
 from collections import Counter
@@ -593,11 +593,11 @@ CASES = {
 LIMITS = {
     "charge on a letting gap in a counterfactual": (
         "An election branch fixes the route settled with the election, which a "
-        "counterfactual from it keeps (limit 11 in the module docstring)."
+        "counterfactual from it keeps (limit 6 in the module docstring)."
     ),
     "charge on a partner's election": (
         "The comparison does not count a charge the election puts on the "
-        "recipient (limit 12 in the module docstring)."
+        "recipient (limit 7 in the module docstring)."
     ),
 }
 
