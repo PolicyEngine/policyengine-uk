@@ -88,7 +88,7 @@
     tax_credits: [26.01, 26.00, 0]
 
 - name: Working Tax Credit alone, on the minimum and a penny under it
-  # 2,438.20 + 1,018.35 = 3,456.55, over the lower threshold of 7,955.
+  # 2,438.20 + 1,018.35 = 3,456.55. Each income exceeds the £7,955 threshold.
   period: 2024
   absolute_error_margin: 0.001
   input:
