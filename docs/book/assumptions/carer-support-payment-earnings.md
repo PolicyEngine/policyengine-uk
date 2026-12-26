@@ -39,7 +39,11 @@ from April to March. It uses the [monthly thresholds](https://www.legislation.go
 and rates in force on that payday, including the July and November 2022
 changes and the January 2024 rate cut. The [rounding rule](https://www.legislation.gov.uk/uksi/2001/1004/regulation/12)
 drops exact halfpennies when rounding to the nearest penny. Full-year
-category A directors in 2022–23 round the combined annual contribution once.
+category A directors in one employment have an [annual earnings period](https://www.legislation.gov.uk/uksi/2001/1004/regulation/8).
+Set `is_full_year_category_a_director` for the whole year to round the
+combined annual contribution once, including at [11.5% in 2023–24](https://www.legislation.gov.uk/ukpga/2023/57/schedule)
+on the main band. For weekly pay, uneven pay or a part-year directorship,
+enter actual `ni_class_1_employee` contributions.
 If a reform changes the employee scale's main rate or either threshold, or
 replaces the Class 1 calculation, the test deducts modelled employee NI.
 The same applies to an override of NI income or liability status.

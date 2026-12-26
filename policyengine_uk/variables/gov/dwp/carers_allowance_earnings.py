@@ -22,7 +22,7 @@ class carers_allowance_earnings(Variable):
         "pay at monthly thresholds and rates for 2015–16 through 2026–27. Outside "
         "these years, in Northern Ireland, or when a reform changes the main rate, thresholds or "
         "Class 1 calculation, it uses modelled employee NI. For full-year category A "
-        "directors in 2022–23 it rounds the annual total once. Net earnings "
+        "directors it rounds the annual total once in those years. Net earnings "
         "are then spread over 52 weeks. The law deducts the tax "
         "actually withheld; the model approximates it as the tax PAYE would "
         "take on a standard code if the pay were the person's only income "

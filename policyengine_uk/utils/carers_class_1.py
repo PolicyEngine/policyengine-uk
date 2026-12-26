@@ -80,10 +80,18 @@ def carers_class_1(person, period, parameters):
     class_1 = parameters(period).gov.hmrc.national_insurance.class_1
     pay = income / MONTHS_IN_YEAR
     directors = class_1.directors.full_year_category_a_2022_23
-    if directors.in_effect:
-        # The model spreads an annual director charge over twelve months.
-        # Combine both bands before rounding the annual contribution.
-        annual = directors.employee_scale
+    director = person("is_full_year_category_a_director", period)
+    has_director = np.any(director)
+    if has_director:
+        # Regulation 8(3) gives directors an annual earnings period.
+        # Keep the special 2022–23 scale, including its reform overrides.
+        annual = (
+            directors.employee_scale
+            if directors.in_effect
+            else class_1.directors.annual_employee_scale
+        )
+        if len(annual.thresholds) < 3:
+            return exact_amount(person("ni_class_1_employee", period))
         director_above = np.maximum(0, income - annual.thresholds[2])
         director_main = np.maximum(0, income - annual.thresholds[1]) - director_above
         director_primary = director_main * annual.rates[1]
@@ -91,7 +99,6 @@ def carers_class_1(person, period, parameters):
         director_monthly = (
             _payroll_round(director_primary + director_additional) / MONTHS_IN_YEAR
         )
-        director = person("is_full_year_category_a_director", period)
 
     total = np.zeros_like(income)
     for month in period.get_subperiods(MONTH):
@@ -116,13 +123,13 @@ def carers_class_1(person, period, parameters):
         # Round the combined estimate once. Never round a supplied part again.
         if entered_primary is None and entered_additional is None:
             monthly = _payroll_round(primary + additional)
-            if directors.in_effect:
+            if has_director:
                 monthly = np.where(director, director_monthly, monthly)
             total += liable * monthly
         else:
             if entered_primary is None:
                 estimate = _payroll_round(primary)
-                if directors.in_effect:
+                if has_director:
                     estimate = np.where(
                         director,
                         _payroll_round(director_primary) / MONTHS_IN_YEAR,
@@ -131,7 +138,7 @@ def carers_class_1(person, period, parameters):
                 entered_primary = liable * estimate
             if entered_additional is None:
                 estimate = _payroll_round(additional)
-                if directors.in_effect:
+                if has_director:
                     estimate = np.where(
                         director,
                         _payroll_round(director_additional) / MONTHS_IN_YEAR,
