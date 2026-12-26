@@ -124,6 +124,13 @@ class gift_aid_charge(Variable):
         )
         recalculate = (at_source > 0) & (treated_as_deducted > tax)
         if recalculate.any():
+            # Without any income before deductions, removing pension relief
+            # cannot uncover taxable income. Use the pooled bases where applicable.
+            has_income = person("net_income", period) > 0
+            for component in income_tax.adjusted_net_income_components:
+                has_income |= income_tax_base(person, component, period) > 0
+            recalculate &= has_income
+        if recalculate.any():
             tax = where(
                 recalculate,
                 tax_without_relief_at_source(

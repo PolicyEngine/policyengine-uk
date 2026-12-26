@@ -138,7 +138,10 @@ def compare_route(branch, period, route, inputs, debit, *, fixed):
 def hold_gains_fixed(branch, period):
     """Measuring a response would repeat the allowance choices via CGT."""
     for variable in RESPONSE_VARIABLES:
-        branch.set_input(variable, period, branch.populations["person"].empty_array())
+        if not branch.tax_benefit_system.get_variable(variable).is_neutralized:
+            branch.set_input(
+                variable, period, branch.populations["person"].empty_array()
+            )
 
 
 def with_route(
