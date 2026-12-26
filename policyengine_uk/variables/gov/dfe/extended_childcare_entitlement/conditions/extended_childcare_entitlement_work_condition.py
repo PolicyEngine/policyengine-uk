@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.childcare import childcare_parents
 
 
 class extended_childcare_entitlement_work_condition(Variable):
@@ -22,7 +23,6 @@ class extended_childcare_entitlement_work_condition(Variable):
         "did not count (reg 9(3))."
     )
     definition_period = YEAR
-    defined_for = "is_claimant_or_partner"
     reference = (
         "https://www.legislation.gov.uk/ukpga/2016/5/section/1",
         "https://www.legislation.gov.uk/uksi/2022/1134/regulation/14",
@@ -36,7 +36,9 @@ class extended_childcare_entitlement_work_condition(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.dfe.extended_childcare_entitlement
-        claimant_or_partner = person("is_claimant_or_partner", period)
+        claimant_or_partner = childcare_parents(
+            person, period, "extended_childcare_entitlement"
+        )
 
         # Reg 14(3)/15(3): in qualifying paid work (the minimum income
         # requirement in reg 18) and adjusted net income not above £100,000.
@@ -72,7 +74,11 @@ class extended_childcare_entitlement_work_condition(Variable):
         ) > 0
         # SI 2016/1257 reg 4(5) and (7), before 1 December 2022: the £100,000
         # limit still applies to the person using this route.
-        within_income_limit = person("adjusted_net_income", period) <= p.income.limit
+        within_income_limit = (
+            person("adjusted_net_income", period) <= p.income.limit
+        ) | person(
+            "extended_childcare_entitlement_critical_worker_income_exception", period
+        )
         meets_income_limit_if_applies = within_income_limit | (
             not p.exemption.income_limit_applies
         )
