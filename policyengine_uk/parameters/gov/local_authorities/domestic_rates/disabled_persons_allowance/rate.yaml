@@ -1,0 +1,10 @@
+description: Share of the domestic rates bill that Disabled Person's Allowance takes off in Northern Ireland.
+values:
+  2007-04-01: 0.25
+metadata:
+  label: Disabled Person's Allowance rate
+  unit: /1
+  period: year
+  reference:
+    - title: The Rates (Northern Ireland) Order 1977, article 31A(10)
+      href: https://www.legislation.gov.uk/nisi/1977/2157/article/31A
