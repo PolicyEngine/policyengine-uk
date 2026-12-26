@@ -67,11 +67,18 @@ class wales_childcare_offer_parent_condition(Variable):
         # A supplied total takes precedence over the components.
         sources = list(personal)
         pay = "employment_benefits"
-        if pay in sources and period not in person.get_holder(pay).get_input_periods(
-            person.simulation.branch_name
+        total = person.entity.get_variable(pay)
+        if (
+            pay in sources
+            and total.adds
+            and not total.is_neutralized
+            and period
+            not in person.get_holder(pay).get_input_periods(
+                person.simulation.branch_name
+            )
         ):
             sources.remove(pay)
-            sources.extend(person.entity.get_variable(pay).adds)
+            sources.extend(total.adds)
         income, large = gross_pence(person, period, sources)
         benefits, large_benefit = gross_pence(person.benunit, period, shared)
 

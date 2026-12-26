@@ -362,3 +362,28 @@ def test_calculated_disability_benefit_at_cap(year, pay, award, pip, dla):
     ]
     offers = simulate(year, families).calculate("wales_childcare_offer", year)
     np.testing.assert_array_equal(offers, [award, 0, award, 0])
+
+
+@pytest.mark.parametrize("neutralize", [False, True])
+def test_reformed_employment_benefits_override_components(neutralize):
+    from policyengine_uk.model_api import Person, Variable, YEAR
+
+    class employment_benefits(Variable):
+        value_type = float
+        entity = Person
+        definition_period = YEAR
+        label = "Reformed employment benefits"
+
+        def formula(person, period, parameters):
+            return person("statutory_sick_pay", period) / 5
+
+    class ReformPay(Reform):
+        def apply(self):
+            if neutralize:
+                self.neutralize_variable("employment_benefits")
+            else:
+                self.replace_variable(employment_benefits)
+
+    family = parent({"employment_income": 99_000, "statutory_sick_pay": 5_000})
+    offer = simulate(2026, [family], ReformPay).calculate("wales_childcare_offer", 2026)
+    assert offer[0] == 7_003.50
