@@ -304,8 +304,8 @@ def test_a_benefit_for_the_child_raises_the_limit():
     """£40,000 of childcare for a child of 5: £4,000 with Disability Living
     Allowance and £2,000 without. The benefit has to be paid for the child
     themselves: a parent's Personal Independence Payment or a brother's
-    Disability Living Allowance does not count, nor does the mobility
-    component for a child of 2, which is not paid before the age of 5."""
+    Disability Living Allowance does not count, nor does the lower rate of
+    the mobility component for a child of 2: it is not paid before the age of 5."""
     five = child(date(2021, 2, 1), 2026, 40_000)
     two = child(date(2024, 2, 1), 2026, 40_000, dla_m_category="LOWER")
     on_dla = dict(five, dla_sc_category="LOWER")
@@ -377,6 +377,40 @@ def test_a_number_of_declaration_periods_cuts_the_year_once():
     )
     no_entry, _ = simulate(2026, families[:1], [TFC])
     assert no_entry[TFC].tolist() == result[TFC][-3:].tolist()
+
+
+def test_without_a_number_of_periods_the_quarters_change_nothing():
+    """2026-27, no number entered and no child with a disability benefit: the
+    amounts are those from before a number of quarters stopped cutting the year
+    twice. A child who stops on 5 September 2026 gets 153 of 365 days of 20% of
+    the spending, up to £2,000; a child who stays gets the whole year."""
+    stops, stays = date(2015, 5, 5), date(2020, 5, 5)
+    spending = [2_000, 6_000, 15_000]
+    homes = [("LONDON", [[PARENT, child(stops, 2026, x)]]) for x in spending]
+    homes += [("LONDON", [[PARENT, child(stays, 2026, x)]]) for x in spending]
+    result, _ = simulate(2026, homes, [TFC])
+    full = np.array([400, 1_200, 2_000])
+    assert result[TFC][1::2] == pytest.approx(
+        np.concatenate([full * 153 / 365, full]), abs=0.005
+    )
+
+
+def test_the_last_eligible_quarter_counts_in_full():
+    """One quarter entered, £2,000 of childcare, so £100. For a child born on
+    5 May 2015 it can be the one from 6 June to 5 September 2026, the day the
+    child stops. For a child on Disability Living Allowance born on 5 May 2010
+    the last September is also 2026, the one after the 16th birthday. A year
+    later neither child has an eligible quarter, and an entry gives nothing."""
+    eleven = child(date(2015, 5, 5), 2026, 2_000)
+    sixteen = child(date(2010, 5, 5), 2026, 2_000, dla_sc_category="MIDDLE")
+    homes = [("LONDON", [[PARENT, c]]) for c in (eleven, sixteen)]
+    result, _ = simulate(2026, homes, [TFC], periods=[1, 1])
+    assert result[TFC][1::2] == pytest.approx([100, 100], abs=0.01)
+    twelve = child(date(2015, 5, 5), 2027, 2_000)
+    seventeen = child(date(2010, 5, 5), 2027, 2_000, dla_sc_category="MIDDLE")
+    homes = [("LONDON", [[PARENT, c]]) for c in (twelve, seventeen)]
+    result, _ = simulate(2027, homes, [TFC], periods=[1, 1])
+    assert result[TFC].tolist() == [0, 0, 0, 0]
 
 
 def test_a_number_of_declaration_periods_shares_out_the_limit():
