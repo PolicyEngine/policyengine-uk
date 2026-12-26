@@ -435,17 +435,17 @@ invocation = 'pytest "$TESTS"'
 # --- Use of policyengine-core ------------------------------------------------
 
 [[rule]]
-id = "uk.core.core-version-gate"
+id = "uk.core.core-approval-list"
 category = "core"
-statement = "uv.lock, the requirement in pyproject.toml and the installed package all name the one policyengine-core version in QUALIFIED_CORE_VERSIONS, which the stored-draw tests passed on."
-rationale = "policyengine_uk/tests/code_health/test_core_version_gate.py"
-scope = ["pyproject.toml", "uv.lock", "policyengine_uk/utils/stored_draws.py"]
+statement = "Each test file that core_approval_tests.txt lists exists, is listed once and needs no dataset, because policyengine.py runs these tests before it pins a policyengine-core version."
+rationale = "policyengine_uk/tests/code_health/test_core_approval_list.py"
+scope = ["policyengine_uk/tests/core_approval_tests.txt", "policyengine_uk/tests/**/test_*.py"]
 tier = "mechanical"
 status = "enforced"
 autofix = false
 [rule.enforcer]
 kind = "pytest"
-nodes = ["policyengine_uk/tests/code_health/test_core_version_gate.py"]
+nodes = ["policyengine_uk/tests/code_health/test_core_approval_list.py"]
 [[rule.ci]]
 workflow = ".github/workflows/test-suite.yaml"
 job = "Python"
@@ -471,7 +471,7 @@ invocation = 'pytest "$TESTS"'
 [[rule]]
 id = "uk.core.weekly-uv-lock"
 category = "core"
-statement = "The weekly update of uv.lock keeps policyengine-core at the version in QUALIFIED_CORE_VERSIONS and upgrades every other package."
+statement = "The weekly update of uv.lock upgrades every package, policyengine-core included."
 rationale = "policyengine_uk/tests/code_health/test_weekly_uv_lock.py"
 scope = [".github/workflows/weekly-uv-lock.yaml"]
 tier = "mechanical"
@@ -845,6 +845,14 @@ function = "_national_living_wage"
 finding = "policyengine_uk.tax_benefit_system.projected_timelines"
 reason = "It reads the National Living Wage on the first day of each assessment period, and uses current law's own dates to tell a projected rate from one that was set. The parameters argument holds one value for each year, so it takes the dates from the simulation's own system, or from the package's unreformed parameters when that system has no dates of its own."
 until = "Projected rates are dated 1 April or marked as projections, and the function reads the dated values from its parameters argument (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/utils/uc_assessment_periods.py"
+function = "assessment_period_values"
+finding = "policyengine_uk.tax_benefit_system.projected_timelines"
+reason = "It splits a year into assessment periods only when current law itself changed the amount within that year, so it reads current law's own dates. The parameters argument holds one value for each year, so the dates of the simulation's own values come from its system, or from current law when that system has no dates of its own."
+until = "The function reads the dated values, the simulation's own and current law's, from its parameters argument (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
 
 [[include.exception]]
 rule = "core.formulas.current-law"

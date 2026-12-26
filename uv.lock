@@ -2135,7 +2135,7 @@ wheels = [
 
 [[package]]
 name = "policyengine-core"
-version = "3.50.3"
+version = "3.54.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "h5py" },
@@ -2154,10 +2154,11 @@ dependencies = [
     { name = "pyyaml" },
     { name = "requests" },
     { name = "sortedcontainers" },
+    { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f1/d9/e2b747ea0cbc3a359a52be832ad9b3686b8d7e6562bc5ba55d9bdfce1c8c/policyengine_core-3.50.3.tar.gz", hash = "sha256:d5fe25141593505082d19889bce3aef364f328a022f8346599673665e15ba8b0", size = 494050, upload-time = "2026-12-25T18:05:54.119Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/82/f3/de0da327ee36ab1322b3f6d86c707134a60952cde82e593be6802bd425c6/policyengine_core-3.54.0.tar.gz", hash = "sha256:e5f46a6a81e5b5144a11219e70e0044d0fc7d3715e968a3693ae0bd7814807db", size = 579693, upload-time = "2026-12-25T23:11:01.627Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/68/21/ce8536254430cc0394898ceb45b8ecff98388426fc4a9b96c1daf5395b5b/policyengine_core-3.50.3-py3-none-any.whl", hash = "sha256:ae9d59bbc9e53f2842c1c974341db93a7680a37ed26783f34f87d0dbefe42b3b", size = 592684, upload-time = "2026-12-25T18:05:52.289Z" },
+    { url = "https://files.pythonhosted.org/packages/38/29/ebc8727a21268c25ba764302bcbf7a2e0dc545cad9c3e5a3b663690696bc/policyengine_core-3.54.0-py3-none-any.whl", hash = "sha256:3ad63e514be7397b336f280ac7be2163f811c8bb5d191e8d4243692ca9bffdcc", size = 696571, upload-time = "2026-12-25T23:10:59.948Z" },
 ]
 
 [[package]]
@@ -2193,7 +2194,7 @@ requires-dist = [
     { name = "hypothesis", marker = "extra == 'dev'" },
     { name = "jupyter-book", marker = "extra == 'dev'", specifier = ">=2.0.0a0" },
     { name = "microdf-python", specifier = ">=1.2.1" },
-    { name = "policyengine-core", specifier = ">=3.49.44" },
+    { name = "policyengine-core", specifier = ">=3.54.0" },
     { name = "pydantic", specifier = ">=2.11.7" },
     { name = "pytest-cov", marker = "extra == 'dev'" },
     { name = "pytest-xdist", marker = "extra == 'dev'" },
