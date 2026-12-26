@@ -1,1 +1,0 @@
-Remove the right to rent penalties from the firm fee table: the Immigration Act 2014 gives only a maximum of £20,000, and the sums come from a code of practice that lists factors. They are documented instead.

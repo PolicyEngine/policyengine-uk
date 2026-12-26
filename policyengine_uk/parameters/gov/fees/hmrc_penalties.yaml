@@ -5234,7 +5234,7 @@ pension_scheme_return_not_made:
       unit: currency-GBP
       label: "Registered pension scheme return not made penalty"
 landfill_tax_administrative_failure:
-  description: "Landfill Tax penalty for an administrative failure: £250. It covers not telling HMRC of an end to taxable disposals (FA 1996 Sch 5 para 21(3)), records not made (para 22(1)(b)) or not preserved (para 22(3)), a landfill site controller's change not notified (para 60(4)), changes to registration details not notified (SI 1996/1527 reg 5(5)) and test samples or results for qualifying fines not kept or notified (reg 16ZA(2)). HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (Sch 5 para 25(1)). Enter only penalties charged in full. The Regulations came into force on 1 August 1996. The tax is charged in England and Northern Ireland only (FA 1996 s.40(1)); a firm in Scotland or Wales could owe it before the tax there was devolved, which the row does not cover."
+  description: "Landfill Tax penalty for an administrative failure: £250. It covers not telling HMRC of an end to taxable disposals (FA 1996 Sch 5 para 21(3)), records not made (para 22(1)(b)) or not preserved (para 22(3)), a landfill site controller's change not notified (para 60(4)), changes to registration details not notified (SI 1996/1527 reg 5(5)) and test samples or results for qualifying fines not kept or notified (reg 16ZA(2)). HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (Sch 5 para 25(1)). Enter only penalties charged in full. The Regulations came into force on 1 August 1996; para 60 applies from 28 July 2000 and reg 16ZA from 1 April 2015. The tax is charged in England and Northern Ireland only (FA 1996 s.40(1)). It was also charged on disposals in Scotland before 1 April 2015 and in Wales before 1 April 2018; the row reads 0 for firms there in those years."
   metadata:
     label: "Landfill Tax administrative failure penalty"
     fee:
@@ -5267,7 +5267,7 @@ landfill_tax_administrative_failure:
       unit: currency-GBP
       label: "Landfill Tax administrative failure penalty"
 landfill_tax_records_not_made_daily:
-  description: "Landfill Tax further penalty for each day a failure to make records continues after the first £250 penalty was imposed: £20 (FA 1996 Sch 5 para 22(2)). HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (Sch 5 para 25(1)). Enter only penalties charged in full. The Regulations that require records came into force on 1 August 1996. The tax is charged in England and Northern Ireland only (FA 1996 s.40(1)); earlier cases in Scotland or Wales are not covered."
+  description: "Landfill Tax further penalty for each day a failure to make records continues after the first £250 penalty was imposed: £20 (FA 1996 Sch 5 para 22(2)). HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (Sch 5 para 25(1)). Enter only penalties charged in full. The Regulations that require records came into force on 1 August 1996. The tax is charged in England and Northern Ireland only (FA 1996 s.40(1)). It was also charged on disposals in Scotland before 1 April 2015 and in Wales before 1 April 2018; the row reads 0 for firms there in those years."
   metadata:
     label: "Landfill Tax records daily penalty"
     fee:
@@ -5300,7 +5300,7 @@ landfill_tax_records_not_made_daily:
       unit: currency-GBP
       label: "Landfill Tax records daily penalty"
 aggregates_levy_administrative_failure:
-  description: "Aggregates Levy penalty: £250. It covers a return or payment not made as regulations require (FA 2001 s.25(3)), not telling HMRC of an end to taxable activities (Sch 4 para 3(2)), records not preserved (Sch 7 para 2(6)), a group change not notified (Sch 9 para 6(3)) and breaches of the listed regulations (SI 2002/761 reg 38; SI 2001/4027 reg 21). HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (s.46(1)(a)). Enter only penalties charged in full. The levy is charged from 1 April 2002 (s.16; SI 2002/809). It is now charged in England, Wales and Northern Ireland only (s.16(2)); a firm in Scotland could owe it earlier, which the row does not cover."
+  description: "Aggregates Levy penalty: £250. It covers a return or payment not made as regulations require (FA 2001 s.25(3)), not telling HMRC of an end to taxable activities (Sch 4 para 3(2)), records not preserved (Sch 7 para 2(6)), a group change not notified (Sch 9 para 6(3)) and breaches of the listed regulations (SI 2002/761 reg 38; SI 2001/4027 reg 21). HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (s.46(1)(a)). Enter only penalties charged in full. The levy is charged from 1 April 2002 (s.16; SI 2002/809). It is now charged in England, Wales and Northern Ireland only (s.16(2)); earlier penalties on firms in Scotland are in aggregates_levy_administrative_failure_scotland."
   metadata:
     label: "Aggregates Levy administrative failure penalty"
     fee:
@@ -5332,8 +5332,47 @@ aggregates_levy_administrative_failure:
     metadata:
       unit: currency-GBP
       label: "Aggregates Levy administrative failure penalty"
+aggregates_levy_administrative_failure_scotland:
+  description: "Aggregates Levy penalty, Scotland: £250. It covers a return or payment not made as regulations require (FA 2001 s.25(3)), not telling HMRC of an end to taxable activities (Sch 4 para 3(2)), records not preserved (Sch 7 para 2(6)), a group change not notified (Sch 9 para 6(3)) and breaches of the listed regulations (SI 2002/761 reg 38; SI 2001/4027 reg 21). HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (s.46(1)(a)). Enter only penalties charged in full. The levy is charged from 1 April 2002 (s.16; SI 2002/809). This row is for firms in Scotland, where the levy ended on 1 April 2026 (s.16(2); SI 2026/355 reg 2), so it reads 0 from model year 2026. aggregates_levy_administrative_failure covers the rest of the UK."
+  metadata:
+    label: "Aggregates Levy administrative failure penalty, Scotland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Aggregates Levy failures penalised at £250, Scotland"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2002-04-01: true
+      2026-04-01:
+        value: false
+        metadata:
+          reference:
+            - title: "Scotland Act 2016, Section 18 (Disapplication of UK Aggregates Levy) (Appointed Day) Regulations 2026 (SI 2026/355) regulation 2"
+              href: https://www.legislation.gov.uk/uksi/2026/355
+    metadata:
+      unit: bool
+      label: "Aggregates Levy administrative failure penalty, Scotland, in force"
+  amount:
+    description: "Aggregates Levy administrative failure penalty, Scotland."
+    values:
+      2002-04-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "Finance Act 2001 ss.25(3) and 46(1), Schedule 4 paragraph 3(2), Schedule 7 paragraph 2(6) and Schedule 9 paragraph 6(3); SI 2002/761 reg 38; SI 2001/4027 reg 21"
+              href: https://www.legislation.gov.uk/ukpga/2001/9/part/2
+    metadata:
+      unit: currency-GBP
+      label: "Aggregates Levy administrative failure penalty, Scotland"
 aggregates_levy_tax_representative:
-  description: "Aggregates Levy penalty on a non-resident taxpayer who is obliged to ask HMRC to approve a tax representative and does not: £10,000 (FA 2001 s.33(3)). A reasonable excuse removes it (s.33(4)). HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (s.46(1)(a)). Enter only penalties charged in full. The levy is charged from 1 April 2002 (s.16; SI 2002/809). It is now charged in England, Wales and Northern Ireland only (s.16(2)); earlier cases in Scotland are not covered."
+  description: "Aggregates Levy penalty on a non-resident taxpayer who is obliged to ask HMRC to approve a tax representative and does not: £10,000 (FA 2001 s.33(3)). A reasonable excuse removes it (s.33(4)). HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (s.46(1)(a)). Enter only penalties charged in full. The levy is charged from 1 April 2002 (s.16; SI 2002/809). It is now charged in England, Wales and Northern Ireland only (s.16(2)); earlier penalties on firms in Scotland are in aggregates_levy_tax_representative_scotland."
   metadata:
     label: "Aggregates Levy tax representative penalty"
     fee:
@@ -5365,6 +5404,45 @@ aggregates_levy_tax_representative:
     metadata:
       unit: currency-GBP
       label: "Aggregates Levy tax representative penalty"
+aggregates_levy_tax_representative_scotland:
+  description: "Aggregates Levy penalty, Scotland, on a non-resident taxpayer who is obliged to ask HMRC to approve a tax representative and does not: £10,000 (FA 2001 s.33(3)). A reasonable excuse removes it (s.33(4)). HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (s.46(1)(a)). Enter only penalties charged in full. The levy is charged from 1 April 2002 (s.16; SI 2002/809). This row is for firms in Scotland, where the levy ended on 1 April 2026 (s.16(2); SI 2026/355 reg 2), so it reads 0 from model year 2026. aggregates_levy_tax_representative covers the rest of the UK."
+  metadata:
+    label: "Aggregates Levy tax representative penalty, Scotland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Aggregates Levy failures to ask for approval of a tax representative, Scotland"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2002-04-01: true
+      2026-04-01:
+        value: false
+        metadata:
+          reference:
+            - title: "Scotland Act 2016, Section 18 (Disapplication of UK Aggregates Levy) (Appointed Day) Regulations 2026 (SI 2026/355) regulation 2"
+              href: https://www.legislation.gov.uk/uksi/2026/355
+    metadata:
+      unit: bool
+      label: "Aggregates Levy tax representative penalty, Scotland, in force"
+  amount:
+    description: "Aggregates Levy tax representative penalty, Scotland."
+    values:
+      2002-04-01:
+        value: 10000
+        metadata:
+          reference:
+            - title: "Finance Act 2001 ss.33(3) and 46(1)"
+              href: https://www.legislation.gov.uk/ukpga/2001/9/section/33
+    metadata:
+      unit: currency-GBP
+      label: "Aggregates Levy tax representative penalty, Scotland"
 ccl_administrative_failure:
   description: "Climate Change Levy penalty for an administrative failure: £250. It covers a group treatment change not notified as regulations require (FA 2000 Sch 6 para 116(6)), records not preserved (para 125(6)) and breaches of the listed regulations (SI 2001/838 reg 60; SI 2001/7 reg 20). A late return or payment is in ccl_regulations_failure. HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (para 104(1)(a)). Enter only penalties charged in full. The levy applies from 1 April 2001 (para 10)."
   metadata:
@@ -5432,7 +5510,7 @@ ccl_tax_representative:
       unit: currency-GBP
       label: "Climate Change Levy tax representative penalty"
 ccl_incorrect_invoice:
-  description: "Climate Change Levy penalty for an invoice that shows levy where none is chargeable, or too much: the levy wrongly shown, where that is more than £50 (FA 2000 Sch 6 para 141A(3)). The law sets £50 or, if more, the levy wrongly shown; the £50 cases are in ccl_incorrect_invoice_minimum, and each invoice goes in one of the two rows. A reasonable excuse removes it (para 141A(2)). HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (para 104(1)(a)). Enter only penalties charged in full. The row starts on 24 July 2002, the first version of the paragraph."
+  description: "Climate Change Levy penalty for an invoice that shows levy where none is chargeable, or too much: the levy shown where none is chargeable, or the excess over the levy chargeable, where that is more than £50 (FA 2000 Sch 6 para 141A(3)). The law sets £50 or, if more, that amount; the £50 cases are in ccl_incorrect_invoice_minimum, and each invoice goes in one of the two rows. A reasonable excuse removes it (para 141A(2)). HMRC or, on appeal, the tribunal may reduce it to any amount, including nil (para 104(1)(a)). Enter only penalties charged in full. The row starts on 24 July 2002, the first version of the paragraph."
   metadata:
     label: "Climate Change Levy incorrect invoice penalty"
     fee:

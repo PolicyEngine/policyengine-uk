@@ -11,8 +11,9 @@ metadata:
 # allowances the firm must still surrender (firm_uk_ets_cost).
 # Arts 51 to 68: the sums the law states are rows below. Not coded, because they are formulas on
 # the carbon price or costs avoided: arts 50, 53(2)(a), 54, 57(3)(b), 59, 60 and 65A(2)(a). Art 56
-# (£5,000 plus £10 a tonne times an inflation factor for a different month) is not coded: the
-# index for that month was not read.
+# is £5,000, a row below, plus a sum for each tonne that is not coded: from 1 January 2025 it is
+# £10 times an inflation factor for a different month, whose index was not read, and before
+# then it was the carbon price.
 excess_emissions:
   description: "The penalty per allowance the operator failed to surrender by 30 April."
   metadata:
@@ -199,7 +200,7 @@ transfer_underreporting_daily:
       unit: currency-GBP
       label: "UK ETS transfer underreporting daily penalty"
 small_emitter_penalty_unpaid:
-  description: "UK ETS further penalty on a hospital or small emitter that does not pay its penalty for exceeding its emissions target on time: 10% of the unpaid penalty (SI 2020/1265 art 55(2)(a)). The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full. In force from 12 November 2020 (art 2(1)). Carried forward, not a forecast."
+  description: "UK ETS further penalty on a hospital or small emitter that does not pay its penalty for exceeding its emissions target on time: 10% of the first penalty, the whole sum in its penalty notice (SI 2020/1265 art 55(2)(a)). The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full. In force from 12 November 2020 (art 2(1)). Carried forward, not a forecast."
   metadata:
     label: "UK ETS small emitter unpaid penalty surcharge"
     fee:
@@ -264,6 +265,39 @@ small_emitter_penalty_unpaid_daily:
     metadata:
       unit: currency-GBP
       label: "UK ETS small emitter unpaid penalty, each day"
+small_emitter_underreporting:
+  description: "UK ETS penalty on a hospital or small emitter with emissions in a scheme year that its emissions report left out and the regulator determined: the flat £5,000 (SI 2020/1265 art 56(2)). The law adds a sum for each tonne not reported, which is not coded: £10 times an inflation factor from 1 January 2025, and the carbon price before then. The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full. In force from 12 November 2020 (art 2(1)). Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS small emitter under-reporting penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The UK ETS regulator"
+      nations: UK
+      units:
+        input:
+          label: "Hospital or small emitter scheme years with unreported emissions"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-11-12: true
+    metadata:
+      unit: bool
+      label: "UK ETS small emitter under-reporting penalty in force"
+  amount:
+    description: "UK ETS small emitter under-reporting penalty."
+    values:
+      2020-11-12:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 56"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/56
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS small emitter under-reporting penalty"
 small_emitter_notice_late:
   description: "UK ETS penalty on a hospital or small emitter that no longer meets the criteria and gives notice after 31 March but by 31 October of the following year: £2,500 (SI 2020/1265 art 57(2)). The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full. In force from 12 November 2020 (art 2(1)). Carried forward, not a forecast."
   metadata:

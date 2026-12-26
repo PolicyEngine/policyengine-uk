@@ -423,3 +423,20 @@
     firm_fee_units__uk_ets_penalties__access_refused: [1]
   output:
     firm_fee__uk_ets_penalties__access_refused: [0]
+
+- name: uk_ets_penalties.small_emitter_underreporting, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__small_emitter_underreporting: [2]
+  output:
+    # 2 x 5,000 = 10,000. SI 2020/1265 art 56(2), the flat part.
+    firm_fee__uk_ets_penalties__small_emitter_underreporting: [10_000]
+
+- name: uk_ets_penalties.small_emitter_underreporting, nothing in 2020, before it starts on 2020-11-12.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__small_emitter_underreporting: [2]
+  output:
+    firm_fee__uk_ets_penalties__small_emitter_underreporting: [0]

@@ -1940,3 +1940,59 @@
     firm_fee_units__hmrc_penalties__ppt_requirement_failure_daily: [30]
   output:
     firm_fee__hmrc_penalties__ppt_requirement_failure_daily: [0]
+
+- name: hmrc_penalties.aggregates_levy_administrative_failure_scotland, 2 units in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__hmrc_penalties__aggregates_levy_administrative_failure_scotland: [2]
+  output:
+    # 2 x 250 = 500. FA 2001 s.25(3).
+    firm_fee__hmrc_penalties__aggregates_levy_administrative_failure_scotland: [500]
+
+- name: hmrc_penalties.aggregates_levy_administrative_failure_scotland, nothing in 2026, after the levy ended in Scotland on 2026-04-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__hmrc_penalties__aggregates_levy_administrative_failure_scotland: [2]
+  output:
+    firm_fee__hmrc_penalties__aggregates_levy_administrative_failure_scotland: [0]
+
+- name: hmrc_penalties.aggregates_levy_administrative_failure_scotland, nothing for a firm in England.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__hmrc_penalties__aggregates_levy_administrative_failure_scotland: [2]
+  output:
+    firm_fee__hmrc_penalties__aggregates_levy_administrative_failure_scotland: [0]
+
+- name: hmrc_penalties.aggregates_levy_tax_representative_scotland, 1 units in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__hmrc_penalties__aggregates_levy_tax_representative_scotland: [1]
+  output:
+    # 1 x 10,000. FA 2001 s.33(3).
+    firm_fee__hmrc_penalties__aggregates_levy_tax_representative_scotland: [10_000]
+
+- name: hmrc_penalties.aggregates_levy_tax_representative_scotland, nothing in 2026, after the levy ended in Scotland on 2026-04-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__hmrc_penalties__aggregates_levy_tax_representative_scotland: [1]
+  output:
+    firm_fee__hmrc_penalties__aggregates_levy_tax_representative_scotland: [0]
+
+- name: hmrc_penalties.aggregates_levy_tax_representative_scotland, nothing for a firm in England.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__hmrc_penalties__aggregates_levy_tax_representative_scotland: [1]
+  output:
+    firm_fee__hmrc_penalties__aggregates_levy_tax_representative_scotland: [0]
