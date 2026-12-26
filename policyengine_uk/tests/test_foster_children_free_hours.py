@@ -552,3 +552,83 @@ def test_current_paid_work_for_foster_hours(carer, partner, child, full):
     ]
     families.append([*adults, foster])
     assert [row[-1] for row in award(2031, *families)] == [0, full, full]
+
+
+ONLY_FOSTERING = {
+    **FOSTER_PARENT,
+    "self_employment_income": 25_000,
+    "foster_parent_work_agreed_for_free_hours": False,
+}
+
+
+@pytest.mark.parametrize(
+    "year,age,born,expected",
+    [
+        (2023, 3, 20200115, 3351.60),
+        (2026, 3, 20230115, 3767.70),
+        (2026, 1, 20250615, 13725.60),
+        (2031, 1, 20300615, 15564.35),
+    ],
+)
+def test_fostering_pay_counts_for_own_child(year, age, born, expected):
+    own = {"age": age, "date_of_birth": born}
+    family = [adult(0, ONLY_FOSTERING), adult(30_000), three(year, FOSTERED), own]
+    assert award(year, family)[0] == pytest.approx([0, 0, 0, expected], abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "partner,expected",
+    [
+        (adult(0, ONLY_FOSTERING), 3767.70),
+        (adult(30_000, {"foster_parent_work_agreed_for_free_hours": False}), 0),
+        (adult(100_000), 3767.70),
+        (adult(100_000.01), 0),
+    ],
+)
+def test_both_adults_must_qualify_for_own_child(partner, expected):
+    foster = three(2026, FOSTERED)
+    family = [adult(0, ONLY_FOSTERING), partner, foster, foster, three(2026)]
+    assert award(2026, family)[0] == pytest.approx([0, 0, 0, 0, expected], abs=0.01)
+
+
+def test_outside_work_answer_is_local_to_one_family_in_shared_home():
+    outside = adult(15_000, FOSTER_PARENT, {"self_employment_income": 25_000})
+    people = {
+        "a": adult(0, ONLY_FOSTERING),
+        "a_foster": three(2026, FOSTERED),
+        "a_own": three(2026),
+        "b": outside,
+        "b_foster": three(2026, FOSTERED),
+        "b_own": three(2026),
+    }
+    sim = Simulation(
+        situation={
+            "people": {
+                name: {key: {2026: value} for key, value in facts.items()}
+                for name, facts in people.items()
+            },
+            "benunits": {
+                name: {"members": [name, name + "_foster", name + "_own"]}
+                for name in ("a", "b")
+            },
+            "households": {
+                "home": {"members": list(people), "region": {2026: "LONDON"}}
+            },
+        }
+    )
+    assert sim.calculate(
+        "extended_childcare_entitlement_per_child", 2026
+    ) == pytest.approx([0, 0, 3767.70, 0, 3767.70, 3767.70], abs=0.01)
+
+
+@pytest.mark.parametrize("pay,expected", [(100_000, 4272.44), (100_000.01, 0)])
+def test_own_child_limit_includes_fostering_pay(pay, expected):
+    carer = adult(0, ONLY_FOSTERING, {"self_employment_income": pay})
+    family = [carer, three(2031, FOSTERED), three(2031)]
+    assert award(2031, family)[0] == pytest.approx([0, 0, expected], abs=0.01)
+
+
+def test_fostering_pay_alone_must_meet_ordinary_minimum():
+    carer = adult(0, ONLY_FOSTERING, {"self_employment_income": 1000})
+    family = [carer, three(2026, FOSTERED), three(2026)]
+    assert award(2026, family)[0] == pytest.approx([0, 0, 0], abs=0.01)

@@ -34,7 +34,9 @@ class extended_childcare_entitlement_qualifying_child(Variable):
         "https://www.legislation.gov.uk/uksi/2018/794/made",
         "https://www.legislation.gov.uk/uksi/2022/1134/regulation/13",
         "https://www.legislation.gov.uk/uksi/2022/1134/regulation/14",
+        "https://www.legislation.gov.uk/uksi/2022/1134/regulation/15",
         "https://www.legislation.gov.uk/uksi/2022/1134/regulation/16",
+        "https://www.legislation.gov.uk/uksi/2022/1134/regulation/17",
         "https://www.legislation.gov.uk/uksi/2022/1134/regulation/27",
         "https://www.gov.uk/government/publications/early-education-and-childcare--2/early-education-and-childcare-valid-from-1-april-2026",
     )
@@ -246,7 +248,7 @@ def foster_family_meets_conditions(
     ) & (within_limit | (not p.exemption.income_limit_applies))
 
     def all_meet(works):
-        works = works & current & within_limit
+        works = works & within_limit
         # Regs 14(3) and 15(3), or beside someone who meets them, regs 14(4)
         # and 15(4): foster parents can use either, like any parent.
         counts = works & np.logical_not(excluded)
@@ -255,10 +257,28 @@ def foster_family_meets_conditions(
         return ~person.benunit.any(adult & ~meets)
 
     # Anyone else's parental leave waives nothing for the child it is for.
-    return where(
-        person("is_child_parental_leave_is_for", period),
-        all_meet(works_without_parental_leave),
+    leave_for_child = person("is_child_parental_leave_is_for", period)
+    qualifies = where(
+        leave_for_child,
+        all_meet(current & works_without_parental_leave),
         all_meet(
-            works_without_parental_leave | (adult & on_parental_leave & within_limit)
+            current & (works_without_parental_leave | (adult & on_parental_leave))
         ),
     )
+    # Regs 14(3)(d) and 15(3)(c) require outside work only for the
+    # placement. Fostering pay can meet reg 17 for an own child.
+    declined = adult & ~current
+    if period.start.year >= 2023 and np.any(declined):
+        fostering_pay = foster_parent & (person("self_employment_income", period) > 0)
+        only_fostering = person.benunit.any(declined) & ~person.benunit.any(
+            declined & ~fostering_pay
+        )
+        ordinary = where(
+            leave_for_child,
+            all_meet(meets_without_parental_leave),
+            all_meet(meets_without_parental_leave | (adult & on_parental_leave)),
+        )
+        qualifies |= (
+            ~person("is_looked_after_child", period) & only_fostering & ordinary
+        )
+    return qualifies
