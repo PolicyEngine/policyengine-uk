@@ -94,6 +94,30 @@ def test_elect_only_if_the_couple_saves_after_gift_aid(gift, expected):
     assert values(sim, "income_tax") == pytest.approx(expected, abs=0.01)
 
 
+def test_comparisons_only_calculate_shortfalls_for_donor_households(monkeypatch):
+    landlord = dict(
+        property_income=900, property_rental_income=900, property_finance_costs=600
+    )
+    sim = simulate(
+        2026,
+        [[{**landlord, GIFT: gift}, {WAGES: 20000}] for gift in (1000, 0)],
+        married=True,
+    )
+    formula = sim.tax_benefit_system.variables["gift_aid_charge"].get_formula()
+    original = formula.__globals__["section_425_tax"]
+    comparisons = []
+
+    def record(person, period, income_tax):
+        if person.simulation is not sim:
+            comparisons.append(set(person.ids))
+        return original(person, period, income_tax)
+
+    monkeypatch.setitem(formula.__globals__, "section_425_tax", record)
+    values(sim, "income_tax")
+    assert comparisons
+    assert all(ids == {"p0_0", "p0_1"} for ids in comparisons)
+
+
 def test_uk_dividend_credit_only_affects_gift_aid_before_abolition():
     # 10% of gross covers gifts of 40% of gross through 5 April 2016.
     sim = simulate(

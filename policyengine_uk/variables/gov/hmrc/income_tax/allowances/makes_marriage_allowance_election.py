@@ -17,6 +17,7 @@ from policyengine_uk.utils.supplied_inputs import is_supplied_input, set_model_v
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances.uses_property_allowance import (
     INDEPENDENT_OF_ROUTE,
     ROUTE_INPUTS,
+    compared_gift_aid_charge,
     hold_gains_fixed,
 )
 
@@ -98,8 +99,8 @@ def tax_position(
         # private counterfactuals must compare formula tax at each allowance
         # cut. Deletion only changes the branch's private storage.
         branch.delete_arrays(COMPARED_TAX, period)
-        has_gifts = (held["gift_aid"] > 0).any()
-        if has_gifts:
+        donors = held["gift_aid"] > 0
+        if donors.any():
             hold_gains_fixed(branch, period)
         election = "makes_marriage_allowance_election"
         proposed = {"marriage_allowance_relinquished": relinquished}
@@ -122,9 +123,9 @@ def tax_position(
         population = branch.populations["person"]
         result = {variable: population(variable, period) for variable in BRANCH_OUTPUTS}
         # Either spouse's change in tax can be offset by their own shortfall.
-        if has_gifts:
-            result[COMPARED_TAX] = result[COMPARED_TAX] + population(
-                "gift_aid_charge", period
+        if donors.any():
+            result[COMPARED_TAX] = result[COMPARED_TAX] + compared_gift_aid_charge(
+                branch, period, donors
             )
         return result
     finally:

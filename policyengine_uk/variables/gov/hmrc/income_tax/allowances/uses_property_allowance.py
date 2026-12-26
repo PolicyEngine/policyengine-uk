@@ -144,6 +144,15 @@ def hold_gains_fixed(branch, period):
             )
 
 
+def compared_gift_aid_charge(branch, period, donors):
+    """Keep the whole household for the election, but omit non-donor homes."""
+    if not donors.any():
+        return branch.populations["person"].empty_array()
+    with household_subset(branch, "compared_donors", donors) as homes:
+        person = homes.simulation.populations["person"]
+        return homes.expand(person("gift_aid_charge", period))
+
+
 def with_route(
     households,
     name,
@@ -171,14 +180,9 @@ def with_route(
         name += "_"
     branch = simulation.get_branch(name)
     try:
-        has_gifts = (inputs["gift_aid"] > 0).any()
-        if has_gifts:
+        donors = households.take(inputs["gift_aid"]) > 0
+        if donors.any():
             hold_gains_fixed(branch, period)
-        elif "income_tax" in variables:
-            # The unbounded comparison reads the whole tax, including Gift Aid.
-            branch.set_input(
-                "gift_aid_charge", period, branch.populations["person"].empty_array()
-            )
         compare_route(
             branch,
             period,
@@ -188,10 +192,17 @@ def with_route(
             fixed=fixed,
         )
         person = branch.populations["person"]
+        # The full tax can also read the charge indirectly via benefits.
+        # Cache it after fixing the route so those reads use the same choice.
+        if "income_tax" in variables:
+            charge = compared_gift_aid_charge(branch, period, donors)
+            branch.get_holder("gift_aid_charge").put_in_cache(
+                charge, period, branch.branch_name, derived=True
+            )
         return [
             households.expand(
-                person.empty_array()
-                if variable == "gift_aid_charge" and not has_gifts
+                compared_gift_aid_charge(branch, period, donors)
+                if variable == "gift_aid_charge"
                 else person(variable, period)
             )
             for variable in variables
