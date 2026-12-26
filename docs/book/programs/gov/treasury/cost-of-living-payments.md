@@ -219,7 +219,7 @@ Under the Social Security (Additional Payments) Acts 2022 and 2023, the
 Secretary of State and HMRC pay the means-tested payment to each "person",
 meaning an individual or a couple (section 1(6) of the 2022 Act, section 1(9)
 of the 2023 Act), and the Secretary of State pays the disability payment to
-each individual (section 5(1)). Three variables model these payments:
+each individual (section 5(1)). These variables model the payments:
 
 - `cost_of_living_means_tested_payment` (benefit unit) pays
   `means_tested_households.amount` to a benefit unit with any of
@@ -230,6 +230,8 @@ each individual (section 5(1)). Three variables model these payments:
   Parliament set that minimum at £26 for 2022-23 (section 2(2) of the 2022
   Act) and set none for 2023-24 (section 3(1) of the 2023 Act). A unit with
   both a benefit and a tax credit gets one payment.
+- `cost_of_living_payment_february_2023_award` (benefit unit) is an optional
+  input for the first 2023-24 payment, described below.
 - `cost_of_living_disability_payment` (person) pays `disabled.amount` to a
   person with any of `disabled.qualifying_benefits`.
 - `cost_of_living_support_payment` (household) adds both over the
@@ -243,13 +245,28 @@ gets two disability payments. The strands stack: a pensioner on Pension
 Credit and Attendance Allowance with a Winter Fuel Payment collects all
 three.
 
-The model holds yearly amounts, so it tests receipt of each benefit and tax
-credit over the year rather than in the month ending with each qualifying
-day, and compares each tax credit's yearly award with the £26 minimum. It
-has no variables for the other disability benefits that Parliament listed
-in section 5(2) (constant attendance allowance and the mobility
-supplement), so it pays no disability
-payment to someone who gets only those.
+The first of the three 2023-24 payments, £301, goes to a benefit unit with an
+award in the month ending on 25 February 2023 (section 1 of the 2023 Act and
+[SI 2023/361](https://www.legislation.gov.uk/uksi/2023/361/made)), before the
+year starts. `means_tested_households.decided_before_year` holds that amount,
+and `cost_of_living_payment_february_2023_award`, entered for 2023, says
+whether the benefit unit had such an award:
+
+| Award in 2023-24 | Not entered | `HAD_NO_AWARD` | `HAD_AWARD` |
+|---|---:|---:|---:|
+| Yes | £900 | £599 | £900 |
+| No | £0 | £0 | £301 |
+
+With nothing entered, the model assumes that a benefit unit with an award in
+2023-24 had one in February 2023 too, and that one without did not. It takes
+no account of benefits, income or anything else entered for 2022.
+
+Otherwise, the model holds yearly amounts, so it tests receipt of each benefit
+and tax credit over the year rather than in the month ending with each
+qualifying day, and compares each tax credit's yearly award with the £26
+minimum. It has no variables for the other disability benefits that Parliament
+listed in section 5(2) (constant attendance allowance and the mobility
+supplement), so it pays no disability payment to someone who gets only those.
 
 ## References
 
