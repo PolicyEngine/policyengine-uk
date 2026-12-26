@@ -102,7 +102,7 @@ class is_housing_benefit_benefit_cap_exempt_specified_benefit(Variable):
         # Benefit (General) Regulations 2006 reg. 4), as the cap rate counts
         # them (has_sixteen_year_old_dependant).
         child_or_young_person = person(
-            "is_child_or_young_person_for_legacy_benefits", period
+            "is_child_or_young_person_for_housing_benefit", period
         )
         young_person = child_or_young_person & person(
             "is_qualifying_young_person_for_child_benefit", period
