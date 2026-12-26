@@ -2,8 +2,8 @@
 
 SSI 2019/324: regulation 4 (aged 16 to 18; under 20 from 16 November 2025),
 regulation 5 (208 hours over 13 weeks, 16 a week), regulation 6 (a cared-for
-person with a qualifying disability benefit), regulation 7 (not with a carer
-benefit for that care) and regulation 12 (the amount).
+person with a qualifying disability benefit), regulation 7 (carer benefit
+receipt and claims) and regulation 12 (the amount).
 """
 
 import numpy as np
@@ -231,4 +231,19 @@ def test_care_must_span_ten_weeks():
     people.append(carer(hours=16))
     np.testing.assert_allclose(
         grants(2026, people), [0, 0, 405.10, 405.10, 405.10], atol=0.01
+    )
+
+
+def test_timed_carer_benefits_and_claims():
+    # One week paid before the qualifying period alone does not bar a grant.
+    people = [
+        carer(
+            19, 16, carer_support_payment=86.45, young_carer_grant_carer_benefit_bar=s
+        )
+        for s in ("CLEAR", "RECEIPT", "UNKNOWN")
+    ]
+    people.append(carer(19, 16, young_carer_grant_carer_benefit_bar="CLAIM"))
+    people.append(carer(19, 16))
+    np.testing.assert_allclose(
+        grants(2026, people), [405.10, 0, 0, 0, 405.10], atol=0.01
     )

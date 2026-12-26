@@ -51,6 +51,11 @@ class young_carer_grant(Variable):
             | (person("carers_allowance_pre_overlap", period) > 0)
             | (person("carer_support_payment_pre_overlap", period) > 0)
         )
+        timing = person("young_carer_grant_carer_benefit_bar", period)
+        status = timing.possible_values
+        has_carer_benefit = where(
+            timing == status.UNKNOWN, has_carer_benefit, timing != status.CLEAR
+        )
         eligible = (
             (country == country.possible_values.SCOTLAND)
             & (age >= p.minimum_age)
