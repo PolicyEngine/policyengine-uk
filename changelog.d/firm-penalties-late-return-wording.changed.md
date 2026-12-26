@@ -1,0 +1,1 @@
+The firm fee table now says that the Welsh Revenue Authority and Revenue Scotland may reduce late return penalties for disclosure, and that the first Insurance Premium Tax penalties are counted once for each period.

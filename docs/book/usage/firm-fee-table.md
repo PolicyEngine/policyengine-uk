@@ -3070,8 +3070,8 @@ percentage are worked out from it.
 | `district_councils.street_trading_fixed_penalty` | Clerk of petty sessions (Northern Ireland courts) | flat | input: street trading fixed penalty notices in Northern Ireland (licence condition or failing to show the licence) | Northern Ireland | 2001-10-01 | Street Trading Act (Northern Ireland) 2001 Sch 1 para 4, revised text read 24 December 2026; in operation 1 October 2001 (SR 2001/164); Fines and Penalties (Northern Ireland) Order 1984 art 5 |
 
 Not coded from this check: the Scottish landfill and aggregates tax return penalties at
-6 and 12 months (the greater of £300 and 5% of the tax, or 100% where information is
-deliberately withheld), which need each case's tax; the Revenue Scotland daily
+12 months where information is deliberately withheld (the greater of £300 and 100% of the
+tax; the other penalties at 6 and 12 months are rows of the seventh check); the Revenue Scotland daily
 information penalty (up to £60 a day) and the Scottish council tax penalties of up to
 £500 for unoccupied homes, which are maxima; the £150 nuisance penalty for premises that
 are not business premises; the 75% early sum on a repeat animal health notice, which the
@@ -3152,10 +3152,10 @@ check, below, gives the detail.
 Built on 26 December 2026. This check went back to penalties the earlier checks had left
 open: provisions not read, start dates not found, and appeal wording not settled. Each sum
 and the person liable were read in the law. Where the law gives no start date, the row's
-description says how the date was chosen. One row was removed and the
-rows below were added. Three Insurance Premium Tax descriptions now say how to count a late
-return and a late payment for the same period, and seven Welsh and Scottish late return
-descriptions now say the penalty may be reduced for disclosure.
+description says how the date was chosen. One row was removed, ten were
+reworded and the rows below were added. The ten are three Insurance Premium Tax rows, which
+now say how to count a late return and a late payment for the same period, and five Welsh and
+two Scottish late return rows, which now say the penalty may be reduced for disclosure.
 
 | Row | Payee | Shape | Units | Nations | First in force | Source |
 |---|---|---|---|---|---|---|
@@ -3193,6 +3193,18 @@ descriptions now say the penalty may be reduced for disclosure.
 | `welsh_revenue_authority_penalties.ldt_late_return_6_months_minimum` | Welsh Revenue Authority | flat | input: landfill disposals tax returns still not made 6 months after the filing date, where 5% of the tax the return would have shown is £300 or less (£6,000 or less) | Wales | 2018-04-01 | Tax Collection and Management (Wales) Act 2016 (anaw 6) s.119(2); in force 1 April 2018 (SI 2018/33 art 3) |
 | `welsh_revenue_authority_penalties.ldt_late_return_12_months` | Welsh Revenue Authority | rate | input: landfill disposals tax that returns still not made 12 months after the filing date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds | Wales | 2018-04-01 | Tax Collection and Management (Wales) Act 2016 (anaw 6) s.120(3); in force 1 April 2018 (SI 2018/33 art 3) |
 | `welsh_revenue_authority_penalties.ldt_late_return_12_months_minimum` | Welsh Revenue Authority | flat | input: landfill disposals tax returns still not made 12 months after the filing date, where 5% of the tax the return would have shown is £300 or less (£6,000 or less) | Wales | 2018-04-01 | Tax Collection and Management (Wales) Act 2016 (anaw 6) s.120(3); in force 1 April 2018 (SI 2018/33 art 3) |
+| `revenue_scotland_penalties.lbtt_late_return_6_months` | Revenue Scotland | rate | input: lBTT that returns still not made 6 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds | Scotland | 2015-04-01 | Revenue Scotland and Tax Powers Act 2014 (asp 16) s.162(2), revised text read 26 December 2026; in force 1 April 2015 (SSI 2015/110) |
+| `revenue_scotland_penalties.lbtt_late_return_6_months_minimum` | Revenue Scotland | flat | input: lBTT returns still not made 6 months after the penalty date, where 5% of the tax the return would have shown is £300 or less (£6,000 or less) | Scotland | 2015-04-01 | Revenue Scotland and Tax Powers Act 2014 (asp 16) s.162(2), revised text read 26 December 2026; in force 1 April 2015 (SSI 2015/110) |
+| `revenue_scotland_penalties.lbtt_late_return_12_months` | Revenue Scotland | rate | input: lBTT that returns still not made 12 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds | Scotland | 2015-04-01 | Revenue Scotland and Tax Powers Act 2014 (asp 16) s.163(3), revised text read 26 December 2026; in force 1 April 2015 (SSI 2015/110) |
+| `revenue_scotland_penalties.lbtt_late_return_12_months_minimum` | Revenue Scotland | flat | input: lBTT returns still not made 12 months after the penalty date, where 5% of the tax the return would have shown is £300 or less (£6,000 or less) | Scotland | 2015-04-01 | Revenue Scotland and Tax Powers Act 2014 (asp 16) s.163(3), revised text read 26 December 2026; in force 1 April 2015 (SSI 2015/110) |
+| `revenue_scotland_penalties.slft_late_return_6_months` | Revenue Scotland | rate | input: scottish landfill tax that returns still not made 6 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds | Scotland | 2015-04-01 | Revenue Scotland and Tax Powers Act 2014 (asp 16) s.166(2), revised text read 26 December 2026; in force 1 April 2015 (SSI 2015/110) |
+| `revenue_scotland_penalties.slft_late_return_6_months_minimum` | Revenue Scotland | flat | input: scottish landfill tax returns still not made 6 months after the penalty date, where 5% of the tax the return would have shown is £300 or less (£6,000 or less) | Scotland | 2015-04-01 | Revenue Scotland and Tax Powers Act 2014 (asp 16) s.166(2), revised text read 26 December 2026; in force 1 April 2015 (SSI 2015/110) |
+| `revenue_scotland_penalties.slft_late_return_12_months` | Revenue Scotland | rate | input: scottish landfill tax that returns still not made 12 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds | Scotland | 2015-04-01 | Revenue Scotland and Tax Powers Act 2014 (asp 16) s.167(3), revised text read 26 December 2026; in force 1 April 2015 (SSI 2015/110) |
+| `revenue_scotland_penalties.slft_late_return_12_months_minimum` | Revenue Scotland | flat | input: scottish landfill tax returns still not made 12 months after the penalty date, where 5% of the tax the return would have shown is £300 or less (£6,000 or less) | Scotland | 2015-04-01 | Revenue Scotland and Tax Powers Act 2014 (asp 16) s.167(3), revised text read 26 December 2026; in force 1 April 2015 (SSI 2015/110) |
+| `revenue_scotland_penalties.sat_late_return_6_months` | Revenue Scotland | rate | input: scottish aggregates tax that returns still not made 6 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds | Scotland | 2026-04-01 | Revenue Scotland and Tax Powers Act 2014 (asp 16) s.166(2), revised text read 26 December 2026; aggregates tax added from 1 April 2026 (SSI 2026/84 reg 2(c)) |
+| `revenue_scotland_penalties.sat_late_return_6_months_minimum` | Revenue Scotland | flat | input: scottish aggregates tax returns still not made 6 months after the penalty date, where 5% of the tax the return would have shown is £300 or less (£6,000 or less) | Scotland | 2026-04-01 | Revenue Scotland and Tax Powers Act 2014 (asp 16) s.166(2), revised text read 26 December 2026; aggregates tax added from 1 April 2026 (SSI 2026/84 reg 2(c)) |
+| `revenue_scotland_penalties.sat_late_return_12_months` | Revenue Scotland | rate | input: scottish aggregates tax that returns still not made 12 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds | Scotland | 2026-04-01 | Revenue Scotland and Tax Powers Act 2014 (asp 16) s.167(3), revised text read 26 December 2026; aggregates tax added from 1 April 2026 (SSI 2026/84 reg 2(c)) |
+| `revenue_scotland_penalties.sat_late_return_12_months_minimum` | Revenue Scotland | flat | input: scottish aggregates tax returns still not made 12 months after the penalty date, where 5% of the tax the return would have shown is £300 or less (£6,000 or less) | Scotland | 2026-04-01 | Revenue Scotland and Tax Powers Act 2014 (asp 16) s.167(3), revised text read 26 December 2026; aggregates tax added from 1 April 2026 (SSI 2026/84 reg 2(c)) |
 
 **How appeal words and reductions are read.**
 
@@ -3204,8 +3216,10 @@ descriptions now say the penalty may be reduced for disclosure.
 **Limits to note.**
 
 - The Welsh visitor levy applies only where a council introduces it. The rows start on 1 April 2027, the day it starts in Cardiff, which comes from the Welsh Government's page on which councils charge the levy and not from the law. No penalty arises on that first day.
+- The Welsh and Scottish penalties at 6 and 12 months start in the table when the law does, but none can arise until that long after the first filing dates.
+- Scottish penalties for one return that are worked out from the tax cannot together be more than the tax (Revenue Scotland and Tax Powers Act 2014 s.159(3)). The rows do not apply that limit.
 - Start dates the law does not give. Neither vaping provision (Finance Act 2026 ss.125 and 126) states one. The rows start on 1 October 2026, when new products must be stamped and the duty the lost stamp sum is worked from begins. Older stock counts only from 1 April 2027. The £60 for a missing business date starts on 6 April 2026, the day after the first tax year it covers ends. The share scheme rows start on 7 July 2015, the first day a return for 2014-15 could be late.
-- The £11 for a lost or unused vaping stamp is five times the £2.20 duty, so it needs changing if the duty changes. It is not verified for a stamp lost before 1 October 2026.
+- The £11 for a lost or unused vaping stamp is five times the £2.20 duty, so it needs changing if the duty changes. A stamp lost between April and September 2026 may already owe it, because the duty to stamp began on 1 April 2026; the row does not count those.
 - No rule on how HMRC assesses the two vaping penalties was found in Part 4 of the Finance Act 2026. The Act does give a right of appeal against them.
 - For the soft drinks industry levy, Finance Act 2017 Sch 9 para 2(1) refers to a requirement under section 53(2)(a), but the power to direct a person to keep records is in section 53(3)(a). The £200 a day row reads the paragraph as meaning that power.
 - The £60 covers sole traders and partnerships only. The law counts failures and does not say whether two dates missing from one return are one failure or two, so enter the penalties charged.
@@ -3219,6 +3233,7 @@ descriptions now say the penalty may be reduced for disclosure.
 - The £5,000 and £10,000 penalties for a relevant individual of a tax adviser (Finance Act 2026 s.235): the individual is liable, not the business.
 - The daily and inaccurate return penalties for a registered pension scheme return (Finance Act 2004 s.257(2) and (4)), which are maxima.
 - The Welsh penalties for a return still missing after 12 months where information is deliberately withheld (Tax Collection and Management (Wales) Act 2016 ss.120(2) and 120F(3)): £300 or a greater sum of up to 95% of the tax, so a range.
+- The Scottish penalties for a return still missing after 12 months where information is deliberately withheld (Revenue Scotland and Tax Powers Act 2014 ss.163(2) and 167(2)): the greater of 100% of the tax and £300, a higher share that depends on behaviour.
 
 ### Changes made by 2026 instruments
 
@@ -3237,8 +3252,8 @@ table. The old sums stay for earlier years, and the new ones apply from the date
 
 **The marine rate is worked out, not printed.** The regulations raise £155 by the rise in
 the consumer prices index over the year to September 2026, rounded to the nearest £1. The
-Office for National Statistics index rose from 139.3 to 144.1, or 3.5%, which gives £160.
-Later rises are not entered.
+Office for National Statistics index rose from 139.3 to 144.1, published as 3.5%. Both the
+index and the published rate give £160. Later rises are not entered.
 
 **England waste carriers.** Registration in England gives way to environmental permits and
 registered exemptions on 22 July 2027. The old rules go on applying to a business while its
@@ -3339,8 +3354,7 @@ chooses, or a person is liable, it is documented. These parts are not coded:
   night noise penalty for licensed premises (both go to a person, not the business),
   and Natural Resources Wales WEEE, batteries, shipment, UK ETS and species charges
   (the sums are in a PDF that was not opened, and the NRW site refused). Also not
-  coded within built items: the penalties at 6 and 12 months for a late LBTT return
-  (those for LTT and LDT are rows of the seventh check) and the Scottish assessor penalties for property on the roll (each the
+  coded within built items: the Scottish assessor penalties for property on the roll (each the
   greater of a sum and a share of the tax or rateable value), the driver's £130
   Lorry Control penalty, individuals' sums in the marine penalties, daily penalties
   that are maxima, the cap on the rating information daily penalty (the firm
