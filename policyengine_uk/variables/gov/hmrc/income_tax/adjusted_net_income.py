@@ -13,8 +13,8 @@ class adjusted_net_income(Variable):
         "when calculating the income charged to tax. If you override adjusted "
         "net income for anyone, enter it for everyone for that year. The "
         "model cannot distinguish an omitted entry from an explicit zero. "
-        "Either gives no low earner’s pension payment when employment "
-        "income exceeds relieved net pay contributions."
+        "Either gives no low earner’s pension payment when any income "
+        "is left after the contributions."
     )
     definition_period = YEAR
     reference = dict(

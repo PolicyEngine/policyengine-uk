@@ -5,7 +5,7 @@ from policyengine_uk.utils.child_benefit import (
 )
 from policyengine_uk.utils.household_subset import household_subset
 from policyengine_uk.utils.rank_members import rank_members
-from policyengine_uk.utils.supplied_inputs import supplied_input
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.utils.income_tax import (
     add_with_statutory_marriage_allowance,
     employee_pension_relief,
@@ -33,6 +33,17 @@ CHOICES = (
     "makes_marriage_allowance_election",
     "marriage_allowance_relinquished",
     "uses_property_allowance",
+)
+
+
+INCOME_AND_TAX_TOTALS = (
+    "adjusted_net_income",
+    "net_income",
+    "net_income_before_trade_loss_relief",
+    "non_savings_income_after_allowances",
+    "earned_taxable_income",
+    "earned_income_tax",
+    "income_tax_pre_charges",
 )
 
 
@@ -377,13 +388,20 @@ class low_earners_pension_payment(Variable):
             # Without the relief, someone who gave up allowance could have kept it.
             | (person("marriage_allowance_relinquished", period) > 0)
         )
-        # A supplied income column fills omitted rows with zero (#3350).
-        # Do not infer a shortfall from that zero if pay remains.
-        adjusted = supplied_input(person, "adjusted_net_income", period)
-        if adjusted is not None:
-            may_be_paid = may_be_paid & (
-                (adjusted != 0) | (person("employment_income", period) <= contributions)
+        # A supplied total fills omitted rows with zero (#3350). Do not
+        # infer a shortfall from that zero while any income remains.
+        supplied_zero = np.zeros(person.count, dtype=bool)
+        for name in INCOME_AND_TAX_TOTALS:
+            value = person(name, period)
+            if is_supplied_input(person, name, period, value):
+                supplied_zero |= value == 0
+        if supplied_zero.any():
+            income = add(
+                person,
+                period,
+                parameters(period).gov.hmrc.income_tax.adjusted_net_income_components,
             )
+            may_be_paid = may_be_paid & (~supplied_zero | (income <= contributions))
         if not may_be_paid.any():
             return nil
         payment = nil

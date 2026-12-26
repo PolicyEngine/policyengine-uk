@@ -77,6 +77,13 @@ dividends first where that saves more tax. From 2027-28, wages take priority
 ([ITA 2007 s. 25](https://www.legislation.gov.uk/ukpga/2007/3/section/25)).
 Step 3 does not model that earlier choice for the hypothetical contribution.
 
+If you override an income or tax total for anyone, enter it for everyone
+for that year. Missing entries read as zero. For adjusted net income, net
+income before or after trade loss relief, non-savings income after allowances,
+earned taxable income, earned income tax and income tax before charges,
+a supplied zero prevents a payment when any income remains after net pay
+contributions. A calculated zero does not trigger this restriction.
+
 The original section 193A limited eligibility to income at or below the
 Personal Allowance and treated the payment as earnings.
 [SI 2026/671](https://www.legislation.gov.uk/uksi/2026/671/made) replaced

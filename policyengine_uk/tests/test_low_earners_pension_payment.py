@@ -596,3 +596,55 @@ def test_penny_either_side_of_higher_rate_after_net_pay(pay):
     assert simulate(2025, [person]).calculate(PAYMENT, 2025)[0] == pytest.approx(
         0, abs=0.01
     )
+
+
+@pytest.mark.parametrize(
+    "region, person, name, own",
+    [
+        (
+            "LONDON",
+            worker(5_000, 5_000, private_pension_income=40_000),
+            "adjusted_net_income",
+            40_000,
+        ),
+        (
+            "LONDON",
+            worker(12_570, 12_570, property_income=30_000),
+            "adjusted_net_income",
+            30_000,
+        ),
+        (
+            "LONDON",
+            worker(0, 3_000, self_employment_income=30_000),
+            "adjusted_net_income",
+            27_000,
+        ),
+        *[
+            (region, person, name, amount)
+            for region, person, gross, taxable in [
+                ("LONDON", worker(30_000), 30_000, 16_830),
+                ("WALES", worker(60_000, 50_000), 60_000, 0),
+            ]
+            for name, amount in [
+                ("net_income", gross),
+                ("net_income_before_trade_loss_relief", gross),
+                ("non_savings_income_after_allowances", taxable),
+                ("earned_taxable_income", taxable),
+            ]
+        ],
+        ("WALES", worker(60_000, 50_000), "earned_income_tax", 0),
+        ("WALES", worker(60_000, 50_000), "income_tax_pre_charges", 0),
+    ],
+)
+def test_supplied_totals_when_income_remains(region, person, name, own):
+    # All the contributions save at least basic rate tax. An omitted
+    # value reads as zero when someone else supplies the column (#3350).
+    people = [
+        person,
+        {**person, name: 0},
+        {**person, name: own},
+        worker(20_000, 0, **{name: 20_000}),
+    ]
+    homes = [[f"person_{i}"] for i in range(len(people))]
+    payment = simulate(2025, people, region, households=homes).calculate(PAYMENT, 2025)
+    assert payment[:3] == pytest.approx([0, 0, 0], abs=0.01)
