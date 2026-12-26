@@ -266,7 +266,7 @@ def foster_family_meets_conditions(
         ),
     )
     # Regs 14(3)(d) and 15(3)(c) require outside work only for the
-    # placement. Fostering pay can meet reg 17 for an own child.
+    # placement. A profit from fostering can meet reg 17 for an own child.
     declined = adult & ~current
     if period.start.year >= 2023 and np.any(declined):
         start_up = person("tax_free_childcare_self_employment_start_up_period", period)

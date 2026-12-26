@@ -623,6 +623,7 @@ def test_outside_work_answer_is_local_to_one_family_in_shared_home():
 
 @pytest.mark.parametrize("pay,expected", [(100_000, 4272.44), (100_000.01, 0)])
 def test_own_child_limit_includes_fostering_pay(pay, expected):
+    # The profit left after qualifying care relief, as the input asks.
     carer = adult(0, ONLY_FOSTERING, {"self_employment_income": pay})
     family = [carer, three(2031, FOSTERED), three(2031)]
     assert award(2031, family)[0] == pytest.approx([0, 0, expected], abs=0.01)
