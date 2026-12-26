@@ -4,6 +4,7 @@ from policyengine_uk.utils.dates import (
     grid_month,
     yyyymmdd_to_grid_months,
 )
+from policyengine_uk.utils.uc_award_periods import averaged_over_the_year
 
 
 class best_start_foods(Variable):
@@ -14,7 +15,8 @@ class best_start_foods(Variable):
         "route for children in families without access to public funds. "
         "The model prorates age-based rates over the fiscal year using the "
         "child's birth date. It treats annual qualifying circumstances as "
-        "representative throughout and accepts paid pregnancy weeks. An "
+        "representative throughout, except in 2021-22, when it counts only the "
+        "months with an award of Universal Credit, and accepts paid pregnancy weeks. An "
         "estimated delivery date can extend the higher rate after a "
         "premature birth. The scheme began on 12 August 2019, and the model "
         "reads each year's rates and income limits on 30 April. It leaves out the "
@@ -82,8 +84,11 @@ class best_start_foods(Variable):
         pregnancy_weeks = clip(
             person("best_start_foods_pregnancy_paid_weeks", period), 0, WEEKS_IN_YEAR
         )
-        return (
+        amount = (
             scotland
             * p.basic_rate
             * (child_weeks * (regular | no_public_funds) + pregnancy_weeks * regular)
+        )
+        return averaged_over_the_year(
+            person, period, parameters, "best_start_foods", amount
         )
