@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.scottish_child_payment import annual_scottish_child_payment
+from policyengine_uk.utils.uc_award_periods import split_year, weeks_with_award
 from policyengine_uk.variables.gov.hmrc.tax_free_childcare._top_up import (
     UNIVERSAL_CREDIT_AWARDS,
 )
@@ -75,6 +76,12 @@ class forgoes_universal_credit_for_tax_free_childcare(Variable):
             )
             * scp.qualifying_benefits.universal_credit
         )
+        # An award for some months of the year brings it only for those weeks.
+        periods = split_year(benunit, period, parameters)
+        if periods is not None:
+            awarded = [amount > 0 for _, amount in periods]
+            weeks = weeks_with_award(awarded, period.start.year)
+            scp_from_claim = scp_from_claim * weeks / WEEKS_IN_YEAR
         top_up = add(benunit, period, ["tax_free_childcare_without_universal_credit"])
         esa_payable = person("esa_income_payable_share", period) > 0
         esa_award = benunit.sum(person("esa_income_reported", period) * esa_payable)

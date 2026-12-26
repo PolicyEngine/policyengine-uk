@@ -1,12 +1,14 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.uc_assessment_periods import assessment_period_values
 from policyengine_uk.variables.gov.dwp.universal_credit.income.uc_earned_income import (
+    pence,
     uc_earned_income_by_assessment_period,
 )
 
 
 def reductions_by_assessment_period(benunit, period, parameters, rates):
-    """The taper's reduction in each assessment period, before unearned income.
+    """The taper's reduction in each assessment period, before unearned income,
+    in whole pence.
 
     The periods share the year's uc_earned_income, supplied or calculated, as
     the earned income above their own work allowances does.
@@ -14,45 +16,51 @@ def reductions_by_assessment_period(benunit, period, parameters, rates):
     earned = benunit("uc_earned_income", period)
     excesses = uc_earned_income_by_assessment_period(benunit, period, parameters)
     total = sum(excesses)
-    return [
-        rate
-        * where(
-            total > 0,
-            earned * excess / where(total > 0, total, 1),
-            earned / len(excesses),
+    shares = [
+        pence(
+            where(
+                total > 0,
+                earned * excess / where(total > 0, total, 1),
+                earned / len(excesses),
+            )
         )
-        for rate, excess in zip(rates, excesses)
+        for excess in excesses
+    ]
+    # Whole numbers throughout, so that 55% of 2,323.10, or 1,277.705, is
+    # 1,277.71 and never a hair below the half penny.
+    millionths = [round(float(rate) * 1_000_000) for rate in rates]
+    return [
+        (2 * share.astype(np.int64) * rate + 1_000_000) // 2_000_000
+        for rate, share in zip(millionths, shares)
     ]
 
 
 def maximum_by_assessment_period(benunit, period, parameters):
-    """The year's maximum amount in each assessment period. A temporary
-    increase of the standard allowance is in the first periods only, as in
-    uc_standard_allowance; the rest is the same in each."""
+    """The year's maximum amount in each assessment period, in whole pence. A
+    temporary increase of the standard allowance is in the first periods only,
+    as in uc_standard_allowance; the rest is the same in each."""
     maximum = benunit("uc_maximum_amount", period)
     increase = parameters(
         period
     ).gov.dwp.universal_credit.standard_allowance.temporary_increase
     temporary = min_(maximum, increase.amount * increase.months)
     return [
-        (maximum - temporary) / MONTHS_IN_YEAR
-        + (temporary / increase.months if number < increase.months else 0)
+        pence(
+            (maximum - temporary) / MONTHS_IN_YEAR
+            + (temporary / increase.months if number < increase.months else 0)
+        )
         for number in range(MONTHS_IN_YEAR)
     ]
 
 
-def pence(amount):
-    """Whole pence; half a penny or more counts as a penny (reg. 6(1); in
-    Northern Ireland reg. 7(1) of SR 2016/216)."""
-    return np.floor(np.asarray(amount, dtype=float) * 100 + 0.5)
+def assessment_periods(benunit, period, parameters):
+    """The maximum amount and what income leaves of it, the award, in each
+    assessment period, as pairs in whole pence, or None in a year whose rules
+    and maximum amount stay the same throughout.
 
-
-def awards_by_assessment_period(benunit, period, parameters):
-    """What income leaves of the maximum amount in each assessment period, or
-    None in a year whose rules and maximum amount stay the same throughout.
-
-    A period in which income reaches the maximum amount to the penny leaves
-    exactly nothing, so that no award of 0.001 opens or closes other help.
+    The earnings, the deduction and the maximum amount are each rounded to the
+    penny before the next step, so a period in which income reaches the
+    maximum amount leaves exactly nothing.
     """
     p = parameters(period).gov.dwp.universal_credit
     rates = assessment_period_values(
@@ -61,13 +69,9 @@ def awards_by_assessment_period(benunit, period, parameters):
     increase = p.standard_allowance.temporary_increase
     if len(set(rates)) == 1 and increase.months in (0, MONTHS_IN_YEAR):
         return None
-    unearned = benunit("uc_unearned_income", period) / MONTHS_IN_YEAR
+    unearned = pence(benunit("uc_unearned_income", period) / MONTHS_IN_YEAR)
     return [
-        where(
-            pence(reduction + unearned) >= pence(maximum),
-            0,
-            maximum - (reduction + unearned),
-        )
+        (maximum, max_(maximum - reduction - unearned, 0))
         for maximum, reduction in zip(
             maximum_by_assessment_period(benunit, period, parameters),
             reductions_by_assessment_period(benunit, period, parameters, rates),
@@ -85,8 +89,8 @@ class uc_income_reduction(Variable):
         "2021-22 the taper is 63% for seven assessment periods and 55% for "
         "the five that end on or after 24 November 2021, with the year's "
         "income spread evenly and the £20 uplift in the maximum amount of the "
-        "first six periods only, and each period is tested "
-        "on its own. In other years the whole year's income is tested "
+        "first six periods only. Each period is tested on its own, in whole "
+        "pence. In other years the whole year's income is tested "
         "against the whole year's maximum amount."
     )
     definition_period = YEAR
@@ -103,9 +107,9 @@ class uc_income_reduction(Variable):
         # Regulation 22 tests each assessment period, so earnings that leave
         # nothing before the change can leave an award after it, and a reform
         # that keeps one taper all year still meets two maximum amounts.
-        awards = awards_by_assessment_period(benunit, period, parameters)
-        if awards is not None:
-            return maximum_credit - sum(awards)
+        periods = assessment_periods(benunit, period, parameters)
+        if periods is not None:
+            return maximum_credit - sum(award for _, award in periods) / 100
         rate = parameters(period).gov.dwp.universal_credit.means_test.reduction_rate
         earned_income = benunit("uc_earned_income", period)
         unearned_income = benunit("uc_unearned_income", period)
