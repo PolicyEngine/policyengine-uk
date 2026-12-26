@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dfe.maintenance_loans.maintenance_loan_student_own_pay import (
+    without_own_pay,
+)
 
 
 class maintenance_loan_sponsor_income(Variable):
@@ -7,7 +10,8 @@ class maintenance_loan_sponsor_income(Variable):
     label = "Maintenance loan sponsor income"
     documentation = (
         "Proxy sponsor income used for maintenance loan assessment. "
-        "This captures the selected sponsor benefit unit's income."
+        "This captures the selected sponsor benefit unit's income, "
+        "without the student's own pay where the student is in that benefit unit."
     )
     definition_period = YEAR
     unit = GBP
@@ -34,5 +38,15 @@ class maintenance_loan_sponsor_income(Variable):
 
         sponsor_income = where(second_eligible, second_income, head_income)
         has_sponsor = in_higher_education & (head_eligible | second_eligible)
+        in_sponsor_benunit = where(
+            second_eligible,
+            person.benunit.any(second_candidate),
+            person.benunit.any(head_candidate),
+        )
+        sponsor_income = where(
+            in_sponsor_benunit,
+            without_own_pay(person, period, sponsor_income),
+            sponsor_income,
+        )
 
         return where(has_sponsor, sponsor_income, 0)
