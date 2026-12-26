@@ -177,15 +177,16 @@ def test_dropped_when_matches_the_domestic_rates_abolition_formulas(shipped):
     switch = "gov.contrib.abolish_domestic_rates"
     tax_totals = ("gov_tax", "household_tax", "pre_budget_change_household_tax")
     for total in tax_totals:
-        assert shipped.dropped(total, [switch]) == {"domestic_rates"}
-        assert shipped.dropped(total, [council_tax, switch]) == (
-            shipped.dropped(total, [council_tax]) | {"domestic_rates"}
+        # A geographical reform changes the charge inside the component.
+        assert shipped.dropped(total, [switch]) == set()
+        assert shipped.dropped(total, [council_tax, switch]) == shipped.dropped(
+            total, [council_tax]
         )
-        assert set(shipped.components(total)) - set(
+        assert "domestic_rates_payable" in shipped.components(total, [switch])
+        assert set(shipped.components(total)) == set(
             shipped.components(total, [switch])
-        ) == {"domestic_rates"}
-    # The switch leaves benefits alone: the model does not calculate a rate
-    # rebate or Rate Relief award that could go with the bill.
+        )
+    # Only the rates portion of reported support is withdrawn.
     for total in ("gov_spending", "household_benefits"):
         assert shipped.dropped(total, [switch]) == set()
 
