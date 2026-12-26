@@ -47,18 +47,20 @@ def test_a_balance_grows_like_the_other_household_debts():
         # The cap binds in both years: 900 x 1.0400 = 936.
         (900, 900, 936),
         # It binds in 2025-26 only: 940 x 1.0400 = 977.60 is over 955.35.
-        (940, 940, 955.35),
+        (940, 940, 948),
         # A balance of zero does not cap repayments, in either year.
-        (0, 1_037.70, 955.35),
+        (0, 1_032, 948),
         # Nor does leaving the balance out.
-        (None, 1_037.70, 955.35),
+        (None, 1_032, 948),
     ],
 )
 def test_the_repayment_cap_grows_with_the_balance(
     balance, repayment_2025, repayment_2026
 ):
     """Plan 2 on 40,000 a year, before the cap: 9% x (40,000 - 28,470) =
-    1,037.70 in 2025-26 and 9% x (40,000 - 29,385) = 955.35 in 2026-27."""
+    1,037.70 in 2025-26 and 9% x (40,000 - 29,385) = 955.35 in 2026-27. Payroll
+    takes a twelfth each month, in whole pounds: 12 x 86 = 1,032 and 12 x 79 =
+    948."""
     balances = {} if balance is None else {"student_loan_balance": {2025: balance}}
     simulation = household(
         {
@@ -79,7 +81,7 @@ def test_a_borrower_who_has_cleared_the_loan_needs_no_plan():
         "employment_income": {2025: 40_000, 2026: 40_000},
         "student_loan_balance": {2025: 900, 2026: 0},
     }
-    for plan, repayment in (("PLAN_2", 955.35), ("NONE", 0)):
+    for plan, repayment in (("PLAN_2", 948), ("NONE", 0)):
         simulation = household(
             {**person, "student_loan_plan": {2025: "PLAN_2", 2026: plan}}
         )
