@@ -1,0 +1,503 @@
+"""Student income in Universal Credit and Council Tax Reduction, over drawn
+families in the four nations and the councils with their own schemes.
+
+A reference written here from the regulations works out each family's payment
+in the twelve assessment periods, from what the model gives the same family
+with no student income: the award (UC Regs 2013 reg. 22) less each student's
+loan and grant for the period, less £110 (reg. 71), then the benefit cap (reg.
+81) and deductions for debts, which leave a penny (SI 2013/380 Sch. 6 para.
+3(1)(a)).
+"""
+
+import math
+from functools import lru_cache
+
+import numpy as np
+import pytest
+
+from policyengine_uk import Simulation
+
+FAMILIES = 120
+YEARS = [2023, 2026]
+PLACES = [
+    {"country": "ENGLAND", "region": "LONDON"},
+    {"country": "ENGLAND", "region": "NORTH_EAST"},
+    {"country": "ENGLAND", "region": "SOUTH_EAST", "local_authority": "OXFORD"},
+    {"country": "ENGLAND", "region": "LONDON", "local_authority": "MERTON"},
+    {"country": "ENGLAND", "region": "LONDON", "local_authority": "NEWHAM"},
+    {"country": "SCOTLAND", "region": "SCOTLAND"},
+    {"country": "WALES", "region": "WALES"},
+    {"country": "NORTHERN_IRELAND", "region": "NORTHERN_IRELAND"},
+]
+STUDENT_INPUTS = (
+    "student_loan_counted_for_benefits",
+    "student_grant_counted_for_benefits",
+    "uc_student_income_assessment_periods",
+)
+RESULTS = [
+    "uc_unearned_income",
+    "uc_income_reduction",
+    "universal_credit_pre_benefit_cap",
+    "uc_benefit_cap_reduction",
+    "uc_benefit_cap_reduction_after_floor",
+    "uc_deductions",
+    "universal_credit",
+    "council_tax_reduction_applicable_income",
+    "council_tax_reduction_tax_deduction",
+    "council_tax_reduction_working_age_applicable_income",
+    "council_tax_reduction_relevant_universal_credit_payments",
+    "simulated_council_tax_reduction_benunit",
+]
+
+
+def draw_families(year):
+    rng = np.random.default_rng(year)
+    families = []
+    for number in range(FAMILIES):
+        adults = int(rng.integers(1, 3))
+        # The model reads two adults 20 or more years apart as parent and child.
+        eldest = int(rng.integers(35, 60))
+        people = [
+            {
+                "age": eldest - int(rng.integers(0, 11)),
+                "employment_income": float(rng.choice([0, 0, 6_000, 14_000, 27_000])),
+                "spousal_maintenance_income": float(rng.choice([0, 0, 2_400.55])),
+                "student_loan_counted_for_benefits": float(
+                    rng.choice([0, 1_500, 6_000, 9_000.37, 14_000])
+                ),
+                "student_grant_counted_for_benefits": float(rng.choice([0, 0, 2_600])),
+                "uc_student_income_assessment_periods": int(rng.integers(0, 13)),
+            }
+            for _ in range(adults)
+        ]
+        if number % 6 == 0:
+            people[0]["employment_income_tax_paid"] = 200.0
+        people += [{"age": int(rng.integers(0, 15))} for _ in range(rng.integers(0, 4))]
+        families.append(
+            {
+                "people": people,
+                "benunit": {
+                    "would_claim_uc": True,
+                    "claims_all_entitled_benefits": True,
+                    "uc_housing_costs_element": float(
+                        rng.choice([0, 4_000, 9_000.19, 21_000])
+                    ),
+                    "uc_deduction_rate": float(rng.choice([0, 0, 0.1, 0.25])),
+                },
+                "household": {
+                    "council_tax": 1_800,
+                    "savings": 0,
+                    **PLACES[number % len(PLACES)],
+                },
+            }
+        )
+    return families
+
+
+def simulate(families, year, **benunit_inputs):
+    """``benunit_inputs`` gives a value for each family."""
+    people, benunits, households = {}, {}, {}
+    for number, family in enumerate(families):
+        members = [f"p{number}_{i}" for i in range(len(family["people"]))]
+        for name, person in zip(members, family["people"]):
+            people[name] = {key: {year: value} for key, value in person.items()}
+        extra = {name: float(values[number]) for name, values in benunit_inputs.items()}
+        for groups, key, inputs in (
+            (benunits, f"b{number}", {**family["benunit"], **extra}),
+            (households, f"h{number}", family["household"]),
+        ):
+            groups[key] = {
+                "members": members,
+                **{name: {year: value} for name, value in inputs.items()},
+            }
+    return Simulation(
+        situation={"people": people, "benunits": benunits, "households": households}
+    )
+
+
+def without_students(families, scale=0):
+    """The families with each loan and grant multiplied by ``scale``."""
+    return [
+        {
+            **family,
+            "people": [
+                {
+                    name: value * scale if name in STUDENT_INPUTS[:2] else value
+                    for name, value in person.items()
+                }
+                for person in family["people"]
+            ],
+        }
+        for family in families
+    ]
+
+
+@lru_cache(maxsize=None)
+def results(year, scale, everyone_in=None):
+    """``everyone_in`` puts every family in that place (a number in PLACES)."""
+    families = without_students(draw_families(year), scale)
+    if everyone_in is not None:
+        for family in families:
+            family["household"] = {**family["household"], **PLACES[everyone_in]}
+    sim = simulate(families, year)
+    names = [
+        *RESULTS,
+        "uc_maximum_amount",
+        "uc_benefit_cap",
+        "uc_benefit_cap_welfare_benefits",
+        "uc_childcare_element",
+        "uc_standard_allowance",
+        "benefit_cap_share_of_year_in_operation",
+        "forgoes_universal_credit_for_tax_free_childcare",
+        "oxford_council_tax_reduction",
+        "council_tax_reduction_universal_credit_award",
+    ]
+    return {name: np.array(sim.calculate(name, year)) for name in names}
+
+
+@pytest.fixture(scope="module", autouse=True)
+def release_results():
+    yield
+    results.cache_clear()
+
+
+def to_the_penny(amount):
+    """Reg. 6(1): half a penny or more counts as a penny."""
+    return math.floor(round(amount * 100, 6) + 0.5) / 100
+
+
+def reference_payment(family, plain, i):
+    """The year's award before the cap and payment, period by period, and the
+    child-free part of the reference: nothing is read from the model's
+    student income variables."""
+    month = {name: float(values[i]) / 12 for name, values in plain.items()}
+    award = month["universal_credit_pre_benefit_cap"]
+    other = month["uc_benefit_cap_welfare_benefits"] - award
+    demand = family["benunit"]["uc_deduction_rate"] * month["uc_standard_allowance"]
+    capped_share = plain["benefit_cap_share_of_year_in_operation"][i]
+    year_award = year_payment = 0
+    for number in range(12):
+        income = 0
+        for person in family["people"]:
+            periods = person.get("uc_student_income_assessment_periods", 0)
+            if number < periods:
+                amount = (
+                    person["student_loan_counted_for_benefits"]
+                    + person["student_grant_counted_for_benefits"]
+                )
+                income += to_the_penny(max(0, amount / periods - 110))
+        paid = max(0, award - income)
+        if income > 0 and to_the_penny(award) <= income:
+            paid = 0
+        year_award += paid
+        excess = max(0, other + paid - month["uc_benefit_cap"])
+        excess = max(0, excess - month["uc_childcare_element"])
+        paid -= min(paid, excess) * capped_share
+        year_payment += paid - min(demand, max(0, paid - 0.01))
+    return year_award, year_payment
+
+
+@pytest.mark.parametrize("year", YEARS)
+def test_awards_and_payments_follow_the_assessment_periods(year):
+    families, plain, student = draw_families(year), results(year, 0), results(year, 1)
+    forgoes = "forgoes_universal_credit_for_tax_free_childcare"
+    keep = ~(plain[forgoes] | student[forgoes])
+    expected = np.array(
+        [reference_payment(family, plain, i) for i, family in enumerate(families)]
+    )
+    award = student["universal_credit_pre_benefit_cap"]
+    np.testing.assert_allclose(award[keep], expected[keep, 0], atol=0.02)
+    np.testing.assert_allclose(
+        student["universal_credit"][keep], expected[keep, 1], atol=0.02
+    )
+    # The draw reaches every branch.
+    lowered = plain["universal_credit_pre_benefit_cap"] - award
+    assert ((lowered > 1) & (award > 1)).sum() > 15
+    assert ((lowered > 1) & (award == 0)).any()
+    assert ((lowered > 1) & (student["uc_deductions"] > 0)).sum() > 5
+    assert ((lowered > 1) & (student["uc_benefit_cap_reduction"] > 0)).any()
+
+
+@pytest.mark.parametrize("year", [2015, 2016])
+def test_the_cap_for_part_of_the_year_in_northern_ireland(year):
+    """A check of the model's arithmetic. The model starts the cap there on 31 May
+    2016, the date of Housing Benefit's cap (SR 2016/55 reg. 1), so it takes its
+    share of the year out of each assessment period, and nothing in 2015-16.
+    Universal Credit itself came to Northern Ireland later, from 27 September
+    2017 (SR 2017/190)."""
+    northern_ireland = len(PLACES) - 1
+    families = draw_families(year)
+    plain, student = (results(year, scale, northern_ireland) for scale in (0, 1))
+    expected = np.array(
+        [reference_payment(family, plain, i) for i, family in enumerate(families)]
+    )
+    forgoes = "forgoes_universal_credit_for_tax_free_childcare"
+    keep = ~(plain[forgoes] | student[forgoes])
+    np.testing.assert_allclose(
+        student["universal_credit"][keep], expected[keep, 1], atol=0.02
+    )
+    award = student["universal_credit_pre_benefit_cap"]
+    lowered = plain["universal_credit_pre_benefit_cap"] - award > 1
+    capped = lowered & (student["uc_benefit_cap_reduction"] > 0)
+    assert capped.any() == (year == 2016)
+
+
+@pytest.mark.parametrize("year", YEARS)
+def test_student_income_never_raises_an_award(year):
+    previous = None
+    for scale in (0, 0.5, 1, 2):
+        now = results(year, scale)
+        reduction, maximum = now["uc_income_reduction"], now["uc_maximum_amount"]
+        award = now["universal_credit_pre_benefit_cap"]
+        assert (reduction >= 0).all() and (reduction <= maximum).all()
+        assert (award >= 0).all() and (award <= maximum).all()
+        assert (now["universal_credit"] <= award).all()
+        if previous is not None:
+            for name in ("universal_credit_pre_benefit_cap", "universal_credit"):
+                assert (now[name] <= previous[name] + 0.01).all(), name
+        previous = now
+
+
+@pytest.mark.parametrize("year", YEARS)
+def test_oxford_keeps_the_reduction_it_gives_with_no_student_income(year):
+    plain = results(year, 0)["oxford_council_tax_reduction"]
+    assert (plain > 0).any()
+    for scale in (0.5, 1, 2):
+        np.testing.assert_array_equal(
+            results(year, scale)["oxford_council_tax_reduction"], plain
+        )
+
+
+def test_students_change_nothing_for_families_without_student_income():
+    year = 2026
+    families = draw_families(year)
+    mixed = [
+        family if number % 2 else plain
+        for number, (family, plain) in enumerate(
+            zip(families, without_students(families))
+        )
+    ]
+    sim = simulate(mixed, year)
+    for name in RESULTS:
+        np.testing.assert_array_equal(
+            np.array(sim.calculate(name, year))[::2],
+            results(year, 0)[name][::2],
+            err_msg=name,
+        )
+
+
+@pytest.mark.parametrize(
+    "supplied",
+    [
+        "uc_unearned_income",
+        "uc_income_reduction",
+        "universal_credit_pre_benefit_cap",
+        "universal_credit",
+    ],
+)
+@pytest.mark.parametrize("factor", [0, 0.5, 1])
+def test_a_supplied_total_stands_as_supplied(supplied, factor):
+    """With a total entered, a loan changes no award, and never makes a family
+    without an award count as one with an award."""
+    year = 2026
+    families, plain = draw_families(year), results(year, 0)
+    values = {supplied: plain[supplied] * factor}
+    with_loans = simulate(families, year, **values)
+    without = simulate(without_students(families), year, **values)
+    names = ["universal_credit", "oxford_council_tax_reduction"]
+    if supplied != "universal_credit":
+        names += [
+            "uc_income_reduction",
+            "universal_credit_pre_benefit_cap",
+            "uc_deductions",
+            "uc_benefit_cap_reduction",
+            "council_tax_reduction_universal_credit_award",
+        ]
+    if supplied == "universal_credit_pre_benefit_cap":
+        names.remove("uc_income_reduction")
+    for name in names:
+        np.testing.assert_array_equal(
+            with_loans.calculate(name, year),
+            without.calculate(name, year),
+            err_msg=name,
+        )
+    assert (
+        with_loans.calculate("uc_income_reduction", year)
+        <= with_loans.calculate("uc_maximum_amount", year)
+    ).all()
+
+
+def awards_in_each_period(family, award):
+    """The award in each of the twelve periods, from the year's award with no
+    student income."""
+    awards = []
+    for number in range(12):
+        income = 0
+        for person in family["people"]:
+            periods = person.get("uc_student_income_assessment_periods", 0)
+            if number < periods:
+                amount = (
+                    person["student_loan_counted_for_benefits"]
+                    + person["student_grant_counted_for_benefits"]
+                )
+                income += to_the_penny(max(0, amount / periods - 110))
+        ends = income > 0 and to_the_penny(award / 12) <= income
+        awards.append(0 if ends else max(0, award / 12 - income))
+    return awards
+
+
+def test_debts_come_out_of_periods_with_an_award_beside_a_supplied_welfare_total():
+    """The total entered fixes the year's benefit cap reduction, which falls on
+    the periods in proportion to their awards. Debts take the rate times the
+    standard allowance in each period, but leave a penny."""
+    year = 2026
+    families, plain = draw_families(year), results(year, 0)
+    over = np.resize([-5_000.0, 0.0, 1_200.0, 4_000.0, 60_000.0], FAMILIES)
+    totals = plain["uc_benefit_cap"]
+    totals = np.where(np.isfinite(totals), totals + over, 20_000)
+    sim = simulate(families, year, uc_benefit_cap_welfare_benefits=totals)
+    result = {name: np.array(sim.calculate(name, year)) for name in RESULTS}
+    forgoes = "forgoes_universal_credit_for_tax_free_childcare"
+    keep = ~(plain[forgoes] | np.array(sim.calculate(forgoes, year)))
+    nine_free = 0
+    for i, family in enumerate(families):
+        if not keep[i]:
+            continue
+        awards = awards_in_each_period(
+            family, float(plain["universal_credit_pre_benefit_cap"][i])
+        )
+        if sum(awards) < 0.01:
+            assert result["universal_credit"][i] == 0
+            continue
+        excess = max(0, totals[i] - plain["uc_benefit_cap"][i])
+        taken = max(0, excess - plain["uc_childcare_element"][i]) / sum(awards)
+        demand = (
+            family["benunit"]["uc_deduction_rate"]
+            * plain["uc_standard_allowance"][i]
+            / 12
+        )
+        left = [award * max(0, 1 - taken) for award in awards]
+        debts = [min(demand, max(0, paid - 0.01)) for paid in left]
+        assert result["uc_deductions"][i] == pytest.approx(sum(debts), abs=0.02)
+        assert result["universal_credit"][i] == pytest.approx(
+            sum(left) - sum(debts), abs=0.03
+        )
+        nine_free += demand > 0 and 0 in awards and sum(debts) > 0
+    assert nine_free > 3
+
+
+def test_a_negative_loan_or_grant_is_not_set_against_the_other():
+    """12 periods in 2026-27: 2,600 / 12 - 110 = 106.67 to the penny, x 12 =
+    1,280.04."""
+    amounts = [(-300, 2_600), (2_600, -300), (0, 2_600), (-300, -300)]
+    people = {
+        f"student_{i}": {
+            "age": {2026: 30},
+            "student_loan_counted_for_benefits": {2026: loan},
+            "student_grant_counted_for_benefits": {2026: grant},
+            "uc_student_income_assessment_periods": {2026: 12},
+        }
+        for i, (loan, grant) in enumerate(amounts)
+    }
+    simulation = Simulation(situation={"people": people})
+    got = simulation.calculate("uc_student_income", 2026)
+    np.testing.assert_allclose(got, [1_280.04, 1_280.04, 1_280.04, 0], atol=0.01)
+
+
+def lone_parent(grant, periods):
+    """A Scottish lone parent of 35 with a child of 5 and no other income. The
+    maximum amount is 424.90 + 303.94 = 728.84 a month in 2026-27."""
+    return Simulation(
+        situation={
+            "people": {
+                "parent": {
+                    "age": {2026: 35},
+                    "student_grant_counted_for_benefits": {2026: grant},
+                    "would_claim_scp": {2026: True},
+                    "uc_student_income_assessment_periods": {2026: periods},
+                },
+                "child": {"age": {2026: 5}},
+            },
+            "benunits": {
+                "family": {
+                    "members": ["parent", "child"],
+                    "would_claim_uc": {2026: True},
+                    "claims_all_entitled_benefits": {2026: True},
+                    "uc_housing_costs_element": {2026: 0},
+                    "uc_deduction_rate": {2026: 0},
+                }
+            },
+            "households": {
+                "home": {
+                    "members": ["parent", "child"],
+                    "country": {2026: "SCOTLAND"},
+                    "region": {2026: "SCOTLAND"},
+                    "savings": {2026: 0},
+                }
+            },
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    "grant, periods, award, child_payment",
+    [
+        # 838.839166... - 110 = 728.839166..., which rounds to 728.84: no award,
+        # so no Scottish Child Payment.
+        (10_066.07, 12, 0, 0),
+        # 838.834166... - 110 rounds to 728.83 and leaves a penny a month. The
+        # Scottish Child Payment is 52 x 28.20.
+        (10_066.01, 12, 0.12, 1_466.40),
+        # 990.01 / 9 - 110 = 0.001111..., which rounds to nothing.
+        (990.01, 9, 8_746.08, 1_466.40),
+        # 990.05 / 9 - 110 = 0.005555..., a penny in each of nine periods.
+        (990.05, 9, 8_745.99, 1_466.40),
+    ],
+)
+def test_each_period_is_rounded_to_the_penny(grant, periods, award, child_payment):
+    """UC Regs 2013 reg. 6(1): half a penny or more counts as a penny."""
+    simulation = lone_parent(grant, periods)
+    got = simulation.calculate("universal_credit", 2026)[0]
+    assert got == pytest.approx(award, abs=0.002)
+    paid = simulation.calculate("scottish_child_payment", 2026).sum()
+    assert paid == pytest.approx(child_payment, abs=0.01)
+
+
+def test_a_supplied_payment_without_student_income_keeps_the_pensioner_scheme():
+    """A Merton couple of 70 and 60 with an entered Universal Credit payment
+    that the model finds no award for. The whole bill, as on main."""
+    simulation = Simulation(
+        situation={
+            "people": {
+                "older": {
+                    "age": {2026: 70},
+                    "state_pension": {2026: 11_000},
+                    "employment_income": {2026: 6_000},
+                },
+                "younger": {"age": {2026: 60}},
+            },
+            "benunits": {
+                "couple": {
+                    "members": ["older", "younger"],
+                    "is_married": {2026: True},
+                    "would_claim_uc": {2026: True},
+                    "claims_all_entitled_benefits": {2026: True},
+                    "uc_housing_costs_element": {2026: 6_000},
+                    "universal_credit": {2026: 1_200},
+                }
+            },
+            "households": {
+                "home": {
+                    "members": ["older", "younger"],
+                    "country": {2026: "ENGLAND"},
+                    "region": {2026: "LONDON"},
+                    "local_authority": {2026: "MERTON"},
+                    "council_tax": {2026: 1_800},
+                    "savings": {2026: 0},
+                }
+            },
+        }
+    )
+    assert simulation.calculate("council_tax_reduction_pensioner", 2026)[0]
+    got = simulation.calculate("council_tax_reduction", 2026).sum()
+    assert got == pytest.approx(1_800, abs=0.01)

@@ -116,8 +116,16 @@ class council_tax_reduction_pensioner(Variable):
         # Other awards with no working-age applicant retain the existing
         # approximation for a final UC assessment-period run-on or an award
         # made in error (SI 2012/2885 reg 3(2); SSI 2021/249 reg 3(2)).
+        # With student income a supplied payment is an award too, as in
+        # council_tax_reduction_universal_credit_award. Without it, a payment
+        # supplied for a family that the model finds no award for counts as
+        # it did before student income was modelled.
+        has_student_income = benunit.any(person("uc_student_income", period) > 0)
         universal_credit_award = (
-            benunit("is_uc_entitled", period)
+            (
+                benunit("is_uc_entitled", period)
+                | (has_student_income & (benunit("universal_credit", period) > 0))
+            )
             & ~head_applies_alone
             & (
                 working_age_applicant
