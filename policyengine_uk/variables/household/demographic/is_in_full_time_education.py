@@ -14,9 +14,11 @@ class is_in_full_time_education(Variable):
         "Credit's condition that a claimant is not receiving education "
         "(uc_receiving_education). It also exempts an adult from the deduction "
         "that a non-dependant takes off a Support for Mortgage Interest loan. "
-        "There it counts for the whole tax year: if the owner of the home has a "
-        "mortgage debt entered, enter true only for an adult who studies full "
-        "time all year, and otherwise leave it false."
+        "This exemption matters when the owner has entered qualifying debt in "
+        "support_for_mortgage_interest_loan_capital and receives Pension Credit "
+        "or an older benefit (Income Support, income-based JSA or income-related "
+        "ESA). For this deduction, enter true only if the adult studies full "
+        "time for the whole tax year. Otherwise leave it false."
     )
     definition_period = YEAR
     set_input = set_input_dispatch_by_period
