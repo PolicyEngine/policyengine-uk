@@ -62,11 +62,11 @@ PROTECTED_LCWRA = "gov.dwp.universal_credit.rebalancing.protected_health_element
 CPI_SEPTEMBER = "gov.economic_assumptions.statutory_uprating_inputs.cpi_september"
 OBR_CPI = "gov.economic_assumptions.yoy_growth.obr.consumer_price_index"
 NICS = "gov.hmrc.national_insurance"
-PRIMARY_THRESHOLD = f"{NICS}.class_1.thresholds.primary_threshold"
-SECONDARY_THRESHOLD = f"{NICS}.class_1.thresholds.secondary_threshold"
-UPPER_EARNINGS_LIMIT = f"{NICS}.class_1.thresholds.upper_earnings_limit"
-LOWER_PROFITS_LIMIT = f"{NICS}.class_4.thresholds.lower_profits_limit"
-UPPER_PROFITS_LIMIT = f"{NICS}.class_4.thresholds.upper_profits_limit"
+PRIMARY_THRESHOLD = f"{NICS}.class_1.employee_scale[1].threshold"
+SECONDARY_THRESHOLD = f"{NICS}.class_1.employer_scale[1].threshold"
+UPPER_EARNINGS_LIMIT = f"{NICS}.class_1.employee_scale[2].threshold"
+LOWER_PROFITS_LIMIT = f"{NICS}.class_4.contribution_scale[1].threshold"
+UPPER_PROFITS_LIMIT = f"{NICS}.class_4.contribution_scale[2].threshold"
 YEARS = range(2024, 2039)
 FAR = "2100-12-31"
 
