@@ -1,4 +1,4 @@
-description: Universal Credit work allowance from 11 April 2016. For 2015-16 only Northern Ireland uses it, and work_allowance_before_april_2016 applies in Great Britain, so a reform of that year has to change that group.
+description: Universal Credit work allowance from 11 April 2016. For 2015-16 it applies in Northern Ireland only. A reform of 2015-16 changes this group for Northern Ireland, work_allowance_before_april_2016 for Great Britain, and both for the whole United Kingdom.
 metadata:
   label: Universal Credit work allowance
   period: month

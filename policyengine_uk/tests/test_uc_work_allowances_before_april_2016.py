@@ -161,8 +161,9 @@ def test_ending_one_groups_allowance_leaves_the_others():
 
 
 def test_northern_ireland_has_the_amounts_from_april_2016():
-    """Universal Credit began there on 27 September 2017. Until the model pays
-    the benefits before it, the earlier table must not raise those awards."""
+    """Universal Credit began there on 27 September 2017. The model
+    pays it there earlier and doesn't put the older benefits in its place, so the
+    earlier table must not raise those awards."""
     families = [
         (1, 0, None, 0, 5_000),
         (1, 1, None, 0, 12_000),
