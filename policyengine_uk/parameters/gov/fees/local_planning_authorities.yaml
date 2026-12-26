@@ -2,7 +2,7 @@ description: "Planning application fees and planning obligation payments firms m
 metadata:
   label: "Local planning authorities (England and Wales)"
 # Planning fees in England: national scale from 8 December 2026, and the sums from 1 April 2027, worked
-# out here from the consumer prices index (SI 2012/2920 regulation 18A). The model reads a year at
+# out here from the published 3.5% rise in consumer prices (SI 2012/2920 regulation 18A). The model reads a year at
 # 30 April, so 2026 shows no fee and 2027 shows the April 2027 sums. Later rises are not entered: the sums
 # are carried forward, not a forecast. Planning obligations are negotiated, so the firm supplies them.
 section_106_obligations:
@@ -48,7 +48,7 @@ section_106_monitoring_fees:
         - title: "GOV.UK, planning obligations guidance"
           href: https://www.gov.uk/guidance/planning-obligations
 planning_dwellings_1_to_9:
-  description: "Planning application fee (England), full application for 1 to 9 new dwellings, per dwelling: £752 from 8 December 2026 and £778 from 1 April 2027. The £752 is the national scale from 8 December 2026 (SI 2012/2920 Sch 1 as amended by SI 2026/1192), read on a council page that reproduces it; the official tables are PDFs not opened. The £778 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £752 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £778 carries forward, not a forecast."
+  description: "Planning application fee (England), full application for 1 to 9 new dwellings, per dwelling: £752 from 8 December 2026 and £778 from 1 April 2027. The £752 is the national scale from 8 December 2026 (SI 2012/2920 Sch 1 as amended by SI 2026/1192), read on a council page that reproduces it; the official tables are PDFs not opened. The £778 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £752 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £778 carries forward, not a forecast."
   metadata:
     label: "Planning application fee (England), full application for 1 to 9 new dwellings, per dwelling"
     fee:
@@ -90,8 +90,12 @@ planning_dwellings_1_to_9:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning application fee (England), full application for 1 to 9 new dwellings, per dwelling"
@@ -101,7 +105,7 @@ planning_dwellings_1_to_9:
         - title: "GOV.UK, planning application fees"
           href: https://www.gov.uk/government/publications/planning-application-fees
 planning_dwellings_10_to_49:
-  description: "Planning application fee (England), full application for 10 to 49 new dwellings, per dwelling: £818 from 8 December 2026 and £846 from 1 April 2027. The £818 is the national scale from 8 December 2026 (SI 2012/2920 Sch 1 as amended by SI 2026/1192), read on a council page that reproduces it; the official tables are PDFs not opened. The £846 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £818 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £846 carries forward, not a forecast."
+  description: "Planning application fee (England), full application for 10 to 49 new dwellings, per dwelling: £818 from 8 December 2026 and £847 from 1 April 2027. The £818 is the national scale from 8 December 2026 (SI 2012/2920 Sch 1 as amended by SI 2026/1192), read on a council page that reproduces it; the official tables are PDFs not opened. The £847 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £818 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £847 carries forward, not a forecast."
   metadata:
     label: "Planning application fee (England), full application for 10 to 49 new dwellings, per dwelling"
     fee:
@@ -138,13 +142,17 @@ planning_dwellings_10_to_49:
             - title: "GOV.UK, planning application fees"
               href: https://www.gov.uk/government/publications/planning-application-fees
       2027-04-01:
-        value: 846
+        value: 847
         metadata:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning application fee (England), full application for 10 to 49 new dwellings, per dwelling"
@@ -154,7 +162,7 @@ planning_dwellings_10_to_49:
         - title: "GOV.UK, planning application fees"
           href: https://www.gov.uk/government/publications/planning-application-fees
 planning_non_residential_up_to_40_sqm:
-  description: "Planning application fee (England), non-residential building up to 40 sq m: £357 from 8 December 2026 and £369 from 1 April 2027. The £357 is the national scale from 8 December 2026 (SI 2012/2920 Sch 1 as amended by SI 2026/1192), read on a council page that reproduces it; the official tables are PDFs not opened. The £369 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £357 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £369 carries forward, not a forecast."
+  description: "Planning application fee (England), non-residential building up to 40 sq m: £357 from 8 December 2026 and £369 from 1 April 2027. The £357 is the national scale from 8 December 2026 (SI 2012/2920 Sch 1 as amended by SI 2026/1192), read on a council page that reproduces it; the official tables are PDFs not opened. The £369 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £357 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £369 carries forward, not a forecast."
   metadata:
     label: "Planning application fee (England), non-residential building up to 40 sq m"
     fee:
@@ -196,8 +204,12 @@ planning_non_residential_up_to_40_sqm:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning application fee (England), non-residential building up to 40 sq m"
@@ -207,7 +219,7 @@ planning_non_residential_up_to_40_sqm:
         - title: "GOV.UK, planning application fees"
           href: https://www.gov.uk/government/publications/planning-application-fees
 planning_non_residential_40_to_999_sqm:
-  description: "Planning application fee (England), non-residential building of 40 to 999 sq m, per 75 sq m: £705 from 8 December 2026 and £729 from 1 April 2027. The £705 is the national scale from 8 December 2026 (SI 2012/2920 Sch 1 as amended by SI 2026/1192), read on a council page that reproduces it; the official tables are PDFs not opened. The £729 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £705 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £729 carries forward, not a forecast."
+  description: "Planning application fee (England), non-residential building of 40 to 999 sq m, per 75 sq m: £705 from 8 December 2026 and £730 from 1 April 2027. The £705 is the national scale from 8 December 2026 (SI 2012/2920 Sch 1 as amended by SI 2026/1192), read on a council page that reproduces it; the official tables are PDFs not opened. The £730 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £705 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £730 carries forward, not a forecast."
   metadata:
     label: "Planning application fee (England), non-residential building of 40 to 999 sq m, per 75 sq m"
     fee:
@@ -244,13 +256,17 @@ planning_non_residential_40_to_999_sqm:
             - title: "GOV.UK, planning application fees"
               href: https://www.gov.uk/government/publications/planning-application-fees
       2027-04-01:
-        value: 729
+        value: 730
         metadata:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning application fee (England), non-residential building of 40 to 999 sq m, per 75 sq m"
@@ -260,7 +276,7 @@ planning_non_residential_40_to_999_sqm:
         - title: "GOV.UK, planning application fees"
           href: https://www.gov.uk/government/publications/planning-application-fees
 planning_non_residential_1000_to_3750_sqm:
-  description: "Planning application fee (England), non-residential building of 1,000 to 3,750 sq m, per 75 sq m: £759 from 8 December 2026 and £785 from 1 April 2027. The £759 is the national scale from 8 December 2026 (SI 2012/2920 Sch 1 as amended by SI 2026/1192), read on a council page that reproduces it; the official tables are PDFs not opened. The £785 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £759 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £785 carries forward, not a forecast."
+  description: "Planning application fee (England), non-residential building of 1,000 to 3,750 sq m, per 75 sq m: £759 from 8 December 2026 and £786 from 1 April 2027. The £759 is the national scale from 8 December 2026 (SI 2012/2920 Sch 1 as amended by SI 2026/1192), read on a council page that reproduces it; the official tables are PDFs not opened. The £786 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £759 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £786 carries forward, not a forecast."
   metadata:
     label: "Planning application fee (England), non-residential building of 1,000 to 3,750 sq m, per 75 sq m"
     fee:
@@ -297,13 +313,17 @@ planning_non_residential_1000_to_3750_sqm:
             - title: "GOV.UK, planning application fees"
               href: https://www.gov.uk/government/publications/planning-application-fees
       2027-04-01:
-        value: 785
+        value: 786
         metadata:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning application fee (England), non-residential building of 1,000 to 3,750 sq m, per 75 sq m"
@@ -313,7 +333,7 @@ planning_non_residential_1000_to_3750_sqm:
         - title: "GOV.UK, planning application fees"
           href: https://www.gov.uk/government/publications/planning-application-fees
 planning_prior_approval:
-  description: "Planning fee (England), certain prior approval applications: £310 from 8 December 2026 and £321 from 1 April 2027. The £310 is the national scale from 8 December 2026 (SI 2012/2920 Sch 1 as amended by SI 2026/1192), read on a council page that reproduces it; the official tables are PDFs not opened. The £321 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £310 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £321 carries forward, not a forecast."
+  description: "Planning fee (England), certain prior approval applications: £310 from 8 December 2026 and £321 from 1 April 2027. The £310 is the national scale from 8 December 2026 (SI 2012/2920 Sch 1 as amended by SI 2026/1192), read on a council page that reproduces it; the official tables are PDFs not opened. The £321 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £310 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £321 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), certain prior approval applications"
     fee:
@@ -355,8 +375,12 @@ planning_prior_approval:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), certain prior approval applications"
@@ -389,7 +413,7 @@ planning_application_fees_other:
         - title: "GOV.UK, planning application fees"
           href: https://www.gov.uk/government/publications/planning-application-fees
 mineral_site_monitoring_visit_active:
-  description: "Mineral or landfill site monitoring visit, active site: £607 a visit from 8 December 2026 and £628 from 1 April 2027, up to 8 visits in 12 months (SI 2012/2920 reg 15(4)). Earlier amounts are not coded, so years before the 2026 substitution read 0. The £628 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £607 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £628 carries forward, not a forecast."
+  description: "Mineral or landfill site monitoring visit, active site: £607 a visit from 8 December 2026 and £628 from 1 April 2027, up to 8 visits in 12 months (SI 2012/2920 reg 15(4)). Earlier amounts are not coded, so years before the 2026 substitution read 0. The £628 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £607 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £628 carries forward, not a forecast."
   metadata:
     label: "Mineral or landfill site monitoring visit, active site"
     fee:
@@ -424,13 +448,17 @@ mineral_site_monitoring_visit_active:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Mineral or landfill site monitoring visit, active site"
 mineral_site_monitoring_visit_inactive:
-  description: "Mineral or landfill site monitoring visit, other site: £202 a visit from 8 December 2026 and £209 from 1 April 2027, up to 1 visit in 12 months (SI 2012/2920 reg 15(5)). Earlier amounts are not coded, so years before the 2026 substitution read 0. The £209 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £202 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £209 carries forward, not a forecast."
+  description: "Mineral or landfill site monitoring visit, other site: £202 a visit from 8 December 2026 and £209 from 1 April 2027, up to 1 visit in 12 months (SI 2012/2920 reg 15(5)). Earlier amounts are not coded, so years before the 2026 substitution read 0. The £209 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £202 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £209 carries forward, not a forecast."
   metadata:
     label: "Mineral or landfill site monitoring visit, other site"
     fee:
@@ -465,13 +493,17 @@ mineral_site_monitoring_visit_inactive:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Mineral or landfill site monitoring visit, other site"
 planning_dwellings_over_49_base:
-  description: "Planning fee in England, full application for more than 49 dwellings, for the first 49: £40,082 from 8 December 2026 and £41,454 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 1, as amended by SI 2026/1192). The £40,082 is 49 times the £818 the table sets for each dwelling. The fee is capped at £513,512 an application, which the row does not apply. The £41,454 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £818 for each dwelling on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1, which gives £846, and 49 times that is £41,454. The cap rises the same way, to £531,207, also worked out here. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £41,454 carries forward, not a forecast."
+  description: "Planning fee in England, full application for more than 49 dwellings, for the first 49: £40,082 from 8 December 2026 and £41,503 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 1, as amended by SI 2026/1192). The £40,082 is 49 times the £818 the table sets for each dwelling. The fee is capped at £513,512 an application, which the row does not apply. The £41,503 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £818 for each dwelling on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1, which gives £847, and 49 times that is £41,503. The cap rises the same way, to £531,485, also worked out here. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £41,503 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), more than 49 dwellings, first 49"
     fee:
@@ -501,18 +533,22 @@ planning_dwellings_over_49_base:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 Schedule 1 Part 2 category 1, as amended by SI 2026/1192 from 8 December 2026"
               href: https://www.legislation.gov.uk/uksi/2026/1192/made
       2027-04-01:
-        value: 41454
+        value: 41503
         metadata:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), more than 49 dwellings, first 49"
 planning_dwellings_over_49_each:
-  description: "Planning fee in England, full application for more than 49 dwellings, each dwelling above 49: £236 from 8 December 2026 and £244 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 1, as amended by SI 2026/1192). The fee is capped at £513,512 an application, which the row does not apply. The £244 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £236 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The cap rises the same way, to £531,207, also worked out here. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £244 carries forward, not a forecast."
+  description: "Planning fee in England, full application for more than 49 dwellings, each dwelling above 49: £236 from 8 December 2026 and £244 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 1, as amended by SI 2026/1192). The fee is capped at £513,512 an application, which the row does not apply. The £244 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £236 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The cap rises the same way, to £531,485, also worked out here. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £244 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), more than 49 dwellings, each above 49"
     fee:
@@ -547,13 +583,17 @@ planning_dwellings_over_49_each:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), more than 49 dwellings, each above 49"
 planning_non_residential_over_3750_sqm_base:
-  description: "Planning fee in England, full application for a non-residential building over 3,750 sq m, for the first 3,750 sq m: £37,950 from 8 December 2026 and £39,250 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 2, as amended by SI 2026/1192). The £37,950 is 50 times the £759 the table sets for each 75 sq m. The fee is capped at £513,512 an application, which the row does not apply. The £39,250 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £759 for each 75 sq m on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1, which gives £785, and 50 times that is £39,250. The cap rises the same way, to £531,207, also worked out here. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £39,250 carries forward, not a forecast."
+  description: "Planning fee in England, full application for a non-residential building over 3,750 sq m, for the first 3,750 sq m: £37,950 from 8 December 2026 and £39,300 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 2, as amended by SI 2026/1192). The £37,950 is 50 times the £759 the table sets for each 75 sq m. The fee is capped at £513,512 an application, which the row does not apply. The £39,300 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £759 for each 75 sq m on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1, which gives £786, and 50 times that is £39,300. The cap rises the same way, to £531,485, also worked out here. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £39,300 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), non-residential building over 3,750 sq m, first 3,750 sq m"
     fee:
@@ -583,18 +623,22 @@ planning_non_residential_over_3750_sqm_base:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 Schedule 1 Part 2 category 2, as amended by SI 2026/1192 from 8 December 2026"
               href: https://www.legislation.gov.uk/uksi/2026/1192/made
       2027-04-01:
-        value: 39250
+        value: 39300
         metadata:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), non-residential building over 3,750 sq m, first 3,750 sq m"
 planning_non_residential_over_3750_sqm_each:
-  description: "Planning fee in England, full application for a non-residential building over 3,750 sq m, each 75 sq m or part above that: £226 from 8 December 2026 and £234 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 2, as amended by SI 2026/1192). The fee is capped at £513,512 an application, which the row does not apply. The £234 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £226 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The cap rises the same way, to £531,207, also worked out here. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £234 carries forward, not a forecast."
+  description: "Planning fee in England, full application for a non-residential building over 3,750 sq m, each 75 sq m or part above that: £226 from 8 December 2026 and £234 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 2, as amended by SI 2026/1192). The fee is capped at £513,512 an application, which the row does not apply. The £234 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £226 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The cap rises the same way, to £531,485, also worked out here. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £234 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), non-residential building over 3,750 sq m, each further 75 sq m"
     fee:
@@ -629,13 +673,17 @@ planning_non_residential_over_3750_sqm_each:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), non-residential building over 3,750 sq m, each further 75 sq m"
 planning_outline_smaller_site:
-  description: "Planning fee in England, outline application on a site under 0.5 hectares for dwellings, or under 1 hectare for other buildings, for each 0.1 hectare or part: £719 from 8 December 2026 and £744 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 1(1), 2(1) and 3(1), as amended by SI 2026/1192). The £744 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £719 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £744 carries forward, not a forecast."
+  description: "Planning fee in England, outline application on a site under 0.5 hectares for dwellings, or under 1 hectare for other buildings, for each 0.1 hectare or part: £719 from 8 December 2026 and £744 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 1(1), 2(1) and 3(1), as amended by SI 2026/1192). The £744 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £719 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £744 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), outline application, smaller site, per 0.1 ha"
     fee:
@@ -670,13 +718,17 @@ planning_outline_smaller_site:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), outline application, smaller site, per 0.1 ha"
 planning_outline_mid_site:
-  description: "Planning fee in England, outline application on a larger site of up to 2.5 hectares, for each 0.1 hectare or part: £896 from 8 December 2026 and £927 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 1(1), 2(1) and 3(1), as amended by SI 2026/1192). The £927 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £896 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £927 carries forward, not a forecast."
+  description: "Planning fee in England, outline application on a larger site of up to 2.5 hectares, for each 0.1 hectare or part: £896 from 8 December 2026 and £927 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 1(1), 2(1) and 3(1), as amended by SI 2026/1192). The £927 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £896 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £927 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), outline application, up to 2.5 ha, per 0.1 ha"
     fee:
@@ -711,13 +763,17 @@ planning_outline_mid_site:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), outline application, up to 2.5 ha, per 0.1 ha"
 planning_outline_over_2_5_ha_base:
-  description: "Planning fee in England, outline application on a site over 2.5 hectares, for the first 2.5 hectares: £22,400 from 8 December 2026 and £23,175 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 1(1), 2(1) and 3(1), as amended by SI 2026/1192). The £22,400 is 25 times the £896 the table sets for each 0.1 hectare. The fee is capped at £290,625 an application, which the row does not apply. The £23,175 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £896 for each 0.1 hectare on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1, which gives £927, and 25 times that is £23,175. The cap rises the same way, to £300,639, also worked out here. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £23,175 carries forward, not a forecast."
+  description: "Planning fee in England, outline application on a site over 2.5 hectares, for the first 2.5 hectares: £22,400 from 8 December 2026 and £23,175 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 1(1), 2(1) and 3(1), as amended by SI 2026/1192). The £22,400 is 25 times the £896 the table sets for each 0.1 hectare. The fee is capped at £290,625 an application, which the row does not apply. The £23,175 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £896 for each 0.1 hectare on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1, which gives £927, and 25 times that is £23,175. The cap rises the same way, to £300,797, also worked out here. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £23,175 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), outline application over 2.5 ha, first 2.5 ha"
     fee:
@@ -752,13 +808,17 @@ planning_outline_over_2_5_ha_base:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), outline application over 2.5 ha, first 2.5 ha"
 planning_outline_over_2_5_ha_each:
-  description: "Planning fee in England, outline application on a site over 2.5 hectares, each 0.1 hectare or part above that: £267 from 8 December 2026 and £276 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 1(1), 2(1) and 3(1), as amended by SI 2026/1192). The fee is capped at £290,625 an application, which the row does not apply. The £276 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £267 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The cap rises the same way, to £300,639, also worked out here. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £276 carries forward, not a forecast."
+  description: "Planning fee in England, outline application on a site over 2.5 hectares, each 0.1 hectare or part above that: £267 from 8 December 2026 and £276 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 1(1), 2(1) and 3(1), as amended by SI 2026/1192). The fee is capped at £290,625 an application, which the row does not apply. The £276 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £267 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The cap rises the same way, to £300,797, also worked out here. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £276 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), outline application over 2.5 ha, each further 0.1 ha"
     fee:
@@ -793,13 +853,17 @@ planning_outline_over_2_5_ha_each:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), outline application over 2.5 ha, each further 0.1 ha"
 planning_agricultural_building_up_to_465_sqm:
-  description: "Planning fee in England, full application for an agricultural building or glasshouse of up to 465 sq m on farm land: £147 from 8 December 2026 and £152 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 3(2) and 4, as amended by SI 2026/1192). The £152 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £147 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £152 carries forward, not a forecast."
+  description: "Planning fee in England, full application for an agricultural building or glasshouse of up to 465 sq m on farm land: £147 from 8 December 2026 and £152 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 3(2) and 4, as amended by SI 2026/1192). The £152 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £147 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £152 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), agricultural building or glasshouse up to 465 sq m"
     fee:
@@ -834,13 +898,17 @@ planning_agricultural_building_up_to_465_sqm:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), agricultural building or glasshouse up to 465 sq m"
 planning_agricultural_building_up_to_1000_sqm:
-  description: "Planning fee in England, full application for an agricultural building over 465 and up to 1,000 sq m, each 75 sq m or part above 465 sq m: £707 from 8 December 2026 and £731 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 3(2), as amended by SI 2026/1192). The £731 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £707 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £731 carries forward, not a forecast."
+  description: "Planning fee in England, full application for an agricultural building over 465 and up to 1,000 sq m, each 75 sq m or part above 465 sq m: £707 from 8 December 2026 and £732 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 3(2), as amended by SI 2026/1192). The £732 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £707 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £732 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), agricultural building of 465 to 1,000 sq m, per 75 sq m above 465"
     fee:
@@ -870,18 +938,22 @@ planning_agricultural_building_up_to_1000_sqm:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 Schedule 1 Part 2 category 3(2), as amended by SI 2026/1192 from 8 December 2026"
               href: https://www.legislation.gov.uk/uksi/2026/1192/made
       2027-04-01:
-        value: 731
+        value: 732
         metadata:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), agricultural building of 465 to 1,000 sq m, per 75 sq m above 465"
 planning_agricultural_building_up_to_4215_sqm:
-  description: "Planning fee in England, full application for an agricultural building over 1,000 and up to 4,215 sq m, each 75 sq m or part above 465 sq m: £742 from 8 December 2026 and £768 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 3(2), as amended by SI 2026/1192). For a larger building, enter 50 units here for the first 4,215 sq m. The £768 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £742 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £768 carries forward, not a forecast."
+  description: "Planning fee in England, full application for an agricultural building over 1,000 and up to 4,215 sq m, each 75 sq m or part above 465 sq m: £742 from 8 December 2026 and £768 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 3(2), as amended by SI 2026/1192). For a larger building, enter 50 units here for the first 4,215 sq m. The £768 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £742 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £768 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), agricultural building of 1,000 to 4,215 sq m, per 75 sq m above 465"
     fee:
@@ -916,13 +988,17 @@ planning_agricultural_building_up_to_4215_sqm:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), agricultural building of 1,000 to 4,215 sq m, per 75 sq m above 465"
 planning_agricultural_building_over_4215_sqm_each:
-  description: "Planning fee in England, full application for an agricultural building over 4,215 sq m, each 75 sq m or part above that: £221 from 8 December 2026 and £229 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 3(2), as amended by SI 2026/1192). The fee is capped at £513,512 an application, which the row does not apply. The £229 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £221 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The cap rises the same way, to £531,207, also worked out here. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £229 carries forward, not a forecast."
+  description: "Planning fee in England, full application for an agricultural building over 4,215 sq m, each 75 sq m or part above that: £221 from 8 December 2026 and £229 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 3(2), as amended by SI 2026/1192). The fee is capped at £513,512 an application, which the row does not apply. The £229 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £221 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The cap rises the same way, to £531,485, also worked out here. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £229 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), agricultural building over 4,215 sq m, each further 75 sq m"
     fee:
@@ -957,13 +1033,17 @@ planning_agricultural_building_over_4215_sqm_each:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), agricultural building over 4,215 sq m, each further 75 sq m"
 planning_glasshouse_465_to_1000_sqm:
-  description: "Planning fee in England, application for a glasshouse on farm land over 465 and under 1,000 sq m: £3,950 from 8 December 2026 and £4,086 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 4, as amended by SI 2026/1192). The £4,086 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £3,950 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £4,086 carries forward, not a forecast."
+  description: "Planning fee in England, application for a glasshouse on farm land over 465 and under 1,000 sq m: £3,950 from 8 December 2026 and £4,088 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 4, as amended by SI 2026/1192). The £4,088 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £3,950 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £4,088 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), glasshouse of 465 to 1,000 sq m"
     fee:
@@ -993,18 +1073,22 @@ planning_glasshouse_465_to_1000_sqm:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 Schedule 1 Part 2 category 4, as amended by SI 2026/1192 from 8 December 2026"
               href: https://www.legislation.gov.uk/uksi/2026/1192/made
       2027-04-01:
-        value: 4086
+        value: 4088
         metadata:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), glasshouse of 465 to 1,000 sq m"
 planning_glasshouse_1000_sqm_plus:
-  description: "Planning fee in England, application for a glasshouse on farm land of 1,000 sq m or more: £4,267 from 8 December 2026 and £4,414 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 4, as amended by SI 2026/1192). The £4,414 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £4,267 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £4,414 carries forward, not a forecast."
+  description: "Planning fee in England, application for a glasshouse on farm land of 1,000 sq m or more: £4,267 from 8 December 2026 and £4,416 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 4, as amended by SI 2026/1192). The £4,416 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £4,267 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £4,416 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), glasshouse of 1,000 sq m or more"
     fee:
@@ -1034,18 +1118,22 @@ planning_glasshouse_1000_sqm_plus:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 Schedule 1 Part 2 category 4, as amended by SI 2026/1192 from 8 December 2026"
               href: https://www.legislation.gov.uk/uksi/2026/1192/made
       2027-04-01:
-        value: 4414
+        value: 4416
         metadata:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), glasshouse of 1,000 sq m or more"
 planning_plant_under_1_ha:
-  description: "Planning fee in England, application for plant or machinery on a site under 1 hectare, for each 0.1 hectare or part: £660 from 8 December 2026 and £683 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 5, as amended by SI 2026/1192). The £683 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £660 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £683 carries forward, not a forecast."
+  description: "Planning fee in England, application for plant or machinery on a site under 1 hectare, for each 0.1 hectare or part: £660 from 8 December 2026 and £683 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 5, as amended by SI 2026/1192). The £683 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £660 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £683 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), plant or machinery under 1 ha, per 0.1 ha"
     fee:
@@ -1080,13 +1168,17 @@ planning_plant_under_1_ha:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), plant or machinery under 1 ha, per 0.1 ha"
 planning_plant_1_to_5_ha:
-  description: "Planning fee in England, application for plant or machinery on a site of 1 to 5 hectares, for each 0.1 hectare or part: £712 from 8 December 2026 and £737 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 5, as amended by SI 2026/1192). The £737 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £712 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £737 carries forward, not a forecast."
+  description: "Planning fee in England, application for plant or machinery on a site of 1 to 5 hectares, for each 0.1 hectare or part: £712 from 8 December 2026 and £737 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 5, as amended by SI 2026/1192). The £737 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £712 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £737 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), plant or machinery of 1 to 5 ha, per 0.1 ha"
     fee:
@@ -1121,13 +1213,17 @@ planning_plant_1_to_5_ha:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), plant or machinery of 1 to 5 ha, per 0.1 ha"
 planning_plant_over_5_ha_base:
-  description: "Planning fee in England, application for plant or machinery on a site over 5 hectares, for the first 5 hectares: £35,600 from 8 December 2026 and £36,850 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 5, as amended by SI 2026/1192). The £35,600 is 50 times the £712 the table sets for each 0.1 hectare. The fee is capped at £513,512 an application, which the row does not apply. The £36,850 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £712 for each 0.1 hectare on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1, which gives £737, and 50 times that is £36,850. The cap rises the same way, to £531,207, also worked out here. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £36,850 carries forward, not a forecast."
+  description: "Planning fee in England, application for plant or machinery on a site over 5 hectares, for the first 5 hectares: £35,600 from 8 December 2026 and £36,850 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 5, as amended by SI 2026/1192). The £35,600 is 50 times the £712 the table sets for each 0.1 hectare. The fee is capped at £513,512 an application, which the row does not apply. The £36,850 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £712 for each 0.1 hectare on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1, which gives £737, and 50 times that is £36,850. The cap rises the same way, to £531,485, also worked out here. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £36,850 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), plant or machinery over 5 ha, first 5 ha"
     fee:
@@ -1162,13 +1258,17 @@ planning_plant_over_5_ha_base:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), plant or machinery over 5 ha, first 5 ha"
 planning_plant_over_5_ha_each:
-  description: "Planning fee in England, application for plant or machinery on a site over 5 hectares, each 0.1 hectare or part above that: £212 from 8 December 2026 and £219 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 5, as amended by SI 2026/1192). The fee is capped at £513,512 an application, which the row does not apply. The £219 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £212 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The cap rises the same way, to £531,207, also worked out here. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £219 carries forward, not a forecast."
+  description: "Planning fee in England, application for plant or machinery on a site over 5 hectares, each 0.1 hectare or part above that: £212 from 8 December 2026 and £219 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 5, as amended by SI 2026/1192). The fee is capped at £513,512 an application, which the row does not apply. The £219 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £212 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The cap rises the same way, to £531,485, also worked out here. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £219 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), plant or machinery over 5 ha, each further 0.1 ha"
     fee:
@@ -1203,13 +1303,17 @@ planning_plant_over_5_ha_each:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), plant or machinery over 5 ha, each further 0.1 ha"
 planning_access_or_car_park:
-  description: "Planning fee in England, application for a car park, service road or other access for an existing single undertaking: £357 from 8 December 2026 and £369 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 8, as amended by SI 2026/1192). The £369 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £357 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £369 carries forward, not a forecast."
+  description: "Planning fee in England, application for a car park, service road or other access for an existing single undertaking: £357 from 8 December 2026 and £369 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 8, as amended by SI 2026/1192). The £369 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £357 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £369 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), car park, service road or access"
     fee:
@@ -1244,13 +1348,17 @@ planning_access_or_car_park:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), car park, service road or access"
 planning_exploratory_drilling_up_to_7_5_ha:
-  description: "Planning fee in England, application for exploratory drilling for oil or gas, for each 0.1 hectare or part of the first 7.5 hectares: £994 from 8 December 2026 and £1,028 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 9, as amended by SI 2026/1192). The fee is capped at £513,512 an application, which the row does not apply. The £1,028 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £994 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The cap rises the same way, to £531,207, also worked out here. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £1,028 carries forward, not a forecast."
+  description: "Planning fee in England, application for exploratory drilling for oil or gas, for each 0.1 hectare or part of the first 7.5 hectares: £994 from 8 December 2026 and £1,029 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 9, as amended by SI 2026/1192). The fee is capped at £513,512 an application, which the row does not apply. The £1,029 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £994 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The cap rises the same way, to £531,485, also worked out here. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £1,029 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), exploratory oil or gas drilling, per 0.1 ha up to 7.5 ha"
     fee:
@@ -1280,18 +1388,22 @@ planning_exploratory_drilling_up_to_7_5_ha:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 Schedule 1 Part 2 category 9, as amended by SI 2026/1192 from 8 December 2026"
               href: https://www.legislation.gov.uk/uksi/2026/1192/made
       2027-04-01:
-        value: 1028
+        value: 1029
         metadata:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), exploratory oil or gas drilling, per 0.1 ha up to 7.5 ha"
 planning_exploratory_drilling_over_7_5_ha:
-  description: "Planning fee in England, application for exploratory drilling for oil or gas, each 0.1 hectare or part above 7.5 hectares: £282 from 8 December 2026 and £292 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 9, as amended by SI 2026/1192). The fee is capped at £513,512 an application, which the row does not apply. The £292 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £282 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The cap rises the same way, to £531,207, also worked out here. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £292 carries forward, not a forecast."
+  description: "Planning fee in England, application for exploratory drilling for oil or gas, each 0.1 hectare or part above 7.5 hectares: £282 from 8 December 2026 and £292 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 9, as amended by SI 2026/1192). The fee is capped at £513,512 an application, which the row does not apply. The £292 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £282 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The cap rises the same way, to £531,485, also worked out here. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £292 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), exploratory oil or gas drilling, each further 0.1 ha"
     fee:
@@ -1326,13 +1438,17 @@ planning_exploratory_drilling_over_7_5_ha:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), exploratory oil or gas drilling, each further 0.1 ha"
 planning_minerals_waste_up_to_15_ha:
-  description: "Planning fee in England, application to work minerals, oil or gas, or to use land for waste disposal, mineral spoil or open mineral storage, for each 0.1 hectare or part of the first 15 hectares: £458 from 8 December 2026 and £474 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 10, 11(1) and 13, as amended by SI 2026/1192). The fee is capped at £146,309 an application, which the row does not apply. The £474 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £458 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The cap rises the same way, to £151,351, also worked out here. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £474 carries forward, not a forecast."
+  description: "Planning fee in England, application to work minerals, oil or gas, or to use land for waste disposal, mineral spoil or open mineral storage, for each 0.1 hectare or part of the first 15 hectares: £458 from 8 December 2026 and £474 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 10, 11(1) and 13, as amended by SI 2026/1192). The fee is capped at £146,309 an application, which the row does not apply. The £474 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £458 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The cap rises the same way, to £151,430, also worked out here. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £474 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), minerals, oil, gas or waste, per 0.1 ha up to 15 ha"
     fee:
@@ -1367,13 +1483,17 @@ planning_minerals_waste_up_to_15_ha:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), minerals, oil, gas or waste, per 0.1 ha up to 15 ha"
 planning_minerals_waste_over_15_ha:
-  description: "Planning fee in England, application to work minerals, oil or gas, or to use land for waste disposal, mineral spoil or open mineral storage, each 0.1 hectare or part above 15 hectares: £270 from 8 December 2026 and £279 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 10, 11(1) and 13, as amended by SI 2026/1192). The fee is capped at £146,309 an application, which the row does not apply. The £279 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £270 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The cap rises the same way, to £151,351, also worked out here. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £279 carries forward, not a forecast."
+  description: "Planning fee in England, application to work minerals, oil or gas, or to use land for waste disposal, mineral spoil or open mineral storage, each 0.1 hectare or part above 15 hectares: £270 from 8 December 2026 and £279 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 10, 11(1) and 13, as amended by SI 2026/1192). The fee is capped at £146,309 an application, which the row does not apply. The £279 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £270 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The cap rises the same way, to £151,430, also worked out here. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £279 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), minerals, oil, gas or waste, each further 0.1 ha"
     fee:
@@ -1408,13 +1528,17 @@ planning_minerals_waste_over_15_ha:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), minerals, oil, gas or waste, each further 0.1 ha"
 planning_other_operations:
-  description: "Planning fee in England, application for operations in no other category, for each 0.1 hectare or part: £425 from 8 December 2026 and £440 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 11(2), as amended by SI 2026/1192). The fee is capped at £3,682 an application, which the row does not apply. The £440 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £425 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The cap rises the same way, to £3,809, also worked out here. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £440 carries forward, not a forecast."
+  description: "Planning fee in England, application for operations in no other category, for each 0.1 hectare or part: £425 from 8 December 2026 and £440 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 11(2), as amended by SI 2026/1192). The fee is capped at £3,682 an application, which the row does not apply. The £440 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £425 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The cap rises the same way, to £3,811, also worked out here. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £440 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), other operations, per 0.1 ha"
     fee:
@@ -1449,13 +1573,17 @@ planning_other_operations:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), other operations, per 0.1 ha"
 planning_change_to_dwellings_under_10:
-  description: "Planning fee in England, application to change a building to fewer than 10 dwellings, each dwelling (each additional dwelling where one house is split): £700 from 8 December 2026 and £724 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 12, as amended by SI 2026/1192). The £724 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £700 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £724 carries forward, not a forecast."
+  description: "Planning fee in England, application to change a building to fewer than 10 dwellings, each dwelling (each additional dwelling where one house is split): £700 from 8 December 2026 and £725 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 12, as amended by SI 2026/1192). The £725 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £700 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. 3.5% on £700 gives £724.50, rounded up. Rises after 2027 are not entered, so £725 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), change of use to fewer than 10 dwellings"
     fee:
@@ -1485,18 +1613,22 @@ planning_change_to_dwellings_under_10:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 Schedule 1 Part 2 category 12, as amended by SI 2026/1192 from 8 December 2026"
               href: https://www.legislation.gov.uk/uksi/2026/1192/made
       2027-04-01:
-        value: 724
+        value: 725
         metadata:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), change of use to fewer than 10 dwellings"
 planning_change_to_dwellings_10_to_49:
-  description: "Planning fee in England, application to change a building to 10 to 49 dwellings, each dwelling (each additional dwelling where one house is split): £799 from 8 December 2026 and £827 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 12, as amended by SI 2026/1192). The £827 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £799 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £827 carries forward, not a forecast."
+  description: "Planning fee in England, application to change a building to 10 to 49 dwellings, each dwelling (each additional dwelling where one house is split): £799 from 8 December 2026 and £827 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 12, as amended by SI 2026/1192). The £827 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £799 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £827 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), change of use to 10 to 49 dwellings"
     fee:
@@ -1531,13 +1663,17 @@ planning_change_to_dwellings_10_to_49:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), change of use to 10 to 49 dwellings"
 planning_change_to_dwellings_over_49_base:
-  description: "Planning fee in England, application to change a building to more than 49 dwellings, for the first 49: £39,151 from 8 December 2026 and £40,523 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 12, as amended by SI 2026/1192). The £39,151 is 49 times the £799 the table sets for each dwelling. The fee is capped at £513,512 an application, which the row does not apply. The £40,523 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £799 for each dwelling on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1, which gives £827, and 49 times that is £40,523. The cap rises the same way, to £531,207, also worked out here. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £40,523 carries forward, not a forecast."
+  description: "Planning fee in England, application to change a building to more than 49 dwellings, for the first 49: £39,151 from 8 December 2026 and £40,523 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 12, as amended by SI 2026/1192). The £39,151 is 49 times the £799 the table sets for each dwelling. The fee is capped at £513,512 an application, which the row does not apply. The £40,523 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £799 for each dwelling on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1, which gives £827, and 49 times that is £40,523. The cap rises the same way, to £531,485, also worked out here. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £40,523 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), change of use to more than 49 dwellings, first 49"
     fee:
@@ -1572,13 +1708,17 @@ planning_change_to_dwellings_over_49_base:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), change of use to more than 49 dwellings, first 49"
 planning_change_to_dwellings_over_49_each:
-  description: "Planning fee in England, application to change a building to more than 49 dwellings, each dwelling above 49: £237 from 8 December 2026 and £245 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 12, as amended by SI 2026/1192). The fee is capped at £513,512 an application, which the row does not apply. The £245 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £237 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The cap rises the same way, to £531,207, also worked out here. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £245 carries forward, not a forecast."
+  description: "Planning fee in England, application to change a building to more than 49 dwellings, each dwelling above 49: £237 from 8 December 2026 and £245 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 12, as amended by SI 2026/1192). The fee is capped at £513,512 an application, which the row does not apply. The £245 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £237 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The cap rises the same way, to £531,485, also worked out here. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £245 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), change of use to more than 49 dwellings, each above 49"
     fee:
@@ -1613,13 +1753,17 @@ planning_change_to_dwellings_over_49_each:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), change of use to more than 49 dwellings, each above 49"
 planning_material_change_of_use:
-  description: "Planning fee in England, application for any other material change of use of a building or land: £732 from 8 December 2026 and £757 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 14, as amended by SI 2026/1192). The £757 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £732 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £757 carries forward, not a forecast."
+  description: "Planning fee in England, application for any other material change of use of a building or land: £732 from 8 December 2026 and £758 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 2 category 14, as amended by SI 2026/1192). The £758 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £732 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £758 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), other change of use"
     fee:
@@ -1649,18 +1793,22 @@ planning_material_change_of_use:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 Schedule 1 Part 2 category 14, as amended by SI 2026/1192 from 8 December 2026"
               href: https://www.legislation.gov.uk/uksi/2026/1192/made
       2027-04-01:
-        value: 757
+        value: 758
         metadata:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), other change of use"
 planning_reserved_matters_full_fee_paid:
-  description: "Planning fee in England, further application for reserved matters where the applicant's earlier applications have already paid the full fee: £749 from 8 December 2026 and £775 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 1 paragraph 4(2), as amended by SI 2026/1192). The £775 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £749 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £775 carries forward, not a forecast."
+  description: "Planning fee in England, further application for reserved matters where the applicant's earlier applications have already paid the full fee: £749 from 8 December 2026 and £775 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 1 paragraph 4(2), as amended by SI 2026/1192). The £775 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £749 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £775 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), further reserved matters"
     fee:
@@ -1695,13 +1843,17 @@ planning_reserved_matters_full_fee_paid:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), further reserved matters"
 planning_permission_in_principle:
-  description: "Planning fee in England, application for permission in principle: £825 from 8 December 2026 and £853 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 1 paragraph 4A, as amended by SI 2026/1192). The £853 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £825 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £853 carries forward, not a forecast."
+  description: "Planning fee in England, application for permission in principle: £825 from 8 December 2026 and £854 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 1 paragraph 4A, as amended by SI 2026/1192). The £854 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £825 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £854 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), permission in principle"
     fee:
@@ -1731,18 +1883,22 @@ planning_permission_in_principle:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 Schedule 1 Part 1 paragraph 4A, as amended by SI 2026/1192 from 8 December 2026"
               href: https://www.legislation.gov.uk/uksi/2026/1192/made
       2027-04-01:
-        value: 853
+        value: 854
         metadata:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), permission in principle"
 planning_section_73_major:
-  description: "Planning fee in England, application to change or drop a planning condition on a major development: £3,150 from 8 December 2026 and £3,259 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 1 paragraph 5(1)(b), as amended by SI 2026/1192). The £3,259 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £3,150 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £3,259 carries forward, not a forecast."
+  description: "Planning fee in England, application to change or drop a planning condition on a major development: £3,150 from 8 December 2026 and £3,260 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 1 paragraph 5(1)(b), as amended by SI 2026/1192). The £3,260 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £3,150 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £3,260 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), section 73 application, major development"
     fee:
@@ -1772,18 +1928,22 @@ planning_section_73_major:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 Schedule 1 Part 1 paragraph 5(1)(b), as amended by SI 2026/1192 from 8 December 2026"
               href: https://www.legislation.gov.uk/uksi/2026/1192/made
       2027-04-01:
-        value: 3259
+        value: 3260
         metadata:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), section 73 application, major development"
 planning_section_73_other:
-  description: "Planning fee in England, application to change or drop a planning condition on any other development, not made by a householder: £608 from 8 December 2026 and £629 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 1 paragraph 5(1)(c), as amended by SI 2026/1192). The £629 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £608 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £629 carries forward, not a forecast."
+  description: "Planning fee in England, application to change or drop a planning condition on any other development, not made by a householder: £608 from 8 December 2026 and £629 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 1 paragraph 5(1)(c), as amended by SI 2026/1192). The £629 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £608 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £629 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), section 73 application, other"
     fee:
@@ -1818,13 +1978,17 @@ planning_section_73_other:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), section 73 application, other"
 planning_time_limit_major:
-  description: "Planning fee in England, application to replace a permission on a major development, subject to a new time limit: £1,146 from 8 December 2026 and £1,185 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 1 paragraph 7(1)(b), as amended by SI 2026/1192). The £1,185 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £1,146 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £1,185 carries forward, not a forecast."
+  description: "Planning fee in England, application to replace a permission on a major development, subject to a new time limit: £1,146 from 8 December 2026 and £1,186 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 1 paragraph 7(1)(b), as amended by SI 2026/1192). The £1,186 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £1,146 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £1,186 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), replacement permission with a new time limit, major development"
     fee:
@@ -1854,18 +2018,22 @@ planning_time_limit_major:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 Schedule 1 Part 1 paragraph 7(1)(b), as amended by SI 2026/1192 from 8 December 2026"
               href: https://www.legislation.gov.uk/uksi/2026/1192/made
       2027-04-01:
-        value: 1185
+        value: 1186
         metadata:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), replacement permission with a new time limit, major development"
 planning_time_limit_other:
-  description: "Planning fee in England, application to replace a permission on any other development, subject to a new time limit, not made by a householder: £360 from 8 December 2026 and £372 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 1 paragraph 7(1)(c), as amended by SI 2026/1192). The £372 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £360 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £372 carries forward, not a forecast."
+  description: "Planning fee in England, application to replace a permission on any other development, subject to a new time limit, not made by a householder: £360 from 8 December 2026 and £373 from 1 April 2027 (SI 2012/2920 Schedule 1 Part 1 paragraph 7(1)(c), as amended by SI 2026/1192). The £373 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £360 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £373 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), replacement permission with a new time limit, other"
     fee:
@@ -1895,18 +2063,22 @@ planning_time_limit_other:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 Schedule 1 Part 1 paragraph 7(1)(c), as amended by SI 2026/1192 from 8 December 2026"
               href: https://www.legislation.gov.uk/uksi/2026/1192/made
       2027-04-01:
-        value: 372
+        value: 373
         metadata:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), replacement permission with a new time limit, other"
 planning_condition_compliance:
-  description: "Planning fee in England, request for confirmation that planning conditions have been met, other than on work to an existing home: £435 from 8 December 2026 and £450 from 1 April 2027 (SI 2012/2920 regulation 16(1)(b), as amended by SI 2026/1192). The £450 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £435 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £450 carries forward, not a forecast."
+  description: "Planning fee in England, request for confirmation that planning conditions have been met, other than on work to an existing home: £435 from 8 December 2026 and £450 from 1 April 2027 (SI 2012/2920 regulation 16(1)(b), as amended by SI 2026/1192). The £450 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £435 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £450 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), confirmation that conditions are met"
     fee:
@@ -1941,13 +2113,17 @@ planning_condition_compliance:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), confirmation that conditions are met"
 planning_non_material_change:
-  description: "Planning fee in England, application for a non-material change to a permission, not made by a householder: £360 from 8 December 2026 and £372 from 1 April 2027 (SI 2012/2920 regulation 17(1)(b), as amended by SI 2026/1192). The £372 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £360 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £372 carries forward, not a forecast."
+  description: "Planning fee in England, application for a non-material change to a permission, not made by a householder: £360 from 8 December 2026 and £373 from 1 April 2027 (SI 2012/2920 regulation 17(1)(b), as amended by SI 2026/1192). The £373 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £360 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £373 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), non-material change"
     fee:
@@ -1977,18 +2153,22 @@ planning_non_material_change:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 regulation 17(1)(b), as amended by SI 2026/1192 from 8 December 2026"
               href: https://www.legislation.gov.uk/uksi/2026/1192/made
       2027-04-01:
-        value: 372
+        value: 373
         metadata:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), non-material change"
 planning_alternative_development_certificate:
-  description: "Planning fee in England, application for a certificate of appropriate alternative development: £964 from 8 December 2026 and £997 from 1 April 2027 (SI 2012/2920 regulation 18(2), as amended by SI 2026/1192). The £997 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £964 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £997 carries forward, not a forecast."
+  description: "Planning fee in England, application for a certificate of appropriate alternative development: £964 from 8 December 2026 and £998 from 1 April 2027 (SI 2012/2920 regulation 18(2), as amended by SI 2026/1192). The £998 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £964 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £998 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), certificate of appropriate alternative development"
     fee:
@@ -2018,18 +2198,22 @@ planning_alternative_development_certificate:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 regulation 18(2), as amended by SI 2026/1192 from 8 December 2026"
               href: https://www.legislation.gov.uk/uksi/2026/1192/made
       2027-04-01:
-        value: 997
+        value: 998
         metadata:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), certificate of appropriate alternative development"
 planning_condition_breach_certificate:
-  description: "Planning fee in England, application for a certificate that a breach of a planning condition is lawful: £360 from 8 December 2026 and £372 from 1 April 2027 (SI 2012/2920 regulation 11(3)(b), as amended by SI 2026/1192). The £372 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £360 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £372 carries forward, not a forecast."
+  description: "Planning fee in England, application for a certificate that a breach of a planning condition is lawful: £360 from 8 December 2026 and £373 from 1 April 2027 (SI 2012/2920 regulation 11(3)(b), as amended by SI 2026/1192). The £373 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £360 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £373 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), lawful use certificate, breach of condition"
     fee:
@@ -2059,18 +2243,22 @@ planning_condition_breach_certificate:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 regulation 11(3)(b), as amended by SI 2026/1192 from 8 December 2026"
               href: https://www.legislation.gov.uk/uksi/2026/1192/made
       2027-04-01:
-        value: 372
+        value: 373
         metadata:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), lawful use certificate, breach of condition"
 planning_advert_business:
-  description: "Planning fee in England, application to display an advertisement on business premises about the business, or a direction sign to premises nearby: £192 from 8 December 2026 and £199 from 1 April 2027 (SI 2012/2920 Schedule 2 items 1 and 2, as amended by SI 2026/1192). The £199 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £192 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £199 carries forward, not a forecast."
+  description: "Planning fee in England, application to display an advertisement on business premises about the business, or a direction sign to premises nearby: £192 from 8 December 2026 and £199 from 1 April 2027 (SI 2012/2920 Schedule 2 items 1 and 2, as amended by SI 2026/1192). The £199 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £192 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £199 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), advertisement on or near business premises"
     fee:
@@ -2105,13 +2293,17 @@ planning_advert_business:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), advertisement on or near business premises"
 planning_advert_other:
-  description: "Planning fee in England, application to display any other advertisement: £675 from 8 December 2026 and £698 from 1 April 2027 (SI 2012/2920 Schedule 2 item 3, as amended by SI 2026/1192). The £698 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £675 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £698 carries forward, not a forecast."
+  description: "Planning fee in England, application to display any other advertisement: £675 from 8 December 2026 and £699 from 1 April 2027 (SI 2012/2920 Schedule 2 item 3, as amended by SI 2026/1192). The £699 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £675 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £699 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), other advertisement"
     fee:
@@ -2141,18 +2333,22 @@ planning_advert_other:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 Schedule 2 item 3, as amended by SI 2026/1192 from 8 December 2026"
               href: https://www.legislation.gov.uk/uksi/2026/1192/made
       2027-04-01:
-        value: 698
+        value: 699
         metadata:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), other advertisement"
 planning_prior_approval_building_operations:
-  description: "Planning fee in England, prior approval of a change of use together with building work: £667 from 8 December 2026 and £690 from 1 April 2027 (SI 2012/2920 regulation 14(1)(zb), as amended by SI 2026/1192). The £690 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £667 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £690 carries forward, not a forecast."
+  description: "Planning fee in England, prior approval of a change of use together with building work: £667 from 8 December 2026 and £690 from 1 April 2027 (SI 2012/2920 regulation 14(1)(zb), as amended by SI 2026/1192). The £690 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £667 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £690 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), prior approval, change of use with building work"
     fee:
@@ -2187,13 +2383,17 @@ planning_prior_approval_building_operations:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), prior approval, change of use with building work"
 planning_prior_approval_class_ma:
-  description: "Planning fee in England, prior approval to turn a commercial, business or service building into homes (Class MA), each home: £323 from 8 December 2026 and £334 from 1 April 2027 (SI 2012/2920 regulation 14(1)(zc), as amended by SI 2026/1192). The £334 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £323 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £334 carries forward, not a forecast."
+  description: "Planning fee in England, prior approval to turn a commercial, business or service building into homes (Class MA), each home: £323 from 8 December 2026 and £334 from 1 April 2027 (SI 2012/2920 regulation 14(1)(zc), as amended by SI 2026/1192). The £334 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £323 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £334 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), prior approval, commercial building to homes (Class MA), per home"
     fee:
@@ -2228,13 +2428,17 @@ planning_prior_approval_class_ma:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), prior approval, commercial building to homes (Class MA), per home"
 planning_prior_approval_communications:
-  description: "Planning fee in England, prior approval of communications development (Part 16): £760 from 8 December 2026 and £786 from 1 April 2027 (SI 2012/2920 regulation 14(1)(b), as amended by SI 2026/1192). The £786 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £760 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £786 carries forward, not a forecast."
+  description: "Planning fee in England, prior approval of communications development (Part 16): £760 from 8 December 2026 and £787 from 1 April 2027 (SI 2012/2920 regulation 14(1)(b), as amended by SI 2026/1192). The £787 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £760 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £787 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), prior approval, communications"
     fee:
@@ -2264,18 +2468,22 @@ planning_prior_approval_communications:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 regulation 14(1)(b), as amended by SI 2026/1192 from 8 December 2026"
               href: https://www.legislation.gov.uk/uksi/2026/1192/made
       2027-04-01:
-        value: 786
+        value: 787
         metadata:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), prior approval, communications"
 planning_prior_approval_new_homes_under_10:
-  description: "Planning fee in England, prior approval of fewer than 10 new homes under Part 20, each home: £597 from 8 December 2026 and £618 from 1 April 2027 (SI 2012/2920 regulation 14(1)(c)(i), as amended by SI 2026/1192). The £618 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £597 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £618 carries forward, not a forecast."
+  description: "Planning fee in England, prior approval of fewer than 10 new homes under Part 20, each home: £597 from 8 December 2026 and £618 from 1 April 2027 (SI 2012/2920 regulation 14(1)(c)(i), as amended by SI 2026/1192). The £618 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £597 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £618 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), prior approval, new homes, fewer than 10"
     fee:
@@ -2310,13 +2518,17 @@ planning_prior_approval_new_homes_under_10:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), prior approval, new homes, fewer than 10"
 planning_prior_approval_new_homes_10_to_49:
-  description: "Planning fee in England, prior approval of 10 to 49 new homes under Part 20, each home: £638 from 8 December 2026 and £660 from 1 April 2027 (SI 2012/2920 regulation 14(1)(c)(ii), as amended by SI 2026/1192). The £660 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £638 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £660 carries forward, not a forecast."
+  description: "Planning fee in England, prior approval of 10 to 49 new homes under Part 20, each home: £638 from 8 December 2026 and £660 from 1 April 2027 (SI 2012/2920 regulation 14(1)(c)(ii), as amended by SI 2026/1192). The £660 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £638 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £660 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), prior approval, new homes, 10 to 49"
     fee:
@@ -2351,13 +2563,17 @@ planning_prior_approval_new_homes_10_to_49:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), prior approval, new homes, 10 to 49"
 planning_prior_approval_new_homes_over_49_base:
-  description: "Planning fee in England, prior approval of more than 49 new homes under Part 20, for the first 49: £31,262 from 8 December 2026 and £32,340 from 1 April 2027 (SI 2012/2920 regulation 14(1)(c)(iii), as amended by SI 2026/1192). The £31,262 is 49 times the £638 the table sets for each home. The fee is capped at £513,512 an application, which the row does not apply. The £32,340 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £638 for each home on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1, which gives £660, and 49 times that is £32,340. The cap rises the same way, to £531,207, also worked out here. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £32,340 carries forward, not a forecast."
+  description: "Planning fee in England, prior approval of more than 49 new homes under Part 20, for the first 49: £31,262 from 8 December 2026 and £32,340 from 1 April 2027 (SI 2012/2920 regulation 14(1)(c)(iii), as amended by SI 2026/1192). The £31,262 is 49 times the £638 the table sets for each home. The fee is capped at £513,512 an application, which the row does not apply. The £32,340 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £638 for each home on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1, which gives £660, and 49 times that is £32,340. The cap rises the same way, to £531,485, also worked out here. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £32,340 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), prior approval, more than 49 new homes, first 49"
     fee:
@@ -2392,13 +2608,17 @@ planning_prior_approval_new_homes_over_49_base:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), prior approval, more than 49 new homes, first 49"
 planning_prior_approval_new_homes_over_49_each:
-  description: "Planning fee in England, prior approval of more than 49 new homes under Part 20, each home above 49: £185 from 8 December 2026 and £191 from 1 April 2027 (SI 2012/2920 regulation 14(1)(c)(iii), as amended by SI 2026/1192). The fee is capped at £513,512 an application, which the row does not apply. The £191 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £185 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The cap rises the same way, to £531,207, also worked out here. The ONS all items index rose from 139.3 to 144.1. Rises after 2027 are not entered, so £191 carries forward, not a forecast."
+  description: "Planning fee in England, prior approval of more than 49 new homes under Part 20, each home above 49: £185 from 8 December 2026 and £191 from 1 April 2027 (SI 2012/2920 regulation 14(1)(c)(iii), as amended by SI 2026/1192). The fee is capped at £513,512 an application, which the row does not apply. The £191 is worked out here, not printed in the law: SI 2012/2920 regulation 18A raises the £185 on 1 April 2027 by the rise in the consumer prices index over the year to September 2026, rounded to the nearest £1. The cap rises the same way, to £531,485, also worked out here. The published rate of 3.5% is used, as in 2025, when the published 1.7% was used. The official table for April 2027 was not out on 26 December 2026 and has not been read. Rises after 2027 are not entered, so £191 carries forward, not a forecast."
   metadata:
     label: "Planning fee (England), prior approval, more than 49 new homes, each above 49"
     fee:
@@ -2433,8 +2653,12 @@ planning_prior_approval_new_homes_over_49_each:
           reference:
             - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) regulation 18A, applied from 1 April 2027 by SI 2026/1192 regulation 12(2)"
               href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/18A
-            - title: "ONS, CPI index 00: all items 2015=100 (D7BT), September 2025 139.3 and September 2026 144.1, release of 16 December 2026"
-              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+            - title: "ONS, Consumer price inflation, UK: September 2026, 12-month rate 3.5%"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+            - title: "GOV.UK, fees for planning applications (yearly rise by the inflation rate of the preceding September)"
+              href: https://www.gov.uk/guidance/fees-for-planning-applications
+            - title: "Lichfields, new planning application fees from 1 April 2025 (rise by the published 1.7%)"
+              href: https://lichfields.uk/blog/2025/january/17/new-planning-application-fees-from-1-april-2025
     metadata:
       unit: currency-GBP
       label: "Planning fee (England), prior approval, more than 49 new homes, each above 49"

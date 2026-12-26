@@ -7,7 +7,7 @@
     firm_region: [NORTH_EAST]
     firm_fee_units__local_planning_authorities__planning_dwellings_1_to_9: [3]
   output:
-    # 752 x 144.1 / 139.3 = 777.91, so 778. 3 x 778 = 2,334.
+    # 752 x 1.035 = 778.32, so 778. 3 x 778 = 2,334.
     firm_fee__local_planning_authorities__planning_dwellings_1_to_9: [2334]
 
 - name: Case 2, Planning application fee (England), full application for 1 to 9 new dwellings, per dwelling, nothing before 8 Dec 2026.
@@ -35,8 +35,8 @@
     firm_region: [NORTH_EAST]
     firm_fee_units__local_planning_authorities__planning_dwellings_10_to_49: [3]
   output:
-    # 818 x 144.1 / 139.3 = 846.19, so 846. 3 x 846 = 2,538.
-    firm_fee__local_planning_authorities__planning_dwellings_10_to_49: [2538]
+    # 818 x 1.035 = 846.63, so 847. 3 x 847 = 2,541.
+    firm_fee__local_planning_authorities__planning_dwellings_10_to_49: [2541]
 
 - name: Case 5, Planning application fee (England), full application for 10 to 49 new dwellings, per dwelling, nothing before 8 Dec 2026.
   period: 2026
@@ -63,7 +63,7 @@
     firm_region: [NORTH_EAST]
     firm_fee_units__local_planning_authorities__planning_non_residential_up_to_40_sqm: [3]
   output:
-    # 357 x 144.1 / 139.3 = 369.30, so 369. 3 x 369 = 1,107.
+    # 357 x 1.035 = 369.50, so 369. 3 x 369 = 1,107.
     firm_fee__local_planning_authorities__planning_non_residential_up_to_40_sqm: [1107]
 
 - name: Case 8, Planning application fee (England), non-residential building up to 40 sq m, nothing before 8 Dec 2026.
@@ -91,8 +91,8 @@
     firm_region: [NORTH_EAST]
     firm_fee_units__local_planning_authorities__planning_non_residential_40_to_999_sqm: [3]
   output:
-    # 705 x 144.1 / 139.3 = 729.29, so 729. 3 x 729 = 2,187.
-    firm_fee__local_planning_authorities__planning_non_residential_40_to_999_sqm: [2187]
+    # 705 x 1.035 = 729.68, so 730. 3 x 730 = 2,190.
+    firm_fee__local_planning_authorities__planning_non_residential_40_to_999_sqm: [2190]
 
 - name: Case 11, Planning application fee (England), non-residential building of 40 to 999 sq m, per 75 sq m, nothing before 8 Dec 2026.
   period: 2026
@@ -119,8 +119,8 @@
     firm_region: [NORTH_EAST]
     firm_fee_units__local_planning_authorities__planning_non_residential_1000_to_3750_sqm: [3]
   output:
-    # 759 x 144.1 / 139.3 = 785.15, so 785. 3 x 785 = 2,355.
-    firm_fee__local_planning_authorities__planning_non_residential_1000_to_3750_sqm: [2355]
+    # 759 x 1.035 = 785.56, so 786. 3 x 786 = 2,358.
+    firm_fee__local_planning_authorities__planning_non_residential_1000_to_3750_sqm: [2358]
 
 - name: Case 14, Planning application fee (England), non-residential building of 1,000 to 3,750 sq m, per 75 sq m, nothing before 8 Dec 2026.
   period: 2026
@@ -147,7 +147,7 @@
     firm_region: [NORTH_EAST]
     firm_fee_units__local_planning_authorities__planning_prior_approval: [3]
   output:
-    # 310 x 144.1 / 139.3 = 320.68, so 321. 3 x 321 = 963.
+    # 310 x 1.035 = 320.85, so 321. 3 x 321 = 963.
     firm_fee__local_planning_authorities__planning_prior_approval: [963]
 
 - name: Case 17, Planning fee (England), certain prior approval applications, nothing before 8 Dec 2026.
@@ -195,7 +195,7 @@
   input:
     firm_fee_units__local_planning_authorities__mineral_site_monitoring_visit_active: [2]
   output:
-    # 607 x 144.1 / 139.3 = 627.92, so 628. 2 x 628 = 1,256.
+    # 607 x 1.035 = 628.24, so 628. 2 x 628 = 1,256.
     firm_fee__local_planning_authorities__mineral_site_monitoring_visit_active: [1256]
 
 - name: local_planning_authorities.mineral_site_monitoring_visit_inactive, two units in 2027 at 209 each.
@@ -204,7 +204,7 @@
   input:
     firm_fee_units__local_planning_authorities__mineral_site_monitoring_visit_inactive: [2]
   output:
-    # 202 x 144.1 / 139.3 = 208.96, so 209. 2 x 209 = 418.
+    # 202 x 1.035 = 209.07, so 209. 2 x 209 = 418.
     firm_fee__local_planning_authorities__mineral_site_monitoring_visit_inactive: [418]
 
 - name: local_planning_authorities, the industry-check rows read 0 before their first verified amount (2026).
@@ -224,8 +224,8 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_dwellings_over_49_base: [1]
   output:
-    # 818 x 144.1 / 139.3 = 846.19, so 846; 49 x 846 = 41,454. 1 x 41,454 = 41,454. SI 2012/2920 Schedule 1 Part 2 category 1, as amended by SI 2026/1192.
-    firm_fee__local_planning_authorities__planning_dwellings_over_49_base: [41454]
+    # 818 x 1.035 = 846.63, so 847; 49 x 847 = 41,503. 1 x 41,503 = 41,503. SI 2012/2920 Schedule 1 Part 2 category 1, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_dwellings_over_49_base: [41503]
 
 - name: local_planning_authorities.planning_dwellings_over_49_base, nothing in 2026, before it starts on 2026-12-08.
   period: 2026
@@ -252,7 +252,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_dwellings_over_49_each: [100]
   output:
-    # 236 x 144.1 / 139.3 = 244.13, so 244. 100 x 244 = 24,400. SI 2012/2920 Schedule 1 Part 2 category 1, as amended by SI 2026/1192.
+    # 236 x 1.035 = 244.26, so 244. 100 x 244 = 24,400. SI 2012/2920 Schedule 1 Part 2 category 1, as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_dwellings_over_49_each: [24400]
 
 - name: local_planning_authorities.planning_dwellings_over_49_each, nothing in 2026, before it starts on 2026-12-08.
@@ -280,8 +280,8 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_non_residential_over_3750_sqm_base: [1]
   output:
-    # 759 x 144.1 / 139.3 = 785.15, so 785; 50 x 785 = 39,250. 1 x 39,250 = 39,250. SI 2012/2920 Schedule 1 Part 2 category 2, as amended by SI 2026/1192.
-    firm_fee__local_planning_authorities__planning_non_residential_over_3750_sqm_base: [39250]
+    # 759 x 1.035 = 785.56, so 786; 50 x 786 = 39,300. 1 x 39,300 = 39,300. SI 2012/2920 Schedule 1 Part 2 category 2, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_non_residential_over_3750_sqm_base: [39300]
 
 - name: local_planning_authorities.planning_non_residential_over_3750_sqm_base, nothing in 2026, before it starts on 2026-12-08.
   period: 2026
@@ -308,7 +308,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_non_residential_over_3750_sqm_each: [100]
   output:
-    # 226 x 144.1 / 139.3 = 233.79, so 234. 100 x 234 = 23,400. SI 2012/2920 Schedule 1 Part 2 category 2, as amended by SI 2026/1192.
+    # 226 x 1.035 = 233.91, so 234. 100 x 234 = 23,400. SI 2012/2920 Schedule 1 Part 2 category 2, as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_non_residential_over_3750_sqm_each: [23400]
 
 - name: local_planning_authorities.planning_non_residential_over_3750_sqm_each, nothing in 2026, before it starts on 2026-12-08.
@@ -336,7 +336,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_outline_smaller_site: [4]
   output:
-    # 719 x 144.1 / 139.3 = 743.78, so 744. 4 x 744 = 2,976. SI 2012/2920 Schedule 1 Part 2 category 1(1), 2(1) and 3(1), as amended by SI 2026/1192.
+    # 719 x 1.035 = 744.16, so 744. 4 x 744 = 2,976. SI 2012/2920 Schedule 1 Part 2 category 1(1), 2(1) and 3(1), as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_outline_smaller_site: [2976]
 
 - name: local_planning_authorities.planning_outline_smaller_site, nothing in 2026, before it starts on 2026-12-08.
@@ -364,7 +364,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_outline_mid_site: [20]
   output:
-    # 896 x 144.1 / 139.3 = 926.87, so 927. 20 x 927 = 18,540. SI 2012/2920 Schedule 1 Part 2 category 1(1), 2(1) and 3(1), as amended by SI 2026/1192.
+    # 896 x 1.035 = 927.36, so 927. 20 x 927 = 18,540. SI 2012/2920 Schedule 1 Part 2 category 1(1), 2(1) and 3(1), as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_outline_mid_site: [18540]
 
 - name: local_planning_authorities.planning_outline_mid_site, nothing in 2026, before it starts on 2026-12-08.
@@ -392,7 +392,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_outline_over_2_5_ha_base: [1]
   output:
-    # 896 x 144.1 / 139.3 = 926.87, so 927; 25 x 927 = 23,175. 1 x 23,175 = 23,175. SI 2012/2920 Schedule 1 Part 2 category 1(1), 2(1) and 3(1), as amended by SI 2026/1192.
+    # 896 x 1.035 = 927.36, so 927; 25 x 927 = 23,175. 1 x 23,175 = 23,175. SI 2012/2920 Schedule 1 Part 2 category 1(1), 2(1) and 3(1), as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_outline_over_2_5_ha_base: [23175]
 
 - name: local_planning_authorities.planning_outline_over_2_5_ha_base, nothing in 2026, before it starts on 2026-12-08.
@@ -420,7 +420,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_outline_over_2_5_ha_each: [50]
   output:
-    # 267 x 144.1 / 139.3 = 276.20, so 276. 50 x 276 = 13,800. SI 2012/2920 Schedule 1 Part 2 category 1(1), 2(1) and 3(1), as amended by SI 2026/1192.
+    # 267 x 1.035 = 276.34, so 276. 50 x 276 = 13,800. SI 2012/2920 Schedule 1 Part 2 category 1(1), 2(1) and 3(1), as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_outline_over_2_5_ha_each: [13800]
 
 - name: local_planning_authorities.planning_outline_over_2_5_ha_each, nothing in 2026, before it starts on 2026-12-08.
@@ -448,7 +448,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_agricultural_building_up_to_465_sqm: [2]
   output:
-    # 147 x 144.1 / 139.3 = 152.07, so 152. 2 x 152 = 304. SI 2012/2920 Schedule 1 Part 2 category 3(2) and 4, as amended by SI 2026/1192.
+    # 147 x 1.035 = 152.14, so 152. 2 x 152 = 304. SI 2012/2920 Schedule 1 Part 2 category 3(2) and 4, as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_agricultural_building_up_to_465_sqm: [304]
 
 - name: local_planning_authorities.planning_agricultural_building_up_to_465_sqm, nothing in 2026, before it starts on 2026-12-08.
@@ -476,8 +476,8 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_agricultural_building_up_to_1000_sqm: [5]
   output:
-    # 707 x 144.1 / 139.3 = 731.36, so 731. 5 x 731 = 3,655. SI 2012/2920 Schedule 1 Part 2 category 3(2), as amended by SI 2026/1192.
-    firm_fee__local_planning_authorities__planning_agricultural_building_up_to_1000_sqm: [3655]
+    # 707 x 1.035 = 731.74, so 732. 5 x 732 = 3,660. SI 2012/2920 Schedule 1 Part 2 category 3(2), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_agricultural_building_up_to_1000_sqm: [3660]
 
 - name: local_planning_authorities.planning_agricultural_building_up_to_1000_sqm, nothing in 2026, before it starts on 2026-12-08.
   period: 2026
@@ -504,7 +504,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_agricultural_building_up_to_4215_sqm: [20]
   output:
-    # 742 x 144.1 / 139.3 = 767.57, so 768. 20 x 768 = 15,360. SI 2012/2920 Schedule 1 Part 2 category 3(2), as amended by SI 2026/1192.
+    # 742 x 1.035 = 767.97, so 768. 20 x 768 = 15,360. SI 2012/2920 Schedule 1 Part 2 category 3(2), as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_agricultural_building_up_to_4215_sqm: [15360]
 
 - name: local_planning_authorities.planning_agricultural_building_up_to_4215_sqm, nothing in 2026, before it starts on 2026-12-08.
@@ -532,7 +532,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_agricultural_building_over_4215_sqm_each: [10]
   output:
-    # 221 x 144.1 / 139.3 = 228.62, so 229. 10 x 229 = 2,290. SI 2012/2920 Schedule 1 Part 2 category 3(2), as amended by SI 2026/1192.
+    # 221 x 1.035 = 228.74, so 229. 10 x 229 = 2,290. SI 2012/2920 Schedule 1 Part 2 category 3(2), as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_agricultural_building_over_4215_sqm_each: [2290]
 
 - name: local_planning_authorities.planning_agricultural_building_over_4215_sqm_each, nothing in 2026, before it starts on 2026-12-08.
@@ -560,8 +560,8 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_glasshouse_465_to_1000_sqm: [2]
   output:
-    # 3,950 x 144.1 / 139.3 = 4,086.11, so 4,086. 2 x 4,086 = 8,172. SI 2012/2920 Schedule 1 Part 2 category 4, as amended by SI 2026/1192.
-    firm_fee__local_planning_authorities__planning_glasshouse_465_to_1000_sqm: [8172]
+    # 3,950 x 1.035 = 4,088.25, so 4,088. 2 x 4,088 = 8,176. SI 2012/2920 Schedule 1 Part 2 category 4, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_glasshouse_465_to_1000_sqm: [8176]
 
 - name: local_planning_authorities.planning_glasshouse_465_to_1000_sqm, nothing in 2026, before it starts on 2026-12-08.
   period: 2026
@@ -588,8 +588,8 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_glasshouse_1000_sqm_plus: [2]
   output:
-    # 4,267 x 144.1 / 139.3 = 4,414.03, so 4,414. 2 x 4,414 = 8,828. SI 2012/2920 Schedule 1 Part 2 category 4, as amended by SI 2026/1192.
-    firm_fee__local_planning_authorities__planning_glasshouse_1000_sqm_plus: [8828]
+    # 4,267 x 1.035 = 4,416.34, so 4,416. 2 x 4,416 = 8,832. SI 2012/2920 Schedule 1 Part 2 category 4, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_glasshouse_1000_sqm_plus: [8832]
 
 - name: local_planning_authorities.planning_glasshouse_1000_sqm_plus, nothing in 2026, before it starts on 2026-12-08.
   period: 2026
@@ -616,7 +616,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_plant_under_1_ha: [5]
   output:
-    # 660 x 144.1 / 139.3 = 682.74, so 683. 5 x 683 = 3,415. SI 2012/2920 Schedule 1 Part 2 category 5, as amended by SI 2026/1192.
+    # 660 x 1.035 = 683.10, so 683. 5 x 683 = 3,415. SI 2012/2920 Schedule 1 Part 2 category 5, as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_plant_under_1_ha: [3415]
 
 - name: local_planning_authorities.planning_plant_under_1_ha, nothing in 2026, before it starts on 2026-12-08.
@@ -644,7 +644,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_plant_1_to_5_ha: [20]
   output:
-    # 712 x 144.1 / 139.3 = 736.53, so 737. 20 x 737 = 14,740. SI 2012/2920 Schedule 1 Part 2 category 5, as amended by SI 2026/1192.
+    # 712 x 1.035 = 736.92, so 737. 20 x 737 = 14,740. SI 2012/2920 Schedule 1 Part 2 category 5, as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_plant_1_to_5_ha: [14740]
 
 - name: local_planning_authorities.planning_plant_1_to_5_ha, nothing in 2026, before it starts on 2026-12-08.
@@ -672,7 +672,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_plant_over_5_ha_base: [1]
   output:
-    # 712 x 144.1 / 139.3 = 736.53, so 737; 50 x 737 = 36,850. 1 x 36,850 = 36,850. SI 2012/2920 Schedule 1 Part 2 category 5, as amended by SI 2026/1192.
+    # 712 x 1.035 = 736.92, so 737; 50 x 737 = 36,850. 1 x 36,850 = 36,850. SI 2012/2920 Schedule 1 Part 2 category 5, as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_plant_over_5_ha_base: [36850]
 
 - name: local_planning_authorities.planning_plant_over_5_ha_base, nothing in 2026, before it starts on 2026-12-08.
@@ -700,7 +700,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_plant_over_5_ha_each: [50]
   output:
-    # 212 x 144.1 / 139.3 = 219.31, so 219. 50 x 219 = 10,950. SI 2012/2920 Schedule 1 Part 2 category 5, as amended by SI 2026/1192.
+    # 212 x 1.035 = 219.42, so 219. 50 x 219 = 10,950. SI 2012/2920 Schedule 1 Part 2 category 5, as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_plant_over_5_ha_each: [10950]
 
 - name: local_planning_authorities.planning_plant_over_5_ha_each, nothing in 2026, before it starts on 2026-12-08.
@@ -728,7 +728,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_access_or_car_park: [2]
   output:
-    # 357 x 144.1 / 139.3 = 369.30, so 369. 2 x 369 = 738. SI 2012/2920 Schedule 1 Part 2 category 8, as amended by SI 2026/1192.
+    # 357 x 1.035 = 369.50, so 369. 2 x 369 = 738. SI 2012/2920 Schedule 1 Part 2 category 8, as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_access_or_car_park: [738]
 
 - name: local_planning_authorities.planning_access_or_car_park, nothing in 2026, before it starts on 2026-12-08.
@@ -756,8 +756,8 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_exploratory_drilling_up_to_7_5_ha: [20]
   output:
-    # 994 x 144.1 / 139.3 = 1,028.25, so 1,028. 20 x 1,028 = 20,560. SI 2012/2920 Schedule 1 Part 2 category 9, as amended by SI 2026/1192.
-    firm_fee__local_planning_authorities__planning_exploratory_drilling_up_to_7_5_ha: [20560]
+    # 994 x 1.035 = 1,028.79, so 1,029. 20 x 1,029 = 20,580. SI 2012/2920 Schedule 1 Part 2 category 9, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_exploratory_drilling_up_to_7_5_ha: [20580]
 
 - name: local_planning_authorities.planning_exploratory_drilling_up_to_7_5_ha, nothing in 2026, before it starts on 2026-12-08.
   period: 2026
@@ -784,7 +784,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_exploratory_drilling_over_7_5_ha: [20]
   output:
-    # 282 x 144.1 / 139.3 = 291.72, so 292. 20 x 292 = 5,840. SI 2012/2920 Schedule 1 Part 2 category 9, as amended by SI 2026/1192.
+    # 282 x 1.035 = 291.87, so 292. 20 x 292 = 5,840. SI 2012/2920 Schedule 1 Part 2 category 9, as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_exploratory_drilling_over_7_5_ha: [5840]
 
 - name: local_planning_authorities.planning_exploratory_drilling_over_7_5_ha, nothing in 2026, before it starts on 2026-12-08.
@@ -812,7 +812,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_minerals_waste_up_to_15_ha: [50]
   output:
-    # 458 x 144.1 / 139.3 = 473.78, so 474. 50 x 474 = 23,700. SI 2012/2920 Schedule 1 Part 2 category 10, 11(1) and 13, as amended by SI 2026/1192.
+    # 458 x 1.035 = 474.03, so 474. 50 x 474 = 23,700. SI 2012/2920 Schedule 1 Part 2 category 10, 11(1) and 13, as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_minerals_waste_up_to_15_ha: [23700]
 
 - name: local_planning_authorities.planning_minerals_waste_up_to_15_ha, nothing in 2026, before it starts on 2026-12-08.
@@ -840,7 +840,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_minerals_waste_over_15_ha: [50]
   output:
-    # 270 x 144.1 / 139.3 = 279.30, so 279. 50 x 279 = 13,950. SI 2012/2920 Schedule 1 Part 2 category 10, 11(1) and 13, as amended by SI 2026/1192.
+    # 270 x 1.035 = 279.45, so 279. 50 x 279 = 13,950. SI 2012/2920 Schedule 1 Part 2 category 10, 11(1) and 13, as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_minerals_waste_over_15_ha: [13950]
 
 - name: local_planning_authorities.planning_minerals_waste_over_15_ha, nothing in 2026, before it starts on 2026-12-08.
@@ -868,7 +868,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_other_operations: [5]
   output:
-    # 425 x 144.1 / 139.3 = 439.64, so 440. 5 x 440 = 2,200. SI 2012/2920 Schedule 1 Part 2 category 11(2), as amended by SI 2026/1192.
+    # 425 x 1.035 = 439.88, so 440. 5 x 440 = 2,200. SI 2012/2920 Schedule 1 Part 2 category 11(2), as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_other_operations: [2200]
 
 - name: local_planning_authorities.planning_other_operations, nothing in 2026, before it starts on 2026-12-08.
@@ -896,8 +896,8 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_change_to_dwellings_under_10: [5]
   output:
-    # 700 x 144.1 / 139.3 = 724.12, so 724. 5 x 724 = 3,620. SI 2012/2920 Schedule 1 Part 2 category 12, as amended by SI 2026/1192.
-    firm_fee__local_planning_authorities__planning_change_to_dwellings_under_10: [3620]
+    # 700 x 1.035 = 724.50, so 725. 5 x 725 = 3,625. SI 2012/2920 Schedule 1 Part 2 category 12, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_change_to_dwellings_under_10: [3625]
 
 - name: local_planning_authorities.planning_change_to_dwellings_under_10, nothing in 2026, before it starts on 2026-12-08.
   period: 2026
@@ -924,7 +924,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_change_to_dwellings_10_to_49: [20]
   output:
-    # 799 x 144.1 / 139.3 = 826.53, so 827. 20 x 827 = 16,540. SI 2012/2920 Schedule 1 Part 2 category 12, as amended by SI 2026/1192.
+    # 799 x 1.035 = 826.96, so 827. 20 x 827 = 16,540. SI 2012/2920 Schedule 1 Part 2 category 12, as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_change_to_dwellings_10_to_49: [16540]
 
 - name: local_planning_authorities.planning_change_to_dwellings_10_to_49, nothing in 2026, before it starts on 2026-12-08.
@@ -952,7 +952,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_change_to_dwellings_over_49_base: [1]
   output:
-    # 799 x 144.1 / 139.3 = 826.53, so 827; 49 x 827 = 40,523. 1 x 40,523 = 40,523. SI 2012/2920 Schedule 1 Part 2 category 12, as amended by SI 2026/1192.
+    # 799 x 1.035 = 826.96, so 827; 49 x 827 = 40,523. 1 x 40,523 = 40,523. SI 2012/2920 Schedule 1 Part 2 category 12, as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_change_to_dwellings_over_49_base: [40523]
 
 - name: local_planning_authorities.planning_change_to_dwellings_over_49_base, nothing in 2026, before it starts on 2026-12-08.
@@ -980,7 +980,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_change_to_dwellings_over_49_each: [50]
   output:
-    # 237 x 144.1 / 139.3 = 245.17, so 245. 50 x 245 = 12,250. SI 2012/2920 Schedule 1 Part 2 category 12, as amended by SI 2026/1192.
+    # 237 x 1.035 = 245.30, so 245. 50 x 245 = 12,250. SI 2012/2920 Schedule 1 Part 2 category 12, as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_change_to_dwellings_over_49_each: [12250]
 
 - name: local_planning_authorities.planning_change_to_dwellings_over_49_each, nothing in 2026, before it starts on 2026-12-08.
@@ -1008,8 +1008,8 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_material_change_of_use: [2]
   output:
-    # 732 x 144.1 / 139.3 = 757.22, so 757. 2 x 757 = 1,514. SI 2012/2920 Schedule 1 Part 2 category 14, as amended by SI 2026/1192.
-    firm_fee__local_planning_authorities__planning_material_change_of_use: [1514]
+    # 732 x 1.035 = 757.62, so 758. 2 x 758 = 1,516. SI 2012/2920 Schedule 1 Part 2 category 14, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_material_change_of_use: [1516]
 
 - name: local_planning_authorities.planning_material_change_of_use, nothing in 2026, before it starts on 2026-12-08.
   period: 2026
@@ -1036,7 +1036,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_reserved_matters_full_fee_paid: [2]
   output:
-    # 749 x 144.1 / 139.3 = 774.81, so 775. 2 x 775 = 1,550. SI 2012/2920 Schedule 1 Part 1 paragraph 4(2), as amended by SI 2026/1192.
+    # 749 x 1.035 = 775.22, so 775. 2 x 775 = 1,550. SI 2012/2920 Schedule 1 Part 1 paragraph 4(2), as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_reserved_matters_full_fee_paid: [1550]
 
 - name: local_planning_authorities.planning_reserved_matters_full_fee_paid, nothing in 2026, before it starts on 2026-12-08.
@@ -1064,8 +1064,8 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_permission_in_principle: [2]
   output:
-    # 825 x 144.1 / 139.3 = 853.43, so 853. 2 x 853 = 1,706. SI 2012/2920 Schedule 1 Part 1 paragraph 4A, as amended by SI 2026/1192.
-    firm_fee__local_planning_authorities__planning_permission_in_principle: [1706]
+    # 825 x 1.035 = 853.88, so 854. 2 x 854 = 1,708. SI 2012/2920 Schedule 1 Part 1 paragraph 4A, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_permission_in_principle: [1708]
 
 - name: local_planning_authorities.planning_permission_in_principle, nothing in 2026, before it starts on 2026-12-08.
   period: 2026
@@ -1092,8 +1092,8 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_section_73_major: [2]
   output:
-    # 3,150 x 144.1 / 139.3 = 3,258.54, so 3,259. 2 x 3,259 = 6,518. SI 2012/2920 Schedule 1 Part 1 paragraph 5(1)(b), as amended by SI 2026/1192.
-    firm_fee__local_planning_authorities__planning_section_73_major: [6518]
+    # 3,150 x 1.035 = 3,260.25, so 3,260. 2 x 3,260 = 6,520. SI 2012/2920 Schedule 1 Part 1 paragraph 5(1)(b), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_section_73_major: [6520]
 
 - name: local_planning_authorities.planning_section_73_major, nothing in 2026, before it starts on 2026-12-08.
   period: 2026
@@ -1120,7 +1120,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_section_73_other: [2]
   output:
-    # 608 x 144.1 / 139.3 = 628.95, so 629. 2 x 629 = 1,258. SI 2012/2920 Schedule 1 Part 1 paragraph 5(1)(c), as amended by SI 2026/1192.
+    # 608 x 1.035 = 629.28, so 629. 2 x 629 = 1,258. SI 2012/2920 Schedule 1 Part 1 paragraph 5(1)(c), as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_section_73_other: [1258]
 
 - name: local_planning_authorities.planning_section_73_other, nothing in 2026, before it starts on 2026-12-08.
@@ -1148,8 +1148,8 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_time_limit_major: [2]
   output:
-    # 1,146 x 144.1 / 139.3 = 1,185.49, so 1,185. 2 x 1,185 = 2,370. SI 2012/2920 Schedule 1 Part 1 paragraph 7(1)(b), as amended by SI 2026/1192.
-    firm_fee__local_planning_authorities__planning_time_limit_major: [2370]
+    # 1,146 x 1.035 = 1,186.11, so 1,186. 2 x 1,186 = 2,372. SI 2012/2920 Schedule 1 Part 1 paragraph 7(1)(b), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_time_limit_major: [2372]
 
 - name: local_planning_authorities.planning_time_limit_major, nothing in 2026, before it starts on 2026-12-08.
   period: 2026
@@ -1176,8 +1176,8 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_time_limit_other: [2]
   output:
-    # 360 x 144.1 / 139.3 = 372.40, so 372. 2 x 372 = 744. SI 2012/2920 Schedule 1 Part 1 paragraph 7(1)(c), as amended by SI 2026/1192.
-    firm_fee__local_planning_authorities__planning_time_limit_other: [744]
+    # 360 x 1.035 = 372.60, so 373. 2 x 373 = 746. SI 2012/2920 Schedule 1 Part 1 paragraph 7(1)(c), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_time_limit_other: [746]
 
 - name: local_planning_authorities.planning_time_limit_other, nothing in 2026, before it starts on 2026-12-08.
   period: 2026
@@ -1204,7 +1204,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_condition_compliance: [4]
   output:
-    # 435 x 144.1 / 139.3 = 449.99, so 450. 4 x 450 = 1,800. SI 2012/2920 regulation 16(1)(b), as amended by SI 2026/1192.
+    # 435 x 1.035 = 450.22, so 450. 4 x 450 = 1,800. SI 2012/2920 regulation 16(1)(b), as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_condition_compliance: [1800]
 
 - name: local_planning_authorities.planning_condition_compliance, nothing in 2026, before it starts on 2026-12-08.
@@ -1232,8 +1232,8 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_non_material_change: [3]
   output:
-    # 360 x 144.1 / 139.3 = 372.40, so 372. 3 x 372 = 1,116. SI 2012/2920 regulation 17(1)(b), as amended by SI 2026/1192.
-    firm_fee__local_planning_authorities__planning_non_material_change: [1116]
+    # 360 x 1.035 = 372.60, so 373. 3 x 373 = 1,119. SI 2012/2920 regulation 17(1)(b), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_non_material_change: [1119]
 
 - name: local_planning_authorities.planning_non_material_change, nothing in 2026, before it starts on 2026-12-08.
   period: 2026
@@ -1260,8 +1260,8 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_alternative_development_certificate: [2]
   output:
-    # 964 x 144.1 / 139.3 = 997.22, so 997. 2 x 997 = 1,994. SI 2012/2920 regulation 18(2), as amended by SI 2026/1192.
-    firm_fee__local_planning_authorities__planning_alternative_development_certificate: [1994]
+    # 964 x 1.035 = 997.74, so 998. 2 x 998 = 1,996. SI 2012/2920 regulation 18(2), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_alternative_development_certificate: [1996]
 
 - name: local_planning_authorities.planning_alternative_development_certificate, nothing in 2026, before it starts on 2026-12-08.
   period: 2026
@@ -1288,8 +1288,8 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_condition_breach_certificate: [2]
   output:
-    # 360 x 144.1 / 139.3 = 372.40, so 372. 2 x 372 = 744. SI 2012/2920 regulation 11(3)(b), as amended by SI 2026/1192.
-    firm_fee__local_planning_authorities__planning_condition_breach_certificate: [744]
+    # 360 x 1.035 = 372.60, so 373. 2 x 373 = 746. SI 2012/2920 regulation 11(3)(b), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_condition_breach_certificate: [746]
 
 - name: local_planning_authorities.planning_condition_breach_certificate, nothing in 2026, before it starts on 2026-12-08.
   period: 2026
@@ -1316,7 +1316,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_advert_business: [3]
   output:
-    # 192 x 144.1 / 139.3 = 198.62, so 199. 3 x 199 = 597. SI 2012/2920 Schedule 2 items 1 and 2, as amended by SI 2026/1192.
+    # 192 x 1.035 = 198.72, so 199. 3 x 199 = 597. SI 2012/2920 Schedule 2 items 1 and 2, as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_advert_business: [597]
 
 - name: local_planning_authorities.planning_advert_business, nothing in 2026, before it starts on 2026-12-08.
@@ -1344,8 +1344,8 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_advert_other: [3]
   output:
-    # 675 x 144.1 / 139.3 = 698.26, so 698. 3 x 698 = 2,094. SI 2012/2920 Schedule 2 item 3, as amended by SI 2026/1192.
-    firm_fee__local_planning_authorities__planning_advert_other: [2094]
+    # 675 x 1.035 = 698.62, so 699. 3 x 699 = 2,097. SI 2012/2920 Schedule 2 item 3, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_advert_other: [2097]
 
 - name: local_planning_authorities.planning_advert_other, nothing in 2026, before it starts on 2026-12-08.
   period: 2026
@@ -1372,7 +1372,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_prior_approval_building_operations: [2]
   output:
-    # 667 x 144.1 / 139.3 = 689.98, so 690. 2 x 690 = 1,380. SI 2012/2920 regulation 14(1)(zb), as amended by SI 2026/1192.
+    # 667 x 1.035 = 690.34, so 690. 2 x 690 = 1,380. SI 2012/2920 regulation 14(1)(zb), as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_prior_approval_building_operations: [1380]
 
 - name: local_planning_authorities.planning_prior_approval_building_operations, nothing in 2026, before it starts on 2026-12-08.
@@ -1400,7 +1400,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_prior_approval_class_ma: [20]
   output:
-    # 323 x 144.1 / 139.3 = 334.13, so 334. 20 x 334 = 6,680. SI 2012/2920 regulation 14(1)(zc), as amended by SI 2026/1192.
+    # 323 x 1.035 = 334.30, so 334. 20 x 334 = 6,680. SI 2012/2920 regulation 14(1)(zc), as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_prior_approval_class_ma: [6680]
 
 - name: local_planning_authorities.planning_prior_approval_class_ma, nothing in 2026, before it starts on 2026-12-08.
@@ -1428,8 +1428,8 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_prior_approval_communications: [5]
   output:
-    # 760 x 144.1 / 139.3 = 786.19, so 786. 5 x 786 = 3,930. SI 2012/2920 regulation 14(1)(b), as amended by SI 2026/1192.
-    firm_fee__local_planning_authorities__planning_prior_approval_communications: [3930]
+    # 760 x 1.035 = 786.60, so 787. 5 x 787 = 3,935. SI 2012/2920 regulation 14(1)(b), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_prior_approval_communications: [3935]
 
 - name: local_planning_authorities.planning_prior_approval_communications, nothing in 2026, before it starts on 2026-12-08.
   period: 2026
@@ -1456,7 +1456,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_prior_approval_new_homes_under_10: [5]
   output:
-    # 597 x 144.1 / 139.3 = 617.57, so 618. 5 x 618 = 3,090. SI 2012/2920 regulation 14(1)(c)(i), as amended by SI 2026/1192.
+    # 597 x 1.035 = 617.90, so 618. 5 x 618 = 3,090. SI 2012/2920 regulation 14(1)(c)(i), as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_prior_approval_new_homes_under_10: [3090]
 
 - name: local_planning_authorities.planning_prior_approval_new_homes_under_10, nothing in 2026, before it starts on 2026-12-08.
@@ -1484,7 +1484,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_prior_approval_new_homes_10_to_49: [20]
   output:
-    # 638 x 144.1 / 139.3 = 659.98, so 660. 20 x 660 = 13,200. SI 2012/2920 regulation 14(1)(c)(ii), as amended by SI 2026/1192.
+    # 638 x 1.035 = 660.33, so 660. 20 x 660 = 13,200. SI 2012/2920 regulation 14(1)(c)(ii), as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_prior_approval_new_homes_10_to_49: [13200]
 
 - name: local_planning_authorities.planning_prior_approval_new_homes_10_to_49, nothing in 2026, before it starts on 2026-12-08.
@@ -1512,7 +1512,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_prior_approval_new_homes_over_49_base: [1]
   output:
-    # 638 x 144.1 / 139.3 = 659.98, so 660; 49 x 660 = 32,340. 1 x 32,340 = 32,340. SI 2012/2920 regulation 14(1)(c)(iii), as amended by SI 2026/1192.
+    # 638 x 1.035 = 660.33, so 660; 49 x 660 = 32,340. 1 x 32,340 = 32,340. SI 2012/2920 regulation 14(1)(c)(iii), as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_prior_approval_new_homes_over_49_base: [32340]
 
 - name: local_planning_authorities.planning_prior_approval_new_homes_over_49_base, nothing in 2026, before it starts on 2026-12-08.
@@ -1540,7 +1540,7 @@
     firm_region: [LONDON]
     firm_fee_units__local_planning_authorities__planning_prior_approval_new_homes_over_49_each: [20]
   output:
-    # 185 x 144.1 / 139.3 = 191.37, so 191. 20 x 191 = 3,820. SI 2012/2920 regulation 14(1)(c)(iii), as amended by SI 2026/1192.
+    # 185 x 1.035 = 191.48, so 191. 20 x 191 = 3,820. SI 2012/2920 regulation 14(1)(c)(iii), as amended by SI 2026/1192.
     firm_fee__local_planning_authorities__planning_prior_approval_new_homes_over_49_each: [3820]
 
 - name: local_planning_authorities.planning_prior_approval_new_homes_over_49_each, nothing in 2026, before it starts on 2026-12-08.
