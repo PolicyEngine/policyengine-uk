@@ -6,9 +6,9 @@
 # it only when the lock changes. This PR is that change, and its CI runs the
 # full suite against the new releases before they land.
 #
-# policyengine-core stays at the version in QUALIFIED_CORE_VERSIONS
-# (policyengine_uk/utils/stored_draws.py), the only one the tests accept. A
-# newer core comes in through a PR that qualifies it.
+# policyengine-core moves with the rest. The PR's CI runs every test on the new
+# core, including the ones that approve a core version
+# (policyengine_uk/tests/core_approval_tests.txt).
 #
 # Two jobs, because resolving can run a dependency's build backend:
 #
@@ -86,11 +86,7 @@ jobs:
       - name: Upgrade uv.lock
         run: |
           mkdir -p "$RUNNER_TEMP/lock"
-          core=$(sed -nE 's/^QUALIFIED_CORE_VERSIONS = frozenset\(\{"([^"]+)"\}\)$/\1/p' \
-            policyengine_uk/utils/stored_draws.py)
-          # With no version, uv refuses the empty pin and the step fails.
-          uv lock --upgrade --upgrade-package "policyengine-core==$core" 2>&1 \
-            | tee "$RUNNER_TEMP/uv-lock.log"
+          uv lock --upgrade 2>&1 | tee "$RUNNER_TEMP/uv-lock.log"
           grep -E '^(Updated|Added|Removed) ' "$RUNNER_TEMP/uv-lock.log" \
             > "$RUNNER_TEMP/lock/changes.txt" || true
           cp uv.lock "$RUNNER_TEMP/lock/uv.lock"
@@ -239,7 +235,7 @@ jobs:
           body="$RUNNER_TEMP/body.md"
           count=$(wc -l < "$RUNNER_TEMP/changes.txt" | tr -d ' ')
           {
-            echo "Weekly refresh of \`uv.lock\` by \`.github/workflows/weekly-uv-lock.yaml\`: \`uv lock --upgrade\` on \`main\`, with policyengine-core kept at the version the tests qualify."
+            echo "Weekly refresh of \`uv.lock\` by \`.github/workflows/weekly-uv-lock.yaml\`: \`uv lock --upgrade\` on \`main\`."
             echo
             echo "CI's test suite installs \`uv.lock\` exactly as committed, so this PR is how new dependency releases reach it. Its CI runs the full suite against the versions below."
             echo
