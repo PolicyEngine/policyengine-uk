@@ -15,8 +15,8 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
     working_age_lone_parent,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._earnings import (
+    exempt_work_candidate,
     london_disregard_schemes,
-    london_payroll_report,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_newham,
@@ -34,17 +34,8 @@ def _exempt_work_disregard(benunit, period, parameters, earnings, partner_limit)
         person("esa_exempt_work_higher_earnings_limit", period),
         p.lower_earnings_limit,
     )
-    qualifies = (
-        add(person, period, ["esa_contrib", "incapacity_benefit", "sda"]) > 0
-    ) | person("receives_limited_capability_for_work_credits", period)
-    worker = working_age_applicant_or_partner(person, period) & qualifies
-    # A payroll report can cover leave alone. Schedule 7 para 12(1)(b)
-    # requires work. Preserve the existing assessment without a report.
-    _, reported = london_payroll_report(person, period, parameters)
-    works = (person("employment_income", period) > 0) | (
-        person("self_employment_income", period) > 0
-    )
-    exempt = worker & (~reported | works) & (earnings > 0) & (earnings <= limit)
+    worker = exempt_work_candidate(person, period)
+    exempt = worker & (earnings > 0) & (earnings <= limit)
     # The family earnings cap limits this to the partner's actual earnings.
     worker_pay = benunit.sum(exempt * earnings)
     return min_(benunit.max(exempt * limit), worker_pay + partner_limit)
@@ -194,8 +185,9 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         "without the £17.10. Wales and the London schemes use the Secretary "
         "of State's Universal Credit income figure without further disregards. "
         "The London schemes also allow exempt work and disregard all earnings "
-        "on passporting benefits. With a payroll report, exempt work requires "
-        "positive wages or trade profit. The model compares annual net earnings "
+        "on passporting benefits. When a person tested for exempt work has "
+        "statutory sick, maternity or paternity pay, the family keeps the "
+        "estimated tax deduction. The model compares annual net earnings "
         "including statutory pay divided by 52 with the weekly limit. It cannot "
         "identify individual working weeks or separate leave periods as ESA "
         "regulations 45(4) and 95(2)(b) require. It omits supervised work and special "

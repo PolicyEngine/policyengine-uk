@@ -68,6 +68,14 @@ def london_trade_deductions(person, period):
     )
 
 
+def exempt_work_candidate(person, period):
+    """Applicant or partner subject to the Schedule 7 paragraph 12 test."""
+    qualifies = (
+        add(person, period, ["esa_contrib", "incapacity_benefit", "sda"]) > 0
+    ) | person("receives_limited_capability_for_work_credits", period)
+    return person("is_council_tax_reduction_applicant_or_partner", period) & qualifies
+
+
 def london_payroll_report(person, period, parameters):
     """Tax deducted from pay under paragraph 52(3)(a), and who has a report.
 
@@ -79,7 +87,7 @@ def london_payroll_report(person, period, parameters):
     61(3)(c)), and off the pay only where the profit cannot cover them.
     """
     profit = max_(0, person("self_employment_income", period))
-    return _legacy_payroll_report(
+    reported, use_report = _legacy_payroll_report(
         person,
         period,
         parameters,
@@ -89,6 +97,16 @@ def london_payroll_report(person, period, parameters):
         ),
         trade_profit=max_(0, profit - london_trade_deductions(person, period)),
     )
+    # ESA regs 45(4) and 95(2)(b): annual payroll cannot separate work
+    # weeks from leave. Keep the estimate for both partners in that case.
+    leave = np.logical_or.reduce([person(name, period) > 0 for name in STATUTORY_PAY])
+    if (leave & person.benunit.any(use_report)).any():
+        schemes, _ = london_disregard_schemes(person.benunit, period, parameters)
+        uncertain = np.logical_or.reduce(schemes) & person.benunit.any(
+            leave & exempt_work_candidate(person, period)
+        )
+        use_report = use_report & ~uncertain
+    return reported, use_report
 
 
 def _self_employed_net_profit(person, period, parameters, london):

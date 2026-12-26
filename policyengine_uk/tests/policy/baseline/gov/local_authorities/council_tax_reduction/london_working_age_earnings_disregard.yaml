@@ -1024,11 +1024,9 @@
     council_tax_reduction_applicable_income: 7_586.80
 
 - name: Merton leaves statutory paternity pay out of the ESA exempt work test but counts it as earnings
-  # The name describes the statutory rule (ESA regs 45(4) and 95(2)(b)).
-  # With annual totals the model still tests 10,700 / 52 = 205.77 > 203.50.
-  # Sch 7 gives 52 x 20 for the ESA component. Tax on the ESA is
-  # 20% x (18,286.80 - 12,570) = 1,143.36. Income is 18,286.80 - 1,040
-  # - 1,143.36 = 16,103.44. The 20% taper above 4,968.60 exceeds the bill.
+  # Annual fallback: estimated tax is 20% x (18,286.80 - 12,570).
+  # Net pay 10,700 - 1,143.36 is below 52 x 203.50. Only ESA remains.
+  # The award is 2,146.76 - 20% x (7,586.80 - 4,968.60).
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1044,14 +1042,13 @@
     would_claim_uc: false
     region: LONDON
   output:
-    council_tax_reduction_working_age_earned_income: 10_700
-    council_tax_reduction_working_age_earnings_disregard: 1_040
-    council_tax_reduction_applicable_income: 16_103.44
-    council_tax_benefit: 0
+    council_tax_reduction_working_age_earned_income: 9_556.64
+    council_tax_reduction_working_age_earnings_disregard: 9_556.64
+    council_tax_reduction_applicable_income: 7_586.80
+    council_tax_benefit: 1_623.12
 
-- name: Kingston still fails the ESA exempt work test on wages above the limit
-  # 10,600 / 52 = 203.85 is above 203.50 without the 300 of paternity pay.
-  # Schedule 7 then gives 20 a week for the ESA component.
+- name: Kingston keeps estimated tax when leave pay obscures working weeks
+  # 10,900 less 20% of (10,900 + 7,586.80 - 12,570) is below 10,582.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1066,11 +1063,11 @@
     would_claim_uc: false
     region: LONDON
   output:
-    council_tax_reduction_working_age_earned_income: 10_900
-    council_tax_reduction_working_age_earnings_disregard: 1_040
+    council_tax_reduction_working_age_earned_income: 9_716.64
+    council_tax_reduction_working_age_earnings_disregard: 9_716.64
 
-- name: Merton allows only the ordinary ESA disregard on reported paternity pay alone
-  # No work under Sch 7 para 12. The ESA component gives 52 x 20.
+- name: Merton retains the annual assessment on paternity pay alone
+  # Existing limitation: annual earnings below 10,582 pass even without work.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1085,10 +1082,10 @@
     local_authority: MERTON
   output:
     council_tax_reduction_working_age_earned_income: 2_600
-    council_tax_reduction_working_age_earnings_disregard: 1_040
+    council_tax_reduction_working_age_earnings_disregard: 2_600
 
-- name: Merton counts paternity pay net of reported tax in the exempt work test
-  # 10,700 - 1,070 = 9,630 is within the limit of 10,582.
+- name: Merton keeps the same estimate with positive withholding on leave
+  # As for zero withholding, 10,700 - 1,143.36 is within 10,582.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1103,12 +1100,11 @@
     would_claim_uc: false
     region: LONDON
   output:
-    council_tax_reduction_working_age_earned_income: 9_630
-    council_tax_reduction_working_age_earnings_disregard: 9_630
+    council_tax_reduction_working_age_earned_income: 9_556.64
+    council_tax_reduction_working_age_earnings_disregard: 9_556.64
 
-- name: Newham counts paternity pay in the exempt work test for incapacity benefit
-  # The ESA rule is not applied to incapacity benefit. 205.77 a week is above
-  # 203.50, so only the 5 a week of a single applicant applies.
+- name: Newham retains estimated tax with paternity pay and incapacity benefit
+  # 10,700 less 20% of (15,700 - 12,570) is within the annual limit.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1122,11 +1118,11 @@
     would_claim_uc: false
     region: LONDON
   output:
-    council_tax_reduction_working_age_earned_income: 10_700
-    council_tax_reduction_working_age_earnings_disregard: 260
+    council_tax_reduction_working_age_earned_income: 10_074
+    council_tax_reduction_working_age_earnings_disregard: 10_074
 
 - name: Newham counts paternity pay in the exempt work test for incapacity benefit within the limit
-  # (10,000 + 300) / 52 = 198.08, so all of it is disregarded.
+  # 10,300 less 20% of (15,300 - 12,570) is within the annual limit.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1140,8 +1136,8 @@
     would_claim_uc: false
     region: LONDON
   output:
-    council_tax_reduction_working_age_earned_income: 10_300
-    council_tax_reduction_working_age_earnings_disregard: 10_300
+    council_tax_reduction_working_age_earned_income: 9_754
+    council_tax_reduction_working_age_earnings_disregard: 9_754
 
 - name: Kingston leaves out the tax on a resident son's rent beside a payroll report
   # Sch 8 para 25 leaves out the son's 10,400, so the 580 of tax on the
@@ -1371,7 +1367,8 @@
     council_tax_reduction_applicable_income: 40_054
 
 - name: Merton counts statutory pay alongside wages near the ESA limit
-  # Even 10,581.99 + 300 exceeds 203.50 x 52. All get 52 x 20 = 1,040.
+  # Estimated tax at the centre is 20% x (18,468.80 - 12,570).
+  # Net pay varies by 0.8p on each side and remains below 10,582.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1388,11 +1385,11 @@
       h1: {members: [exact], region: LONDON, local_authority: MERTON}
       h2: {members: [above], region: LONDON, local_authority: MERTON}
   output:
-    council_tax_reduction_working_age_earnings_disregard: [1_040, 1_040, 1_040]
+    council_tax_reduction_working_age_earnings_disregard: [9_702.23, 9_702.24, 9_702.25]
 
-- name: Merton allows exactly the weekly limit after reported tax but not a penny more
-  # 10,582 + 300 of leave pay less 300 withheld is 52 x 203.50.
-  # Above the limit only the ordinary 52 x 5 comes off for a single worker.
+- name: Merton keeps estimated tax when withholding would put leave pay at the limit
+  # The estimate is zero below the personal allowance. Including the
+  # 300 of statutory pay puts all three above 10,582.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1406,11 +1403,11 @@
     region: [LONDON, LONDON, LONDON]
     local_authority: [MERTON, MERTON, MERTON]
   output:
-    council_tax_reduction_working_age_earnings_disregard: [10_581.99, 10_582, 260]
+    council_tax_reduction_working_age_earnings_disregard: [260, 260, 260]
 
 - name: Reported tax cannot turn statutory maternity pay alone into exempt work
-  # Sch 7 paras 11 and 12. No work, so deduct 52 x 5. Income is
-  # 11,000 - 600 - 260 = 10,140. Excess over 52 x 95.55 is 5,171.40.
+  # Estimated tax is zero. 11,000 exceeds 10,582. The excess after the
+  # ordinary disregard is 11,000 - 260 - 4,968.60 = 5,771.40.
   # Deduct 20% from the bill, or in Newham 25% from 70% of the bill.
   period: 2026
   absolute_error_margin: 0.01
@@ -1428,7 +1425,84 @@
     council_tax: [2_146.76, 2_146.76, 2_146.76]
   output:
     council_tax_reduction_working_age_earnings_disregard: [260, 260, 260]
-    council_tax_reduction: [1_112.48, 1_112.48, 209.88]
+    council_tax_reduction: [992.48, 992.48, 59.88]
+
+- name: Merton keeps the family estimate for leave pay with ESA or credits
+  # 10,684 less 20% of (18,270.80 - 12,570) leaves 9,543.84.
+  # ESA alone costs 20% of (7,586.80 - 4,968.60). The second worker
+  # trades at break-even and all 8,268 falls within the annual limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40]
+    weekly_hours: [12, 12]
+    employment_income: [10_504, 0]
+    self_employment_income: [0, 0]
+    statutory_paternity_pay: [180, 0]
+    statutory_maternity_pay: [0, 8_268]
+    employment_income_tax_paid: [0, 0]
+    esa_contrib_reported: [7_586.80, 0]
+    esa_includes_support_component: [true, false]
+    receives_limited_capability_for_work_credits: [false, true]
+    would_claim_uc: [false, false]
+    would_claim_council_tax_reduction: [true, true]
+    region: [LONDON, LONDON]
+    local_authority: [MERTON, MERTON]
+    council_tax: [2_080, 2_080]
+  output:
+    council_tax_reduction_working_age_earnings_disregard: [9_543.84, 8_268]
+    council_tax_reduction: [1_556.36, 2_080]
+
+- name: Full-year wages after withholding qualify in all three Schedule 7 councils
+  # 52 weeks at 220 less 20 withheld is below 203.50.
+  # No assessable income remains. Newham covers 70% of 2,080.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 40]
+    weekly_hours: [12, 12, 12]
+    employment_income: [11_440, 11_440, 11_440]
+    employment_income_tax_paid: [1_040, 1_040, 1_040]
+    receives_limited_capability_for_work_credits: [true, true, true]
+    would_claim_uc: [false, false, false]
+    would_claim_council_tax_reduction: [true, true, true]
+    region: [LONDON, LONDON, LONDON]
+    local_authority: [MERTON, KINGSTON_UPON_THAMES, NEWHAM]
+    council_tax: [2_080, 2_080, 2_080]
+  output:
+    council_tax_reduction_working_age_earnings_disregard: [10_400, 10_400, 10_400]
+    council_tax_reduction: [2_080, 2_080, 1_456]
+
+- name: Merton allows exactly the weekly limit after reported tax but not a penny more without leave
+  # 10,882 less 300 withheld equals 52 x 203.50. Above that only 52 x 5 applies.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 40]
+    weekly_hours: [12, 12, 12]
+    employment_income: [10_881.99, 10_882, 10_882.01]
+    employment_income_tax_paid: [300, 300, 300]
+    receives_limited_capability_for_work_credits: [true, true, true]
+    would_claim_uc: [false, false, false]
+    region: [LONDON, LONDON, LONDON]
+    local_authority: [MERTON, MERTON, MERTON]
+  output:
+    council_tax_reduction_working_age_earnings_disregard: [10_581.99, 10_582, 260]
+
+- name: A partner with sick pay and credits keeps estimated tax for both adults
+  # Both below 12,570. Without sick pay the claimant's 500 would come off.
+  period: 2026
+  input:
+    people:
+      claimant: {age: 42, employment_income: 8_000, employment_income_tax_paid: 500}
+      partner: {age: 40, weekly_hours: 12, statutory_sick_pay: 100, receives_limited_capability_for_work_credits: true}
+    benunits:
+      family: {members: [claimant, partner], would_claim_uc: false}
+    households:
+      home: {members: [claimant, partner], region: LONDON, local_authority: MERTON}
+  output:
+    council_tax_reduction_tax_deduction: 0
+    council_tax_reduction_working_age_earned_income: 8_100
 
 - name: Intermittent work above the weekly limit without a payroll report
   # 20 weeks at 300 exceeds 203.50. Annual pay including leave also exceeds
