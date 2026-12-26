@@ -247,3 +247,15 @@ def test_timed_carer_benefits_and_claims():
     np.testing.assert_allclose(
         grants(2026, people), [405.10, 0, 0, 0, 405.10], atol=0.01
     )
+
+
+@pytest.mark.parametrize("ordinary", [6_000, 16_000])
+def test_saved_grant_with_disregard_reported(ordinary):
+    simulation = simulate(2026, [[carer(19, 16)], [carer(19, 16)]])
+    simulation.set_input("savings", 2026, [ordinary, ordinary + 405.10])
+    simulation.set_input("uc_reported_capital", 2026, [-1, ordinary])
+    np.testing.assert_allclose(
+        simulation.calculate("uc_assessable_capital", 2026), [ordinary, ordinary]
+    )
+    before, retained = simulation.calculate("universal_credit", 2026)
+    assert retained == pytest.approx(before, abs=0.01)

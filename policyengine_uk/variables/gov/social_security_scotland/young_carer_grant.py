@@ -4,13 +4,18 @@ from policyengine_uk.model_api import *
 class young_carer_grant(Variable):
     label = "Young Carer Grant"
     documentation = (
-        "One payment a year to each young carer in Scotland. The model takes "
-        "the age at the middle of the year as the age when applying, which "
-        "gives one grant at each age and so never more than the regulations' "
-        "total. It takes care_hours as the average over the 13-week "
-        "qualifying period and assumes that everyone entitled applies. It "
-        "doesn't check whether someone else has had the grant for the same "
-        "cared-for person in the past year."
+        "One annual payment in Scotland assuming full take-up and age at "
+        "6 October, adjusted for the two later opening dates. Use care_hours "
+        "averaged over 13 weeks for up to three qualifying people, excluding "
+        "voluntary work and disallowed contractual care. Care is assumed "
+        "regular unless young_carer_grant_care_weeks is supplied. Annual "
+        "carer benefits proxy the exclusion unless timing is supplied in "
+        "young_carer_grant_carer_benefit_bar. For a shared recipient the "
+        "older eligible partner wins, then the first listed. Other competing "
+        "applications, spacing and lifetime limits are outside the model. "
+        "For UC, if gross savings include a grant received in the last 52 "
+        "weeks, enter the unit's complete capital excluding the retained "
+        "grant in uc_reported_capital. No saving is assumed automatically."
     )
     value_type = float
     entity = Person
@@ -23,6 +28,7 @@ class young_carer_grant(Variable):
         "https://www.legislation.gov.uk/ssi/2019/324/regulation/7",
         "https://www.legislation.gov.uk/ssi/2019/324/regulation/10",
         "https://www.legislation.gov.uk/ssi/2019/324/regulation/12",
+        "https://www.legislation.gov.uk/uksi/2020/989/article/8/made",
     )
 
     def formula(person, period, parameters):
