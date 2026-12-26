@@ -460,34 +460,6 @@
   output:
     firm_fee__gambling_commission__annual_fee_betting_standard_no_machines: [0, 0, 0, 0, 0, 0, 0, 0, 0]
 
-- name: gambling_commission.annual_fee_betting_standard_no_machines_extra, 3 units in 2027.
-  period: 2027
-  absolute_error_margin: 0.01
-  input:
-    firm_region: [LONDON]
-    firm_fee_units__gambling_commission__annual_fee_betting_standard_no_machines_extra: [3]
-  output:
-    # 3 x 130,748 = 392,244. SI 2026/828.
-    firm_fee__gambling_commission__annual_fee_betting_standard_no_machines_extra: [392244]
-
-- name: gambling_commission.annual_fee_betting_standard_no_machines_extra, nothing in 2026, before it starts on 2026-10-01.
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    firm_region: [LONDON]
-    firm_fee_units__gambling_commission__annual_fee_betting_standard_no_machines_extra: [3]
-  output:
-    firm_fee__gambling_commission__annual_fee_betting_standard_no_machines_extra: [0]
-
-- name: gambling_commission.annual_fee_betting_standard_no_machines_extra, nothing for a firm in Northern Ireland.
-  period: 2027
-  absolute_error_margin: 0.01
-  input:
-    firm_region: [NORTHERN_IRELAND]
-    firm_fee_units__gambling_commission__annual_fee_betting_standard_no_machines_extra: [3]
-  output:
-    firm_fee__gambling_commission__annual_fee_betting_standard_no_machines_extra: [0]
-
 - name: gambling_commission.annual_fee_pool_betting, one licence at the start of each band in 2027.
   period: 2027
   absolute_error_margin: 0.01

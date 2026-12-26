@@ -540,7 +540,7 @@ national_lottery_s6_multi_country_fee:
         - title: "The National Lottery (Annual Licence Fees) Regulations 2010 (SI 2010/17)"
           href: https://www.legislation.gov.uk/uksi/2010/17
 annual_fee_casino:
-  description: "The annual fee for a non-remote casino (new or existing) operating licence, by the licence's gross gambling yield: £7,763 (A1) to £951,464 (B3), from 1 October 2026 (SI 2017/303 Schedule 3, as amended by SI 2026/828). The B3 fee also has an extra sum in annual_fee_casino_extra. A new casino licence that is not operational pays half, which the row does not apply. The first annual fee, a share of this, is not modelled. Carried forward, not a forecast."
+  description: "The annual fee for a non-remote casino (new or existing) operating licence, by the licence's gross gambling yield: £7,763 (A1) to £951,464 (B3), from 1 October 2026 (SI 2017/303 Schedule 3, as amended by SI 2026/828). The B3 fee also has an extra sum in annual_fee_casino_extra. A new casino licence that is not operational pays half, which the row does not apply. The first annual fee, a share of this, is not modelled. Carried forward, not a forecast. For an existing casino licence, which covers only premises with a converted casino premises licence, the law measures annual gross gaming yield instead (regulation 3(2)(b))."
   metadata:
     label: "Gambling Commission annual fee, non-remote casino (new or existing) licence"
     fee:
@@ -675,7 +675,7 @@ annual_fee_casino:
         unit: currency-GBP
         label: "Gambling Commission annual fee, non-remote casino (new or existing) licence, category B3"
 annual_fee_casino_extra:
-  description: "The £241,975 added to the B3 annual fee of a non-remote casino (new or existing) operating licence for each complete £200m of gross gambling yield above £1,600,000,000, from 1 October 2026 (SI 2017/303 Schedule 3, as amended by SI 2026/828). Carried forward, not a forecast."
+  description: "The £241,975 added to the B3 annual fee of a non-remote casino (new or existing) operating licence for each complete £200m of gross gambling yield above £1,600,000,000, from 1 October 2026 (SI 2017/303 Schedule 3, as amended by SI 2026/828). Carried forward, not a forecast. For an existing casino licence, which covers only premises with a converted casino premises licence, the law measures annual gross gaming yield instead (regulation 3(2)(b))."
   metadata:
     label: "Gambling Commission annual fee, non-remote casino (new or existing) licence, extra per £200m above £1,600,000,000"
     fee:
@@ -1516,7 +1516,7 @@ annual_fee_betting_standard_extra:
       unit: currency-GBP
       label: "Gambling Commission annual fee, non-remote general betting (standard), with gaming machines licence, extra per £200m above £1,655,000,000"
 annual_fee_betting_standard_no_machines:
-  description: "The annual fee for a non-remote general betting (standard), without gaming machines operating licence, by the licence's gross gambling yield: £1,156 (A1) to £498,674 (E1), from 1 October 2026 (SI 2017/303 regulation 9, as amended by SI 2026/828). The E1 fee also has an extra sum in annual_fee_betting_standard_no_machines_extra. It applies where the holder makes no gaming machine available at its betting premises. The first annual fee, a share of this, is not modelled. Carried forward, not a forecast."
+  description: "The annual fee for a non-remote general betting (standard), without gaming machines operating licence, by the licence's gross gambling yield: £1,156 (A1) to £498,674 (E1), from 1 October 2026 (SI 2017/303 regulation 9, as amended by SI 2026/828). It applies where the holder makes no gaming machine available at its betting premises and the yield is below £855,000,000 (category E1 or lower). A larger licence pays the annual_fee_betting_standard fee: enter it there. The first annual fee, a share of this, is not modelled. Carried forward, not a forecast. The law adds £130,748 for each complete £200m of yield above £655m, which cannot arise below £855m, so it has no row."
   metadata:
     label: "Gambling Commission annual fee, non-remote general betting (standard), without gaming machines licence"
     fee:
@@ -1698,39 +1698,6 @@ annual_fee_betting_standard_no_machines:
       metadata:
         unit: currency-GBP
         label: "Gambling Commission annual fee, non-remote general betting (standard), without gaming machines licence, category E1"
-annual_fee_betting_standard_no_machines_extra:
-  description: "The £130,748 added to the E1 annual fee of a non-remote general betting (standard), without gaming machines operating licence for each complete £200m of gross gambling yield above £655,000,000, from 1 October 2026 (SI 2017/303 regulation 9, as amended by SI 2026/828). Carried forward, not a forecast."
-  metadata:
-    label: "Gambling Commission annual fee, non-remote general betting (standard), without gaming machines licence, extra per £200m above £655,000,000"
-    fee:
-      shape: flat
-      total: firm_statutory_fees
-      payee: "Gambling Commission"
-      nations: GB
-      units:
-        input:
-          label: "Complete £200m of gross gambling yield above £655,000,000 on a non-remote general betting (standard), without gaming machines licence"
-          unit: step
-  in_force:
-    description: Whether the model has a verified amount for this charge.
-    values:
-      2000-01-01: false
-      2026-10-01: true
-    metadata:
-      unit: bool
-      label: "Gambling Commission annual fee, non-remote general betting (standard), without gaming machines licence, extra per £200m above £655,000,000 in force"
-  amount:
-    description: "Gambling Commission annual fee, non-remote general betting (standard), without gaming machines licence, extra per £200m above £655,000,000."
-    values:
-      2026-10-01:
-        value: 130748
-        metadata:
-          reference:
-            - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 regulation 9, as amended by SI 2026/828 from 1 October 2026"
-              href: https://www.legislation.gov.uk/uksi/2026/828/made
-    metadata:
-      unit: currency-GBP
-      label: "Gambling Commission annual fee, non-remote general betting (standard), without gaming machines licence, extra per £200m above £655,000,000"
 annual_fee_pool_betting:
   description: "The annual fee for a non-remote pool betting operating licence, by the licence's gross gambling yield: £1,244 (A1) to £396,372 (E1), from 1 October 2026 (SI 2017/303 Schedule 3, as amended by SI 2026/828). The E1 fee also has an extra sum in annual_fee_pool_betting_extra. The first annual fee, a share of this, is not modelled. Carried forward, not a forecast."
   metadata:
@@ -5607,7 +5574,7 @@ single_machine_permit:
       unit: currency-GBP
       label: "Gambling Commission application fee, single-machine supply and maintenance permit"
 application_fee_casino:
-  description: "The fee to apply for a non-remote casino (new or existing) operating licence, by the gross gambling yield the licence would authorise: £7,212 (A1) to £197,145 (B3), from 1 October 2026 (SI 2017/303 Schedule 2, as amended by SI 2026/828). Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  description: "The fee to apply for a non-remote casino (new or existing) operating licence, by the gross gambling yield the licence would authorise: £7,212 (A1) to £197,145 (B3), from 1 October 2026 (SI 2017/303 Schedule 2, as amended by SI 2026/828). Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast. For an existing casino licence, which covers only premises with a converted casino premises licence, the law measures annual gross gaming yield instead (regulation 3(2)(b))."
   metadata:
     label: "Gambling Commission application fee, non-remote casino (new or existing) licence"
     fee:
@@ -6451,7 +6418,7 @@ application_fee_betting_standard:
         unit: currency-GBP
         label: "Gambling Commission application fee, non-remote general betting (standard), with gaming machines licence, category E6"
 application_fee_betting_standard_no_machines:
-  description: "The fee to apply for a non-remote general betting (standard), without gaming machines operating licence, by the gross gambling yield the licence would authorise: £1,351 (A1) to £12,510 (E1), from 1 October 2026 (SI 2017/303 regulation 9, as amended by SI 2026/828). It applies where the holder makes no gaming machine available at its betting premises. Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  description: "The fee to apply for a non-remote general betting (standard), without gaming machines operating licence, by the gross gambling yield the licence would authorise: £1,351 (A1) to £12,510 (E1), from 1 October 2026 (SI 2017/303 regulation 9, as amended by SI 2026/828). It applies where the holder makes no gaming machine available at its betting premises and the yield is below £855,000,000 (category E1 or lower). A larger licence pays the application_fee_betting_standard fee: enter it there. Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
   metadata:
     label: "Gambling Commission application fee, non-remote general betting (standard), without gaming machines licence"
     fee:

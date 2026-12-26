@@ -80,6 +80,9 @@ class firm_gc_casino_licence_yield(Variable):
         "annual_fee_casino and "
         "application_fee_casino "
         "rows of gov.fees.gambling_commission. "
+        "For an existing casino licence, which covers only premises with a "
+        "converted casino premises licence, enter annual gross gaming yield "
+        "(regulation 3(2)(b)). "
         "Defaults to 0."
     )
     definition_period = YEAR
