@@ -66,7 +66,11 @@ def test_under_25_esa(support):
         "son",
         23,
         0,
-        {"esa_income_reported": 3700, "esa_includes_support_component": support},
+        {
+            "esa_income_reported": 3700,
+            "esa_includes_support_component": support,
+            "smi_esa_assessment_phase": not support,
+        },
         {"claimant_or_partner_esa_income": 3700, "esa_income": 3700},
     )
     assert loans([owner, son], [["owner", "son"]], 2025) == pytest.approx(
@@ -120,7 +124,11 @@ def test_legacy_owner_exemptions(award, operations):
             "son",
             22,
             0,
-            {"esa_income_reported": 3700, "esa_includes_support_component": False},
+            {
+                "esa_income_reported": 3700,
+                "esa_includes_support_component": False,
+                "smi_esa_assessment_phase": True,
+            },
             {"claimant_or_partner_esa_income": 3700, "esa_income": 3700},
         )
     # IS Sch 3 para 18(7), JSA Sch 2 para 17(7), ESA Sch 6 para 19(7).
@@ -136,3 +144,93 @@ def test_adult_son_with_own_share_of_debt_is_a_co_owner():
     son = ("son", 30, 100_000, {"employment_income": 40_000, "weekly_hours": 40}, {})
     # No £131.45 weekly deduction from the mother's loan.
     assert loans([mother, son], [["mother", "son"]]) == [7320, 0]
+
+
+@pytest.mark.parametrize("age", [18, 19, 24, 30])
+@pytest.mark.parametrize(
+    "pay, weekly", [(9_000, 20.40), (11_000, 46.85), (35_000, 131.45)]
+)
+@pytest.mark.parametrize("full_time", [True, False, None])
+@pytest.mark.parametrize("enrolled", [True, False])
+def test_owner_student(age, pay, weekly, full_time, enrolled):
+    owner = ("owner", 75, 78_000, {}, {})
+    facts = {"employment_income": pay, "weekly_hours": 35}
+    if enrolled:
+        facts["current_education"] = "TERTIARY"
+    if full_time is not None:
+        facts["is_in_full_time_education"] = full_time
+    adult = ("adult", age, 0, facts, {})
+    # SPC Sch II para 14(7)(c). The first band ends at £192 a week.
+    expected = max(0, 78_000 * 0.0366 - (0 if full_time else 52 * weekly))
+    assert loans([owner, adult], [["owner", "adult"]]) == pytest.approx(
+        [expected, 0], abs=0.001
+    )
+
+
+def test_work_related_activity_group_without_assessment_entry():
+    owner = ("owner", 50, 26_000, {}, {"income_support": 4000})
+    adult = (
+        "adult",
+        23,
+        0,
+        {"esa_income_reported": 3700, "esa_includes_support_component": False},
+        {"claimant_or_partner_esa_income": 3700, "esa_income": 3700},
+    )
+    # £26,000 × 3.66% = £951.60, exhausted by £19.65 × 52.
+    assert loans([owner, adult], [["owner", "adult"]], 2025) == [0, 0]
+
+
+@pytest.mark.parametrize(
+    "age, assessment, expected",
+    [(24, True, 3660), (24, False, 2638.20), (25, True, 2638.20)],
+)
+def test_esa_assessment_age_limit(age, assessment, expected):
+    owner = ("owner", 50, 100_000, {}, {"income_support": 4000})
+    adult = (
+        "adult",
+        age,
+        0,
+        {
+            "esa_income_reported": 3700,
+            "esa_includes_support_component": False,
+            "smi_esa_assessment_phase": assessment,
+        },
+        {"claimant_or_partner_esa_income": 3700, "esa_income": 3700},
+    )
+    # £3,660 less £19.65 × 52 unless both conditions hold.
+    assert loans([owner, adult], [["owner", "adult"]], 2025) == pytest.approx(
+        [expected, 0], abs=0.001
+    )
+
+
+@pytest.mark.parametrize("age", [18, 19])
+def test_working_school_leaver_in_owner_family(age):
+    sim = Simulation(
+        situation={
+            "people": {
+                "owner": {"age": {2026: 75}},
+                "adult": {
+                    "age": {2026: age},
+                    "employment_income": {2026: 35_000},
+                    "weekly_hours": {2026: 35},
+                },
+            },
+            "benunits": {
+                "family": {
+                    "members": ["owner", "adult"],
+                    "would_claim_pc": {2026: True},
+                    SMI + "loan_capital": {2026: 78_000},
+                }
+            },
+            "households": {
+                "home": {
+                    "members": ["owner", "adult"],
+                    "tenure_type": {2026: "OWNED_WITH_MORTGAGE"},
+                }
+            },
+        }
+    )
+    assert sim.calculate(
+        SMI + "non_dependant_deductions", 2026
+    ).item() == pytest.approx(52 * 131.45, abs=0.001)
+    assert sim.calculate(SMI + "loan", 2026).item() == 0

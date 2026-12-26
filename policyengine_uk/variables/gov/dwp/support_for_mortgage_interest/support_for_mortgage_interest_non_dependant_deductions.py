@@ -7,9 +7,6 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_de
 from policyengine_uk.variables.gov.dwp.support_for_mortgage_interest._qualifying_benefit import (
     LOANS_BEGAN,
 )
-from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
-    is_full_time_student_non_dep,
-)
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
     _sum_of_rounded_shares,
 )
@@ -33,20 +30,20 @@ def owner_exempt(person, period, p):
         & (person.benunit("universal_credit_pre_benefit_cap", period) > 0)
         & ~has_earned_income(person, period)
     )
-    # The model cannot separately identify the work-related activity group.
-    esa_without_component = person("is_on_income_related_esa", period) & ~person(
-        "esa_includes_support_component", period
+    # A work-related activity group award can also lack a support component.
+    esa_assessment = person("is_on_income_related_esa", period) & person(
+        "smi_esa_assessment_phase", period
     )
     under_25 = person("age", period) < p.income_related_benefit_age_limit
     return (
-        is_full_time_student_non_dep(person, period)
+        person("is_in_full_time_education", period)
         | person("is_on_pension_credit", period)
         | (
             under_25
             & (
                 person("is_on_income_support", period)
                 | person("is_on_income_based_jsa", period)
-                | esa_without_component
+                | esa_assessment
                 | uc_without_earnings
             )
         )
@@ -79,10 +76,10 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
         "it unless shares are entered.) Nil before 2018-19, when the loans "
         "began. Weekly amounts and income bands follow Housing Benefit. "
         "For all four owner benefits, operations alone do not exempt a son "
-        "or daughter. The model exempts under-25s on income-related ESA "
-        "without a support component (esa_includes_support_component). "
-        "On the older benefits this also exempts the work-related activity "
-        "group, which the model cannot identify separately. "
+        "or daughter. Enter is_in_full_time_education for full-time students. "
+        "An education level alone or a missing full-time entry leaves the "
+        "deduction in place. For under-25s on income-related ESA, only the "
+        "assessment phase exempts them (smi_esa_assessment_phase). "
         "The non-dependants are "
         "the adults of the household outside the family, and adults in it who "
         "are not the claimant, their partner or a child or young person. "
