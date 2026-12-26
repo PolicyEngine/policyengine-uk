@@ -469,3 +469,61 @@
     cost_of_living_means_tested_payment: 0
     cost_of_living_disability_payment: [150, 150]
     cost_of_living_support_payment: 300
+
+- name: 2023 a tax credit award that began in 2023-24 brings the second and third payments
+  # The first qualifying day is 25 February 2023 (SI 2023/361 reg. 2), in
+  # 2022-23, when the family had no award, so HMRC pays no £301 (sections
+  # 1(2)(a) and 3(1)). It pays £300 + £299 = £599 for 17 September and 12
+  # December 2023 (SI 2023/1017 and SI 2023/1352).
+  period: 2023
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [parent, child]
+        universal_credit: {2022: 0, 2023: 0}
+        pension_credit: {2022: 0, 2023: 0}
+        jsa_income: {2022: 0, 2023: 0}
+        esa_income: {2022: 0, 2023: 0}
+        income_support: {2022: 0, 2023: 0}
+        child_tax_credit: {2022: 0, 2023: 2_000}
+        working_tax_credit: {2022: 0, 2023: 0}
+    households:
+      household:
+        members: [parent, child]
+        winter_fuel_allowance: 0
+  output:
+    cost_of_living_means_tested_payment: 599
+    cost_of_living_support_payment: 599
+
+- name: 2023 a Universal Credit award that ended with 2022-23 brings the first payment
+  # The family had an award in the month to 25 February 2023, so the Secretary
+  # of State pays £301 (section 1(1)(a)). It had none by 17 September 2023.
+  period: 2023
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [parent, child]
+        universal_credit: {2022: 3_000, 2023: 0}
+        pension_credit: {2022: 0, 2023: 0}
+        jsa_income: {2022: 0, 2023: 0}
+        esa_income: {2022: 0, 2023: 0}
+        income_support: {2022: 0, 2023: 0}
+        child_tax_credit: {2022: 0, 2023: 0}
+        working_tax_credit: {2022: 0, 2023: 0}
+    households:
+      household:
+        members: [parent, child]
+        winter_fuel_allowance: 0
+  output:
+    cost_of_living_means_tested_payment: 301
+    cost_of_living_support_payment: 301

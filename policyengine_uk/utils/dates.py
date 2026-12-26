@@ -194,6 +194,19 @@ def _check_given_dates_of_birth(dates, instants, ages, year: int) -> None:
         )
 
 
+def date_of_birth_fits(dates, ages, year: int) -> np.ndarray:
+    """Whether each date_of_birth is one that birth_instant takes for
+    ``year``: 0, for not given, or a calendar date that gives the person's age
+    on 6 October."""
+    dates = np.asarray(dates, dtype=np.int64)
+    instants = yyyymmdd_to_grid_months(np.where(dates > 0, dates, 19700106))
+    legal_age = np.floor((grid_month(year, 10) - instants) / 12)
+    return (dates == 0) | (
+        (grid_months_to_yyyymmdd(instants) == dates)
+        & (legal_age == np.floor(np.asarray(ages, dtype=np.float64)))
+    )
+
+
 def birth_day(person, period) -> np.ndarray:
     """A person's day of birth as a YYYYMMDD number: date_of_birth where
     given, and otherwise the day age and months_since_last_birthday place."""

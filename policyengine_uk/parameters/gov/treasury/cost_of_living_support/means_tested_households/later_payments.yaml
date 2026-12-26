@@ -1,0 +1,16 @@
+description: Second and third of the three means-tested Cost of Living Payments of 2023-24 together. Parliament set £300 and £299 in section 1(1)(b) and (c) and (2)(b) and (c) of the Social Security (Additional Payments) Act 2023 for an award in the month ending with each qualifying day, 17 September and 12 December 2023. The model pays this part of the yearly amount on the award for 2023-24. It uses the figure only as a share of the three payments, so a change to the yearly amount changes each payment in proportion.
+values:
+  0001-01-01: 0
+  2023-01-01: 599
+  2024-01-01: 0
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Second and third means-tested Cost of Living Payments
+  reference:
+    - title: Social Security (Additional Payments) Act 2023, section 1(1)(b) and (c), (2)(b) and (c), (6) and (7)
+      href: https://www.legislation.gov.uk/ukpga/2023/7/section/1
+    - title: Social Security Additional Payments (Second Qualifying Day) Regulations 2023, regulation 2
+      href: https://www.legislation.gov.uk/uksi/2023/1017/made
+    - title: Social Security Additional Payments (Third Qualifying Day) Regulations 2023, regulation 2
+      href: https://www.legislation.gov.uk/uksi/2023/1352/made

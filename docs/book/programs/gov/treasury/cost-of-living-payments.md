@@ -229,7 +229,8 @@ each individual (section 5(1)). Three variables model these payments:
   `means_tested_households.minimum_tax_credit_award` (section 1(2)).
   Parliament set that minimum at £26 for 2022-23 (section 2(2) of the 2022
   Act) and set none for 2023-24 (section 3(1) of the 2023 Act). A unit with
-  both a benefit and a tax credit gets one payment.
+  both a benefit and a tax credit gets one payment. In 2023-24 the first £301
+  goes by the award in 2022-23 (see below).
 - `cost_of_living_disability_payment` (person) pays `disabled.amount` to a
   person with any of `disabled.qualifying_benefits`.
 - `cost_of_living_support_payment` (household) adds both over the
@@ -242,6 +243,36 @@ Universal Credit gets two means-tested payments, and a couple both on PIP
 gets two disability payments. The strands stack: a pensioner on Pension
 Credit and Attendance Allowance with a Winter Fuel Payment collects all
 three.
+
+### The three payments of 2023-24
+
+Each payment of the 2023 Act goes to an award in the month ending with its own
+qualifying day:
+
+| Payment | Qualifying day | Award the model reads |
+|---|---|---|
+| £301 | 25 February 2023 ([SI 2023/361](https://www.legislation.gov.uk/uksi/2023/361/made)) | 2022-23 |
+| £300 | 17 September 2023 ([SI 2023/1017](https://www.legislation.gov.uk/uksi/2023/1017/made)) | 2023-24 |
+| £299 | 12 December 2023 ([SI 2023/1352](https://www.legislation.gov.uk/uksi/2023/1352/made)) | 2023-24 |
+
+So a family whose award began in 2023-24 gets £599, and one whose award ended
+with 2022-23 gets £301. The model pays all of this in 2023-24. What it knows
+about 2022-23 depends on what is entered:
+
+- **Nothing for 2022-23:** the award for 2023-24 stands in for the earlier one,
+  and all three payments follow it. This includes datasets that start in
+  2023-24.
+- **Some inputs for 2022-23:** a fact entered for 2023-24 alone, such as a claim
+  or a rent, is taken to have held the year before, with everyone a year
+  younger.
+- **Income or capital for 2023-24 alone:** the model does not guess the earlier
+  amount. The family loses the £301 only if the income that is entered for
+  2022-23 rules out an award by itself. A family with no award in 2023-24 gets
+  the £301 only if all its income and capital is entered for both years, or
+  the 2022-23 award is.
+
+`first_payment` and `later_payments` divide the yearly `amount` between the two
+years, so a reform of `amount` changes each payment in proportion.
 
 The model holds yearly amounts, so it tests receipt of each benefit and tax
 credit over the year rather than in the month ending with each qualifying
