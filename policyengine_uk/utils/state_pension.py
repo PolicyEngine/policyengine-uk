@@ -142,7 +142,6 @@ def _record_omissions(population, entities, builder, names):
         # Core reads every way of writing a period as the same one, so
         # month:2024-01:12 adds to the amounts others gave for 2024.
         supplied = {}
-        repeated_rent_keys = {}
         for row, inputs in enumerate(entities.values()):
             values = inputs.get(name, {})
             if not isinstance(values, dict):
@@ -150,11 +149,6 @@ def _record_omissions(population, entities, builder, names):
             for when, value in values.items():
                 if value is not None:
                     key = str(period_(when))
-                    if name == "benunit_rent" and str(when) != key:
-                        # Preserve the diagnostic for identical noncanonical
-                        # rent keys, while allowing a mix of equivalent keys.
-                        if repeated_rent_keys.setdefault(str(when), row) != row:
-                            raise ValueError(f"Use {key} for repeated rent entries.")
                     supplied.setdefault(key, set()).add(row)
         for group in builder.axes:
             for axis in group:

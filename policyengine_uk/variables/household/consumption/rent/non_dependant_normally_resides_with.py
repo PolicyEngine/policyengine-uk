@@ -350,7 +350,8 @@ def housing_benefit_deductions_by_share(benunit, period, deductions, other_only)
         # A commercial lodger pays the head. If only one other tenant
         # remains, there is no split. Keep the original calculation even
         # when that tenant pays only for lodging.
-        sole = _liable_people(benunit, other, tenant_family) == 1
+        paid = benunit.sum(weights * other)
+        sole = household_total_over_families(benunit, paid, tenant_family) == 0
         weights = where(benunit.project(sole), base_weights, weights)
         complete = where(sole, base_complete, complete)
         family = where(sole, base_family, family)
