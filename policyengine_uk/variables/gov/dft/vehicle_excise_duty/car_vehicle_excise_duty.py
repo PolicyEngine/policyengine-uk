@@ -119,7 +119,7 @@ class car_vehicle_excise_duty(Variable):
         )
         # Registration proves construction by that date. A later registration
         # can still qualify through the explicit exemption input.
-        cutoff = date(period.start.year - p.historic_vehicle_cutoff, 1, 1)
+        cutoff = date(period.start.year - int(p.historic_vehicle_cutoff), 1, 1)
         exempt = (registration < np.datetime64(cutoff)) | person(
             "car_is_ved_exempt", period
         )

@@ -482,3 +482,14 @@ def test_motor_caravan_uses_general_rate():
     new = car("2023-05-01", 256, engine=2300)
     caravan = {**new, "car_has_no_emissions_certificate": True}
     assert cars(2023, [new, caravan]) == pytest.approx([2605, 325], abs=0.01)
+
+
+@pytest.mark.parametrize("years", [25, 25.0])
+def test_reformed_historic_vehicle_cutoff(years):
+    scenario = Scenario(
+        parameter_changes={
+            "gov.dft.vehicle_excise_duty.historic_vehicle_cutoff": {"2023": years}
+        }
+    )
+    rows = [car("1997-12-31", engine=2000), car("1998-01-01", engine=2000)]
+    assert cars(2023, rows, scenario) == pytest.approx([0, 325], abs=0.01)
