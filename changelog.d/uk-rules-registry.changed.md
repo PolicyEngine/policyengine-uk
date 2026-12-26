@@ -1,0 +1,1 @@
+policyengine-uk now requires policyengine-core 3.54.0 or later, in place of 3.49.44. That release added the two commands that the Lint job runs, `policyengine-core rules` and `policyengine-core check-formulas`.

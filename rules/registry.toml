@@ -437,7 +437,7 @@ invocation = 'pytest "$TESTS"'
 [[rule]]
 id = "uk.core.core-approval-list"
 category = "core"
-statement = "Each test file that core_approval_tests.txt lists exists, is listed once and needs no dataset, because policyengine.py runs these tests before it pins a policyengine-core version."
+statement = "Each test file that core_approval_tests.txt lists exists, is listed once, needs no dataset and marks no test as an expected failure, because policyengine.py runs these tests before it pins a policyengine-core version."
 rationale = "policyengine_uk/tests/code_health/test_core_approval_list.py"
 scope = ["policyengine_uk/tests/core_approval_tests.txt", "policyengine_uk/tests/**/test_*.py"]
 tier = "mechanical"
