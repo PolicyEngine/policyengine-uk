@@ -176,6 +176,12 @@ def working_age_earnings(person, period, parameters):
     )
     wales = is_wales_scheme(person.household("country", period))
     wales_universal_credit = person("uc_individual_earned_income", period)
+    suspended = person("uc_mif_suspended_share", period)
+    wales_universal_credit = (
+        1 - suspended
+    ) * wales_universal_credit + suspended * person(
+        "uc_individual_earned_income_before_mif", period
+    )
     pay_tax, class_1, miscellaneous_tax = _pay_and_miscellaneous_tax(person, period)
     miscellaneous = person("miscellaneous_income_before_trading_allowance", period)
     # A qualifying payroll report replaces the whole non-trade estimate.
