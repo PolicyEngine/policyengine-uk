@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import stored_as_input
 
 
 class housing_benefit_applicable_amount(Variable):
@@ -95,6 +96,16 @@ class housing_benefit_applicable_amount(Variable):
             + lone_parent * lone_parent_personal_allowance
         ) * WEEKS_IN_YEAR
         premiums = benunit("benefits_premiums", period)
+        # Only the working-age total contains the shared disability premium.
+        if not stored_as_input(
+            benunit, "benefits_premiums", period
+        ) and not stored_as_input(benunit, "working_age_benefits_premiums", period):
+            excluded = ~pension_age_regulations & benunit(
+                "housing_benefit_claimant_has_limited_capability_for_work", period
+            )
+            premiums = premiums - where(
+                excluded, benunit("disability_premium", period), 0
+            )
         family_premium = benunit("housing_benefit_family_premium", period)
         child_premiums = benunit("housing_benefit_child_disability_premiums", period)
         esa_adjustment = benunit(

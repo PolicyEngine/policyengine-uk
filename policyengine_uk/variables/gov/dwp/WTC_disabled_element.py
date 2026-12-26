@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_legacy_benefits import (
+    meets_wtc_disability_condition,
+)
 
 
 class WTC_disabled_element(Variable):
@@ -19,7 +22,7 @@ class WTC_disabled_element(Variable):
         person_meets_hours = person("weekly_hours", period) >= WTC.min_hours.lower
         person_qualifies = (
             person_meets_hours
-            & person("is_disabled_for_benefits", period)
+            & meets_wtc_disability_condition(person, period)
             & person("is_claimant_or_partner", period)
         )
         return benunit.sum(person_qualifies) * WTC.elements.disabled

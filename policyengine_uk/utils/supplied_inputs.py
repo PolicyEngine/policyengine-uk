@@ -92,6 +92,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "adp_mobility_category",
         "basic_state_pension",
         "benefit_cap_welfare_benefits",
+        "benefits_premiums",
         "bus_fare_spending",
         "bus_in_london_trips",
         "carbon_consumption",
@@ -167,6 +168,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "uc_maximum_childcare_element_amount",
         "universal_childcare_entitlement",
         "universal_credit",
+        "working_age_benefits_premiums",
         # Stored inputs the dataset build assigns. Their readers ask whether a
         # dataset supplied them before they read them.
         "pip_phase_in_draw",

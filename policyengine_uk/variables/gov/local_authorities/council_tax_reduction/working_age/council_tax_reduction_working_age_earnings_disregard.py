@@ -355,11 +355,7 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         # For couples the working member must qualify for the premium
         # (London Sch 7 para 18(2)(b)(iv) and Sch 3 para 10, Wales Sch 8
         # para 18(2)(b)(v), Scotland Sch 3 para 15(2)(b)(iv)).
-        disabled = where(
-            benunit.project(london),
-            meets_legacy_disability_premium_condition(person, period),
-            person("is_disabled_for_benefits", period),
-        )
+        disabled = meets_legacy_disability_premium_condition(person, period)
         disabled_worker = benunit.any(claimant_or_partner & disabled & remunerative)
         children = benunit.sum(working_age_child(person, period))
         # Schedule 7 para 18(2)(b)(ii). Merton and Kingston require the

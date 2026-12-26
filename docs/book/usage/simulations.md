@@ -226,6 +226,78 @@ See the [Housing Benefit rules](https://www.legislation.gov.uk/uksi/2006/213/reg
 [official first-approval guidance](https://www.gov.uk/housing-benefit/what-youll-get)
 and [Universal Credit rule](https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/12).
 
+## Spare bedrooms in social housing
+
+For a council or housing association tenancy, enter the whole dwelling's
+`num_bedrooms` on the household. Zero means unknown and prevents a size reduction.
+One extra bedroom reduces the eligible social rent by 14%. Two or more
+reduce it by 25%. Gross rent stays on the household. Both benefits subtract
+non-dependant contributions after this calculation.
+
+Universal Credit uses `LHA_allowed_bedrooms`. Neither benefit applies the
+private four-bedroom limit. [Housing Benefit](https://www.legislation.gov.uk/uksi/2006/213/regulation/B13)
+counts everyone living in the dwelling, including adult joint tenants in
+the same family. For each claim, it leaves out children and young people
+[placed with that claimant or partner](https://www.legislation.gov.uk/uksi/2006/213/regulation/21)
+for adoption or fostering. Other joint tenants count those children.
+Housing Benefit applies the percentage before dividing the rent. A joint
+tenant outside the couple can qualify for a separate overnight care room
+even in the same benefit unit.
+[Universal Credit](https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/35)
+divides the unreduced rent when a person outside the listed family is liable.
+Where families enter separate `personal_rent` or `benunit_rent` amounts
+without joint liability, neither benefit makes a cut because the number of
+rooms each family rents is unknown.
+
+Supply `is_shared_ownership_tenancy` or `meets_sanctuary_scheme_exemption`
+on the benefit unit where applicable. Housing Benefit also exempts a claim
+if either partner has reached Pension Credit age. Only Housing Benefit
+exempts a council mobile home pitch or houseboat mooring. The model treats
+mobile accommodation as site or mooring charges. It uses the combined
+`in_specified_or_temporary_accommodation` flag as a proxy for exempt housing.
+Universal Credit excludes those accommodation costs altogether.
+It cannot distinguish all supported accommodation arrangements.
+
+For [Housing Benefit rent protection](https://www.legislation.gov.uk/uksi/2006/213/regulation/12BA),
+enter the family's annualised `housing_benefit_protected_social_rent` while
+protection applies, even if no bedroom is spare or the count is unknown. This can preserve a higher
+rent after a linked person's death for up to 12 months or at the start of a
+claim for up to 13 weeks.
+The model does not infer the protected period or split a year at its end.
+
+The model leaves Northern Ireland rent unreduced in every year to represent
+[compensation under budget powers](https://www.legislation.gov.uk/nia/2022/22/notes/division/2)
+and [supplementary payments](https://www.legislation.gov.uk/nisr/2025/58/made).
+It does not check whether a positive award remains after the cut.
+Annual scenarios use the rules on 30 April. In Scotland, Discretionary
+Housing Payments make up the loss from the reduction. The model omits
+these payments, so simulated losses can exceed what tenants lose in practice.
+
+## Disability awards and earnings
+
+Enter PIP or DLA on the person receiving it. Either component counts for
+the ordinary disability premium, as do Scottish replacement awards,
+Attendance Allowance, Armed Forces Independence Payment and Severe
+Disablement Allowance. The existing `is_disabled_for_benefits` indicator
+also qualifies. A family receives the ordinary premium at most once.
+The recipient must be below Pension Credit age for the ordinary premium.
+In Scottish working-age Council Tax Reduction from the 2023 annual
+scenario, either partner may receive the award if one is below pension
+age. Housing Benefit also checks the claimant’s limited capability for
+work. The enhanced and severe premiums have
+their own tests.
+
+Use `receives_other_disability_premium_benefit` for the person with a
+qualifying mobility supplement, long-term Incapacity Benefit or paid
+disability element of Working Tax Credit where the other inputs do not
+identify them. A general tax credit total cannot identify the recipient.
+The additional earnings disregard checks the hours of the qualifying worker.
+
+For Working Tax Credit, the model uses the disability indicator or an
+individual PIP, DLA, Scottish replacement, Attendance Allowance or Armed
+Forces Independence Payment award as a proxy. It does not assess the
+separate Schedule 1 disadvantage test.
+
 ## Simulating policy scenarios
 
 To test policy changes, create a scenario and apply it to your simulation. This example shows what happens when we increase Universal Credit's standard allowance for single people aged 25 or over from the current rate to £500 per month:

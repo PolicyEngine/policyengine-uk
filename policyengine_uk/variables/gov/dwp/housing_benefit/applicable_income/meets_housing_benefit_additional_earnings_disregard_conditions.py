@@ -1,8 +1,11 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_legacy_benefits import (
+    meets_legacy_disability_premium_condition,
+)
 
 
 def meets_additional_earnings_disregard_conditions(
-    benunit, period, parameters, family_with_child
+    benunit, period, parameters, family_with_child, *, housing_benefit=False
 ):
     """Whether the claimant or partner meets a work condition.
 
@@ -22,9 +25,19 @@ def meets_additional_earnings_disregard_conditions(
     # Para 17(2)(b)(ii)-(iii) and 9(2)(b)(ii)-(iii).
     family_worker = family_with_child & benunit.any(works_lower_hours)
     # Para 17(2)(b)(iv)-(v) and 9(2)(b)(iv): the disabled person works.
-    disabled_worker = benunit.any(
-        works_lower_hours & person("is_disabled_for_benefits", period)
-    )
+    disabled = meets_legacy_disability_premium_condition(person, period)
+    if housing_benefit:
+        pension = benunit("housing_benefit_pension_age_regulations_apply", period)
+        disabled = disabled & (
+            benunit.project(pension)
+            | (
+                ~person("has_attained_state_pension_credit_qualifying_age", period)
+                & ~person.benunit(
+                    "housing_benefit_claimant_has_limited_capability_for_work", period
+                )
+            )
+        )
+    disabled_worker = benunit.any(works_lower_hours & disabled)
     return aged_worker | family_worker | disabled_worker
 
 
@@ -71,5 +84,5 @@ class meets_housing_benefit_additional_earnings_disregard_conditions(Variable):
             "is_housing_benefit_lone_parent", period
         )
         return meets_additional_earnings_disregard_conditions(
-            benunit, period, parameters, family_with_child
+            benunit, period, parameters, family_with_child, housing_benefit=True
         )
