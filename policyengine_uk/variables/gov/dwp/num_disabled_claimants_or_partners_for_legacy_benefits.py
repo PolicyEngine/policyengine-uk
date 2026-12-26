@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.disability_awards import positive_award
 
 
 def has_award_for_legacy_disability_premium(person, period, parameters):
@@ -7,7 +8,7 @@ def has_award_for_legacy_disability_premium(person, period, parameters):
     premia = parameters(period).gov.dwp.disability_premia
     qualifying_award = person("is_blind", period)
     for benefit in premia.disability_qualifying_benefits:
-        qualifying_award = qualifying_award | (person(benefit, period) > 0)
+        qualifying_award = qualifying_award | positive_award(person, period, benefit)
     return qualifying_award
 
 

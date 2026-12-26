@@ -105,6 +105,8 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "cdp_mobility_category",
         "cps_baseline_marriage_allowance_debit",
         "current_education",
+        "dla",
+        "pip",
         "early_years_term_share_before_school",
         "electricity_consumption_kwh",
         "extended_childcare_entitlement_term_share",
@@ -196,6 +198,8 @@ REQUIRED_STORED_INPUTS = frozenset(
 READS_EARLIER_INPUTS = frozenset(
     {
         "current_education",
+        "dla",
+        "pip",
         "in_HE",
         "ni_class_4_trading_loss",
         "pip_dl_points",

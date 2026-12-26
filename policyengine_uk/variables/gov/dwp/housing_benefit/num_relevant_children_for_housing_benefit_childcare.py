@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.disability_awards import positive_award
 
 
 class num_relevant_children_for_housing_benefit_childcare(Variable):
@@ -35,7 +36,7 @@ class num_relevant_children_for_housing_benefit_childcare(Variable):
             "is_blind", period
         )
         for benefit in p.disabled_child_benefits:
-            disabled = disabled | (person(benefit, period) > 0)
+            disabled = disabled | positive_award(person, period, benefit)
         limit = p.child_age_limit
         age_limit = where(disabled, limit.disabled, limit.standard)
         return benunit.sum(child_or_young_person & (person("age", period) < age_limit))
