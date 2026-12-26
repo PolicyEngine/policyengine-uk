@@ -780,8 +780,10 @@ programs:
       Independence Payment, Adult Disability Payment or Child Disability
       Payment, and the pensioner payment to each household with a Winter Fuel
       Payment. It tests receipt over the year, not in the month ending with
-      each qualifying day, and has no variables for constant attendance
-      allowance or the mobility supplement.
+      each qualifying day, except that the first 2023-24 means-tested payment
+      follows cost_of_living_payment_february_2023_award where that is
+      entered. It has no variables for constant attendance allowance or the
+      mobility supplement.
 
   - id: energy_bills_rebate
     name: Energy Bills Rebate
