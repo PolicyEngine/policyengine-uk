@@ -1,7 +1,8 @@
 """The Pensioner Cost of Living Payment, person by person (#3413).
 
-SI 2022/813 reg 2 and SI 2023/549 reg 2 (NI: SR 2022/215, SR 2023/85) read the
-amounts in SI 2000/729 reg 2 as larger ones: a full £200 as £500, a full £300
+SI 2022/813 and SI 2023/549 modify SI 2000/729 reg 2. In Northern Ireland
+SR 2022/215 and SR 2023/85 modify SR 2000/91 reg 2. Both sets raise the
+same amounts: a full £200 as £500, a full £300
 as £600, a shared £100 as £250, a shared £200 as £350 and a shared £150 as
 £300. So a full Winter Fuel Payment gains £300 and a shared one £150.
 """
@@ -63,6 +64,10 @@ CASES = {
     "one on Pension Credit and one not": (
         [[on_credit(70)], [not_on_credit(70)]],
         [300, 150],
+    ),
+    "two unrelated who share": (
+        [[{"age": 70, "private_pension_income": 30_000}]] * 2,
+        [150, 150],
     ),
     "three who share": ([[not_on_credit(70)]] * 3, [150] * 3),
     "80 or over with a younger one": (

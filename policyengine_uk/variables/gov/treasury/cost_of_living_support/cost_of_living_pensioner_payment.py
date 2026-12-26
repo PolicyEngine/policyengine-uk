@@ -9,7 +9,8 @@ class cost_of_living_pensioner_payment(Variable):
         "The Pensioner Cost of Living Payment to the person in the year. The "
         "regulations add it to each person's Winter Fuel Payment: £300 to a "
         "full payment and £150 to a shared one. Entered awards take "
-        "precedence over the annual proxy for qualifying-week benefit receipt. The model doesn't cover care homes, "
+        "precedence over the annual proxy for qualifying-week benefit receipt. "
+        "The model doesn't cover care homes, "
         "whose residents had the smaller amounts even without another recipient."
     )
     entity = Person
