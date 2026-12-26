@@ -1,6 +1,9 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import supplied_tax_input
 from policyengine_uk.utils.rank_members import rank_members
+from policyengine_uk.variables.household.demographic.is_claimant_or_partner import (
+    is_claimant_or_partner,
+)
 from policyengine_uk.utils.child_benefit import (
     child_benefit_charge_percentage,
     round_down_to_pounds,
@@ -50,7 +53,19 @@ class CB_HITC(Variable):
             # s.681B compares partners only. Preserve the ordinary tie-breaks
             # and the existing assessment for every non-giving family.
             candidates = person("is_claimant_or_partner", period)
-            if supplied_tax_input(person, "is_claimant_or_partner", period) is None:
+            supplied = supplied_tax_input(person, "is_claimant_or_partner", period)
+            infer = np.ones(person.count, dtype=bool)
+            if supplied is not None:
+                # A role entered in another family leaves all roles here
+                # false (#3350). Infer them only for the unmarked families.
+                infer = ~person.benunit.any(candidates)
+                if np.any(infer & giving):
+                    candidates = where(
+                        infer,
+                        is_claimant_or_partner.formula(person, period, parameters),
+                        candidates,
+                    )
+            if np.any(infer & giving):
                 # Age alone can hide a partner. Without a couple flag, keep
                 # the highest earner before investment relief (after Gift Aid).
                 before = (
@@ -73,7 +88,8 @@ class CB_HITC(Variable):
                     "is_couple", period
                 )
                 candidates = candidates | (
-                    (top | couple)
+                    infer
+                    & (top | couple)
                     & person("is_hbai_adult", period)
                     & ~person("is_child_benefit_payable_for_person", period)
                 )

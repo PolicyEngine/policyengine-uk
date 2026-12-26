@@ -162,3 +162,32 @@ def test_dividend_credit_in_2015_charge():
     assert sim.calculate("adjusted_net_income", 2015)[0] == pytest.approx(
         54_000, abs=0.01
     )
+
+
+def test_roles_in_another_family_do_not_cancel_the_charge():
+    sim = Simulation(
+        situation={
+            "people": {
+                "other": {"age": {2026: 40}, "is_claimant_or_partner": {2026: True}},
+                "older": {"age": {2026: 50}, "employment_income": {2026: 20_000}},
+                "younger": {
+                    "age": {2026: 29},
+                    "employment_income": {2026: 90_000},
+                    "charitable_investment_gifts": {2026: 1_000},
+                },
+                "child": {"age": {2026: 5}},
+            },
+            "benunits": {
+                "one": {"members": ["other"]},
+                "two": {
+                    "members": ["older", "younger", "child"],
+                    "is_married": {2026: True},
+                },
+            },
+            "households": {
+                "first": {"members": ["other"]},
+                "second": {"members": ["older", "younger", "child"]},
+            },
+        }
+    )
+    assert sim.calculate("CB_HITC", 2026) == pytest.approx([0, 0, 1_406, 0], abs=0.01)
