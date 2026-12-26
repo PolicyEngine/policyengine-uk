@@ -212,6 +212,7 @@ EARLIER = {
     "current_education": ["UPPER_SECONDARY", "TERTIARY"],
     "ni_class_4_losses_brought_forward": [1_000, 0],
     "pip_dl_category": ["ENHANCED", "NONE"],
+    "statutory_maternity_pay_weeks": [30, -1],
     "trading_loss": [10_000, 0],
 }
 
