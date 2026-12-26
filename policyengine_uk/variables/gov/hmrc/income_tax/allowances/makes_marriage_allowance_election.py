@@ -13,6 +13,8 @@ from policyengine_uk.utils.income_tax import (
     cps_income_split_choice,
     statutory_marriage_allowance_value,
 )
+from policyengine_uk.utils.rank_members import rank_members
+from policyengine_uk.utils.stated_heads import stated_heads
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, set_model_value
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances.uses_property_allowance import (
     INDEPENDENT_OF_ROUTE,
@@ -493,11 +495,17 @@ class makes_marriage_allowance_election(Variable):
         saving_if_allowed = where(allowed & (saving > 0), saving, 0)
         other_saving = partner(saving_if_allowed)
         # On a tie the spouse with the lower adjusted net income elects, then
-        # the elder, then the first listed.
+        # the elder, then the head of the family.
         income = person("adjusted_net_income", period)
         other_income = partner(income)
         elder = (
-            person.get_rank(person.benunit, -person("age", period), condition=spouse)
+            rank_members(
+                person,
+                period,
+                spouse,
+                -person("age", period),
+                *stated_heads(person, period),
+            )
             == 0
         )
         first_on_tie = (income < other_income) | ((income == other_income) & elder)
