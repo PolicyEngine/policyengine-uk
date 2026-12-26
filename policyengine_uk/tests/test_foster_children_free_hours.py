@@ -19,6 +19,8 @@ def family(
     limited_capability=False,
     carer_age=38,
     partner_agreed=False,
+    sibling_born=None,
+    claims=None,
 ):
     people = {
         "carer": {"age": carer_age, "employment_income": income, "is_parent": True},
@@ -46,6 +48,11 @@ def family(
             people["partner"]["uc_limited_capability_for_WRA"] = True
     if sibling:
         people["own"] = {"age": 3, "date_of_birth": (year - 3) * 10000 + 120}
+    if sibling_born:
+        people["own"] = {
+            "age": year - sibling_born // 10000,
+            "date_of_birth": sibling_born,
+        }
     members = list(people)
     sim = Simulation(
         situation={
@@ -53,11 +60,30 @@ def family(
                 name: {key: {year: value} for key, value in inputs.items()}
                 for name, inputs in people.items()
             },
-            "benunits": {"family": {"members": members}},
+            "benunits": {"family": {"members": members, **(claims or {})}},
             "households": {"home": {"members": members, "region": {year: region}}},
         }
     )
     return lambda variable: sim.calculate(variable, year)
+
+
+@pytest.mark.parametrize("year,rate,hours", [(2024, 8.28, 15), (2026, 8.90, 30)])
+@pytest.mark.parametrize("claim", [True, False])
+def test_targeted_hours_first_for_foster_child_only(year, rate, hours, claim):
+    born = (year - 2) * 10000 + 115
+    calculate = family(
+        year=year,
+        income=60_000,
+        born=born,
+        sibling_born=born,
+        claims={"would_claim_targeted_childcare": {year: claim}},
+    )
+    base = 15 * 38 * rate
+    total = hours * 38 * rate
+    assert calculate("targeted_childcare_entitlement") == pytest.approx([0, base, 0])
+    assert calculate("extended_childcare_entitlement_per_child") == pytest.approx(
+        [0, total - base, total]
+    )
 
 
 def test_foster_child_of_three_2026():
