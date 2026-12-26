@@ -124,16 +124,20 @@ def test_entry_for_only_one_student():
 
 @pytest.mark.parametrize(
     "older,younger,expected",
-    [(60, 50, 45_000), (70, 60, 50_000), (60, 34, 50_000), (60, 35, 45_000)],
+    [(60, 50, 0), (70, 60, 0), (60, 34, 50_000), (60, 35, 0)],
 )
-def test_prefer_existing_eligible_family_then_oldest(older, younger, expected):
+# At a 15-year gap the second family makes the parent ambiguous.
+def test_only_one_eligible_family(older, younger, expected):
     sim = family(
         dict(first=person(older, 50_000)),
         dict(second=person(younger, 45_000)),
         dict(student=person(20, in_HE=True, maintenance_loan_living_arrangement=HOME)),
         tenure="RENT_PRIVATELY",
     )
-    assert sim.calculate(INCOME, 2024)[2] == expected
+    assert sim.calculate(INCOME, 2024)[2] == pytest.approx(expected, abs=0.01)
+    assert sim.calculate("maintenance_loan", 2024)[2] == pytest.approx(
+        4993 if expected else 8610, abs=0.01
+    )
 
 
 def test_shared_rental():
@@ -195,12 +199,44 @@ def test_stored_entry():
 
 
 @pytest.mark.parametrize("couple", [False, True])
-def test_same_family_in_rented_home(couple):
+def test_rented_family_requires_evidence_of_parenthood(couple):
     members = both_parents()
     if not couple:
         members = dict(parent=person(48, 50_000), student=members["student"])
     sim = family(members, tenure="RENT_PRIVATELY")
-    assert sim.calculate("maintenance_loan", 2024)[-1] == 4993
+    # Two adults alone could be partners, so retain the previous away rate.
+    assert sim.calculate("maintenance_loan", 2024)[-1] == pytest.approx(
+        4993 if couple else 6573, abs=0.01
+    )
+
+
+def test_explicit_roles_distinguish_lone_parent_from_partner():
+    sim = family(
+        dict(
+            parent=person(48, 50000, is_claimant_or_partner=True),
+            student=person(19, in_HE=True, is_claimant_or_partner=False),
+        ),
+        tenure="RENT_PRIVATELY",
+    )
+    assert sim.calculate("maintenance_loan", 2024)[1] == pytest.approx(4993, abs=0.01)
+
+
+def test_entered_parent_income_reduces_travel_grant():
+    sim = family(
+        dict(parent=person(60, 45000)),
+        dict(
+            student=person(
+                20,
+                in_HE=True,
+                maintenance_loan_living_arrangement=HOME,
+                travel_grant_abroad_placement=True,
+                travel_grant_eligible_expenses=3000,
+            )
+        ),
+    )
+    assert sim.calculate("travel_grant", 2024)[1] == pytest.approx(
+        2697 - 5204 / 8.73, abs=0.01
+    )
 
 
 def test_partner_in_parents_home():
@@ -227,3 +263,127 @@ def test_shared_income_for_grants():
         "parents_learning_allowance",
     ):
         assert sim.calculate(f"{grant}_household_income", 2024)[1] == 45_000
+
+
+@pytest.mark.parametrize("entered", [False, True])
+@pytest.mark.parametrize(
+    "pay,children,sibling,pension",
+    [
+        (26000, 1, 0, 0),
+        (27000, 2, 0, 0),
+        (50000, 5, 0, 0),
+        (25000, 0, 3000, 0),
+        (50000, 0, 3000, 0),
+        (50000, 0, 8000, 0),
+        (50000, 0, 0, 0),
+        (28000, 0, 0, 2500),
+        (50000, 0, 0, 8000),
+        (50000, 2, 8000, 2500),
+    ],
+)
+def test_parent_residual_income(entered, pay, children, sibling, pension):
+    partner_pay = 0 if entered else 20_000
+    parents = dict(
+        parent=person(48, pay - partner_pay, personal_pension_contributions=pension)
+    )
+    if partner_pay:
+        parents["partner"] = person(46, partner_pay)
+    parents.update({f"child{i}": person(10 - i) for i in range(children)})
+    if sibling:
+        parents["sibling"] = person(17 if pay == 25000 else 18, sibling)
+    student = dict(
+        student=person(20, in_HE=True, **({ARRANGEMENT: HOME} if entered else {}))
+    )
+    sim = (
+        family(parents, student, tenure="RENT_PRIVATELY")
+        if entered
+        else family(parents | student)
+    )
+    # Schedule 4 paras 3 and 5. The 17-year-old is also a dependant.
+    income = pay - pension - 1130 * (children + (pay == 25000))
+    loan = max(3790, 8610 - max(0, income - 25000) * 100 // 691)
+    assert sim.calculate("maintenance_loan", 2024)[-1] == pytest.approx(loan, abs=0.01)
+    assert sim.calculate(INCOME, 2024)[-1] == pytest.approx(income, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "age,baby,loan",
+    [(24, False, 4993), (25, False, 6573), (26, False, 6573), (20, True, 6573)],
+)
+def test_independent_in_parents_unit_keeps_main(age, baby, loan):
+    members = both_parents()
+    members["student"] = person(age, in_HE=True, is_parent=baby)
+    if baby:
+        members["baby"] = person(0)
+        for name, data in members.items():
+            data["is_claimant_or_partner"] = {2024: name in ("father", "mother")}
+    sim = family(members)
+    assert sim.calculate("maintenance_loan", 2024)[2] == pytest.approx(loan, abs=0.01)
+
+
+@pytest.mark.parametrize("grandparents", [False, True])
+def test_two_possible_parent_units_keep_main(grandparents):
+    first = (
+        dict(grandfather=person(72, 30000), grandmother=person(70, 20000))
+        if grandparents
+        else dict(brother=person(36, 45000))
+    )
+    sim = family(
+        first,
+        dict(mother=person(45 if grandparents else 60, 20000)),
+        dict(student=person(20, in_HE=True, maintenance_loan_living_arrangement=HOME)),
+        tenure="RENT_PRIVATELY",
+    )
+    assert sim.calculate("maintenance_loan", 2024)[-1] == pytest.approx(8610, abs=0.01)
+
+
+def test_two_adults_with_unknown_roles_keep_main():
+    sim = family(
+        dict(partner=person(46, 45000), student=person(24, in_HE=True)),
+        tenure="RENT_PRIVATELY",
+    )
+    assert sim.calculate("maintenance_loan", 2024)[1] == pytest.approx(7304, abs=0.01)
+
+
+def test_three_students_keep_main():
+    sim = family({str(age): person(age, in_HE=True) for age in (22, 21, 20)})
+    assert sim.calculate("maintenance_loan", 2024)[2] == pytest.approx(10227, abs=0.01)
+
+
+@pytest.mark.parametrize("year", [2028, 2029, 2030])
+@pytest.mark.parametrize("loss", [0, 2000])
+def test_parent_taxable_income_before_general_loss_relief(year, loss):
+    # Schedule 4 para 1(o) uses Step 1 income. The entered pay is
+    # already the reference year's pay, before any projected pay change.
+    sim = Simulation(
+        situation={
+            "people": {
+                "parent": {
+                    "age": {year: 48},
+                    "employment_income": {year: 38000},
+                    "trading_loss": {year: loss},
+                    "personal_pension_contributions": {year: 8000},
+                },
+                "partner": {"age": {year: 46}, "employment_income": {year: 19000}},
+                "sibling": {"age": {year: 18}, "employment_income": {year: 3000}},
+                "student": {
+                    "age": {year: 20},
+                    "in_HE": {year: True},
+                    "maintenance_loan_entitled_to_benefits": {year: True},
+                },
+            },
+            "benunits": {
+                "family": {"members": ["parent", "partner", "sibling", "student"]}
+            },
+            "households": {
+                "home": {
+                    "members": ["parent", "partner", "sibling", "student"],
+                    "region": {year: "NORTH_WEST"},
+                }
+            },
+        }
+    )
+    # 2026/27 special support rates projected forward.
+    loan = 10757 - 17875000 // 4088 - 612500 // 654
+    assert sim.calculate("maintenance_loan", year)[3] == pytest.approx(loan, abs=0.01)
+    assert sim.calculate(INCOME, year)[3] == pytest.approx(49000, abs=0.01)

@@ -1,5 +1,9 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.supplied_inputs import supplied_by, supplied_input
+from policyengine_uk.utils.supplied_inputs import (
+    is_supplied_input,
+    supplied_by,
+    supplied_input,
+)
 from policyengine_uk.variables.household.demographic.geography import Region
 import numpy as np
 
@@ -22,6 +26,22 @@ def can_use_parent_evidence(person, period):
     return england & ~(earnings & (person("net_income", period) > 0))
 
 
+def in_parents_unit(person, period):
+    """A child of the unit, with evidence of a parent rather than a flatmate."""
+    claimant = person("is_claimant_or_partner", period)
+    child = ~claimant & person.benunit.any(claimant)
+    if is_supplied_input(person, "is_claimant_or_partner", period, claimant):
+        return child
+    # Two adults alone may be partners. A third student in a shared
+    # flat can also be neither claimant nor partner.
+    age = person("age", period)
+    return (
+        child
+        & (person.benunit.nb_persons() > 2)
+        & (person.benunit.max(age * claimant) >= age + 15)
+    )
+
+
 class maintenance_loan_living_arrangement(Variable):
     value_type = Enum
     possible_values = MaintenanceLoanLivingArrangement
@@ -30,7 +50,11 @@ class maintenance_loan_living_arrangement(Variable):
     label = "Maintenance loan living arrangement"
     documentation = (
         "Student Finance England living-arrangement category. "
-        "Students listed as children in their parents' benefit unit live at home. "
+        "The entry covers the whole academic year. If residence changes, "
+        "enter the assessed annual maintenance loan directly. Without an entry, "
+        "dependent students listed as children in a parent's unit are assumed "
+        "at home. Supply is_claimant_or_partner for everyone to distinguish a "
+        "lone parent and adult child from partners. "
         "For students in their own unit, enter LIVING_WITH_PARENTS each year "
         "if the home is rented, the parents are over 35 years older, or the "
         "student has a partner or child. Otherwise the model estimates residence "
@@ -65,11 +89,14 @@ class maintenance_loan_living_arrangement(Variable):
             & np.logical_not(is_renting)
         )
         # Regulation 90(1)(a). A couple can be the student's parents.
-        claimant = person("is_claimant_or_partner", period)
-        in_parents_unit = ~claimant & person.benunit.any(claimant)
+        independent_age = parameters(
+            period
+        ).gov.dfe.maintenance_loans.independent_student_age
         living_with_parents_proxy |= (
             in_higher_education
-            & in_parents_unit
+            & (person("age", period) < independent_age)
+            & ~is_parent
+            & in_parents_unit(person, period)
             & can_use_parent_evidence(person, period)
         )
         away_in_london = region == Region.LONDON
