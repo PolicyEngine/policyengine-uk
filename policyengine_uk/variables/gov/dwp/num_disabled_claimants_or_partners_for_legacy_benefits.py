@@ -1,5 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.supplied_inputs import stored_as_input
 from policyengine_uk.utils.disability_awards import positive_award
 
 
@@ -61,9 +60,13 @@ def limited_capability_rules_out_disability_premium(
     is enough by itself."""
     limited_capability = has_limited_capability_for_work(person, period)
     barred = person.benunit(assessment, period)
-    if not stored_as_input(person.benunit, assessment, period):
-        barred = barred | ~person.benunit.any(applicant & ~limited_capability)
-    return barred | person.benunit.any(bars_alone & limited_capability)
+    # An assessment supplied for another family defaults to False here.
+    # Keep independent evidence that every possible claimant is barred.
+    return (
+        barred
+        | ~person.benunit.any(applicant & ~limited_capability)
+        | person.benunit.any(bars_alone & limited_capability)
+    )
 
 
 def meets_legacy_disability_premium_condition(

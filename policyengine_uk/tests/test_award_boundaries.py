@@ -134,6 +134,41 @@ def test_childcare_continuation():
     )
 
 
+def test_another_familys_assessment_preserves_own_bar():
+    s = Simulation(
+        situation={
+            "people": {
+                k: {
+                    "age": {2026: 40},
+                    "pip_m_category": {2026: "STANDARD"},
+                    "uc_limited_capability_for_work": {2026: k == "b"},
+                }
+                for k in "ab"
+            },
+            "benunits": {
+                "a": {
+                    "members": ["a"],
+                    "housing_benefit_claimant_has_limited_capability_for_work": {
+                        2026: True
+                    },
+                    "council_tax_reduction_applicant_has_limited_capability_for_work": {
+                        2026: True
+                    },
+                },
+                "b": {"members": ["b"]},
+            },
+            "households": {
+                k: {"members": [k], "region": {2026: "WALES"}} for k in "ab"
+            },
+        }
+    )
+    for name in (
+        "disability_premium",
+        "council_tax_reduction_working_age_adult_premiums",
+    ):
+        assert not s.calculate(name, 2026).any()
+
+
 def family(year, region, people, rent=0, **claims):
     def inputs(fields):
         return {key: {year: value} for key, value in fields.items()}
