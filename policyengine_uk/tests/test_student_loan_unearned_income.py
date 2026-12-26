@@ -131,7 +131,12 @@ def test_a_benefit_below_zero_counts_as_nil(benefit):
     ]
     assert calculate(borrowers) == close([450, 450, 630.0009, 639])
     plan_2 = [
-        {**one, "student_loan_plan": "PLAN_2", benefit: value}
+        {
+            **one,
+            "student_loan_plan": "PLAN_2",
+            "in_plan_2_course_period": False,
+            benefit: value,
+        }
         for one in borrowers
         for value in (-500, 0)
     ]

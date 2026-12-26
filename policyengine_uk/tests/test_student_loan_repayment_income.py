@@ -339,8 +339,9 @@ def test_each_person_in_a_home_is_taken_alone():
 
 def test_plan_2_interest_follows_the_same_income():
     """Reg. 21A(11): earnings through payroll, and total income for someone who
-    files. Each has the rate of a borrower with that much pay and nothing else,
-    £1,000 over the lower threshold of £29,385 in 2026-27 or exactly on it."""
+    files, once they have said that their course is over. Each has the rate of a
+    borrower with that much pay and nothing else, £1,000 over the lower threshold of
+    £29,385 in 2026-27 or exactly on it."""
     over = [
         pay(30_385),
         pay(30_385, private_pension_income=60_000),
@@ -348,7 +349,8 @@ def test_plan_2_interest_follows_the_same_income():
         pay(20_000, self_employment_income=10_385),
     ]
     at = [pay(29_385), pay(29_385, savings_interest_income=9_000)]
-    borrowers = [{**one, "student_loan_plan": "PLAN_2"} for one in over + at]
+    plan_2 = {"student_loan_plan": "PLAN_2", "in_plan_2_course_period": False}
+    borrowers = [{**one, **plan_2} for one in over + at]
     rates = simulate(borrowers).calculate("plan_2_interest_rate", 2026)
     assert rates[1:4] == pytest.approx(rates[0], abs=1e-8)
     assert rates[5] == pytest.approx(rates[4], abs=1e-8)

@@ -21,9 +21,10 @@ class plan_2_interest_rate(Variable):
         "which they complete or leave the course. Until that tax year ends, the "
         "law charges RPI+3% at any income. Answer yes or no to "
         "in_plan_2_course_period to apply these rules. Without an answer "
-        "the previous income-based estimate applies. The income is the one "
-        "repayments are worked out on: Class 1 earnings, or total income for a "
-        "borrower whom the model takes to file a tax return (reg. 21A(11)). "
+        "the previous estimate applies, on total income and older thresholds. "
+        "With an answer the income is the one repayments are worked out on: "
+        "Class 1 earnings, or total income for a borrower whom the model takes "
+        "to file a tax return (reg. 21A(11)). "
         "RPI is the rise to the March before the academic year. Caps apply in "
         "some months, and the value is the average over the tax year."
     )
@@ -35,9 +36,6 @@ class plan_2_interest_rate(Variable):
     ]
 
     def formula(person, period, parameters):
-        # Interest income is the repayment income (SI 2009/470 reg. 21A(11)),
-        # for a borrower who files a tax return and for one who doesn't.
-        income = plan_2_interest_income(person, period, parameters)
         p = parameters(period).gov.hmrc.student_loans
         gov = person.simulation.tax_benefit_system.parameters.gov
         caps = gov.hmrc.student_loans.interest_rates
@@ -51,6 +49,12 @@ class plan_2_interest_rate(Variable):
             answer = person.filled_array(-1)
         in_course_period = answer == 1
         after_course = answer == 0
+        # Interest income is the repayment income (SI 2009/470 reg. 21A(11)),
+        # for a borrower who files a tax return and for one who doesn't. Without
+        # an answer the earlier estimate stays whole, with its own income.
+        income = plan_2_interest_income(
+            person, period, parameters, in_course_period | after_course
+        )
         lower = p.thresholds.plan_2
         higher = where(
             after_course, rates.post_course_upper_threshold, rates.upper_threshold

@@ -29,7 +29,8 @@ def student_loan_income(person, period, parameters, pence=whole_pence):
     still stands where it is more (``student_loan_repayment``). Any other borrower
     repays through payroll, on Class 1 earnings alone (regs. 41 and 44), so
     pensions, savings, dividends and rent never count for them. Plan 2 interest
-    income is the same income, on the same split (reg. 21A(11)).
+    income is the same income, on the same split (reg. 21A(11)), once the borrower
+    has answered ``in_plan_2_course_period``.
 
     ``pence`` turns an amount that ``person`` gives into whole pence, to compare
     unearned income with its limit.
@@ -81,6 +82,28 @@ def tax_return_income(person, period, parameters, pence):
     left_out += sum(person(name, period) for name in BENEFITS_NEVER_COUNTED)
     left_out += person("pension_contributions_relief", period)
     return max_(person("net_income", period) - benefits_in_income - left_out, 0)
+
+
+def interest_income_without_an_answer(person, period, parameters, pence):
+    """Income for the estimate of Plan 2 interest where nobody has said whether
+    the borrower is in the course period (``in_plan_2_course_period``).
+
+    It takes total income for everybody and puts Payroll Giving donations back,
+    as the model did for repayments too until it told payroll from tax returns.
+    """
+    donation = person("payroll_giving", period)
+    benefits_in_income = min_(
+        person("taxable_employment_income", period) + donation,
+        person("benefits_in_kind", period),
+    )
+    unearned = sum(person(name, period) for name in UNEARNED_INCOME)
+    unearned_pence = sum(pence(person(name, period)) for name in UNEARNED_INCOME)
+    limit = parameters(period).gov.hmrc.student_loans.unearned_income_limit
+    left_out = where(unearned_pence > whole_pence(limit), 0, unearned)
+    left_out += sum(person(name, period) for name in BENEFITS_NEVER_COUNTED)
+    return max_(
+        person("net_income", period) + donation - benefits_in_income - left_out, 0
+    )
 
 
 def payroll_repayment(rate, earnings, threshold):
