@@ -1,0 +1,283 @@
+"""SSI 2023/302 regs 14B and 16(1B), using synthetic households."""
+
+import numpy as np
+import pytest
+from policyengine_uk import Simulation
+from policyengine_uk.tax_benefit_system import statutory_parameters
+
+
+def household(count, year=2026, country="SCOTLAND", **inputs):
+    person = dict(
+        age=40,
+        care_hours=35,
+        would_claim_carers_allowance=True,
+        carer_additional_people_count=count,
+    )
+    person.update(inputs)
+    return Simulation(
+        situation={
+            "people": {"p": {name: {year: value} for name, value in person.items()}},
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "country": {year: country}}},
+        }
+    )
+
+
+def test_two_cared_for_people_2026():
+    sim = household(1)
+    assert sim.calculate("carer_support_payment", 2026)[0] == pytest.approx(52 * 86.45)
+    assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
+        52 * 10.40
+    )
+
+
+@pytest.mark.parametrize(
+    "count, year, inputs, expected",
+    [
+        (2, 2026, {}, 2 * 52 * 10.40),
+        (1, 2025, {}, 0),
+        (1, 2026, {"care_hours": 34}, 0),
+        (1, 2026, {"age": 72, "state_pension": 52 * 100}, 0),
+        (1, 2026, {"age": 72, "state_pension": 52 * 50}, 52 * 10.40),
+        (1, 2026, {"care_hours": 0, "carer_support_payment": 13 * 86.45}, 13 * 10.40),
+    ],
+)
+def test_award_weeks(count, year, inputs, expected):
+    sim = household(count, year, **inputs)
+    assert sim.calculate("carer_additional_person_payment", year)[0] == pytest.approx(
+        expected
+    )
+
+
+@pytest.mark.parametrize("weeks", [1, 13, 52])
+def test_supplied_scottish_award(weeks):
+    sim = household(1, age=46, carer_support_payment=weeks * 86.45)
+    assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
+        weeks * 10.40
+    )
+
+
+@pytest.mark.parametrize("pension", [50, 86.44, 86.45])
+def test_mover_after_overlap(pension):
+    sim = household(
+        1,
+        country="NORTHERN_IRELAND",
+        age=72,
+        state_pension=52 * pension,
+        carer_support_payment=13 * (86.45 - pension),
+    )
+    expected = 13 * 10.40 if pension < 86.45 else 0
+    assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
+        expected, abs=0.01
+    )
+
+
+@pytest.mark.parametrize(
+    "weeks, payable, expected", [(0, 100, 0), (12, 100, 124.80), (13, 0, 0)]
+)
+def test_known_award_weeks(weeks, payable, expected):
+    sim = household(
+        1, carer_support_payment=payable, carer_additional_person_weeks=weeks
+    )
+    assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
+        expected
+    )
+
+
+@pytest.mark.parametrize(
+    "weeks, inputs, expected",
+    [
+        (1, dict(age=72, state_pension=51 * 86.45), 10.40),
+        (2, dict(age=72, state_pension=50 * 86.45), 20.80),
+        (
+            1,
+            dict(
+                age=72,
+                state_pension=12 * 86.45,
+                carer_support_payment_pre_overlap=13 * 86.45,
+            ),
+            10.40,
+        ),
+        (
+            1,
+            dict(
+                country="ENGLAND",
+                age=72,
+                state_pension=52 * 86.45,
+                carer_support_payment=86.45,
+            ),
+            10.40,
+        ),
+        (0, {}, 0),  # Additional care ended before the award.
+        (1, {}, 10.40),  # Additional care began in the last week.
+        (25, dict(employment_income=7800), 260.00),
+        (52, {}, 540.80),
+    ],
+)
+def test_payable_weeks_within_year(weeks, inputs, expected):
+    sim = household(1, carer_additional_person_weeks=weeks, **inputs)
+    assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
+        expected
+    )
+
+
+@pytest.mark.parametrize(
+    "pension, paid, expected",
+    [
+        (86.44, 0.02, 20.80),
+        (86.45, 86.45, 10.40),
+        (86.45, 172.90, 20.80),
+        (86.46, 86.45, 10.40),
+    ],
+)
+def test_mover_estimate_at_full_annual_overlap(pension, paid, expected):
+    # At or above full overlap the pension cannot have been constant
+    # during the reported payment. Estimate using unreduced paid weeks.
+    sim = household(
+        1,
+        country="ENGLAND",
+        age=72,
+        state_pension=52 * pension,
+        carer_support_payment=paid,
+    )
+    assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
+        expected
+    )
+
+
+def test_payment_flows_to_cash_totals_once():
+    before, after = (household(n, private_pension_income=16000) for n in (0, 1))
+    for name in (
+        "household_benefits",
+        "gov_spending",
+        "household_net_income",
+        "hbai_benefits",
+        "hbai_household_net_income",
+    ):
+        delta = after.calculate(name, 2026) - before.calculate(name, 2026)
+        assert delta[0] == pytest.approx(52 * 10.40, abs=0.01), name
+    for name in (
+        "income_tax",
+        "social_security_income",
+        "uc_unearned_income",
+        "housing_benefit_applicable_income",
+        "pension_credit_income",
+        "council_tax_reduction_applicable_income",
+        "universal_credit",
+        "housing_benefit",
+        "pension_credit",
+        "council_tax_benefit",
+        "scottish_carer_supplement",
+    ):
+        np.testing.assert_array_equal(
+            after.calculate(name, 2026), before.calculate(name, 2026)
+        )
+
+
+def test_rate_changes():
+    # The processed annual tree uses an April snapshot for the whole year.
+    rate = statutory_parameters().get_child(
+        "gov.social_security_scotland.carer_additional_person_payment.rate"
+    )
+    for date, expected in [
+        ("2026-03-14", 0),
+        ("2026-03-15", 10),
+        ("2026-04-04", 10),
+        ("2026-04-05", 10.40),
+    ]:
+        assert rate.get_at_instant(date) == expected
+
+
+def test_default_in_all_nations():
+    rng = np.random.default_rng(3495)
+    situation = {"people": {}, "benunits": {}, "households": {}}
+    countries = ["ENGLAND", "SCOTLAND", "WALES", "NORTHERN_IRELAND"]
+    for i, country in enumerate(countries * 4):
+        key = str(i)
+        situation["people"][key] = {
+            "age": {2026: int(rng.integers(25, 60))},
+            "care_hours": {2026: 35 if i < 8 else 0},
+            "employment_income": {2026: int(rng.integers(0, 5000))},
+            "would_claim_carers_allowance": {2026: True},
+        }
+        situation["benunits"][key] = {"members": [key]}
+        situation["households"][key] = {"members": [key], "country": {2026: country}}
+    default = Simulation(situation=situation)
+    assert np.count_nonzero(default.calculate("carer_support_payment", 2026)) == 2
+    assert not default.calculate("carer_additional_people_count", 2026).any()
+    assert not default.calculate("carer_additional_person_payment", 2026).any()
+    # Compare the omitted count with suppressing the payment directly.
+    for person in situation["people"].values():
+        person["carer_additional_person_payment"] = {2026: 0}
+    zero = Simulation(situation=situation)
+    for name in (
+        "household_benefits",
+        "gov_spending",
+        "household_net_income",
+        "hbai_benefits",
+        "hbai_household_net_income",
+        "income_tax",
+        "universal_credit",
+    ):
+        assert (
+            default.calculate(name, 2026).tobytes()
+            == zero.calculate(name, 2026).tobytes()
+        ), name
+
+
+@pytest.mark.parametrize("enter_weeks", [False, True])
+@pytest.mark.parametrize(
+    "weeks, overlap",
+    [
+        (13, dict(age=72, state_pension=39 * 110)),
+        (13, dict(age=72, state_pension=39 * 120)),
+        (13, dict(maternity_allowance=20 * 194.32)),
+        (2, dict(age=72, state_pension=4400)),
+        (1, dict(age=72, state_pension=4495.39)),
+    ],
+)
+def test_mover_paid_before_overlap(weeks, overlap, enter_weeks):
+    duration = {"carer_additional_person_weeks": weeks} if enter_weeks else {}
+    sim = household(
+        1,
+        country="ENGLAND",
+        carer_support_payment=weeks * 86.45,
+        **overlap,
+        **duration,
+    )
+    assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
+        weeks * 10.40, abs=0.01
+    )
+
+
+@pytest.mark.parametrize(
+    "paid, weeks",
+    [(1000, 52), (1001, 52), (1002, 1002 / 86.45), (13 * 86.45, 13)],
+)
+def test_scottish_payment_against_reduced_annual_limit(paid, weeks):
+    # £4,495.40 less £3,495.40 leaves £1,000, with £1 allowed for rounding.
+    sim = household(1, age=72, state_pension=3495.40, carer_support_payment=paid)
+    assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
+        weeks * 10.40, abs=0.01
+    )
+
+
+def test_overlap_estimate_is_per_carer():
+    sim = Simulation(
+        situation={
+            "people": {
+                name: {
+                    "age": {2026: 72},
+                    "state_pension": {2026: 52 * 50},
+                    "carer_support_payment": {2026: paid},
+                    "carer_additional_people_count": {2026: 1},
+                }
+                for name, paid in [("a", 13 * 36.45), ("b", 26 * 86.45)]
+            },
+            "benunits": {"b": {"members": ["a", "b"]}},
+            "households": {"h": {"members": ["a", "b"], "country": {2026: "ENGLAND"}}},
+        }
+    )
+    assert sim.calculate("carer_additional_person_payment", 2026) == pytest.approx(
+        [13 * 10.40, 26 * 10.40], abs=0.01
+    )
