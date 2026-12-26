@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-import numpy as np
+from policyengine_uk.utils.tariff_income import tariff_steps
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     applicant_has_universal_credit,
     legacy_council_tax_reduction,
@@ -33,9 +33,9 @@ class newham_council_tax_reduction(Variable):
         # model's first year, it counted the award less any housing element.
         has_uc_award = applicant_has_universal_credit(benunit, period)
         capital = benunit("council_tax_reduction_assessable_capital", period)
-        weekly_tariff_income = np.ceil(
-            max_(0, capital - ctr.means_test.tariff_income_threshold)
-            / ctr.means_test.tariff_income_step
+        weekly_tariff_income = tariff_steps(
+            max_(0, capital - ctr.means_test.tariff_income_threshold),
+            ctr.means_test.tariff_income_step,
         )
         return legacy_council_tax_reduction(
             benunit,
