@@ -95,6 +95,40 @@ def test_each_person_gets_what_the_regulations_add(name, year):
     assert list(household - means_tested) == pytest.approx([sum(amounts)] * 4)
 
 
+@pytest.mark.parametrize("year", PAID_YEARS)
+def test_entered_awards_when_pension_credit_ended_before_september(year):
+    younger = {"age": 70, "winter_fuel_payment": 100}
+    older = {"age": 82, "winter_fuel_payment": 150}
+    full = {"age": 70, "winter_fuel_payment": 200}
+    mixed = {"age": 82, "winter_fuel_payment": 200}
+    simulation = simulate(
+        [
+            [[younger], [younger]],
+            [[younger, younger]],
+            [[younger]] * 4,
+            [[older], [older]],
+            [[full], [mixed]],
+            [[full], [full]],
+        ],
+        year,
+    )
+    assert list(simulation.calculate(PAYMENT, year)) == [150] * 10 + [
+        300,
+        150,
+        300,
+        300,
+    ]
+    means = 650 if year == 2022 else 900
+    assert list(simulation.calculate("cost_of_living_support_payment", year)) == [
+        2 * means + 300,
+        means + 300,
+        4 * means + 600,
+        2 * means + 300,
+        2 * means + 450,
+        2 * means + 600,
+    ]
+
+
 def test_household_in_the_issue():
     # Two unrelated people on Pension Credit: £650 and £300 each in 2022-23.
     simulation = simulate([[[on_credit(70)], [on_credit(70)]]], 2022)
