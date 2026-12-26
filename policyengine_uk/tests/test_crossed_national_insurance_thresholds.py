@@ -174,6 +174,41 @@ def test_class_4_contributions(changes, profit, main, total):
         )
 
 
+def test_scottish_child_payment_follows_new_uc_entitlement():
+    people = {
+        name: {"age": {2026: age}, "employment_income": {2026: pay}}
+        for name, age, pay in [
+            ("parent", 38, 23_891),
+            ("partner", 37, 0),
+            ("child", 14, 61),
+            ("adult", 21, 0),
+        ]
+    }
+    people["parent"].update(
+        self_employment_income={2026: 10_640}, savings_interest_income={2026: 1_500}
+    )
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "benunits": {
+                "family": {"members": ["parent", "partner", "child"]},
+                "other": {"members": ["adult"]},
+            },
+            "households": {
+                "home": {"members": list(people), "region": {2026: "SCOTLAND"}}
+            },
+        },
+        reform={path: {"2026": 0} for path in (UPPER_LIMIT, UPPER_PROFITS_LIMIT)},
+    )
+    assert simulation.calculate("universal_credit", 2026)[0] > 0
+    # SSI 2020/351: UC qualifies the 14-year-old for £28.20 per week.
+    np.testing.assert_allclose(
+        simulation.calculate("scottish_child_payment", 2026),
+        [0, 0, 52 * 28.20, 0],
+        atol=0.01,
+    )
+
+
 def test_the_annual_maximum_for_an_employee_with_profits():
     # Pay and profits of £30,000 each, both upper limits nil: 2% of each. The
     # maximum of regulation 100 leaves the 2% on profits whole.
