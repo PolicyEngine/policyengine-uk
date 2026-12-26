@@ -36,8 +36,6 @@ KNOWN_FAILURES = {
     "benefit cap earnings exemption": {"exact"},
     "Working Tax Credit, 24 joint hours": {"exact"},
     "Working Tax Credit, 30 joint hours": {"exact"},
-    "Parents' Learning Allowance income": {"exact", "exact, undivided"},
-    "Adult Dependants' Grant income": {"exact", "exact, undivided"},
     "pension annual allowance threshold income": {"exact", "above"},
     "savings allowance, basic rate limit": {"exact"},
     "savings allowance, higher rate limit": {"exact", "above"},
