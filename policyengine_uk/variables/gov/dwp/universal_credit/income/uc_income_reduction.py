@@ -81,13 +81,18 @@ class uc_income_reduction(Variable):
         # Regulation 22 tests each assessment period, so earnings that leave
         # nothing before the change can leave an award after it, and a reform
         # that keeps one taper all year still meets two maximum amounts.
-        return sum(
-            min_(
-                maximum,
-                reduction + unearned_income / MONTHS_IN_YEAR,
+        maxima = maximum_by_assessment_period(benunit, period, parameters)
+        taken = [
+            reduction + unearned_income / MONTHS_IN_YEAR
+            for reduction in reductions_by_assessment_period(
+                benunit, period, parameters, rates
             )
-            for maximum, reduction in zip(
-                maximum_by_assessment_period(benunit, period, parameters),
-                reductions_by_assessment_period(benunit, period, parameters, rates),
-            )
+        ]
+        total = sum(min_(maximum, take) for maximum, take in zip(maxima, taken))
+        # Twelve rounded parts can miss the year's maximum by a fraction of a
+        # penny. Where income leaves nothing in any period, take off exactly
+        # the maximum, so that no award of 0.001 opens or closes other help.
+        nothing_left = np.all(
+            [take >= maximum for maximum, take in zip(maxima, taken)], axis=0
         )
+        return where(nothing_left, maximum_credit, min_(total, maximum_credit))
