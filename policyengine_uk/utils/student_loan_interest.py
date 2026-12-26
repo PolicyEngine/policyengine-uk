@@ -13,7 +13,10 @@ from policyengine_uk.utils.income_tax import (
     net_income_from_adjusted_net_income,
 )
 from policyengine_uk.utils.single_precision import whole_pence
-from policyengine_uk.utils.student_loans import student_loan_income
+from policyengine_uk.utils.student_loans import (
+    interest_income_without_an_answer,
+    student_loan_income,
+)
 from policyengine_uk.utils.supplied_inputs import (
     reads_nonderived_value,
     redefines,
@@ -26,8 +29,13 @@ from policyengine_uk.variables.gov.hmrc.income_tax.reliefs.net_income_before_tra
 )
 
 
-def plan_2_interest_income(person, period, parameters):
+def plan_2_interest_income(person, period, parameters, answered):
     """Use the repayment income rules in whole pence for interest only.
+
+    A borrower who says whether they are in the course period (``answered``)
+    gets the income that the law counts. One who doesn't say keeps the earlier
+    estimate whole, its income as well as its thresholds: the right income
+    beside the old thresholds would move some rates away from the law.
 
     Round each taxable component before summing. For a modelled component
     with fractional pence use the nearest penny of its stored value (ties
@@ -70,7 +78,11 @@ def plan_2_interest_income(person, period, parameters):
         return total
 
     # These amounts are in whole pence already.
-    income = student_loan_income(pence, period, parameters, pence=lambda x: x)
+    income = where(
+        answered,
+        student_loan_income(pence, period, parameters, pence=lambda x: x),
+        interest_income_without_an_answer(pence, period, parameters, pence=lambda x: x),
+    )
     return income / 100
 
 
