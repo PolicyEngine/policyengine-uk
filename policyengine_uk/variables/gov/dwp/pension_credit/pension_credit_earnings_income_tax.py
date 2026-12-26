@@ -1,6 +1,9 @@
+import copy
+
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import supplied_tax_input
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
+from policyengine_uk.utils.shared_calculations import shared_calculation
 
 DECISION = (
     "PolicyEngine does not model PAYE codes, so which part of a person's "
@@ -91,7 +94,7 @@ def employment_tax_change(person, period, parameters):
 def income_tax_with_inputs_zeroed(simulation, period, variables):
     """Each person's income tax before the winter fuel payment charge with
     every person's value of each of ``variables`` set to nil, on a branch
-    that is dropped afterwards."""
+    (see ``person_variable_with_inputs``)."""
     person = simulation.populations["person"]
     return calculated_income_tax(
         person, period, dict.fromkeys(variables, np.zeros(person.count))
@@ -101,8 +104,8 @@ def income_tax_with_inputs_zeroed(simulation, period, variables):
 def person_variable_with_inputs_zeroed(
     simulation, period, variables, output, *, person_mask=None
 ):
-    """Each person's ``output`` with ``variables`` set to nil on a temporary
-    branch, for the people in ``person_mask`` or for everyone if it is absent."""
+    """Each person's ``output`` with ``variables`` set to nil on a branch, for
+    the people in ``person_mask`` or for everyone if it is absent."""
     people = simulation.populations["person"]
     if person_mask is None:
         inputs = {variable: np.zeros(people.count) for variable in variables}
@@ -138,34 +141,22 @@ def person_variable_with_inputs(simulation, period, inputs, output, *, recalcula
     """Evaluate a person variable or function on a branch with replaced inputs.
 
     Inputs that remove all of a person's employed earnings also remove their
-    Payroll Giving donation.
+    Payroll Giving donation. ``recalculate`` names the variables to calculate
+    from the replaced inputs even where the simulation holds an input for
+    them. Formulas that replace the same inputs share one branch, unless a
+    function given as ``output`` changes the branch's inputs.
     """
     inputs = without_unpaid_payroll_giving(simulation, period, inputs)
-    # Core uses the branch name in filenames when it spills arrays to disk.
-    name = "means_test_adjusted_inputs"
-    # Reusing an ancestor's name can hide a nearer override of the same input.
-    visible = simulation._get_visible_branch_names()
-    while name in simulation.branches or name in visible:
-        name += "_"
-    branch = simulation.get_branch(name)
-    try:
-        # Keep supplied inputs except the tax results the caller needs to
-        # recalculate at the branch's income inputs.
-        branch.drop_computed_arrays()
-        # A changed tax base also changes the assessments that Pension
-        # Credit can read while pricing a property allowance election.
-        if PRE_CHARGE_TAX in recalculate:
-            recalculate = (*recalculate, NO_WAGES, NO_EARNINGS)
-        for variable in recalculate:
-            branch.delete_arrays(variable, period)
+    # A changed tax base also changes the assessments that Pension
+    # Credit can read while pricing a property allowance election.
+    if PRE_CHARGE_TAX in recalculate:
+        recalculate = (*recalculate, NO_WAGES, NO_EARNINGS)
+    with shared_calculation(simulation, period, inputs, recalculate) as branch:
         people = branch.populations["person"]
-        for variable, values in inputs.items():
-            branch.set_input(variable, period, values)
-        if callable(output):
-            return output(people, period)
-        return people(output, period)
-    finally:
-        del simulation.branches[name]
+        values = output(people, period) if callable(output) else people(output, period)
+        # The branch keeps its own arrays for the next caller. A function can
+        # return several.
+        return copy.deepcopy(values)
 
 
 class pension_credit_income_tax_without_employment_income(Variable):

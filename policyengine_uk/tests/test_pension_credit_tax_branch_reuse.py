@@ -1,13 +1,22 @@
-"""Share earnings-tax counterfactuals across PC and UC housing calculations."""
+"""Share earnings-tax counterfactuals across the means tests that read them."""
+
+import copy
+import pickle
 
 import numpy as np
 import pytest
 
 from policyengine_core import periods
+from policyengine_core.simulations import SimulationBuilder
 from policyengine_uk import Simulation
 from policyengine_uk.tests.test_uc_non_dep_pension_credit import YEAR, mixed_families
+from policyengine_uk.utils.measurement_branches import drop_calculated_years
+from policyengine_uk.utils.scenario import Scenario
+from policyengine_uk.utils.shared_calculations import SharedCalculations
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
+    PRE_CHARGE_TAX,
     income_tax_with_inputs_zeroed,
+    person_variable_with_inputs,
     person_variable_with_inputs_zeroed,
 )
 
@@ -191,3 +200,504 @@ def test_payroll_giving_counterfactual_respects_selected_people_and_sources(
     np.testing.assert_array_equal(result, expected)
     np.testing.assert_array_equal(sim.calculate("payroll_giving", YEAR), donations)
     assert sim.branches == {}
+
+
+ALL_EARNINGS = EMPLOYED_EARNINGS + ("self_employment_income",)
+# What a pensioner Council Tax Reduction claim leaves out beside earnings.
+UNCOUNTED_INCOME = (
+    "benefits_in_kind",
+    "dividend_income",
+    "income_tax_charges",
+    "other_investment_income",
+    "property_income",
+    "savings_interest_income",
+    "scottish_carer_supplement",
+)
+CLAIM_YEAR = 2026
+
+
+def means_tested_claims():
+    """A worker, a trader with a lodger, and two pensioners with wages and
+    savings interest, one of them living with another trader. The lodger's
+    rent and the first pensioner's interest bear tax without any earnings."""
+    people = {
+        "worker": {"age": 40, "employment_income": 20_000},
+        "trader": {
+            "age": 45,
+            "self_employment_income": 9_000,
+            "sublet_income": 30_000,
+        },
+        "pensioner": {
+            "age": 70,
+            "employment_income": 9_000,
+            "state_pension_reported": 9_000,
+            "savings_interest_income": 12_000,
+        },
+        "pensioner_with_trader": {
+            "age": 72,
+            "employment_income": 9_000,
+            "state_pension_reported": 9_000,
+            "savings_interest_income": 4_000,
+        },
+        "other_trader": {"age": 50, "self_employment_income": 5_000},
+    }
+    households = {
+        "worker": ["worker"],
+        "trader": ["trader"],
+        "pensioner": ["pensioner"],
+        "shared": ["pensioner_with_trader", "other_trader"],
+    }
+    return {
+        "people": {
+            name: {variable: {CLAIM_YEAR: value} for variable, value in amounts.items()}
+            for name, amounts in people.items()
+        },
+        "benunits": {name: {"members": [name]} for name in people},
+        "households": {
+            name: {
+                "members": members,
+                "council_tax": {CLAIM_YEAR: 1_500},
+                "rent": {CLAIM_YEAR: 6_000},
+                "tenure_type": {CLAIM_YEAR: "RENT_FROM_COUNCIL"},
+                "region": {CLAIM_YEAR: "LONDON"},
+            }
+            for name, members in households.items()
+        },
+    }
+
+
+def record_calculations(monkeypatch):
+    """The inputs each new calculation replaces, and the simulation it is for."""
+    calculations = {}
+    get_branch = Simulation.get_branch
+    set_input = Simulation.set_input
+
+    def recorded_get_branch(simulation, name="branch", clone_system=False):
+        branch = get_branch(simulation, name, clone_system)
+        if name.startswith("means_test_adjusted_inputs"):
+            calculations[branch] = (simulation.branch_name, [])
+        return branch
+
+    def recorded_set_input(simulation, variable, period, value):
+        if simulation in calculations:
+            calculations[simulation][1].append(variable)
+        return set_input(simulation, variable, period, value)
+
+    monkeypatch.setattr(Simulation, "get_branch", recorded_get_branch)
+    monkeypatch.setattr(Simulation, "set_input", recorded_set_input)
+    return calculations
+
+
+def replaced_inputs(calculations):
+    """Sorted, since the order in which formulas ask does not matter here."""
+    return sorted((owner, tuple(sorted(inputs))) for owner, inputs in calculations)
+
+
+def test_council_tax_reduction_reuses_pension_credits_tax_without_earnings(
+    monkeypatch,
+):
+    calculations = record_calculations(monkeypatch)
+    sim = Simulation(situation=means_tested_claims())
+    # policyengine.py asks for its outputs one at a time, so Universal Credit
+    # (with Pension Credit's tax) finishes before Council Tax Reduction starts.
+    sim.calculate("universal_credit", CLAIM_YEAR)
+    sim.calculate("household_benefits", CLAIM_YEAR)
+    assert replaced_inputs(calculations.values()) == replaced_inputs(
+        ("default", inputs)
+        for inputs in (
+            EMPLOYED_EARNINGS,
+            ALL_EARNINGS,
+            EMPLOYED_EARNINGS + UNCOUNTED_INCOME,
+            ALL_EARNINGS + UNCOUNTED_INCOME,
+        )
+    )
+    assert sim.branches == {}
+
+
+def test_one_calculation_answers_every_output_for_the_same_inputs(monkeypatch):
+    calculations = record_calculations(monkeypatch)
+    outputs = (
+        "pension_credit_income_tax_without_earnings",
+        "rent_a_room_income_tax_without_earnings",
+        "legacy_means_test_uncounted_income_tax_without_earnings",
+    )
+    alone = {
+        name: Simulation(situation=means_tested_claims()).calculate(name, CLAIM_YEAR)
+        for name in outputs
+    }
+    assert all(values.any() for values in alone.values())
+    calculations.clear()
+    sim = Simulation(situation=means_tested_claims())
+    for name in outputs:
+        np.testing.assert_array_equal(
+            sim.calculate(name, CLAIM_YEAR), alone[name], err_msg=name
+        )
+    # Pension Credit first takes tax without wages, for the people who trade.
+    assert replaced_inputs(calculations.values()) == replaced_inputs(
+        [("default", EMPLOYED_EARNINGS), ("default", ALL_EARNINGS)]
+    )
+
+
+@pytest.mark.parametrize("replacing_first", [True, False])
+def test_a_supplied_tax_is_not_shared_with_a_calculation_that_replaces_it(
+    replacing_first,
+):
+    supplied = [1_000, 2_000, 3_000, 4_000, 5_000]
+    sim = Simulation(situation=means_tested_claims())
+    sim.set_input(PRE_CHARGE_TAX, CLAIM_YEAR, supplied)
+    period = periods.period(CLAIM_YEAR)
+
+    def replacing():
+        return income_tax_with_inputs_zeroed(sim, period, ALL_EARNINGS)
+
+    def keeping():
+        return person_variable_with_inputs_zeroed(
+            sim, period, ALL_EARNINGS, PRE_CHARGE_TAX
+        )
+
+    if replacing_first:
+        calculated, kept = replacing(), keeping()
+    else:
+        kept, calculated = keeping(), replacing()
+    np.testing.assert_array_equal(kept, supplied)
+    unsupplied = Simulation(situation=means_tested_claims())
+    np.testing.assert_array_equal(
+        calculated, income_tax_with_inputs_zeroed(unsupplied, period, ALL_EARNINGS)
+    )
+
+
+def tax_without_earnings(sim, year=CLAIM_YEAR):
+    return income_tax_with_inputs_zeroed(sim, periods.period(year), ALL_EARNINGS)
+
+
+PENSIONS = [0, 0, 30_000, 0, 0]
+
+
+def set_pension(sim):
+    sim.set_input("private_pension_income", CLAIM_YEAR, PENSIONS)
+
+
+def set_pension_on_holder(sim):
+    sim.get_holder("private_pension_income").set_input(
+        periods.period(CLAIM_YEAR), np.array(PENSIONS)
+    )
+
+
+def delete_savings_interest(sim):
+    sim.delete_arrays("savings_interest_income")
+
+
+def delete_savings_interest_on_holder(sim):
+    sim.get_holder("savings_interest_income").delete_arrays()
+
+
+def edit_basic_rate(sim):
+    sim.tax_benefit_system.parameters.gov.hmrc.income_tax.rates.uk[0].rate.update(
+        start=periods.instant("2020-01-01"), value=0.4
+    )
+
+
+def edit_basic_rate_and_drop_values(sim):
+    edit_basic_rate(sim)
+    sim.drop_computed_arrays()
+
+
+def edit_basic_rate_and_reset(sim):
+    edit_basic_rate(sim)
+    sim.reset_calculations()
+
+
+def edit_basic_rate_and_delete_the_tax(sim):
+    edit_basic_rate(sim)
+    sim.delete_arrays(PRE_CHARGE_TAX)
+
+
+def reform_basic_rate(sim):
+    sim.apply_reform(
+        {"gov.hmrc.income_tax.rates.uk[0].rate": {"2020-01-01.2040-12-31": 0.4}}
+    )
+
+
+def without_savings_interest():
+    situation = means_tested_claims()
+    situation["people"]["pensioner"]["savings_interest_income"][CLAIM_YEAR] = 0
+    return situation
+
+
+def rebuild_from_situation(sim):
+    sim.build_from_situation(without_savings_interest())
+
+
+def rebuild_from_populations(sim):
+    other = Simulation(situation=without_savings_interest())
+    sim.build_from_populations(other.populations)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        set_pension,
+        set_pension_on_holder,
+        delete_savings_interest,
+        delete_savings_interest_on_holder,
+        edit_basic_rate_and_drop_values,
+        edit_basic_rate_and_reset,
+        edit_basic_rate_and_delete_the_tax,
+        reform_basic_rate,
+        rebuild_from_situation,
+        rebuild_from_populations,
+    ],
+)
+def test_a_changed_simulation_calculates_the_tax_again(change):
+    sim = Simulation(situation=means_tested_claims())
+    before = tax_without_earnings(sim)
+    change(sim)
+    after = tax_without_earnings(sim)
+    changed = Simulation(situation=means_tested_claims())
+    change(changed)
+    assert not np.array_equal(before, after)
+    np.testing.assert_array_equal(after, tax_without_earnings(changed))
+
+
+@pytest.mark.parametrize(
+    "change", [set_pension, set_pension_on_holder, delete_savings_interest]
+)
+def test_cores_own_simulation_calculates_the_tax_again(change):
+    """Core's YAML test runner builds core's simulation, which does not forget
+    shared calculations when its inputs change. So it must keep none."""
+    system = Simulation(situation=means_tested_claims()).tax_benefit_system
+    sim = SimulationBuilder().build_from_dict(system, means_tested_claims())
+    assert not isinstance(sim, Simulation)
+    before = tax_without_earnings(sim)
+    np.testing.assert_array_equal(
+        before, tax_without_earnings(Simulation(situation=means_tested_claims()))
+    )
+    change(sim)
+    expected = Simulation(situation=means_tested_claims())
+    change(expected)
+    after = tax_without_earnings(sim)
+    np.testing.assert_array_equal(after, tax_without_earnings(expected))
+    assert (after != before).any()
+
+
+def test_a_modifier_that_calculates_before_its_change_leaves_no_old_tax():
+    def change(sim):
+        sim.tax_benefit_system.neutralize_variable("savings_interest_income")
+
+    def calculate_then_change(sim):
+        assert tax_without_earnings(sim).any()
+        change(sim)
+
+    after, expected = (
+        tax_without_earnings(
+            Simulation(
+                situation=means_tested_claims(),
+                scenario=Scenario(simulation_modifier=modifier),
+            )
+        )
+        for modifier in (calculate_then_change, change)
+    )
+    np.testing.assert_array_equal(after, expected)
+
+
+@pytest.mark.parametrize(
+    "separate",
+    [lambda sim: sim.get_branch("higher_pension"), lambda sim: sim.clone()],
+    ids=["branch", "clone"],
+)
+def test_a_copy_of_a_simulation_does_not_share_its_calculations(monkeypatch, separate):
+    calculations = record_calculations(monkeypatch)
+    sim = Simulation(situation=means_tested_claims())
+    before = tax_without_earnings(sim)
+    other = separate(sim)
+    set_pension(other)
+    assert tax_without_earnings(other)[2] > before[2]
+    assert len(calculations) == 2
+    # The other's change leaves this simulation's calculation in place.
+    np.testing.assert_array_equal(tax_without_earnings(sim), before)
+    assert len(calculations) == 2
+
+
+def test_a_deep_copy_or_pickle_starts_without_shared_calculations():
+    kept = SharedCalculations({"replacement": np.zeros(5)})
+    assert copy.deepcopy(kept) == pickle.loads(pickle.dumps(kept)) == {}
+    assert list(kept) == ["replacement"]
+
+
+def holds_arrays(branch):
+    """Core refers to a branch until the calculation that made it ends, so a
+    released branch has to give up its arrays itself."""
+    return any(population._holders for population in branch.populations.values())
+
+
+def test_a_simulation_keeps_the_calculations_of_one_year(monkeypatch):
+    calculations = record_calculations(monkeypatch)
+    sim = Simulation(situation=means_tested_claims())
+    tax_without_earnings(sim)
+    (first,) = calculations
+    assert holds_arrays(first)
+    tax_without_earnings(sim, CLAIM_YEAR + 1)
+    assert not holds_arrays(first)
+    tax_without_earnings(sim, CLAIM_YEAR + 1)
+    assert len(calculations) == 2
+
+
+def test_dropping_an_inputs_calculated_years_releases_the_calculations(monkeypatch):
+    calculations = record_calculations(monkeypatch)
+    sim = Simulation(situation=means_tested_claims())
+    tax_without_earnings(sim)
+    drop_calculated_years(sim, ["employment_income"])
+    assert [holds_arrays(branch) for branch in calculations] == [False]
+
+
+def test_a_new_trace_releases_the_calculations_of_the_last(monkeypatch):
+    calculations = record_calculations(monkeypatch)
+    sim = Simulation(situation=means_tested_claims())
+    for _ in range(2):
+        sim.trace = True
+        tax_without_earnings(sim)
+        sim.trace = False
+    assert [holds_arrays(branch) for branch in calculations] == [False, True]
+
+
+def test_an_edit_to_a_result_does_not_reach_the_next_caller():
+    sim = Simulation(situation=means_tested_claims())
+    result = tax_without_earnings(sim)
+    expected = result.copy()
+    assert expected.any()
+    result[:] = 0
+    np.testing.assert_array_equal(tax_without_earnings(sim), expected)
+
+
+def test_a_function_can_return_several_results():
+    sim = Simulation(situation=means_tested_claims())
+    inputs = {variable: np.zeros(5) for variable in ALL_EARNINGS}
+
+    def tax_and_age(person, period):
+        return {"tax": person(PRE_CHARGE_TAX, period)}, person("age", period)
+
+    def ask():
+        return person_variable_with_inputs(
+            sim, periods.period(CLAIM_YEAR), inputs, tax_and_age
+        )
+
+    amounts, ages = ask()
+    expected = amounts["tax"].copy()
+    assert expected.any() and ages.any()
+    amounts["tax"][:] = 0
+    np.testing.assert_array_equal(ask()[0]["tax"], expected)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda branch, interest: branch.set_input(
+            "savings_interest_income", CLAIM_YEAR, interest
+        ),
+        lambda branch, interest: branch.delete_arrays("savings_interest_income"),
+    ],
+    ids=["set", "delete"],
+)
+def test_a_branch_whose_inputs_its_caller_changed_is_not_shared(monkeypatch, change):
+    calculations = record_calculations(monkeypatch)
+    sim = Simulation(situation=means_tested_claims())
+    inputs = {variable: np.zeros(5) for variable in ALL_EARNINGS}
+
+    def tax_after_change(person, period):
+        change(person.simulation, np.zeros(5))
+        return person(PRE_CHARGE_TAX, period)
+
+    changed = person_variable_with_inputs(
+        sim,
+        periods.period(CLAIM_YEAR),
+        inputs,
+        tax_after_change,
+        recalculate=(PRE_CHARGE_TAX,),
+    )
+    unchanged = tax_without_earnings(sim)
+    assert len(calculations) == 2
+    assert changed[2] == 0 < unchanged[2]
+    # The first caller gave its branch up, arrays included.
+    assert [holds_arrays(branch) for branch in calculations] == [False, True]
+
+
+def test_a_couples_payroll_reports_do_not_repeat_the_calculation(monkeypatch):
+    """The tax on each partner's other income is worked out on a branch that
+    holds a property allowance choice of their own. Setting one partner's on
+    the other's branch would make Core run the whole calculation again."""
+    people = {
+        "one": {
+            "age": 58,
+            "employment_income": 9_000,
+            "employment_income_tax_paid": 600,
+            "private_pension_income": 6_000,
+        },
+        "two": {
+            "age": 58,
+            "employment_income": 17_570,
+            "employment_income_tax_paid": 800,
+            "private_pension_income": 2_000,
+            "property_income": 500,
+            "property_rental_income": 500,
+        },
+    }
+    sim = Simulation(
+        situation={
+            "people": {
+                name: {
+                    variable: {CLAIM_YEAR: value} for variable, value in amounts.items()
+                }
+                for name, amounts in people.items()
+            },
+            "benunits": {"couple": {"members": list(people)}},
+            "households": {"home": {"members": list(people)}},
+        }
+    )
+    runs = []
+    run_formula = Simulation._run_formula
+
+    def recorded_run_formula(simulation, variable, population, period):
+        if simulation is sim:
+            runs.append(variable.name)
+        return run_formula(simulation, variable, population, period)
+
+    monkeypatch.setattr(Simulation, "_run_formula", recorded_run_formula)
+    sim.calculate("housing_benefit_applicable_income", CLAIM_YEAR)
+    assert runs.count("housing_benefit_applicable_income") == 1
+
+
+def test_a_callers_branch_of_the_same_name_stays():
+    sim = Simulation(situation=means_tested_claims())
+    before = tax_without_earnings(sim)
+    mine = sim.get_branch("means_test_adjusted_inputs")
+    np.testing.assert_array_equal(tax_without_earnings(sim), before)
+    assert sim.branches == {"means_test_adjusted_inputs": mine}
+
+
+def test_a_trace_sees_a_calculation_made_before_it_started():
+    sim = Simulation(situation=means_tested_claims())
+    tax_without_earnings(sim)
+    sim.trace = True
+    tax_without_earnings(sim)
+    assert PRE_CHARGE_TAX in [node.name for node in sim.tracer.browse_trace()]
+
+
+def test_a_calculation_that_fails_is_not_shared(monkeypatch):
+    calculations = record_calculations(monkeypatch)
+    sim = Simulation(situation=means_tested_claims())
+
+    def fail(person, period):
+        raise ValueError("no result")
+
+    inputs = {variable: np.zeros(5) for variable in ALL_EARNINGS}
+    with pytest.raises(ValueError, match="no result"):
+        person_variable_with_inputs(
+            sim,
+            periods.period(CLAIM_YEAR),
+            inputs,
+            fail,
+            recalculate=(PRE_CHARGE_TAX,),
+        )
+    assert sim.branches == {}
+    tax_without_earnings(sim)
+    assert len(calculations) == 2
