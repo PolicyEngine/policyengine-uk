@@ -10,6 +10,7 @@ class cost_of_living_pensioner_payment(Variable):
         "regulations add it to each person's Winter Fuel Payment: £300 to a "
         "full payment and £150 to a shared one. Entered awards take "
         "precedence over the annual proxy for qualifying-week benefit receipt. "
+        "A single positive entry gives a full increase. "
         "The model doesn't cover care homes, "
         "whose residents had the smaller amounts even without another recipient."
     )
@@ -58,7 +59,8 @@ class cost_of_living_pensioner_payment(Variable):
             mixed_age = older & person.household.any(paid & ~older)
             shares = select(
                 [shared_award, award == amount.higher, award == amount.lower],
-                [True, False, mixed_age],
+                # A lone entry may omit the other half of a shared award.
+                [lives_with_another, False, mixed_age],
                 default=shares,
             )
         return paid * p.amount * where(shares, p.shared_fraction, 1)

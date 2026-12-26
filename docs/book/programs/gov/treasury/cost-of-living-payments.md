@@ -239,10 +239,13 @@ Four variables model these payments:
 - `cost_of_living_pensioner_payment` (person) pays `pensioners.amount` with a
   full Winter Fuel Payment and `pensioners.shared_fraction` of it with a
   shared one. The model approximates qualifying-week benefit receipt with
-  annual receipt when calculating Winter Fuel Payments. An entered £100 or
-  £150 award establishes sharing even if a relevant benefit was paid earlier
-  in the year. An entered £200 is shared for someone aged 80 or over by the
-  end of the qualifying week living with a younger recipient under 80.
+  annual receipt when calculating Winter Fuel Payments. Enter each person's
+  `winter_fuel_payment` if receipt differed in the qualifying week. A single
+  positive entry gives one full increase, even for £100 or £150. With two
+  or more recipients, £100 and £150 establish sharing even if a relevant
+  benefit was paid earlier in the year. An entered £200 is shared for
+  someone aged 80 or over by the end of the qualifying week who lives
+  with a recipient under 80.
   Two unrelated people sharing £100 each get £150 each, the same £300
   total as one full increase. The household gains over a single £300
   payment only when the individual increases sum to more than £300.
