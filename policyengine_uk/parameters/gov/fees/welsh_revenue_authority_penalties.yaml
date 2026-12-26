@@ -1,12 +1,15 @@
-description: "Penalties the Welsh Revenue Authority charges firms on devolved taxes and the visitor accommodation register."
+description: "Penalties the Welsh Revenue Authority charges firms on devolved taxes, the visitor levy and the visitor accommodation register."
 metadata:
   label: "Welsh Revenue Authority penalties"
 # Land transaction tax and landfill disposals tax penalties (Tax Collection and Management
 # (Wales) Act 2016 Part 5, Landfill Disposals Tax (Wales) Act 2017 s.64), the information notice
 # penalty (TCMA s.146) and visitor accommodation register penalties (asc 5, from 1 April 2027),
-# read 24 December 2026. Not coded: the penalties at 6 and 12 months for a return still not
-# made (the greater of £300 and 5% of the tax), which need each case's tax, and the maxima the
-# Acts set (daily penalties up to £60, s.120(2) up to 95%, LDTA ss.61, 62, 66 and 68).
+# read 24 December 2026. Visitor levy return and payment penalties, and the penalties at 6 and
+# 12 months for a land transaction tax or landfill disposals tax return still not made, read
+# 26 December 2026. A penalty that is the greater of 5% and a sum is two rows: a rate row, and
+# a flat row ending in _minimum, with a third ending in _maximum where the law sets a cap. Not
+# coded: the maxima and ranges the Acts set (daily penalties up to £60, ss.120(2) and
+# 120F(3) up to 95%, LDTA ss.61, 62, 66 and 68).
 ltt_late_return_initial:
   description: "Land transaction tax return not made by the filing date, Wales: £100 (TCMA 2016 s.118(1)), from 1 April 2018. The buyer who must make the return is liable, which can be a business. Land transaction tax started on 1 April 2018 (SI 2018/33 art 3). The Welsh Revenue Authority may reduce it for disclosure (s.121) or special circumstances (s.125); a reasonable excuse is a defence (s.126). Carried forward, not a forecast."
   metadata:
@@ -931,3 +934,518 @@ visitor_accommodation_removal_not_applied_final:
     metadata:
       unit: currency-GBP
       label: "Visitor accommodation register final penalty, Wales, not applying for removal from the register"
+visitor_levy_penalty_points_threshold:
+  description: "Welsh visitor levy, late returns: £100 when the provider's penalty points reach the threshold, two points if it makes annual returns or four if it makes quarterly returns (TCMA 2016 s.120B(1) and (2)). A late return first brings a point and no money (s.120A). The visitor accommodation provider is liable, which can be a business. The Welsh Revenue Authority may reduce it for disclosure (s.121) or special circumstances (s.125); a reasonable excuse is a defence (s.126). The section was inserted on 19 September 2025, but the levy applies only where a council introduces it. The row starts on 1 April 2027, the day the levy starts in Cardiff, which comes from the Welsh Government's page on which councils charge the levy and not from the law. No penalty arises on that first day, because a return or payment must first be late. Carried forward, not a forecast."
+  metadata:
+    label: "Visitor levy late return penalty at the points threshold, Wales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Visitor levy penalties for reaching the penalty points threshold"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-04-01: true
+    metadata:
+      unit: bool
+      label: "Visitor levy late return penalty at the points threshold, Wales in force"
+  amount:
+    description: "Visitor levy late return penalty at the points threshold, Wales."
+    values:
+      2027-04-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.120B(1) and (2)"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/120B
+            - title: "Welsh Government, check if a local council charges the visitor levy (Cardiff from 1 April 2027)"
+              href: https://www.gov.wales/check-if-local-council-charges-visitor-levy-wales
+    metadata:
+      unit: currency-GBP
+      label: "Visitor levy late return penalty at the points threshold, Wales"
+visitor_levy_late_return_6_months:
+  description: "Welsh visitor levy return still not made 6 months after the filing date: £100, whatever penalty points the provider has (TCMA 2016 s.120E). The visitor accommodation provider is liable, which can be a business. The Welsh Revenue Authority may reduce it for disclosure (s.121) or special circumstances (s.125); a reasonable excuse is a defence (s.126). The section was inserted on 19 September 2025, but the levy applies only where a council introduces it. The row starts on 1 April 2027, the day the levy starts in Cardiff, which comes from the Welsh Government's page on which councils charge the levy and not from the law. No penalty arises on that first day, because a return or payment must first be late. Carried forward, not a forecast."
+  metadata:
+    label: "Visitor levy return 6 months late penalty, Wales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Visitor levy returns still not made 6 months after the filing date"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-04-01: true
+    metadata:
+      unit: bool
+      label: "Visitor levy return 6 months late penalty, Wales in force"
+  amount:
+    description: "Visitor levy return 6 months late penalty, Wales."
+    values:
+      2027-04-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.120E(2)"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/120E
+            - title: "Welsh Government, check if a local council charges the visitor levy (Cardiff from 1 April 2027)"
+              href: https://www.gov.wales/check-if-local-council-charges-visitor-levy-wales
+    metadata:
+      unit: currency-GBP
+      label: "Visitor levy return 6 months late penalty, Wales"
+visitor_levy_late_return_12_months:
+  description: "Welsh visitor levy return still not made 12 months after the filing date: 5% of the levy the provider would have owed if the return had been made, where that is more than £300 (over £6,000) (TCMA 2016 s.120F(4)). The law sets the greater of 5% and £300; the £300 cases are in visitor_levy_late_return_12_months_minimum, and each case goes in one of the two rows. The higher penalty where information is deliberately withheld (s.120F(3), up to 95%) is a range and is not coded. The visitor accommodation provider is liable, which can be a business. The Welsh Revenue Authority may reduce it for disclosure (s.121) or special circumstances (s.125); a reasonable excuse is a defence (s.126). The section was inserted on 19 September 2025, but the levy applies only where a council introduces it. The row starts on 1 April 2027, the day the levy starts in Cardiff, which comes from the Welsh Government's page on which councils charge the levy and not from the law. No penalty arises on that first day, because a return or payment must first be late. Carried forward, not a forecast."
+  metadata:
+    label: "Visitor levy return 12 months late penalty rate, Wales"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Visitor levy that returns still not made 12 months after the filing date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2027-04-01: true
+    metadata:
+      unit: bool
+      label: "Visitor levy return 12 months late penalty rate, Wales in force"
+  rate:
+    description: "Visitor levy return 12 months late penalty rate, Wales."
+    values:
+      2027-04-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.120F(4)"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/120F
+            - title: "Welsh Government, check if a local council charges the visitor levy (Cardiff from 1 April 2027)"
+              href: https://www.gov.wales/check-if-local-council-charges-visitor-levy-wales
+    metadata:
+      unit: /1
+      label: "Visitor levy return 12 months late penalty rate, Wales"
+visitor_levy_late_return_12_months_minimum:
+  description: "Welsh visitor levy return still not made 12 months after the filing date, where 5% of the levy the provider would have owed is £300 or less (£6,000 or less): £300 (TCMA 2016 s.120F(4)). The law sets the greater of 5% and £300; the 5% cases are in visitor_levy_late_return_12_months, and each case goes in one of the two rows. The higher penalty where information is deliberately withheld (s.120F(3), up to 95%) is a range and is not coded. The visitor accommodation provider is liable, which can be a business. The Welsh Revenue Authority may reduce it for disclosure (s.121) or special circumstances (s.125); a reasonable excuse is a defence (s.126). The section was inserted on 19 September 2025, but the levy applies only where a council introduces it. The row starts on 1 April 2027, the day the levy starts in Cardiff, which comes from the Welsh Government's page on which councils charge the levy and not from the law. No penalty arises on that first day, because a return or payment must first be late. Carried forward, not a forecast."
+  metadata:
+    label: "Visitor levy return 12 months late penalty, minimum, Wales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Visitor levy returns still not made 12 months after the filing date, where 5% of the levy the return would have shown is £300 or less (£6,000 or less)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-04-01: true
+    metadata:
+      unit: bool
+      label: "Visitor levy return 12 months late penalty, minimum, Wales in force"
+  amount:
+    description: "Visitor levy return 12 months late penalty, minimum, Wales."
+    values:
+      2027-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.120F(4)"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/120F
+            - title: "Welsh Government, check if a local council charges the visitor levy (Cardiff from 1 April 2027)"
+              href: https://www.gov.wales/check-if-local-council-charges-visitor-levy-wales
+    metadata:
+      unit: currency-GBP
+      label: "Visitor levy return 12 months late penalty, minimum, Wales"
+visitor_levy_late_payment:
+  description: "Welsh visitor levy paid late: 5% of the unpaid levy, where that is from £100 to £5,000 (£2,000 to £100,000 unpaid) (TCMA 2016 ss.122(2)(c) and 122B). It can be charged three times: when the levy is unpaid at the penalty date, which for levy due under a return is 30 days after the filing date (s.122(2)(c) and Table A1 item 2A), and again if it is still unpaid 6 months and 12 months after the day 30 days before the penalty date (s.122B(3) and (5)). Each time is a separate penalty, so enter each one separately. Smaller cases are in visitor_levy_late_payment_minimum and larger ones in visitor_levy_late_payment_maximum, and each penalty goes in one of the three rows. The person who has not paid is liable, which can be a business. The Welsh Revenue Authority may reduce it for special circumstances (s.125); a reasonable excuse is a defence (s.126). The section was inserted on 19 September 2025, but the levy applies only where a council introduces it. The row starts on 1 April 2027, the day the levy starts in Cardiff, which comes from the Welsh Government's page on which councils charge the levy and not from the law. No penalty arises on that first day, because a return or payment must first be late. Carried forward, not a forecast."
+  metadata:
+    label: "Visitor levy late payment penalty rate, Wales"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Visitor levy unpaid at the penalty date, 6 months or 12 months, in cases where 5% is from £100 to £5,000 (£2,000 to £100,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2027-04-01: true
+    metadata:
+      unit: bool
+      label: "Visitor levy late payment penalty rate, Wales in force"
+  rate:
+    description: "Visitor levy late payment penalty rate, Wales."
+    values:
+      2027-04-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.122(2)(c)"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/122
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.122B(3) and (5)"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/122B
+            - title: "Welsh Government, check if a local council charges the visitor levy (Cardiff from 1 April 2027)"
+              href: https://www.gov.wales/check-if-local-council-charges-visitor-levy-wales
+    metadata:
+      unit: /1
+      label: "Visitor levy late payment penalty rate, Wales"
+visitor_levy_late_payment_minimum:
+  description: "Welsh visitor levy paid late, where 5% of the unpaid levy is less than £100 (under £2,000 unpaid): £100 (TCMA 2016 ss.122(2)(c)(i) and 122B(3)(a) and (5)(a)). It can be charged three times: when the levy is unpaid at the penalty date, which for levy due under a return is 30 days after the filing date (s.122(2)(c) and Table A1 item 2A), and again if it is still unpaid 6 months and 12 months after the day 30 days before the penalty date (s.122B(3) and (5)). Each time is a separate penalty, so enter each one separately. Larger cases are in visitor_levy_late_payment and visitor_levy_late_payment_maximum, and each penalty goes in one of the three rows. The person who has not paid is liable, which can be a business. The Welsh Revenue Authority may reduce it for special circumstances (s.125); a reasonable excuse is a defence (s.126). The section was inserted on 19 September 2025, but the levy applies only where a council introduces it. The row starts on 1 April 2027, the day the levy starts in Cardiff, which comes from the Welsh Government's page on which councils charge the levy and not from the law. No penalty arises on that first day, because a return or payment must first be late. Carried forward, not a forecast."
+  metadata:
+    label: "Visitor levy late payment penalty, minimum, Wales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Visitor levy late payment penalties, at the penalty date, 6 months or 12 months, where 5% of the unpaid levy is less than £100 (under £2,000)"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-04-01: true
+    metadata:
+      unit: bool
+      label: "Visitor levy late payment penalty, minimum, Wales in force"
+  amount:
+    description: "Visitor levy late payment penalty, minimum, Wales."
+    values:
+      2027-04-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.122(2)(c)(i)"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/122
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.122B(3)(a) and (5)(a)"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/122B
+            - title: "Welsh Government, check if a local council charges the visitor levy (Cardiff from 1 April 2027)"
+              href: https://www.gov.wales/check-if-local-council-charges-visitor-levy-wales
+    metadata:
+      unit: currency-GBP
+      label: "Visitor levy late payment penalty, minimum, Wales"
+visitor_levy_late_payment_maximum:
+  description: "Welsh visitor levy paid late, where 5% of the unpaid levy is more than £5,000 (over £100,000 unpaid): £5,000 (TCMA 2016 ss.122(2)(c)(ii) and 122B(3)(b) and (5)(b)). It can be charged three times: when the levy is unpaid at the penalty date, which for levy due under a return is 30 days after the filing date (s.122(2)(c) and Table A1 item 2A), and again if it is still unpaid 6 months and 12 months after the day 30 days before the penalty date (s.122B(3) and (5)). Each time is a separate penalty, so enter each one separately. Smaller cases are in visitor_levy_late_payment and visitor_levy_late_payment_minimum, and each penalty goes in one of the three rows. The person who has not paid is liable, which can be a business. The Welsh Revenue Authority may reduce it for special circumstances (s.125); a reasonable excuse is a defence (s.126). The section was inserted on 19 September 2025, but the levy applies only where a council introduces it. The row starts on 1 April 2027, the day the levy starts in Cardiff, which comes from the Welsh Government's page on which councils charge the levy and not from the law. No penalty arises on that first day, because a return or payment must first be late. Carried forward, not a forecast."
+  metadata:
+    label: "Visitor levy late payment penalty, maximum, Wales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Visitor levy late payment penalties, at the penalty date, 6 months or 12 months, where 5% of the unpaid levy is more than £5,000 (over £100,000)"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-04-01: true
+    metadata:
+      unit: bool
+      label: "Visitor levy late payment penalty, maximum, Wales in force"
+  amount:
+    description: "Visitor levy late payment penalty, maximum, Wales."
+    values:
+      2027-04-01:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.122(2)(c)(ii)"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/122
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.122B(3)(b) and (5)(b)"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/122B
+            - title: "Welsh Government, check if a local council charges the visitor levy (Cardiff from 1 April 2027)"
+              href: https://www.gov.wales/check-if-local-council-charges-visitor-levy-wales
+    metadata:
+      unit: currency-GBP
+      label: "Visitor levy late payment penalty, maximum, Wales"
+ltt_late_return_6_months:
+  description: "Land transaction tax return still not made 6 months after the filing date, Wales: 5% of the tax the person would have owed if the return had been made, where that is more than £300 (over £6,000) (TCMA 2016 s.119(2)). The law sets the greater of 5% and £300; the £300 cases are in ltt_late_return_6_months_minimum, and each case goes in one of the two rows. The buyer who must make the return is liable, which can be a business. The Welsh Revenue Authority may reduce it for disclosure (s.121) or special circumstances (s.125); a reasonable excuse is a defence (s.126). Land transaction tax started on 1 April 2018 (SI 2018/33 art 3), and section 119 came into force the same day (SI 2018/33 art 3). Carried forward, not a forecast."
+  metadata:
+    label: "Land transaction tax return 6 months late penalty rate, Wales"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Land transaction tax that returns still not made 6 months after the filing date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2018-04-01: true
+    metadata:
+      unit: bool
+      label: "Land transaction tax return 6 months late penalty rate, Wales in force"
+  rate:
+    description: "Land transaction tax return 6 months late penalty rate, Wales."
+    values:
+      2018-04-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.119(2); in force 1 April 2018 (SI 2018/33 art 3)"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/119
+    metadata:
+      unit: /1
+      label: "Land transaction tax return 6 months late penalty rate, Wales"
+ltt_late_return_6_months_minimum:
+  description: "Land transaction tax return still not made 6 months after the filing date, Wales, where 5% of the tax the person would have owed is £300 or less (£6,000 or less): £300 (TCMA 2016 s.119(2)). The law sets the greater of 5% and £300; the 5% cases are in ltt_late_return_6_months, and each case goes in one of the two rows. The buyer who must make the return is liable, which can be a business. The Welsh Revenue Authority may reduce it for disclosure (s.121) or special circumstances (s.125); a reasonable excuse is a defence (s.126). Land transaction tax started on 1 April 2018 (SI 2018/33 art 3), and section 119 came into force the same day (SI 2018/33 art 3). Carried forward, not a forecast."
+  metadata:
+    label: "Land transaction tax return 6 months late penalty, minimum, Wales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Land transaction tax returns still not made 6 months after the filing date, where 5% of the tax the return would have shown is £300 or less (£6,000 or less)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-04-01: true
+    metadata:
+      unit: bool
+      label: "Land transaction tax return 6 months late penalty, minimum, Wales in force"
+  amount:
+    description: "Land transaction tax return 6 months late penalty, minimum, Wales."
+    values:
+      2018-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.119(2); in force 1 April 2018 (SI 2018/33 art 3)"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/119
+    metadata:
+      unit: currency-GBP
+      label: "Land transaction tax return 6 months late penalty, minimum, Wales"
+ltt_late_return_12_months:
+  description: "Land transaction tax return still not made 12 months after the filing date, Wales: 5% of the tax the person would have owed if the return had been made, where that is more than £300 (over £6,000) (TCMA 2016 s.120(3)). The law sets the greater of 5% and £300; the £300 cases are in ltt_late_return_12_months_minimum, and each case goes in one of the two rows. The buyer who must make the return is liable, which can be a business. The higher penalty where information is deliberately withheld (s.120(2), up to 95%) is a range and is not coded. The Welsh Revenue Authority may reduce it for disclosure (s.121) or special circumstances (s.125); a reasonable excuse is a defence (s.126). Land transaction tax started on 1 April 2018 (SI 2018/33 art 3), and section 120 came into force the same day (SI 2018/33 art 3). Carried forward, not a forecast."
+  metadata:
+    label: "Land transaction tax return 12 months late penalty rate, Wales"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Land transaction tax that returns still not made 12 months after the filing date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2018-04-01: true
+    metadata:
+      unit: bool
+      label: "Land transaction tax return 12 months late penalty rate, Wales in force"
+  rate:
+    description: "Land transaction tax return 12 months late penalty rate, Wales."
+    values:
+      2018-04-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.120(3); in force 1 April 2018 (SI 2018/33 art 3)"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/120
+    metadata:
+      unit: /1
+      label: "Land transaction tax return 12 months late penalty rate, Wales"
+ltt_late_return_12_months_minimum:
+  description: "Land transaction tax return still not made 12 months after the filing date, Wales, where 5% of the tax the person would have owed is £300 or less (£6,000 or less): £300 (TCMA 2016 s.120(3)). The law sets the greater of 5% and £300; the 5% cases are in ltt_late_return_12_months, and each case goes in one of the two rows. The buyer who must make the return is liable, which can be a business. The higher penalty where information is deliberately withheld (s.120(2), up to 95%) is a range and is not coded. The Welsh Revenue Authority may reduce it for disclosure (s.121) or special circumstances (s.125); a reasonable excuse is a defence (s.126). Land transaction tax started on 1 April 2018 (SI 2018/33 art 3), and section 120 came into force the same day (SI 2018/33 art 3). Carried forward, not a forecast."
+  metadata:
+    label: "Land transaction tax return 12 months late penalty, minimum, Wales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Land transaction tax returns still not made 12 months after the filing date, where 5% of the tax the return would have shown is £300 or less (£6,000 or less)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-04-01: true
+    metadata:
+      unit: bool
+      label: "Land transaction tax return 12 months late penalty, minimum, Wales in force"
+  amount:
+    description: "Land transaction tax return 12 months late penalty, minimum, Wales."
+    values:
+      2018-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.120(3); in force 1 April 2018 (SI 2018/33 art 3)"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/120
+    metadata:
+      unit: currency-GBP
+      label: "Land transaction tax return 12 months late penalty, minimum, Wales"
+ldt_late_return_6_months:
+  description: "Landfill disposals tax return still not made 6 months after the filing date, Wales: 5% of the tax the person would have owed if the return had been made, where that is more than £300 (over £6,000) (TCMA 2016 s.119(2)). The law sets the greater of 5% and £300; the £300 cases are in ldt_late_return_6_months_minimum, and each case goes in one of the two rows. The person who must make the return is liable, which can be a business. The Welsh Revenue Authority may reduce it for disclosure (s.121) or special circumstances (s.125); a reasonable excuse is a defence (s.126). Landfill disposals tax started on 1 April 2018 (SI 2018/35 art 3), and section 119 came into force the same day (SI 2018/33 art 3). Carried forward, not a forecast."
+  metadata:
+    label: "Landfill disposals tax return 6 months late penalty rate, Wales"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Landfill disposals tax that returns still not made 6 months after the filing date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2018-04-01: true
+    metadata:
+      unit: bool
+      label: "Landfill disposals tax return 6 months late penalty rate, Wales in force"
+  rate:
+    description: "Landfill disposals tax return 6 months late penalty rate, Wales."
+    values:
+      2018-04-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.119(2); in force 1 April 2018 (SI 2018/33 art 3)"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/119
+    metadata:
+      unit: /1
+      label: "Landfill disposals tax return 6 months late penalty rate, Wales"
+ldt_late_return_6_months_minimum:
+  description: "Landfill disposals tax return still not made 6 months after the filing date, Wales, where 5% of the tax the person would have owed is £300 or less (£6,000 or less): £300 (TCMA 2016 s.119(2)). The law sets the greater of 5% and £300; the 5% cases are in ldt_late_return_6_months, and each case goes in one of the two rows. The person who must make the return is liable, which can be a business. The Welsh Revenue Authority may reduce it for disclosure (s.121) or special circumstances (s.125); a reasonable excuse is a defence (s.126). Landfill disposals tax started on 1 April 2018 (SI 2018/35 art 3), and section 119 came into force the same day (SI 2018/33 art 3). Carried forward, not a forecast."
+  metadata:
+    label: "Landfill disposals tax return 6 months late penalty, minimum, Wales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Landfill disposals tax returns still not made 6 months after the filing date, where 5% of the tax the return would have shown is £300 or less (£6,000 or less)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-04-01: true
+    metadata:
+      unit: bool
+      label: "Landfill disposals tax return 6 months late penalty, minimum, Wales in force"
+  amount:
+    description: "Landfill disposals tax return 6 months late penalty, minimum, Wales."
+    values:
+      2018-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.119(2); in force 1 April 2018 (SI 2018/33 art 3)"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/119
+    metadata:
+      unit: currency-GBP
+      label: "Landfill disposals tax return 6 months late penalty, minimum, Wales"
+ldt_late_return_12_months:
+  description: "Landfill disposals tax return still not made 12 months after the filing date, Wales: 5% of the tax the person would have owed if the return had been made, where that is more than £300 (over £6,000) (TCMA 2016 s.120(3)). The law sets the greater of 5% and £300; the £300 cases are in ldt_late_return_12_months_minimum, and each case goes in one of the two rows. The person who must make the return is liable, which can be a business. The higher penalty where information is deliberately withheld (s.120(2), up to 95%) is a range and is not coded. The Welsh Revenue Authority may reduce it for disclosure (s.121) or special circumstances (s.125); a reasonable excuse is a defence (s.126). Landfill disposals tax started on 1 April 2018 (SI 2018/35 art 3), and section 120 came into force the same day (SI 2018/33 art 3). Carried forward, not a forecast."
+  metadata:
+    label: "Landfill disposals tax return 12 months late penalty rate, Wales"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Landfill disposals tax that returns still not made 12 months after the filing date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2018-04-01: true
+    metadata:
+      unit: bool
+      label: "Landfill disposals tax return 12 months late penalty rate, Wales in force"
+  rate:
+    description: "Landfill disposals tax return 12 months late penalty rate, Wales."
+    values:
+      2018-04-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.120(3); in force 1 April 2018 (SI 2018/33 art 3)"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/120
+    metadata:
+      unit: /1
+      label: "Landfill disposals tax return 12 months late penalty rate, Wales"
+ldt_late_return_12_months_minimum:
+  description: "Landfill disposals tax return still not made 12 months after the filing date, Wales, where 5% of the tax the person would have owed is £300 or less (£6,000 or less): £300 (TCMA 2016 s.120(3)). The law sets the greater of 5% and £300; the 5% cases are in ldt_late_return_12_months, and each case goes in one of the two rows. The person who must make the return is liable, which can be a business. The higher penalty where information is deliberately withheld (s.120(2), up to 95%) is a range and is not coded. The Welsh Revenue Authority may reduce it for disclosure (s.121) or special circumstances (s.125); a reasonable excuse is a defence (s.126). Landfill disposals tax started on 1 April 2018 (SI 2018/35 art 3), and section 120 came into force the same day (SI 2018/33 art 3). Carried forward, not a forecast."
+  metadata:
+    label: "Landfill disposals tax return 12 months late penalty, minimum, Wales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Landfill disposals tax returns still not made 12 months after the filing date, where 5% of the tax the return would have shown is £300 or less (£6,000 or less)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-04-01: true
+    metadata:
+      unit: bool
+      label: "Landfill disposals tax return 12 months late penalty, minimum, Wales in force"
+  amount:
+    description: "Landfill disposals tax return 12 months late penalty, minimum, Wales."
+    values:
+      2018-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.120(3); in force 1 April 2018 (SI 2018/33 art 3)"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/120
+    metadata:
+      unit: currency-GBP
+      label: "Landfill disposals tax return 12 months late penalty, minimum, Wales"
