@@ -28,4 +28,11 @@ def uc_childcare_charges(benunit, period, *, reconstruct_pennies=False):
         & ~person("is_uc_claimant", period)
         & person("is_before_first_september_following_16th_birthday", period)
     )
-    return benunit.sum(charges * (claimant | child))
+    # A claimant-only record can supply the eligible child count directly.
+    # Where dependants are present, the cap count can include older ones.
+    count_only = benunit.all(claimant) & (
+        benunit("uc_childcare_element_eligible_children", period) > 0
+    )
+    has_child = benunit.any(child) | count_only
+    parent_costs = claimant & benunit.project(has_child)
+    return benunit.sum(charges * (parent_costs | child))
