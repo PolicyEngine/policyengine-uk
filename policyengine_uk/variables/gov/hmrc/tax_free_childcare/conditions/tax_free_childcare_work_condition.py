@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.childcare import childcare_parents
 
 
 class tax_free_childcare_work_condition(Variable):
@@ -29,7 +30,7 @@ class tax_free_childcare_work_condition(Variable):
         benunit = person.benunit
         # The person applying and their partner (Childcare Payments Act 2014
         # s.3(1), s.6; SI 2015/448 reg 3).
-        claimant_or_partner = person("is_claimant_or_partner", period)
+        claimant_or_partner = childcare_parents(person, period, "tax_free_childcare")
 
         in_qualifying_paid_work = person(
             "tax_free_childcare_treated_as_in_work", period

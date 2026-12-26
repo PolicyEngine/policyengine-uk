@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.childcare import childcare_parents
 
 
 class tax_free_childcare_regarded_as_in_paid_work(Variable):
@@ -24,7 +25,7 @@ class tax_free_childcare_regarded_as_in_paid_work(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.hmrc.tax_free_childcare
-        claimant_or_partner = person("is_claimant_or_partner", period)
+        claimant_or_partner = childcare_parents(person, period, "tax_free_childcare")
         caring_or_incapacity_benefit = person(
             "tax_free_childcare_caring_or_incapacity_benefit", period
         )

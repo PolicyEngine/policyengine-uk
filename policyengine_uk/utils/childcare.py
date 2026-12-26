@@ -25,7 +25,7 @@ import numpy as np
 from policyengine_core.model_api import MONTHS_IN_YEAR
 
 from policyengine_uk.utils.dates import add_months_to_yyyymmdd, birth_day, term_starts
-from policyengine_uk.utils.supplied_inputs import supplied_input
+from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
 
 
 LEGACY_CHILDCARE_INPUTS = (
@@ -35,6 +35,26 @@ LEGACY_CHILDCARE_INPUTS = (
     "targeted_childcare_entitlement",
     "extended_childcare_entitlement_total_per_child",
 )
+
+
+def childcare_parents(person, period, scheme):
+    """Only for a critical worker claim, count adults with omitted roles.
+
+    An input array normally specifies every role. A situation may supply
+    only some rows, e.g. False for an adult son or daughter.
+    """
+    name = "is_claimant_or_partner"
+    usual = person(name, period)
+    exception = person(f"{scheme}_critical_worker_income_exception", period)
+    if not exception.any():
+        return usual
+    adults = person("is_hbai_adult", period)
+    if is_supplied_input(person, name, period, usual):
+        entered = getattr(person.simulation, "_entered_childcare_roles", {}).get(period)
+        if entered is None:
+            return usual
+        adults = np.where(entered, usual, adults)
+    return np.where(person.benunit.any(adults & exception), adults, usual)
 
 
 def uses_legacy_childcare_inputs(person, period) -> bool:
@@ -92,7 +112,7 @@ def working_parent_term_hours(person, period, parameters) -> tuple:
         if compulsory
     )
     needs_critical_worker_limit = person.benunit.any(
-        person("is_claimant_or_partner", period)
+        childcare_parents(person, period, "extended_childcare_entitlement")
         & person(
             "extended_childcare_entitlement_critical_worker_income_exception", period
         )

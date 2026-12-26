@@ -3,6 +3,7 @@
 claim (tax_free_childcare_without_universal_credit)."""
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.childcare import childcare_parents
 
 # The entries of gov.hmrc.tax_free_childcare.disqualifying_benefits that
 # are Universal Credit. A family can drop these by not claiming; the tax
@@ -27,7 +28,7 @@ def meets_tax_free_childcare_family_conditions(benunit, period):
     )
     meets_income_condition = benunit.all(
         benunit.members("tax_free_childcare_meets_income_requirements", period)
-        | ~benunit.members("is_claimant_or_partner", period)
+        | ~childcare_parents(benunit.members, period, "tax_free_childcare")
     )
     work_eligible = benunit("tax_free_childcare_work_condition", period)
     return np.logical_and.reduce(
@@ -41,7 +42,7 @@ def tax_free_childcare_declaration_periods(benunit, period, parameters):
     income limit, which began on 21 July 2020 (SI 2020/656 reg 1)."""
     p = parameters(period).gov.hmrc.tax_free_childcare
     needs_critical_worker_limit = benunit.any(
-        benunit.members("is_claimant_or_partner", period)
+        childcare_parents(benunit.members, period, "tax_free_childcare")
         & benunit.members("tax_free_childcare_critical_worker_income_exception", period)
     )
     return where(

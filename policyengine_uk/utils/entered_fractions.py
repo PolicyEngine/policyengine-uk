@@ -67,12 +67,20 @@ def record_entered_fractions(simulation, situation, builder):
     person = simulation.populations["person"]
     if builder.has_axes or len(people) != person.count:
         return
+    # Core fills missing boolean entries with False. Childcare needs to
+    # distinguish those rows from an explicitly identified non-partner.
+    roles = {}
+    simulation._entered_childcare_roles = roles
     marks = {}
     for row, inputs in enumerate(people.values()):
         for name, values in (inputs or {}).items():
             if not isinstance(values, dict):
                 values = {builder.default_period: values}
             for when, value in values.items():
+                if name == "is_claimant_or_partner" and value is not None:
+                    roles.setdefault(
+                        period(str(when)), np.zeros(len(people), dtype=bool)
+                    )[row] = True
                 if isinstance(value, float) and lost_fractions(value) is not None:
                     key = (name, "default", period(str(when)))
                     marks.setdefault(key, np.zeros(len(people), dtype=bool))[row] = True
