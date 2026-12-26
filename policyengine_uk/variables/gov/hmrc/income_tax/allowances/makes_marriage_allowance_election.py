@@ -9,15 +9,11 @@ from policyengine_uk.utils.income_tax import (
     cps_full_transfer_mask,
     cps_income_split_choice,
     statutory_marriage_allowance_value,
-    supplied_tax_input,
 )
 from policyengine_uk.utils.supplied_inputs import (
     is_supplied_input,
-    redefines,
     set_model_value,
-)
-from policyengine_uk.variables.gov.hmrc.income_tax.allowances.marriage_allowance_if_income_conditions_met import (
-    marriage_allowance_if_income_conditions_met,
+    uses_outside_definition,
 )
 
 # The election is weighed on income tax before the winter fuel payment charge.
@@ -167,17 +163,23 @@ def calculate_cases(homes, name, period, cases, held):
 def copies_for(cases, person, period):
     """How many copies of the couples' households to weigh ``cases`` on.
 
-    One for each case, so that one calculation gives them all. A case that
-    proposes no transfer then has its receipts fixed at nil, which is what the
-    model's own formula gives with no election. Where a reform redefines the
-    receipt, or an input supplies it, those cases need the simulation's own
-    amount, and a counterfactual made from their branch (one with earnings set
-    to nil, say) has to work it out again. An input would fix it, so the cases
-    are then weighed one after another, on households held once.
+    One for each case, so that one calculation gives them all. That relies on
+    two things, which the model's own formulas keep to:
+
+    - A case that proposes no transfer has its receipts fixed at nil, which is
+      what the model's formula gives with no election, and nothing worked out
+      from the case sets an election of its own.
+    - Income tax reads nothing beyond a person's own household that repeating
+      the households changes (see utils.household_subset).
+
+    A reform's own formula can do either, or give a receipt with no election.
+    A receipt the simulation stores, as an input or as the model's own value,
+    is not nil. The cases are then weighed one after another, on households
+    held once.
     """
     if (
-        redefines(person, marriage_allowance_if_income_conditions_met, period)
-        or supplied_tax_input(person, RECEIPT, period) is not None
+        uses_outside_definition(person)
+        or person.simulation.get_array(RECEIPT, period) is not None
     ):
         return 1
     return len(cases)

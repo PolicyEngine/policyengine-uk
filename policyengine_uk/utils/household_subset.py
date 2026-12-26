@@ -15,7 +15,10 @@ A branch can also hold its households several times over, one copy after
 another (``copies``), so that several cases, each set on a copy of its own,
 are worked out in one calculation. The copies are separate households, so a
 formula that keeps to each household's own members gives each copy what it
-would give that household alone.
+would give that household alone. The tests check this of the model's formulas.
+A structural reform's own formula may read the whole population, so a caller
+asks for one copy where a reform brings one (supplied_inputs.
+uses_outside_definition).
 """
 
 from contextlib import contextmanager
@@ -274,7 +277,13 @@ def _holds_the_same_entities(simulation, other) -> bool:
 
 def _restricted_branch(simulation, name, positions, copies, made):
     """A branch of ``simulation`` holding the entities at ``positions``, and
-    reading current law from a branch of its baseline holding the same."""
+    reading current law from a branch of its baseline holding the same.
+
+    It is the branch ``made`` already records for the simulation, if any: two
+    simulations can each be the other's baseline."""
+    for source, made_name in made:
+        if source is simulation and made_name in simulation.branches:
+            return simulation.branches[made_name]
     while name in simulation.branches or name == simulation.branch_name:
         name += "_"
     branch = simulation.get_branch(name)

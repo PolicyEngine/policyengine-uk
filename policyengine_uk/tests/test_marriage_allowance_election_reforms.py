@@ -641,7 +641,7 @@ HIGHER_BASIC_RATE = {
 # couples with a child under 6, so not to this one.
 EXPANDED_MARRIAGE_ALLOWANCE = {
     f"gov.contrib.cps.marriage_tax_reforms.expanded_ma.{name}": {
-        "2026-01-01.2100-12-31": value
+        "2025-01-01.2100-12-31": value
     }
     for name, value in {"remove_income_condition": True, "max_child_age": 5}.items()
 }
