@@ -19,13 +19,16 @@ class tax_credits_previous_year_income(Variable):
     unit = GBP
     reference = "https://www.legislation.gov.uk/ukpga/2002/21/section/7"
 
-    def set_input(holder, period, array):
-        # Stock dispatch would carry an intervening year's override forward.
-        # Each award year instead has its own independent assessment.
-        if period.unit != YEAR or period.size == 1:
-            return holder._set(period, array, validate_nan=True)
-        entered = holder.get_input_periods(holder.simulation.branch_name)
-        for offset in range(period.size):
-            year = period.start.period(YEAR).offset(offset)
-            if year not in entered:
-                holder._set(year, array, validate_nan=True)
+    def formula(benunit, period, parameters):
+        # Exact inputs take precedence over a formula. For an uncovered
+        # year never carry forward an earlier override.
+        holder = benunit.get_holder("tax_credits_previous_year_income")
+        branch = benunit.simulation.branch_name
+        covering = [
+            source
+            for source in holder.get_input_periods(branch)
+            if source.contains(period)
+        ]
+        if not covering:
+            return holder.default_array()
+        return holder.get_array(min(covering, key=lambda source: source.size), branch)

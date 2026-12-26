@@ -22,15 +22,7 @@ class tax_credits_relevant_income(Variable):
 
     def formula(benunit, period, parameters):
         current = benunit("tax_credits_current_year_income", period)
-        name = "tax_credits_previous_year_income"
-        # An amount entered for one year says nothing about the next, so one
-        # carried forward doesn't count.
-        entered = benunit.get_holder(name).get_input_periods(
-            benunit.simulation.branch_name
-        )
-        if not any(source.contains(period) for source in entered):
-            return current
-        previous = benunit(name, period)
+        previous = benunit("tax_credits_previous_year_income", period)
         disregard = parameters(
             period
         ).gov.dwp.tax_credits.means_test.income_change_disregard
