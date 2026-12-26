@@ -346,7 +346,7 @@ def test_qualifying_taxis_avoid_only_the_higher_rate_from_april_2019():
     taxi = {**plug_in, "car_is_qualifying_taxi": True}
     assert cars(2018, [taxi, plug_in]) == [440, 440]
     assert cars(2019, [taxi, plug_in]) == [135, 440]
-    assert cars(2019, [{**taxi, "car_co2_emissions": 0}]) == [0]
+    assert cars(2019, [{**taxi, "car_co2_emissions": 0}]) == [145]
     ordinary = car("2022-04-01", 30, "ALTERNATIVE_FUEL", 60_000)
     qualifying = {**ordinary, "car_is_qualifying_taxi": True}
     assert cars(2023, [qualifying, ordinary]) == [170, 560]
@@ -355,3 +355,34 @@ def test_qualifying_taxis_avoid_only_the_higher_rate_from_april_2019():
 def test_price_includes_qualifying_accessories_at_first_registration():
     rows = [car("2022-04-01", 120, price=40_000 + extra) for extra in (0, 1, 1_000)]
     assert cars(2023, rows) == [180, 570, 570]
+
+
+@pytest.mark.parametrize(
+    "year, registered, expected",
+    [
+        (2018, "2018-03-05", [0, 0, 310, 310, 310, 310]),
+        (2019, "2019-03-05", [0, 0, 145, 320, 145, 320]),
+        (2020, "2019-03-05", [0, 0, 0, 0, 0, 0]),
+    ],
+)
+def test_electric_taxi_renewals(year, registered, expected):
+    # Schedule 2 paragraphs 20G and 25 exclude expensive cars until April 2020.
+    # Schedule 1 paragraph 1GE(5) leaves the standard rate under 1GD.
+    rows = []
+    for price in (40_000, 40_001, 50_001):
+        electric = car(registered, 0, "ELECTRIC", price)
+        rows.extend([{**electric, "car_is_qualifying_taxi": True}, electric])
+    assert cars(year, rows) == expected
+
+
+def test_delaying_taxi_exemption_restores_both_higher_rates():
+    scenario = Scenario(
+        parameter_changes={
+            "gov.dft.vehicle_excise_duty.taxi_exemption_applies": {"2019": False}
+        }
+    )
+    rows = [
+        {**car("2019-03-05", co2, fuel, 50_001), "car_is_qualifying_taxi": True}
+        for co2, fuel in [(0, "ELECTRIC"), (30, "ALTERNATIVE_FUEL")]
+    ]
+    assert cars(2019, rows, scenario) == [320, 440]

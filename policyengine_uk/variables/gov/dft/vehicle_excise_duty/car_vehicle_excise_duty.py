@@ -52,17 +52,17 @@ class car_vehicle_excise_duty(Variable):
             p.zero_emission_expensive_car_threshold,
             p.expensive_car_threshold,
         )
-        taxi_exemption = (period.start.year >= 2019) & person(
+        taxi_exemption = p.taxi_exemption_applies & person(
             "car_is_qualifying_taxi", period
         )
         expensive = (
             (price > threshold)
             & (licence_year >= 1)
             & (licence_year <= p.supplement_years)
-            & ~taxi_exemption
         )
         supplement = (
             expensive
+            & ~taxi_exemption
             & (
                 ~zero_emission
                 | (
@@ -107,7 +107,9 @@ class car_vehicle_excise_duty(Variable):
         charge = where(zero_emission & p.zero_emission_exempt, 0, charge)
         own_rate = p.zero_emission_expensive_car_rate
         charge = where(
-            zero_emission & modern & expensive & (own_rate > 0), own_rate, charge
+            zero_emission & modern & expensive & (own_rate > 0),
+            where(taxi_exemption, p.standard_rate, own_rate),
+            charge,
         )
         exempt = person("car_is_ved_exempt", period)
         return where((registration < year_end) & ~exempt, charge, 0)
