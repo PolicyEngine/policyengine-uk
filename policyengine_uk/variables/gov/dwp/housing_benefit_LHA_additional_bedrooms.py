@@ -21,7 +21,7 @@ class housing_benefit_LHA_additional_bedrooms(Variable):
         "the carer's status. The model assumes a bedroom is available for "
         "the overnight carer. A qualifying parent or carer needs a spare "
         "bedroom. Housing Benefit uses housing_benefit_unused_bedrooms "
-        "when supplied, otherwise it estimates from num_bedrooms. "
+        "when supplied. Otherwise it assumes a spare bedroom. "
         "Before April 2017 only the "
         "claimant and partner counted for overnight care. For a family "
         "liable for rent, other occupiers include non-dependants, boarders, "

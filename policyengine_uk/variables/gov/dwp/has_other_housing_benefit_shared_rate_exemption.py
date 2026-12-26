@@ -11,6 +11,7 @@ class has_other_housing_benefit_shared_rate_exemption(Variable):
         "The claimant meets another statutory exception to the young "
         "individual definition for this period and jurisdiction, such as "
         "the domestic violence exception with the required evidence. "
+        "If omitted, the model assumes no other exemption applies. "
         "This does not establish exclusive use of accommodation."
     )
     reference = (

@@ -9,9 +9,10 @@ class housing_benefit_unused_bedrooms(Variable):
     label = "Bedrooms unused by Housing Benefit occupiers"
     documentation = (
         "Number of bedrooms unused by the people who occupy the dwelling "
-        "for Housing Benefit. Count a room used only by a child excluded "
+        "for Housing Benefit foster carers and adopters. Count a room "
+        "used only by a child excluded "
         "from occupation under the placement rules. Zero means none. "
-        "Leave unset (-1) to estimate from num_bedrooms."
+        "If omitted (-1), the model assumes a spare bedroom."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",

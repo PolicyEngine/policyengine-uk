@@ -1,41 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.variables.gov.dwp.LHA_allowed_bedrooms import child_bedrooms
-
-
-def bedrooms_used_by_occupiers(benunit, period, placed):
-    """The bedrooms the people in the dwelling use, for each family's claim.
-
-    Without an assessed count, take a couple to share a bedroom,
-    and children under 16 to share as the size criteria pair them (HB Regs
-    2006 reg 13D(3)). Everyone else has their own. ``placed`` marks the
-    children placed with the family itself, who don't occupy its dwelling
-    (reg 21(3))."""
-    person = benunit.members
-
-    def occupiers(values):
-        in_dwelling = benunit.max(person.household.sum(values))
-        return in_dwelling - benunit.sum(values * placed)
-
-    claimant_or_partner = person("is_claimant_or_partner", period)
-    age = person("age", period)
-    male = person("is_male", period)
-    couple = (
-        claimant_or_partner
-        & person.benunit("is_couple", period)
-        & (person.benunit.sum(claimant_or_partner) == 2)
-    )
-    child = (age < 16) & ~claimant_or_partner
-    under_10 = age < 10
-    return (
-        occupiers(~child)
-        - occupiers(couple) / 2
-        + child_bedrooms(
-            occupiers(child & under_10 & male),
-            occupiers(child & ~under_10 & male),
-            occupiers(child & under_10 & ~male),
-            occupiers(child & ~under_10 & ~male),
-        )
-    )
 
 
 class is_housing_benefit_qualifying_parent_or_carer(Variable):
@@ -50,12 +13,8 @@ class is_housing_benefit_qualifying_parent_or_carer(Variable):
         "(is_housing_benefit_approved_foster_parent_without_placement). "
         "Both routes require a bedroom beyond those the people in the "
         "dwelling use. Enter housing_benefit_unused_bedrooms for either "
-        "route, including zero if none are spare. Otherwise the model "
-        "takes a couple to share a bedroom, children under 16 to share as the "
-        "size criteria pair them, and everyone else to have their own. A child "
-        "placed with this family is left out, so the child's own bedroom "
-        "meets the condition. Where num_bedrooms is 0 (not reported), the "
-        "model assumes there is a spare bedroom. Housing Benefit applies "
+        "route, including zero if none are spare. If omitted, a spare "
+        "bedroom is assumed. Housing Benefit applies "
         "the dates for the extra bedroom and the young individual exemption "
         "separately."
     )
@@ -83,10 +42,7 @@ class is_housing_benefit_qualifying_parent_or_carer(Variable):
         )
         # The opening words need a bedroom "additional to those used by the
         # persons who occupy the dwelling".
-        bedrooms = benunit.household("num_bedrooms", period)
-        used = bedrooms_used_by_occupiers(benunit, period, placed)
         unused = benunit.household("housing_benefit_unused_bedrooms", period)
-        spare_bedroom = where(
-            unused >= 0, unused > 0, (bedrooms <= 0) | (bedrooms > used)
-        )
+        # The default (-1) preserves qualification when use is unknown.
+        spare_bedroom = unused != 0
         return benunit.any(placed | between_placements) & spare_bedroom

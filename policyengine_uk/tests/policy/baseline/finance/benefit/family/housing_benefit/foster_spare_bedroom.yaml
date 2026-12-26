@@ -10,6 +10,7 @@
     brma: MAIDSTONE
     region: SOUTH_EAST
     num_bedrooms: 1
+    housing_benefit_unused_bedrooms: 0
   output:
     housing_benefit_LHA_rate: 7778.68  # B, 149.59 x 52
     housing_benefit_LHA_category: B
@@ -23,6 +24,7 @@
   input:
     <<: *single
     num_bedrooms: 2
+    housing_benefit_unused_bedrooms: 1
   output:
     housing_benefit_LHA_rate: 9753.12  # C, 187.56 x 52
     housing_benefit_LHA_category: C
@@ -45,6 +47,7 @@
     <<: *single
     age: 30
     num_bedrooms: 2
+    housing_benefit_unused_bedrooms: 1
   output:
     is_housing_benefit_young_individual: false
     housing_benefit_LHA_category: C
@@ -68,6 +71,7 @@
     region: NORTHERN_IRELAND
     brma: BELFAST
     num_bedrooms: 2
+    housing_benefit_unused_bedrooms: 1
   output:
     is_housing_benefit_young_individual: false
     housing_benefit_LHA_additional_bedrooms: 1
@@ -89,6 +93,7 @@
       home:
         members: [carer, child]
         num_bedrooms: 1
+        housing_benefit_unused_bedrooms: 0
   output:
     is_housing_benefit_qualifying_parent_or_carer: false
     housing_benefit_LHA_allowed_bedrooms: 1
@@ -101,6 +106,7 @@
       home:
         members: [carer, child]
         num_bedrooms: 2
+        housing_benefit_unused_bedrooms: 1
   output:
     is_housing_benefit_qualifying_parent_or_carer: true
     housing_benefit_LHA_allowed_bedrooms: 2
@@ -122,6 +128,7 @@
       home:
         members: [claimant, partner]
         num_bedrooms: 2
+        housing_benefit_unused_bedrooms: 1
   output:
     is_housing_benefit_qualifying_parent_or_carer: true
     housing_benefit_LHA_allowed_bedrooms: 2
@@ -134,6 +141,7 @@
       home:
         members: [claimant, partner]
         num_bedrooms: 1
+        housing_benefit_unused_bedrooms: 0
   output:
     is_housing_benefit_qualifying_parent_or_carer: false
     housing_benefit_LHA_allowed_bedrooms: 1
@@ -148,7 +156,7 @@
     benunits:
       family: {members: [claimant, partner, child]}
     households:
-      home: {members: [claimant, partner, child], num_bedrooms: 2}
+      home: {members: [claimant, partner, child], num_bedrooms: 2, housing_benefit_unused_bedrooms: 1}
   output:
     is_housing_benefit_qualifying_parent_or_carer: true
     housing_benefit_LHA_allowed_bedrooms: 2
@@ -163,7 +171,7 @@
     benunits:
       family: {members: [parent, older, younger]}
     households:
-      home: {members: [parent, older, younger], num_bedrooms: 3}
+      home: {members: [parent, older, younger], num_bedrooms: 3, housing_benefit_unused_bedrooms: 1}
   output:
     is_housing_benefit_qualifying_parent_or_carer: true
     housing_benefit_LHA_allowed_bedrooms: 3
@@ -173,7 +181,7 @@
   input:
     <<: *sons
     households:
-      home: {members: [parent, older, younger], num_bedrooms: 2}
+      home: {members: [parent, older, younger], num_bedrooms: 2, housing_benefit_unused_bedrooms: 0}
   output:
     is_housing_benefit_qualifying_parent_or_carer: false
     housing_benefit_LHA_allowed_bedrooms: 2
@@ -182,6 +190,8 @@
   period: 2020
   input:
     <<: *sons
+    households:
+      home: {members: [parent, older, younger], num_bedrooms: 3, housing_benefit_unused_bedrooms: 0}
     people:
       <<: *sons_people
       older: {age: 12, is_male: true}
@@ -200,7 +210,7 @@
       family: {members: [carer]}
       joint: {members: [tenant], liable_for_share_of_household_rent: true}
     households:
-      home: {members: [carer, tenant], num_bedrooms: 2}
+      home: {members: [carer, tenant], num_bedrooms: 2, housing_benefit_unused_bedrooms: 0}
   output:
     is_housing_benefit_qualifying_parent_or_carer: [false, false]
 
@@ -209,11 +219,11 @@
   input:
     <<: *tenants
     households:
-      home: {members: [carer, tenant], num_bedrooms: 3}
+      home: {members: [carer, tenant], num_bedrooms: 3, housing_benefit_unused_bedrooms: 1}
   output:
     is_housing_benefit_qualifying_parent_or_carer: [true, false]
 
-- name: A child placed with another family counts for the claimant
+- name: Without a count both families retain qualification
   period: 2020
   input:
     people:
@@ -236,7 +246,7 @@
         members: [renter, daughter, child]
         num_bedrooms: 3
   output:
-    is_housing_benefit_qualifying_parent_or_carer: [false, true]
+    is_housing_benefit_qualifying_parent_or_carer: [true, true]
 
 - name: Unreported bedrooms preserve the existing foster room and exemption
   period: 2020
@@ -266,13 +276,14 @@
     benunits:
       family: {members: [parent, child], claims_universal_credit: false}
     households:
-      home: &flat
+      home:
         members: [parent, child]
         rent: 21000
         tenure_type: RENT_PRIVATELY
         brma: MAIDSTONE
         region: SOUTH_EAST
         num_bedrooms: 1
+        housing_benefit_unused_bedrooms: 0
   output:
     meets_lha_overnight_care_condition: [false, true]
     housing_benefit_LHA_additional_bedrooms: 0
@@ -294,7 +305,7 @@
     housing_benefit: 8975.20
 
 # Maidstone categories D and E, £276.16 and £356.71 x 52.
-- name: Without a report of sharing the two older sons use separate rooms
+- name: Two older sons can share even without an unused bedroom count
   period: 2024
   absolute_error_margin: 0.01
   input: &older_sons
@@ -310,11 +321,14 @@
       family: {members: [parent, elder, younger], claims_universal_credit: false}
     households:
       home: &three_rooms
-        <<: *flat
+        rent: 21000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
         members: [parent, elder, younger]
         num_bedrooms: 3
   output:
-    housing_benefit: 14360.32
+    housing_benefit: 18548.92
 
 - name: Two older sons sharing leave a bedroom for fostering
   period: 2024
@@ -328,7 +342,7 @@
   output:
     housing_benefit: 18548.92
 
-- name: No unused bedroom overrides an inferred spare room
+- name: Zero unused bedrooms prevents qualification even with two bedrooms
   period: 2024
   input:
     <<: *single
@@ -361,6 +375,54 @@
   input:
     <<: *lothian
     num_bedrooms: 2
+    housing_benefit_unused_bedrooms: 1
   output:
     best_start_grant: 754.65
     best_start_foods: 106  # £5.30 x 20
+
+- name: Older sons in Lothian retain the foster room without a count
+  period: 2023
+  input:
+    <<: *older_sons
+    households:
+      home:
+        <<: *three_rooms
+        region: SCOTLAND
+        brma: LOTHIAN
+  output:
+    housing_benefit_LHA_allowed_bedrooms: 4
+
+- name: An approved carer under 35 retains the exemption without a count
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &young_carer
+    age: 31
+    is_housing_benefit_approved_foster_parent_without_placement: true
+    housing_benefit_reported: 1
+    claims_universal_credit: false
+    tenure_type: RENT_PRIVATELY
+    brma: MAIDSTONE
+    region: SOUTH_EAST
+    rent: 8500
+    num_bedrooms: 1
+  output:
+    housing_benefit: 8500
+
+- name: Zero spare rooms and no separate exemption give the shared rate
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *young_carer
+    housing_benefit_unused_bedrooms: 0
+  output:
+    housing_benefit: 5323.24  # £102.37 x 52
+
+- name: A separate exemption with zero spare rooms covers the full rent
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *young_carer
+    housing_benefit_unused_bedrooms: 0
+    has_other_housing_benefit_shared_rate_exemption: true
+  output:
+    housing_benefit: 8500
