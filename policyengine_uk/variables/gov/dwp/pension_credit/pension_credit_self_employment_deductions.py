@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.class_2 import class_2_liable
 from policyengine_uk.utils.income_tax import (
     age_allowance_affects_profit_tax,
+    allowance_against_profit,
     personal_reliefs_for_income_tax,
 )
 
@@ -71,7 +72,7 @@ class pension_credit_self_employment_deductions(Variable):
             allowance = parameters(
                 period
             ).gov.hmrc.income_tax.allowances.personal_allowance
-            reliefs = where(affected, allowance.amount, reliefs)
+            reliefs = where(affected, allowance_against_profit(person, period, parameters), reliefs)
         notional_tax = max_(
             0,
             basic_rate * max_(0, profit - reliefs)

@@ -110,6 +110,14 @@ def age_allowance_affects_profit_tax(person, period, parameters):
     return higher | person.benunit.any(higher & elects)
 
 
+def allowance_against_profit(person, period, parameters):
+    """The ordinary allowance, less what the person gives away (s. 55B(6))."""
+    allowance = parameters(period).gov.hmrc.income_tax.allowances.personal_allowance
+    return allowance.amount - statutory_marriage_allowance_value(
+        person, "marriage_allowance_relinquished", period
+    )
+
+
 def supplied_tax_input(person, name, period):
     """Read a supplied tax input without triggering a formula calculation."""
     # A calculated aggregate, Personal Allowance or election may need tax
