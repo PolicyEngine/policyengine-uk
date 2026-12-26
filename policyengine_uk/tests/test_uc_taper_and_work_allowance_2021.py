@@ -4,12 +4,15 @@ SI 2021/1283 regs 1 to 3, and SR 2021/302 in Northern Ireland: for an
 assessment period that ends on or after 24 November 2021 the taper is 55%, not
 63%, and the monthly work allowances are 335 and 557, not 293 and 515. Of the
 twelve periods that run from the 6th to the 5th and end in 2021-22, seven end
-before that day and five on or after it.
+before that day and five on or after it. The first of the twelve began before 12
+April 2021, so it has the rates of 2020-21: a work allowance of 292 or 512, and a
+maximum amount of 1.62 less for a single person, 2.54 for a couple and 1.25 for
+each child (SI 2021/162 arts 1(3)(p) and 33; SR 2021/82).
 
 By hand for a lone parent whose net earnings are 1,200 a month, with a housing
-costs element: 0.63 x (1,200 - 293) = 571.41 and 0.55 x (1,200 - 335) =
-475.75, so 7 x 571.41 + 5 x 475.75 = 6,378.62 for the year. With 63% all year
-it would be 6,856.92.
+costs element: 0.63 x (1,200 - 292) = 572.04, 0.63 x (1,200 - 293) = 571.41 and 0.55 x
+(1,200 - 335) = 475.75, so 572.04 + 6 x 571.41 + 5 x 475.75 = 6,379.25 for the
+year. With 63% all year it would be 6,856.92.
 """
 
 import numpy as np
@@ -30,10 +33,17 @@ RULES = {
 }
 
 
-def reduction(year, net, eligible, housing, maximum):
+def april_rise(adults, children):
+    """What a month's maximum amount gained on 12 April 2021."""
+    return (2.54 if adults == 2 else 1.62) + 1.25 * children
+
+
+def reduction(year, net, eligible, housing, maximum, rise):
     """The yearly reduction for net earnings of ``net`` a month, at most the
     maximum amount of each assessment period, on average ``maximum`` a month. In
-    2021-22 the first six periods have £86.67 more (SI 2021/313 reg. 2)."""
+    2021-22 the first six periods have £86.67 more (SI 2021/313 reg. 2), the
+    first of them has a maximum amount ``rise`` lower, and each amount is in whole
+    pence, half a penny up (reg. 6(1))."""
 
     def month(rules, maximum=maximum):
         lower, higher, taper = rules
@@ -41,9 +51,18 @@ def reduction(year, net, eligible, housing, maximum):
         return min(max(net - allowance, 0) * taper, maximum)
 
     if year == 2021:
-        plain = maximum - 6 * 86.67 / 12
-        old, new = (293, 515, 0.63), (335, 557, 0.55)
-        return 6 * month(old, plain + 86.67) + month(old, plain) + 5 * month(new, plain)
+        plain = round((maximum - 6 * 86.67 / 12 + rise / 12) * 100)
+        award = 0
+        for periods, most, (lower, higher, percent) in [
+            (1, plain + 8_667 - round(rise * 100), (292, 512, 63)),
+            (5, plain + 8_667, (293, 515, 63)),
+            (1, plain, (293, 515, 63)),
+            (5, plain, (335, 557, 55)),
+        ]:
+            allowance = (lower if housing else higher) if eligible else 0
+            above = max(round(net * 100) - allowance * 100, 0)
+            award += periods * max(most - (above * percent + 50) // 100, 0)
+        return max(maximum * 12 - award / 100, 0)
     return 12 * month(RULES[year])
 
 
@@ -85,9 +104,9 @@ def reductions(simulation, year):
 def test_a_lone_parent_in_2021_22():
     families = [(1_200, 1, 1, 12_000, region) for region in REGIONS]
     simulation = simulate(families, 2021)
-    np.testing.assert_allclose(reductions(simulation, 2021), 6_378.62, atol=0.01)
+    np.testing.assert_allclose(reductions(simulation, 2021), 6_379.25, atol=0.01)
     np.testing.assert_allclose(
-        simulation.calculate("uc_work_allowance", 2021)[::2], 7 * 293 + 5 * 335
+        simulation.calculate("uc_work_allowance", 2021)[::2], 292 + 6 * 293 + 5 * 335
     )
 
 
@@ -104,8 +123,10 @@ def test_around_each_allowance(year, rent):
     simulation = simulate(families, year)
     maximum = simulation.calculate("uc_maximum_amount", year)[::2]
     expected = [
-        reduction(year, net, children > 0, rent > 0, most / 12)
-        for (net, _, children, _, _), most in zip(families, maximum)
+        reduction(
+            year, net, children > 0, rent > 0, most / 12, april_rise(adults, children)
+        )
+        for (net, adults, children, _, _), most in zip(families, maximum)
     ]
     np.testing.assert_allclose(reductions(simulation, year), expected, atol=0.02)
 
@@ -135,8 +156,15 @@ def test_drawn_families(families, year):
     maximum = simulation.calculate("uc_maximum_amount", year)[::2]
     housing = simulation.calculate("uc_housing_costs_element", year)[::2] > 0
     expected = [
-        reduction(year, net, children > 0, has_housing, most / 12)
-        for (net, _, children, _, _), has_housing, most in zip(
+        reduction(
+            year,
+            net,
+            children > 0,
+            has_housing,
+            most / 12,
+            april_rise(adults, children),
+        )
+        for (net, adults, children, _, _), has_housing, most in zip(
             families, housing, maximum
         )
     ]
@@ -145,12 +173,104 @@ def test_drawn_families(families, year):
 
 def test_an_award_that_starts_with_the_lower_taper():
     """A single person of 40 with net earnings of 580 a month. The first six
-    periods have the uplift: 411.51 - 63% x 580 = 46.11. The seventh has a
-    maximum of 324.84, less than 365.40. The last five take off 55%, or 319,
-    and pay 5.84. In all 6 x 46.11 + 5 x 5.84 = 305.86."""
+    periods have the uplift: 409.89 - 63% x 580 = 44.49 in the first and 411.51 -
+    365.40 = 46.11 in the others. The seventh has a maximum of 324.84, less than
+    365.40. The last five take off 55%, or 319, and pay 5.84. In all 44.49 + 5 x
+    46.11 + 5 x 5.84 = 304.24."""
     simulation = simulate([(580, 1, 0, 0, region) for region in REGIONS], 2021)
     award = simulation.calculate("universal_credit", 2021)[::2]
-    np.testing.assert_allclose(award, 305.86, atol=0.01)
+    np.testing.assert_allclose(award, 304.24, atol=0.01)
+
+
+def test_four_children_and_earnings_just_above_the_allowance():
+    """Four children born before April 2017 and 518 a month. The maximum is 509.91
+    + 282.50 + 3 x 237.08 = 1,503.65, the first month 7.54 less. 63% of 6 is 3.78
+    in the first period and 63% of 3 is 1.89 in the next six; then nothing comes
+    off. 1,496.11 + 86.67 - 3.78 + 5 x (1,590.32 - 1.89) + 1,503.65 - 1.89 + 5 x
+    1,503.65 = 18,541.16."""
+    award = simulate([(518, 2, 4, 0, "LONDON")], 2021).calculate(
+        "universal_credit", 2021
+    )
+    assert award[0] == pytest.approx(18_541.16, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "claimants, child, home, expected",
+    [
+        ([{"age": 22}], None, {}, 1.28),
+        ([{"age": 22}, {"age": 23}], None, {}, 2.01),
+        ([{"age": 40}, {"age": 22}], None, {}, 2.54),
+        ([{"age": 40, "uc_limited_capability_for_WRA": True}], None, {}, 1.62 + 1.71),
+        (
+            [{"age": 40}],
+            {"age": 6, "is_disabled_for_benefits": True},
+            {},
+            1.62 + 1.25 + 0.64,
+        ),
+        (
+            [{"age": 40}],
+            {"age": 6, "dla_sc_category": "HIGHER"},
+            {},
+            1.62 + 1.25 + 2.12,
+        ),
+        (
+            [
+                {
+                    "age": 40,
+                    "uc_has_regular_and_substantial_caring_responsibilities": True,
+                }
+            ],
+            None,
+            {},
+            1.62 + 0.81,
+        ),
+        # The home also holds a grown child of the claimant, with no claim, whose
+        # contribution to the rent was 38p lower.
+        (
+            [{"age": 50}],
+            None,
+            {"tenure_type": "RENT_FROM_COUNCIL", "rent": 6_000},
+            1.62 - 0.38,
+        ),
+    ],
+)
+@pytest.mark.parametrize("year", [2020, 2021, 2022])
+def test_the_first_period_has_last_years_rates(claimants, child, home, expected, year):
+    """SI 2021/162 Sch 13 and art 33(3) against SI 2020/234 Sch 13."""
+    people = {
+        f"adult{i}": {"is_claimant_or_partner": True, **a}
+        for i, a in enumerate(claimants)
+    }
+    if child:
+        people["child"] = child
+    benunits = {"family": {"members": list(people), "would_claim_uc": True}}
+    if home:
+        people["grown"] = {"age": 26, "employment_income": 20_000}
+        benunits["other"] = {"members": ["grown"], "would_claim_uc": False}
+    households = {"home": {"members": list(people), "region": "WALES", **home}}
+
+    def dated(entities):
+        return {
+            name: {k: v if k == "members" else {year: v} for k, v in values.items()}
+            for name, values in entities.items()
+        }
+
+    simulation = Simulation(
+        situation={
+            "people": dated(people),
+            "benunits": dated(benunits),
+            "households": dated(households),
+        }
+    )
+    adjustment = simulation.calculate("uc_april_rates_adjustment", year)[0]
+    assert adjustment == pytest.approx(-expected if year == 2021 else 0, abs=0.001)
+
+
+def test_a_reform_of_the_years_rate_applies_from_april():
+    path = "gov.dwp.universal_credit.standard_allowance.amount.COUPLE_OLD"
+    reformed = simulate([(0, 2, 2, 0, "LONDON")], 2021, {path: {"2021": 600}})
+    adjustment = reformed.calculate("uc_april_rates_adjustment", 2021)
+    assert adjustment[0] == pytest.approx(-2 * 1.25, abs=0.001)
 
 
 def test_a_reform_of_the_year_applies_all_year():
@@ -164,19 +284,19 @@ def test_a_reform_of_the_year_applies_all_year():
     # 63% kept to the end of the year, as if the taper had not been cut.
     kept = {MEANS_TEST + "reduction_rate": {"2021": 0.63}}
     held = reductions(simulate(families, 2021, kept), 2021)
-    assert held[0] == pytest.approx(0.63 * (7 * 907 + 5 * 865), abs=0.02)
+    assert held[0] == pytest.approx(0.63 * (908 + 6 * 907 + 5 * 865), abs=0.02)
 
 
 def test_one_taper_all_year_still_meets_two_maximum_amounts():
     """With 63% kept all year, a single person of 40 with net earnings of 580 a
-    month has 46.11 in each of the six periods with the uplift, or 276.66, and
+    month has 44.49 + 5 x 46.11 = 275.04 in the six periods with the uplift, and
     nothing after it. The taper changes nothing without earnings: 4,600 a year
-    of Maternity Allowance, a twelfth each period and not rounded to the penny,
-    leaves 6 x 411.51 - 4,600 / 2 = 169.06 either way."""
+    of Maternity Allowance, or 383.33 a month, leaves (409.89 - 383.33) + 5 x
+    (411.51 - 383.33) = 167.46 either way."""
     kept = {MEANS_TEST + "reduction_rate": {"2021": 0.63}}
     families = [(580, 1, 0, 0, region) for region in REGIONS]
     award = simulate(families, 2021, kept).calculate("universal_credit", 2021)[::2]
-    np.testing.assert_allclose(award, 276.66, atol=0.01)
+    np.testing.assert_allclose(award, 275.04, atol=0.01)
     for reform in (None, kept):
         simulation = Simulation(
             situation={
@@ -190,12 +310,13 @@ def test_one_taper_all_year_still_meets_two_maximum_amounts():
             reform=reform,
         )
         award = simulation.calculate("universal_credit", 2021)
-        np.testing.assert_allclose(award, 169.06, atol=0.01)
+        np.testing.assert_allclose(award, 167.46, atol=0.01)
 
 
 def test_earnings_entered_for_people():
     """20,000 of pay leaves 17,262.16 after tax and National Insurance. The
-    maximum is 12 x (411.51 - 86.67 + 282.50 + 500) + 6 x 86.67 = 13,808.10."""
+    maximum is 12 x (324.84 + 282.50 + 500) + 6 x 86.67 = 13,808.10, less 1.62 +
+    1.25 in the first period."""
     year = 2021
     simulation = Simulation(
         situation={
@@ -220,12 +341,13 @@ def test_earnings_entered_for_people():
         }
     )
     net = 17_262.16 / 12
-    expected = 7 * 0.63 * (net - 293) + 5 * 0.55 * (net - 335)
-    assert expected == pytest.approx(8_086.38, abs=0.01)
+    assert net == pytest.approx(1_438.51, abs=0.005)
+    # 63% of 1,146.51 is 722.30 and of 1,145.51 721.67; 55% of 1,103.51 is 606.93.
+    expected = 722.30 + 6 * 721.67 + 5 * 606.93
     paid = simulation.calculate("uc_income_reduction", year)[0]
-    assert paid == pytest.approx(expected, abs=0.02)
+    assert paid == pytest.approx(expected, abs=0.01)
     award = simulation.calculate("universal_credit", year)[0]
-    assert award == pytest.approx(13_808.10 - 8_086.38, abs=0.02)
+    assert award == pytest.approx(5_718.26, abs=0.01)
 
 
 def test_income_above_the_limit_leaves_exactly_nothing():
@@ -266,13 +388,16 @@ def test_income_above_the_limit_leaves_exactly_nothing():
     "income, award, energy_payment",
     [
         # Net pay of 585 a month: 324.84 - 55% x 585 = 3.09 in December.
-        ({"employment_income": 7_020}, 273.21, 200),
-        # 650 a month: six periods of 411.51 - 409.50 = 2.01, none after them.
-        ({"employment_income": 7_800}, 12.06, 0),
+        ({"employment_income": 7_020}, 271.59, 200),
+        # 650 a month: 409.89 - 409.50 = 0.39, five of 2.01, none after them.
+        ({"employment_income": 7_800}, 10.44, 0),
         # 653.19 a month: 63% is 411.5097, to the penny all of 411.51.
         ({"employment_income": 7_838.28}, 0, 0),
-        # A pension of 400 a month: six periods of 11.51, none after them.
-        ({"private_pension_income": 4_800}, 69.06, 0),
+        # A pension of 324.84 a month: six times the uplift of 86.67, less 1.62,
+        # and none in December, to the penny.
+        ({"private_pension_income": 3_898.08}, 518.40, 0),
+        # A pension of 400 a month: 9.89, five periods of 11.51, none after them.
+        ({"private_pension_income": 4_800}, 67.44, 0),
         ({"employment_income": 7_800, "universal_credit": 12}, 12, 200),
     ],
 )
