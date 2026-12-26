@@ -372,3 +372,45 @@ def test_the_purchases_stay_plain_inputs(name):
     # The web app offers only plain inputs when a user adds a household fact.
     system = Simulation(situation=situation()).tax_benefit_system
     assert system.variables[name].is_input_variable()
+
+
+@pytest.mark.parametrize("later, charge", [({}, 0), ({2027: 4_000}, 1_000)])
+def test_first_home_withdrawal_ends_with_the_purchase(later, charge):
+    # ISA Regulations 1998 Schedule paras 5 and 6. The qualifying £10,000
+    # is exempt. Only a fresh ordinary withdrawal costs 25% of £4,000.
+    home = situation(
+        property_purchased={2026: True},
+        main_residence_value={2026: 200_000},
+        main_residential_property_purchased_is_first_home={2026: True},
+        main_residential_property_purchased_with_mortgage={2026: True},
+        main_residential_property_purchased_is_in_uk={2026: True},
+    )
+    home["people"]["adult"] = {
+        "age": {2026: 35},
+        "lifetime_isa_first_time_buyer": {2026: True},
+        "lifetime_isa_months_since_first_payment": {2026: 24},
+        "lifetime_isa_withdrawals": {2026: 10_000, **later},
+        "lifetime_isa_withdrawals_towards_first_home": {2026: 10_000},
+    }
+    simulation = Simulation(situation=home)
+    for year, expected in ((2026, 0), (2027, charge), (2028, 0)):
+        assert tax(simulation, year) == 0
+        assert (
+            simulation.calculate("lifetime_isa_withdrawal_charge", year)[0] == expected
+        )
+        gross = 10_000 if year == 2026 else later.get(year, 0)
+        assert simulation.calculate("lifetime_isa_withdrawals", year)[0] == gross
+        applied = simulation.calculate(
+            "lifetime_isa_withdrawals_towards_first_home", year
+        )
+        assert applied[0] == (10_000 if year == 2026 else 0)
+
+
+def test_dataset_withdrawals_still_carry_forward():
+    data = dataset(2026)
+    data.person["lifetime_isa_withdrawals"] = [10_000.0]
+    data.person["lifetime_isa_withdrawals_towards_first_home"] = [8_000.0]
+    simulation = Simulation(dataset=UKMultiYearDataset(datasets=[data]))
+    assert simulation.calculate("lifetime_isa_withdrawals", 2027)[0] == 10_000
+    applied = simulation.calculate("lifetime_isa_withdrawals_towards_first_home", 2027)
+    assert applied[0] == 8_000

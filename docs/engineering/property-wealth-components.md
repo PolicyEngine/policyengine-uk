@@ -227,12 +227,12 @@ need, such as `person_id`. It then counts as data, so a purchase in it carries
 forward. A simulation that takes another one's populations
 (`build_from_populations`) treats their purchases as that simulation does.
 
-A Lifetime ISA withdrawal (`lifetime_isa_withdrawals`) still carries forward,
-without the purchase that made it free of the 25% withdrawal charge. After a
-£10,000 withdrawal for a first home in 2026, the model charges £2,500 in 2027
-and in each later year in which the withdrawal is chargeable: while the investor
-is under 60 and not terminally ill. If the withdrawal happened once, enter
-`lifetime_isa_withdrawals` as 0 for 2027.
+In a household situation, enter both the gross Lifetime ISA withdrawal
+(`lifetime_isa_withdrawals`) and the part paid towards a first home
+(`lifetime_isa_withdrawals_towards_first_home`) for the year of withdrawal.
+The same period and data rules apply to both as to the three purchase inputs.
+A qualifying £10,000 withdrawal in 2026 leaves no withdrawal or charge in
+2027. Enter a later withdrawal separately, including any part used for a home.
 
 The current consumer paths below replace historical wheel file-and-line
 citations. Paths are relative to `policyengine_uk/variables/`.

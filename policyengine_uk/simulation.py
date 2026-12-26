@@ -403,15 +403,16 @@ def _detached_from(
     return detached
 
 
-# What a household bought in the year. Property transaction taxes are charged once
-# on a purchase, so in a simulation of a household situation it applies only to
-# the period it is entered for. In a dataset the buyers stand for each year's
-# buyers, so there it carries into later years like any other input (#3268).
-PROPERTY_PURCHASE_INPUTS = frozenset(
+# Purchases and Lifetime ISA withdrawals are transactions. In a household
+# situation each applies only to its entered period. In data the people
+# represent future buyers and savers too (#3268).
+ANNUAL_TRANSACTION_INPUTS = frozenset(
     {
         "additional_residential_property_purchased",
         "non_residential_property_purchased",
         "property_purchased",
+        "lifetime_isa_withdrawals",
+        "lifetime_isa_withdrawals_towards_first_home",
     }
 )
 
@@ -1220,11 +1221,11 @@ class Simulation(CoreSimulation):
         return stored * self._index_growth(column.uprating, source, period)
 
     def _entered_for_its_year(self, variable) -> bool:
-        # Whether the variable is a purchase that applies only to the period a
+        # Whether the variable is a transaction that applies only to the period a
         # household situation enters it for. A reform that gives the variable
         # a formula, or neutralizes it, decides its value itself.
         return (
-            variable.name in PROPERTY_PURCHASE_INPUTS
+            variable.name in ANNUAL_TRANSACTION_INPUTS
             and not _purchases_from_data(self)
             and variable.is_input_variable()
             and not variable.is_neutralized
@@ -1238,7 +1239,7 @@ class Simulation(CoreSimulation):
             self.check_purchase_start(variable, source.start)
 
     def check_purchase_start(self, variable, start) -> None:
-        """Refuse a purchase entered for a period that starts within a year."""
+        """Refuse a transaction entered for a period that starts within a year."""
         # Core reads an annual input from the first 1 January it covers, so a
         # purchase entered for June would be taxed in the next year. A model
         # year stands for the tax year that starts in it.
@@ -1248,13 +1249,13 @@ class Simulation(CoreSimulation):
             year = start.year - (start.month < 4)
             raise ValueError(
                 f"{variable.name} is an annual input, so enter it for a "
-                f"model year: {year} for a purchase from April {year} to "
+                f"model year: {year} for a transaction from April {year} to "
                 f"March {year + 1}. It was entered for a period that "
                 f"starts on {start}."
             )
 
     def _situation_purchase(self, variable, period):
-        # The purchase a household situation has for this year, or None to
+        # The transaction a household situation has for this year, or None to
         # leave the variable to Core. An input entered for several years
         # applies to each of them, also after a later input for one of them.
         if not self._entered_for_its_year(variable):
@@ -2836,7 +2837,7 @@ class Simulation(CoreSimulation):
 
         # A year with an entry of its own, or another household's, is answered
         # from storage, so check every entered period before Core looks there.
-        if variable_name in PROPERTY_PURCHASE_INPUTS:
+        if variable_name in ANNUAL_TRANSACTION_INPUTS:
             self._check_purchase_periods(
                 self.tax_benefit_system.get_variable(
                     variable_name, check_existence=True
