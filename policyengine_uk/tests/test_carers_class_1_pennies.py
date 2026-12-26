@@ -286,3 +286,71 @@ def test_entered_director_primary():
     assert sim.calculate("carers_allowance_earnings", 2022)[0] == pytest.approx(
         12258 - 120, abs=0.001
     )
+
+
+@pytest.mark.parametrize(
+    "year,pay,pension,ni,earnings,award",
+    [
+        # Weekly pay. £25.06 × 12% rounds to £3.01, £23 × 12% to £2.76.
+        (2015, 180.06 * 52, 6973.20, 3.01 * 52, 5720, 3229.20),
+        (2017, 180 * 52, 6367.92, 2.76 * 52, 6032.52, 0),
+        # Director status omitted. (£13,440 - £12,570) × 8%.
+        (2026, 13440, 5524.56, 69.60, 10608.12, 4495.40),
+        # Alternating pay and a midyear fall. Only the six £1,340
+        # months exceed £1,048. Each contributes £23.36.
+        (2026, 13440, 5524.56, sum([0, 23.36] * 6), 10537.56, 4495.40),
+        (2026, 13440, 5524.56, sum([23.36] * 6 + [0] * 6), 10537.56, 4495.40),
+    ],
+)
+def test_actual_payroll_deduction(year, pay, pension, ni, earnings, award):
+    sim = carer(
+        str(year),
+        employment_income=pay,
+        employee_pension_contributions=pension,
+        ni_class_1_employee=ni,
+    )
+    assert sim.calculate("carers_allowance_earnings", year)[0] == pytest.approx(
+        earnings, abs=0.001
+    )
+    assert sim.calculate("carers_allowance", year)[0] == pytest.approx(award, abs=0.001)
+
+
+@pytest.mark.parametrize(
+    "year,pension,earnings,award",
+    [
+        # Annual bands. (£13,440 - £9,568) × 12% = £464.64.
+        (2021, 5524.56, 10213.08, 0),
+        (2021, 12639.76, 6655.48, 3515.20),
+        (2021, 12637.68, 6656.52, 0),
+        # The 2023–24 director rate is 11.5% on £870.
+        (2023, 5524.56, 10577.67, 0),
+        # £69.60 in 2026–27. Weekly earnings £204 and £204.01.
+        (2026, 5524.56, 10608.12, 4495.40),
+        (2026, 5523.76, 10608.52, 0),
+    ],
+)
+def test_annual_director_deduction(year, pension, earnings, award):
+    sim = carer(
+        str(year),
+        employment_income=13440,
+        employee_pension_contributions=pension,
+        is_full_year_category_a_director=True,
+    )
+    assert sim.calculate("carers_allowance_earnings", year)[0] == pytest.approx(
+        earnings, abs=0.001
+    )
+    assert sim.calculate("carers_allowance", year)[0] == pytest.approx(award, abs=0.001)
+
+
+@pytest.mark.parametrize("pension,award", [(5524.56, 4495.40), (5523.60, 0)])
+def test_northern_ireland_keeps_modelled_ni(pension, award):
+    sim = carer(
+        "2026",
+        "NORTHERN_IRELAND",
+        employment_income=13440,
+        employee_pension_contributions=pension,
+    )
+    assert sim.calculate("carers_allowance_earnings", 2026)[0] == pytest.approx(
+        13440 - pension / 2 - (13440 - 241.73 * 52) * 0.08, abs=0.001
+    )
+    assert sim.calculate("carers_allowance", 2026)[0] == pytest.approx(award, abs=0.001)
