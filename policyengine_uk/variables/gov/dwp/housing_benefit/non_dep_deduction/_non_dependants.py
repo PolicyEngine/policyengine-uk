@@ -19,6 +19,23 @@ FAMILY_GROSS_INCOME_BENEFITS = [
 ]
 
 
+def student_money_received(person, period):
+    """The student grant and loan in a non-dependant's gross income. HB reg 74
+    and Welsh CTR Sch 6 para 5 use gross receipts, whether or not the
+    non-dependant is on Universal Credit. Include the grant once, before any
+    disregard. education_grants can describe the same payment. Only count loan
+    money actually received, never an undrawn maximum."""
+    grant = max_(0, person("student_grant_counted_for_benefits", period))
+    loan = max_(
+        0,
+        min_(
+            person("student_loans", period),
+            person("student_loan_counted_for_benefits", period),
+        ),
+    )
+    return grant + loan
+
+
 def non_dependant_weekly_gross_income(person, period, parameters, own_gross_income):
     """Calculate normal weekly gross income for the deduction bands. The council
     bands a claimant or partner on the couple's joint income (HB reg 74(4); CTR
@@ -38,6 +55,7 @@ def non_dependant_weekly_gross_income(person, period, parameters, own_gross_inco
     # claimant and partner unless is_uc_claimant names someone else.
     universal_credit = benunit.project(universal_credit_award(benunit, period))
     uc_claimant = person("is_uc_assessed_claimant", period)
+    own_income = own_income + student_money_received(person, period)
     couple_claims_universal_credit = person.benunit.any(
         uc_claimant & claimant_or_partner
     )
