@@ -283,7 +283,7 @@ def test_a_household_subset_of_data_reads_their_first_year():
 def test_a_raise_never_withdraws_a_situation_claimants_carried_loss():
     # A 2025 loss carried into 2026 is not a supplied 2026 loss, so it does
     # not enter the election, for a claimant as for anyone: they take the
-    # allowance at £1,000 and at £3,000 alike, and the raise adds its £2,000.
+    # allowance at £1,000 and at £3,000 alike.
     person = {
         "age": {2026: 40},
         "employment_income": {2026: 30_000},
@@ -295,10 +295,23 @@ def test_a_raise_never_withdraws_a_situation_claimants_carried_loss():
     raised = Simulation(
         situation=situation(person), reform={ALLOWANCE: {"2026": 3_000}}
     )
-    assert raised.calculate("uses_trading_allowance", 2026).tolist() == [True]
+    for simulation in (law, raised):
+        assert simulation.calculate("uses_trading_allowance", 2026).tolist() == [True]
+        # With no 2025 income to set the loss against (ITA 2007 s. 64), all
+        # £5,000 opens 2026 and comes off that year's profits of the trade
+        # (s. 83(3)).
+        assert simulation.calculate("loss_relief", 2026)[0] == pytest.approx(5_000)
+    # The raise cuts the 2026 profit from £5,000 to £3,000 (ITTOIA 2005
+    # s. 783AI). The loss covers either, so only the pay is taxed:
+    # (30,000 - 12,570) x 20% = 3,486.
+    assert law.calculate("income_tax", 2026)[0] == pytest.approx(3_486, abs=1)
     assert raised.calculate("income_tax", 2026)[0] == pytest.approx(
-        law.calculate("income_tax", 2026)[0] - 400, abs=1
+        law.calculate("income_tax", 2026)[0], abs=0.01
     )
+    # The raise instead leaves £2,000 more of the loss for later profits:
+    # 5,000 - 5,000 = 0 against 5,000 - 3,000 = 2,000 (s. 84).
+    assert law.calculate("loss_relief", 2027)[0] == pytest.approx(0, abs=0.01)
+    assert raised.calculate("loss_relief", 2027)[0] == pytest.approx(2_000)
 
 
 def core_simulation_over_a_claimant_frame():
