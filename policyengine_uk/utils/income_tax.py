@@ -94,6 +94,16 @@ def personal_allowance_before_election(person, period, parameters, *, ani=None):
     ) + extra_allowance_born_before_1938(person, period, parameters, ani=ani)
 
 
+def ordinary_profit_relief(person, period, parameters):
+    """S. 55B(6) cuts the giver's s. 35 allowance even where the benefit
+    does not allow the recipient's Chapter 3A tax reduction."""
+    ordinary = parameters(period).gov.hmrc.income_tax.allowances.personal_allowance
+    given = statutory_marriage_allowance_value(
+        person, "marriage_allowance_relinquished", period
+    )
+    return max_(0, ordinary.amount - given)
+
+
 def age_allowance_affects_profit_tax(person, period, parameters):
     """Identify traders whose own allowance or spouse's election can change."""
     if (

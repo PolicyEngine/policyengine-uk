@@ -359,3 +359,48 @@ def test_supplied_profit_tax_is_not_adjusted():
         "income_support_applicable_income",
     ):
         assert values(sim, name) == pytest.approx([12_000 - 280 - 260], abs=0.01)
+
+
+def trading_tenants(families, rent, nation="ENGLAND", **options):
+    sim = simulate(2015, [(nation, [family]) for family in families], **options)
+    sim.set_input("tenure_type", 2015, ["RENT_FROM_COUNCIL"] * len(families))
+    sim.set_input("rent", 2015, [rent] * len(families))
+    sim.set_input("council_tax", 2015, [4_500] * len(families))
+    return sim
+
+
+@pytest.mark.parametrize("nation", ["ENGLAND", "WALES"])
+def test_trader_giving_marriage_allowance(nation):
+    def couple(profit, pension=0, rent=0):
+        return [
+            pensioner(
+                self_employment_income=profit, would_claim_marriage_allowance=True
+            ),
+            pensioner(
+                pension,
+                age=72,
+                property_income=rent,
+                would_claim_marriage_allowance=True,
+            ),
+        ]
+
+    sim = trading_tenants(
+        [couple(10_000, 15_000), couple(10_000, rent=20_000), couple(10_600, 14_000)],
+        14_000,
+        nation,
+    )
+    # S. 55B(6) leaves £9,540 against profit for PC and HB, £9,600
+    # for CTR. The partner gets £212 off their pension tax.
+    assert values(sim, "pension_credit_self_employment_deductions")[
+        ::2
+    ] == pytest.approx([92, 92, 212])
+    assert values(sim, "council_tax_reduction_tax_deduction") == pytest.approx(
+        [80 + 668, 80, 200 + 468]
+    )
+    assert values(sim, "pension_credit_income") == pytest.approx(
+        [25_000 - 92 - 668 - 520, 10_000 - 92 - 520, 24_600 - 212 - 468 - 520]
+    )
+    assert values(sim, "pension_credit")[1] == pytest.approx(2_616.20, abs=0.01)
+    assert values(sim, "housing_benefit")[::2] == pytest.approx(
+        [6_974.54, 7_182.54], abs=0.01
+    )

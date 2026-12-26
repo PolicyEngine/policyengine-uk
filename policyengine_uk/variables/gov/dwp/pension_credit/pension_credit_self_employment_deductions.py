@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.class_2 import class_2_liable
 from policyengine_uk.utils.income_tax import (
     age_allowance_affects_profit_tax,
+    ordinary_profit_relief,
     personal_reliefs_for_income_tax,
 )
 
@@ -64,14 +65,13 @@ class pension_credit_self_employment_deductions(Variable):
         )
         # CER reg 14(1) named ss. 257(1), 257A(1) and 259 in 2015-16.
         # Where the higher allowance affects either spouse, use the
-        # ordinary allowance before either side of a transfer. SI 2016/267
+        # ordinary allowance after the giver's cut. SI 2016/267
         # added Chapter 3A only from 6 April 2016.
         affected = age_allowance_affects_profit_tax(person, period, parameters)
         if affected.any():
-            allowance = parameters(
-                period
-            ).gov.hmrc.income_tax.allowances.personal_allowance
-            reliefs = where(affected, allowance.amount, reliefs)
+            reliefs = where(
+                affected, ordinary_profit_relief(person, period, parameters), reliefs
+            )
         notional_tax = max_(
             0,
             basic_rate * max_(0, profit - reliefs)

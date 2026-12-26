@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import (
     age_allowance_affects_profit_tax,
     first_extended_scottish_threshold,
+    ordinary_profit_relief,
     supplied_tax_input,
 )
 from policyengine_uk.utils.part_2_tax import calculated_tax
@@ -430,7 +431,7 @@ def legacy_applicable_income_tax(
     if traders.any() and supplied_tax_input(person, deduction, period) is None:
         income_tax = parameters(period).gov.hmrc.income_tax
         notional = income_tax.rates.uk.rates[0] * max_(
-            0, profit - income_tax.allowances.personal_allowance.amount
+            0, profit - ordinary_profit_relief(person, period, parameters)
         )
         affected = members & person.benunit.any(traders) & ~use_report
         profit_adjustment = where(
