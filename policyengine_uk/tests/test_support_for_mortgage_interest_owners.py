@@ -234,3 +234,103 @@ def test_working_school_leaver_in_owner_family(age):
         SMI + "non_dependant_deductions", 2026
     ).item() == pytest.approx(52 * 131.45, abs=0.001)
     assert sim.calculate(SMI + "loan", 2026).item() == 0
+
+
+@pytest.mark.parametrize(
+    "region, debt, age, assessment, expected",
+    [
+        ("SOUTH_EAST", 26_000, 23, False, 0),
+        ("SOUTH_EAST", 57_000, 23, False, 241.60),
+        ("SOUTH_EAST", 200_000, 23, False, 1_474.77),
+        ("NORTHERN_IRELAND", 26_000, 23, False, 0),
+        ("NORTHERN_IRELAND", 57_000, 23, False, 500.06),
+        ("NORTHERN_IRELAND", 200_000, 23, False, 3_052.43),
+        ("SOUTH_EAST", 26_000, 23, True, 224.21),
+        ("SOUTH_EAST", 26_000, 24, False, 0),
+        ("SOUTH_EAST", 26_000, 24, True, 224.21),
+        ("SOUTH_EAST", 26_000, 25, True, 0),
+    ],
+)
+def test_esa_owner_before_uc_migration(region, debt, age, assessment, expected):
+    # max(0, debt × 3.66% less £20.40 × 52 unless exempt) × 86 or 178 / 365.
+    owner = esa_family("owner", 50, debt)
+    adult = esa_family("adult", age, assessment=assessment)
+    assert loans([owner, adult], [["owner", "adult"]], region=region)[
+        0
+    ] == pytest.approx(expected, abs=0.01)
+
+
+def esa_family(name, age, debt=0, assessment=False):
+    return (
+        name,
+        age,
+        debt,
+        {"esa_income_reported": 3700, "smi_esa_assessment_phase": assessment},
+        {
+            "would_claim_uc_at_legacy_closure": not debt,
+            "claimant_or_partner_esa_income": 3700,
+            "esa_income": 3700,
+        },
+    )
+
+
+def test_esa_owner_two_adults_moving_to_uc():
+    families = [
+        esa_family("owner", 50, 200_000),
+        esa_family("a", 23),
+        esa_family("b", 24),
+    ]
+    # (£7,320 - 2 × £1,060.80) × 86 / 365.
+    assert loans(families, [["owner", "a", "b"]])[0] == pytest.approx(
+        1_224.83, abs=0.01
+    )
+
+
+def test_esa_owner_and_pension_credit_co_owner_at_closure():
+    # Only the ESA owner loses half the weekly £20.40 before closure.
+    families = [esa_family("owner", 50, 200_000), PC, esa_family("adult", 23)]
+    assert loans(families, [["owner", "pc", "adult"]])[:2] == pytest.approx(
+        [1_599.74, 7_320], abs=0.01
+    )
+
+
+def test_esa_owner_claiming_uc_at_closure():
+    owner = esa_family("owner", 50, 200_000)
+    owner[4]["would_claim_uc_at_legacy_closure"] = True
+    assert loans([owner, esa_family("adult", 23)], [["owner", "adult"]])[
+        0
+    ] == pytest.approx(7_320, abs=0.01)
+
+
+@pytest.mark.parametrize("year, expected", [(2025, 6_298.20), (2027, 0)])
+def test_esa_owner_outside_closure_year(year, expected):
+    families = [esa_family("owner", 50, 200_000), esa_family("adult", 23)]
+    assert loans(families, [["owner", "adult"]], year)[0] == pytest.approx(
+        expected, abs=0.01
+    )
+
+
+def test_partner_is_not_a_non_dependant_at_esa_closure():
+    sim = Simulation(
+        situation={
+            "people": {
+                "owner": {
+                    "is_claimant_or_partner": {2026: True},
+                    "age": {2026: 50},
+                    "esa_income_reported": {2026: 3700},
+                },
+                "partner": {"is_claimant_or_partner": {2026: True}, "age": {2026: 23}},
+            },
+            "benunits": {
+                "couple": {
+                    "members": ["owner", "partner"],
+                    "would_claim_uc": {2026: False},
+                    "would_claim_uc_at_legacy_closure": {2026: False},
+                    "claimant_or_partner_esa_income": {2026: 3700},
+                    SMI + "loan_capital": {2026: 26_000},
+                }
+            },
+            "households": {"home": {"members": ["owner", "partner"]}},
+        }
+    )
+    assert sim.calculate(SMI + "loan", 2026).item() == pytest.approx(224.21, abs=0.01)
