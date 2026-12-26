@@ -250,6 +250,36 @@ ENACTED_SAVINGS_RATE = {
 
 
 @pytest.mark.parametrize(
+    "reform, expected",
+    [(None, [7_700, 2_880]), (ENACTED_SAVINGS_RATE, [7_100, 2_640])],
+)
+def test_2027_savings_rates_with_full_and_partial_starting_bands(reform, expected):
+    # £1,000 on wages less £500 relief, plus £30,000 of taxable interest.
+    # £200 on wages less £200 relief, plus £17,000 - £4,000 - £1,000
+    # of interest. Budget 2026 assumes 24%, FA 2026 s. 5 enacts 22%.
+    homes = [
+        [{WAGES: 17_570, INTEREST: 31_000, AT_SOURCE: 2_500}],
+        [{WAGES: 13_570, INTEREST: 17_000, AT_SOURCE: 1_000}],
+    ]
+    assert tax(2027, homes, reform=reform) == pytest.approx(expected, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "election, expected",
+    [(None, [748, 251.80]), (True, [748, 251.80]), (False, [1_000, 0])],
+)
+def test_marriage_allowance_with_one_pound_of_unused_allowance(election, expected):
+    # ITA 2007 ss. 55B–55C. The £252 reduction costs the spouse
+    # (£1,260 - £1) × 20%. The model elects for a saving of 20p
+    # unless the couple supplies its actual choice.
+    spouse = {WAGES: 12_569}
+    if election is not None:
+        spouse["makes_marriage_allowance_election"] = election
+    couple = [{**SAVER, AT_SOURCE: 5_000}, spouse]
+    assert tax(2026, [couple]) == pytest.approx(expected, abs=0.01)
+
+
+@pytest.mark.parametrize(
     "year, reform, bill",
     [
         (2026, None, 1_960.33),
