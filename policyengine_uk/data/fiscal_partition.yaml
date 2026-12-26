@@ -1394,6 +1394,13 @@ spending_heads:
     report_group: child_and_family_benefits
     totals: [gov_spending, household_benefits]
     sign: nonnegative
+  - id: young_carer_grant
+    label: Young Carer Grant
+    variable: young_carer_grant
+    entity: person
+    report_group: disability_and_carers_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
   - id: child_winter_heating_payment
     label: Child Winter Heating Payment
     variable: child_winter_heating_payment
