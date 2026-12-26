@@ -44,9 +44,12 @@ class carer_additional_person_payment(Variable):
         # Allow £1 for rounding when checking whether constant overlap fits.
         # Compare in the stored payment dtype so an exact £1 excess fits.
         limit = np.asarray(annual_net + 1, dtype=paid.dtype)
-        constant = (net_rate > 0) & (paid <= limit)
+        # Only a State Pension runs all year at one weekly amount.
+        pension = person("carer_support_payment_overlapping_state_pension", period)
+        steady = overlap <= pension
+        constant = steady & (net_rate > 0) & (paid <= limit)
         estimated = paid / where(constant, net_rate, safe_rate)
-        full_award = (gross == full) & (paid == gross - overlap)
+        full_award = steady & (gross == full) & (paid == gross - overlap)
         estimated = where(
             (gross > 0) & (gross < full),
             gross / safe_rate,
