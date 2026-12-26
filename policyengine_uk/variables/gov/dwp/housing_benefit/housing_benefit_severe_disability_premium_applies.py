@@ -59,7 +59,7 @@ class housing_benefit_severe_disability_premium_applies(Variable):
         # for adoption is not a non-dependant either (reg 3(2)(c) with reg
         # 21(3)).
         young_person = person(
-            "is_child_or_young_person_for_legacy_benefits", period
+            "is_child_or_young_person_for_housing_benefit", period
         ) | person("is_child_or_young_person_placed_with_family", period)
         in_unit = person("is_benefit_unit_non_dependant_for_legacy_benefits", period)
         within = benunit.any(adult_non_dependant & in_unit & ~young_person)

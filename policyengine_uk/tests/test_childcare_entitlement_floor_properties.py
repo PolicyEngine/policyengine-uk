@@ -45,7 +45,7 @@ randomly drawn families, each simulated twice (eligible and not):
    2025: two-year-olds qualify from April 2024 and children from nine months
    from September 2024 (SI 2023/1330 reg 2). No child gets more hours than it
    uses. These bounds are written from the law, not read from the model's
-   parameters; annual simulations still evaluate the schedule at January.
+   parameters, and applied to each of the year's terms.
 9. No term gets both universal and targeted hours at baseline. A child can
    receive both programmes in different terms of a transition year; its base
    floor is still at most 15 hours in each week (guidance A1.4).
@@ -241,6 +241,21 @@ def split(values, families, n_copies):
     return out
 
 
+def working_parent_law(born, start):
+    """The minimum age in months and the weekly hours for a term, from the
+    law: three until 31 March 2024, two to 31 August 2024 and nine months
+    after that (SI 2023/1330 reg 2(5)), with 15 hours under three until 31
+    August 2025 and 30 otherwise (regs 1(2)(b) and 2(8)(a))."""
+    if start < date(2024, 4, 1):
+        minimum = 36
+    elif start < date(2024, 9, 1):
+        minimum = 24
+    else:
+        minimum = 9
+    three = months_later(born, 36) < start
+    return minimum, 30 if three or start >= date(2025, 9, 1) else 15
+
+
 def reference_terms(c, f, year, eligible):
     """Independent calendar allocation, without implementation term helpers.
 
@@ -252,8 +267,6 @@ def reference_terms(c, f, year, eligible):
     born = born_on(c["age"], year)
     starts = year_terms(year)
     school_count = round(3 * before_school(c, year))
-    minimum = p.extended_childcare_entitlement.young_child_minimum_age
-    working_birthday = months_later(born, round(12 * minimum))
     universal_birthday = months_later(
         born, round(12 * p.universal_childcare_entitlement.age.min)
     )
@@ -268,14 +281,11 @@ def reference_terms(c, f, year, eligible):
                 amount = float(next_amount)
         return amount
 
-    weekly_working = min(
-        float(p.extended_childcare_entitlement.hours.calc(max(c["age"], minimum))),
-        c["hours_used"],
-        f["cap"],
-    )
     rows = []
     for index, start in enumerate(starts):
         school = index < school_count
+        minimum_months, weekly_hours = working_parent_law(born, start)
+        weekly_working = min(weekly_hours, c["hours_used"], f["cap"])
         universal = (
             f["england"]
             and c["age"] < p.universal_childcare_entitlement.age.max
@@ -295,7 +305,7 @@ def reference_terms(c, f, year, eligible):
             and c["age"] < 5
             and not c["looked_after"]
             and school
-            and working_birthday < start
+            and months_later(born, minimum_months) < start
         )
         u = (
             min(
@@ -334,6 +344,7 @@ def reference_terms(c, f, year, eligible):
             {
                 "school": school,
                 "universal": universal,
+                "max_hours": (weekly_hours if eligible else 15) * WEEKS / 3,
                 "rate": rate,
                 "floor": floor,
                 "total": max(floor, w * rate),
@@ -383,9 +394,10 @@ def assert_statutory_bounds(c, f, instant, eligible, child_values):
     measure when a birthday changes its funding band during the year.
     """
     rows = reference_terms(c, f, int(instant[:4]), eligible)
-    annual_limit = statutory_max_hours(c, instant, eligible)
-    hourly_limit = min(annual_limit, WEEKS * max(c["hours_used"], 0)) / 3
-    maximum_value = sum(row["rate"] * hourly_limit for row in rows if row["school"])
+    used = WEEKS * max(c["hours_used"], 0) / 3
+    maximum_value = sum(
+        row["rate"] * min(row["max_hours"], used) for row in rows if row["school"]
+    )
     context = (instant, f, c, eligible, child_values)
     assert funded(child_values) <= maximum_value + 0.02, context
     # Baseline base programmes cannot overlap in a term. Positive annual
@@ -402,7 +414,7 @@ def assert_statutory_bounds(c, f, instant, eligible, child_values):
     extra_maximum = sum(
         row["rate"]
         * max(
-            annual_limit / 3
+            row["max_hours"]
             - (UNIVERSAL_OR_TARGETED_MAX_HOURS / 3 if row["universal"] else 0),
             0,
         )
@@ -442,6 +454,8 @@ def test_statutory_maximum_at_rollout_boundaries(instant, age, limit):
     "instant, age, weekly_hours",
     [
         ("2024-04-01", 2, 15),
+        ("2024-08-31", 1, 0),
+        ("2024-09-01", 0.75, 15),
         ("2024-09-01", 2, 15),
         ("2025-08-31", 1, 15),
         ("2025-08-31", 2, 15),
@@ -456,10 +470,8 @@ def test_working_parent_hours_schedule_at_rollout_boundaries(
 ):
     """Check source dates before the model annualises its parameter tree.
 
-    Annual simulations evaluate January; the processed tree therefore retains
-    15 hours throughout 2025. The source scale keeps September's 30-hour change.
-    The existing age schedule models the September 2024 expansion to
-    nine-month-olds from January 2025; changing that approximation is separate.
+    The scale keeps the days on which the law changed the hours, and each term
+    reads the value in force when it begins.
     """
     hours_scale = load_parameter_file(
         str(
