@@ -122,3 +122,42 @@ class pension_credit_income(Variable):
         # Schedule VI earnings disregards (reg. 17(9)).
         earnings_disregard = benunit("pension_credit_earnings_disregard", period)
         return max_(0, total - deductions - earnings_disregard)
+
+
+def capital_after_class_3_exclusion(benunit, period, applicable):
+    """Keep the family's financial report when Class 3 ends a PC award.
+
+    Positive gross reports are not generally overrides for council valuations.
+    Identify the change of assessment without duplicating the entitlement
+    rules: hold total NI fixed and test receipt with no Class 3 identified.
+    Only the ownership information carries over, not the PC valuation.
+    """
+    report = benunit("benunit_reported_capital", period)
+    candidates = applicable & np.isfinite(report) & (report >= 0)
+    if not candidates.any():
+        return candidates
+    person = benunit.members
+    paid = person("ni_class_3", period)
+    candidates &= benunit.any((paid > 0) & person("is_claimant_or_partner", period))
+    if not candidates.any():
+        return candidates
+    candidates &= benunit("would_claim_pc", period) & (
+        benunit("pension_credit", period) == 0
+    )
+    if not candidates.any():
+        return candidates
+
+    simulation = benunit.simulation
+    name = "pension_credit_with_total_ni"
+    while name in simulation.branches or name == simulation.branch_name:
+        name += "_"
+    total = person("national_insurance", period)
+    branch = simulation.get_branch(name)
+    try:
+        branch.set_input("national_insurance", period, total)
+        branch.set_input("ni_class_3", period, np.zeros_like(paid))
+        return candidates & (
+            branch.populations["benunit"]("pension_credit", period) > 0
+        )
+    finally:
+        simulation.branches.pop(name, None)

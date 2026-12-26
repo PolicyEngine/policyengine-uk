@@ -367,3 +367,134 @@
     housing_benefit_applicable_income: [8000, 8000, 8000, 8000, 7850, 7850, 7950, 8000]
     income_support_applicable_income: [8000, 8000, 8000, 8000, 7850, 7850, 7950, 8000]
     council_tax_reduction_tax_deduction: [0, 0, 0, 0, 150, 150, 50, 0]
+
+- name: Welsh pensioner leaving Savings Credit with 16001 reported only by the family
+  # £14,100 less £306 tax plus £52 per £500 or part above £10,000.
+  # At £16,000 HB is £7,800 less 65% of (£14,418 - £244.40 x 52).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 80
+    state_pension: 14100
+    ni_class_3: 907.40
+    benunit_reported_capital: 16001
+    would_claim_pc: true
+    would_claim_uc: false
+    claims_all_entitled_benefits: true
+    region: WALES
+    country: WALES
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 7800
+    council_tax: 2000
+    tv_licence_required: true
+    would_evade_tv_licence_fee: false
+    would_receive_warm_home_discount: true
+  output:
+    pension_credit_income: 14470
+    savings_credit: 0
+    housing_benefit_assessable_capital: 16001
+    council_tax_reduction_assessable_capital: 16001
+    housing_benefit: 0
+    simulated_council_tax_reduction_benunit: 0
+    tv_licence: 174.50
+    warm_home_discount: 0
+
+- name: Welsh pensioner leaving Savings Credit with 16000 reported only by the family
+  # £14,100 less £306 tax plus £52 per £500 or part above £10,000.
+  # At £16,000 HB is £7,800 less 65% of (£14,418 - £244.40 x 52).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 80
+    state_pension: 14100
+    ni_class_3: 907.40
+    benunit_reported_capital: 16000
+    would_claim_pc: true
+    would_claim_uc: false
+    claims_all_entitled_benefits: true
+    region: WALES
+    country: WALES
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 7800
+    council_tax: 2000
+    tv_licence_required: true
+    would_evade_tv_licence_fee: false
+    would_receive_warm_home_discount: true
+  output:
+    pension_credit_income: 14418
+    savings_credit: 0
+    housing_benefit_assessable_capital: 16000
+    council_tax_reduction_assessable_capital: 16000
+    housing_benefit: 6689.02
+
+- name: Welsh pensioner leaving Savings Credit with 16001 also in household savings
+  # £14,100 less £306 tax plus £52 per £500 or part above £10,000.
+  # At £16,000 HB is £7,800 less 65% of (£14,418 - £244.40 x 52).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 80
+    state_pension: 14100
+    ni_class_3: 907.40
+    benunit_reported_capital: 16001
+    savings: 16001
+    would_claim_pc: true
+    would_claim_uc: false
+    claims_all_entitled_benefits: true
+    region: WALES
+    country: WALES
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 7800
+    council_tax: 2000
+    tv_licence_required: true
+    would_evade_tv_licence_fee: false
+    would_receive_warm_home_discount: true
+  output:
+    pension_credit_income: 14470
+    savings_credit: 0
+    housing_benefit_assessable_capital: 16001
+    council_tax_reduction_assessable_capital: 16001
+    housing_benefit: 0
+    simulated_council_tax_reduction_benunit: 0
+    tv_licence: 174.50
+    warm_home_discount: 0
+
+- name: A pensioner's capital does not belong half to an adult child when Savings Credit ends
+  period: 2025
+  input:
+    people:
+      tenant: {age: 80, state_pension: 14100, ni_class_3: 907.40, is_household_head: true}
+      child: {age: 32, is_household_head: false}
+    benunits:
+      older: {members: [tenant], benunit_reported_capital: 16001, would_claim_pc: true, would_claim_uc: false, claims_all_entitled_benefits: true}
+      younger: {members: [child], benunit_reported_capital: 0, would_claim_uc: false}
+    households:
+      home: {members: [tenant, child], country: WALES, region: WALES, savings: 16001, tenure_type: RENT_FROM_COUNCIL, rent: 7800}
+  output:
+    benunits:
+      older:
+        savings_credit: 0
+        housing_benefit_assessable_capital: 16001
+        housing_benefit: 0
+
+- name: The independent assessments still value property and deduct its secured debt
+  # £15,000 financial report plus 90% of £2,000 less £800 secured on it.
+  # The £15,000 cash is already in the report.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 80
+    state_pension: 14100
+    ni_class_3: 907.40
+    benunit_reported_capital: 15000
+    savings: 15000
+    other_residential_property_value: 2000
+    other_residential_property_secured_debt: 800
+    would_claim_pc: true
+    would_claim_uc: false
+    region: WALES
+    country: WALES
+  output:
+    savings_credit: 0
+    housing_benefit_assessable_capital: 16000
+    council_tax_reduction_assessable_capital: 16000

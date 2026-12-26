@@ -2,8 +2,12 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.capital_valuation import (
     exact_amount,
     round_to_penny,
-    valued_capital,
+    household_capital_amounts,
+    valued_household_sources,
     valued_person_capital,
+)
+from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_income import (
+    capital_after_class_3_exclusion,
 )
 
 
@@ -26,7 +30,10 @@ class housing_benefit_assessable_capital(Variable):
         "allocating the remainder. The formula allocates the unidentified household "
         "remainder by claimant and partner counts; children and young persons add no "
         "weight. For savings credit alone, it uses the Pension Credit capital "
-        "assessment. For a family on Universal Credit, Income Support, income-based "
+        "assessment. When excluding Class 3 ends Pension Credit, the family’s "
+        "financial report replaces the financial proxies, with property valued "
+        "and allocated separately under Housing Benefit rules. For a family on "
+        "Universal Credit, Income Support, income-based "
         "Jobseeker's Allowance or income-related Employment and Support Allowance "
         "(housing_benefit_on_passporting_benefit), and for a pension-age family "
         "receiving a guarantee credit (the guarantee credit passport), it returns "
@@ -52,7 +59,12 @@ class housing_benefit_assessable_capital(Variable):
             "housing_benefit_pension_age_regulations_apply", period
         )
         p = parameters(period).gov.dwp.housing_benefit.means_test.capital
-        household_capital = valued_capital(benunit, period, parameters, p)
+        household = benunit.household
+        group = household.reference_entity
+        amounts = household_capital_amounts(group, period, parameters, p)
+        household_capital = household.transform_and_bubble_up(
+            valued_household_sources(group, period, p, amounts)
+        )
         claimant_or_partner = person("is_claimant_or_partner", period)
         person_capital = valued_person_capital(
             benunit, period, parameters, p, claimant_or_partner
@@ -71,6 +83,29 @@ class housing_benefit_assessable_capital(Variable):
             / claimant_partner_divisor,
             0,
         )
+        independent = household_capital_proxy + person_capital
+        use_report = capital_after_class_3_exclusion(
+            benunit, period, pension_age_regulations
+        )
+        if use_report.any():
+            # The family report covers investments and ISAs, but no property.
+            property_sources = parameters(
+                period
+            ).gov.dwp.pension_credit.income.capital.property_sources
+            property_amounts = {
+                key: value for key, value in amounts.items() if key in property_sources
+            }
+            property_pool = household.transform_and_bubble_up(
+                valued_household_sources(group, period, p, property_amounts)
+            )
+            independent = where(
+                use_report,
+                exact_amount(benunit("benunit_reported_capital", period))
+                + property_pool
+                * benunit_claimants_and_partners
+                / claimant_partner_divisor,
+                independent,
+            )
         # SI 2006/214 reg 27(6) (NI: SR 2006/406 reg 25(6)): where the award of
         # Pension Credit is savings credit only, the Secretary of State's
         # calculation of capital is used, and the £16,000 limit applies to it.
@@ -84,7 +119,7 @@ class housing_benefit_assessable_capital(Variable):
         capital = where(
             savings_credit_only,
             exact_amount(benunit("pension_credit_assessable_capital", period)),
-            household_capital_proxy + person_capital,
+            independent,
         )
         # Guarantee Credit passport: SI 2006/214 reg 26 (NI: SR 2006/406
         # reg 24) disregards the whole of the capital and income of a
