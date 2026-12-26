@@ -3300,7 +3300,7 @@ and the start date were read in the law.
 
 **Limits to note.**
 
-- One row covers every failure of the same tax with the same sum, so add them together.
+- Some rows cover several failures with the same sum, such as the £250 Landfill Tax and Aggregates Levy penalties, so add the failures together. Climate Change Levy has two £250 rows: late returns and payments, and other failures.
 - The daily UK ETS and CORSIA penalties run from the day of the regulator's initial notice. Where the law sets a most, the row's description gives the most days to enter for one failure.
 - The Vehicle Emissions Trading Schemes daily penalty for an unpaid payment is two rows that add: £750 a day, and 0.75% a day of the payment.
 - Landfill Tax and Aggregates Levy rows cover only the nations where the tax is charged now. A firm in Scotland or Wales could owe these penalties for earlier years, and the rows read 0 for it.
