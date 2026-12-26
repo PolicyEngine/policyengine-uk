@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.supplied_inputs import supplied_by
+from policyengine_uk.utils.supplied_inputs import supplied_by, supplied_input
 from policyengine_uk.variables.household.demographic.geography import Region
 import numpy as np
 
@@ -10,6 +10,18 @@ class MaintenanceLoanLivingArrangement(Enum):
     AWAY_IN_LONDON = "Living away from home and studying in London"
 
 
+def can_use_parent_evidence(person, period):
+    # Remove the earnings guard with #3711. While the assessment counts
+    # student earnings, lowering the rate can make the error larger.
+    england = person("maintenance_loan_in_england_system", period)
+    if supplied_input(person, "maintenance_loan_household_income", period) is not None:
+        return england
+    earnings = (person("taxable_employment_income", period) > 0) | (
+        person("taxable_self_employment_income", period) > 0
+    )
+    return england & ~(earnings & (person("net_income", period) > 0))
+
+
 class maintenance_loan_living_arrangement(Variable):
     value_type = Enum
     possible_values = MaintenanceLoanLivingArrangement
@@ -18,8 +30,13 @@ class maintenance_loan_living_arrangement(Variable):
     label = "Maintenance loan living arrangement"
     documentation = (
         "Student Finance England living-arrangement category. "
-        "By default this is proxied from current household composition and region, "
-        "but it can be set explicitly in simulations."
+        "Students listed as children in their parents' benefit unit live at home. "
+        "For students in their own unit, enter LIVING_WITH_PARENTS each year "
+        "if the home is rented, the parents are over 35 years older, or the "
+        "student has a partner or child. Otherwise the model estimates residence "
+        "from household composition and region. While student earnings count "
+        "towards assessed income, the previous residence proxy still applies "
+        "to earners unless assessed household income is supplied."
     )
     definition_period = YEAR
 
@@ -46,6 +63,14 @@ class maintenance_loan_living_arrangement(Variable):
             & np.logical_not(is_couple)
             & np.logical_not(is_parent)
             & np.logical_not(is_renting)
+        )
+        # Regulation 90(1)(a). A couple can be the student's parents.
+        claimant = person("is_claimant_or_partner", period)
+        in_parents_unit = ~claimant & person.benunit.any(claimant)
+        living_with_parents_proxy |= (
+            in_higher_education
+            & in_parents_unit
+            & can_use_parent_evidence(person, period)
         )
         away_in_london = region == Region.LONDON
 
