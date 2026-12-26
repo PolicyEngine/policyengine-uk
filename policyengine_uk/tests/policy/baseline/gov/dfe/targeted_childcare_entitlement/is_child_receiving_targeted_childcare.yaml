@@ -25,14 +25,26 @@
   output:
     is_child_receiving_targeted_childcare: false
 
-- name: Child age 3 with positive entitlement - ineligible due to age
+- name: Child who turned 3 before the year's first term - ineligible due to age
   period: 2025
   input:
     person:
       age: 3
+      date_of_birth: 20220331
       targeted_childcare_entitlement: 2500
   output:
     is_child_receiving_targeted_childcare: false
+
+# Born on 1 April 2022, it keeps its targeted place for the summer term.
+- name: Child who turns 3 on the first day of the summer term - eligible
+  period: 2025
+  input:
+    person:
+      age: 3
+      date_of_birth: 20220401
+      targeted_childcare_entitlement: 2500
+  output:
+    is_child_receiving_targeted_childcare: true
 
 - name: Child age 1 with positive entitlement - ineligible due to age
   period: 2025

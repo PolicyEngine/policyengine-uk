@@ -1,0 +1,26 @@
+"""Throwaway: named households, printed for either version."""
+import sys, warnings; warnings.filterwarnings("ignore")
+from policyengine_uk import Simulation
+T, U, W = "targeted_childcare_entitlement", "universal_childcare_entitlement", "extended_childcare_entitlement_total_per_child"
+E = "extended_childcare_entitlement_per_child"; Q = "extended_childcare_entitlement_qualifying_child"
+def run(tag, year, born, pay=40_000, extra=None, sib=None, adults=1, bu=None, **inp):
+    def k(b, d):
+        m, dd = b // 100 % 100, b % 100
+        return {x: {year: v} for x, v in dict(age=year - b // 10000 - ((10, 6) < (m, dd)), date_of_birth=b, **d).items()}
+    ppl = {"a": {"age": {year: 35}, "employment_income": {year: pay}, "is_parent": {year: True}}, "c": k(born, inp)}
+    if sib: ppl["d"] = k(*sib)
+    m = list(ppl)
+    s = Simulation(situation=dict(people=ppl, benunits={"b": dict(members=m, **{x: {year: v} for x, v in (bu or {}).items()})}, households={"h": {"members": m, "region": {year: "LONDON"}}}))
+    g = lambda v: "/".join(f"{x:.2f}" for x in s.calculate(v, year)[1:])
+    f = lambda v: "/".join(str(bool(x))[0] for x in s.calculate(v, year)[1:])
+    print(f"{tag:34} T {g(T):16} U {g(U):16} E {g(E):16} W {g(W):16} Q {f(Q)} rT {f('is_child_receiving_targeted_childcare')} rU {f('is_child_receiving_universal_childcare')} HNI {s.calculate('household_net_income', year)[0]:.2f}")
+
+run("15.10.23 24 nothing", 2024, 20231015); run("15.10.23 24 T3000", 2024, 20231015, **{T: 3000})
+run("15.10.23 24 T3000 14k", 2024, 20231015, pay=14000, **{T: 3000}); run("15.10.23 24 U1500", 2024, 20231015, **{U: 1500})
+run("5.2.24 24 T1500", 2024, 20240205, **{T: 1500}); run("5.2.24 24 nothing", 2024, 20240205)
+run("15.1.14 17 T1500", 2017, 20140115, **{T: 1500}); run("15.1.14 17 nothing", 2017, 20140115)
+run("5.2.25 25 T1500", 2025, 20250205, **{T: 1500}); run("5.2.25 25 nothing", 2025, 20250205)
+run("two kids T3000 each 24", 2024, 20220110, pay=14000, sib=(20231015, {T: 3000}), **{T: 3000})
+run("two kids T3000 one 24", 2024, 20220110, pay=14000, sib=(20231015, {}), **{T: 3000})
+run("6.4.24 25 T1000", 2025, 20240406, **{T: 1000}); run("1.11.21 24 T1000", 2024, 20211101, **{T: 1000})
+run("6.10.19 24 nothing", 2024, 20191006); run("6.10.19 24 T0", 2024, 20191006, **{T: 0})
