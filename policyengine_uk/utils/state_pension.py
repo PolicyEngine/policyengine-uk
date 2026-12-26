@@ -2,7 +2,7 @@ import warnings
 from typing import NamedTuple, Tuple
 
 import numpy as np
-from policyengine_core.holders.helpers import PERIOD_HANDLERS, get_stored_input
+from policyengine_core.holders.helpers import PERIOD_HANDLERS
 from policyengine_core.holders.holder import _selected_input_period
 from policyengine_core.periods import key_period_size, period as period_
 from policyengine_core.simulations._builder_mixed_inputs import (
@@ -170,12 +170,6 @@ def record_split_omissions(person, situation, builder):
                     )
         if omitted:
             holder._split_omissions = omitted
-            if name == SEPTEMBER_STATUS:
-                # A later full array replaces every row, even explicit zeros.
-                holder._september_inputs = {
-                    (branch, when): get_stored_input(holder, when, branch)
-                    for branch, when in omitted
-                }
 
 
 def _stored_rows(holder, periods, supplied):
@@ -301,12 +295,6 @@ def split_amount_rows(person, name, period, value):
             ) in simulation._user_input_keys and holder._stores_user_input(
                 period, branch
             ):
-                # Clones and branches can copy the original input array.
-                if name == SEPTEMBER_STATUS and not np.array_equal(
-                    get_stored_input(holder, period, branch),
-                    holder._september_inputs.get((branch, period)),
-                ):
-                    break
                 missing = omitted.get((branch, period))
                 if missing is not None:
                     return ~missing

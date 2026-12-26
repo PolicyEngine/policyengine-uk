@@ -138,6 +138,7 @@ from policyengine_uk.utils.state_pension import (
     ADDON_WEEKLY_BASE,
     COMPONENTS as PENSION_COMPONENTS,
     FLAT_SHARE,
+    SEPTEMBER_STATUS,
     SPLIT_CACHE_INPUTS,
     SPLIT_INPUTS,
     has_reformed_pension_type,
@@ -1244,7 +1245,7 @@ class Simulation(CoreSimulation):
             period,
             self.__dict__.get("_entry_lost_fractions"),
         )
-        if variable in (FLAT_SHARE, ADDON_WEEKLY_BASE):
+        if variable in (FLAT_SHARE, ADDON_WEEKLY_BASE, SEPTEMBER_STATUS):
             # An accepted array write supplies every row, even for an
             # unchanged zero. Clones share the old mapping until a write.
             holder = self.get_holder(variable)
