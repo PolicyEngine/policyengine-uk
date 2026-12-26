@@ -61,6 +61,17 @@ def father(earnings, weeks=2, **inputs):
 
 
 def simulate(year, homes, **options):
+    # These examples qualify in the year simulated unless they specify another year.
+    for _, families in homes:
+        for family in families:
+            for person in family:
+                for pay in (SMP, SPP):
+                    if pay + "_average_weekly_earnings" in person:
+                        person.setdefault(pay + "_qualifying_year", year)
+    return simulate_as_entered(year, homes, **options)
+
+
+def simulate_as_entered(year, homes, **options):
     """Separate homes in one simulation: (region, [families of people])."""
     people, benunits, households = {}, {}, {}
     for h, (region, families) in enumerate(homes):
@@ -193,7 +204,7 @@ def test_the_calculated_amount_counts_like_the_same_amount_entered(year):
     left, right = simulate(year, calculated), simulate(year, entered)
     for variable in RESULTS:
         assert values(left, variable, year) == pytest.approx(
-            values(right, variable, year), abs=0.02
+            values(right, variable, year), abs=0.01
         ), variable
 
 
@@ -225,7 +236,9 @@ def test_other_households_keep_their_results():
 def test_the_weeks_are_paid_once():
     """The facts stay for the next year, and the weeks don't. The rest of the
     same leave is entered as next year's weeks."""
-    person = mother(500, 6, 10)
+    person = mother(
+        500, 6, 10, statutory_maternity_pay_qualifying_year={2025: 2025, 2026: 2025}
+    )
     person[f"{SMP}_later_weeks"] = {2025: 10, 2026: 23}
     person[f"{SMP}_earnings_related_weeks"] = {2025: 6}
     simulation = simulate(2025, alone([person]))
@@ -236,7 +249,7 @@ def test_the_weeks_are_paid_once():
 def test_an_earlier_years_amount_gives_way_to_this_years_facts():
     """£5,000 entered for 2025-26 only, and the facts for 2026-27. Without
     facts, the entered amount still carries, as it did."""
-    person = mother(500)
+    person = mother(500, statutory_maternity_pay_qualifying_year={2026: 2026})
     for weeks in ("earnings_related_weeks", "later_weeks"):
         person[f"{SMP}_{weeks}"] = {2026: person[f"{SMP}_{weeks}"]}
     simulation = simulate(
@@ -289,6 +302,8 @@ def test_a_dataset_pays_the_weeks_once():
     people = pd.DataFrame(
         {
             "person_id": [1, 2],
+            SMP + "_qualifying_year": [2025, 0],
+            SPP + "_qualifying_year": [0, 2025],
             "person_benunit_id": [1, 1],
             "person_household_id": [1, 1],
             **{

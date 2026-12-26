@@ -7,8 +7,8 @@ class statutory_maternity_pay_later_weeks(Variable):
     entity = Person
     label = "Weeks of Statutory Maternity Pay after the first six in the year"
     documentation = (
-        "Enter the qualifying tax year if different from the payment year "
-        "and not established by continuing leave. "
+        "Enter the qualifying tax year for every payment year or calculated "
+        "pay is zero. "
         "How many weeks of Statutory Maternity Pay after the first six, at "
         "most 33, fall in the tax year. They pay the flat rate, or 90% of "
         "average weekly earnings if that is lower. Enter part of a week in "

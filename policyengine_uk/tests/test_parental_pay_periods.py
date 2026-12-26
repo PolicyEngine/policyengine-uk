@@ -39,17 +39,22 @@ def test_current_allowance_can_cover_another_pregnancy():
     assert values(sim, "maternity_allowance", 2026) == near([7578.48])
 
 
-def test_qualification_survives_april():
+def test_reenter_qualification_across_april():
+    # Repeat the original year for continuing leave and use the new year for a new birth.
     sim = simulate(
         2025,
         alone(
             [
-                mother(125, later={2025: 1, 2026: 32}),
+                mother(
+                    125,
+                    later={2025: 1, 2026: 32},
+                    statutory_maternity_pay_qualifying_year={2025: 2025, 2026: 2025},
+                ),
                 mother(125, first=0, later={2026: 32}),
                 mother(
                     125,
                     later={2025: 1, 2026: 32},
-                    statutory_maternity_pay_qualifying_year={2026: 2026},
+                    statutory_maternity_pay_qualifying_year={2025: 2025, 2026: 2026},
                 ),
             ]
         ),
@@ -106,12 +111,14 @@ class Leave(Dataset):
             council_tax=[0.0],
             tenure_type=["RENT_PRIVATELY"],
             statutory_maternity_pay=[0, 5000],
+            statutory_maternity_pay_qualifying_year=[2025, 0],
             statutory_maternity_pay_average_weekly_earnings=[500, 500],
             statutory_maternity_pay_continuous_employment=[True, True],
             statutory_maternity_pay_earnings_related_weeks=[6, 0],
             statutory_maternity_pay_later_weeks=[10, 0],
         )
         data = {name: {"2025": np.array(row)} for name, row in base.items()}
+        data[SMP + "_qualifying_year"]["2026"] = np.array([2025, 2026])
         data[SMP]["2026"] = np.array([0, 0])
         data[SMP + "_later_weeks"]["2026"] = np.array([23, 10])
         data[SMP + "_earnings_related_weeks"]["2026"] = np.array([0, 6])

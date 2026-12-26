@@ -11,7 +11,7 @@ class statutory_maternity_pay_calculated(Variable):
     label = "Statutory Maternity Pay worked out from entered facts"
     documentation = (
         "The year's Statutory Maternity Pay for one birth, from the entered "
-        "average weekly earnings, continuous employment and weeks. Earnings and "
+        "average weekly earnings, qualifying year, continuous employment and weeks. Earnings and "
         "employment can carry forward. The annual calculation uses one flat rate "
         "for the whole tax year. The April increase can take effect on a "
         "different date from the start of the tax year. Enter the actual "
