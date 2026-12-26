@@ -1,0 +1,78 @@
+import os, pickle, random, shutil, subprocess, sys
+from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import pytest
+HERE = Path(__file__).parent / "zz_reader_t"
+sys.path.insert(0, str(HERE))
+import homes as H
+V = ["main", "branch", "fix"]
+MONEY = ["adjusted_net_income", "personal_allowance", "CB_HITC", "child_benefit", "income_tax", "unused_personal_allowance", "tax_free_childcare_meets_income_requirements", "tax_free_childcare", "extended_childcare_entitlement", "household_net_income", "savings_allowance", "is_higher_earner"]
+TN = ["income_tax", "CB_HITC", "adjusted_net_income", "personal_allowance", "savings_allowance", "makes_marriage_allowance_election", "student_loan_interest_rate", "capital_gains_tax", "property_finance_costs_relieved"]
+def home(y, people, region="LONDON", **fam):
+    m = list(people)
+    return dict(people={k: {a: {y: b} for a, b in v.items()} for k, v in people.items()}, benunits={"f": dict(members=m, would_claim_child_benefit={y: True}, **{a: {y: b} for a, b in fam.items()})}, households={"h": dict(members=m, region={y: region})})
+P = lambda **k: dict(age=40, **k)
+K = lambda a=3, **k: dict(age=a, **k)
+G = "charitable_investment_gifts"
+CASES = {
+ "C 2026 couple 140409.71 less 40409.70 -> 100000.01, 30000; childcare": (2026, home(2026, {"a": P(employment_income=140409.71, weekly_hours=38, **{G: 40409.70}), "b": P(employment_income=30000, weekly_hours=38), "c": K(2, childcare_expenses=8000)}, is_married=True)),
+ "J 2026 pay 60000 + savings 2000, ANI entered 50270, gift 11730": (2026, home(2026, {"a": P(employment_income=60000, savings_interest_income=2000, adjusted_net_income=50270, **{G: 11730})})),
+ "K 2018 WAL pension 96227.62 gift 36227.62 1 kid": (2018, home(2018, {"a": dict(age=62, private_pension_income=96227.62, **{G: 36227.62}), "c": K()}, "WALES")),
+}
+def test_wide(tmp_path):
+    root = Path(__file__).parents[2]
+    for v in V:
+        shutil.copytree(root / "policyengine_uk", tmp_path / v / "policyengine_uk", ignore=shutil.ignore_patterns("tests", "__pycache__"))
+        for layer in {"main": [], "branch": ["branch"], "fix": ["branch", "fix"]}[v]:
+            for f in (HERE / layer).rglob("*.py"):
+                t = tmp_path / v / f.relative_to(HERE / layer); t.parent.mkdir(parents=True, exist_ok=True); shutil.copy(f, t)
+    def run(v, tag, job):
+        d = tmp_path / v; i, o = d / f"{tag}.in", d / f"{tag}.out"
+        pickle.dump(job, open(i, "wb")); shutil.copy(HERE / "run.py", d / "run_one.py")
+        r = subprocess.run([sys.executable, str(d / "run_one.py"), str(i), str(o)], capture_output=True, text=True, cwd=d, env=dict(os.environ, PYTHONPATH=str(d)))
+        assert r.returncode == 0, r.stderr[-1500:]
+        assert str(d) in r.stdout, r.stdout[-300:]
+        return pickle.load(open(o, "rb"))
+    jobs = [(v, "cases", {k: (y, s, None, {}, MONEY) for k, (y, s) in CASES.items()}) for v in V]
+    ent = {}
+    for y in (2017, 2019, 2022, 2024, 2026, 2030):
+        r = random.Random(y); hs = []; ani = []
+        U = {2017: 45_000, 2019: 50_000}.get(y, 50_270) * 100; T = (150_000 if y < 2023 else 125_140) * 100
+        for n in range(600):
+            L = U if n % 3 < 2 else T; d = r.choice([0, 0, 0, 1, -1, 100])
+            g = r.randint(1, r.choice([500_000, 10_000_000])); ga = 4 * r.randint(100, 100_000) if r.random() < .3 else 0
+            sav = r.randint(60_000, 1_000_000); tot = L + d + g + ga * 5 // 4 * 0
+            a = dict(age=60, pay=0, sav=sav, div=0, pen=tot - sav, prop=0, loss=0, gift=g, ga=ga, emp=0, ras=0, er=0, cg=0, pence=True, target="")
+            hs.append(dict(region=r.choice(H.REG), fams=[dict(adults=[a], kids=[], opt=False, married=False)])); ani.append((L + d - ga * 5 / 4) / 100)
+        c = [dict(h, fams=[dict(h["fams"][0], adults=[dict(h["fams"][0]["adults"][0], pen=h["fams"][0]["adults"][0]["pen"] - h["fams"][0]["adults"][0]["gift"], gift=0)])]) for h in hs]
+        ent[y] = hs
+        for v in V:
+            job = {"entered": (y, H.situation(y, hs)[0], None, {"adjusted_net_income": ani}, TN), "plain": (y, H.situation(y, hs)[0], None, {}, TN)}
+            if v == "main": job["right"] = (y, H.situation(y, c)[0], None, {}, TN)
+            jobs.append((v, f"ent{y}", job))
+    with ThreadPoolExecutor(4) as pool:
+        res = dict(zip([(v, t) for v, t, _ in jobs], pool.map(lambda a: run(*a), jobs)))
+    out = []
+    for k, (y, s) in CASES.items():
+        out.append(f"CASE {k}")
+        n = len(s["people"])
+        for v in V:
+            z = res[v, "cases"][k]
+            out.append(f"   {v:6} " + " ".join(f"{a}={[round(float(t), 2) for t in z[a]]}" for a in MONEY if a not in ("household_net_income", "child_benefit")) + f" CB={z['child_benefit'][0]:.2f} HNI={z['household_net_income'][0]:.2f}")
+    cnt = defaultdict(Counter); eg = defaultdict(list)
+    for y, hs in ent.items():
+        w = res["main", f"ent{y}"]["right"]
+        for kind in ("entered", "plain"):
+            for v in V[1:]:
+                g0, g1 = res["main", f"ent{y}"][kind], res[v, f"ent{y}"][kind]
+                for n, h in enumerate(hs):
+                    for q in ("income_tax", "savings_allowance", "personal_allowance"):
+                        e0, e1 = abs(g0[q][n] - w[q][n]), abs(g1[q][n] - w[q][n])
+                        cl = "nearer" if e1 < e0 - .07 else "FURTHER" if e1 > e0 + .07 else "same"
+                        cnt[kind, v, q][cl] += 1; cnt[kind, v, q]["new wrong"] += e1 > .07; cnt[kind, v, q]["main wrong"] += e0 > .07
+                        if cl == "FURTHER": eg[kind, v, q].append(f"{y} {h['region'][:3]} main {g0[q][n]:.2f} new {g1[q][n]:.2f} right {w[q][n]:.2f} | " + ",".join(f"{a}={b/100}" for a, b in h["fams"][0]["adults"][0].items() if isinstance(b, int) and b and a not in ("age", "pence")))
+    for key, c in cnt.items(): out.append(f"TWIN {key[0]} {key[1]:6} {key[2]:28} " + " ".join(f"{a}={b}" for a, b in sorted(c.items())))
+    for key, e in eg.items(): out += [f"EG {key} {t}"[:330] for t in e[:4]]
+    text = "\n".join(out)
+    pytest.fail(text)
