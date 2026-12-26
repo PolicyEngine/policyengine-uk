@@ -17,7 +17,9 @@ class personal_allowance(Variable):
         "£10,660 instead, less half of the income above £27,700, but no less "
         "than the tapered ordinary allowance. The model assumes everyone claims "
         "and applies the higher allowance only if neither claimant nor partner "
-        "has pay, trading profits or trading losses."
+        "has pay, trading profits or trading losses. If no claimant is identified "
+        "or a married family lacks a partner, the ordinary allowance applies. "
+        "Supply is_claimant_or_partner for everyone to resolve missing roles."
     )
     unit = GBP
     definition_period = YEAR

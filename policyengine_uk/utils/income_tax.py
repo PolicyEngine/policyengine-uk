@@ -53,14 +53,18 @@ def income_tax_base(person, name, period):
     return person(income_tax_base_name(person, name), period)
 
 
-def family_has_earnings(person, period, parameters):
+def family_has_earnings_or_missing_roles(person, period, parameters):
     """Keep the ordinary allowance until means tests can price earnings
     with the age allowance. Removing pay or profit to assess tax must not
     change the family's eligibility, even when the trade made a loss.
     """
     sources = employed_earnings_sources(parameters, period) + ["self_employment_income"]
     earns = np.logical_or.reduce([person(name, period) != 0 for name in sources])
-    return person.benunit.any(earns & person("is_claimant_or_partner", period))
+    members = person("is_claimant_or_partner", period)
+    # A partial role input can leave a whole family without a claimant.
+    # A wide age gap can also hide the partner of a married claimant.
+    missing = person.benunit.sum(members) < 1 + person.benunit("is_married", period)
+    return person.benunit.any(earns & members) | missing
 
 
 def age_allowance_limit(person, period, parameters, *, ani=None):
@@ -74,7 +78,9 @@ def age_allowance_limit(person, period, parameters, *, ani=None):
     limit = getattr(person.simulation, "_age_allowance_limit", None)
     if limit is not None:
         return np.minimum(higher, limit)
-    return np.where(family_has_earnings(person, period, parameters), 0, higher)
+    return np.where(
+        family_has_earnings_or_missing_roles(person, period, parameters), 0, higher
+    )
 
 
 def personal_allowance_before_election(person, period, parameters, *, ani=None):

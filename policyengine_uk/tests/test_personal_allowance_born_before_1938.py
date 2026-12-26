@@ -410,6 +410,49 @@ def test_trader_giving_marriage_allowance(nation):
     )
 
 
+def test_married_tenants_with_an_unidentified_partner():
+    # At a 20-year gap the model can infer a dependent instead of a spouse.
+    # Keep the ordinary allowance until the married couple is identified.
+    families = [
+        [
+            pensioner(23_559, age=91, would_claim_marriage_allowance=False),
+            pensioner(5_343, age=age, would_claim_marriage_allowance=False),
+        ]
+        for age in (71, 72)
+    ]
+    families.append(
+        [pensioner(15_000, age=90), pensioner(age=70, self_employment_income=1)]
+    )
+    sim = trading_tenants(families, 20_000, "SCOTLAND")
+    assert values(sim, "personal_allowance")[::2] == pytest.approx(
+        [10_600, 10_660, 10_600], abs=0.01
+    )
+    assert values(sim, "housing_benefit")[0] == pytest.approx(11_227.21, abs=0.01)
+
+    identified = trading_tenants(families, 20_000, "SCOTLAND")
+    identified.set_input("is_claimant_or_partner", 2015, [True] * 6)
+    assert values(identified, "personal_allowance")[::2] == pytest.approx(
+        [10_660, 10_660, 10_600], abs=0.01
+    )
+    excess = 23_559 + 5_343 - (23_559 - 10_660) * 0.20 - 248.30 * 52
+    assert values(identified, "housing_benefit")[:2] == pytest.approx(
+        [20_000 - 0.65 * excess] * 2, abs=0.01
+    )
+
+
+def test_missing_roles_in_another_family_cannot_hide_pay():
+    sim = simulate(
+        2015,
+        [
+            ("ENGLAND", [[pensioner(12_000, is_claimant_or_partner=True)]]),
+            ("ENGLAND", [[pensioner(12_000, employment_income=1)]]),
+        ],
+    )
+    assert values(sim, "personal_allowance") == pytest.approx(
+        [10_660, 10_600], abs=0.01
+    )
+
+
 def test_excluding_rent_does_not_restore_tapered_allowance():
     # Count the pension first. Removing rent cannot undo the taper on
     # actual adjusted net income, even for the last £1 of extra allowance.
