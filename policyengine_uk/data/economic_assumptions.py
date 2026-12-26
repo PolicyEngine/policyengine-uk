@@ -268,7 +268,7 @@ YEAR_SPECIFIC_INPUTS = frozenset(
         "child_maintenance_service_shared_care_nights",
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
-        "is_in_plan_2_course_period",
+        "in_plan_2_course_period",
         "uc_migration_claim",
         "uc_migration_first_assessment_start",
         "uc_migration_income_deduction",

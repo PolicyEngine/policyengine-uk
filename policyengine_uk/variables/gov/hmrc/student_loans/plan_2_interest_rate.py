@@ -20,7 +20,7 @@ class plan_2_interest_rate(Variable):
         "This is the rate for a UK borrower from the tax year after the one in "
         "which they complete or leave the course. Until that tax year ends, the "
         "law charges RPI+3% at any income. Answer yes or no to "
-        "is_in_plan_2_course_period to apply these rules. Without an answer "
+        "in_plan_2_course_period to apply these rules. Without an answer "
         "the previous income-based estimate applies. "
         "RPI is the rise to the March before the academic year. Caps apply in "
         "some months, and the value is the average over the tax year."
@@ -43,7 +43,7 @@ class plan_2_interest_rate(Variable):
         # Per Regulation 21AB, lower interest threshold = repayment threshold
         # Below lower: RPI only; above upper: RPI + 3%; between: linear taper
         rates = p.interest_rates.plan_2
-        name = "is_in_plan_2_course_period"
+        name = "in_plan_2_course_period"
         answer = person(name, period)
         if not is_supplied_input(person, name, period, answer):
             answer = person.filled_array(-1)

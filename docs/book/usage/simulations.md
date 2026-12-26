@@ -178,13 +178,13 @@ to any cap in force
 ([regulation 21A(2)(a)](https://www.legislation.gov.uk/uksi/2009/470/regulation/21A)).
 After that, interest depends on income from 6 April 2016. Before that date it was
 RPI alone. The model can't tell which borrowers are in the first period. Set
-`is_in_plan_2_course_period` to true for the person:
+`in_plan_2_course_period` to true for the person:
 
 ```python
 "graduate": {
     "age": {2025: 22},
     "student_loan_plan": {2025: "PLAN_2"},
-    "is_in_plan_2_course_period": {2025: True},
+    "in_plan_2_course_period": {2025: True},
     "employment_income": {2025: 25_000},
 }
 ```

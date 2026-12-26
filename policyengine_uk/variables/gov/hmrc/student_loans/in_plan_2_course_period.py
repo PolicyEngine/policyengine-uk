@@ -1,7 +1,7 @@
 from policyengine_uk.model_api import *
 
 
-class is_in_plan_2_course_period(Variable):
+class in_plan_2_course_period(Variable):
     # A partially supplied input array needs a third value for omitted people.
     value_type = int
     entity = Person

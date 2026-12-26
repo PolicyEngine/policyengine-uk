@@ -12,7 +12,7 @@ import pytest
 from policyengine_uk import Simulation
 from policyengine_uk.data import UKSingleYearDataset
 
-IN_COURSE_PERIOD = "is_in_plan_2_course_period"
+IN_COURSE_PERIOD = "in_plan_2_course_period"
 # The average over each tax year of RPI to the March before the academic year.
 RPI = {
     2015: (5 * 0.025 + 7 * 0.009) / 12,

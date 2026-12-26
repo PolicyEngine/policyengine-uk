@@ -88,7 +88,7 @@ def test_plan_2_rates_are_the_published_ones(year):
     # £20,000 is below every lower threshold and £100,000 above every upper one.
     lowest = rate("plan_2_interest_rate", year)
     highest = rate(
-        "plan_2_interest_rate", year, pay=100_000, is_in_plan_2_course_period=False
+        "plan_2_interest_rate", year, pay=100_000, in_plan_2_course_period=False
     )
     assert lowest == pytest.approx(published_plan_2(year, 0), abs=1e-6)
     # Until 5 April 2016 the highest rate ended with the tax year in which a
@@ -97,7 +97,7 @@ def test_plan_2_rates_are_the_published_ones(year):
     charged = published_plan_2(year, 1 if year >= 2016 else 0)
     assert highest == pytest.approx(charged, abs=1e-6)
     # Until that tax year ends, the highest rate is charged at any income.
-    on_course = rate("plan_2_interest_rate", year, is_in_plan_2_course_period=True)
+    on_course = rate("plan_2_interest_rate", year, in_plan_2_course_period=True)
     assert on_course == pytest.approx(published_plan_2(year, 1), abs=1e-6)
 
 
@@ -355,7 +355,7 @@ def plan_2_borrowers(year, rpi, incomes):
         str(i): {
             "age": {year: 30},
             "student_loan_plan": {year: "PLAN_2"},
-            "is_in_plan_2_course_period": {year: False},
+            "in_plan_2_course_period": {year: False},
             **{name: {year: amount} for name, amount in income.items()},
         }
         for i, income in enumerate(incomes)

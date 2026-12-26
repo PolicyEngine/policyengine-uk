@@ -8,7 +8,7 @@ import pytest
 
 from policyengine_uk import Simulation
 
-QUESTION = "is_in_plan_2_course_period"
+QUESTION = "in_plan_2_course_period"
 RATE = "student_loan_interest_rate"
 
 # Exact little-endian float32 rates from main 3099b82e2, £0 to £80k by £1k.

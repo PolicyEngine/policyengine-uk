@@ -195,7 +195,7 @@ def test_plan_2_interest_reads_the_same_income():
             29_385,
             savings_interest_income=interest,
             student_loan_plan="PLAN_2",
-            is_in_plan_2_course_period=False,
+            in_plan_2_course_period=False,
         )
         for interest in (0, 2_000, 2_000.01, 2_001)
     ]
@@ -217,7 +217,7 @@ def test_interest_of_500_is_left_out_of_the_2016_plan_2_rate():
         age=30,
         savings_interest_income=500,
         student_loan_plan="PLAN_2",
-        is_in_plan_2_course_period=False,
+        in_plan_2_course_period=False,
     )
     rates = calculate([borrower], 2016, variable="student_loan_interest_rate")
     expected = (5 * 0.009 + 7 * 0.016) / 12 + 0.03 * 2_000 / 20_000
