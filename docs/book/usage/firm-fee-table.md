@@ -3518,7 +3518,7 @@ where the sum applies. Each case goes in one of the two. The model does not chec
 **Not coded:**
 - Variable monetary penalties, sums for individuals, and the early discount a Northern Ireland council may offer on the commercial waste receptacle penalty. The £100 itself is stated in art 22B(2) and stays built.
 - The Northern Ireland EU ETS excess emissions penalty: €100 per allowance, raised by the EU price index and converted at an official rate. Neither figure was read.
-- Business rates challenge false information penalties in England (£500, or £200 for a smaller proposer) and Wales (£200): the valuation officer may remit them in full (SI 2009/2268 reg 9B(4); WSI 2023/350 reg 17(4)).
+- Business rates challenge false information penalties in England (£500, or £200 for a smaller proposer) and Wales (£200), not yet built. The valuation officer may remit them in full (SI 2009/2268 reg 9B(4); WSI 2023/350 reg 17(4)), which does not itself keep them out.
 - Fixed Penalty Order items 30 (the driver's haulage permit offence), 31 (obstructing an examiner) and 32 (breaching a prohibition notice, which is given to the driver), and the £60 Northern Ireland penalty for other breaches of Taxis Act s.3, which any person can owe.
 - The Care Quality Commission sums for registered managers.
 - Fulfilment house penalties: the Act sets only maxima, and the regulations were not identified.
