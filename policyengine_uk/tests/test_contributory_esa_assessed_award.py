@@ -227,6 +227,65 @@ def test_a_reform_of_the_support_component():
 COUNCIL_TENANT = {"rent": 12_000, "tenure_type": "RENT_FROM_COUNCIL"}
 
 
+@pytest.mark.parametrize("year, eldest", [(2025, 26.05), (2026, 27.05)])
+def test_young_person_award_weeks(year, eldest):
+    parent = {"age": 50, "is_parent": True}
+    student = {"age": 18, "current_education": "POST_SECONDARY"}
+    homes = [
+        ("ENGLAND", [[parent, claimant(work_related=w, **student)]])
+        for w in (1, 51, 52)
+    ]
+    homes.append(("ENGLAND", [[parent, {**student, "esa_contrib_reported": 100}]]))
+    sim = simulate(year, homes)
+    # SI 2006/223 reg 8 and SI 2006/965 reg 2. A report has no duration.
+    assert sim.calculate("child_benefit", year).tolist() == pytest.approx(
+        [51 * eldest, eldest, 0, 0], abs=0.01
+    )
+
+
+@pytest.mark.parametrize(
+    "amount, annual",
+    [
+        ("uc_child_element", 339 * 12),
+        ("child_minimum_guarantee_addition", 78.10 * 52),
+    ],
+)
+def test_young_person_child_additions(amount, annual):
+    homes = [
+        (
+            "ENGLAND",
+            [
+                [
+                    {
+                        "age": 70 if amount.startswith("child") else 50,
+                        "is_parent": True,
+                    },
+                    claimant(
+                        work_related=w, age=18, current_education="POST_SECONDARY"
+                    ),
+                ]
+            ],
+        )
+        for w in (1, 51, 52)
+    ]
+    sim = simulate(2025, homes)
+    assert sim.calculate(amount, 2025).tolist() == pytest.approx(
+        [annual * 51 / 52, annual / 52, 0], abs=0.01
+    )
+
+
+def test_younger_child_gets_first_rate_during_older_siblings_award():
+    family = [
+        {"age": 50, "is_parent": True},
+        claimant(work_related=13, age=18, current_education="POST_SECONDARY"),
+        {"age": 12},
+    ]
+    sim = simulate(2025, [("ENGLAND", [family])])
+    assert sim.calculate("child_benefit", 2025).tolist() == pytest.approx(
+        [52 * 26.05 + 39 * 17.25], abs=0.01
+    )
+
+
 def test_unsuccessful_claim_preserves_scottish_heating_payment():
     sim = simulate(
         2025,
