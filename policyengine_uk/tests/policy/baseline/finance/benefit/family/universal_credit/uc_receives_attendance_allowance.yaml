@@ -8,6 +8,7 @@
 - name: Case 1, attendance allowance at the higher rate counts under head (a).
   period: 2026
   input:
+    age: 70
     aa_category: HIGHER
   output:
     uc_receives_attendance_allowance: true
@@ -15,6 +16,7 @@
 - name: Case 2, attendance allowance at the lower rate counts under head (a).
   period: 2026
   input:
+    age: 70
     aa_category: LOWER
   output:
     uc_receives_attendance_allowance: true

@@ -91,6 +91,14 @@ brackets:
             reference:
               - title: Income Tax rates and allowances for current and previous tax years
                 href: https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past
+        # The freeze ends after 2030-31. create_threshold_indexation.py then
+        # sets this to the basic rate limit (ITA 2007 s. 13(1)-(2)).
+        2030-04-06:
+          value: 37_700
+          metadata:
+            reference:
+              - title: Finance Act 2026 s. 10
+                href: https://www.legislation.gov.uk/ukpga/2026/11/section/10
   - rate:
       metadata:
         label: Dividends additional rate
@@ -121,6 +129,14 @@ brackets:
             reference:
               - title: Income Tax rates and allowances for current and previous tax years
                 href: https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past
+        # From 2031-32 create_threshold_indexation.py sets this to the higher
+        # rate limit (ITA 2007 ss. 10(5A) and 13(2A)).
+        2030-04-06:
+          value: 125_140
+          metadata:
+            reference:
+              - title: Income Tax Act 2007 s. 10(5A)
+                href: https://www.legislation.gov.uk/ukpga/2007/3/section/10
       metadata:
         period: year
         label: Dividends additional rate threshold
