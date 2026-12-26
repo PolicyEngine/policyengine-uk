@@ -8,11 +8,13 @@ class smi_esa_assessment_phase(Variable):
     documentation = (
         "Enter true for a non-dependant in the assessment phase of income-related "
         "Employment and Support Allowance. Enter true only if it holds for the "
-        "whole tax year; otherwise leave it false. Leave false for the "
+        "whole tax year or, in 2026-27, until ESA ends. Otherwise leave it "
+        "false. Leave false for the "
         "work-related activity group or the support group. If omitted, the "
         "under-25 ESA exemption does not apply and the deduction normally "
-        "applies. For somebody who stays on ESA, also enter would_claim_uc as "
-        "false for their family: otherwise the model moves them to Universal "
+        "applies. If both families stay on older benefits, enter "
+        "would_claim_uc as false for both families. Otherwise the model can "
+        "move them to Universal "
         "Credit, and an under-25 on it without earnings is exempt."
     )
     definition_period = YEAR

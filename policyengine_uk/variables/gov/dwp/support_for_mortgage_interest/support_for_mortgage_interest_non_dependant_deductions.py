@@ -34,9 +34,11 @@ def owner_exempt(person, period, p, before_closure=False):
     )
     if before_closure:
         # A UC award starting at abolition cannot exempt an adult on earlier
-        # ESA days. The annual ESA award itself may already show as closed.
-        moves = ~person.benunit("would_claim_uc", period) & person.benunit(
-            "claims_uc_at_legacy_closure", period
+        # ESA days. Earlier closures already put the adult on UC for the whole year.
+        moves = (
+            ~person.benunit("would_claim_uc", period)
+            & person.benunit("claims_uc_at_legacy_closure", period)
+            & ~person.benunit("legacy_benefits_closed", period)
         )
         uc_without_earnings = uc_without_earnings & (
             ~moves | person("smi_esa_assessment_phase", period)
@@ -189,14 +191,13 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
             return result
 
         deductions = shares(owner_exempt(person, period, p))
-        if period.start.year == 2026:
-            legacy = gets_legacy_benefit(benunit, period)
-            share = loan_payable_share(benunit, period, legacy)
-            ends_at_closure = owes & (share > 0) & (share < 1)
-            if ends_at_closure.any():
-                # A co-owner can still have a full year's loan.
-                earlier = owner_exempt(person, period, p, before_closure=True)
-                deductions = where(ends_at_closure, shares(earlier), deductions)
+        legacy = gets_legacy_benefit(benunit, period)
+        share = loan_payable_share(benunit, period, legacy)
+        ends_at_closure = owes & (share > 0) & (share < 1)
+        if ends_at_closure.any():
+            # A co-owner can still have a full year's loan.
+            earlier = owner_exempt(person, period, p, before_closure=True)
+            deductions = where(ends_at_closure, shares(earlier), deductions)
         # None if the claimant or partner is blind or gets a benefit such as
         # Attendance Allowance (para. 18(6)).
         exempt = benunit("housing_benefit_non_dep_deductions_claimant_exempt", period)
