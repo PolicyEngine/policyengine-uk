@@ -216,12 +216,15 @@ for that year too. A purchase entered for several years at once applies to each
 of them, except a year that has its own entry. An entry covers every household
 in the simulation, so where one household has an entry for a year, a household
 with none for that year has no purchase in it. Enter 2026 for a purchase in
-2026-27. A dated entry counts once in the model year in which it starts.
-For example, June 2026, February 2027 and the year from April 2026 all count
-for 2026. A period starting on 1 January keeps the named year. A year or
-month anchored mid-month is invalid. Use a single day or the model year.
-An explicit annual amount, including zero, takes priority over a part-year
-entry for the same person or household in either order.
+2026-27.
+
+A month, a day or a period starting
+after January retains the previous annual treatment (often no tax) and adds
+nothing later. A 1 January start selects the named year. Months and years
+anchored mid-month remain invalid. The model uses one set of annual rates
+and cannot price separate purchases within the year. For example, a £300,000
+additional home in London entered for June 2026 gives £0 in 2026. Enter
+2026 to obtain the £20,000 charge.
 
 In a simulation built from a dataset or a DataFrame they carry into later years,
 because the buyers in the data stand for each later year's buyers. A frame
@@ -233,6 +236,7 @@ forward. A simulation that takes another one's populations
 In a household situation, enter both the gross Lifetime ISA withdrawal
 (`lifetime_isa_withdrawals`) and the part paid towards a first home
 (`lifetime_isa_withdrawals_towards_first_home`) for the year of withdrawal.
+For a first-home purchase, use the purchase year for both entries.
 The same period and data rules apply to both as to the three purchase inputs.
 A qualifying £10,000 withdrawal in 2026 leaves no withdrawal or charge in
 2027. Enter a later withdrawal separately, including any part used for a home.

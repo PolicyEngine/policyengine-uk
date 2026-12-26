@@ -124,14 +124,14 @@ def test_a_situation_can_enter_overlapping_periods():
     [("property_purchased", True), (ADDITIONAL, 300_000), (NON_RESIDENTIAL, 400_000)],
 )
 @pytest.mark.parametrize("period", ["2026-06", "year:2026-04", "2027-02"])
-def test_a_purchase_in_part_of_a_year_is_taxed_in_that_model_year(name, value, period):
-    # February 2027 is still in 2026-27.
+def test_dated_purchase_creates_no_annual_tax(name, value, period):
+    # The annual model cannot price a purchase within the year.
     home = {"main_residence_value": {2026: 300_000}}
     built = Simulation(situation=situation(**home, **{name: {period: value}}))
     simulation = Simulation(situation=situation(**home))
     simulation.set_input(name, period, [value])
     for sim in (built, simulation):
-        assert tax(sim, 2026) == CHARGES[name]
+        assert tax(sim, 2026) == pytest.approx(0, abs=0.01)
         assert tax(sim, 2027) == 0
 
 
@@ -214,23 +214,24 @@ def two_homes(first, second):
 
 @pytest.mark.parametrize("name, value", INPUTS)
 @pytest.mark.parametrize("years", [(2025,), (2026,), (2025, 2026)])
-def test_annual_entry_takes_priority_only_in_its_own_home(name, value, years):
+def test_june_supplies_no_annual_amount_in_either_home(name, value, years):
     price = 200_000 if name == ADDITIONAL else value
     june, annual = {"2026-06": value}, {str(year): price for year in years}
     nil = {str(year): type(value)(0) for year in years}
     charge = 0 if name == NON_RESIDENTIAL else CHARGES[name]  # £1 premises
     yearly = (11_500 if name == ADDITIONAL else charge) if 2026 in years else 0
-    single = [0 if 2026 in years else charge]
+    # June creates no annual charge, even without an annual override.
+    single = [0]
     for household, expected in (
         (situation(**{name: {**nil, **june}}), single),
         (situation(**{name: {**june, **nil}}), single),
-        (two_homes({name: june}, {name: annual}), [charge, yearly]),
-        (two_homes({name: annual}, {name: june}), [yearly, charge]),
+        (two_homes({name: june}, {name: annual}), [0, yearly]),
+        (two_homes({name: annual}, {name: june}), [yearly, 0]),
     ):
         for home in household["households"].values():
             home["main_residence_value"] = {2026: 300_000}
         sim = Simulation(situation=household)
-        assert sim.calculate(SDLT, 2026).tolist() == expected
+        assert sim.calculate(SDLT, 2026).tolist() == pytest.approx(expected, abs=0.01)
         assert not sim.calculate(SDLT, 2027).any()
 
 
@@ -299,6 +300,91 @@ def test_a_reform_its_baseline_and_copies_tax_the_purchase_once():
 GROSS = "lifetime_isa_withdrawals"
 ALLOCATION = "lifetime_isa_withdrawals_towards_first_home"
 ISA_CHARGE = "lifetime_isa_withdrawal_charge"
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("long_period", ["year:2026:3", "year:2025:3"])
+@pytest.mark.parametrize("dated", ["2026-06", "2027-02", "year:2026-04:2"])
+@pytest.mark.parametrize(
+    "name,amount,outcome,charge",
+    [
+        (ADDITIONAL, 300_000, SDLT, 20_000),
+        (GROSS, 10_000, ISA_CHARGE, 2_500),
+    ],
+)
+def test_dated_entry_leaves_another_homes_longer_entry(
+    reverse, long_period, dated, name, amount, outcome, charge
+):
+    home = two_homes({}, {})
+    rows = list(home["households" if name == ADDITIONAL else "people"].values())
+    rows[int(reverse)][name] = {long_period: amount}
+    rows[int(not reverse)][name] = {dated: 200_000 if name == ADDITIONAL else amount}
+    sim = Simulation(situation=home)
+    expected = [0, charge] if reverse else [charge, 0]
+    for year in (2026, 2027):
+        assert sim.calculate(outcome, year).tolist() == pytest.approx(
+            expected, abs=0.01
+        )
+    assert not sim.calculate(outcome, 2029).any()
+
+
+@pytest.mark.parametrize("first", ["year:2026:3", "2026-01"])
+def test_june_does_not_replace_purchase_at_start_of_year(first):
+    sim = Simulation(
+        situation=situation(**{ADDITIONAL: {first: 300_000, "2026-06": 200_000}})
+    )
+    assert tax(sim, 2026) == pytest.approx(20_000, abs=0.01)
+    assert tax(sim, 2027) == pytest.approx(
+        0 if first == "2026-01" else 20_000, abs=0.01
+    )
+
+
+@pytest.mark.parametrize("month", ["2026-02", "2026-03"])
+def test_first_home_withdrawal_before_april_completion(month):
+    home = situation(
+        property_purchased={2026: True},
+        main_residence_value={2026: 200_000},
+        main_residential_property_purchased_is_first_home={2026: True},
+        main_residential_property_purchased_with_mortgage={2026: True},
+        main_residential_property_purchased_is_in_uk={2026: True},
+    )
+    home["people"]["adult"] = {
+        "age": {2025: 35},
+        "lifetime_isa_first_time_buyer": {2025: True},
+        "lifetime_isa_months_since_first_payment": {2025: 24},
+        GROSS: {month: 10_000},
+        ALLOCATION: {month: 10_000},
+    }
+    sim = Simulation(situation=home)
+    for year in (2025, 2026, 2027):
+        assert sim.calculate(ISA_CHARGE, year)[0] == pytest.approx(0, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "region,month,year,price,outcome",
+    [
+        ("LONDON", "2020-09", 2020, 300_000, SDLT),
+        ("SCOTLAND", "2020-09", 2020, 240_000, "land_and_buildings_transaction_tax"),
+        ("WALES", "2020-09", 2020, 240_000, "land_transaction_tax"),
+        ("LONDON", "2018-02", 2017, 300_000, SDLT),
+    ],
+)
+def test_dated_purchase_does_not_apply_earlier_rates(
+    region, month, year, price, outcome
+):
+    home = situation(
+        region={year: region},
+        rent={year: 0},
+        property_purchased={month: True},
+        main_residence_value={year: price},
+        main_residential_property_purchased_is_first_home={year: year == 2017},
+    )
+    home["people"]["adult"]["age"] = {year: 40}
+    sim = Simulation(situation=home)
+    for when in (year, year + 1, year + 2):
+        assert sim.calculate(outcome, when)[0] == pytest.approx(0, abs=0.01)
+
+
 TRANSACTIONS = {
     "property_purchased": True,
     ADDITIONAL: 300_000,
@@ -322,15 +408,16 @@ TRANSACTIONS = {
     ],
 )
 @pytest.mark.parametrize("name, value", TRANSACTIONS.items())
-def test_transaction_routes(name, value, route, count):
+def test_only_annual_routes_supply_a_transaction(name, value, route, count):
     home = situation() if count == 1 else two_homes({}, {})
     for row in home["households"].values():
         row["main_residence_value"] = {2026: 300_000}
     isa = name in (GROSS, ALLOCATION)
     rows = list(home["people" if isa else "households"].values())
     charge = {**CHARGES, GROSS: 2_500, ALLOCATION: 0}[name]
-    expected = [charge]
-    values = [value]
+    # Only the annual route contributes to the first household's annual result.
+    expected = [charge if route == "2026" else 0]
+    values = [value if route == "2026" else type(value)(0)]
     if count == 2:
         # The other household supplies its own annual entry.
         rows[1][name] = {2026: 200_000 if name == ADDITIONAL else value}
@@ -345,10 +432,10 @@ def test_transaction_routes(name, value, route, count):
     sim = Simulation(situation=home)
     if route == "edit":
         sim.calculate(name, 2026)
-        sim.set_input(name, "2026-06", values)
+        sim.set_input(name, "2026-06", [value, *values[1:]])
     outcome = ISA_CHARGE if isa else SDLT
-    assert sim.calculate(name, 2026).tolist() == values
-    assert sim.calculate(outcome, 2026).tolist() == expected
+    assert sim.calculate(name, 2026).tolist() == pytest.approx(values, abs=0.01)
+    assert sim.calculate(outcome, 2026).tolist() == pytest.approx(expected, abs=0.01)
     assert not sim.calculate(name, 2027).any()
     assert not sim.calculate(outcome, 2027).any()
 
@@ -372,11 +459,15 @@ def test_synthetic_buyers_and_savers_carry_forward(count):
         assert sim.calculate(ISA_CHARGE, year).tolist() == [2_500] * count
 
 
-def test_partial_edits_preserve_only_explicit_annual_rows():
+def test_june_edits_create_no_annual_charge():
     sim = Simulation(situation=two_homes({ADDITIONAL: {2026: 0}}, {}))
-    for price, charge in ((200_000, 11_500), (300_000, 20_000)):
+    # Neither June edit supplies an annual purchase.
+    for price, charge in ((200_000, 0), (300_000, 0)):
         sim.set_input(ADDITIONAL, "2026-06", [300_000, price])
-        assert sim.calculate(SDLT, 2026).tolist() == [0, charge]
+        assert sim.calculate(SDLT, 2026).tolist() == pytest.approx(
+            [0, charge], abs=0.01
+        )
+        assert not sim.calculate(SDLT, 2027).any()
     sim.set_input(ADDITIONAL, 2026, [300_000, 200_000])
     assert sim.calculate(SDLT, 2026).tolist() == [20_000, 11_500]
 
