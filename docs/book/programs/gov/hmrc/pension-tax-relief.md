@@ -34,6 +34,22 @@ by their pension contributions, up to the annual limit for relief in
 - and only for people under `gov.hmrc.pensions.pension_contributions_relief_age_limit`
   (75).
 
+So someone with no earnings who makes a £3,600 gross contribution to a
+personal pension gets a £3,600 `pension_contributions_relief`, while the same
+payment as an employee contribution gets none. That £3,600 is the deduction
+from taxable income, not a cash top-up. Under relief at source the £3,600
+gross contribution is £2,880 paid by the contributor plus £720 (20%) that the
+pension provider claims from HMRC and adds to the pension
+([Finance Act 2004 s. 192](https://www.legislation.gov.uk/ukpga/2004/12/section/192)).
+PolicyEngine does not represent the £720 claim as a payment, and with no
+taxable income the deduction saves no income tax. Statutory Sick Pay and
+Statutory Maternity Pay were added to relevant earnings by
+[#2464](https://github.com/PolicyEngine/policyengine-uk/pull/2464), merged on
+19 October 2026.
+[#2488](https://github.com/PolicyEngine/policyengine-uk/pull/2488), merged on
+20 October 2026, applied the same relief-at-source-only rule to the pension
+uplift in adjusted total income.
+
 A net pay arrangement gives little or no relief to someone with little or no
 tax to save. From 2024-25 HMRC pays them the difference from relief at source
 (`low_earners_pension_payment`;
@@ -51,22 +67,16 @@ the winter fuel payment charge and the annual allowance charge. The pension
 excess stays fixed but its tax rate can change. Step 3 includes the saving
 on that charge when section 192(4) increases the rate limits. The model
 applies this step to England and Northern Ireland only.
+Both sides of Step 3 use the Personal Allowance after deducting the gross
+contribution from adjusted net income as if relief were given at source
+([ITA 2007 s. 58](https://www.legislation.gov.uk/ukpga/2007/3/section/58)).
 
-So someone with no earnings who makes a £3,600 gross contribution to a
-personal pension gets a £3,600 `pension_contributions_relief`, while the same
-payment as an employee contribution gets none. That £3,600 is the deduction
-from taxable income, not a cash top-up. Under relief at source the £3,600
-gross contribution is £2,880 paid by the contributor plus £720 (20%) that the
-pension provider claims from HMRC and adds to the pension
-([Finance Act 2004 s. 192](https://www.legislation.gov.uk/ukpga/2004/12/section/192)).
-PolicyEngine does not represent the £720 claim as a payment, and with no
-taxable income the deduction saves no income tax. Statutory Sick Pay and
-Statutory Maternity Pay were added to relevant earnings by
-[#2464](https://github.com/PolicyEngine/policyengine-uk/pull/2464), merged on
-19 October 2026.
-[#2488](https://github.com/PolicyEngine/policyengine-uk/pull/2488), merged on
-20 October 2026, applied the same relief-at-source-only rule to the pension
-uplift in adjusted total income.
+The original section 193A limited eligibility to income at or below the
+Personal Allowance and treated the payment as earnings.
+[SI 2026/671](https://www.legislation.gov.uk/uksi/2026/671/made) replaced
+that rule on 14 July 2026 without specifying which tax years it covers.
+The model follows [HMRC guidance](https://www.gov.uk/government/publications/low-earners-pension-payment/low-earners-pension-payment-what-you-need-to-know)
+and applies the untaxed payment from 2024-25.
 
 The annual allowance does not limit the relief. `pension_annual_allowance`
 is the standard annual allowance (£60,000 from 6 April 2023). From 2016-17 it
