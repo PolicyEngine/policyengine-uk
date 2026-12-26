@@ -192,3 +192,21 @@ def test_other_households_entitlement_input(year):
         [0, 0, AMOUNT[year], 0],
         atol=0.01,
     )
+
+
+@pytest.mark.parametrize(
+    "same, older_hours, expected",
+    [
+        (True, 16, [0, 405.10]),
+        (False, 16, [405.10, 405.10]),
+        (True, 15, [405.10, 0]),
+    ],
+)
+def test_partners_competing_for_one_grant(same, older_hours, expected):
+    simulation = simulate(2026, [[carer(18, 16), carer(19, older_hours)]])
+    simulation.set_input(
+        "partners_care_for_same_severely_disabled_person", 2026, [same]
+    )
+    np.testing.assert_allclose(
+        simulation.calculate("young_carer_grant", 2026), expected, atol=0.01
+    )

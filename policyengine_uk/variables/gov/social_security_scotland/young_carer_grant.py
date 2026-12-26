@@ -21,6 +21,7 @@ class young_carer_grant(Variable):
         "https://www.legislation.gov.uk/ssi/2019/324/regulation/5",
         "https://www.legislation.gov.uk/ssi/2019/324/regulation/6",
         "https://www.legislation.gov.uk/ssi/2019/324/regulation/7",
+        "https://www.legislation.gov.uk/ssi/2019/324/regulation/10",
         "https://www.legislation.gov.uk/ssi/2019/324/regulation/12",
     )
 
@@ -44,10 +45,16 @@ class young_carer_grant(Variable):
             | (person("carers_allowance_pre_overlap", period) > 0)
             | (person("carer_support_payment_pre_overlap", period) > 0)
         )
-        return (
+        eligible = (
             (country == country.possible_values.SCOTLAND)
             & (age >= p.minimum_age)
             & (age < p.maximum_age)
             & cares
             & ~has_carer_benefit
-        ) * p.amount
+        )
+        # Regulations 7 and 10. Without application order, prefer the older
+        # eligible partner, breaking ties by member order.
+        partner = person("is_claimant_or_partner", period)
+        same = person.benunit("partners_care_for_same_severely_disabled_person", period)
+        rank = person.get_rank(person.benunit, -age, condition=eligible & partner)
+        return (eligible & (~partner | ~same | (rank == 0))) * p.amount
