@@ -1,5 +1,11 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.assessed_esa_award import assessed_award_weeks
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
+    working_age_adult_premium_conditions,
+    working_age_applicant_or_partner,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    is_scotland_scheme,
     is_wales_scheme,
 )
 
@@ -17,12 +23,13 @@ class council_tax_reduction_working_age_applicable_amount(Variable):
         "applicant including those on Universal Credit, it is the personal "
         "allowance, the amounts for children, and the adult disability, "
         "severe disability, enhanced disability and carer premiums at each "
-        "country's own amounts. The employment and support allowance "
-        "components are not modelled."
+        "country's own amounts. Scotland includes one support component for "
+        "a calculated support award on Universal Credit without a disability premium."
     )
     definition_period = YEAR
     unit = GBP
     reference = (
+        "https://www.legislation.gov.uk/ssi/2021/249/schedule/1",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/35",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/1",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/3",
@@ -43,6 +50,26 @@ class council_tax_reduction_working_age_applicable_amount(Variable):
                 "council_tax_reduction_working_age_adult_premiums",
             ],
         )
+        # SSI 2021/249 Sch 1 paras 18, 20, 22 and 24. A couple gets one
+        # component and cannot combine it with the disability premium.
+        scotland = is_scotland_scheme(benunit.household("country", period))
+        if (scotland & has_universal_credit).any() and parameters(
+            period
+        ).gov.local_authorities.scotland.council_tax_reduction.working_age.in_effect:
+            person = benunit.members
+            support, _, _ = assessed_award_weeks(person, period)
+            if (support > 0).any():
+                weeks = benunit.max(
+                    support * working_age_applicant_or_partner(person, period)
+                )
+                disability, *_ = working_age_adult_premium_conditions(
+                    benunit, period, parameters
+                )
+                own_amount = own_amount + (
+                    (scotland & has_universal_credit & ~disability)
+                    * weeks
+                    * parameters(period).gov.dwp.ESA.contrib.support_component
+                )
         return where(
             universal_credit_route,
             benunit("uc_maximum_amount", period),

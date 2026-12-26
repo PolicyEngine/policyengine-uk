@@ -873,3 +873,31 @@ def test_tax_credit_taper_keeps_carer_income_before_esa(year, weekly):
         9000 + weekly * 52, abs=0.01
     )
     assert sim.calculate("carers_allowance", year)[0] == pytest.approx(0, abs=0.01)
+
+
+@pytest.mark.parametrize("year", [2023, 2025, 2026])
+def test_scottish_uc_tenant_keeps_full_reduction(year):
+    homes = [
+        (
+            "SCOTLAND",
+            [
+                [
+                    claimant(
+                        weeks,
+                        uc_limited_capability_for_WRA=True,
+                        council_tax_benefit_reported=100,
+                    )
+                ]
+            ],
+        )
+        for weeks in (51, 52)
+    ]
+    sim = simulate(
+        year,
+        homes,
+        family_inputs={"would_claim_uc": True},
+        home_inputs={**COUNCIL_TENANT, "council_tax": 1500, "savings": 0},
+    )
+    assert sim.calculate("council_tax_reduction", year).tolist() == pytest.approx(
+        [1500, 1500], abs=0.01
+    )
