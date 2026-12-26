@@ -84,12 +84,20 @@ class is_WTC_eligible(Variable):
         meets_joint_hours = (
             benunit.sum(hours * claimant) >= WTC.min_hours.couple_with_children
         ) & benunit.any(working_at_minimum_age)
-        # Preserve the existing other-disabled-partner exception proxy. This
-        # generic flag does not encode every reg 13 exception or disability test.
-        partner_exception_proxy = benunit.any(claimant & disabled) & benunit.any(
-            working_at_minimum_age
+        # Reg 4(1), second condition, third variation (c): one works 16 hours
+        # and the other is incapacitated under reg 13(4) to (12), in hospital,
+        # in prison or entitled to a carer benefit. The exception must be the
+        # partner's, not the worker's own.
+        has_exception = claimant & person(
+            "meets_wtc_childcare_partner_exception", period
         )
-        parents = joint_parents & (meets_joint_hours | partner_exception_proxy)
+        partner_has_exception = (
+            benunit.project(benunit.sum(has_exception)) - has_exception
+        ) > 0
+        one_works_beside_exception = benunit.any(
+            working_at_minimum_age & partner_has_exception
+        )
+        parents = joint_parents & (meets_joint_hours | one_works_beside_exception)
         already_claiming = (
             (add(benunit, period, ["working_tax_credit_reported"]) > 0)
             & ~benunit("legacy_benefits_closed", period)

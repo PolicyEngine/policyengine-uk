@@ -32,11 +32,11 @@ over State Pension age:
 1. Counts the component: claiming Carer Support Payment raises Council Tax
    Reduction income, before the income tax and National Insurance it deducts
    and apart from the other benefits it counts, by exactly the Carer Support Payment
-   component (86.45 a week), not by the component plus the supplement, and
-   by that amount before any overlapping-benefit reduction (see below). The
-   reduction itself never rises, and where both awards are partial it falls
-   by 20% of the rise in income less the rise in the applicable amount (the
-   carer premium comes with the claim).
+   component paid after any overlapping-benefit reduction (86.45 a week where
+   there is none), not by the component plus the supplement. The carer
+   premium comes with the claim, even where the payment is reduced to nil, so
+   the reduction moves against the rise in income less the rise in the
+   applicable amount, and by 20% of it where both awards are partial.
 2. Invariant to the supplement, apart from the tax earnings add: setting the
    Scottish Carer Supplement to zero leaves Carer Support Payment and the
    other benefits counted in Council Tax Reduction income (Child Benefit, the
@@ -48,11 +48,11 @@ over State Pension age:
 3. Differential: Council Tax Reduction and Housing Benefit assess the same
    carer income. Where Guarantee Credit does not passport Housing Benefit,
    Housing Benefit applicable income, before its disregard, childcare element
-   and tariff income, equals Council Tax Reduction income less the part of
-   Carer Support Payment that an overlapping benefit removes, which Housing
-   Benefit counts after the reduction (HB (SPC) Regs reg 29(4)(g)), and less
-   the income tax and National Insurance that Housing Benefit deducts and
-   Council Tax Reduction does not. This holds in Scotland, where the carer's
+   and tariff income, equals Council Tax Reduction income less the income tax
+   and National Insurance that Housing Benefit deducts and Council Tax
+   Reduction does not. Both count the carer's benefit after any
+   overlapping-benefit reduction (HB (SPC) Regs reg 29(4)(a) and (g)). This
+   holds in Scotland, where the carer's
    benefit is Carer Support Payment, and in England and Wales, where it is
    Carer's Allowance.
 
@@ -109,12 +109,12 @@ These compare the model's own income measures, so they hold whatever carer's
 benefit the model pays. The model reduces Carer Support Payment by
 overlapping benefits such as State Pension (the Carer's Assistance (Carer
 Support Payment) (Scotland) Regulations 2023 reg 16(2)), and the supplement
-with it. The devolved working-age route counts the payment after that
-reduction (carer_support_payment). Whether the shared formula, which
-pension-age Scottish claims follow, counts it before or after stays open;
-until a ruling settles it, that formula counts
-carer_support_payment_pre_overlap. The model applies the Housing Benefit
-applicable amounts to every nation's Council Tax Reduction.
+with it. The devolved working-age route and the shared formula, which
+pension-age Scottish claims follow, both count the payment after that
+reduction (carer_support_payment). At pension age that is a reading of SSI
+2012/319 reg 27(3) and (5), which council_tax_reduction_applicable_income
+explains. The model applies the Housing Benefit applicable amounts to every
+nation's Council Tax Reduction.
 """
 
 import numpy as np
@@ -215,6 +215,16 @@ SAVINGS_CREDIT_CARER = dict(
 ESA_OVERLAP_CARER = dict(
     pension_age=False,
     adults=[dict(age=40, employment_income=0.0, esa_contrib_reported=5_000.0)],
+    carer=0,
+    by_hours=True,
+    country="SCOTLAND",
+    council_tax=2_000.0,
+)
+# A Scottish pensioner carer whose State Pension reduces Carer Support Payment
+# to nil: on the shared formula too, the claim brings only the carer premium.
+STATE_PENSION_OVERLAP_CARER = dict(
+    pension_age=True,
+    adults=[dict(age=70, state_pension=6_000.0)],
     carer=0,
     by_hours=True,
     country="SCOTLAND",
@@ -406,6 +416,7 @@ def check_devolved_carer_claim(g, i, fam):
 @given(st.lists(family(), min_size=1, max_size=3))
 @example([SAVINGS_CREDIT_CARER])
 @example([ESA_OVERLAP_CARER])
+@example([STATE_PENSION_OVERLAP_CARER])
 def test_council_tax_reduction_income_counts_the_carer_support_payment_component(
     families,
 ):
@@ -418,10 +429,10 @@ def test_council_tax_reduction_income_counts_the_carer_support_payment_component
         assert np.all(unclaimed == 0), fam
         # The supplement is paid in full in each week some Carer Support
         # Payment is paid after any overlapping-benefit reduction.
-        paid = g["carer_support_payment"][i, :, 0] > 0
+        paid = g["carer_support_payment"][i, :, 0]
         assert np.allclose(
             g["scottish_carer_supplement"][i, :, 0],
-            SCOTTISH_CARER_SUPPLEMENT * paid,
+            SCOTTISH_CARER_SUPPLEMENT * (paid > 0),
             atol=0.01,
         ), fam
         assert np.all(g["carers_allowance"][i] == 0), fam
@@ -437,19 +448,22 @@ def test_council_tax_reduction_income_counts_the_carer_support_payment_component
         assert compared.any() or not shared.any(), fam
         check_devolved_carer_claim(g, i, fam)
         rise = g["income_before_tax"][i, :, 0] - g["income_before_tax"][i, :, 1]
-        assert np.allclose(rise[compared], CARER_SUPPORT_PAYMENT, atol=0.05), (
+        assert np.allclose(rise[compared], paid[compared], atol=0.05), (
             fam,
             rise[compared],
+            paid[compared],
         )
-        # Claiming never raises the reduction: on the general rules income
-        # rises by more than the carer premium the claim brings.
-        assert np.all((award[i, :, 0] <= award[i, :, 1] + 0.01)[general]), fam
         both_partial = partial(g, i)[:, 0] & partial(g, i)[:, 1] & general
         amount = g["council_tax_reduction_applicable_amount"][i]
         excess_rise = (income[i, :, 0] - amount[:, 0]) - (
             income[i, :, 1] - amount[:, 1]
         )
         fall = award[i, :, 1] - award[i, :, 0]
+        # The award moves against the excess of income over the applicable
+        # amount. Where an overlapping benefit cuts the payment below the
+        # carer premium, claiming raises the reduction.
+        assert np.all((fall >= -0.01)[general & (excess_rise > 0)]), fam
+        assert np.all((fall <= 0.01)[general & (excess_rise < 0)]), fam
         assert np.allclose(
             fall[both_partial],
             WITHDRAWAL_RATE * excess_rise[both_partial],
@@ -548,6 +562,7 @@ def test_council_tax_reduction_income_ignores_the_scottish_carer_supplement(
 
 @PROPERTY_SETTINGS
 @given(st.lists(family(countries=tuple(REGIONS)), min_size=1, max_size=3))
+@example([STATE_PENSION_OVERLAP_CARER])
 def test_council_tax_reduction_and_housing_benefit_assess_the_same_carer_income(
     families,
 ):
@@ -558,12 +573,6 @@ def test_council_tax_reduction_and_housing_benefit_assess_the_same_carer_income(
             + g["carer_support_payment_pre_overlap"][i]
         )
         assert np.all(carer_benefit[:, 0] > 0), fam
-        # Housing Benefit counts Carer Support Payment after any
-        # overlapping-benefit reduction; Council Tax Reduction, for now,
-        # before it.
-        removed_by_overlap = (
-            g["carer_support_payment_pre_overlap"][i] - g["carer_support_payment"][i]
-        )
         ctr_income = g["council_tax_reduction_applicable_income"][i]
         hb_income = g["housing_benefit_applicable_income"][i]
         # Guarantee Credit passports pension-age Housing Benefit to nil
@@ -584,10 +593,10 @@ def test_council_tax_reduction_and_housing_benefit_assess_the_same_carer_income(
         tax_only_hb_deducts = (
             g[INCOME_TAX][i] + g["national_insurance"][i] - g[CTR_TAX][i]
         )
-        ctr_less_overlap = ctr_income - removed_by_overlap - tax_only_hb_deducts
+        ctr_after_hb_tax = ctr_income - tax_only_hb_deducts
         assert np.allclose(
-            hb_before_adjustments[compared], ctr_less_overlap[compared], atol=0.05
-        ), (fam, hb_before_adjustments[compared], ctr_less_overlap[compared])
+            hb_before_adjustments[compared], ctr_after_hb_tax[compared], atol=0.05
+        ), (fam, hb_before_adjustments[compared], ctr_after_hb_tax[compared])
 
 
 @PROPERTY_SETTINGS

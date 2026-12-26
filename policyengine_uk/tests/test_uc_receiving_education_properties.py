@@ -200,7 +200,7 @@ def adult(draw, ages):
         has_education_maintenance_funding=draw(rarely),
         student_loans=draw(st.sampled_from([0, 0, 0, 3_000])),
         education_grants=draw(st.sampled_from([0, 0, 0, 1_500])),
-        aa_category=draw(st.sampled_from(["NONE", "NONE", "NONE", "LOWER"])),
+        attendance_allowance=draw(st.sampled_from([0, 0, 0, 3_988])),
         armed_forces_independence_payment=draw(st.sampled_from([0, 0, 0, 8_000])),
         dla_sc_category=draw(st.sampled_from(["NONE", "NONE", "NONE", "MIDDLE"])),
         pip_dl_category=draw(st.sampled_from(["NONE", "NONE", "STANDARD"])),

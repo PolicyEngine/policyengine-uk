@@ -1,5 +1,21 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.rank_members import rank_members
+from policyengine_uk.utils.stated_heads import stated_heads
+from policyengine_uk.utils.supplied_inputs import supplied_input
 from policyengine_uk.utils.uc_work_related_requirements import claimants
+
+NO_FLOOR = [
+    "uc_is_in_startup_period",
+    "uc_limited_capability_for_WRA",
+    "uc_limited_capability_for_work",
+    "is_carer_for_benefits",
+    "has_attained_state_pension_credit_qualifying_age",
+    "uc_is_in_pregnancy_or_post_confinement_period",
+    "uc_is_adopter_in_first_year",
+    "uc_is_student_with_no_work_related_requirements",
+    "uc_is_responsible_foster_parent_of_child_under_one",
+    "uc_is_foster_parent_or_new_friend_or_family_carer",
+]
 
 
 class uc_is_responsible_carer(Variable):
@@ -15,7 +31,13 @@ class uc_is_responsible_carer(Variable):
         "couple's choice: datasets and households should supply it where "
         "they know it. Without one, the model takes the claimant who works "
         "fewer hours as the main carer, and the elder where their hours are "
-        "the same. `hours_worked` is an input that defaults to 0, so for a "
+        "the same. Where their ages are the same too, it takes the one who is "
+        "not in gainful self-employment, then the one with the smaller profit "
+        "or loss from self-employment. Between two with equal profits, it "
+        "takes the one the minimum income floor could apply to, then the one "
+        "with more expected hours where `uc_expected_hours` is entered, then "
+        "the one with lower employment earnings, then the head of the family. "
+        "`hours_worked` is an input that defaults to 0, so for a "
         "couple entered without hours the default falls to the elder: "
         "calculator and API users should set `uc_is_responsible_carer` (or "
         "each member's hours) for a couple with a child."
@@ -39,9 +61,31 @@ class uc_is_responsible_carer(Variable):
         has_child = person.benunit("uc_youngest_child_age", period) < np.inf
         # Reg. 86(2): "Only one of joint claimants may be nominated". The
         # default nomination is the claimant with fewer hours of paid work,
-        # then the elder. A single claimant is the only candidate.
-        hours = person("hours_worked", period)
-        fewest_hours = person.benunit.min(where(claimant, hours, np.inf))
-        candidate = claimant & (hours == fewest_hours)
-        eldest = person.get_rank(person.benunit, -person("age", period), candidate) == 0
-        return has_child & candidate & eldest
+        # then the elder. A single claimant is the only candidate. For two of
+        # the same age, self-employment comes next because the nomination
+        # sets the minimum income floor (reg. 62). No floor applies anyway to
+        # someone in a start-up period, or outside the all requirements group
+        # whoever is nominated (uc_work_related_group_apart_from_earnings).
+        # Earnings are those before any behavioural response or
+        # marginal rise in pay, neither of which may move the nomination.
+        # Fewer expected hours can be entered for someone (reg. 88). Between two
+        # with a floor, the nomination does more for the one with more of them.
+        # The formula for them reads this nomination, so only an entry counts.
+        expected_hours = supplied_input(person, "uc_expected_hours", period)
+        if expected_hours is None:
+            expected_hours = np.zeros(person.count)
+        no_floor = np.any([person(name, period) for name in NO_FLOOR], axis=0)
+        rank = rank_members(
+            person,
+            period,
+            claimant,
+            person("hours_worked", period),
+            -person("age", period),
+            person("uc_is_in_gainful_self_employment", period),
+            np.abs(person("self_employment_income", period)),
+            no_floor,
+            -expected_hours,
+            person("employment_income_before_lsr", period),
+            *stated_heads(person, period),
+        )
+        return has_child & (rank == 0)
