@@ -1,4 +1,4 @@
-description: Income Support disregards up to this weekly amount for each claimant's or partner's Widowed Parent's Allowance and, in Great Britain, each war disablement pension, war widow's or widower's pension and Armed Forces guaranteed income payment.
+description: Income Support disregards up to this weekly amount from each claimant’s or partner’s Widowed Parent’s Allowance. In Great Britain it also applies separately to each adult’s war widow’s or widower’s pension after exempt supplements and to the combined afcs input. War disablement pensions and Armed Forces guaranteed income payments in afcs share one disregard per adult.
 values:
   2001-04-09: 10
 metadata:

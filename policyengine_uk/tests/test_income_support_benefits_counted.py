@@ -201,3 +201,16 @@ def test_negative_benefits_cannot_reduce_partner_income(negative):
     )
     # Six positive benefits, less three £520 disregards capped at £1,040.
     assert simulation.calculate("income_support_applicable_income", 2024).item() == 4960
+
+
+def test_combined_afcs_has_one_disregard_per_adult():
+    simulation = Simulation(
+        situation={
+            "people": {"adult": {"age": {2024: 35}, "afcs": {2024: 500 + 500}}},
+            "benunits": {"family": {"members": ["adult"]}},
+            "households": {"home": {"members": ["adult"]}},
+        }
+    )
+    assert simulation.calculate("income_support_applicable_income", 2024).item() == 480
+    parameter = simulation.tax_benefit_system.parameters.gov.dwp.income_support.means_test.widowed_parents_allowance_disregard
+    assert "one disregard per adult" in parameter.description
