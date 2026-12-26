@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.reform_roles import entered, reform_roles
 from policyengine_uk.utils.income_tax import (
     CPS_RESTORED_STATUTORY_DEBIT,
     add_with_statutory_marriage_allowance,
@@ -45,12 +46,34 @@ CPS_PROPOSAL = (
 )
 
 
-def eligible_cps_spouses(person, period, max_child_age, child_education_levels):
+def eligible_cps_spouses(
+    person, period, max_child_age, child_education_levels, *, splitting=False
+):
     benunit = person.benunit
     couple_member = person("is_claimant_or_partner", period)
     eligible = benunit("is_married", period) & person(
         "is_marriage_allowance_spouse", period
     )
+    if splitting and not entered(person, "is_marriage_allowance_spouse", period):
+        roles, supplied = reform_roles(person, period)
+        # In the absence of role inputs, two married adults can identify
+        # themselves as spouses even across the presumed parent/child age gap.
+        married = benunit("is_married", period)
+        units = person.simulation.populations["benunit"]
+        if not entered(units, "is_married", period) and not entered(
+            units, "relation_type", period
+        ):
+            married = benunit.sum(roles) == 2
+        if entered(person, "marital_status", period):
+            status = person("marital_status", period)
+            spouses = (status == status.possible_values.MARRIED) & person(
+                "is_hbai_adult", period
+            )
+            roles = where(married & (benunit.sum(spouses) == 2), spouses, roles)
+            married = married & spouses
+        couple_member = where(supplied, couple_member, roles)
+        pair = married & couple_member
+        eligible = where(supplied, eligible, pair & (benunit.sum(pair) == 2))
     if max_child_age is not None:
         return eligible & benunit.any(
             ~couple_member & (person("age", period) < max_child_age)
@@ -351,7 +374,7 @@ def create_marriage_neutral_income_tax_reform(
                 cap = neutral.max_child_age
                 child_age_limit = cap if cap > 0 else None
             return eligible_cps_spouses(
-                person, period, child_age_limit, child_education_levels
+                person, period, child_age_limit, child_education_levels, splitting=True
             )
 
     class unadjusted_net_income(Variable):

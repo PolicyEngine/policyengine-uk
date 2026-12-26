@@ -202,6 +202,33 @@ def test_marriage_neutral_income_tax_applies_only_inside_interval(route):
         )
 
 
+@pytest.mark.parametrize("supply_roles", [False, True])
+def test_other_families_roles_do_not_change_income_splitting(supply_roles):
+    pensioner = couple((72_000, 0))
+    pensioner["people"]["person1"]["private_pension_income"] = {2026: 8_000}
+    for person, birth in zip(pensioner["people"].values(), (1958, 1990)):
+        person["age"] = {2026: 2026 - birth}
+        person["date_of_birth"] = {2026: birth * 10_000 + 1006}
+        if supply_roles:
+            person["is_claimant_or_partner"] = {2026: True}
+    saver = couple((0, 0))
+    saver["people"]["person1"]["savings_interest_income"] = {2026: 100_000}
+    separate = couple()
+    for person in separate["people"].values():
+        person["is_claimant_or_partner"] = {2026: False}
+    situation = side_by_side(
+        earner=couple(), pensioner=pensioner, saver=saver, separate=separate
+    )
+    sim = construct(situation, {NEUTRAL: {FY2026: True}})
+    # Two £40,000 shares, plus the older earner's £200 winter fuel
+    # charge. Savers pay 20% on £50,000 less £12,570, £5,000 and £1,000.
+    # Explicit exclusions still count even when both adults say married.
+    equals(
+        money(sim, "income_tax", 2026).reshape(-1, 2).sum(axis=1),
+        [10_972, 11_172, 12_572, 19_432],
+    )
+
+
 def test_household_hicbc_applies_only_inside_interval(route):
     simulation = construct(
         couple((45_000, 45_000), child=True), {HOUSEHOLD_HICBC: {FY2026: True}}, route
