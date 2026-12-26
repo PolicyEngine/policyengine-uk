@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dfe.childcare_grant._tax_free_childcare import (
+    share_of_year_under_tax_free_childcare,
+)
 
 
 class childcare_grant(Variable):
@@ -18,6 +21,12 @@ class childcare_grant(Variable):
         "and the income thresholds. Use the assessed result when this count "
         "matches the number the student declares for all 52 weeks of care. "
         "Exclude hours that free childcare entitlements cover. "
+        "The grant is not paid for the part of the year in which the family "
+        "has a Tax-Free Childcare declaration for any child: the quarters in "
+        "tax_free_childcare_eligible_declaration_periods, but no longer than "
+        "the scheme is open to a child with a top-up. The charges are spread "
+        "evenly over the year, so the rest of the year keeps its share of "
+        "the grant. "
         "For a single claimant, set would_claim_childcare_grant to false "
         "for the other parent. It defaults to true for each person. If both "
         "claim, the model pays the eldest eligible parent using that "
@@ -47,7 +56,13 @@ class childcare_grant(Variable):
 
         covered_expenses = childcare_expenses * p.coverage_rate
         award_balance = person("childcare_grant_award_balance", period)
-        family_award = min_(covered_expenses, award_balance)
+        # Regulation 47(2A) to (2BA) pay the year's grant for the share of its
+        # days on which the student qualifies. Regulation 45(3B) leaves out
+        # those in an entitlement period of Tax-Free Childcare.
+        qualifying_share = 1 - share_of_year_under_tax_free_childcare(
+            person.benunit, period, parameters
+        )
+        family_award = min_(covered_expenses, award_balance) * qualifying_share
         eligible_parent = person("childcare_grant_eligible", period)
         receives_family_award = (
             person.get_rank(
