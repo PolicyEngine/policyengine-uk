@@ -169,6 +169,18 @@ def test_another_familys_assessment_preserves_own_bar():
         assert not s.calculate(name, 2026).any()
 
 
+@pytest.mark.parametrize("year,amount", [(2022, 13815), (2026, 15415)])
+def test_london_student_with_disabled_partner(year, amount):
+    # Student Support Regulations reg 80B, London maximum.
+    student = dict(
+        age=35,
+        current_education="TERTIARY",
+        maintenance_loan_living_arrangement="AWAY_IN_LONDON",
+    )
+    sim = family(year, "LONDON", [student, PIP])
+    assert sim.calculate("maintenance_loan", year)[0] == amount
+
+
 def family(year, region, people, rent=0, **claims):
     def inputs(fields):
         return {key: {year: value} for key, value in fields.items()}
