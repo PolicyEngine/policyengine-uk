@@ -18,7 +18,7 @@
     people:
       person:
         student_loan_plan: PLAN_2
-        adjusted_net_income: 20_000
+        employment_income: 20_000
   output:
     # Below lower threshold, should be RPI (3.66%)
     plan_2_interest_rate: 0.0366
@@ -30,7 +30,7 @@
     people:
       person:
         student_loan_plan: PLAN_2
-        adjusted_net_income: 60_000
+        employment_income: 60_000
   output:
     # Above upper threshold, should be RPI + 3% (6.66%)
     plan_2_interest_rate: 0.0666
@@ -42,7 +42,7 @@
     people:
       person:
         student_loan_plan: PLAN_2
-        adjusted_net_income: 40_000
+        employment_income: 40_000
   output:
     # In law 2025-26's thresholds are 28,470 and 51,245: 3.66% + 3% x 11,530 /
     # 22,775 = 5.18%. The model still reads 2024-25's upper threshold of 49,130
@@ -111,7 +111,7 @@
     people:
       person:
         student_loan_plan: PLAN_2
-        adjusted_net_income: 60_000
+        employment_income: 60_000
   output:
     # Should match plan_2_interest_rate at high income (6.66%)
     student_loan_interest_rate: 0.0666
