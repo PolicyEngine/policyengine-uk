@@ -1,4 +1,6 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carers_allowance_taper import calculated_by_model
+from policyengine_uk.variables.gov.dwp.esa_income import esa_income
 
 
 class has_own_esa_award(Variable):
@@ -28,6 +30,13 @@ class has_own_esa_award(Variable):
     def formula(person, period, parameters):
         income_related = person("esa_income_reported", period)
         own_report = (person("esa_contrib", period) > 0) | (income_related > 0)
+        # The model's own formula pays only awards that a member reports.
+        # Don't work it out to learn that: its work test reads income tax,
+        # which reads a couple's election of a carer.
+        if calculated_by_model(
+            person.simulation.populations["benunit"], period, esa_income
+        ):
+            return own_report
         claimant = person("is_claimant_or_partner", period)
         # An income-related award with no member's report behind it was
         # entered for the family (esa_income).
