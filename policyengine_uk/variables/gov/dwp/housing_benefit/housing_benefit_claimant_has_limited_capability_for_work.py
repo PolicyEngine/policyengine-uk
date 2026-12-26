@@ -1,4 +1,20 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_legacy_benefits import (
+    meets_legacy_disability_premium_condition,
+)
+
+
+def hb_excludes_disability_premium(benunit, period):
+    """HB Schedule 3 paragraphs 12 and 13(9), separate from IS and CTR."""
+    person = benunit.members
+    recipients = person(
+        "is_claimant_or_partner", period
+    ) & meets_legacy_disability_premium_condition(person, period)
+    pension_age = person("has_attained_state_pension_credit_qualifying_age", period)
+    only_older = benunit.any(recipients) & ~benunit.any(recipients & ~pension_age)
+    return only_older | benunit(
+        "housing_benefit_claimant_has_limited_capability_for_work", period
+    )
 
 
 class housing_benefit_claimant_has_limited_capability_for_work(Variable):
@@ -9,9 +25,7 @@ class housing_benefit_claimant_has_limited_capability_for_work(Variable):
         "Whether the Housing Benefit claimant has, or is treated as having, "
         "limited capability for work, as Employment and Support Allowance "
         "decides it. Such a claimant gets no disability premium. A partner's "
-        "limited capability for work does not count. The model reads this only "
-        "for the disability premium of someone whose disability benefit stopped "
-        "in hospital (housing_benefit_hospital_disability_premium). "
+        "limited capability for work does not count. "
         "Enter it where it is known. Otherwise the model takes it from an award "
         "of Employment and Support Allowance: main-phase entitlement entered "
         "for the claimant (housing_benefit_has_main_phase_esa), or an award of "

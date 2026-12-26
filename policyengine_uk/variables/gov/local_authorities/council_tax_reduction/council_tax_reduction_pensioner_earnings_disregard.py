@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_legacy_benefits import (
+    meets_legacy_disability_premium_condition,
+)
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.meets_housing_benefit_additional_earnings_disregard_conditions import (
     meets_additional_earnings_disregard_conditions,
 )
@@ -115,7 +118,7 @@ class council_tax_reduction_pensioner_earnings_disregard(Variable):
                 )
                 | (
                     (hours >= hb_disregard.worker_hours_lower)
-                    & person("is_disabled_for_benefits", period)
+                    & meets_legacy_disability_premium_condition(person, period)
                 )
             )
         )

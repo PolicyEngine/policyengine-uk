@@ -342,3 +342,114 @@ def test_joint_tenants_in_family_both_need_overnight_care():
         member["is_liable_for_household_rent"] = {2026: True}
         member["meets_lha_overnight_care_condition"] = {2026: True}
     assert Simulation(situation=data).calculate(HB, 2026)[0] == 4800
+
+
+@pytest.mark.parametrize("rooms,eligible", [(1, 12480), (2, 10732.80), (3, 9360)])
+def test_working_pip_tenant(rooms, eligible):
+    data = home(rooms, 2024, age=41)
+    data["households"]["home"].update(
+        local_authority={2024: "CAMDEN"}, rent={2024: 12480}
+    )
+    data["people"]["tenant"].update(
+        employment_income={2024: 10000},
+        hours_worked={2024: 832},
+        pip_m_category={2024: "STANDARD"},
+        working_tax_credit_reported={2024: 1},
+        housing_benefit_reported={2024: 1},
+    )
+    family = data["benunits"]["family"]
+    del family["housing_benefit_applicable_income"]
+    family.update(would_claim_uc={2024: False}, claims_universal_credit={2024: False})
+    sim = Simulation(situation=data)
+    income = 10000 + 5531.55 - 52 * 37.10
+    expected = eligible - 0.65 * (income - 52 * (90.50 + 42.50))
+    np.testing.assert_allclose(
+        [
+            sim.calculate(name, 2024)[0]
+            for name in ("working_tax_credit", "housing_benefit")
+        ],
+        [5531.55, expected],
+        atol=0.005,
+    )
+
+
+@pytest.mark.parametrize(
+    "award,value",
+    [
+        ("pip_dl_category", "STANDARD"),
+        ("pip_m_category", "STANDARD"),
+        ("dla_sc_category", "LOWER"),
+        ("dla_m_category", "LOWER"),
+        ("attendance_allowance", 1),
+        ("armed_forces_independence_payment", 1),
+        ("sda_reported", 1),
+        ("is_disabled_for_benefits", True),
+    ],
+)
+def test_disabled_worker_must_be_the_receiving_partner(award, value):
+    data = home(1, age=41)
+    add_person(data, "partner", 40)
+    data["people"]["partner"][award] = {2026: value}
+    condition = "meets_housing_benefit_additional_earnings_disregard_conditions"
+    for worker in ("tenant", "partner"):
+        for name, member in data["people"].items():
+            member["hours_worked"] = {2026: 832 if worker == name else 0}
+        sim = Simulation(situation=data)
+        assert (
+            sim.calculate(
+                "num_disabled_claimants_or_partners_for_legacy_benefits", 2026
+            )[0]
+            == 1
+        )
+        assert sim.calculate(condition, 2026)[0] == (worker == "partner")
+
+
+def test_other_qualifying_benefit_does_not_duplicate_premium():
+    data = home(1, age=41)
+    person = data["people"]["tenant"]
+    person["receives_other_disability_premium_benefit"] = {2026: True}
+    for also_pip in (False, True):
+        if also_pip:
+            person["pip_m_category"] = {2026: "STANDARD"}
+        sim = Simulation(situation=data)
+        assert (
+            sim.calculate(
+                "num_disabled_claimants_or_partners_for_legacy_benefits", 2026
+            )[0]
+            == 1
+        )
+
+
+@pytest.mark.parametrize("country", ["SCOTLAND", "WALES"])
+def test_devolved_ctr_disabled_worker(country):
+    data = home(1, age=41)
+    add_person(data, "partner", 40)
+    data["households"]["home"].update(
+        country={2026: country}, region={2026: country}, council_tax={2026: 1800}
+    )
+    del data["households"]["home"]["local_authority"]
+    data["people"]["tenant"].update(
+        employment_income={2026: 10000},
+        hours_worked={2026: 832},
+        dla_m_category={2026: "LOWER"},
+        council_tax_benefit_reported={2026: 100},
+    )
+    data["benunits"]["family"].update(would_claim_uc={2026: False})
+    sim = Simulation(situation=data)
+    disregard = "council_tax_reduction_working_age_earnings_disregard"
+    assert sim.calculate(disregard, 2026)[0] == pytest.approx(52 * (20 + 17.10))
+
+
+def test_income_support_premium_and_hb_limited_capability_exclusion():
+    data = home(1, 2024, age=41)
+    data["people"]["tenant"]["pip_m_category"] = {2024: "STANDARD"}
+    data["benunits"]["family"].update(
+        housing_benefit_claimant_has_limited_capability_for_work={2024: True},
+        housing_benefit_eligible={2024: True},
+        would_claim_uc={2024: False},
+    )
+    sim = Simulation(situation=data)
+    assert sim.calculate("income_support_applicable_amount", 2024)[0] == 52 * (
+        90.50 + 42.50
+    )
+    assert sim.calculate("housing_benefit_applicable_amount", 2024)[0] == 52 * 90.50

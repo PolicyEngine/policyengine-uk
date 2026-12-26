@@ -273,6 +273,28 @@ Annual scenarios use the rules on 30 April. In Scotland, Discretionary
 Housing Payments make up the loss from the reduction. The model omits
 these payments, so simulated losses can exceed what tenants lose in practice.
 
+## Disability awards and earnings
+
+Enter PIP or DLA on the person receiving it. Either component counts for
+the ordinary disability premium, as do Scottish replacement awards,
+Attendance Allowance, Armed Forces Independence Payment and Severe
+Disablement Allowance. The existing `is_disabled_for_benefits` indicator
+also qualifies. A family receives the ordinary premium at most once.
+Housing Benefit checks the recipient’s age and the claimant’s limited
+capability for work separately. The enhanced and severe premiums have
+their own tests.
+
+Use `receives_other_disability_premium_benefit` for the person with a
+qualifying mobility supplement, long-term Incapacity Benefit or paid
+disability element of Working Tax Credit where the other inputs do not
+identify them. A general tax credit total cannot identify the recipient.
+The additional earnings disregard checks the hours of the qualifying worker.
+
+For Working Tax Credit, the model uses the disability indicator or an
+individual PIP, DLA, Scottish replacement, Attendance Allowance or Armed
+Forces Independence Payment award as a proxy. It does not assess the
+separate Schedule 1 disadvantage test.
+
 ## Simulating policy scenarios
 
 To test policy changes, create a scenario and apply it to your simulation. This example shows what happens when we increase Universal Credit's standard allowance for single people aged 25 or over from the current rate to £500 per month:

@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_claimant_has_limited_capability_for_work import (
+    hb_excludes_disability_premium,
+)
 from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_severe_disability_premium import (
     _working_age_hospital_scope,
 )
@@ -69,7 +72,10 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
         # disability premium can come from a hospital stay
         # (Sch. 3 para. 13(1)(a)(iii) to (iiid)).
         working = (
-            (benunit("disability_premium", period) > 0)
+            (
+                (benunit("disability_premium", period) > 0)
+                & ~hb_excludes_disability_premium(benunit, period)
+            )
             | (benunit("housing_benefit_hospital_disability_premium", period) > 0)
             | (benunit("severe_disability_premium", period) > 0)
         )
@@ -85,9 +91,7 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
         # Carers can reduce that premium to nil and leave the shared one. The
         # shared premium still counts here, as it did before: such a couple
         # receive a qualifying benefit, which usually gives the disability
-        # premium (para. 13(1)(a)). The model doesn't work that premium out
-        # from PIP alone, and para. 13(9) rules it out where the claimant has
-        # limited capability for work.
+        # premium (para. 13(1)(a)), subject to the para. 13(9) exclusion.
         person = benunit.members
         qualifying_receipt = (
             add(
