@@ -14,11 +14,12 @@ class is_in_plan_2_course_period(Variable):
         "year with the fourth anniversary of its start, so answer no for later "
         "years. Answer no after any course period ends. Without an answer the previous "
         "income-based estimate applies. Enter True (1) or False (0) each year. "
-        "Leave it blank (-1 in arrays) if unknown. Also leave it blank for a tax "
-        "year in which the borrower pays off the loan, repays by direct debit "
-        "under regulation 18 or lives abroad, or in which the Student Loans "
-        "Company charges the higher rate because it lacks their details: other "
-        "rules then set the rate. Other plans are unaffected."
+        "Leave it blank (-1 in arrays) if unknown. Also leave it blank for any "
+        "tax year in which another rule sets the rate. That is so, for example, "
+        "if the borrower pays off the loan, repays by direct debit under "
+        "regulation 18, defers the loan for teacher training under regulation "
+        "16(3) or lives abroad, or if the Student Loans Company charges the "
+        "higher rate because it lacks their details. Other plans are unaffected."
     )
     definition_period = YEAR
     default_value = -1
