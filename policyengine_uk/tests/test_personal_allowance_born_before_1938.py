@@ -432,3 +432,91 @@ def test_trade_beneath_pay():
     assert values(sim, "housing_benefit_applicable_income") == pytest.approx(
         [12_728 + 616.84, 11_472], abs=0.01
     )
+
+
+def test_counted_tax_of_giver_beside_profit():
+    homes = [
+        [
+            pensioner(would_claim_marriage_allowance=True, **{source: 10_600}),
+            pensioner(
+                age=80,
+                self_employment_income=12_000,
+                would_claim_marriage_allowance=True,
+            ),
+        ]
+        for source in ("employment_income", "property_income", "private_pension_income")
+    ]
+    sim = trading_tenants(homes, 10_000)
+    # Pay and pension each bear £200. Rent and its tax are both excluded.
+    assert values(sim, "pension_credit_income") == pytest.approx(
+        [21_600, 11_200, 21_600]
+    )
+    assert values(sim, "council_tax_reduction_tax_deduction") == pytest.approx(
+        [200 + 268, 268, 200 + 268]
+    )
+
+
+def test_profit_around_end_of_age_taper():
+    sim = trading_tenants(
+        [
+            [pensioner(pension, self_employment_income=12_000)]
+            for pension in (15_000, 15_819, 15_820, 15_821)
+        ]
+        + [[pensioner(11_000, self_employment_income=17_000)]],
+        20_000,
+    )
+    # Below the cutoff HB allows £280 on profit plus tax on the pension.
+    # At and above it preserve the legacy combined deduction.
+    assert values(sim, "housing_benefit")[:4] == pytest.approx(
+        [8_977.69, 8_551.81, 9_937.09, 9_936.57], abs=0.01
+    )
+    # £1,280 on profit plus £80 on the pension.
+    assert values(sim, "council_tax_reduction_applicable_income")[-1] == pytest.approx(
+        28_000 - 1_280 - 80 - 260
+    )
+    assert values(sim, "council_tax_reduction")[-1] == pytest.approx(950.92, abs=0.01)
+
+
+def test_blind_trader_profit_tax():
+    trader = pensioner(self_employment_income=11_000, blind_persons_allowance=2_290)
+    sim = trading_tenants([[trader]], 10_000)
+    assert values(sim, "income_tax") == [0]
+    assert values(sim, "pension_credit_self_employment_deductions") == pytest.approx(
+        [80]
+    )
+
+
+def test_removing_profit_cannot_create_an_election():
+    couple = [
+        pensioner(
+            5_000, self_employment_income=17_100, would_claim_marriage_allowance=True
+        ),
+        pensioner(13_100, age=80, would_claim_marriage_allowance=True),
+    ]
+    sim = trading_tenants([couple], 14_000, "WALES")
+    # Neither spouse gives. Removing profit would let the first spouse
+    # give £1,060, incorrectly taking £212 off the second pension's tax.
+    assert values(sim, "pension_credit_income") == pytest.approx(
+        [35_200 - 1_300 - 488 - 520]
+    )
+    assert values(sim, "council_tax_reduction_tax_deduction") == pytest.approx(
+        [1_288 + 488]
+    )
+
+
+def test_election_at_the_last_pound_of_unused_allowance():
+    families = [
+        [
+            pensioner(income, would_claim_marriage_allowance=True),
+            pensioner(
+                self_employment_income=12_000, would_claim_marriage_allowance=True
+            ),
+        ]
+        for income in (10_659, 10_660)
+    ]
+    sim = trading_tenants(families, 10_000)
+    # £211.80 costs less than the recipient saves. £212 does not.
+    assert values(sim, "marriage_allowance_relinquished") == [1_060, 0, 0, 0]
+    assert values(sim, "council_tax_reduction_tax_deduction") == pytest.approx(
+        [268 + 211.80, 268], abs=0.01
+    )

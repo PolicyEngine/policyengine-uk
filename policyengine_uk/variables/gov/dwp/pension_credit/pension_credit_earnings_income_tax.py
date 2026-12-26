@@ -5,6 +5,7 @@ from policyengine_uk.utils.compared_choices import (
 )
 from policyengine_uk.utils.income_tax import (
     age_allowance_affects_profit_tax,
+    extra_allowance_born_before_1938,
     supplied_tax_input,
 )
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
@@ -157,6 +158,26 @@ def person_variable_with_inputs(simulation, period, inputs, output, *, recalcula
     branch = simulation.get_branch(name)
     setattr(branch, COUNTERFACTUAL, True)
     try:
+        if period.start.year == 2015 and not hasattr(
+            simulation, "_age_allowance_available"
+        ):
+            people = simulation.populations["person"]
+            parameters = simulation.tax_benefit_system.parameters
+            branch._age_allowance_available = (
+                extra_allowance_born_before_1938(people, period, parameters) > 0
+            )
+            # A change of earnings cannot create or undo an election.
+            # This also fixes the tax left on the partner's pension for CTR.
+            traders = people("self_employment_income", period) > 0
+            if traders.any():
+                traders &= age_allowance_affects_profit_tax(people, period, parameters)
+            if traders.any():
+                # -1 leaves unrelated families free to make their own choice.
+                branch._age_allowance_election = np.where(
+                    people.benunit.any(traders),
+                    people("makes_marriage_allowance_election", period),
+                    -1,
+                )
         # Keep supplied inputs except the tax results the caller needs to
         # recalculate at the branch's income inputs.
         branch.drop_computed_arrays()
