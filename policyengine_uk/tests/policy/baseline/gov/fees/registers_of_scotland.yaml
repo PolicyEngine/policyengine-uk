@@ -976,7 +976,7 @@
     firm_region: [SCOTLAND]
     firm_fee_units__registers_of_scotland__tenant_farmer_interest: [2]
   output:
-    # 2 x 40 = 80. SSI 2004/496 Sch para 1.
+    # 2 x 40 = 80. SSI 2014/188 Sch 1 Part 6.
     firm_fee__registers_of_scotland__tenant_farmer_interest: [80]
 
 - name: registers_of_scotland.tenant_farmer_interest, nothing for a firm in England.
@@ -995,7 +995,7 @@
     firm_region: [SCOTLAND]
     firm_fee_units__registers_of_scotland__tenant_farmer_interest_later: [3]
   output:
-    # 3 x 25 = 75. SSI 2004/496 Sch para 2.
+    # 3 x 25 = 75. SSI 2014/188 Sch 1 Part 6.
     firm_fee__registers_of_scotland__tenant_farmer_interest_later: [75]
 
 - name: registers_of_scotland.tenant_farmer_interest_later, nothing for a firm in England.

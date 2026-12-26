@@ -1352,7 +1352,7 @@ statutory_pledge_correction:
         - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
           href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
 tenant_farmer_interest:
-  description: "Fee to register a tenant farmer's interest in acquiring the land leased, under Part 2 of the Agricultural Holdings (Scotland) Act 2003: £40 (SSI 2004/496 Schedule para 1). The order says the fee \"may be charged\", so enter only registrations charged in full. Extract and copying fees are not coded. An Act of 2016 would end this register, but that section was not in force on 26 December 2026 (Land Reform (Scotland) Act 2016 s.99). Carried forward, not a forecast."
+  description: "Fee to register a tenant farmer's interest in acquiring the land leased, under Part 2 of the Agricultural Holdings (Scotland) Act 2003: £40 (SSI 2014/188 Schedule 1 Part 6, from 8 December 2014; the same sum under SSI 2004/496 before that). Extract and copying fees are not coded. Carried forward, not a forecast."
   metadata:
     label: "Registration of a tenant farmer's interest in buying the land, Scotland"
     fee:
@@ -1381,11 +1381,17 @@ tenant_farmer_interest:
           reference:
             - title: "Agricultural Holdings (Fees) (Scotland) Order 2004 (SSI 2004/496) art 2 and Schedule paras 1 and 2, in force 15 December 2004"
               href: https://www.legislation.gov.uk/ssi/2004/496
+      2014-12-08:
+        value: 40
+        metadata:
+          reference:
+            - title: "Registers of Scotland (Fees) Order 2014 (SSI 2014/188) art 3(e) and Schedule 1 Part 6, in force 8 December 2014, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/ssi/2014/188
     metadata:
       unit: currency-GBP
       label: "Registration of a tenant farmer's interest in buying the land, Scotland"
 tenant_farmer_interest_later:
-  description: "Fee for a later registration of an existing or previously registered tenant farmer's interest in acquiring the land leased: £25 (SSI 2004/496 Schedule para 2). The order says the fee \"may be charged\", so enter only registrations charged in full. Extract and copying fees are not coded. An Act of 2016 would end this register, but that section was not in force on 26 December 2026 (Land Reform (Scotland) Act 2016 s.99). Carried forward, not a forecast."
+  description: "Fee for a later registration of an existing or previously registered tenant farmer's interest in acquiring the land leased: £25 (SSI 2014/188 Schedule 1 Part 6, from 8 December 2014; the same sum under SSI 2004/496 before that). Extract and copying fees are not coded. Carried forward, not a forecast."
   metadata:
     label: "Later registration of a tenant farmer's interest in buying the land, Scotland"
     fee:
@@ -1414,6 +1420,12 @@ tenant_farmer_interest_later:
           reference:
             - title: "Agricultural Holdings (Fees) (Scotland) Order 2004 (SSI 2004/496) art 2 and Schedule paras 1 and 2, in force 15 December 2004"
               href: https://www.legislation.gov.uk/ssi/2004/496
+      2014-12-08:
+        value: 25
+        metadata:
+          reference:
+            - title: "Registers of Scotland (Fees) Order 2014 (SSI 2014/188) art 3(e) and Schedule 1 Part 6, in force 8 December 2014, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/ssi/2014/188
     metadata:
       unit: currency-GBP
       label: "Later registration of a tenant farmer's interest in buying the land, Scotland"

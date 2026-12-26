@@ -1282,7 +1282,7 @@ reimbursement_not_repaid:
       nations: SCOTLAND
       units:
         input:
-          label: "Repayments due to Revenue Scotland and not made under reimbursement arrangements, in pounds"
+          label: "Repayments due to Revenue Scotland and not made in time under reimbursement arrangements, in pounds"
           unit: currency-GBP
   in_force:
     description: Whether the model has a verified rate for this charge.

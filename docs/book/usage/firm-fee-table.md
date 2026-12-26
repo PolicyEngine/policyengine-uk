@@ -3150,18 +3150,23 @@ check, below, gives the detail.
 ### The seventh check: points the earlier checks left open
 
 Built on 26 December 2026. This check went back to penalties the earlier checks had left
-open: provisions not read, start dates not found, and appeal wording not settled. It also
-searched the text of Welsh, Northern Ireland and Scottish law on legislation.gov.uk for fees,
-charges and penalties, and went through the 2026 instruments of all four nations. That search
-was not a full reading. Each phrase shows at most 200 results, sums in pounds cannot be
-searched for, and only the passages that matched were read. About 150 other titles were judged
-by their names alone, as were most 2026 instruments with no money word in the title, and
-charging schemes set outside legislation and Welsh-language texts were not searched. Each sum
-and the person liable were read in the law. Where the law gives no start date, the row's
-description says how the date was chosen. One row was removed, ten were
-reworded and the rows below were added. The ten are three Insurance Premium Tax rows, which
-now say how to count a late return and a late payment for the same period, and five Welsh and
-two Scottish late return rows, which now say the penalty may be reduced for disclosure.
+open: provisions not read, start dates not found, and appeal wording not settled. It
+also searched the text of Welsh, Northern Ireland and Scottish law on legislation.gov.uk
+for fees, charges and penalties, and went through the 2026 instruments of all four
+nations. That search was not a full reading. Each phrase shows at most 200 results, sums
+in pounds cannot be searched for, and only the passages that matched were read. About
+150 other titles were judged by their names alone, as were most 2026 instruments with no
+money word in the title, and charging schemes set outside legislation and Welsh-language
+texts were not searched. Four instruments held only as PDF files and several fee
+instruments were not opened, Welsh and Scottish law was not searched by title for the
+word fees alone, and later amendments were not checked for every match.
+
+Each sum and the person liable were read in the law. Where the law gives no start date,
+the row's description says how the date was chosen. One row was removed, ten were
+reworded and the rows below were added. The ten are three Insurance Premium Tax rows,
+which now say how to count a late return and a late payment for the same period, and
+five Welsh and two Scottish late return rows, which now say the penalty may be reduced
+for disclosure.
 
 The search led to five more rewordings. The £704 Northern Ireland county court liquor licence
 row no longer mentions renewals and transfers, which go to a magistrates' court and have their
@@ -3308,7 +3313,7 @@ notice is entered twice.
 | `scottish_ministers.hazardous_substances_appeal_other` | Scottish Ministers | flat | input: appeals in Scotland on other hazardous substances applications | Scotland | 2025-06-09 | Town and Country Planning (Fees for Appeals) (Scotland) Regulations 2025 (SSI 2025/124) reg 10, in force 9 June 2025; Town and Country Planning (Hazardous Substances) (Scotland) Regulations 2015 (SSI 2015/181) reg 55A, as amended by SSI 2026/47 from 1 April 2026 |
 | `welsh_billing_authorities.rates_avoidance_penalty_fixed` | Welsh billing authorities | flat | input: business rates avoidance penalties imposed in Wales | Wales | 2026-04-01 | Non-Domestic Rating (Artificial Avoidance Arrangements) (Local Lists) (Wales) Regulations 2026 (WSI 2026/43) reg 4, in force 1 April 2026 |
 | `welsh_billing_authorities.rates_avoidance_penalty_rateable_value` | Welsh billing authorities | rate | input: rateable value of properties with a business rates avoidance penalty in Wales, in pounds | Wales | 2026-04-01 | Non-Domestic Rating (Artificial Avoidance Arrangements) (Local Lists) (Wales) Regulations 2026 (WSI 2026/43) reg 4, in force 1 April 2026 |
-| `revenue_scotland_penalties.reimbursement_not_repaid` | Revenue Scotland | rate | input: repayments due to Revenue Scotland and not made under reimbursement arrangements, in pounds | Scotland | 2015-04-01 | Revenue Scotland and Tax Powers Act (Reimbursement Arrangements) Regulations 2015 (SSI 2015/131) regs 4 to 7 and 9, in force 1 April 2015, read 26 December 2026 |
+| `revenue_scotland_penalties.reimbursement_not_repaid` | Revenue Scotland | rate | input: repayments due to Revenue Scotland and not made in time under reimbursement arrangements, in pounds | Scotland | 2015-04-01 | Revenue Scotland and Tax Powers Act (Reimbursement Arrangements) Regulations 2015 (SSI 2015/131) regs 4 to 7 and 9, in force 1 April 2015, read 26 December 2026 |
 | `revenue_scotland_penalties.reimbursement_records_notice` | Revenue Scotland | flat | input: notices to produce reimbursement records not complied with | Scotland | 2015-04-01 | Revenue Scotland and Tax Powers Act (Reimbursement Arrangements) Regulations 2015 (SSI 2015/131) regs 4 to 7 and 9, in force 1 April 2015, read 26 December 2026 |
 | `revenue_scotland_penalties.debtor_contact_details` | Revenue Scotland | flat | input: notices for a debtor's contact details not complied with | Scotland | 2015-04-01 | Revenue Scotland and Tax Powers Act 2014 (asp 16) s.231, revised text read 26 December 2026; in force 1 April 2015 (SSI 2015/110) |
 | `daera.dangerous_wild_animals_licence` | Department of Agriculture, Environment and Rural Affairs (Northern Ireland) | flat | input: dangerous wild animals licence applications in Northern Ireland | Northern Ireland | 2006-12-28 | Dangerous Wild Animals (Fees) (No.2) Order (Northern Ireland) 2006 (SR 2006/497) art 2, in operation 28 December 2006 |
@@ -3318,8 +3323,8 @@ notice is entered twice.
 | `department_for_infrastructure.international_bus_authorisation_application` | Department for Infrastructure (Northern Ireland) | flat | input: applications in Northern Ireland to authorise an international bus service | Northern Ireland | 2019-03-28 | Public Service Vehicles (International Passenger Services) Regulations (Northern Ireland) 2019 (SR 2019/27) reg 5(2), revised text read 26 December 2026 |
 | `department_for_infrastructure.international_bus_authorisation_year` | Department for Infrastructure (Northern Ireland) | flat | input: years of validity of international bus service authorisations issued in Northern Ireland | Northern Ireland | 2019-03-28 | Public Service Vehicles (International Passenger Services) Regulations (Northern Ireland) 2019 (SR 2019/27) reg 5(3), revised text read 26 December 2026 |
 | `department_for_infrastructure.international_bus_authorisation_copy` | Department for Infrastructure (Northern Ireland) | flat | input: certified copies of international bus service authorisations requested in Northern Ireland | Northern Ireland | 2019-03-28 | Public Service Vehicles (International Passenger Services) Regulations (Northern Ireland) 2019 (SR 2019/27) reg 5(4), revised text read 26 December 2026 |
-| `registers_of_scotland.tenant_farmer_interest` | Registers of Scotland (Keeper of the Registers of Scotland) | flat | input: first registrations of a tenant's interest in acquiring farm land | Scotland | 2004-12-15 | Agricultural Holdings (Fees) (Scotland) Order 2004 (SSI 2004/496) art 2 and Schedule paras 1 and 2, in force 15 December 2004 |
-| `registers_of_scotland.tenant_farmer_interest_later` | Registers of Scotland (Keeper of the Registers of Scotland) | flat | input: later registrations of a tenant's interest in acquiring farm land | Scotland | 2004-12-15 | Agricultural Holdings (Fees) (Scotland) Order 2004 (SSI 2004/496) art 2 and Schedule paras 1 and 2, in force 15 December 2004 |
+| `registers_of_scotland.tenant_farmer_interest` | Registers of Scotland (Keeper of the Registers of Scotland) | flat | input: first registrations of a tenant's interest in acquiring farm land | Scotland | 2004-12-15 | SSI 2004/496 from 15 December 2004; Registers of Scotland (Fees) Order 2014 (SSI 2014/188) Schedule 1 Part 6 from 8 December 2014, same sum |
+| `registers_of_scotland.tenant_farmer_interest_later` | Registers of Scotland (Keeper of the Registers of Scotland) | flat | input: later registrations of a tenant's interest in acquiring farm land | Scotland | 2004-12-15 | SSI 2004/496 from 15 December 2004; Registers of Scotland (Fees) Order 2014 (SSI 2014/188) Schedule 1 Part 6 from 8 December 2014, same sum |
 
 **How appeal words and reductions are read.**
 
@@ -3341,7 +3346,7 @@ notice is entered twice.
 - The daily share scheme penalty is a set £10, but HMRC chooses whether to charge it and for which days.
 - The two Scottish summary warrant rows are 10% of the unpaid amount. The law on business rates gives that percentage itself, and no instrument setting another one was found.
 - Many of the fees found in the search have only their present sum in the table. Where an earlier sum was seen but its start was not read, the row starts with the present sum and is 0 before it, and the description says so.
-- Several sums come from orders made between 2004 and 2010. The site shows some of these only as they were first made, so a search by title was used to look for later changes. A change made by an order with a different title could have been missed.
+- Several sums come from orders made between 2004 and 2010. The site shows some of these only as they were first made, so later changes were looked for by searching titles and, for most, the text of other instruments. A change the search did not match could have been missed.
 
 **Not coded:**
 
