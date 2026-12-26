@@ -1,0 +1,975 @@
+description: "Magistrates' court fees on liquor, betting, gaming, lottery and club applications in Northern Ireland."
+metadata:
+  label: "Magistrates' courts (Northern Ireland)"
+# SR 1996/102 Schedule 1 as substituted by SR 2026/37, with steps to 1 April 2028; carried forward
+# after, not a forecast. Applications to revoke a licence (£303), inspections of a register (£36) and
+# copies of entries (£17) are not coded.
+liquor_licence_renewal_or_transfer:
+  description: "Magistrates' court fee to apply to renew a liquor licence (Licensing (Northern Ireland) Order 1996 art 14) or to transfer one (art 22), each application: £442 from 1 April 2026, £451 from 1 April 2027 and £460 from 1 April 2028 (SR 1996/102 Schedule 1 items 13(a) and (d), as substituted by SR 2026/37). The party that brings the proceeding pays (art 4(2)). Sums before 1 April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "NI magistrates' court fee, liquor licence renewal or transfer"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Magistrates' courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Liquor licence renewal or transfer applications to a magistrates' court"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI magistrates' court fee, liquor licence renewal or transfer in force"
+  amount:
+    description: "NI magistrates' court fee, liquor licence renewal or transfer."
+    values:
+      2026-04-01:
+        value: 442
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2027-04-01:
+        value: 451
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2028-04-01:
+        value: 460
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+    metadata:
+      unit: currency-GBP
+      label: "NI magistrates' court fee, liquor licence renewal or transfer"
+liquor_licence_transfer_and_renewal:
+  description: "Magistrates' court fee to apply to transfer and renew a liquor licence together (Licensing (Northern Ireland) Order 1996 art 23). The Schedule lists it as its own application, so do not also enter the two separate ones: £884 from 1 April 2026, £902 from 1 April 2027 and £920 from 1 April 2028 (SR 1996/102 Schedule 1 item 13(e), as substituted by SR 2026/37). The party that brings the proceeding pays (art 4(2)). Sums before 1 April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "NI magistrates' court fee, liquor licence transfer with renewal"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Magistrates' courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Combined liquor licence transfer and renewal applications"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI magistrates' court fee, liquor licence transfer with renewal in force"
+  amount:
+    description: "NI magistrates' court fee, liquor licence transfer with renewal."
+    values:
+      2026-04-01:
+        value: 884
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2027-04-01:
+        value: 902
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2028-04-01:
+        value: 920
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+    metadata:
+      unit: currency-GBP
+      label: "NI magistrates' court fee, liquor licence transfer with renewal"
+liquor_licence_late_renewal_month:
+  description: "Additional magistrates' court fee to renew a liquor licence out of time (Licensing (Northern Ireland) Order 1996 art 16), for each month or part of a month, on top of the renewal fee: £184 from 1 April 2026, £188 from 1 April 2027 and £192 from 1 April 2028 (SR 1996/102 Schedule 1 item 13(o), as substituted by SR 2026/37). The party that brings the proceeding pays (art 4(2)). Sums before 1 April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "NI magistrates' court fee, liquor licence renewed late, each month"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Magistrates' courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Months or part months by which liquor licence renewals were out of time"
+          unit: month
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI magistrates' court fee, liquor licence renewed late, each month in force"
+  amount:
+    description: "NI magistrates' court fee, liquor licence renewed late, each month."
+    values:
+      2026-04-01:
+        value: 184
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2027-04-01:
+        value: 188
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2028-04-01:
+        value: 192
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+    metadata:
+      unit: currency-GBP
+      label: "NI magistrates' court fee, liquor licence renewed late, each month"
+liquor_licence_order:
+  description: "Magistrates' court fee to apply for one of these orders under the Licensing (Northern Ireland) Order 1996: alternative (art 43), additional (art 44) or further additional (art 44A) permitted hours, a change to a further additional hours order (art 44B(1)), suitability for functions (art 48), suitability of a local producer's premises for on-sales (art 52E), or an indoor arena or outdoor stadium licence (art 77A). Applications made to a county court are in the county_courts rows, so enter each application once: £442 from 1 April 2026, £451 from 1 April 2027 and £460 from 1 April 2028 (SR 1996/102 Schedule 1 items 13(f) to (k) and (r), as substituted by SR 2026/37). The party that brings the proceeding pays (art 4(2)). Sums before 1 April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "NI magistrates' court fee, liquor licensing order"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Magistrates' courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Liquor licensing order applications to a magistrates' court"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI magistrates' court fee, liquor licensing order in force"
+  amount:
+    description: "NI magistrates' court fee, liquor licensing order."
+    values:
+      2026-04-01:
+        value: 442
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2027-04-01:
+        value: 451
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2028-04-01:
+        value: 460
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+    metadata:
+      unit: currency-GBP
+      label: "NI magistrates' court fee, liquor licensing order"
+liquor_licence_minor_application:
+  description: "Magistrates' court fee to apply under the Licensing (Northern Ireland) Order 1996 for a protection order (art 26), temporary business in other premises (art 29), a local producer's on-sales authorisation (art 52F), an underage function authorisation (art 58B) or an extension licence (art 47): £111 from 1 April 2026, £113 from 1 April 2027 and £115 from 1 April 2028 (SR 1996/102 Schedule 1 items 13(b), (c), (l), (n) and (q), as substituted by SR 2026/37). The party that brings the proceeding pays (art 4(2)). Sums before 1 April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "NI magistrates' court fee, minor liquor licensing application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Magistrates' courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Protection order, temporary premises, on-sales, underage function and extension licence applications to a magistrates' court"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI magistrates' court fee, minor liquor licensing application in force"
+  amount:
+    description: "NI magistrates' court fee, minor liquor licensing application."
+    values:
+      2026-04-01:
+        value: 111
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2027-04-01:
+        value: 113
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2028-04-01:
+        value: 115
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+    metadata:
+      unit: currency-GBP
+      label: "NI magistrates' court fee, minor liquor licensing application"
+liquor_licence_underage_functions_order:
+  description: "Magistrates' court fee to apply for an order that premises are suitable for underage functions (Licensing (Northern Ireland) Order 1996 art 58A): £257 from 1 April 2026, £262 from 1 April 2027 and £267 from 1 April 2028 (SR 1996/102 Schedule 1 item 13(m), as substituted by SR 2026/37). The party that brings the proceeding pays (art 4(2)). Sums before 1 April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "NI magistrates' court fee, suitability for underage functions"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Magistrates' courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Underage function suitability order applications to a magistrates' court"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI magistrates' court fee, suitability for underage functions in force"
+  amount:
+    description: "NI magistrates' court fee, suitability for underage functions."
+    values:
+      2026-04-01:
+        value: 257
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2027-04-01:
+        value: 262
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2028-04-01:
+        value: 267
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+    metadata:
+      unit: currency-GBP
+      label: "NI magistrates' court fee, suitability for underage functions"
+occasional_licence_first_day:
+  description: "Magistrates' court fee to apply for each occasional licence (Licensing (Northern Ireland) Order 1996 art 30), first day: £134 from 1 April 2026, £137 from 1 April 2027 and £140 from 1 April 2028 (SR 1996/102 Schedule 1 item 13(p)(i), as substituted by SR 2026/37). The party that brings the proceeding pays (art 4(2)). Sums before 1 April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "NI magistrates' court fee, occasional licence, first day"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Magistrates' courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Occasional licences applied for"
+          unit: licence
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI magistrates' court fee, occasional licence, first day in force"
+  amount:
+    description: "NI magistrates' court fee, occasional licence, first day."
+    values:
+      2026-04-01:
+        value: 134
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2027-04-01:
+        value: 137
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2028-04-01:
+        value: 140
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+    metadata:
+      unit: currency-GBP
+      label: "NI magistrates' court fee, occasional licence, first day"
+occasional_licence_additional_day:
+  description: "Magistrates' court fee to apply for each occasional licence (Licensing (Northern Ireland) Order 1996 art 30), each day after the first: £33 from 1 April 2026, £34 from 1 April 2027 and £35 from 1 April 2028 (SR 1996/102 Schedule 1 item 13(p)(ii), as substituted by SR 2026/37). The party that brings the proceeding pays (art 4(2)). Sums before 1 April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "NI magistrates' court fee, occasional licence, each additional day"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Magistrates' courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Days after the first on occasional licences applied for"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI magistrates' court fee, occasional licence, each additional day in force"
+  amount:
+    description: "NI magistrates' court fee, occasional licence, each additional day."
+    values:
+      2026-04-01:
+        value: 33
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2027-04-01:
+        value: 34
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2028-04-01:
+        value: 35
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+    metadata:
+      unit: currency-GBP
+      label: "NI magistrates' court fee, occasional licence, each additional day"
+bookmaker_licence_grant:
+  description: "Magistrates' court fee on a notice of application for the grant of a bookmaker's licence (Betting, Gaming, Lotteries and Amusements (Northern Ireland) Order 1985 art 8(1)). The Department for Communities' own licence charges are separate rows: £419 from 1 April 2026, £427 from 1 April 2027 and £436 from 1 April 2028 (SR 1996/102 Schedule 1 item 16, as substituted by SR 2026/37). The party that brings the proceeding pays (art 4(2)). Sums before 1 April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "NI magistrates' court fee, bookmaker's licence grant"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Magistrates' courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Bookmaker's licence grant applications"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI magistrates' court fee, bookmaker's licence grant in force"
+  amount:
+    description: "NI magistrates' court fee, bookmaker's licence grant."
+    values:
+      2026-04-01:
+        value: 419
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2027-04-01:
+        value: 427
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2028-04-01:
+        value: 436
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+    metadata:
+      unit: currency-GBP
+      label: "NI magistrates' court fee, bookmaker's licence grant"
+gaming_licence_application:
+  description: "Magistrates' court fee for each of these applications under the Betting, Gaming, Lotteries and Amusements (Northern Ireland) Order 1985: renewal of a bookmaker's licence; renewal or transfer of a bookmaking office licence; grant, provisional grant or renewal of a bingo club licence; grant or renewal of a gaming machine certificate; grant of a gaming machine permit; registration of a club or its renewal; renewal of a lottery certificate. Renewals out of time are in gaming_licence_late_renewal, and the Department for Communities' own licence charges are separate rows: £303 from 1 April 2026, £309 from 1 April 2027 and £315 from 1 April 2028 (SR 1996/102 Schedule 1 items 17, 19, 21, 26, 27, 28, 31, 32, 34, 35, 36 and 39, as substituted by SR 2026/37). The party that brings the proceeding pays (art 4(2)). Sums before 1 April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "NI magistrates' court fee, betting, bingo, gaming, club or lottery application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Magistrates' courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Betting, bingo, gaming machine, gaming club and lottery applications in time"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI magistrates' court fee, betting, bingo, gaming, club or lottery application in force"
+  amount:
+    description: "NI magistrates' court fee, betting, bingo, gaming, club or lottery application."
+    values:
+      2026-04-01:
+        value: 303
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2027-04-01:
+        value: 309
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2028-04-01:
+        value: 315
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+    metadata:
+      unit: currency-GBP
+      label: "NI magistrates' court fee, betting, bingo, gaming, club or lottery application"
+gaming_licence_late_renewal:
+  description: "Magistrates' court fee to renew out of time a bookmaker's licence, a bookmaking office licence, a bingo club licence, a gaming machine certificate, the registration of a club or a lottery certificate, under the Betting, Gaming, Lotteries and Amusements (Northern Ireland) Order 1985. The Schedule lists it as its own application, so enter a late renewal here and not in gaming_licence_application: £486 from 1 April 2026, £496 from 1 April 2027 and £506 from 1 April 2028 (SR 1996/102 Schedule 1 items 18, 20, 29, 33, 37 and 40, as substituted by SR 2026/37). The party that brings the proceeding pays (art 4(2)). Sums before 1 April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "NI magistrates' court fee, betting, bingo, gaming, club or lottery renewal out of time"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Magistrates' courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Betting, bingo, gaming machine, gaming club and lottery renewals out of time"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI magistrates' court fee, betting, bingo, gaming, club or lottery renewal out of time in force"
+  amount:
+    description: "NI magistrates' court fee, betting, bingo, gaming, club or lottery renewal out of time."
+    values:
+      2026-04-01:
+        value: 486
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2027-04-01:
+        value: 496
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2028-04-01:
+        value: 506
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+    metadata:
+      unit: currency-GBP
+      label: "NI magistrates' court fee, betting, bingo, gaming, club or lottery renewal out of time"
+bookmaking_office_transfer_and_renewal:
+  description: "Magistrates' court fee to transfer and renew a bookmaking office licence together (Betting, Gaming, Lotteries and Amusements (Northern Ireland) Order 1985 art 24(1)): £570 from 1 April 2026, £581 from 1 April 2027 and £593 from 1 April 2028 (SR 1996/102 Schedule 1 item 22, as substituted by SR 2026/37). The party that brings the proceeding pays (art 4(2)). Sums before 1 April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "NI magistrates' court fee, bookmaking office licence transfer with renewal"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Magistrates' courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Combined bookmaking office licence transfer and renewal applications"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI magistrates' court fee, bookmaking office licence transfer with renewal in force"
+  amount:
+    description: "NI magistrates' court fee, bookmaking office licence transfer with renewal."
+    values:
+      2026-04-01:
+        value: 570
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2027-04-01:
+        value: 581
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2028-04-01:
+        value: 593
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+    metadata:
+      unit: currency-GBP
+      label: "NI magistrates' court fee, bookmaking office licence transfer with renewal"
+bookmaking_office_temporary_premises:
+  description: "Magistrates' court fee to continue a bookmaking business for a time in other premises (Betting, Gaming, Lotteries and Amusements (Northern Ireland) Order 1985 art 26): £111 from 1 April 2026, £113 from 1 April 2027 and £115 from 1 April 2028 (SR 1996/102 Schedule 1 item 23, as substituted by SR 2026/37). The party that brings the proceeding pays (art 4(2)). Sums before 1 April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "NI magistrates' court fee, bookmaking office in temporary premises"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Magistrates' courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Applications to continue a bookmaking business in other premises"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI magistrates' court fee, bookmaking office in temporary premises in force"
+  amount:
+    description: "NI magistrates' court fee, bookmaking office in temporary premises."
+    values:
+      2026-04-01:
+        value: 111
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2027-04-01:
+        value: 113
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2028-04-01:
+        value: 115
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+    metadata:
+      unit: currency-GBP
+      label: "NI magistrates' court fee, bookmaking office in temporary premises"
+bingo_club_grant_declared_final:
+  description: "Magistrates' court fee where the grant of a bingo club licence is declared final: £163 from 1 April 2026, £166 from 1 April 2027 and £169 from 1 April 2028 (SR 1996/102 Schedule 1 item 30, as substituted by SR 2026/37). The party that brings the proceeding pays (art 4(2)). Sums before 1 April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "NI magistrates' court fee, bingo club grant declared final"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Magistrates' courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Bingo club licence grants declared final"
+          unit: grant
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI magistrates' court fee, bingo club grant declared final in force"
+  amount:
+    description: "NI magistrates' court fee, bingo club grant declared final."
+    values:
+      2026-04-01:
+        value: 163
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2027-04-01:
+        value: 166
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2028-04-01:
+        value: 169
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+    metadata:
+      unit: currency-GBP
+      label: "NI magistrates' court fee, bingo club grant declared final"
+lottery_certificate_grant:
+  description: "Magistrates' court fee on a notice of application for the grant of a lottery certificate (Betting, Gaming, Lotteries and Amusements (Northern Ireland) Order 1985 art 142(1)): £369 from 1 April 2026, £376 from 1 April 2027 and £384 from 1 April 2028 (SR 1996/102 Schedule 1 item 38, as substituted by SR 2026/37). The party that brings the proceeding pays (art 4(2)). Sums before 1 April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "NI magistrates' court fee, lottery certificate grant"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Magistrates' courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Lottery certificate grant applications"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI magistrates' court fee, lottery certificate grant in force"
+  amount:
+    description: "NI magistrates' court fee, lottery certificate grant."
+    values:
+      2026-04-01:
+        value: 369
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2027-04-01:
+        value: 376
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2028-04-01:
+        value: 384
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+    metadata:
+      unit: currency-GBP
+      label: "NI magistrates' court fee, lottery certificate grant"
+registered_club_renewal:
+  description: "Magistrates' court fee to renew the registration of a club (Registration of Clubs (Northern Ireland) Order 1996 art 7): £442 from 1 April 2026, £451 from 1 April 2027 and £460 from 1 April 2028 (SR 1996/102 Schedule 1 item 45, as substituted by SR 2026/37). The party that brings the proceeding pays (art 4(2)). Sums before 1 April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "NI magistrates' court fee, registered club renewal"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Magistrates' courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Registered club renewal applications"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI magistrates' court fee, registered club renewal in force"
+  amount:
+    description: "NI magistrates' court fee, registered club renewal."
+    values:
+      2026-04-01:
+        value: 442
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2027-04-01:
+        value: 451
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2028-04-01:
+        value: 460
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+    metadata:
+      unit: currency-GBP
+      label: "NI magistrates' court fee, registered club renewal"
+registered_club_late_renewal_month:
+  description: "Additional magistrates' court fee to renew the registration of a club out of time (Registration of Clubs (Northern Ireland) Order 1996 art 9), for each month or part of a month, on top of the renewal fee: £168 from 1 April 2026, £171 from 1 April 2027 and £174 from 1 April 2028 (SR 1996/102 Schedule 1 item 46, as substituted by SR 2026/37). The party that brings the proceeding pays (art 4(2)). Sums before 1 April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "NI magistrates' court fee, registered club renewed late, each month"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Magistrates' courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Months or part months by which registered club renewals were out of time"
+          unit: month
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI magistrates' court fee, registered club renewed late, each month in force"
+  amount:
+    description: "NI magistrates' court fee, registered club renewed late, each month."
+    values:
+      2026-04-01:
+        value: 168
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2027-04-01:
+        value: 171
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2028-04-01:
+        value: 174
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+    metadata:
+      unit: currency-GBP
+      label: "NI magistrates' court fee, registered club renewed late, each month"
+registered_club_temporary_premises:
+  description: "Magistrates' court fee to continue a registered club for a time in other premises (Registration of Clubs (Northern Ireland) Order 1996 art 12): £111 from 1 April 2026, £113 from 1 April 2027 and £115 from 1 April 2028 (SR 1996/102 Schedule 1 item 47, as substituted by SR 2026/37). The party that brings the proceeding pays (art 4(2)). Sums before 1 April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "NI magistrates' court fee, registered club in temporary premises"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Magistrates' courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Applications to continue a registered club in other premises"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI magistrates' court fee, registered club in temporary premises in force"
+  amount:
+    description: "NI magistrates' court fee, registered club in temporary premises."
+    values:
+      2026-04-01:
+        value: 111
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2027-04-01:
+        value: 113
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2028-04-01:
+        value: 115
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+    metadata:
+      unit: currency-GBP
+      label: "NI magistrates' court fee, registered club in temporary premises"
+duplicate_licence:
+  description: "Magistrates' court fee for a duplicate liquor licence, betting, gaming or lottery licence, certificate or permit, or club registration certificate, issued as a certified copy of the register: £244 from 1 April 2026, £249 from 1 April 2027 and £254 from 1 April 2028 (SR 1996/102 Schedule 1 items 15, 44 and 49, as substituted by SR 2026/37). The party that brings the proceeding pays (art 4(2)). Sums before 1 April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "NI magistrates' court fee, duplicate licence or certificate"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Magistrates' courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Duplicate licences, certificates and permits issued"
+          unit: copy
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI magistrates' court fee, duplicate licence or certificate in force"
+  amount:
+    description: "NI magistrates' court fee, duplicate licence or certificate."
+    values:
+      2026-04-01:
+        value: 244
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2027-04-01:
+        value: 249
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2028-04-01:
+        value: 254
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 (SR 1996/102) art 4 and Schedule 1"
+              href: https://www.legislation.gov.uk/nisr/1996/102
+            - title: "Magistrates' Courts Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/37) Schedule, in operation 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+    metadata:
+      unit: currency-GBP
+      label: "NI magistrates' court fee, duplicate licence or certificate"

@@ -3,7 +3,7 @@ metadata:
   label: "County courts (Northern Ireland)"
 # Set steps to 1 April 2028; carried forward after, not a forecast.
 liquor_licence_application:
-  description: "The county court fee on notice of application for a liquor licence (grant, renewal, transfer, Art 10, Art 31) or club registration or Art 12A consent: £704 from 1 April 2026, £718 from 1 April 2027 and £732 from 1 April 2028 (SR 2026/36). Later years carried forward, not a forecast."
+  description: "The county court fee on notice of application in relation to a liquor licence (including Art 10 and Art 31), club registration (Art 5) or Art 12A consent: £704 from 1 April 2026, £718 from 1 April 2027 and £732 from 1 April 2028 (SR 2026/36). Applications to renew or transfer a liquor licence are made to a magistrates' court (Licensing (Northern Ireland) Order 1996 arts 14 and 22), so enter those in the magistrates_courts_ni rows and not here. Later years carried forward, not a forecast."
   metadata:
     label: "NI county court liquor licensing fee, notice of application for a liquor licence"
     fee:
@@ -13,7 +13,7 @@ liquor_licence_application:
       nations: NORTHERN_IRELAND
       units:
         input:
-          label: "Liquor licence or club registration applications (renewals fall due by 30 September 2027)"
+          label: "Liquor licence or club registration applications to a county court, not renewals or transfers"
           unit: application
   in_force:
     description: "Whether the model has a verified amount for this charge in the model year."

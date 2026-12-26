@@ -142,3 +142,50 @@
     firm_fee_units__scottish_councils__statutory_nuisance_fixed_penalty_business: [2]
   output:
     firm_fee__scottish_councils__statutory_nuisance_fixed_penalty_business: [0]
+
+- name: scottish_councils.rates_summary_warrant_surcharge, 20000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_councils__rates_summary_warrant_surcharge: [20000]
+  output:
+    # 10% of 20,000 = 2,000. 1947 Act s.247(2).
+    firm_fee__scottish_councils__rates_summary_warrant_surcharge: [2000]
+
+- name: scottish_councils.rates_summary_warrant_surcharge, 20000 units in 2015.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_councils__rates_summary_warrant_surcharge: [20000]
+  output:
+    firm_fee__scottish_councils__rates_summary_warrant_surcharge: [2000]
+
+- name: scottish_councils.rates_summary_warrant_surcharge, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_councils__rates_summary_warrant_surcharge: [20000]
+  output:
+    firm_fee__scottish_councils__rates_summary_warrant_surcharge: [0]
+
+- name: scottish_councils.bid_levy_summary_warrant_surcharge, 1500 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_councils__bid_levy_summary_warrant_surcharge: [1500]
+  output:
+    # 10% of 1,500 = 150. SI 2007/772 Sch para 9(2).
+    firm_fee__scottish_councils__bid_levy_summary_warrant_surcharge: [150]
+
+- name: scottish_councils.bid_levy_summary_warrant_surcharge, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_councils__bid_levy_summary_warrant_surcharge: [1500]
+  output:
+    firm_fee__scottish_councils__bid_levy_summary_warrant_surcharge: [0]

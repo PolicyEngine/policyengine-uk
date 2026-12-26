@@ -1,0 +1,911 @@
+- name: magistrates_courts_ni.liquor_licence_renewal_or_transfer, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_renewal_or_transfer: [2]
+  output:
+    # 2 x 442 = 884. SR 2026/37 Sch, items 13(a) and (d).
+    firm_fee__magistrates_courts_ni__liquor_licence_renewal_or_transfer: [884]
+
+- name: magistrates_courts_ni.liquor_licence_renewal_or_transfer, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_renewal_or_transfer: [2]
+  output:
+    # 2 x 451 = 902. SR 2026/37 Sch, items 13(a) and (d).
+    firm_fee__magistrates_courts_ni__liquor_licence_renewal_or_transfer: [902]
+
+- name: magistrates_courts_ni.liquor_licence_renewal_or_transfer, 2 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_renewal_or_transfer: [2]
+  output:
+    # 2 x 460 = 920. SR 2026/37 Sch, items 13(a) and (d).
+    firm_fee__magistrates_courts_ni__liquor_licence_renewal_or_transfer: [920]
+
+- name: magistrates_courts_ni.liquor_licence_renewal_or_transfer, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_renewal_or_transfer: [2]
+  output:
+    firm_fee__magistrates_courts_ni__liquor_licence_renewal_or_transfer: [0]
+
+- name: magistrates_courts_ni.liquor_licence_renewal_or_transfer, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_renewal_or_transfer: [2]
+  output:
+    firm_fee__magistrates_courts_ni__liquor_licence_renewal_or_transfer: [0]
+
+- name: magistrates_courts_ni.liquor_licence_transfer_and_renewal, 1 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_transfer_and_renewal: [1]
+  output:
+    # 1 x 884 = 884. SR 2026/37 Sch, item 13(e).
+    firm_fee__magistrates_courts_ni__liquor_licence_transfer_and_renewal: [884]
+
+- name: magistrates_courts_ni.liquor_licence_transfer_and_renewal, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_transfer_and_renewal: [1]
+  output:
+    # 1 x 902 = 902. SR 2026/37 Sch, item 13(e).
+    firm_fee__magistrates_courts_ni__liquor_licence_transfer_and_renewal: [902]
+
+- name: magistrates_courts_ni.liquor_licence_transfer_and_renewal, 1 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_transfer_and_renewal: [1]
+  output:
+    # 1 x 920 = 920. SR 2026/37 Sch, item 13(e).
+    firm_fee__magistrates_courts_ni__liquor_licence_transfer_and_renewal: [920]
+
+- name: magistrates_courts_ni.liquor_licence_transfer_and_renewal, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_transfer_and_renewal: [1]
+  output:
+    firm_fee__magistrates_courts_ni__liquor_licence_transfer_and_renewal: [0]
+
+- name: magistrates_courts_ni.liquor_licence_transfer_and_renewal, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_transfer_and_renewal: [1]
+  output:
+    firm_fee__magistrates_courts_ni__liquor_licence_transfer_and_renewal: [0]
+
+- name: magistrates_courts_ni.liquor_licence_late_renewal_month, 3 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_late_renewal_month: [3]
+  output:
+    # 3 x 184 = 552. SR 2026/37 Sch, item 13(o).
+    firm_fee__magistrates_courts_ni__liquor_licence_late_renewal_month: [552]
+
+- name: magistrates_courts_ni.liquor_licence_late_renewal_month, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_late_renewal_month: [3]
+  output:
+    # 3 x 188 = 564. SR 2026/37 Sch, item 13(o).
+    firm_fee__magistrates_courts_ni__liquor_licence_late_renewal_month: [564]
+
+- name: magistrates_courts_ni.liquor_licence_late_renewal_month, 3 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_late_renewal_month: [3]
+  output:
+    # 3 x 192 = 576. SR 2026/37 Sch, item 13(o).
+    firm_fee__magistrates_courts_ni__liquor_licence_late_renewal_month: [576]
+
+- name: magistrates_courts_ni.liquor_licence_late_renewal_month, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_late_renewal_month: [3]
+  output:
+    firm_fee__magistrates_courts_ni__liquor_licence_late_renewal_month: [0]
+
+- name: magistrates_courts_ni.liquor_licence_late_renewal_month, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_late_renewal_month: [3]
+  output:
+    firm_fee__magistrates_courts_ni__liquor_licence_late_renewal_month: [0]
+
+- name: magistrates_courts_ni.liquor_licence_order, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_order: [2]
+  output:
+    # 2 x 442 = 884. SR 2026/37 Sch, items 13(f) to (k) and (r).
+    firm_fee__magistrates_courts_ni__liquor_licence_order: [884]
+
+- name: magistrates_courts_ni.liquor_licence_order, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_order: [2]
+  output:
+    # 2 x 451 = 902. SR 2026/37 Sch, items 13(f) to (k) and (r).
+    firm_fee__magistrates_courts_ni__liquor_licence_order: [902]
+
+- name: magistrates_courts_ni.liquor_licence_order, 2 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_order: [2]
+  output:
+    # 2 x 460 = 920. SR 2026/37 Sch, items 13(f) to (k) and (r).
+    firm_fee__magistrates_courts_ni__liquor_licence_order: [920]
+
+- name: magistrates_courts_ni.liquor_licence_order, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_order: [2]
+  output:
+    firm_fee__magistrates_courts_ni__liquor_licence_order: [0]
+
+- name: magistrates_courts_ni.liquor_licence_order, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_order: [2]
+  output:
+    firm_fee__magistrates_courts_ni__liquor_licence_order: [0]
+
+- name: magistrates_courts_ni.liquor_licence_minor_application, 3 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_minor_application: [3]
+  output:
+    # 3 x 111 = 333. SR 2026/37 Sch, items 13(b), (c), (l), (n) and (q).
+    firm_fee__magistrates_courts_ni__liquor_licence_minor_application: [333]
+
+- name: magistrates_courts_ni.liquor_licence_minor_application, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_minor_application: [3]
+  output:
+    # 3 x 113 = 339. SR 2026/37 Sch, items 13(b), (c), (l), (n) and (q).
+    firm_fee__magistrates_courts_ni__liquor_licence_minor_application: [339]
+
+- name: magistrates_courts_ni.liquor_licence_minor_application, 3 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_minor_application: [3]
+  output:
+    # 3 x 115 = 345. SR 2026/37 Sch, items 13(b), (c), (l), (n) and (q).
+    firm_fee__magistrates_courts_ni__liquor_licence_minor_application: [345]
+
+- name: magistrates_courts_ni.liquor_licence_minor_application, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_minor_application: [3]
+  output:
+    firm_fee__magistrates_courts_ni__liquor_licence_minor_application: [0]
+
+- name: magistrates_courts_ni.liquor_licence_minor_application, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_minor_application: [3]
+  output:
+    firm_fee__magistrates_courts_ni__liquor_licence_minor_application: [0]
+
+- name: magistrates_courts_ni.liquor_licence_underage_functions_order, 1 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_underage_functions_order: [1]
+  output:
+    # 1 x 257 = 257. SR 2026/37 Sch, item 13(m).
+    firm_fee__magistrates_courts_ni__liquor_licence_underage_functions_order: [257]
+
+- name: magistrates_courts_ni.liquor_licence_underage_functions_order, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_underage_functions_order: [1]
+  output:
+    # 1 x 262 = 262. SR 2026/37 Sch, item 13(m).
+    firm_fee__magistrates_courts_ni__liquor_licence_underage_functions_order: [262]
+
+- name: magistrates_courts_ni.liquor_licence_underage_functions_order, 1 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_underage_functions_order: [1]
+  output:
+    # 1 x 267 = 267. SR 2026/37 Sch, item 13(m).
+    firm_fee__magistrates_courts_ni__liquor_licence_underage_functions_order: [267]
+
+- name: magistrates_courts_ni.liquor_licence_underage_functions_order, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_underage_functions_order: [1]
+  output:
+    firm_fee__magistrates_courts_ni__liquor_licence_underage_functions_order: [0]
+
+- name: magistrates_courts_ni.liquor_licence_underage_functions_order, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__magistrates_courts_ni__liquor_licence_underage_functions_order: [1]
+  output:
+    firm_fee__magistrates_courts_ni__liquor_licence_underage_functions_order: [0]
+
+- name: magistrates_courts_ni.occasional_licence_first_day, 6 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__occasional_licence_first_day: [6]
+  output:
+    # 6 x 134 = 804. SR 2026/37 Sch, item 13(p)(i).
+    firm_fee__magistrates_courts_ni__occasional_licence_first_day: [804]
+
+- name: magistrates_courts_ni.occasional_licence_first_day, 6 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__occasional_licence_first_day: [6]
+  output:
+    # 6 x 137 = 822. SR 2026/37 Sch, item 13(p)(i).
+    firm_fee__magistrates_courts_ni__occasional_licence_first_day: [822]
+
+- name: magistrates_courts_ni.occasional_licence_first_day, 6 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__occasional_licence_first_day: [6]
+  output:
+    # 6 x 140 = 840. SR 2026/37 Sch, item 13(p)(i).
+    firm_fee__magistrates_courts_ni__occasional_licence_first_day: [840]
+
+- name: magistrates_courts_ni.occasional_licence_first_day, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__occasional_licence_first_day: [6]
+  output:
+    firm_fee__magistrates_courts_ni__occasional_licence_first_day: [0]
+
+- name: magistrates_courts_ni.occasional_licence_first_day, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__magistrates_courts_ni__occasional_licence_first_day: [6]
+  output:
+    firm_fee__magistrates_courts_ni__occasional_licence_first_day: [0]
+
+- name: magistrates_courts_ni.occasional_licence_additional_day, 4 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__occasional_licence_additional_day: [4]
+  output:
+    # 4 x 33 = 132. SR 2026/37 Sch, item 13(p)(ii).
+    firm_fee__magistrates_courts_ni__occasional_licence_additional_day: [132]
+
+- name: magistrates_courts_ni.occasional_licence_additional_day, 4 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__occasional_licence_additional_day: [4]
+  output:
+    # 4 x 34 = 136. SR 2026/37 Sch, item 13(p)(ii).
+    firm_fee__magistrates_courts_ni__occasional_licence_additional_day: [136]
+
+- name: magistrates_courts_ni.occasional_licence_additional_day, 4 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__occasional_licence_additional_day: [4]
+  output:
+    # 4 x 35 = 140. SR 2026/37 Sch, item 13(p)(ii).
+    firm_fee__magistrates_courts_ni__occasional_licence_additional_day: [140]
+
+- name: magistrates_courts_ni.occasional_licence_additional_day, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__occasional_licence_additional_day: [4]
+  output:
+    firm_fee__magistrates_courts_ni__occasional_licence_additional_day: [0]
+
+- name: magistrates_courts_ni.occasional_licence_additional_day, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__magistrates_courts_ni__occasional_licence_additional_day: [4]
+  output:
+    firm_fee__magistrates_courts_ni__occasional_licence_additional_day: [0]
+
+- name: magistrates_courts_ni.bookmaker_licence_grant, 1 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__bookmaker_licence_grant: [1]
+  output:
+    # 1 x 419 = 419. SR 2026/37 Sch, item 16.
+    firm_fee__magistrates_courts_ni__bookmaker_licence_grant: [419]
+
+- name: magistrates_courts_ni.bookmaker_licence_grant, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__bookmaker_licence_grant: [1]
+  output:
+    # 1 x 427 = 427. SR 2026/37 Sch, item 16.
+    firm_fee__magistrates_courts_ni__bookmaker_licence_grant: [427]
+
+- name: magistrates_courts_ni.bookmaker_licence_grant, 1 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__bookmaker_licence_grant: [1]
+  output:
+    # 1 x 436 = 436. SR 2026/37 Sch, item 16.
+    firm_fee__magistrates_courts_ni__bookmaker_licence_grant: [436]
+
+- name: magistrates_courts_ni.bookmaker_licence_grant, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__bookmaker_licence_grant: [1]
+  output:
+    firm_fee__magistrates_courts_ni__bookmaker_licence_grant: [0]
+
+- name: magistrates_courts_ni.bookmaker_licence_grant, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__magistrates_courts_ni__bookmaker_licence_grant: [1]
+  output:
+    firm_fee__magistrates_courts_ni__bookmaker_licence_grant: [0]
+
+- name: magistrates_courts_ni.gaming_licence_application, 3 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__gaming_licence_application: [3]
+  output:
+    # 3 x 303 = 909. SR 2026/37 Sch, items 17, 19, 21, 26, 27, 28, 31, 32, 34, 35, 36 and 39.
+    firm_fee__magistrates_courts_ni__gaming_licence_application: [909]
+
+- name: magistrates_courts_ni.gaming_licence_application, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__gaming_licence_application: [3]
+  output:
+    # 3 x 309 = 927. SR 2026/37 Sch, items 17, 19, 21, 26, 27, 28, 31, 32, 34, 35, 36 and 39.
+    firm_fee__magistrates_courts_ni__gaming_licence_application: [927]
+
+- name: magistrates_courts_ni.gaming_licence_application, 3 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__gaming_licence_application: [3]
+  output:
+    # 3 x 315 = 945. SR 2026/37 Sch, items 17, 19, 21, 26, 27, 28, 31, 32, 34, 35, 36 and 39.
+    firm_fee__magistrates_courts_ni__gaming_licence_application: [945]
+
+- name: magistrates_courts_ni.gaming_licence_application, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__gaming_licence_application: [3]
+  output:
+    firm_fee__magistrates_courts_ni__gaming_licence_application: [0]
+
+- name: magistrates_courts_ni.gaming_licence_application, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__magistrates_courts_ni__gaming_licence_application: [3]
+  output:
+    firm_fee__magistrates_courts_ni__gaming_licence_application: [0]
+
+- name: magistrates_courts_ni.gaming_licence_late_renewal, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__gaming_licence_late_renewal: [2]
+  output:
+    # 2 x 486 = 972. SR 2026/37 Sch, items 18, 20, 29, 33, 37 and 40.
+    firm_fee__magistrates_courts_ni__gaming_licence_late_renewal: [972]
+
+- name: magistrates_courts_ni.gaming_licence_late_renewal, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__gaming_licence_late_renewal: [2]
+  output:
+    # 2 x 496 = 992. SR 2026/37 Sch, items 18, 20, 29, 33, 37 and 40.
+    firm_fee__magistrates_courts_ni__gaming_licence_late_renewal: [992]
+
+- name: magistrates_courts_ni.gaming_licence_late_renewal, 2 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__gaming_licence_late_renewal: [2]
+  output:
+    # 2 x 506 = 1,012. SR 2026/37 Sch, items 18, 20, 29, 33, 37 and 40.
+    firm_fee__magistrates_courts_ni__gaming_licence_late_renewal: [1012]
+
+- name: magistrates_courts_ni.gaming_licence_late_renewal, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__gaming_licence_late_renewal: [2]
+  output:
+    firm_fee__magistrates_courts_ni__gaming_licence_late_renewal: [0]
+
+- name: magistrates_courts_ni.gaming_licence_late_renewal, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__magistrates_courts_ni__gaming_licence_late_renewal: [2]
+  output:
+    firm_fee__magistrates_courts_ni__gaming_licence_late_renewal: [0]
+
+- name: magistrates_courts_ni.bookmaking_office_transfer_and_renewal, 1 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__bookmaking_office_transfer_and_renewal: [1]
+  output:
+    # 1 x 570 = 570. SR 2026/37 Sch, item 22.
+    firm_fee__magistrates_courts_ni__bookmaking_office_transfer_and_renewal: [570]
+
+- name: magistrates_courts_ni.bookmaking_office_transfer_and_renewal, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__bookmaking_office_transfer_and_renewal: [1]
+  output:
+    # 1 x 581 = 581. SR 2026/37 Sch, item 22.
+    firm_fee__magistrates_courts_ni__bookmaking_office_transfer_and_renewal: [581]
+
+- name: magistrates_courts_ni.bookmaking_office_transfer_and_renewal, 1 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__bookmaking_office_transfer_and_renewal: [1]
+  output:
+    # 1 x 593 = 593. SR 2026/37 Sch, item 22.
+    firm_fee__magistrates_courts_ni__bookmaking_office_transfer_and_renewal: [593]
+
+- name: magistrates_courts_ni.bookmaking_office_transfer_and_renewal, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__bookmaking_office_transfer_and_renewal: [1]
+  output:
+    firm_fee__magistrates_courts_ni__bookmaking_office_transfer_and_renewal: [0]
+
+- name: magistrates_courts_ni.bookmaking_office_transfer_and_renewal, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__magistrates_courts_ni__bookmaking_office_transfer_and_renewal: [1]
+  output:
+    firm_fee__magistrates_courts_ni__bookmaking_office_transfer_and_renewal: [0]
+
+- name: magistrates_courts_ni.bookmaking_office_temporary_premises, 1 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__bookmaking_office_temporary_premises: [1]
+  output:
+    # 1 x 111 = 111. SR 2026/37 Sch, item 23.
+    firm_fee__magistrates_courts_ni__bookmaking_office_temporary_premises: [111]
+
+- name: magistrates_courts_ni.bookmaking_office_temporary_premises, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__bookmaking_office_temporary_premises: [1]
+  output:
+    # 1 x 113 = 113. SR 2026/37 Sch, item 23.
+    firm_fee__magistrates_courts_ni__bookmaking_office_temporary_premises: [113]
+
+- name: magistrates_courts_ni.bookmaking_office_temporary_premises, 1 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__bookmaking_office_temporary_premises: [1]
+  output:
+    # 1 x 115 = 115. SR 2026/37 Sch, item 23.
+    firm_fee__magistrates_courts_ni__bookmaking_office_temporary_premises: [115]
+
+- name: magistrates_courts_ni.bookmaking_office_temporary_premises, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__bookmaking_office_temporary_premises: [1]
+  output:
+    firm_fee__magistrates_courts_ni__bookmaking_office_temporary_premises: [0]
+
+- name: magistrates_courts_ni.bookmaking_office_temporary_premises, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__magistrates_courts_ni__bookmaking_office_temporary_premises: [1]
+  output:
+    firm_fee__magistrates_courts_ni__bookmaking_office_temporary_premises: [0]
+
+- name: magistrates_courts_ni.bingo_club_grant_declared_final, 1 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__bingo_club_grant_declared_final: [1]
+  output:
+    # 1 x 163 = 163. SR 2026/37 Sch, item 30.
+    firm_fee__magistrates_courts_ni__bingo_club_grant_declared_final: [163]
+
+- name: magistrates_courts_ni.bingo_club_grant_declared_final, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__bingo_club_grant_declared_final: [1]
+  output:
+    # 1 x 166 = 166. SR 2026/37 Sch, item 30.
+    firm_fee__magistrates_courts_ni__bingo_club_grant_declared_final: [166]
+
+- name: magistrates_courts_ni.bingo_club_grant_declared_final, 1 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__bingo_club_grant_declared_final: [1]
+  output:
+    # 1 x 169 = 169. SR 2026/37 Sch, item 30.
+    firm_fee__magistrates_courts_ni__bingo_club_grant_declared_final: [169]
+
+- name: magistrates_courts_ni.bingo_club_grant_declared_final, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__bingo_club_grant_declared_final: [1]
+  output:
+    firm_fee__magistrates_courts_ni__bingo_club_grant_declared_final: [0]
+
+- name: magistrates_courts_ni.bingo_club_grant_declared_final, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__magistrates_courts_ni__bingo_club_grant_declared_final: [1]
+  output:
+    firm_fee__magistrates_courts_ni__bingo_club_grant_declared_final: [0]
+
+- name: magistrates_courts_ni.lottery_certificate_grant, 1 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__lottery_certificate_grant: [1]
+  output:
+    # 1 x 369 = 369. SR 2026/37 Sch, item 38.
+    firm_fee__magistrates_courts_ni__lottery_certificate_grant: [369]
+
+- name: magistrates_courts_ni.lottery_certificate_grant, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__lottery_certificate_grant: [1]
+  output:
+    # 1 x 376 = 376. SR 2026/37 Sch, item 38.
+    firm_fee__magistrates_courts_ni__lottery_certificate_grant: [376]
+
+- name: magistrates_courts_ni.lottery_certificate_grant, 1 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__lottery_certificate_grant: [1]
+  output:
+    # 1 x 384 = 384. SR 2026/37 Sch, item 38.
+    firm_fee__magistrates_courts_ni__lottery_certificate_grant: [384]
+
+- name: magistrates_courts_ni.lottery_certificate_grant, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__lottery_certificate_grant: [1]
+  output:
+    firm_fee__magistrates_courts_ni__lottery_certificate_grant: [0]
+
+- name: magistrates_courts_ni.lottery_certificate_grant, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__magistrates_courts_ni__lottery_certificate_grant: [1]
+  output:
+    firm_fee__magistrates_courts_ni__lottery_certificate_grant: [0]
+
+- name: magistrates_courts_ni.registered_club_renewal, 1 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__registered_club_renewal: [1]
+  output:
+    # 1 x 442 = 442. SR 2026/37 Sch, item 45.
+    firm_fee__magistrates_courts_ni__registered_club_renewal: [442]
+
+- name: magistrates_courts_ni.registered_club_renewal, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__registered_club_renewal: [1]
+  output:
+    # 1 x 451 = 451. SR 2026/37 Sch, item 45.
+    firm_fee__magistrates_courts_ni__registered_club_renewal: [451]
+
+- name: magistrates_courts_ni.registered_club_renewal, 1 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__registered_club_renewal: [1]
+  output:
+    # 1 x 460 = 460. SR 2026/37 Sch, item 45.
+    firm_fee__magistrates_courts_ni__registered_club_renewal: [460]
+
+- name: magistrates_courts_ni.registered_club_renewal, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__registered_club_renewal: [1]
+  output:
+    firm_fee__magistrates_courts_ni__registered_club_renewal: [0]
+
+- name: magistrates_courts_ni.registered_club_renewal, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__magistrates_courts_ni__registered_club_renewal: [1]
+  output:
+    firm_fee__magistrates_courts_ni__registered_club_renewal: [0]
+
+- name: magistrates_courts_ni.registered_club_late_renewal_month, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__registered_club_late_renewal_month: [2]
+  output:
+    # 2 x 168 = 336. SR 2026/37 Sch, item 46.
+    firm_fee__magistrates_courts_ni__registered_club_late_renewal_month: [336]
+
+- name: magistrates_courts_ni.registered_club_late_renewal_month, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__registered_club_late_renewal_month: [2]
+  output:
+    # 2 x 171 = 342. SR 2026/37 Sch, item 46.
+    firm_fee__magistrates_courts_ni__registered_club_late_renewal_month: [342]
+
+- name: magistrates_courts_ni.registered_club_late_renewal_month, 2 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__registered_club_late_renewal_month: [2]
+  output:
+    # 2 x 174 = 348. SR 2026/37 Sch, item 46.
+    firm_fee__magistrates_courts_ni__registered_club_late_renewal_month: [348]
+
+- name: magistrates_courts_ni.registered_club_late_renewal_month, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__registered_club_late_renewal_month: [2]
+  output:
+    firm_fee__magistrates_courts_ni__registered_club_late_renewal_month: [0]
+
+- name: magistrates_courts_ni.registered_club_late_renewal_month, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__magistrates_courts_ni__registered_club_late_renewal_month: [2]
+  output:
+    firm_fee__magistrates_courts_ni__registered_club_late_renewal_month: [0]
+
+- name: magistrates_courts_ni.registered_club_temporary_premises, 1 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__registered_club_temporary_premises: [1]
+  output:
+    # 1 x 111 = 111. SR 2026/37 Sch, item 47.
+    firm_fee__magistrates_courts_ni__registered_club_temporary_premises: [111]
+
+- name: magistrates_courts_ni.registered_club_temporary_premises, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__registered_club_temporary_premises: [1]
+  output:
+    # 1 x 113 = 113. SR 2026/37 Sch, item 47.
+    firm_fee__magistrates_courts_ni__registered_club_temporary_premises: [113]
+
+- name: magistrates_courts_ni.registered_club_temporary_premises, 1 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__registered_club_temporary_premises: [1]
+  output:
+    # 1 x 115 = 115. SR 2026/37 Sch, item 47.
+    firm_fee__magistrates_courts_ni__registered_club_temporary_premises: [115]
+
+- name: magistrates_courts_ni.registered_club_temporary_premises, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__registered_club_temporary_premises: [1]
+  output:
+    firm_fee__magistrates_courts_ni__registered_club_temporary_premises: [0]
+
+- name: magistrates_courts_ni.registered_club_temporary_premises, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__magistrates_courts_ni__registered_club_temporary_premises: [1]
+  output:
+    firm_fee__magistrates_courts_ni__registered_club_temporary_premises: [0]
+
+- name: magistrates_courts_ni.duplicate_licence, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__duplicate_licence: [2]
+  output:
+    # 2 x 244 = 488. SR 2026/37 Sch, items 15, 44 and 49.
+    firm_fee__magistrates_courts_ni__duplicate_licence: [488]
+
+- name: magistrates_courts_ni.duplicate_licence, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__duplicate_licence: [2]
+  output:
+    # 2 x 249 = 498. SR 2026/37 Sch, items 15, 44 and 49.
+    firm_fee__magistrates_courts_ni__duplicate_licence: [498]
+
+- name: magistrates_courts_ni.duplicate_licence, 2 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__duplicate_licence: [2]
+  output:
+    # 2 x 254 = 508. SR 2026/37 Sch, items 15, 44 and 49.
+    firm_fee__magistrates_courts_ni__duplicate_licence: [508]
+
+- name: magistrates_courts_ni.duplicate_licence, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__duplicate_licence: [2]
+  output:
+    firm_fee__magistrates_courts_ni__duplicate_licence: [0]
+
+- name: magistrates_courts_ni.duplicate_licence, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__magistrates_courts_ni__duplicate_licence: [2]
+  output:
+    firm_fee__magistrates_courts_ni__duplicate_licence: [0]
