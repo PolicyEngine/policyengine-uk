@@ -147,3 +147,81 @@ def test_drawn_families(families, year):
     # 12,000 of costs never reaches the limit for two children, and one child
     # with 4,000 stays under the limit for one.
     np.testing.assert_allclose(paid, expected, atol=0.01)
+
+
+def lone_parent(parent, children, region="LONDON"):
+    people = {
+        str(i): {key: {YEAR: value} for key, value in facts.items()}
+        for i, facts in enumerate([parent, *children])
+    }
+    return Simulation(
+        situation={
+            "people": people,
+            "benunits": {
+                "family": {"members": list(people), "would_claim_uc": {YEAR: True}}
+            },
+            "households": {
+                "home": {
+                    "members": list(people),
+                    "region": {YEAR: region},
+                    "council_tax": {YEAR: 2_000},
+                }
+            },
+        }
+    )
+
+
+def test_pension_exhausts_uc_exactly():
+    # Monthly pension equals 400.14 + 339 + 292.81 + 87.38. No earnings taper.
+    sim = lone_parent(
+        {"age": 57, "employment_income": 6_000, "private_pension_income": 13_431.96},
+        [{"age": 12, "childcare_expenses": 1_233.60}, {"age": 6}],
+        "SCOTLAND",
+    )
+    assert sim.calculate(ELEMENT, YEAR)[0] == pytest.approx(1_048.56, abs=0.01)
+    assert sim.calculate("universal_credit", YEAR)[0] == 0
+    assert sim.calculate("scottish_child_payment", YEAR).sum() == 0
+
+
+@pytest.mark.parametrize("use_date", [False, True])
+def test_supplied_september_status_matches_birthday(use_date):
+    flag = "is_before_first_september_following_16th_birthday"
+    parent = {"age": 35, "employment_income": 12_000}
+    younger = {"age": 6}
+    older = {"age": 17, "childcare_expenses": 1_200}
+    if use_date:
+        older["date_of_birth"] = 20080901
+    else:
+        parent[flag], younger[flag], older[flag] = False, True, True
+    sim = lone_parent(parent, [younger, older])
+    assert sim.calculate(ELEMENT, YEAR)[0] == 1_020
+    assert sim.calculate("universal_credit", YEAR)[0] == pytest.approx(
+        11_317.80, abs=0.01
+    )
+
+
+@pytest.mark.parametrize("cost", [6_000, 30_000])
+def test_parent_costs_need_an_eligible_child(cost):
+    sim = lone_parent(
+        {"age": 35, "employment_income": 12_000, "childcare_expenses": cost},
+        [{"age": 17}],
+    )
+    assert sim.calculate(ELEMENT, YEAR)[0] == 0
+
+
+@pytest.mark.parametrize("older_cost, expected", [(30_000, 300 * 52), (0, 2_000)])
+def test_scottish_non_uc_deduction_after_uc_ends(older_cost, expected):
+    # Preserve the existing non-UC caps pending verification of SSI 2021/249.
+    sim = lone_parent(
+        {"age": 35, "employment_income": 43_000, "weekly_hours": 35},
+        [
+            {"age": 6, "childcare_expenses": 2_000},
+            {"age": 17, "childcare_expenses": older_cost},
+        ],
+        "SCOTLAND",
+    )
+    assert sim.calculate("universal_credit", YEAR)[0] == 0
+    deduction = sim.calculate(
+        "council_tax_reduction_working_age_childcare_deduction", YEAR
+    )
+    assert deduction[0] == expected
