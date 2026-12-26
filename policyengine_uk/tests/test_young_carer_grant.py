@@ -221,3 +221,14 @@ def test_age_at_first_application_date(year, ages, amount):
     np.testing.assert_allclose(
         grants(year, [carer(age) for age in ages]), [amount, 0, 0], atol=0.01
     )
+
+
+def test_care_must_span_ten_weeks():
+    # 26 hours in eight weeks and none in five still averages 16.
+    people = [
+        carer(hours=16, young_carer_grant_care_weeks=weeks) for weeks in (8, 9, 10, 13)
+    ]
+    people.append(carer(hours=16))
+    np.testing.assert_allclose(
+        grants(2026, people), [0, 0, 405.10, 405.10, 405.10], atol=0.01
+    )

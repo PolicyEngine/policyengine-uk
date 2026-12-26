@@ -40,6 +40,8 @@ class young_carer_grant(Variable):
         cares = (person("care_hours", period) >= p.minimum_weekly_hours) & person(
             "cares_for_severely_disabled_person", period
         )
+        weeks = person("young_carer_grant_care_weeks", period)
+        cares &= weeks >= p.minimum_weeks
         # An entitlement input for another person can default this flag to
         # false. Check payment and entitlement before overlap independently.
         has_carer_benefit = (
