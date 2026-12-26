@@ -277,3 +277,18 @@
     meets_lha_overnight_care_condition: [false, true]
     housing_benefit_LHA_additional_bedrooms: 0
     housing_benefit: 8975.20
+
+- name: A separate domestic violence exemption survives loss of the foster room
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    age: 30
+    housing_benefit_reported: 1
+    claims_universal_credit: false
+    rent: 21000
+    has_other_housing_benefit_shared_rate_exemption: true
+  output:
+    is_housing_benefit_qualifying_parent_or_carer: false
+    is_housing_benefit_young_individual: false
+    housing_benefit: 8975.20
