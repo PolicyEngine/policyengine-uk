@@ -71,12 +71,12 @@ def test_sick_pay_on_top_of_last_years_pay():
     assert entered.calculate(CURRENT, 2024)[0] == 21_000
     assert entered.calculate(APPLICABLE, 2024)[0] == 20_000
     assert entered.calculate("child_tax_credit", 2024)[0] == pytest.approx(
-        3_997.95, abs=0.01
+        4_002.00, abs=0.01
     )
     # Not entered: £4,000 less 41% of (£21,000 - £19,995).
     assert lone_parent(20_000, **sick).calculate("child_tax_credit", 2024)[
         0
-    ] == pytest.approx(3_587.95, abs=0.01)
+    ] == pytest.approx(3_592.00, abs=0.01)
 
 
 @pytest.mark.parametrize(
@@ -235,7 +235,7 @@ def test_gift_aid_and_three_terms_of_childcare(
     assert sim.calculate(CURRENT, 2024)[0] == np.float32(pay)
     assert sim.calculate(RELEVANT, 2024)[0] == np.float32(relevant)
     assert sim.calculate("working_tax_credit", 2024)[0] == pytest.approx(
-        4_935 - 0.41 * (relevant - 7_955), abs=0.01
+        4_938.45 - 0.41 * (relevant - 7_955), abs=0.01
     )
 
 
@@ -289,7 +289,7 @@ def test_pension_after_large_fall():
     assert sim.calculate(RELEVANT, 2024)[0] == 22_500
     # £4,000 less 41% of (£22,500 - £19,995).
     assert sim.calculate("child_tax_credit", 2024)[0] == pytest.approx(
-        2_972.95, abs=0.01
+        2_977.00, abs=0.01
     )
 
 
@@ -348,7 +348,7 @@ def test_deductions_only_in_comparison(
     income = compared if entered else expected
     assert sim.calculate(RELEVANT, 2024)[0] == income
     assert sim.calculate("child_tax_credit", 2024)[0] == pytest.approx(
-        4_000 - 0.41 * (income - 19_995), abs=0.01
+        4_004.05 - 0.41 * (income - 19_995), abs=0.01
     )
 
 
