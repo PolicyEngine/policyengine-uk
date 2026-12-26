@@ -325,3 +325,36 @@ def test_other_households_do_not_change_a_payment():
     people = [worker(12_000), worker(30_000), worker(13_000)]
     apart = simulate(2025, people, households=[[f"person_{i}"] for i in range(3)])
     np.testing.assert_allclose(apart.calculate(PAYMENT, 2025), [120, 0, 34], atol=0.02)
+
+
+@pytest.mark.parametrize("mixed", [False, True])
+def test_supplied_income_is_local(mixed):
+    people = [
+        worker(72_570, 60_000, adjusted_net_income=12_570),
+        worker(60_000, 50_000, adjusted_net_income=10_000),
+        worker(13_000, adjusted_net_income=12_400),
+    ]
+    if mixed:
+        people.append(worker(12_000, personal_pension_contributions=500))
+    homes = [[f"person_{i}"] for i in range(len(people))]
+    sim = simulate(2025, people, households=homes)
+    np.testing.assert_allclose(
+        sim.calculate(PAYMENT, 2025)[:3], [0, 514, 34], atol=0.01
+    )
+
+
+@pytest.mark.parametrize("mixed", [False, True])
+def test_supplied_relief_is_local(mixed):
+    people = [
+        dict(
+            employment_income=12_000,
+            net_pay_pension_relief=600,
+            pension_contributions_relief=600,
+        )
+    ]
+    if mixed:
+        people.append(
+            worker(12_000, net_pay_pension_relief=600, pension_contributions_relief=600)
+        )
+    homes = [[f"person_{i}"] for i in range(len(people))]
+    assert simulate(2025, people, households=homes).calculate(PAYMENT, 2025)[0] == 120

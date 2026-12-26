@@ -163,6 +163,7 @@ def payment_to(
     # adjusted net income (ITA 2007 s. 58) and raises the rate limits of
     # someone taxed above the basic rate (s. 192(4) to (4B)), as Gift Aid does.
     at_source = where(contributor, max_(0, relief - contributions), 0)
+    income_before_relief = person("net_income", period)
     gift = person("gift_aid_grossed_up", period)
     nil = np.zeros(person.count)
     held = {name: person(name, period) for name in CHOICES}
@@ -189,15 +190,14 @@ def payment_to(
                 "gift_aid_grossed_up": gift + raised,
                 **changes,
             }
-            if at_source.any():
-                net_income = person("net_income", period)
-                inputs["net_income"] = net_income
-                inputs["adjusted_net_income"] = (
-                    net_income
-                    - gift
-                    - inputs["pension_contributions_relief"]
-                    - at_source
-                )
+            # Keep pre-relief income fixed even when adjusted income was
+            # supplied. A partner's own supplied income stays as given.
+            inputs["net_income"] = income_before_relief
+            inputs["adjusted_net_income"] = where(
+                contributor,
+                income_before_relief - gift - net_pay - at_source,
+                person("adjusted_net_income", period),
+            )
             values = person_variable_with_inputs(
                 homes.simulation,
                 period,
@@ -226,12 +226,8 @@ def payment_to(
             )
         raised = raised_by_relief_at_source(nil)
         before = outcomes(nil, tax_measures, raised)
-        after = (
-            outcomes(
-                contributions, tax_measures, raised_by_relief_at_source(contributions)
-            )
-            if at_source.any()
-            else tax_measures(person, period)
+        after = outcomes(
+            contributions, tax_measures, raised_by_relief_at_source(contributions)
         )
         charged = income_charges(person, period, parameters)
         charges_saved = charged(*before[2:]) - charged(*after[2:])
@@ -302,12 +298,11 @@ class low_earners_pension_payment(Variable):
     def formula(person, period, parameters):
         nil = np.zeros(person.count)
         p = parameters(period).gov.hmrc.pensions.low_earners_pension_payment
-        if (
-            not p.in_effect
-            or not (person("employee_pension_contributions", period) > 0).any()
-        ):
+        if not p.in_effect:
             return nil
         contributions = employee_pension_relief(person, period, parameters)
+        if not (contributions > 0).any():
+            return nil
         rate, lower_rate_limit, basic_rate_limit = relief_at_source_rules(
             person, period, parameters
         )
