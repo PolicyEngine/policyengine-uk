@@ -13,14 +13,15 @@ def complete_group_members(situation):
                 continue
             if len(groups) != 1 or not people:
                 continue
+            # Match Core's person IDs directly, without rounding large integers.
+            members = list(map(str, people))
             if kind == "benunits" and not _one_family(
-                people, group, situation.get("households")
+                people, members, group, situation.get("households")
             ):
                 continue
-            # Leave the caller's situation untouched, including nested inputs.
             situation = {
                 **situation,
-                kind: {name: {**group, "members": list(people)}},
+                kind: {name: {**group, "members": members}},
             }
     return situation
 
@@ -29,7 +30,7 @@ def _values(value):
     return list(value.values()) if isinstance(value, dict) else [value]
 
 
-def _one_family(people, family, households):
+def _one_family(people, person_ids, family, households):
     # Core defaults to one home when households are omitted. A partial
     # members list, however, creates separate homes for omitted people.
     if households == {}:
@@ -42,7 +43,7 @@ def _one_family(people, family, households):
         if not isinstance(home, dict):
             return False
         members = transform_to_strict_syntax(home.get("members", []))
-        if members and set(members) != set(map(str, people)):
+        if members and set(members) != set(person_ids):
             return False
 
     if len(people) == 1:

@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 
 from policyengine_uk import Simulation
@@ -5,6 +6,73 @@ from policyengine_uk import Simulation
 
 def adult():
     return {"age": {2025: 30}}
+
+
+@pytest.mark.parametrize(
+    "kind, identifier",
+    [
+        ("benunits", 1.0),
+        ("households", np.array([1], dtype=np.dtype("i4").newbyteorder("S"))[0]),
+    ],
+)
+def test_numeric_person_in_empty_group(kind, identifier):
+    simulation = Simulation(
+        situation={
+            "people": {identifier: {"age": {2025: 35}}},
+            kind: {"only": {}},
+        }
+    )
+    # Twelve monthly UC payments less the annual TV licence.
+    assert simulation.calculate("household_net_income", 2025).tolist() == pytest.approx(
+        [12 * 400.14 - 174.50], abs=0.005
+    )
+
+
+@pytest.mark.parametrize(
+    "dtype",
+    [f"{order}{sign}{size}" for order in "<>" for sign in "iu" for size in (1, 2, 4, 8)]
+    + ["f4", "f8", "U2"],
+)
+@pytest.mark.parametrize("empty", [False, True])
+def test_group_identifiers(dtype, empty):
+    parent, child = np.array([1, 2], dtype=dtype)
+    members = {} if empty else {"members": [str(parent), str(child)]}
+    simulation = Simulation(
+        situation={
+            "people": {parent: adult(), child: {"age": {2025: 8}}},
+            "benunits": {"family": members.copy()},
+            "households": {"home": members.copy()},
+        }
+    )
+    for kind in ("benunit", "household"):
+        assert simulation.populations[kind].nb_persons().tolist() == [2]
+
+
+def test_mixed_identifier_types_keep_adjacent_large_integers_distinct():
+    parent, child = 2**53, np.uint64(2**53 + 1)
+    simulation = Simulation(
+        situation={
+            "people": {parent: adult(), child: {"age": {2025: 8}}},
+            "benunits": {"family": {"members": [parent, str(child)]}},
+            "households": {"home": {}},
+        }
+    )
+    assert list(simulation.persons.ids) == ["9007199254740992", "9007199254740993"]
+    for kind in ("benunit", "household"):
+        assert simulation.populations[kind].nb_persons().tolist() == [2]
+
+
+def test_mixed_numeric_group_links_follow_the_declared_ids():
+    simulation = Simulation(situation={"people": {"a": adult(), "b": adult()}})
+    simulation.build_from_ids(
+        person_id=np.array([1, 2], dtype=">u4"),
+        person_benunit_id=np.array([20, 10], dtype=">i8"),
+        person_household_id=np.array([30.0, 40.0]),
+        benunit_id=np.array([10.0, 20.0]),
+        household_id=np.array([30, 40], dtype="<u2"),
+    )
+    assert simulation.populations["benunit"].members_entity_id.tolist() == [1, 0]
+    assert simulation.populations["household"].members_entity_id.tolist() == [0, 1]
 
 
 def test_named_benefit_unit_without_members():
