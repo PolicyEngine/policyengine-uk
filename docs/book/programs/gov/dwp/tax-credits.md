@@ -173,10 +173,14 @@ The income includes statutory sick pay in full, and statutory maternity and
 paternity pay above £100 for each week it was paid
 ([SI 2002/2006 regulation 4(1)(g) and (h)](https://www.legislation.gov.uk/uksi/2002/2006/regulation/4)).
 Enter the weeks as `statutory_maternity_pay_weeks` and
-`statutory_paternity_pay_weeks`. Without them the model assumes that every
-week was paid at the flat rate, up to 39 weeks and 2 weeks. Weeks carry to
-later years, as the pay does: when you enter pay for a later year, enter its
-weeks too, or -1 to have them estimated.
+`statutory_paternity_pay_weeks`. Without them the result is an estimate: the
+model assumes that every week was paid at the flat rate, up to 39 weeks and 2
+weeks. That is wrong for low-rate pay. In 2024-25, 39 weeks at £110.70 are
+£4,317.30, of which £417.30 counts, but the estimate counts £1,971.32.
+
+Weeks count for the year you enter them for. They count for a later year only
+while the pay is carried forward from the same year: when you enter pay for a
+later year, enter its weeks too.
 
 ## One-off Covid-19 support payment
 
