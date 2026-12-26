@@ -34,6 +34,49 @@ def test_welsh_claimant(couple, base, weekly, barred):
     ] == pytest.approx(weekly * 52 if barred else 0, abs=0.02)
 
 
+def test_premium_commencements():
+    # Annual amounts use the April snapshot. Check the underlying legal dates too.
+    from pathlib import Path
+
+    import yaml
+    from policyengine_core.parameters import Parameter
+
+    root = Path(__file__).parents[1] / "parameters/gov"
+    for path, before, start in [
+        ("dwp/disability_premia/ni_pip_qualifies.yaml", "2016-06-19", "2016-06-20"),
+        (
+            "local_authorities/scotland/council_tax_reduction/working_age/disability_premium_bars_partner_limited_capability.yaml",
+            "2022-11-02",
+            "2022-11-03",
+        ),
+    ]:
+        data = yaml.safe_load((root / path).read_text())
+        data["values"] = {str(date): value for date, value in data["values"].items()}
+        rule = Parameter("commencement", data=data)
+        assert not rule(before)
+        assert rule(start)
+
+
+@pytest.mark.parametrize("year,qualifies", [(2015, False), (2016, False), (2017, True)])
+def test_ni_pip_premium(year, qualifies):
+    sim = family(
+        year,
+        "NORTHERN_IRELAND",
+        [
+            dict(PIP, private_pension_income=12000, housing_benefit_reported=1),
+            dict(age=40),
+        ],
+        7000,
+        would_claim_uc=False,
+    )
+    assert bool(sim.calculate("disability_premium", year)[0]) == qualifies
+    if year == 2015:
+        # £7,000 less 65% of the excess over the couple allowance.
+        assert sim.calculate("housing_benefit", year)[0] == pytest.approx(
+            3126.13, abs=0.02
+        )
+
+
 def family(year, region, people, rent=0, **claims):
     def inputs(fields):
         return {key: {year: value} for key, value in fields.items()}

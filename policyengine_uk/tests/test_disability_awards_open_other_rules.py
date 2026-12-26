@@ -7,8 +7,8 @@ premium, and Sch 4 para 17(2)(b)(iv) and (v) give a disabled worker the
 additional earnings disregard on the same conditions (SI 2006/214 Sch 4 paras
 5(1) and 9(2)(b)(iv) at pension age). SI 2006/213 reg 28(13) defines a disabled
 child for its childcare costs, and SI 2015/448 reg 5(5) for Tax-Free Childcare.
-None of these asks for anything beyond the award, so the tests never set the
-generic is_disabled_for_benefits input except to check that it still works.
+These awards can meet a disability condition without the generic input.
+The age, work, claimant and other entitlement conditions still apply.
 """
 
 import pytest
@@ -168,8 +168,13 @@ def test_each_listed_benefit_gives_the_disability_premium(year):
     assert result[0] == result[1] == 0
     single, couple = result[2], result[3]
     assert 0 < single < couple
-    assert list(result[4::2]) == [single] * len(REGIONS) * len(PREMIUM_AWARDS)
-    assert list(result[5::2]) == [couple] * len(REGIONS) * len(PREMIUM_AWARDS)
+    for i, (members, region) in enumerate(families[4:], start=4):
+        pre_pip = (
+            region == "NORTHERN_IRELAND"
+            and year < 2017
+            and any(key.startswith("pip_") for key in members[-1])
+        )
+        assert result[i] == (0 if pre_pip else single if len(members) == 1 else couple)
 
 
 def test_the_premium_is_44_85_and_64_pounds_a_week_in_2026():
@@ -365,7 +370,12 @@ def test_each_listed_benefit_gives_a_worker_the_additional_disregard(year):
         for award in PREMIUM_AWARDS.values():
             for hours in (16, 15.9):
                 families.append(([{**PARENT, "weekly_hours": hours, **award}], region))
-                expected.append(hours == 16)
+                pre_pip = (
+                    region == "NORTHERN_IRELAND"
+                    and year < 2017
+                    and any(key.startswith("pip_") for key in award)
+                )
+                expected.append(hours == 16 and not pre_pip)
             # The person with the award must be the one who works.
             families.append(
                 ([{**PARENT, "weekly_hours": 16}, {**PARENT, **award}], region)
@@ -476,7 +486,8 @@ def scottish_premium(people, year, region="SCOTLAND"):
 )
 def test_limited_capability_and_scottish_council_tax_reduction(year, partner_bars):
     # On Universal Credit, whose own assessment counts. A partner's bars the
-    # premium from 3 November 2022 (SSI 2022/271 reg 3(2)(c)).
+    # premium from 3 November 2022 (SSI 2022/271 reg 3(2)(c)), first
+    # reflected in the annual April snapshot for 2023.
     pip = {"pip_m_category": "STANDARD"}
     limited = {"uc_limited_capability_for_work": True}
     assert scottish_premium([pip], year) > 0

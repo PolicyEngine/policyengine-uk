@@ -9,7 +9,11 @@ def has_award_for_legacy_disability_premium(person, period, parameters):
     premia = parameters(period).gov.dwp.disability_premia
     qualifying_award = person("is_blind", period)
     for benefit in premia.disability_qualifying_benefits:
-        qualifying_award = qualifying_award | positive_award(person, period, benefit)
+        paid = positive_award(person, period, benefit)
+        if benefit == "pip" and not premia.ni_pip_qualifies:
+            country = person.household("country", period)
+            paid = paid & (country != country.possible_values.NORTHERN_IRELAND)
+        qualifying_award = qualifying_award | paid
     return qualifying_award
 
 

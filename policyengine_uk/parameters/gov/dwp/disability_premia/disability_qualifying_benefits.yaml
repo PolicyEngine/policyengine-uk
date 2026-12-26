@@ -11,9 +11,9 @@ metadata:
     - title: The Housing Benefit Regulations 2006 Sch. 3 para. 13
       href: https://www.legislation.gov.uk/uksi/2006/213/schedule/3/paragraph/13
 values:
-  # Personal independence payment and armed forces independence payment began
-  # in April 2013 and the Scottish payments in 2021 and 2022. The model pays
-  # none of them earlier, so one list serves every year.
+  # Northern Ireland's PIP commencement is tested by ni_pip_qualifies.
+  # Scottish Adult DLA and Pension Age Disability Payment have no separate
+  # award variables here. The generic disability input remains available.
   2006-03-06:
     - dla
     - pip
@@ -25,4 +25,6 @@ values:
     # A person whose Severe Disablement Allowance other benefits reduce to nil
     # is treated as receiving it (S.I. 2006/213 Sch. 3 para. 7(1)(a)).
     - sda_reported
+    # Assume long-term IB or the qualifying short-term exception under
+    # paragraph 13(7). The amount alone does not establish duration or rate.
     - incapacity_benefit
