@@ -13,13 +13,16 @@ class housing_benefit_LHA_additional_bedrooms(Variable):
     label = "Additional bedrooms in the Housing Benefit size criteria"
     documentation = (
         "Housing Benefit allows one extra bedroom if the claimant, partner, "
-        "another occupier or a child placed with the claimant needs "
+        "another occupier or a child placed with a qualifying carer needs "
         "overnight care. It allows another bedroom if the claimant or "
         "partner is a qualifying parent or carer. The carer bedroom "
         "applies from 1 April 2013 in Great Britain and 20 February 2017 "
         "in Northern Ireland. These dates also apply when the user supplies "
         "the carer's status. The model assumes a bedroom is available for "
-        "the overnight carer or foster child. Before April 2017 only the "
+        "the overnight carer. A qualifying parent or carer needs a spare "
+        "bedroom. Housing Benefit uses housing_benefit_unused_bedrooms "
+        "when supplied, otherwise it estimates from num_bedrooms. "
+        "Before April 2017 only the "
         "claimant and partner counted for overnight care. For a family "
         "liable for rent, other occupiers include non-dependants, boarders, "
         "lodgers and their children, including children placed with them "
@@ -70,9 +73,13 @@ class housing_benefit_LHA_additional_bedrooms(Variable):
         # 2017/213 reg 4) only the claimant and partner.
         p = parameters(period).gov.dwp.LHA
         claimant = person("is_claimant_or_partner", period)
+        placed = person("is_child_or_young_person_placed_with_family", period)
+        qualifying = benunit("is_housing_benefit_qualifying_parent_or_carer", period)
         own = where(
             p.overnight_care_beyond_claimant,
-            overnight_care & ~joint_tenant_outside_hb_family(person, period),
+            overnight_care
+            & ~joint_tenant_outside_hb_family(person, period)
+            & (~placed | benunit.project(qualifying)),
             overnight_care & claimant,
         )
         others = others * p.overnight_care_beyond_claimant
@@ -80,10 +87,13 @@ class housing_benefit_LHA_additional_bedrooms(Variable):
         # GB reg 13D(3A)(b) and Northern Ireland reg 14D(3A)(b).
         country = benunit.household("country", period)
         carer = p.qualifying_parent_or_carer
-        carer_room = where(
-            country == country.possible_values.NORTHERN_IRELAND,
-            carer.northern_ireland,
-            carer.great_britain,
-        ) & benunit("is_housing_benefit_qualifying_parent_or_carer", period)
+        carer_room = (
+            where(
+                country == country.possible_values.NORTHERN_IRELAND,
+                carer.northern_ireland,
+                carer.great_britain,
+            )
+            & qualifying
+        )
         # Reg 13D(3B): two additional bedrooms where both apply.
         return 1.0 * overnight_room + 1.0 * carer_room
