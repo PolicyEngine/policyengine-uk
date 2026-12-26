@@ -209,9 +209,10 @@ def test_parent_costs_need_an_eligible_child(cost):
     assert sim.calculate(ELEMENT, YEAR)[0] == 0
 
 
-@pytest.mark.parametrize("older_cost, expected", [(30_000, 300 * 52), (0, 2_000)])
+@pytest.mark.parametrize("older_cost, expected", [(30_000, 2_000), (0, 2_000)])
 def test_scottish_non_uc_deduction_after_uc_ends(older_cost, expected):
-    # Preserve the existing non-UC caps pending verification of SSI 2021/249.
+    # SSI 2021/249 regs 38 and 77: the 17-year-old is past the cutoff.
+    # Only the six-year-old counts: min(£2,000, £175 × 52) = £2,000.
     sim = lone_parent(
         {"age": 35, "employment_income": 43_000, "weekly_hours": 35},
         [
@@ -271,3 +272,80 @@ def test_september_input_preserves_other_families_birthdays():
     # A subsequent full-array input explicitly sets every row.
     sim.set_input(flag, YEAR, [False] * sim.persons.count)
     np.testing.assert_array_equal(sim.calculate(ELEMENT, YEAR), 0)
+
+
+@pytest.mark.parametrize(
+    "region, age, last_pay_with_uc, review_pay",
+    [
+        ("LONDON", 3, 30_792, 31_000),
+        ("WALES", 3, 30_792, 31_000),
+        ("SCOTLAND", 3, 31_824, 32_500),
+        ("LONDON", 17, 41_065, 41_500),
+        ("WALES", 17, 41_065, 41_500),
+        ("SCOTLAND", 17, 42_241, 43_000),
+    ],
+)
+def test_excluded_charges_at_uc_exit(region, age, last_pay_with_uc, review_pay):
+    for pay in (last_pay_with_uc, last_pay_with_uc + 1, review_pay):
+        sim = lone_parent(
+            {"age": 35, "employment_income": pay, "weekly_hours": 35},
+            [
+                {"age": 6, "childcare_expenses": 2_000},
+                {
+                    "age": age,
+                    FOSTERED: age == 3,
+                    "childcare_expenses": 6_000 if age == 3 else 15_000,
+                },
+            ],
+            region,
+        )
+        on_uc = pay == last_pay_with_uc
+        assert (sim.calculate("universal_credit", YEAR)[0] > 0) == on_uc
+        deduction = sim.calculate(
+            "council_tax_reduction_working_age_childcare_deduction", YEAR
+        )[0]
+        # Scotland grosses up £1,700 and rounds £2,000 / 52 to £38.46.
+        if on_uc:
+            assert deduction == pytest.approx(
+                38.46 * 52 if region == "SCOTLAND" else 0, abs=0.01
+            )
+        else:
+            assert deduction == 2_000
+        if pay == review_pay:
+            assert sim.calculate("council_tax_reduction", YEAR)[0] == 0
+
+
+@pytest.mark.parametrize("disabled", [False, True])
+def test_non_uc_first_monday_after_birthday(disabled):
+    # 2 September 2024 was a Monday. A birthday on that day puts
+    # the following first Monday in 2025, inside the model year.
+    age = 17 if disabled else 16
+    year = 2025 - age
+    families = [
+        (
+            1,
+            [
+                ({"age": 6}, 10_000),
+                (
+                    {
+                        "age": age,
+                        "date_of_birth": year * 10_000 + day,
+                        "is_disabled_for_benefits": disabled,
+                    },
+                    2_000,
+                ),
+            ],
+            "SCOTLAND",
+        )
+        for day in (901, 902)
+    ]
+    sim = simulate(families)
+    sim.set_input("weekly_hours", YEAR, [35, 0, 0, 0, 0] * 2)
+    sim.set_input(
+        "council_tax_reduction_working_age_has_universal_credit", YEAR, [False] * 4
+    )
+    deduction = sim.calculate(
+        "council_tax_reduction_working_age_childcare_deduction", YEAR
+    )[::2]
+    # One eligible charge is capped at £175 weekly. Two fit under £300.
+    np.testing.assert_allclose(deduction, [175 * 52, 12_000], atol=0.01)
