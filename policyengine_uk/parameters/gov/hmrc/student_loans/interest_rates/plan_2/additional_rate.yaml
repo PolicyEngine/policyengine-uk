@@ -8,6 +8,8 @@ metadata:
       href: https://www.legislation.gov.uk/uksi/2012/1309/regulation/10/made
     - title: GOV.UK - Student loan interest rates
       href: https://www.gov.uk/repaying-your-student-loan/interest
+    - title: Education (Student Loans) (Repayment) Regulations 2009, Regulation 21A(3) at 6 April 2015
+      href: https://www.legislation.gov.uk/uksi/2009/470/regulation/21A/2015-04-06
   documentation: |
     Maximum additional interest rate for Plan 2 student loans.
     Added to the base rate for higher earners.
@@ -23,5 +25,12 @@ metadata:
     For income at or above the upper threshold, the total rate is:
     base_rate + additional_rate (i.e., RPI + 3%)
 
+    This is the rate from the tax year after the one in which the borrower
+    completed or left the course. course_period_additional_rate has the extra
+    before that. Until 5 April 2016 borrowers paid the base rate (RPI) alone, at
+    any income, from the tax year after the one in which they completed or left
+    the course (Regulation 21A(3)(b)).
+
 values:
-  2012-09-01: 0.03  # 3%
+  2012-09-01: 0
+  2016-04-06: 0.03  # 3%
