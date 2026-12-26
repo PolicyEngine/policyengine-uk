@@ -1,0 +1,22 @@
+description: Annual earnings up to which employers can claim zero-rate secondary Class 1 contributions for Freeport or Investment Zone employees.
+values:
+  0001-01-01: 0
+  2022-04-06: 25000
+  # Budget 2026 retains £481 a week for 2027-28. Assume its annual
+  # equivalent stays flat thereafter. A final hire on 30 September 2034
+  # can still have qualifying pay in 2037-38 (s.2(1)(b)).
+  2027-04-06: 25000
+  2038-04-06: 0
+metadata:
+  label: Annual NI upper secondary threshold for Freeport or Investment Zone employees
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: National Insurance Contributions Act 2022 s.8(1)(b)(ii)
+      href: https://www.legislation.gov.uk/ukpga/2022/9/section/8/2026-04-06
+    - title: Budget 2026 Annex A, rates and allowances
+      href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
+    - title: National Insurance Contributions Act 2022 s.2
+      href: https://www.legislation.gov.uk/ukpga/2022/9/section/2/2026-04-06
+    - title: The Special Tax Sites (Applicable Sunset Date) Regulations 2024 reg 2
+      href: https://www.legislation.gov.uk/uksi/2024/574/regulation/2/made
