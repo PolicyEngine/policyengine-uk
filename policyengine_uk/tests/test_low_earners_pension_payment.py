@@ -381,3 +381,15 @@ def test_charge_on_the_same_pension_input_across_the_rate_limit():
     np.testing.assert_allclose(
         simulate(2025, people).calculate(PAYMENT, 2025), [0, 0, 514, 2_514], atol=0.01
     )
+
+
+@pytest.mark.parametrize("children,expected", [(1, 1176), (4, 503)])
+def test_child_cannot_displace_parent_for_charge(children, expected):
+    # 25% of £1,354 or £4,045 rounded down costs £338 or £1,011.
+    people = [worker(65_000, 60_000), {"age": 12, "dividend_income": 80_000}] + [
+        {"age": 5}
+    ] * (children - 1)
+    family = [[f"person_{i}" for i in range(len(people))]]
+    assert (
+        simulate(2025, people, benunits=family).calculate(PAYMENT, 2025)[0] == expected
+    )

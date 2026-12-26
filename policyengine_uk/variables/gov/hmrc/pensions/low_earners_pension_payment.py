@@ -4,6 +4,7 @@ from policyengine_uk.utils.child_benefit import (
     round_down_to_pounds,
 )
 from policyengine_uk.utils.household_subset import household_subset
+from policyengine_uk.utils.rank_members import rank_members
 from policyengine_uk.utils.income_tax import (
     add_with_statutory_marriage_allowance,
     employee_pension_relief,
@@ -66,12 +67,23 @@ def tax_after_reductions(person, period, excluded=()):
 def tax_measures(person, period):
     """Income tax after Step 6, as it is and without the married couple's
     allowance (s. 193A(2)(a) and (b)), and the income that sets the charges."""
+    # ITEPA 2003 s. 681B compares the claimant and partner only.
+    # As in is_higher_earner, ties go to the reported recipient first.
+    adjusted = person("adjusted_net_income", period)
+    rank = rank_members(
+        person,
+        period,
+        person("is_claimant_or_partner", period),
+        -np.rint(adjusted.astype(np.float64) * 100),
+        person("child_benefit_reported", period) <= 0,
+        -person("age", period),
+    )
     charge = person("personal_pension_contributions_tax", period)
     return (
         tax_after_reductions(person, period) + charge,
         tax_after_reductions(person, period, EXCLUDED_REDUCTIONS) + charge,
-        person("is_higher_earner", period),
-        person("adjusted_net_income", period),
+        rank == 0,
+        adjusted,
         person("total_income", period),
     )
 
