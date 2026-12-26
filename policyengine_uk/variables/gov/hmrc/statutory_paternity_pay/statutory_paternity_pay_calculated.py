@@ -25,7 +25,7 @@ class statutory_paternity_pay_calculated(Variable):
         "https://www.legislation.gov.uk/ukpga/1992/7/section/167ZE",
     )
 
-    def formula(person, period, parameters):
+    def formula_2015(person, period, parameters):
         p = parameters(period).gov.hmrc.statutory_paternity_pay
         earnings = average_weekly_earnings(
             person, "statutory_paternity_pay", period, parameters

@@ -127,6 +127,8 @@ def weeks_worked_out(person, payment, period, parameters):
     """The weeks behind the pay in ``received``: those entered with the facts,
     up to the most the law pays, or -1 for someone whose pay was entered as an
     amount or who has none."""
+    if period.start.year < 2015:
+        return np.full(person.count, -1)
     p = parameters(period).gov.hmrc
     if payment == "statutory_maternity_pay":
         most = p.statutory_maternity_pay.maximum_weeks

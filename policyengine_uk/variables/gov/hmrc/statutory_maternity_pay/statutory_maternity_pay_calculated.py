@@ -25,7 +25,7 @@ class statutory_maternity_pay_calculated(Variable):
         "https://www.legislation.gov.uk/uksi/1986/1960/regulation/28",
     )
 
-    def formula(person, period, parameters):
+    def formula_2015(person, period, parameters):
         p = parameters(period).gov.hmrc.statutory_maternity_pay
         earnings = average_weekly_earnings(
             person, "statutory_maternity_pay", period, parameters
