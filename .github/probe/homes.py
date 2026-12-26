@@ -197,6 +197,7 @@ def build():
 if sys.argv[1] == "run":
     result = {"named": [simulate([(u, t)])[0] for _, u, t, _ in NAMED]}
     for key, homes in build().items():
+        # One simulation per group: every home in it has the same kinds of entry.
         result[key] = simulate([(u, t) for u, t, _, _ in homes])
     json.dump(result, open(sys.argv[2], "w"))
 else:
