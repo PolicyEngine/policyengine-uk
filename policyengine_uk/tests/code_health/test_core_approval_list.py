@@ -21,8 +21,8 @@ To run them on another core version:
         $(sed 's|^|policyengine_uk/tests/|' policyengine_uk/tests/core_approval_tests.txt) \\
         -n 4
 
-Raise the minimum in pyproject.toml when the model or these tests need
-something an older core does not have.
+Raise the minimum in pyproject.toml when the model, these tests or the Lint job
+need something an older core does not have.
 """
 
 from pathlib import Path
