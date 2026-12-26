@@ -428,3 +428,65 @@ def test_supplied_net_pay_and_winter_fuel_threshold():
         [514, 314],
         atol=0.01,
     )
+
+
+def test_step_three_restores_the_personal_allowance():
+    # With enough carry-forward to avoid a charge and no tax after net pay,
+    # Step 3 saves 20% of wages above £50,270. Tax without relief is
+    # £33,432, £36,432 or £39,432 after tapering. The shortfalls are
+    # £21,000 + £11,946 - £33,432 (nil), £22,000 + £11,946 - £33,432
+    # (£514), £23,000 + £12,946 - £36,432 (nil) and
+    # £24,000 + £13,946 - £39,432 (nil).
+    people = [
+        worker(pay, paid, unused_pension_annual_allowance=60_000)
+        for pay, paid in [
+            (110_000, 105_000),
+            (110_000, 110_000),
+            (115_000, 115_000),
+            (120_000, 120_000),
+        ]
+    ]
+    # Dividends: £500 at nil. Without relief £12,432 + £15,018.75,
+    # with net pay £31,930 x 8.75%. Restoring £2,500 of allowance gives
+    # Step 3 £11,432 + £15,018.75 - (£9,486 + £3,893.75) = £13,071.
+    # £12,000 + £13,071 - £27,450.75 + £2,793.875 = £414.125.
+    people.append(worker(60_000, 60_000, dividend_income=45_000))
+    np.testing.assert_allclose(
+        simulate(2025, people).calculate(PAYMENT, 2025),
+        [0, 514, 0, 0, 414.12],
+        atol=0.005,
+    )
+
+
+def test_step_three_with_child_benefit_and_pension_excess():
+    # £51,974 excess. With full pay contributed the basic-rate shortfall
+    # is £2,514 plus 20% of the excess above £37,700, less 20% above
+    # £50,270 after extending the band. Restoring £5,987 of allowance
+    # moves the top of the charge at 45%. Both children cost £2,251.
+    # £2,514 + £2,854.80 - £340.80 - £2,694.15 - £2,251 = £82.85.
+    people = [worker(111_974, 111_974), {"age": 5}, {"age": 3}]
+    family = [["person_0", "person_1", "person_2"]]
+    payment = simulate(2025, people, "NORTHERN_IRELAND", family).calculate(
+        PAYMENT, 2025
+    )
+    assert payment[0] == pytest.approx(82.85, abs=0.005)
+
+
+def test_step_three_at_both_ends_of_the_allowance_taper():
+    # No pension excess. £1,000 saves at least £400 against £200 plus
+    # £200 of band extension in each case (the last pound above £125,140
+    # saves another 5p under net pay). Full pay gives £2,514 less 40%
+    # of the lost allowance and 5% of any additional-rate slice.
+    # Lost allowance: £0, £0, £0 (whole pounds), £12,570, £12,570.
+    # Thus £2,514 three times, then max(0, £2,514 - £5,028) and
+    # max(0, £2,514 - £5,028 - £0.05).
+    people = [
+        worker(pay, paid, unused_pension_annual_allowance=70_000)
+        for pay in (99_999, 100_000, 100_001, 125_140, 125_141)
+        for paid in (1_000, pay)
+    ]
+    np.testing.assert_allclose(
+        simulate(2025, people).calculate(PAYMENT, 2025),
+        [0, 2514, 0, 2514, 0, 2514, 0, 0, 0, 0],
+        atol=0.005,
+    )
