@@ -256,7 +256,9 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # its own wages, uses the estimate too (#2108). A UC migration assessment
 # belongs to the year its first assessment period starts (#1912).
 # The Child Maintenance Service assesses the facts behind a maintenance rate for
-# one year, so a later year needs all of its own (#669).
+# one year, so a later year needs all of its own (#669). Northern Ireland's PIP
+# supplementary payment lasts one year, so its weeks are those of one tax year
+# (#3378).
 YEAR_SPECIFIC_INPUTS = frozenset(
     {
         "child_maintenance_service_assessed_gross_weekly_income",
@@ -267,6 +269,7 @@ YEAR_SPECIFIC_INPUTS = frozenset(
         "child_maintenance_service_shared_care_nights",
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
+        "ni_pip_supplementary_payment_weeks",
         "uc_migration_claim",
         "uc_migration_first_assessment_start",
         "uc_migration_income_deduction",
