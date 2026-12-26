@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.childcare import working_parent_term_hours
+from policyengine_uk.utils.childcare import (
+    foster_working_terms,
+    working_parent_term_hours,
+)
 
 
 class extended_childcare_entitlement_term_share(Variable):
@@ -42,3 +45,27 @@ class extended_childcare_entitlement_term_share(Variable):
     def formula(person, period, parameters):
         hours = working_parent_term_hours(person, period, parameters)
         return sum(term_hours > 0 for term_hours in hours) / len(hours)
+
+
+def foster_term_fraction(person, period, parameters):
+    """Intersect the foster rules with age and school for eligibility and
+    legacy annual inputs. Native amounts use the terms directly."""
+    active = foster_working_terms(person, period, parameters)
+    if all(enabled is True for enabled in active):
+        return 1.0
+    hours = working_parent_term_hours(person, period, parameters)
+    school = np.rint(
+        person("early_years_term_share_before_school", period) * len(hours)
+    )
+    terms = [(weekly > 0) & (index < school) for index, weekly in enumerate(hours)]
+    return sum(term & enabled for term, enabled in zip(terms, active)) / max_(
+        sum(terms), 1
+    )
+
+
+def apply_foster_start(value, person, period, parameters):
+    foster_child = person("is_looked_after_by_local_authority", period)
+    if not np.any(foster_child):
+        return value
+    fraction = foster_term_fraction(person, period, parameters)
+    return where(foster_child, value * fraction, value)

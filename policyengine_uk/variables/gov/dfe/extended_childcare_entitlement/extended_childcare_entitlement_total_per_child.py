@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dfe.extended_childcare_entitlement.extended_childcare_entitlement_term_share import (
+    apply_foster_start,
+)
 from policyengine_uk.utils.childcare import (
     childcare_term_value,
     term_parameter_instants,
@@ -64,10 +67,11 @@ class extended_childcare_entitlement_total_per_child(Variable):
         )
         term_share = person("extended_childcare_entitlement_term_share", period)
         before_school = person("early_years_term_share_before_school", period)
-        return (
+        value = (
             hours_used
             * p.weeks_per_year
             * term_share
             * before_school
             * p.childcare_funding_rate.calc(age)
         )
+        return apply_foster_start(value, person, period, parameters)

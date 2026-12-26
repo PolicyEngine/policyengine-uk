@@ -104,6 +104,25 @@ def working_parent_term_hours(person, period, parameters) -> tuple:
     return tuple(hours)
 
 
+def foster_working_terms(person, period, parameters):
+    """Restrict working hours before allocating either base entitlement."""
+    foster = person("is_looked_after_child", period)
+    terms = []
+    for instant in term_parameter_instants(period.start.year):
+        p = parameters(instant).gov.dfe.extended_childcare_entitlement
+        if not p.foster_children_eligible:
+            terms.append(~foster)
+        elif not p.foster_minimum_income_waived:
+            # January 2023: ordinary work, leave and start-up routes remain.
+            fails = person("is_claimant_or_partner", period) & ~person(
+                "extended_childcare_entitlement_work_condition", period
+            )
+            terms.append(~foster | ~person.benunit.any(fails))
+        else:
+            terms.append(True)
+    return terms
+
+
 def universal_childcare_terms(person, period, parameters) -> tuple:
     """Native age/school term intersection; upper-age guards remain in eligibility."""
     starts = term_starts(period.start.year)
@@ -154,9 +173,11 @@ def childcare_term_value(person, period, parameters, component: str):
         working_hours = tuple(
             np.minimum(weekly_hours, usage_cap)
             * (p.weeks_per_year / count)
-            * (in_school_term & participating & qualifying)
-            for weekly_hours, in_school_term in zip(
-                working_parent_term_hours(person, period, parameters), school
+            * (in_school_term & participating & qualifying & allowed)
+            for weekly_hours, in_school_term, allowed in zip(
+                working_parent_term_hours(person, period, parameters),
+                school,
+                foster_working_terms(person, period, parameters),
             )
         )
 
@@ -174,8 +195,8 @@ def childcare_term_value(person, period, parameters, component: str):
         component == "universal"
         and any(np.any(u & t) for u, t in zip(universal_terms, targeted_terms))
     ):
-        targeted_eligible = person.benunit(
-            "targeted_childcare_entitlement_eligible", period
+        targeted_eligible = person(
+            "targeted_childcare_entitlement_eligible_child", period
         )
     claims_universal = (
         person.benunit("would_claim_universal_childcare", period)
