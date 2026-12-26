@@ -906,3 +906,2177 @@
     firm_fee_units__scottish_ministers__hazardous_substances_appeal_other: [2]
   output:
     firm_fee__scottish_ministers__hazardous_substances_appeal_other: [0]
+
+- name: scottish_ministers.planning_appeal_dwellings_first_10, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_dwellings_first_10: [10]
+  output:
+    # 10 x 297 = 2,970. SSI 2025/124 schedule, Table 1, categories 1 and 20.
+    firm_fee__scottish_ministers__planning_appeal_dwellings_first_10: [2970]
+
+- name: scottish_ministers.planning_appeal_dwellings_first_10, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_dwellings_first_10: [10]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_dwellings_first_10: [2970]
+
+- name: scottish_ministers.planning_appeal_dwellings_first_10, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_dwellings_first_10: [10]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_dwellings_first_10: [0]
+
+- name: scottish_ministers.planning_appeal_dwellings_first_10, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__planning_appeal_dwellings_first_10: [10]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_dwellings_first_10: [0]
+
+- name: scottish_ministers.planning_appeal_dwellings_11_to_49, 20 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_dwellings_11_to_49: [20]
+  output:
+    # 20 x 222 = 4,440. SSI 2025/124 schedule, Table 1, categories 1 and 20.
+    firm_fee__scottish_ministers__planning_appeal_dwellings_11_to_49: [4440]
+
+- name: scottish_ministers.planning_appeal_dwellings_11_to_49, 20 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_dwellings_11_to_49: [20]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_dwellings_11_to_49: [4440]
+
+- name: scottish_ministers.planning_appeal_dwellings_11_to_49, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_dwellings_11_to_49: [20]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_dwellings_11_to_49: [0]
+
+- name: scottish_ministers.planning_appeal_dwellings_11_to_49, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__planning_appeal_dwellings_11_to_49: [20]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_dwellings_11_to_49: [0]
+
+- name: scottish_ministers.planning_appeal_dwellings_over_49, 100 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_dwellings_over_49: [100]
+  output:
+    # 100 x 124 = 12,400. SSI 2025/124 schedule, Table 1, categories 1 and 20.
+    firm_fee__scottish_ministers__planning_appeal_dwellings_over_49: [12400]
+
+- name: scottish_ministers.planning_appeal_dwellings_over_49, 100 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_dwellings_over_49: [100]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_dwellings_over_49: [12400]
+
+- name: scottish_ministers.planning_appeal_dwellings_over_49, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_dwellings_over_49: [100]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_dwellings_over_49: [0]
+
+- name: scottish_ministers.planning_appeal_dwellings_over_49, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__planning_appeal_dwellings_over_49: [100]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_dwellings_over_49: [0]
+
+- name: scottish_ministers.planning_appeal_non_residential_up_to_50_sqm, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_non_residential_up_to_50_sqm: [2]
+  output:
+    # 2 x 149 = 298. SSI 2025/124 schedule, Table 1, category 4.
+    firm_fee__scottish_ministers__planning_appeal_non_residential_up_to_50_sqm: [298]
+
+- name: scottish_ministers.planning_appeal_non_residential_up_to_50_sqm, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_non_residential_up_to_50_sqm: [2]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_non_residential_up_to_50_sqm: [298]
+
+- name: scottish_ministers.planning_appeal_non_residential_up_to_50_sqm, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_non_residential_up_to_50_sqm: [2]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_non_residential_up_to_50_sqm: [0]
+
+- name: scottish_ministers.planning_appeal_non_residential_up_to_50_sqm, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__planning_appeal_non_residential_up_to_50_sqm: [2]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_non_residential_up_to_50_sqm: [0]
+
+- name: scottish_ministers.planning_appeal_non_residential_per_100_sqm, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_non_residential_per_100_sqm: [10]
+  output:
+    # 10 x 297 = 2,970. SSI 2025/124 schedule, Table 1, category 4.
+    firm_fee__scottish_ministers__planning_appeal_non_residential_per_100_sqm: [2970]
+
+- name: scottish_ministers.planning_appeal_non_residential_per_100_sqm, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_non_residential_per_100_sqm: [10]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_non_residential_per_100_sqm: [2970]
+
+- name: scottish_ministers.planning_appeal_non_residential_per_100_sqm, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_non_residential_per_100_sqm: [10]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_non_residential_per_100_sqm: [0]
+
+- name: scottish_ministers.planning_appeal_non_residential_per_100_sqm, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__planning_appeal_non_residential_per_100_sqm: [10]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_non_residential_per_100_sqm: [0]
+
+- name: scottish_ministers.planning_appeal_non_residential_over_4000_sqm, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_non_residential_over_4000_sqm: [10]
+  output:
+    # 10 x 149 = 1,490. SSI 2025/124 schedule, Table 1, category 4.
+    firm_fee__scottish_ministers__planning_appeal_non_residential_over_4000_sqm: [1490]
+
+- name: scottish_ministers.planning_appeal_non_residential_over_4000_sqm, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_non_residential_over_4000_sqm: [10]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_non_residential_over_4000_sqm: [1490]
+
+- name: scottish_ministers.planning_appeal_non_residential_over_4000_sqm, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_non_residential_over_4000_sqm: [10]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_non_residential_over_4000_sqm: [0]
+
+- name: scottish_ministers.planning_appeal_non_residential_over_4000_sqm, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__planning_appeal_non_residential_over_4000_sqm: [10]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_non_residential_over_4000_sqm: [0]
+
+- name: scottish_ministers.planning_appeal_land_change_of_use, 5 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_land_change_of_use: [5]
+  output:
+    # 5 x 247 = 1,235. SSI 2025/124 schedule, Table 1, category 22.
+    firm_fee__scottish_ministers__planning_appeal_land_change_of_use: [1235]
+
+- name: scottish_ministers.planning_appeal_land_change_of_use, 5 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_land_change_of_use: [5]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_land_change_of_use: [1235]
+
+- name: scottish_ministers.planning_appeal_land_change_of_use, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_land_change_of_use: [5]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_land_change_of_use: [0]
+
+- name: scottish_ministers.planning_appeal_land_change_of_use, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__planning_appeal_land_change_of_use: [5]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_land_change_of_use: [0]
+
+- name: scottish_ministers.planning_appeal_solar_or_hydro, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_solar_or_hydro: [10]
+  output:
+    # 10 x 247 = 2,470. SSI 2025/124 schedule, Table 1, categories 8 and 9.
+    firm_fee__scottish_ministers__planning_appeal_solar_or_hydro: [2470]
+
+- name: scottish_ministers.planning_appeal_solar_or_hydro, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_solar_or_hydro: [10]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_solar_or_hydro: [2470]
+
+- name: scottish_ministers.planning_appeal_solar_or_hydro, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_solar_or_hydro: [10]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_solar_or_hydro: [0]
+
+- name: scottish_ministers.planning_appeal_solar_or_hydro, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__planning_appeal_solar_or_hydro: [10]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_solar_or_hydro: [0]
+
+- name: scottish_ministers.planning_appeal_plant_or_machinery, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_plant_or_machinery: [10]
+  output:
+    # 10 x 247 = 2,470. SSI 2025/124 schedule, Table 1, category 13.
+    firm_fee__scottish_ministers__planning_appeal_plant_or_machinery: [2470]
+
+- name: scottish_ministers.planning_appeal_plant_or_machinery, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_plant_or_machinery: [10]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_plant_or_machinery: [2470]
+
+- name: scottish_ministers.planning_appeal_plant_or_machinery, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_plant_or_machinery: [10]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_plant_or_machinery: [0]
+
+- name: scottish_ministers.planning_appeal_plant_or_machinery, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__planning_appeal_plant_or_machinery: [10]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_plant_or_machinery: [0]
+
+- name: scottish_ministers.planning_appeal_access_or_car_park, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_access_or_car_park: [2]
+  output:
+    # 2 x 247 = 494. SSI 2025/124 schedule, Table 1, category 14.
+    firm_fee__scottish_ministers__planning_appeal_access_or_car_park: [494]
+
+- name: scottish_ministers.planning_appeal_access_or_car_park, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_access_or_car_park: [2]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_access_or_car_park: [494]
+
+- name: scottish_ministers.planning_appeal_access_or_car_park, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_access_or_car_park: [2]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_access_or_car_park: [0]
+
+- name: scottish_ministers.planning_appeal_access_or_car_park, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__planning_appeal_access_or_car_park: [2]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_access_or_car_park: [0]
+
+- name: scottish_ministers.planning_appeal_conditions, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_conditions: [3]
+  output:
+    # 3 x 149 = 447. SSI 2025/124 regulation 3(3) and (4).
+    firm_fee__scottish_ministers__planning_appeal_conditions: [447]
+
+- name: scottish_ministers.planning_appeal_conditions, 3 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_conditions: [3]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_conditions: [447]
+
+- name: scottish_ministers.planning_appeal_conditions, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__planning_appeal_conditions: [3]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_conditions: [0]
+
+- name: scottish_ministers.planning_appeal_conditions, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__planning_appeal_conditions: [3]
+  output:
+    firm_fee__scottish_ministers__planning_appeal_conditions: [0]
+
+- name: scottish_ministers.salmonella_sample_laying, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_sample_laying: [2]
+  output:
+    # 2 x 49 = 98. SSI 2023/198 schedule 2 Table 1.
+    firm_fee__scottish_ministers__salmonella_sample_laying: [98]
+
+- name: scottish_ministers.salmonella_sample_laying, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_sample_laying: [2]
+  output:
+    # 2 x 41 = 82, the sum before July 2024.
+    firm_fee__scottish_ministers__salmonella_sample_laying: [82]
+
+- name: scottish_ministers.salmonella_sample_laying, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_sample_laying: [2]
+  output:
+    firm_fee__scottish_ministers__salmonella_sample_laying: [0]
+
+- name: scottish_ministers.salmonella_sample_laying, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__salmonella_sample_laying: [2]
+  output:
+    firm_fee__scottish_ministers__salmonella_sample_laying: [0]
+
+- name: scottish_ministers.salmonella_sample_breeding, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_sample_breeding: [2]
+  output:
+    # 2 x 83 = 166. SSI 2023/198 schedule 2 Table 1.
+    firm_fee__scottish_ministers__salmonella_sample_breeding: [166]
+
+- name: scottish_ministers.salmonella_sample_breeding, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_sample_breeding: [2]
+  output:
+    # 2 x 68 = 136, the sum before July 2024.
+    firm_fee__scottish_ministers__salmonella_sample_breeding: [136]
+
+- name: scottish_ministers.salmonella_sample_breeding, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_sample_breeding: [2]
+  output:
+    firm_fee__scottish_ministers__salmonella_sample_breeding: [0]
+
+- name: scottish_ministers.salmonella_sample_breeding, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__salmonella_sample_breeding: [2]
+  output:
+    firm_fee__scottish_ministers__salmonella_sample_breeding: [0]
+
+- name: scottish_ministers.salmonella_sample_fattening, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_sample_fattening: [2]
+  output:
+    # 2 x 117 = 234. SSI 2023/198 schedule 2 Table 1.
+    firm_fee__scottish_ministers__salmonella_sample_fattening: [234]
+
+- name: scottish_ministers.salmonella_sample_fattening, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_sample_fattening: [2]
+  output:
+    # 2 x 95 = 190, the sum before July 2024.
+    firm_fee__scottish_ministers__salmonella_sample_fattening: [190]
+
+- name: scottish_ministers.salmonella_sample_fattening, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_sample_fattening: [2]
+  output:
+    firm_fee__scottish_ministers__salmonella_sample_fattening: [0]
+
+- name: scottish_ministers.salmonella_sample_fattening, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__salmonella_sample_fattening: [2]
+  output:
+    firm_fee__scottish_ministers__salmonella_sample_fattening: [0]
+
+- name: scottish_ministers.salmonella_sample_lab, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_sample_lab: [10]
+  output:
+    # 10 x 21 = 210. SSI 2023/198 schedule 2 Table 1.
+    firm_fee__scottish_ministers__salmonella_sample_lab: [210]
+
+- name: scottish_ministers.salmonella_sample_lab, 10 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_sample_lab: [10]
+  output:
+    # 10 x 18 = 180, the sum before July 2024.
+    firm_fee__scottish_ministers__salmonella_sample_lab: [180]
+
+- name: scottish_ministers.salmonella_sample_lab, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_sample_lab: [10]
+  output:
+    firm_fee__scottish_ministers__salmonella_sample_lab: [0]
+
+- name: scottish_ministers.salmonella_sample_lab, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__salmonella_sample_lab: [10]
+  output:
+    firm_fee__scottish_ministers__salmonella_sample_lab: [0]
+
+- name: scottish_ministers.salmonella_officer_time, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_officer_time: [10]
+  output:
+    # 10 x 12 = 120. SSI 2023/198 schedule 2 Table 1.
+    firm_fee__scottish_ministers__salmonella_officer_time: [120]
+
+- name: scottish_ministers.salmonella_officer_time, 10 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_officer_time: [10]
+  output:
+    firm_fee__scottish_ministers__salmonella_officer_time: [120]
+
+- name: scottish_ministers.salmonella_officer_time, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_officer_time: [10]
+  output:
+    firm_fee__scottish_ministers__salmonella_officer_time: [0]
+
+- name: scottish_ministers.salmonella_officer_time, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__salmonella_officer_time: [10]
+  output:
+    firm_fee__scottish_ministers__salmonella_officer_time: [0]
+
+- name: scottish_ministers.salmonella_lab_approval, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_lab_approval: [2]
+  output:
+    # 2 x 86 = 172. SSI 2023/198 schedule 2 Table 2.
+    firm_fee__scottish_ministers__salmonella_lab_approval: [172]
+
+- name: scottish_ministers.salmonella_lab_approval, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_lab_approval: [2]
+  output:
+    firm_fee__scottish_ministers__salmonella_lab_approval: [172]
+
+- name: scottish_ministers.salmonella_lab_approval, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_lab_approval: [2]
+  output:
+    firm_fee__scottish_ministers__salmonella_lab_approval: [0]
+
+- name: scottish_ministers.salmonella_lab_approval, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__salmonella_lab_approval: [2]
+  output:
+    firm_fee__scottish_ministers__salmonella_lab_approval: [0]
+
+- name: scottish_ministers.salmonella_lab_inspection, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_lab_inspection: [2]
+  output:
+    # 2 x 1,025 = 2,050. SSI 2023/198 schedule 2 Table 2.
+    firm_fee__scottish_ministers__salmonella_lab_inspection: [2050]
+
+- name: scottish_ministers.salmonella_lab_inspection, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_lab_inspection: [2]
+  output:
+    # 2 x 688 = 1,376, the sum before July 2024.
+    firm_fee__scottish_ministers__salmonella_lab_inspection: [1376]
+
+- name: scottish_ministers.salmonella_lab_inspection, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_lab_inspection: [2]
+  output:
+    firm_fee__scottish_ministers__salmonella_lab_inspection: [0]
+
+- name: scottish_ministers.salmonella_lab_inspection, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__salmonella_lab_inspection: [2]
+  output:
+    firm_fee__scottish_ministers__salmonella_lab_inspection: [0]
+
+- name: scottish_ministers.salmonella_lab_collaborative_test, 4 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_lab_collaborative_test: [4]
+  output:
+    # 4 x 44 = 176. SSI 2023/198 schedule 2 Table 2.
+    firm_fee__scottish_ministers__salmonella_lab_collaborative_test: [176]
+
+- name: scottish_ministers.salmonella_lab_collaborative_test, 4 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_lab_collaborative_test: [4]
+  output:
+    firm_fee__scottish_ministers__salmonella_lab_collaborative_test: [176]
+
+- name: scottish_ministers.salmonella_lab_collaborative_test, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_lab_collaborative_test: [4]
+  output:
+    firm_fee__scottish_ministers__salmonella_lab_collaborative_test: [0]
+
+- name: scottish_ministers.salmonella_lab_collaborative_test, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__salmonella_lab_collaborative_test: [4]
+  output:
+    firm_fee__scottish_ministers__salmonella_lab_collaborative_test: [0]
+
+- name: scottish_ministers.salmonella_optional_dust_faecal, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_optional_dust_faecal: [2]
+  output:
+    # 2 x 146 = 292. SSI 2023/198 schedule 2 Table 3.
+    firm_fee__scottish_ministers__salmonella_optional_dust_faecal: [292]
+
+- name: scottish_ministers.salmonella_optional_dust_faecal, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_optional_dust_faecal: [2]
+  output:
+    # 2 x 123 = 246, the sum before July 2024.
+    firm_fee__scottish_ministers__salmonella_optional_dust_faecal: [246]
+
+- name: scottish_ministers.salmonella_optional_dust_faecal, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_optional_dust_faecal: [2]
+  output:
+    firm_fee__scottish_ministers__salmonella_optional_dust_faecal: [0]
+
+- name: scottish_ministers.salmonella_optional_dust_faecal, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__salmonella_optional_dust_faecal: [2]
+  output:
+    firm_fee__scottish_ministers__salmonella_optional_dust_faecal: [0]
+
+- name: scottish_ministers.salmonella_optional_300_birds, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_optional_300_birds: [2]
+  output:
+    # 2 x 3,936 = 7,872. SSI 2023/198 schedule 2 Table 3.
+    firm_fee__scottish_ministers__salmonella_optional_300_birds: [7872]
+
+- name: scottish_ministers.salmonella_optional_300_birds, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_optional_300_birds: [2]
+  output:
+    # 2 x 3,203 = 6,406, the sum before July 2024.
+    firm_fee__scottish_ministers__salmonella_optional_300_birds: [6406]
+
+- name: scottish_ministers.salmonella_optional_300_birds, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_optional_300_birds: [2]
+  output:
+    firm_fee__scottish_ministers__salmonella_optional_300_birds: [0]
+
+- name: scottish_ministers.salmonella_optional_300_birds, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__salmonella_optional_300_birds: [2]
+  output:
+    firm_fee__scottish_ministers__salmonella_optional_300_birds: [0]
+
+- name: scottish_ministers.salmonella_optional_4000_eggs, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_optional_4000_eggs: [2]
+  output:
+    # 2 x 3,954 = 7,908. SSI 2023/198 schedule 2 Table 3.
+    firm_fee__scottish_ministers__salmonella_optional_4000_eggs: [7908]
+
+- name: scottish_ministers.salmonella_optional_4000_eggs, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_optional_4000_eggs: [2]
+  output:
+    # 2 x 3,517 = 7,034, the sum before July 2024.
+    firm_fee__scottish_ministers__salmonella_optional_4000_eggs: [7034]
+
+- name: scottish_ministers.salmonella_optional_4000_eggs, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__salmonella_optional_4000_eggs: [2]
+  output:
+    firm_fee__scottish_ministers__salmonella_optional_4000_eggs: [0]
+
+- name: scottish_ministers.salmonella_optional_4000_eggs, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__salmonella_optional_4000_eggs: [2]
+  output:
+    firm_fee__scottish_ministers__salmonella_optional_4000_eggs: [0]
+
+- name: scottish_ministers.poultry_health_scheme_registration, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__poultry_health_scheme_registration: [2]
+  output:
+    # 2 x 108 = 216. SSI 2023/198 schedule 3 Table 1.
+    firm_fee__scottish_ministers__poultry_health_scheme_registration: [216]
+
+- name: scottish_ministers.poultry_health_scheme_registration, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__poultry_health_scheme_registration: [2]
+  output:
+    # 2 x 82 = 164, the sum before July 2024.
+    firm_fee__scottish_ministers__poultry_health_scheme_registration: [164]
+
+- name: scottish_ministers.poultry_health_scheme_registration, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__poultry_health_scheme_registration: [2]
+  output:
+    firm_fee__scottish_ministers__poultry_health_scheme_registration: [0]
+
+- name: scottish_ministers.poultry_health_scheme_registration, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__poultry_health_scheme_registration: [2]
+  output:
+    firm_fee__scottish_ministers__poultry_health_scheme_registration: [0]
+
+- name: scottish_ministers.poultry_health_scheme_first_approval, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__poultry_health_scheme_first_approval: [2]
+  output:
+    # 2 x 71 = 142. SSI 2023/198 schedule 3 Table 1.
+    firm_fee__scottish_ministers__poultry_health_scheme_first_approval: [142]
+
+- name: scottish_ministers.poultry_health_scheme_first_approval, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__poultry_health_scheme_first_approval: [2]
+  output:
+    # 2 x 49 = 98, the sum before July 2024.
+    firm_fee__scottish_ministers__poultry_health_scheme_first_approval: [98]
+
+- name: scottish_ministers.poultry_health_scheme_first_approval, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__poultry_health_scheme_first_approval: [2]
+  output:
+    firm_fee__scottish_ministers__poultry_health_scheme_first_approval: [0]
+
+- name: scottish_ministers.poultry_health_scheme_first_approval, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__poultry_health_scheme_first_approval: [2]
+  output:
+    firm_fee__scottish_ministers__poultry_health_scheme_first_approval: [0]
+
+- name: scottish_ministers.poultry_health_scheme_reapproval_officer, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__poultry_health_scheme_reapproval_officer: [2]
+  output:
+    # 2 x 67 = 134. SSI 2023/198 schedule 3 Table 1.
+    firm_fee__scottish_ministers__poultry_health_scheme_reapproval_officer: [134]
+
+- name: scottish_ministers.poultry_health_scheme_reapproval_officer, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__poultry_health_scheme_reapproval_officer: [2]
+  output:
+    # 2 x 62 = 124, the sum before July 2024.
+    firm_fee__scottish_ministers__poultry_health_scheme_reapproval_officer: [124]
+
+- name: scottish_ministers.poultry_health_scheme_reapproval_officer, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__poultry_health_scheme_reapproval_officer: [2]
+  output:
+    firm_fee__scottish_ministers__poultry_health_scheme_reapproval_officer: [0]
+
+- name: scottish_ministers.poultry_health_scheme_reapproval_officer, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__poultry_health_scheme_reapproval_officer: [2]
+  output:
+    firm_fee__scottish_ministers__poultry_health_scheme_reapproval_officer: [0]
+
+- name: scottish_ministers.poultry_health_scheme_reapproval_other_vet, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__poultry_health_scheme_reapproval_other_vet: [2]
+  output:
+    # 2 x 67 = 134. SSI 2023/198 schedule 3 Table 1.
+    firm_fee__scottish_ministers__poultry_health_scheme_reapproval_other_vet: [134]
+
+- name: scottish_ministers.poultry_health_scheme_reapproval_other_vet, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__poultry_health_scheme_reapproval_other_vet: [2]
+  output:
+    # 2 x 61 = 122, the sum before July 2024.
+    firm_fee__scottish_ministers__poultry_health_scheme_reapproval_other_vet: [122]
+
+- name: scottish_ministers.poultry_health_scheme_reapproval_other_vet, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__poultry_health_scheme_reapproval_other_vet: [2]
+  output:
+    firm_fee__scottish_ministers__poultry_health_scheme_reapproval_other_vet: [0]
+
+- name: scottish_ministers.poultry_health_scheme_reapproval_other_vet, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__poultry_health_scheme_reapproval_other_vet: [2]
+  output:
+    firm_fee__scottish_ministers__poultry_health_scheme_reapproval_other_vet: [0]
+
+- name: scottish_ministers.poultry_health_scheme_additional_site, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__poultry_health_scheme_additional_site: [2]
+  output:
+    # 2 x 39 = 78. SSI 2023/198 schedule 3 Table 1.
+    firm_fee__scottish_ministers__poultry_health_scheme_additional_site: [78]
+
+- name: scottish_ministers.poultry_health_scheme_additional_site, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__poultry_health_scheme_additional_site: [2]
+  output:
+    # 2 x 35 = 70, the sum before July 2024.
+    firm_fee__scottish_ministers__poultry_health_scheme_additional_site: [70]
+
+- name: scottish_ministers.poultry_health_scheme_additional_site, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__poultry_health_scheme_additional_site: [2]
+  output:
+    firm_fee__scottish_ministers__poultry_health_scheme_additional_site: [0]
+
+- name: scottish_ministers.poultry_health_scheme_additional_site, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__poultry_health_scheme_additional_site: [2]
+  output:
+    firm_fee__scottish_ministers__poultry_health_scheme_additional_site: [0]
+
+- name: scottish_ministers.poultry_scheme_lab_approval, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__poultry_scheme_lab_approval: [2]
+  output:
+    # 2 x 86 = 172. SSI 2023/198 schedule 3 Table 2.
+    firm_fee__scottish_ministers__poultry_scheme_lab_approval: [172]
+
+- name: scottish_ministers.poultry_scheme_lab_approval, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__poultry_scheme_lab_approval: [2]
+  output:
+    firm_fee__scottish_ministers__poultry_scheme_lab_approval: [172]
+
+- name: scottish_ministers.poultry_scheme_lab_approval, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__poultry_scheme_lab_approval: [2]
+  output:
+    firm_fee__scottish_ministers__poultry_scheme_lab_approval: [0]
+
+- name: scottish_ministers.poultry_scheme_lab_approval, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__poultry_scheme_lab_approval: [2]
+  output:
+    firm_fee__scottish_ministers__poultry_scheme_lab_approval: [0]
+
+- name: scottish_ministers.poultry_scheme_salmonella_bacteriology, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__poultry_scheme_salmonella_bacteriology: [2]
+  output:
+    # 2 x 158 = 316. SSI 2023/198 schedule 3 Table 2.
+    firm_fee__scottish_ministers__poultry_scheme_salmonella_bacteriology: [316]
+
+- name: scottish_ministers.poultry_scheme_salmonella_bacteriology, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__poultry_scheme_salmonella_bacteriology: [2]
+  output:
+    firm_fee__scottish_ministers__poultry_scheme_salmonella_bacteriology: [316]
+
+- name: scottish_ministers.poultry_scheme_salmonella_bacteriology, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__poultry_scheme_salmonella_bacteriology: [2]
+  output:
+    firm_fee__scottish_ministers__poultry_scheme_salmonella_bacteriology: [0]
+
+- name: scottish_ministers.poultry_scheme_salmonella_bacteriology, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__poultry_scheme_salmonella_bacteriology: [2]
+  output:
+    firm_fee__scottish_ministers__poultry_scheme_salmonella_bacteriology: [0]
+
+- name: scottish_ministers.poultry_scheme_serology, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__poultry_scheme_serology: [2]
+  output:
+    # 2 x 310 = 620. SSI 2023/198 schedule 3 Table 2.
+    firm_fee__scottish_ministers__poultry_scheme_serology: [620]
+
+- name: scottish_ministers.poultry_scheme_serology, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__poultry_scheme_serology: [2]
+  output:
+    firm_fee__scottish_ministers__poultry_scheme_serology: [620]
+
+- name: scottish_ministers.poultry_scheme_serology, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__poultry_scheme_serology: [2]
+  output:
+    firm_fee__scottish_ministers__poultry_scheme_serology: [0]
+
+- name: scottish_ministers.poultry_scheme_serology, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__poultry_scheme_serology: [2]
+  output:
+    firm_fee__scottish_ministers__poultry_scheme_serology: [0]
+
+- name: scottish_ministers.poultry_scheme_mycoplasma_culture, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__poultry_scheme_mycoplasma_culture: [2]
+  output:
+    # 2 x 280 = 560. SSI 2023/198 schedule 3 Table 2.
+    firm_fee__scottish_ministers__poultry_scheme_mycoplasma_culture: [560]
+
+- name: scottish_ministers.poultry_scheme_mycoplasma_culture, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__poultry_scheme_mycoplasma_culture: [2]
+  output:
+    firm_fee__scottish_ministers__poultry_scheme_mycoplasma_culture: [560]
+
+- name: scottish_ministers.poultry_scheme_mycoplasma_culture, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__poultry_scheme_mycoplasma_culture: [2]
+  output:
+    firm_fee__scottish_ministers__poultry_scheme_mycoplasma_culture: [0]
+
+- name: scottish_ministers.poultry_scheme_mycoplasma_culture, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__poultry_scheme_mycoplasma_culture: [2]
+  output:
+    firm_fee__scottish_ministers__poultry_scheme_mycoplasma_culture: [0]
+
+- name: scottish_ministers.bull_approval_domestic, 5 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__bull_approval_domestic: [5]
+  output:
+    # 5 x 33 = 165. SSI 2023/198 schedule 4.
+    firm_fee__scottish_ministers__bull_approval_domestic: [165]
+
+- name: scottish_ministers.bull_approval_domestic, 5 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__bull_approval_domestic: [5]
+  output:
+    # 5 x 27 = 135, the sum before July 2024.
+    firm_fee__scottish_ministers__bull_approval_domestic: [135]
+
+- name: scottish_ministers.bull_approval_domestic, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__bull_approval_domestic: [5]
+  output:
+    firm_fee__scottish_ministers__bull_approval_domestic: [0]
+
+- name: scottish_ministers.bull_approval_domestic, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__bull_approval_domestic: [5]
+  output:
+    firm_fee__scottish_ministers__bull_approval_domestic: [0]
+
+- name: scottish_ministers.bull_approval_licensed, 5 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__bull_approval_licensed: [5]
+  output:
+    # 5 x 44 = 220. SSI 2023/198 schedule 4.
+    firm_fee__scottish_ministers__bull_approval_licensed: [220]
+
+- name: scottish_ministers.bull_approval_licensed, 5 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__bull_approval_licensed: [5]
+  output:
+    # 5 x 35 = 175, the sum before July 2024.
+    firm_fee__scottish_ministers__bull_approval_licensed: [175]
+
+- name: scottish_ministers.bull_approval_licensed, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__bull_approval_licensed: [5]
+  output:
+    firm_fee__scottish_ministers__bull_approval_licensed: [0]
+
+- name: scottish_ministers.bull_approval_licensed, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__bull_approval_licensed: [5]
+  output:
+    firm_fee__scottish_ministers__bull_approval_licensed: [0]
+
+- name: scottish_ministers.semen_quarantine_centre_licence, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__semen_quarantine_centre_licence: [2]
+  output:
+    # 2 x 48 = 96. SSI 2023/198 schedule 4.
+    firm_fee__scottish_ministers__semen_quarantine_centre_licence: [96]
+
+- name: scottish_ministers.semen_quarantine_centre_licence, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__semen_quarantine_centre_licence: [2]
+  output:
+    # 2 x 39 = 78, the sum before July 2024.
+    firm_fee__scottish_ministers__semen_quarantine_centre_licence: [78]
+
+- name: scottish_ministers.semen_quarantine_centre_licence, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__semen_quarantine_centre_licence: [2]
+  output:
+    firm_fee__scottish_ministers__semen_quarantine_centre_licence: [0]
+
+- name: scottish_ministers.semen_quarantine_centre_licence, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__semen_quarantine_centre_licence: [2]
+  output:
+    firm_fee__scottish_ministers__semen_quarantine_centre_licence: [0]
+
+- name: scottish_ministers.semen_collection_or_storage_licence, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__semen_collection_or_storage_licence: [2]
+  output:
+    # 2 x 46 = 92. SSI 2023/198 schedule 4.
+    firm_fee__scottish_ministers__semen_collection_or_storage_licence: [92]
+
+- name: scottish_ministers.semen_collection_or_storage_licence, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__semen_collection_or_storage_licence: [2]
+  output:
+    # 2 x 37 = 74, the sum before July 2024.
+    firm_fee__scottish_ministers__semen_collection_or_storage_licence: [74]
+
+- name: scottish_ministers.semen_collection_or_storage_licence, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__semen_collection_or_storage_licence: [2]
+  output:
+    firm_fee__scottish_ministers__semen_collection_or_storage_licence: [0]
+
+- name: scottish_ministers.semen_collection_or_storage_licence, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__semen_collection_or_storage_licence: [2]
+  output:
+    firm_fee__scottish_ministers__semen_collection_or_storage_licence: [0]
+
+- name: scottish_ministers.semen_centre_examination, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__semen_centre_examination: [2]
+  output:
+    # 2 x 28 = 56. SSI 2023/198 schedule 4.
+    firm_fee__scottish_ministers__semen_centre_examination: [56]
+
+- name: scottish_ministers.semen_centre_examination, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__semen_centre_examination: [2]
+  output:
+    # 2 x 23 = 46, the sum before July 2024.
+    firm_fee__scottish_ministers__semen_centre_examination: [46]
+
+- name: scottish_ministers.semen_centre_examination, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__semen_centre_examination: [2]
+  output:
+    firm_fee__scottish_ministers__semen_centre_examination: [0]
+
+- name: scottish_ministers.semen_centre_examination, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__semen_centre_examination: [2]
+  output:
+    firm_fee__scottish_ministers__semen_centre_examination: [0]
+
+- name: scottish_ministers.bull_routine_examination, 5 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__bull_routine_examination: [5]
+  output:
+    # 5 x 38 = 190. SSI 2023/198 schedule 4.
+    firm_fee__scottish_ministers__bull_routine_examination: [190]
+
+- name: scottish_ministers.bull_routine_examination, 5 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__bull_routine_examination: [5]
+  output:
+    # 5 x 31 = 155, the sum before July 2024.
+    firm_fee__scottish_ministers__bull_routine_examination: [155]
+
+- name: scottish_ministers.bull_routine_examination, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__bull_routine_examination: [5]
+  output:
+    firm_fee__scottish_ministers__bull_routine_examination: [0]
+
+- name: scottish_ministers.bull_routine_examination, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__bull_routine_examination: [5]
+  output:
+    firm_fee__scottish_ministers__bull_routine_examination: [0]
+
+- name: scottish_ministers.boar_approval, 5 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__boar_approval: [5]
+  output:
+    # 5 x 53 = 265. SSI 2023/198 schedule 5.
+    firm_fee__scottish_ministers__boar_approval: [265]
+
+- name: scottish_ministers.boar_approval, 5 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__boar_approval: [5]
+  output:
+    # 5 x 42 = 210, the sum before July 2024.
+    firm_fee__scottish_ministers__boar_approval: [210]
+
+- name: scottish_ministers.boar_approval, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__boar_approval: [5]
+  output:
+    firm_fee__scottish_ministers__boar_approval: [0]
+
+- name: scottish_ministers.boar_approval, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__boar_approval: [5]
+  output:
+    firm_fee__scottish_ministers__boar_approval: [0]
+
+- name: scottish_ministers.boar_routine_test, 5 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__boar_routine_test: [5]
+  output:
+    # 5 x 38 = 190. SSI 2023/198 schedule 5.
+    firm_fee__scottish_ministers__boar_routine_test: [190]
+
+- name: scottish_ministers.boar_routine_test, 5 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__boar_routine_test: [5]
+  output:
+    # 5 x 31 = 155, the sum before July 2024.
+    firm_fee__scottish_ministers__boar_routine_test: [155]
+
+- name: scottish_ministers.boar_routine_test, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__boar_routine_test: [5]
+  output:
+    firm_fee__scottish_ministers__boar_routine_test: [0]
+
+- name: scottish_ministers.boar_routine_test, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__boar_routine_test: [5]
+  output:
+    firm_fee__scottish_ministers__boar_routine_test: [0]
+
+- name: scottish_ministers.pig_insemination_centre_licence, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__pig_insemination_centre_licence: [2]
+  output:
+    # 2 x 46 = 92. SSI 2023/198 schedule 5.
+    firm_fee__scottish_ministers__pig_insemination_centre_licence: [92]
+
+- name: scottish_ministers.pig_insemination_centre_licence, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__pig_insemination_centre_licence: [2]
+  output:
+    # 2 x 37 = 74, the sum before July 2024.
+    firm_fee__scottish_ministers__pig_insemination_centre_licence: [74]
+
+- name: scottish_ministers.pig_insemination_centre_licence, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__pig_insemination_centre_licence: [2]
+  output:
+    firm_fee__scottish_ministers__pig_insemination_centre_licence: [0]
+
+- name: scottish_ministers.pig_insemination_centre_licence, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__pig_insemination_centre_licence: [2]
+  output:
+    firm_fee__scottish_ministers__pig_insemination_centre_licence: [0]
+
+- name: scottish_ministers.pig_insemination_centre_alteration, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__pig_insemination_centre_alteration: [2]
+  output:
+    # 2 x 42 = 84. SSI 2023/198 schedule 5.
+    firm_fee__scottish_ministers__pig_insemination_centre_alteration: [84]
+
+- name: scottish_ministers.pig_insemination_centre_alteration, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__pig_insemination_centre_alteration: [2]
+  output:
+    # 2 x 34 = 68, the sum before July 2024.
+    firm_fee__scottish_ministers__pig_insemination_centre_alteration: [68]
+
+- name: scottish_ministers.pig_insemination_centre_alteration, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__pig_insemination_centre_alteration: [2]
+  output:
+    firm_fee__scottish_ministers__pig_insemination_centre_alteration: [0]
+
+- name: scottish_ministers.pig_insemination_centre_alteration, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__pig_insemination_centre_alteration: [2]
+  output:
+    firm_fee__scottish_ministers__pig_insemination_centre_alteration: [0]
+
+- name: scottish_ministers.pig_insemination_centre_examination, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__pig_insemination_centre_examination: [2]
+  output:
+    # 2 x 28 = 56. SSI 2023/198 schedule 5.
+    firm_fee__scottish_ministers__pig_insemination_centre_examination: [56]
+
+- name: scottish_ministers.pig_insemination_centre_examination, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__pig_insemination_centre_examination: [2]
+  output:
+    # 2 x 23 = 46, the sum before July 2024.
+    firm_fee__scottish_ministers__pig_insemination_centre_examination: [46]
+
+- name: scottish_ministers.pig_insemination_centre_examination, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__pig_insemination_centre_examination: [2]
+  output:
+    firm_fee__scottish_ministers__pig_insemination_centre_examination: [0]
+
+- name: scottish_ministers.pig_insemination_centre_examination, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__pig_insemination_centre_examination: [2]
+  output:
+    firm_fee__scottish_ministers__pig_insemination_centre_examination: [0]
+
+- name: scottish_ministers.embryo_team_or_store_approval, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__embryo_team_or_store_approval: [2]
+  output:
+    # 2 x 47 = 94. SSI 2023/198 schedule 6.
+    firm_fee__scottish_ministers__embryo_team_or_store_approval: [94]
+
+- name: scottish_ministers.embryo_team_or_store_approval, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__embryo_team_or_store_approval: [2]
+  output:
+    # 2 x 38 = 76, the sum before July 2024.
+    firm_fee__scottish_ministers__embryo_team_or_store_approval: [76]
+
+- name: scottish_ministers.embryo_team_or_store_approval, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__embryo_team_or_store_approval: [2]
+  output:
+    firm_fee__scottish_ministers__embryo_team_or_store_approval: [0]
+
+- name: scottish_ministers.embryo_team_or_store_approval, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__embryo_team_or_store_approval: [2]
+  output:
+    firm_fee__scottish_ministers__embryo_team_or_store_approval: [0]
+
+- name: scottish_ministers.embryo_additional_lab_or_store, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__embryo_additional_lab_or_store: [2]
+  output:
+    # 2 x 16 = 32. SSI 2023/198 schedule 6.
+    firm_fee__scottish_ministers__embryo_additional_lab_or_store: [32]
+
+- name: scottish_ministers.embryo_additional_lab_or_store, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__embryo_additional_lab_or_store: [2]
+  output:
+    # 2 x 13 = 26, the sum before July 2024.
+    firm_fee__scottish_ministers__embryo_additional_lab_or_store: [26]
+
+- name: scottish_ministers.embryo_additional_lab_or_store, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__embryo_additional_lab_or_store: [2]
+  output:
+    firm_fee__scottish_ministers__embryo_additional_lab_or_store: [0]
+
+- name: scottish_ministers.embryo_additional_lab_or_store, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__embryo_additional_lab_or_store: [2]
+  output:
+    firm_fee__scottish_ministers__embryo_additional_lab_or_store: [0]
+
+- name: scottish_ministers.embryo_alteration_reapproval, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__embryo_alteration_reapproval: [2]
+  output:
+    # 2 x 42 = 84. SSI 2023/198 schedule 6.
+    firm_fee__scottish_ministers__embryo_alteration_reapproval: [84]
+
+- name: scottish_ministers.embryo_alteration_reapproval, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__embryo_alteration_reapproval: [2]
+  output:
+    # 2 x 34 = 68, the sum before July 2024.
+    firm_fee__scottish_ministers__embryo_alteration_reapproval: [68]
+
+- name: scottish_ministers.embryo_alteration_reapproval, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__embryo_alteration_reapproval: [2]
+  output:
+    firm_fee__scottish_ministers__embryo_alteration_reapproval: [0]
+
+- name: scottish_ministers.embryo_alteration_reapproval, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__embryo_alteration_reapproval: [2]
+  output:
+    firm_fee__scottish_ministers__embryo_alteration_reapproval: [0]
+
+- name: scottish_ministers.embryo_team_inspection, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__embryo_team_inspection: [2]
+  output:
+    # 2 x 28 = 56. SSI 2023/198 schedule 6.
+    firm_fee__scottish_ministers__embryo_team_inspection: [56]
+
+- name: scottish_ministers.embryo_team_inspection, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__embryo_team_inspection: [2]
+  output:
+    # 2 x 23 = 46, the sum before July 2024.
+    firm_fee__scottish_ministers__embryo_team_inspection: [46]
+
+- name: scottish_ministers.embryo_team_inspection, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__embryo_team_inspection: [2]
+  output:
+    firm_fee__scottish_ministers__embryo_team_inspection: [0]
+
+- name: scottish_ministers.embryo_team_inspection, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__embryo_team_inspection: [2]
+  output:
+    firm_fee__scottish_ministers__embryo_team_inspection: [0]
+
+- name: scottish_ministers.veterinary_officer_time, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__veterinary_officer_time: [10]
+  output:
+    # 10 x 22 = 220. SSI 2023/198 schedules 3 to 6.
+    firm_fee__scottish_ministers__veterinary_officer_time: [220]
+
+- name: scottish_ministers.veterinary_officer_time, 10 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__veterinary_officer_time: [10]
+  output:
+    firm_fee__scottish_ministers__veterinary_officer_time: [220]
+
+- name: scottish_ministers.veterinary_officer_time, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__veterinary_officer_time: [10]
+  output:
+    firm_fee__scottish_ministers__veterinary_officer_time: [0]
+
+- name: scottish_ministers.veterinary_officer_time, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__veterinary_officer_time: [10]
+  output:
+    firm_fee__scottish_ministers__veterinary_officer_time: [0]
+
+- name: scottish_ministers.live_animal_check_poultry, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_poultry: [10]
+  output:
+    # 10 x 53 = 530. SSI 2023/198 schedule 7 Table 1.
+    firm_fee__scottish_ministers__live_animal_check_poultry: [530]
+
+- name: scottish_ministers.live_animal_check_poultry, 10 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_poultry: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_poultry: [530]
+
+- name: scottish_ministers.live_animal_check_poultry, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_poultry: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_poultry: [0]
+
+- name: scottish_ministers.live_animal_check_poultry, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__live_animal_check_poultry: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_poultry: [0]
+
+- name: scottish_ministers.live_animal_check_captive_birds, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_captive_birds: [10]
+  output:
+    # 10 x 61 = 610. SSI 2023/198 schedule 7 Table 1.
+    firm_fee__scottish_ministers__live_animal_check_captive_birds: [610]
+
+- name: scottish_ministers.live_animal_check_captive_birds, 10 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_captive_birds: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_captive_birds: [610]
+
+- name: scottish_ministers.live_animal_check_captive_birds, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_captive_birds: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_captive_birds: [0]
+
+- name: scottish_ministers.live_animal_check_captive_birds, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__live_animal_check_captive_birds: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_captive_birds: [0]
+
+- name: scottish_ministers.live_animal_check_fish, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_fish: [10]
+  output:
+    # 10 x 48 = 480. SSI 2023/198 schedule 7 Table 1.
+    firm_fee__scottish_ministers__live_animal_check_fish: [480]
+
+- name: scottish_ministers.live_animal_check_fish, 10 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_fish: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_fish: [480]
+
+- name: scottish_ministers.live_animal_check_fish, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_fish: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_fish: [0]
+
+- name: scottish_ministers.live_animal_check_fish, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__live_animal_check_fish: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_fish: [0]
+
+- name: scottish_ministers.live_animal_check_reptiles_amphibians, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_reptiles_amphibians: [10]
+  output:
+    # 10 x 48 = 480. SSI 2023/198 schedule 7 Table 1.
+    firm_fee__scottish_ministers__live_animal_check_reptiles_amphibians: [480]
+
+- name: scottish_ministers.live_animal_check_reptiles_amphibians, 10 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_reptiles_amphibians: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_reptiles_amphibians: [480]
+
+- name: scottish_ministers.live_animal_check_reptiles_amphibians, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_reptiles_amphibians: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_reptiles_amphibians: [0]
+
+- name: scottish_ministers.live_animal_check_reptiles_amphibians, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__live_animal_check_reptiles_amphibians: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_reptiles_amphibians: [0]
+
+- name: scottish_ministers.live_animal_check_bees_insects, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_bees_insects: [10]
+  output:
+    # 10 x 40 = 400. SSI 2023/198 schedule 7 Table 1.
+    firm_fee__scottish_ministers__live_animal_check_bees_insects: [400]
+
+- name: scottish_ministers.live_animal_check_bees_insects, 10 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_bees_insects: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_bees_insects: [400]
+
+- name: scottish_ministers.live_animal_check_bees_insects, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_bees_insects: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_bees_insects: [0]
+
+- name: scottish_ministers.live_animal_check_bees_insects, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__live_animal_check_bees_insects: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_bees_insects: [0]
+
+- name: scottish_ministers.live_animal_check_rabbits_rodents, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_rabbits_rodents: [10]
+  output:
+    # 10 x 44 = 440. SSI 2023/198 schedule 7 Table 1.
+    firm_fee__scottish_ministers__live_animal_check_rabbits_rodents: [440]
+
+- name: scottish_ministers.live_animal_check_rabbits_rodents, 10 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_rabbits_rodents: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_rabbits_rodents: [440]
+
+- name: scottish_ministers.live_animal_check_rabbits_rodents, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_rabbits_rodents: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_rabbits_rodents: [0]
+
+- name: scottish_ministers.live_animal_check_rabbits_rodents, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__live_animal_check_rabbits_rodents: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_rabbits_rodents: [0]
+
+- name: scottish_ministers.live_animal_check_pets_no_declaration, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_pets_no_declaration: [10]
+  output:
+    # 10 x 63 = 630. SSI 2023/198 schedule 7 Table 1.
+    firm_fee__scottish_ministers__live_animal_check_pets_no_declaration: [630]
+
+- name: scottish_ministers.live_animal_check_pets_no_declaration, 10 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_pets_no_declaration: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_pets_no_declaration: [630]
+
+- name: scottish_ministers.live_animal_check_pets_no_declaration, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_pets_no_declaration: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_pets_no_declaration: [0]
+
+- name: scottish_ministers.live_animal_check_pets_no_declaration, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__live_animal_check_pets_no_declaration: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_pets_no_declaration: [0]
+
+- name: scottish_ministers.live_animal_check_equidae, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_equidae: [10]
+  output:
+    # 10 x 79 = 790. SSI 2023/198 schedule 7 Table 1.
+    firm_fee__scottish_ministers__live_animal_check_equidae: [790]
+
+- name: scottish_ministers.live_animal_check_equidae, 10 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_equidae: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_equidae: [790]
+
+- name: scottish_ministers.live_animal_check_equidae, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_equidae: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_equidae: [0]
+
+- name: scottish_ministers.live_animal_check_equidae, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__live_animal_check_equidae: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_equidae: [0]
+
+- name: scottish_ministers.live_animal_check_farmed_livestock, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_farmed_livestock: [10]
+  output:
+    # 10 x 190 = 1,900. SSI 2023/198 schedule 7 Table 1.
+    firm_fee__scottish_ministers__live_animal_check_farmed_livestock: [1900]
+
+- name: scottish_ministers.live_animal_check_farmed_livestock, 10 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_farmed_livestock: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_farmed_livestock: [1900]
+
+- name: scottish_ministers.live_animal_check_farmed_livestock, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_farmed_livestock: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_farmed_livestock: [0]
+
+- name: scottish_ministers.live_animal_check_farmed_livestock, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__live_animal_check_farmed_livestock: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_farmed_livestock: [0]
+
+- name: scottish_ministers.live_animal_check_other, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_other: [10]
+  output:
+    # 10 x 50 = 500. SSI 2023/198 schedule 7 Table 1.
+    firm_fee__scottish_ministers__live_animal_check_other: [500]
+
+- name: scottish_ministers.live_animal_check_other, 10 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_other: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_other: [500]
+
+- name: scottish_ministers.live_animal_check_other, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_other: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_other: [0]
+
+- name: scottish_ministers.live_animal_check_other, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__live_animal_check_other: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_other: [0]
+
+- name: scottish_ministers.live_animal_check_transhipment, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_transhipment: [10]
+  output:
+    # 10 x 79 = 790. SSI 2023/198 schedule 7 Table 1.
+    firm_fee__scottish_ministers__live_animal_check_transhipment: [790]
+
+- name: scottish_ministers.live_animal_check_transhipment, 10 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_transhipment: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_transhipment: [790]
+
+- name: scottish_ministers.live_animal_check_transhipment, nothing in 2023, before it starts on 2023-07-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__live_animal_check_transhipment: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_transhipment: [0]
+
+- name: scottish_ministers.live_animal_check_transhipment, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__live_animal_check_transhipment: [10]
+  output:
+    firm_fee__scottish_ministers__live_animal_check_transhipment: [0]
