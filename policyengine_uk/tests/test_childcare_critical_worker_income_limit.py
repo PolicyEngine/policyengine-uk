@@ -94,6 +94,7 @@ def test_a_critical_worker_on_110_000():
         (110_000, 10_000, THREE_PERIODS, TWO_TERMS),
         (110_000, 9_999.99, 0, TWO_TERMS),
         (140_000.01, 40_000.01, THREE_PERIODS, TWO_TERMS),
+        (140_000.02, 40_000.01, 0, TWO_TERMS),
         # The extra is half of the £20,000 over the limit, and a penny more.
         (120_000, 10_000, 0, 0),
         (120_000, 10_000.01, 0, TWO_TERMS),
@@ -179,12 +180,79 @@ def test_other_years_keep_the_ordinary_limit(year):
         assert extra == ordinary
 
 
+def test_adults_without_roles_and_an_identified_grown_child():
+    kid = child(is_disabled_for_benefits=True, childcare_expenses=20_000)
+    del kid["is_claimant_or_partner"]
+    for age in (48, 42):
+        parent = {"age": age, "employment_income": 110_000, EXTRA: 15_000}
+        other = {"age": 23, "employment_income": 110_000}
+        total = simulate([[[parent, other, kid]]])
+        assert total(TOP_UP)[0] == 0
+        assert total(HOURS)[0] == 0
+
+    # Only the grown child's role is supplied.
+    other["is_claimant_or_partner"] = False
+    total = simulate([[[parent, other, kid]]])
+    assert total(TOP_UP)[0] == 3_000
+    assert total(HOURS)[0] == pytest.approx(TWO_TERMS, abs=0.01)
+
+
+def test_income_parts_on_either_side_of_the_limits():
+    # Pay plus a pension: keep the pennies separate before adding them.
+    cases = [
+        (99_999.99, 1, YEAR, THREE_TERMS),
+        (100_000.01, 1, THREE_PERIODS, TWO_TERMS),
+        (119_999.99, 10_000, 0, TWO_TERMS),
+        (120_000.01, 10_000, 0, 0),
+        (139_999.99, 40_000, THREE_PERIODS, TWO_TERMS),
+        (140_000.01, 40_000, 0, TWO_TERMS),
+        (140_000.02, 40_000.01, 0, TWO_TERMS),
+        (140_000.01, 20_000.01, 0, TWO_TERMS),
+        (149_999.99, 50_000, THREE_PERIODS, TWO_TERMS),
+        (150_000.01, 50_001, 0, 0),
+    ]
+    families = []
+    for income, extra, _, _ in cases:
+        pay = min(income, 100_000)
+        worker = adult(pay, extra, private_pension_income=round(income - pay, 2))
+        families.append([[worker, child()]])
+    total = simulate(families)
+    assert total(TOP_UP) == pytest.approx([case[2] for case in cases], abs=0.01)
+    assert total(HOURS) == pytest.approx([case[3] for case in cases], abs=0.01)
+
+
+def test_last_week_of_eligibility_in_the_first_declaration():
+    # 21 July to 5 September inclusive: 47 of 92 days. Reg 12(3)
+    # counts through the following day for the maximum.
+    families = []
+    expected = []
+    for age, multiplier in ((11, 1), (16, 2)):
+        for spend, days in ((10_000, 47), (20_000, 48)):
+            kid = child(
+                age=age,
+                date_of_birth=(2020 - age) * 10_000 + 115,
+                is_disabled_for_benefits=age == 16,
+                childcare_expenses=spend * multiplier,
+            )
+            families.append([[adult(110_000, 15_000), kid]])
+            expected.append(500 * multiplier * days / 92)
+    total = simulate(families)
+    for award in (TOP_UP, "tax_free_childcare_without_universal_credit"):
+        assert total(award) == pytest.approx(expected, abs=0.01)
+
+
+def test_pension_alone_cannot_supply_extra_earnings():
+    carer = adult(0, 20_000, carers_allowance=3_500, private_pension_income=110_000)
+    assert simulate([[[adult(30_000), carer, child()]]])(HOURS)[0] == 0
+
+
 def test_a_partner_on_a_listed_benefit_needs_the_limit_too():
     """SI 2016/1257 reg. 9 let one parent be on Carer's Allowance beside a
     working one, and reg. 4(7) tested both against the income limit."""
-    carer = dict(carers_allowance=3_500, private_pension_income=110_000)
+    carer = dict(carers_allowance=3_500, private_pension_income=90_000)
     families = [
-        [[adult(30_000), adult(0, extra, **carer), child()]] for extra in (0, 20_000)
+        [[adult(30_000), adult(20_000, extra, **carer), child()]]
+        for extra in (0, 20_000)
     ]
     assert simulate(families)(HOURS) == pytest.approx([0, TWO_TERMS], abs=0.01)
 
