@@ -923,6 +923,9 @@ class Simulation(CoreSimulation):
         donor = getattr(populations.get("household"), "simulation", None)
         if donor is not self:
             purchases_from_data = None if donor is None else _purchases_from_data(donor)
+            self._annual_transaction_rows = getattr(
+                donor, "_annual_transaction_rows", {}
+            )
         # Take a copy of what another simulation made, so that neither changes
         # the other's values or records.
         populations, adopted = copy_other_populations(self, populations)
@@ -973,13 +976,26 @@ class Simulation(CoreSimulation):
     def set_input(self, variable_name: str, period: Period, value) -> None:
         # Flat situations, data frames and later edits bypass
         # preprocess_situation.
-        # Give mid-month edits the same model-year guidance as the builder
-        # before Core rejects the period during storage.
+        annual_key = None
         if variable_name in ANNUAL_TRANSACTION_INPUTS:
+            variable = self.tax_benefit_system.get_variable(variable_name)
             entered = period_(period)
-            if entered is not None and entered.start.day != 1:
-                variable = self.tax_benefit_system.get_variable(variable_name)
-                self.check_purchase_start(variable, entered.start)
+            if entered is not None and self._entered_for_its_year(variable):
+                period = self.transaction_period(variable, entered)
+                key = (variable_name, period)
+                if entered == period:
+                    annual_key = key
+                else:
+                    # Preserve explicit annual values, including zero. Other
+                    # rows may be defaults or earlier edits to this same month.
+                    rows = self._annual_transaction_rows.get(key)
+                    holder = self.get_holder(variable_name)
+                    if rows and period in holder.get_input_periods(self.branch_name):
+                        current = holder.get_array(period, self.branch_name)
+                        if len(rows) == len(current):
+                            return
+                        value = np.array(value, dtype=object)
+                        value[list(rows)] = current[list(rows)]
         if variable_name in RECLAIM_VARIABLES:
             check_reclaim_input(period)
         if variable_name in REGISTERED_DRAW_NAMES:
@@ -1031,6 +1047,12 @@ class Simulation(CoreSimulation):
             self._entry_lost_fractions = lost_fractions(value)
             with recording as stored:
                 super().set_input(variable_name, period, value)
+                if annual_key is not None:
+                    count = self.get_holder(variable_name).population.count
+                    self._annual_transaction_rows = {
+                        **self._annual_transaction_rows,
+                        annual_key: range(count),
+                    }
         finally:
             self._entry_lost_fractions = None
             forget_replaced_model_values(self, variable_name, records)
@@ -1238,29 +1260,24 @@ class Simulation(CoreSimulation):
             and not variable.is_neutralized
         )
 
-    def _check_purchase_periods(self, variable) -> None:
-        if not self._entered_for_its_year(variable):
-            return
-        entered = self.get_holder(variable.name).get_input_periods(self.branch_name)
-        for source in entered:
-            self.check_purchase_start(variable, source.start)
-
-    def check_purchase_start(self, variable, start) -> None:
-        """Refuse a transaction entered for a period that starts within a year."""
-        # Core reads an annual input from the first 1 January it covers, so a
-        # purchase entered for June would be taxed in the next year. A model
-        # year stands for the tax year that starts in it.
-        if (start.month, start.day) == (1, 1) or variable is None:
-            return
-        if self._entered_for_its_year(variable):
-            year = start.year - (start.month < 4)
-            reason = " anchored mid-month" if start.day != 1 else ""
+    @staticmethod
+    def transaction_period(variable, entered):
+        """Map a dated transaction to the annual input for its model year."""
+        start = entered.start
+        year = start.year - (start.month < 4)
+        if start.day != 1 and entered.unit in (YEAR, "month"):
+            # Core cannot store months or years anchored mid-month.
             raise ValueError(
                 f"{variable.name} is an annual input, so enter it for a "
                 f"model year: {year} for a transaction from April {year} to "
-                f"March {year + 1}. It was entered for a period{reason} that "
-                f"starts on {start}."
+                f"March {year + 1}. It was entered for a period anchored "
+                f"mid-month that starts on {start}."
             )
+        # January starts have historically denoted the named model year.
+        if (start.month, start.day) == (1, 1):
+            year = start.year
+        size = entered.size if entered.unit == YEAR else 1
+        return period_(f"year:{year}:{size}")
 
     def _situation_purchase(self, variable, period):
         # The transaction a household situation has for this year, or None to
@@ -1892,6 +1909,10 @@ class Simulation(CoreSimulation):
         builder = SituationBuilder(self)
         builder.default_period = self.default_input_period
         builder.build_from_dict(self.tax_benefit_system, situation, self)
+        self._annual_transaction_rows = {
+            **self._annual_transaction_rows,
+            **builder.annual_rows,
+        }
         record_split_omissions(self.persons, situation, builder)
         record_entered_fractions(self, situation, builder)
         self.has_axes = builder.has_axes
@@ -2402,6 +2423,7 @@ class Simulation(CoreSimulation):
         never reads arrays sized for the old population."""
         self.built_from_dataset = built_from_dataset
         self._adopted_purchases_from_data = None
+        self._annual_transaction_rows = {}
         self.__dict__.pop("_state_pension_split_decisions", None)
         self.__dict__.pop("_entered_fractions", None)
         if getattr(self, "_fast_cache", None) is not None:
@@ -2842,15 +2864,6 @@ class Simulation(CoreSimulation):
         # A cache hit in Core can bypass both formula and period validation.
         if variable_name in RECLAIM_VARIABLES:
             check_reclaim_calculation(variable_name, period)
-
-        # A year with an entry of its own, or another household's, is answered
-        # from storage, so check every entered period before Core looks there.
-        if variable_name in ANNUAL_TRANSACTION_INPUTS:
-            self._check_purchase_periods(
-                self.tax_benefit_system.get_variable(
-                    variable_name, check_existence=True
-                )
-            )
 
         projection = self.tax_benefit_system.capital_gains_projection
         if projection is not None and variable_name in CGT_INPUTS:

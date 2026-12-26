@@ -215,10 +215,13 @@ for, so each purchase is taxed once. For a purchase in another year, enter it
 for that year too. A purchase entered for several years at once applies to each
 of them, except a year that has its own entry. An entry covers every household
 in the simulation, so where one household has an entry for a year, a household
-with none for that year has no purchase in it. Enter each one for a model year,
-such as 2026 for a purchase in 2026-27: a period that doesn't start on 1
-January, such as June 2026 or the year from 15 January 2026, gives an error. An
-entry for January alone counts for that whole model year.
+with none for that year has no purchase in it. Enter 2026 for a purchase in
+2026-27. A dated entry counts once in the model year in which it starts.
+For example, June 2026, February 2027 and the year from April 2026 all count
+for 2026. A period starting on 1 January keeps the named year. A year or
+month anchored mid-month is invalid. Use a single day or the model year.
+An explicit annual amount, including zero, takes priority over a part-year
+entry for the same person or household in either order.
 
 In a simulation built from a dataset or a DataFrame they carry into later years,
 because the buyers in the data stand for each later year's buyers. A frame

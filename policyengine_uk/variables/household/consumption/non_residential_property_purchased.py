@@ -11,7 +11,10 @@ class non_residential_property_purchased(Variable):
         "not a purchase, so this is nil unless set directly or by a dataset "
         "that imputes non-residential purchases. "
         "In a simulation of a household situation, it applies only to the "
-        "year it is entered for, so one purchase is taxed once. In a dataset "
+        "year it is entered for, so one purchase is taxed once. Enter a "
+        "purchase in another year for that year. Otherwise no later purchase "
+        "is assumed. An annual entry takes priority over a part-year entry "
+        "for the same year, in either order. In a dataset "
         "it carries into later years, where the buyers stand for each later "
         "year's buyers."
     )
