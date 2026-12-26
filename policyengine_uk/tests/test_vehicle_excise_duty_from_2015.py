@@ -350,3 +350,8 @@ def test_qualifying_taxis_avoid_only_the_higher_rate_from_april_2019():
     ordinary = car("2022-04-01", 30, "ALTERNATIVE_FUEL", 60_000)
     qualifying = {**ordinary, "car_is_qualifying_taxi": True}
     assert cars(2023, [qualifying, ordinary]) == [170, 560]
+
+
+def test_price_includes_qualifying_accessories_at_first_registration():
+    rows = [car("2022-04-01", 120, price=40_000 + extra) for extra in (0, 1, 1_000)]
+    assert cars(2023, rows) == [180, 570, 570]

@@ -144,14 +144,23 @@ and [ONS cigarette price series CZMP](https://www.ons.gov.uk/economy/inflationan
 Supply one car for each person who keeps a car:
 
 - `car_first_registration_date`, formatted `YYYY-MM-DD`.
-- `car_co2_emissions`, in g/km.
+- `car_co2_emissions`, in g/km. An explicit zero on the CO2 schedules counts
+  for the zero-emission exemption and supplement rules regardless of fuel.
+  A missing value uses the lowest band without establishing zero emissions.
 - `car_fuel_type`: `PETROL`, `DIESEL_RDE2`, `DIESEL_NON_RDE2`,
   `ALTERNATIVE_FUEL` (including hybrids and LPG), or `ELECTRIC` (including other
   zero-emission cars).
-- `car_list_price`, the original list price before discounts.
+- `car_list_price`, the statutory price before discounts under Schedule 1
+  paragraph 1GF. Include qualifying non-standard accessories fitted at first
+  registration and use the notional price where required. A £40,000 petrol car
+  with £1,000 of qualifying accessories is entered as £41,000. For an April
+  2022 registration this raises the 2023/24 renewal from £180 to £570.
 - `car_engine_size`, in cc, for cars first registered before 1 March 2001.
 - `car_is_ved_exempt`, for an applicable exemption, including an eligible
   historic or disabled person's vehicle.
+  Enter this separately even if enhanced PIP mobility is recorded.
+- `car_is_qualifying_taxi`, for a taxi meeting the [2019 regulations](https://www.legislation.gov.uk/uksi/2019/1071).
+  From April 2019 this removes only the higher rate. The ordinary charge remains.
 
 Without a registration date the result is zero. `num_vehicles` and
 `owns_vehicle` do not create a taxable car, since they cannot identify its
@@ -180,6 +189,12 @@ its own from the second licence (£310, then £320 in 2019/20). In 2015/16 and
 first licence from April 2018. The rates for 2016/17 and 2017/18 come from
 Finance Acts passed later in the year that reach back to 1 April. Vans, motorcycles
 and the proposed electric-vehicle mileage charge are outside this implementation.
+
+For 2019/20 the model uses the statutory higher rates of £450 and £440
+(£305 supplement). Finance Act 2019 section 58(6) changed paragraph 1GE(4)
+only. Finance Act 2020 section 83 replaced £450 with £475. The [DVLA annual
+report, page 78](https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/901077/dvla-ara-2019-to-2020.pdf#page=78)
+shows £465 and £455, £15 more in each case.
 
 Sources: [Vehicle Excise and Registration Act 1994, Schedule 1](https://www.legislation.gov.uk/ukpga/1994/22/schedule/1),
 [DVLA vehicle tax rate tables](https://www.gov.uk/vehicle-tax-rate-tables),
