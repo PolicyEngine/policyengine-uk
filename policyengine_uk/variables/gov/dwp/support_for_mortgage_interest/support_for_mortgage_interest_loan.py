@@ -18,6 +18,7 @@ from policyengine_uk.variables.gov.dwp.support_for_mortgage_interest._qualifying
     gets_legacy_benefit,
     gets_universal_credit,
     income_above_guarantee,
+    loan_payable_share,
     on_pension_credit_route,
 )
 
@@ -195,22 +196,8 @@ class support_for_mortgage_interest_loan(Variable):
         # Income-related ESA ends part-way through 2026-27 for most claimants,
         # and the loan ends with it unless Universal Credit follows.
         days_in_year = (date(year + 1, 4, 6) - date(year, 4, 6)).days
-        person = benunit.members
-        on_esa_alone = (
-            legacy
-            & (benunit("income_support", period) == 0)
-            & (benunit("claimant_or_partner_jsa_income", period) == 0)
-        )
-        esa_share = benunit.max(
-            person("esa_income_payable_share", period)
-            * person("is_claimant_or_partner", period)
-        )
-        payable_until = (
-            exact(
-                where(on_esa_alone, whole_days(esa_share, days_in_year), days_in_year)
-            )
-            / days_in_year
-        )
+        share = loan_payable_share(benunit, period, legacy)
+        payable_until = exact(whole_days(share, days_in_year)) / days_in_year
 
         # Reg. 13: each payment uses the standard rate in force at the time, so
         # a rate counts only for the part of the year when it was in force and

@@ -6,6 +6,8 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_de
 )
 from policyengine_uk.variables.gov.dwp.support_for_mortgage_interest._qualifying_benefit import (
     LOANS_BEGAN,
+    gets_legacy_benefit,
+    loan_payable_share,
 )
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
     _sum_of_rounded_shares,
@@ -22,7 +24,7 @@ from policyengine_uk.variables.household.income.pays_rent_to_householder import 
 MOST_DEBT_IN_PENCE = 1e11
 
 
-def owner_exempt(person, period, p):
+def owner_exempt(person, period, p, before_closure=False):
     """IS Sch 3 para 18(7), JSA Sch 2 para 17(7), ESA Sch 6 para 19(7)
     and SPC Sch II para 14(7)."""
     uc_without_earnings = (
@@ -30,6 +32,15 @@ def owner_exempt(person, period, p):
         & (person.benunit("universal_credit_pre_benefit_cap", period) > 0)
         & ~has_earned_income(person, period)
     )
+    if before_closure:
+        # A UC award starting at abolition cannot exempt an adult on earlier
+        # ESA days. The annual ESA award itself may already show as closed.
+        moves = ~person.benunit("would_claim_uc", period) & person.benunit(
+            "claims_uc_at_legacy_closure", period
+        )
+        uc_without_earnings = uc_without_earnings & (
+            ~moves | person("smi_esa_assessment_phase", period)
+        )
     # A work-related activity group award can also lack a support component.
     esa_assessment = person("is_on_income_related_esa", period) & person(
         "smi_esa_assessment_phase", period
@@ -178,6 +189,14 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
             return result
 
         deductions = shares(owner_exempt(person, period, p))
+        if period.start.year == 2026:
+            legacy = gets_legacy_benefit(benunit, period)
+            share = loan_payable_share(benunit, period, legacy)
+            ends_at_closure = owes & (share > 0) & (share < 1)
+            if ends_at_closure.any():
+                # A co-owner can still have a full year's loan.
+                earlier = owner_exempt(person, period, p, before_closure=True)
+                deductions = where(ends_at_closure, shares(earlier), deductions)
         # None if the claimant or partner is blind or gets a benefit such as
         # Attendance Allowance (para. 18(6)).
         exempt = benunit("housing_benefit_non_dep_deductions_claimant_exempt", period)

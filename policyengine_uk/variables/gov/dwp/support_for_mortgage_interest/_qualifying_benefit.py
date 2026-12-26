@@ -31,6 +31,21 @@ def gets_legacy_benefit(benunit, period):
     ) & ~gets_universal_credit(benunit, period)
 
 
+def loan_payable_share(benunit, period, legacy):
+    """Only an ESA-only award can end the loan at abolition before year end."""
+    on_esa_alone = (
+        legacy
+        & (benunit("income_support", period) == 0)
+        & (benunit("claimant_or_partner_jsa_income", period) == 0)
+    )
+    person = benunit.members
+    esa_share = benunit.max(
+        person("esa_income_payable_share", period)
+        * person("is_claimant_or_partner", period)
+    )
+    return where(on_esa_alone, esa_share, 1)
+
+
 def income_above_guarantee(benunit, period):
     """Pension Credit income less the minimum guarantee, in pence. Any excess
     comes off the loan (reg. 11(1), step 4)."""
