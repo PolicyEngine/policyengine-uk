@@ -103,6 +103,20 @@ def test_ending_the_weekly_supplement_does_not_bring_this_one_back(entered):
     assert change[0] == pytest.approx(-11.70 * 52, abs=0.01)
 
 
+def test_saved_run_on_has_no_weekly_supplement():
+    # SSI 2025/340 reg 6 and Sch 2 para 2. Four weeks of the old award
+    # do not bring four weekly supplements of £11.70.
+    saved = carer(
+        2026,
+        care_hours=0,
+        carer_support_payment=4 * 86.45,
+        carers_allowance_supplement=304.65,
+        scottish_carer_supplement=0,
+    )
+    assert supplement(saved, 2026) == pytest.approx(304.65)
+    assert saved.calculate("scottish_carer_supplement", 2026)[0] == 0
+
+
 def test_a_saved_award_can_be_entered():
     # SSI 2025/340 reg 6: Carer Support Payment that was running on after a
     # death or a move on 14 March 2026 still brings this supplement.
