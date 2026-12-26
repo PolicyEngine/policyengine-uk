@@ -94,7 +94,7 @@ def test_elect_only_if_the_couple_saves_after_gift_aid(gift, expected):
     assert values(sim, "income_tax") == pytest.approx(expected, abs=0.01)
 
 
-def test_gross_uk_dividends_before_and_after_credit_abolition():
+def test_uk_dividend_credit_only_affects_gift_aid_before_abolition():
     # 10% of gross covers gifts of 40% of gross through 5 April 2016.
     sim = simulate(
         2015,
@@ -109,8 +109,13 @@ def test_gross_uk_dividends_before_and_after_credit_abolition():
         ],
         "NORTHERN_IRELAND",
     )
-    for variable in ("income_tax", "gift_aid_charge"):
-        assert values(sim, variable, 2015) == pytest.approx([0, 0, 0, 100], abs=0.01)
+    assert values(sim, "gift_aid_charge", 2015) == pytest.approx(
+        [0, 0, 0, 100], abs=0.01
+    )
+    # Keep main's 7.5% on dividends above £5,000 outside the Gift Aid calculation.
+    assert values(sim, "income_tax", 2015) == pytest.approx(
+        [0, 375, 1_875, 100], abs=0.01
+    )
     # The new £5,000 nil-rate band provides no tax credit.
     sim = simulate(
         2016,

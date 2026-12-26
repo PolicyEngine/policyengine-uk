@@ -51,9 +51,9 @@ the annual rate blends disposals before and from 30 October 2024. Supply
 `capital_gains_tax` for the actual liability when the dates are known
 ([Finance Act 2025 s. 7](https://www.legislation.gov.uk/ukpga/2025/8/section/7)).
 
-In 2015-16 enter qualifying UK dividends gross. The scale deducts the
-10% credit from the 10%, 32.5% and 37.5% rates (ITA 2007 s. 8, ITTOIA
-2005 ss. 397–398). The credit on taxable dividends counts towards Gift Aid
+In 2015-16 enter qualifying UK dividends gross. The general dividend tax
+calculation retains the historical approximation. Only the Gift Aid
+comparison adds the 10% credit on taxable UK dividends (ITTOIA 2005 ss. 397–398)
 ([HMRC 3.5.2](https://www.gov.uk/government/publications/charities-detailed-guidance-notes/chapter-3-gift-aid)).
 From 6 April 2016 the dividend allowance carries no credit.
 
