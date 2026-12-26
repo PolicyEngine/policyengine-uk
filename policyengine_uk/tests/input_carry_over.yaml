@@ -6,7 +6,7 @@
 # so a new input must be judged too. Read its documentation and ask: entered for
 # 2026 only, is the value still a fair guess for 2027, 2028 and 2029?
 #
-# To stop an input, add it to YEAR_SPECIFIC_INPUTS in
+# To stop a plain input, add it to ONE_YEAR_FACTS in
 # policyengine_uk/data/economic_assumptions.py and list it under `stops`. That
 # drops it from the years projected from a dataset too, so don't use it for an
 # input whose holders in the data stand for each later year's holders.

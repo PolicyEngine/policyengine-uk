@@ -1832,6 +1832,45 @@ class Simulation(CoreSimulation):
             self._invalidate_all_caches()
             self._update_split_exports()
 
+    def _join_one_year_rows(self, builder):
+        # Core fills omitted rows with defaults. Resolve overlapping periods
+        # while the builder still distinguishes those rows from explicit zeros.
+        # An exact annual input bypasses _run_formula, so join it here too.
+        for name in ONE_YEAR_FACTS.intersection(builder.input_rows):
+            holder = self.get_holder(name)
+            variable = holder.variable
+            rows = builder.input_rows[name]
+            if variable.definition_period != YEAR or len(rows) < 2:
+                continue
+            stride = builder.entity_counts[variable.entity.plural]
+            positions = np.arange(holder.population.count) % stride
+            by_year = {}
+            for key, (_, given) in rows.items():
+                source = period_(key)
+                if source.unit == "day" or (
+                    source.unit == "month" and source.size < 12
+                ):
+                    source = source.start.period(YEAR)
+                array = holder.get_array(source, self.branch_name)
+                if array is None:
+                    continue
+                mask = np.isin(positions, list(given))
+                years = source.size if source.unit == YEAR else source.size // 12
+                for year in range(source.start.year, source.start.year + years):
+                    by_year.setdefault(year, []).append((source, mask, array))
+            for year, entries in by_year.items():
+                annual = period_(year)
+                if len(entries) < 2 or not self._is_one_year_input(variable, annual):
+                    continue
+                result = holder.default_array()
+                # Core prefers an exact match, then the latest starting input.
+                for source, mask, array in sorted(
+                    entries,
+                    key=lambda item: (item[0] == annual, item[0].start, item[0].stop),
+                ):
+                    result[mask] = array[mask]
+                holder.set_input(annual, result, self.branch_name)
+
     def build_from_situation(self, situation: Dict) -> None:
         """Build simulation from a situation dictionary.
 
@@ -1847,6 +1886,7 @@ class Simulation(CoreSimulation):
         builder = SimulationBuilder()
         builder.default_period = self.default_input_period
         builder.build_from_dict(self.tax_benefit_system, situation, self)
+        self._join_one_year_rows(builder)
         record_split_omissions(self.persons, situation, builder)
         record_entered_fractions(self, situation, builder)
         self.has_axes = builder.has_axes
@@ -2197,7 +2237,7 @@ class Simulation(CoreSimulation):
             if name in self.tax_benefit_system.variables
         }
 
-        def of_its_year(by_period, period):
+        def of_its_year(by_period, period, name):
             # What is stored for the period itself, for one that starts on the same
             # day (Core stores a month of a yearly input as a year from that
             # month), or for the year it starts in.
@@ -2206,7 +2246,23 @@ class Simulation(CoreSimulation):
             for stored, value in by_period.items():
                 if stored.start == period.start:
                     return value
-            return by_period.get(period_(str(period.start.year)))
+            annual = period_(period.start.year)
+            if annual in by_period or name not in ONE_YEAR_FACTS:
+                return by_period.get(annual)
+            # An annual report may have identifiers only for a month.
+            # Never guess between conflicting orders in the same year.
+            candidates = [
+                value
+                for stored, value in by_period.items()
+                if stored.start.year == period.start.year
+            ]
+            if not candidates:
+                return None
+            if any(
+                not np.array_equal(candidates[0], other) for other in candidates[1:]
+            ):
+                raise ValueError(f"Ambiguous identifier order for {name} in {annual}")
+            return candidates[0]
 
         for variable in data:
             for time_period in data[variable]:
@@ -2221,7 +2277,7 @@ class Simulation(CoreSimulation):
                     if variable in preserved:
                         # A month's rows follow the identifiers of its year.
                         orders = {period_(key): orders[key] for key in orders}
-                        order = of_its_year(orders, period_(time_period))
+                        order = of_its_year(orders, period_(time_period), variable)
                     else:
                         order = orders.get(time_period)
                     if order is None:
@@ -2255,7 +2311,7 @@ class Simulation(CoreSimulation):
                 report = holder.get_array(period, self.branch_name)
                 # The rebuild keeps the first year's rows. Only a period
                 # in a year without stored IDs implicitly uses their original order.
-                ids = of_its_year(ids_by_period, period)
+                ids = of_its_year(ids_by_period, period, name)
                 if ids is not None and ids is not base_ids:
                     positions = identifier_positions(ids, base_ids)
                     report = np.where(
