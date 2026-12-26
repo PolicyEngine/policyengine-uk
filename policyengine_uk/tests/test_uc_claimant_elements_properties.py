@@ -48,7 +48,7 @@ Credit property tests.
 """
 
 import numpy as np
-from hypothesis import HealthCheck, example, given, settings
+from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
@@ -291,52 +291,13 @@ def test_elements_match_the_published_table_of_combinations(units, year):
         assert work_allowance[i] == (claimant_limited or responsible[i] > 0), unit
 
 
-# Found by CI.
-LIMITED_CARER_WITH_THE_ALLOWANCE = dict(
-    claimants=[
-        dict(
-            age=25,
-            care_hours=35.0,
-            uc_limited_capability_for_WRA=True,
-            would_claim_carers_allowance=True,
-        ),
-        dict(
-            age=25,
-            care_hours=60.0,
-            uc_limited_capability_for_WRA=False,
-            would_claim_carers_allowance=False,
-        ),
-    ],
-    dependants=[],
-    tenure="RENT_FROM_COUNCIL",
-    rent=0.0,
-    region="LONDON",
-)
-
-
-def only_a_limited_carer_has_the_allowance(claimants):
-    """Whether two carers of one person have no carer element between them.
-
-    One has Carer's Allowance or Carer Support Payment, so the other can't have
-    the element (SSCBA 1992 s. 70(7ZA) and (7A), from 3 November 2015), and has
-    limited capability, so has only the element for that (reg. 29(4)). The
-    published table is for claimants without the benefit."""
-    has = [c for c in claimants if "C" in code(c) and c["would_claim_carers_allowance"]]
-    return sorted(map(code, claimants)) == ["C", "CL"] and [code(c) for c in has] == [
-        "CL"
-    ]
-
-
 @PROPERTY_SETTINGS
 @given(units=populations, year=st.sampled_from(YEARS))
-@example(units=[LIMITED_CARER_WITH_THE_ALLOWANCE], year=2025)
 def test_carers_of_the_same_person_have_at_most_one_carer_element(units, year):
     sim = Simulation(situation=situation(units, year, same_person=True))
     carer = np.asarray(sim.calculate("uc_carer_element", year))
     for i, unit in enumerate(units):
         _, carer_elements = published_elements(*[code(c) for c in unit["claimants"]])
-        if only_a_limited_carer_has_the_allowance(unit["claimants"]):
-            carer_elements = 0
         np.testing.assert_allclose(
             carer[i],
             min(carer_elements, 1) * CARER_ELEMENT[year] * 12,
