@@ -10,9 +10,14 @@ class statutory_maternity_pay_calculated(Variable):
     entity = Person
     label = "Statutory Maternity Pay worked out from entered facts"
     documentation = (
+        "Enter zero for this year's Maternity Allowance to calculate maternity "
+        "pay if an earlier allowance would carry forward. A positive allowance "
+        "blocks calculation for the whole year. For separate periods enter both "
+        "actual annual amounts. "
         "The year's Statutory Maternity Pay for one birth, from the entered "
-        "average weekly earnings, qualifying year, continuous employment and weeks. Earnings and "
-        "employment can carry forward. The annual calculation uses one flat rate "
+        "average weekly earnings, qualifying year, continuous employment "
+        "and weeks. Earnings and employment can carry forward. "
+        "The annual calculation uses one flat rate "
         "for the whole tax year. The April increase can take effect on a "
         "different date from the start of the tax year. Enter the actual "
         "annual amount in statutory_maternity_pay if this affects payment."
@@ -30,7 +35,10 @@ class statutory_maternity_pay_calculated(Variable):
         earnings = average_weekly_earnings(
             person, "statutory_maternity_pay", period, parameters
         )
-        earnings_related = earnings * p.earnings_share
+        # Annual inputs cannot establish separate pregnancies or weeks.
+        earnings_related = where(
+            person("maternity_allowance", period) > 0, 0, earnings * p.earnings_share
+        )
         return payments(
             earnings_related,
             person("statutory_maternity_pay_earnings_related_weeks", period),

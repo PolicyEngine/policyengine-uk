@@ -8,6 +8,10 @@ class statutory_maternity_pay(Variable):
     value_type = float
     unit = GBP
     documentation = (
+        "Enter zero for this year's Maternity Allowance to calculate maternity "
+        "pay if an earlier allowance would carry forward. A positive allowance "
+        "blocks calculation for the whole year. For separate periods enter both "
+        "actual annual amounts. "
         "The year's pay, where it is known. A nonzero amount here applies to "
         "that person instead of the one the model works out from entered facts "
         "(statutory_maternity_pay_calculated). Results read "

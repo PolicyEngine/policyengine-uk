@@ -17,7 +17,8 @@ from policyengine_uk.tests.test_statutory_parental_pay_calculated import (
 )
 
 
-def test_carried_allowance_only_excluded_for_full_calculated_period():
+def test_carried_allowance_prevents_full_and_partial_calculated_pay():
+    # A positive allowance retains priority for the whole year.
     prior = {"maternity_allowance_reported": {2025: 7300.02}}
     sim = simulate(
         2026,
@@ -31,12 +32,16 @@ def test_carried_allowance_only_excluded_for_full_calculated_period():
     )
     full, partial, control = values(sim, "maternity_allowance", 2026)
     assert partial == control > 0
-    assert full == 0
+    assert full == control
+    assert [full, partial, control] == pytest.approx([7527.03] * 3, abs=0.01)
+    assert values(sim, SMP + "_received", 2026) == near([0, 0, 0])
 
 
-def test_current_allowance_can_cover_another_pregnancy():
+def test_current_allowance_prevents_calculated_pay():
+    # The year alone cannot distinguish two pregnancies.
     sim = simulate(2026, alone([mother(500, maternity_allowance_reported=7578.48)]))
     assert values(sim, "maternity_allowance", 2026) == near([7578.48])
+    assert values(sim, SMP + "_received", 2026) == near([0])
 
 
 def test_reenter_qualification_across_april():
