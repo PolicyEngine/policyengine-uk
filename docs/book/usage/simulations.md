@@ -78,11 +78,11 @@ Use the keys from `people` in each `members` list. For example, if Sarah and Tom
 
 A single household with missing or empty `members` includes everyone. Omitting `households` also gives one home. An empty mapping (`"households": {}`) gives each person a separate home.
 
-A single benefit unit with missing or empty `members` includes a lone person even if their age is missing, below 18 or changes across 18. With several people, everyone must share one home and the supplied ages must identify one adult or a declared couple, with or without children. Adults are 18 or over in every supplied year.
+Since policyengine-core 3.50.3, a single benefit unit with missing or empty `members` includes everyone by default. Two adults in one home stay together with or without a couple flag. Missing ages and children in education do not by themselves split the family.
 
-For two adults, set `"is_couple": {2025: True}`, `"relation_type": {2025: "COUPLE"}` or `"is_married": {2025: True}` on the benefit unit for the year you model. The marriage shortcut requires consistent marriage entries and no conflicting couple or claimant inputs. Two people marked `is_claimant_or_partner` could be separate claimants. Those flags alone do not establish a couple.
+PolicyEngine UK makes one benefit unit per person if a household list puts people in different homes (including a partial list that leaves someone out), or if at least three people are each 20 or older at every age supplied for them. The first person in `people` keeps the named benefit unit and all its inputs. Other units use their defaults.
 
-List members explicitly for multiple homes or families, partial lists, unclear relationships, or missing ages or changes across 18 in a multi-person family. Otherwise the usual defaults can leave the named unit empty and create separate units for unassigned people. An empty unit can have NaN benefits and a weight of negative infinity. List every person once in each kind of group to specify which family receives each input.
+List every person once in each kind of group to specify the actual families. This matters for flatmates, a couple living with an adult child, or a family with children sharing a home with another family. Use text names for the groups.
 
 ## Calculating different variables
 
