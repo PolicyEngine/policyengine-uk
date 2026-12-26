@@ -171,7 +171,9 @@ of its share of the savings and investments, subtracts the report, less the
 family's own Lifetime ISA, from the household's, and shares the rest among the
 claimants and partners of the families without a report. It shares the land
 and property in its own `property_sources.yaml` among all the household's
-claimants and partners.
+claimants and partners. A nonnegative `housing_benefit_reported_capital`
+replaces that family's whole assessment, including property, without
+changing either pool. Savings Credit alone and passports still take precedence.
 Income Support, income-based JSA and income-related ESA do not replace their
 source pools with a financial-only report, so their existing routing is
 retained. Each of the six programmes' capital sources

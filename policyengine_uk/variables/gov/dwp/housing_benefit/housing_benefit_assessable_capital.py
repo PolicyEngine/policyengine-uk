@@ -34,6 +34,8 @@ class housing_benefit_assessable_capital(Variable):
         "record. The record leaves out land and property "
         "(property_sources), which the formula allocates among all the "
         "household's claimants and partners either way. "
+        "A nonnegative housing_benefit_reported_capital replaces this family's "
+        "whole assessment without reallocating either pool. "
         "For savings credit alone, it uses the Pension Credit capital "
         "assessment. For a family on Universal Credit, Income Support, income-based "
         "Jobseeker's Allowance or income-related Employment and Support Allowance "
@@ -134,6 +136,10 @@ class housing_benefit_assessable_capital(Variable):
             reported_capital,
             unit_share(unreported_pool, ~benunit.project(has_report)) + person_capital,
         ) + unit_share(property_pool, True)
+        # A complete assessment does not identify how much of either pool
+        # belongs to this family. Leave the other families' shares alone.
+        complete = exact_amount(benunit("housing_benefit_reported_capital", period))
+        own_capital = where(complete >= 0, complete, own_capital)
         # SI 2006/214 reg 27(6) (NI: SR 2006/406 reg 25(6)): where the award of
         # Pension Credit is savings credit only, the Secretary of State's
         # calculation of capital is used, and the £16,000 limit applies to it.

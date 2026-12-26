@@ -247,3 +247,25 @@
     in_receipt_of_guarantee_credit: true
     housing_benefit_assessable_capital: 0
     housing_benefit: 5_200
+
+- name: Guarantee Credit disregards even a complete Housing Benefit total
+  period: 2026
+  input:
+    age: 80
+    state_pension: 5_000
+    housing_benefit_reported_capital: 20_000
+  output:
+    in_receipt_of_guarantee_credit: true
+    housing_benefit_assessable_capital: 0
+
+- name: Savings Credit alone uses Pension Credit's assessment over a complete total
+  period: 2026
+  input:
+    age: 80
+    state_pension: 11_000
+    private_pension_income: 2_000
+    pension_credit_reported_capital: 4_000
+    housing_benefit_reported_capital: 20_000
+  output:
+    in_receipt_of_savings_credit_only: true
+    housing_benefit_assessable_capital: 4_000

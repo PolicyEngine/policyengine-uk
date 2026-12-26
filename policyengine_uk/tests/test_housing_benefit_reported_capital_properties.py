@@ -398,3 +398,127 @@ def test_a_record_changes_nothing_in_another_home(home, others):
         hb_capital([home, *others])[size:],
         hb_capital([without_records(home), *others])[size:],
     )
+
+
+@pytest.mark.parametrize(
+    "asset, savings, son_total, residual",
+    [
+        ("directly_held_shares", 16_500, 10_000, 15_500),
+        ("lifetime_isa_balance", 25_000, 40_000, 15_000),
+    ],
+)
+@pytest.mark.parametrize("case", ["ordinary", "charge_free", "parents_report"])
+def test_same_entries_can_describe_two_owners(
+    asset, savings, son_total, residual, case
+):
+    # Ordinary sale expenses or withdrawal charge: the son also owns £1,000
+    # or £10,000 of savings. With no costs (including terminal illness for
+    # the ISA), all the savings are the parents'. The inputs look identical.
+    isa = {"lifetime_isa_balance": son_total} if asset == "lifetime_isa_balance" else {}
+    sim = parents_and_son(savings, {"son": son_total}, **isa)
+    if not isa:
+        sim.set_input(asset, YEAR, [son_total])
+    if case == "parents_report":
+        sim.set_input("housing_benefit_reported_capital", YEAR, [savings, -1])
+        expected = [savings, 0]
+    else:
+        # Correct for ordinary charges, a known overpayment without them.
+        expected = [residual, FULL_AWARD]
+    assert capital_and_award(sim) == pytest.approx(expected, abs=0.005)
+    assert sim.calculate("housing_benefit_assessable_capital", YEAR)[1] == son_total
+
+
+@pytest.mark.parametrize(
+    "total, capital, award",
+    [
+        (-1, 16_500, 0),
+        (0, 0, FULL_AWARD),
+        (10_500, 10_500, FULL_AWARD),
+        (16_000, 16_000, FULL_AWARD),
+        (16_000.01, 16_000.01, 0),
+    ],
+)
+def test_complete_capital_replaces_land_and_savings_for_one_family(
+    total, capital, award
+):
+    sim = parents_and_son(10_500, {"son": 0})
+    sim.set_input("owned_land", YEAR, [10_000])
+    sim.set_input("housing_benefit_reported_capital", YEAR, [total, -1])
+    assert capital_and_award(sim) == pytest.approx([capital, award], abs=0.005)
+    # The son's fallback remains one third of £9,000 in every case.
+    assert sim.calculate("housing_benefit_assessable_capital", YEAR)[1] == 3_000
+    assert list(sim.calculate("housing_benefit_reported_capital", YEAR + 1)) == [-1, -1]
+
+
+def ni_tenant():
+    # Two adults with no record split £25,850, plus the tenant's £250 ISA.
+    people = {}
+    for name, age, pay, cash, lifetime in [
+        ("tenant", 76, 0, 250, 0),
+        ("first", 36, 0, 0, 1_200),
+        ("second", 35, 9_000, 250, 0),
+        ("other", 36, 9_000, 0, 1_200),
+    ]:
+        people[name] = {
+            "age": {2018: age},
+            "employment_income": {2018: pay},
+            "cash_isa_balance": {2018: cash},
+            "lifetime_isa_balance": {2018: lifetime},
+        }
+    people["tenant"]["private_pension_income"] = {2018: 9_500}
+    return Simulation(
+        situation={
+            "people": people,
+            "benunits": {
+                name: {
+                    "members": members,
+                    "benunit_reported_capital": {2018: amount},
+                    "would_claim_uc": {2018: False},
+                    "would_claim_pc": {2018: False},
+                    "would_claim_housing_benefit": {2018: True},
+                }
+                for name, members, amount in [
+                    ("tenant", ["tenant"], -1),
+                    ("couple", ["first", "second"], 1_150),
+                    ("other", ["other"], -5),
+                ]
+            },
+            "households": {
+                "home": {
+                    "members": list(people),
+                    "country": {2018: "NORTHERN_IRELAND"},
+                    "tenure_type": {2018: "RENT_FROM_COUNCIL"},
+                    "rent": {2018: 10_000},
+                    "savings": {2018: 25_850},
+                }
+            },
+        }
+    )
+
+
+@pytest.mark.parametrize("reported", [False, True])
+def test_two_missing_entries_share_savings_owned_by_one_adult(reported):
+    sim = ni_tenant()
+    # Without a complete entry the tenant gets seven extra £1 weekly
+    # tariff steps. Each costs 65p of benefit for 52 weeks.
+    if reported:
+        sim.set_input("housing_benefit_reported_capital", 2018, [250, -1, -1])
+    assert sim.calculate("housing_benefit_assessable_capital", 2018)[0] == (
+        250 if reported else 13_175
+    )
+    assert sim.calculate("housing_benefit", 2018)[0] == pytest.approx(
+        8_201.32 if reported else 8_201.32 - 7 * 52 * 0.65, abs=0.005
+    )
+
+
+def test_stored_complete_assessments_use_the_same_projection_index():
+    from policyengine_uk.data.economic_assumptions import _uprating_index_map
+
+    indices = _uprating_index_map()
+
+    def paths(name):
+        return [path for path, variables in indices.items() if name in variables]
+
+    pension = paths("pension_credit_reported_capital")
+    assert len(pension) == 1
+    assert paths("housing_benefit_reported_capital") == pension

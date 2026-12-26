@@ -192,7 +192,11 @@ report, as it does for their company holdings. Housing Benefit leaves the ISAs
 in the pool too, and subtracts `benunit_reported_capital` less the unit's own
 Lifetime ISA, which the pool never includes. A nonnegative
 `pension_credit_reported_capital` replaces the unit's calculated Pension Credit
-capital.
+capital. Likewise, `housing_benefit_reported_capital` includes countable ISAs,
+land and property. It replaces only that family's total before Savings Credit
+and passport rules. If an early withdrawal is charge-free because of terminal
+illness, the ordinary charge assumed in the pool can understate another
+family's capital. Enter that family's own total too.
 
 Ordinary accessible cash ISA balances enter the capital sources for Universal
 Credit, Housing Benefit, Pension Credit, Income Support, income-based JSA and
