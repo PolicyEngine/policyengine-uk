@@ -1,0 +1,17 @@
+description: The Department for Education allows the extended childcare entitlement to a critical worker whose earnings from work because of coronavirus take their adjusted net income over the ordinary limit, up to this amount.
+metadata:
+  unit: currency-GBP
+  period: year
+  # Read once for each school term, so the start on 31 July keeps its date.
+  preserve_calendar_dates: true
+  label: Extended childcare entitlement income limit for critical workers with coronavirus earnings
+  reference:
+    - title: The Childcare (Early Years Provision Free of Charge) (Extended Entitlement) Regulations 2016 - Regulations 4(5A) and 4A(10A)
+      href: https://www.legislation.gov.uk/uksi/2016/1257/regulation/4/2021-04-05
+    - title: The Childcare (Early Years Provision Free of Charge) (Extended Entitlement) (Coronavirus) (Amendment) Regulations 2020
+      href: https://www.legislation.gov.uk/uksi/2020/712/made
+values:
+  2015-01-01: 0
+  2020-07-31: 150_000
+  # Reg 4(5A)(b): only the tax year ending on 5 April 2021.
+  2021-04-06: 0

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.childcare import childcare_parents
 
 
 class extended_childcare_entitlement_qualifying_child(Variable):
@@ -66,7 +67,9 @@ class extended_childcare_entitlement_qualifying_child(Variable):
         # caused waives nothing for that child. It matters only for a parent
         # with no other way to meet the conditions.
         # Carer's leave is not for a child, so it waives the minimum for all.
-        claimant_or_partner = person("is_claimant_or_partner", period)
+        claimant_or_partner = childcare_parents(
+            person, period, "extended_childcare_entitlement"
+        )
         on_carers_leave = (
             person("tax_free_childcare_on_carers_leave", period)
             & parameters(period).gov.hmrc.tax_free_childcare.carers_leave_qualifies
@@ -84,8 +87,14 @@ class extended_childcare_entitlement_qualifying_child(Variable):
                 )
             )
             & (
-                person("adjusted_net_income", period)
-                <= p.extended_childcare_entitlement.income.limit
+                (
+                    person("adjusted_net_income", period)
+                    <= p.extended_childcare_entitlement.income.limit
+                )
+                | person(
+                    "extended_childcare_entitlement_critical_worker_income_exception",
+                    period,
+                )
             )
         )
         partner_meets_without_parental_leave = (

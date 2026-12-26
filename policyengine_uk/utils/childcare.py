@@ -25,7 +25,8 @@ import numpy as np
 from policyengine_core.model_api import MONTHS_IN_YEAR
 
 from policyengine_uk.utils.dates import add_months_to_yyyymmdd, birth_day, term_starts
-from policyengine_uk.utils.supplied_inputs import supplied_input
+from policyengine_uk.utils.single_precision import whole_pence
+from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
 
 
 LEGACY_CHILDCARE_INPUTS = (
@@ -35,6 +36,101 @@ LEGACY_CHILDCARE_INPUTS = (
     "targeted_childcare_entitlement",
     "extended_childcare_entitlement_total_per_child",
 )
+
+
+def critical_worker_income(person, period, parameters):
+    """Adjusted net income and the part earned through extra work, in pence."""
+
+    def pence(name):
+        held = person(name, period)
+        amount = whole_pence(held)
+        pennies = getattr(person.simulation, "_childcare_pennies", {})
+        entries = pennies.get((name, period))
+        # Simulation moves pay entered in a situation to the pre-response
+        # input. Recover its pennies only while the computed pay still agrees.
+        source = name
+        if (
+            pennies
+            and name == "employment_income"
+            and not is_supplied_input(person, name, period, held)
+        ):
+            source = "employment_income_before_lsr"
+            entries = entries or pennies.get((source, period))
+        if entries and is_supplied_input(
+            person, source, period, person(source, period)
+        ):
+            for row, value in entries.items():
+                if held[row] == np.float32(value):
+                    amount[row] = round(value * 100)
+        return amount
+
+    extra = pence("coronavirus_critical_worker_extra_income")
+    if period.start.year != 2020 or not (extra > 0).any():
+        return np.zeros_like(extra), np.zeros_like(extra)
+
+    pay = pence("employment_income")
+    earnings = np.maximum(pay, 0) + np.maximum(pence("self_employment_income"), 0)
+    extra = np.where((extra > 0) & (earnings >= extra), extra, 0)
+
+    def supplied(name):
+        return is_supplied_input(person, name, period, person(name, period))
+
+    # Follow ITA 2007 ss 23 and 58, respecting supplied intermediate totals.
+    if supplied("adjusted_net_income"):
+        return pence("adjusted_net_income"), extra
+    if supplied("net_income"):
+        net = pence("net_income")
+    else:
+        before_loss = "net_income_before_trade_loss_relief"
+        if supplied(before_loss):
+            gross = pence(before_loss)
+        else:
+            components = parameters(
+                period
+            ).gov.hmrc.income_tax.adjusted_net_income_components
+            gross = sum(pence(name) for name in components)
+            if "taxable_pension_income" in components and not supplied(
+                "taxable_pension_income"
+            ):
+                gross += pence("private_pension_income") - pence(
+                    "taxable_pension_income"
+                )
+            # Preserve pennies from pay before taxable earnings are stored.
+            if "taxable_employment_income" in components and not supplied(
+                "taxable_employment_income"
+            ):
+                taxable = np.maximum(
+                    0,
+                    pay
+                    + pence("employment_benefits")
+                    + pence("benefits_in_kind")
+                    - pence("employment_deductions"),
+                )
+                gross += taxable - pence("taxable_employment_income")
+        net = np.maximum(0, gross - pence("trade_loss_relief_against_general_income"))
+    return net - pence("gift_aid_grossed_up") - pence(
+        "pension_contributions_relief"
+    ), extra
+
+
+def childcare_parents(person, period, scheme):
+    """Only for a critical worker claim, count adults with omitted roles.
+
+    An input array normally specifies every role. A situation may supply
+    only some rows, e.g. False for an adult son or daughter.
+    """
+    name = "is_claimant_or_partner"
+    usual = person(name, period)
+    exception = person(f"{scheme}_critical_worker_income_exception", period)
+    if not exception.any():
+        return usual
+    adults = person("is_hbai_adult", period)
+    if is_supplied_input(person, name, period, usual):
+        entered = getattr(person.simulation, "_entered_childcare_roles", {}).get(period)
+        if entered is None:
+            return usual
+        adults = np.where(entered, usual, adults)
+    return np.where(person.benunit.any(adults & exception), adults, usual)
 
 
 def uses_legacy_childcare_inputs(person, period) -> bool:
@@ -79,8 +175,10 @@ def working_parent_term_hours(person, period, parameters) -> tuple:
     """Weekly working-parent hours a child is old enough for, term by term.
 
     Zero before the child reaches the minimum age in force for the term, or
-    where the law gives no hours at its age. School, compulsory school age,
-    nation and family conditions are applied elsewhere.
+    where the law gives no hours at its age. A family that needs the critical
+    worker income limit has no hours in a term that began before that limit
+    did (SI 2020/712 reg 1). School, compulsory school age, nation and other
+    family conditions are applied elsewhere.
     """
     born = birth_day(person, period)
     school_ages = parameters(period).gov.dfe.compulsory_school_age
@@ -88,6 +186,12 @@ def working_parent_term_hours(person, period, parameters) -> tuple:
         threshold
         for threshold, compulsory in zip(school_ages.thresholds, school_ages.amounts)
         if compulsory
+    )
+    needs_critical_worker_limit = person.benunit.any(
+        childcare_parents(person, period, "extended_childcare_entitlement")
+        & person(
+            "extended_childcare_entitlement_critical_worker_income_exception", period
+        )
     )
     hours = []
     for start, instant in zip(
@@ -100,6 +204,7 @@ def working_parent_term_hours(person, period, parameters) -> tuple:
         hours.append(
             _scale_in_term(p.hours, born, start, below=school_age)
             * (attains_minimum_age < start)
+            * (~needs_critical_worker_limit | (p.income.critical_worker_limit > 0))
         )
     return tuple(hours)
 
