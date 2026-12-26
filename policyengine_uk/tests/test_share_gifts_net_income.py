@@ -274,3 +274,12 @@ def test_supplied_income_at_savings_limit(penny, allowance):
         assert sim.calculate("income_tax", 2022)[0] == pytest.approx(
             29_700 * 0.0875, abs=0.01
         )
+
+
+@pytest.mark.parametrize("gift", [11_999, 12_000, 12_001])
+def test_unused_allowance_after_supplied_income(household, gift):
+    remaining = max(0, 12_000 - gift)
+    value = household(12_000, gift, adjusted_net_income=remaining)
+    assert value("unused_personal_allowance") == pytest.approx(
+        12_570 - remaining, abs=0.01
+    )
