@@ -28,8 +28,11 @@ class is_uc_work_allowance_eligible(Variable):
             "is_responsible_for_child_or_qualifying_young_person_for_universal_credit",
             period,
         )
-        # Until 11 April 2016 everyone had one (reg. 22 as first in force).
+        # Until 11 April 2016 everyone in Great Britain had one (reg. 22 as
+        # first in force). Northern Ireland had no Universal Credit yet.
         before = parameters(
             period
         ).gov.dwp.universal_credit.means_test.work_allowance_before_april_2016
-        return has_LCW | has_children | bool(before.in_effect)
+        country = benunit.household("country", period)
+        in_ni = country == country.possible_values.NORTHERN_IRELAND
+        return has_LCW | has_children | (bool(before.in_effect) & ~in_ni)
