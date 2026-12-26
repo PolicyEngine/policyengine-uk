@@ -4372,7 +4372,7 @@ boat_registration:
         - title: "Environment Agency national navigation boat charging scheme from 2025"
           href: https://www.gov.uk/government/publications/the-environment-agency-national-navigation-boat-registration-charging-schemes/national-navigation-boat-charging-scheme-from-2025
 chmm_boiler_sales_not_notified:
-  description: "Clean Heat Market Mechanism penalty for not notifying fossil fuel boiler sales: £50,000 (SI 2025/81 reg 41(2)(a)(i)). The administrator must impose it, and reg 38's power to waive or lower penalties does not apply (reg 38(1)). The penalties under regs 40, 42 to 44 and 46 can be waived or lowered and are not coded. Carried forward, not a forecast."
+  description: "Clean Heat Market Mechanism penalty for not notifying fossil fuel boiler sales: £50,000 (SI 2025/81 reg 41(2)(a)(i)). The administrator must impose it, and reg 38's power to waive or lower penalties does not apply (reg 38(1)). Carried forward, not a forecast."
   metadata:
     label: "Clean Heat Market Mechanism boiler sales not notified penalty"
     fee:
@@ -4470,3 +4470,267 @@ chmm_unmet_target_unit:
     metadata:
       unit: currency-GBP
       label: "Clean Heat Market Mechanism unmet target penalty"
+chmm_registration_failure:
+  description: "Clean Heat Market Mechanism penalty for an undertaking or group that does not register, or does not notify a change to its registered information: £5,000 (SI 2025/81 reg 40(2)(a)(i)). The administrator may waive or lower it (SI 2025/81 reg 38). Enter only penalties charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Clean Heat Market Mechanism registration failure penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Clean Heat Market Mechanism administrator (Consolidated Fund)"
+      nations: UK
+      units:
+        input:
+          label: "Clean Heat Market Mechanism registration failures"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Clean Heat Market Mechanism registration failure penalty in force"
+  amount:
+    description: "Clean Heat Market Mechanism registration failure penalty."
+    values:
+      2025-04-01:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Clean Heat Market Mechanism Regulations 2025 (SI 2025/81) regs 37(2), 38 and 40, in force 1 April 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/81/regulation/40
+    metadata:
+      unit: currency-GBP
+      label: "Clean Heat Market Mechanism registration failure penalty"
+chmm_registration_failure_daily:
+  description: "Clean Heat Market Mechanism daily penalty for a registration failure: £500 a day, up to £45,000 (SI 2025/81 reg 40(2)(a)(ii)). Enter at most 90 days for each failure. The administrator may waive or lower it (SI 2025/81 reg 38). Enter only penalties charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Clean Heat Market Mechanism registration failure daily penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Clean Heat Market Mechanism administrator (Consolidated Fund)"
+      nations: UK
+      units:
+        input:
+          label: "Days a Clean Heat Market Mechanism registration failure continued"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Clean Heat Market Mechanism registration failure daily penalty in force"
+  amount:
+    description: "Clean Heat Market Mechanism registration failure daily penalty."
+    values:
+      2025-04-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "Clean Heat Market Mechanism Regulations 2025 (SI 2025/81) regs 37(2), 38 and 40, in force 1 April 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/81/regulation/40
+    metadata:
+      unit: currency-GBP
+      label: "Clean Heat Market Mechanism registration failure daily penalty"
+chmm_inaccurate_boiler_sales:
+  description: "Clean Heat Market Mechanism penalty for a yearly notification of fossil fuel boiler sales with inaccurate information, other than knowingly or recklessly false information, which is an offence: £50,000 (SI 2025/81 regs 42(2)(a) and 47(1)). The administrator may waive or lower it (SI 2025/81 reg 38). Enter only penalties charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Clean Heat Market Mechanism inaccurate boiler sales penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Clean Heat Market Mechanism administrator (Consolidated Fund)"
+      nations: UK
+      units:
+        input:
+          label: "Inaccurate notifications of fossil fuel boiler sales"
+          unit: notification
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Clean Heat Market Mechanism inaccurate boiler sales penalty in force"
+  amount:
+    description: "Clean Heat Market Mechanism inaccurate boiler sales penalty."
+    values:
+      2025-04-01:
+        value: 50000
+        metadata:
+          reference:
+            - title: "Clean Heat Market Mechanism Regulations 2025 (SI 2025/81) regs 37(2), 38 and 42, in force 1 April 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/81/regulation/42
+    metadata:
+      unit: currency-GBP
+      label: "Clean Heat Market Mechanism inaccurate boiler sales penalty"
+chmm_records_failure:
+  description: "Clean Heat Market Mechanism penalty for a scheme participant or near-threshold supplier that does not maintain the records required: £5,000 (SI 2025/81 reg 43(2)(a)). The administrator may waive or lower it (SI 2025/81 reg 38). Enter only penalties charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Clean Heat Market Mechanism records penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Clean Heat Market Mechanism administrator (Consolidated Fund)"
+      nations: UK
+      units:
+        input:
+          label: "Clean Heat Market Mechanism record-keeping failures"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Clean Heat Market Mechanism records penalty in force"
+  amount:
+    description: "Clean Heat Market Mechanism records penalty."
+    values:
+      2025-04-01:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Clean Heat Market Mechanism Regulations 2025 (SI 2025/81) regs 37(2), 38 and 43, in force 1 April 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/81/regulation/43
+    metadata:
+      unit: currency-GBP
+      label: "Clean Heat Market Mechanism records penalty"
+chmm_corporate_change_not_notified:
+  description: "Clean Heat Market Mechanism penalty for a scheme participant or near-threshold supplier that does not notify a change of corporate structure: £5,000 (SI 2025/81 reg 44(2)(a)(i)). The administrator may waive or lower it (SI 2025/81 reg 38). Enter only penalties charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Clean Heat Market Mechanism corporate change penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Clean Heat Market Mechanism administrator (Consolidated Fund)"
+      nations: UK
+      units:
+        input:
+          label: "Changes of corporate structure not notified under the Clean Heat Market Mechanism"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Clean Heat Market Mechanism corporate change penalty in force"
+  amount:
+    description: "Clean Heat Market Mechanism corporate change penalty."
+    values:
+      2025-04-01:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Clean Heat Market Mechanism Regulations 2025 (SI 2025/81) regs 37(2), 38 and 44, in force 1 April 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/81/regulation/44
+    metadata:
+      unit: currency-GBP
+      label: "Clean Heat Market Mechanism corporate change penalty"
+chmm_corporate_change_not_notified_daily:
+  description: "Clean Heat Market Mechanism daily penalty for not notifying a change of corporate structure: £500 a day, up to £45,000 (SI 2025/81 reg 44(2)(a)(ii)). Enter at most 90 days for each failure. The administrator may waive or lower it (SI 2025/81 reg 38). Enter only penalties charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Clean Heat Market Mechanism corporate change daily penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Clean Heat Market Mechanism administrator (Consolidated Fund)"
+      nations: UK
+      units:
+        input:
+          label: "Days a change of corporate structure was not notified under the Clean Heat Market Mechanism"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Clean Heat Market Mechanism corporate change daily penalty in force"
+  amount:
+    description: "Clean Heat Market Mechanism corporate change daily penalty."
+    values:
+      2025-04-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "Clean Heat Market Mechanism Regulations 2025 (SI 2025/81) regs 37(2), 38 and 44, in force 1 April 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/81/regulation/44
+    metadata:
+      unit: currency-GBP
+      label: "Clean Heat Market Mechanism corporate change daily penalty"
+chmm_information_notice_failure:
+  description: "Clean Heat Market Mechanism penalty for a person that does not comply, or not on time, with an information notice: £5,000 (SI 2025/81 reg 46(2)(a)(i)). The administrator may waive or lower it (SI 2025/81 reg 38). Enter only penalties charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Clean Heat Market Mechanism information notice penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Clean Heat Market Mechanism administrator (Consolidated Fund)"
+      nations: UK
+      units:
+        input:
+          label: "Clean Heat Market Mechanism information notices not complied with"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Clean Heat Market Mechanism information notice penalty in force"
+  amount:
+    description: "Clean Heat Market Mechanism information notice penalty."
+    values:
+      2025-04-01:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Clean Heat Market Mechanism Regulations 2025 (SI 2025/81) regs 37(2), 38 and 46, in force 1 April 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/81/regulation/46
+    metadata:
+      unit: currency-GBP
+      label: "Clean Heat Market Mechanism information notice penalty"
+chmm_information_notice_failure_daily:
+  description: "Clean Heat Market Mechanism daily penalty for not complying with an information notice: £500 a day, up to £45,000 (SI 2025/81 reg 46(2)(a)(ii)). Enter at most 90 days for each failure. The administrator may waive or lower it (SI 2025/81 reg 38). Enter only penalties charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Clean Heat Market Mechanism information notice daily penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Clean Heat Market Mechanism administrator (Consolidated Fund)"
+      nations: UK
+      units:
+        input:
+          label: "Days a Clean Heat Market Mechanism information notice was not complied with"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Clean Heat Market Mechanism information notice daily penalty in force"
+  amount:
+    description: "Clean Heat Market Mechanism information notice daily penalty."
+    values:
+      2025-04-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "Clean Heat Market Mechanism Regulations 2025 (SI 2025/81) regs 37(2), 38 and 46, in force 1 April 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/81/regulation/46
+    metadata:
+      unit: currency-GBP
+      label: "Clean Heat Market Mechanism information notice daily penalty"

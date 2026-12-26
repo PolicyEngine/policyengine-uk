@@ -197,6 +197,8 @@ from model year 2026.
 | `hmrc_penalties.senior_accounting_officer` | HM Revenue and Customs | flat | input: financial years for which the company failed to notify HMRC of its senior accounting officer | UK | 2009-07-21 | Finance Act 2009 Sch 46 para 7 |
 | `hmrc_penalties.cis_late_return_initial` | HM Revenue and Customs | flat | input: late CIS monthly returns | UK | 2026-12-24 | Finance Act 2009 Schedule 55 paragraphs 8 and 9 (returns under the Construction Industry Scheme), revised text read 24 December 2026 |
 | `hmrc_penalties.cis_late_return_2_months` | HM Revenue and Customs | flat | input: cIS monthly returns still outstanding after 2 months | UK | 2026-12-24 | Finance Act 2009 Schedule 55 paragraphs 8 and 9 (returns under the Construction Industry Scheme), revised text read 24 December 2026 |
+| `hmrc_penalties.sdlt_late_return_within_3_months` | HM Revenue and Customs | flat | input: sDLT returns delivered late but within three months of the filing date | England, Northern Ireland | 2026-12-24 | Finance Act 2003 Sch 10 para 3(2), revised text read 24 December 2026 |
+| `hmrc_penalties.sdlt_late_return_later` | HM Revenue and Customs | flat | input: sDLT returns delivered more than three months after the filing date | England, Northern Ireland | 2026-12-24 | Finance Act 2003 Sch 10 para 3(2), revised text read 24 December 2026 |
 | `hmrc_penalties.pillar_two_information_return_late_3_months` | HM Revenue and Customs | flat | input: pillar Two information returns submitted late but within three months | UK | 2026-12-24 | Finance (No. 2) Act 2023 Sch 14 paras 42 and 43, revised text read 24 December 2026 |
 | `hmrc_penalties.pillar_two_information_return_late_6_months` | HM Revenue and Customs | flat | input: pillar Two information returns submitted three to six months late | UK | 2026-12-24 | Finance (No. 2) Act 2023 Sch 14 paras 42 and 43, revised text read 24 December 2026 |
 | `hmrc_penalties.pillar_two_self_assessment_return_late_3_months` | HM Revenue and Customs | flat | input: pillar Two self-assessment returns or below-threshold notifications submitted late but within three months | UK | 2026-12-24 | Finance (No. 2) Act 2023 Sch 14 paras 42 and 43, revised text read 24 December 2026 |
@@ -269,6 +271,7 @@ from model year 2026.
 | `hmrc_penalties.ppt_late_payment_11_months` | HM Revenue and Customs | rate | input: plastic packaging tax still unpaid 11 months after the penalty date, in pounds | UK | 2023-04-01 | Finance Act 2009 Schedule 56 paragraph 3(1)(aza) and 3(4), inserted by F(No.2)A 2023 s.338 for accounting periods from 1 April 2023 |
 | `hmrc_penalties.dst_return_tax_geared` | HM Revenue and Customs | rate | input: unpaid Digital Services Tax on returns filed 18 months to 2 years after the end of the accounting period, in pounds | UK | 2020-04-01 | Finance Act 2020 Schedule 8 paragraph 53(2)(a); s.61(2)(a), first accounting periods from 1 April 2020 |
 | `hmrc_penalties.dst_return_tax_geared_over_2_years` | HM Revenue and Customs | rate | input: unpaid Digital Services Tax on returns filed more than 2 years after the end of the accounting period, in pounds | UK | 2020-04-01 | Finance Act 2020 Schedule 8 paragraph 53(2)(b); s.61(2)(a), first accounting periods from 1 April 2020 |
+| `hmrc_penalties.ccl_regulations_failure` | HM Revenue and Customs | flat | input: climate Change Levy return or payment failures penalised | UK | 2001-04-01 | Finance Act 2000 Schedule 6 paragraph 41(3), revised text read 24 December 2026 |
 | `hmrc_penalties.gift_aid_intermediary_records_failure` | HM Revenue and Customs | flat | input: gift Aid donor intermediary record-keeping failures | UK | 2017-04-06 | Donations to Charity (Gift Aid Declarations) Regulations 2016 (SI 2016/1195) reg 12(1) and (2), in force 6 April 2017 |
 | `hmrc_penalties.gift_aid_intermediary_record_not_produced` | HM Revenue and Customs | flat | input: gift Aid donor intermediary records not produced on notice | UK | 2017-04-06 | Donations to Charity (Gift Aid Declarations) Regulations 2016 (SI 2016/1195) reg 12(4), in force 6 April 2017 |
 | `hmrc_penalties.alcohol_wholesaler_contravention` | HM Revenue and Customs | flat | input: alcohol wholesaler registration contraventions | UK | 2015-10-01 | Wholesaling of Controlled Liquor Regulations 2015 (SI 2015/1516) reg 21(2), in force 1 October 2015 |
@@ -302,6 +305,7 @@ from model year 2026.
 | `companies_house_late_filing.public_3_to_6_months` | The Registrar of Companies | flat | input: accounts filed 3 to 6 months late by a public company (count a doubled penalty twice) | UK | 2009-02-01 | Companies (Late Filing Penalties) and Limited Liability Partnerships (Filing Periods and Late Filing Penalties) Regulations 2008 (SI 2008/497), reg 4 |
 | `companies_house_late_filing.public_over_6_months` | The Registrar of Companies | flat | input: accounts filed more than 6 months late by a public company (count a doubled penalty twice) | UK | 2009-02-01 | Companies (Late Filing Penalties) and Limited Liability Partnerships (Filing Periods and Late Filing Penalties) Regulations 2008 (SI 2008/497), reg 4 |
 | `uk_ets_penalties.excess_emissions` | The UK ETS regulator | flat | input: allowances not surrendered by the deadline | UK | 2025-04-30 | Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265), art 52; ONS D7BT |
+| `uk_ets_penalties.understatement` | The UK ETS regulator | flat | input: allowances of understated emissions | UK | 2025-04-30 | Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265), art 52; ONS D7BT |
 | `parking_england.band_1_higher_full` | The council | flat | input: band 1 higher-level penalty charge notices paid in full | UK | 2022-05-31 | SI 2022/71 Sch 3 Part 1 Table 1 |
 | `parking_england.band_1_higher_discounted` | The council | flat | input: band 1 higher-level penalty charge notices paid at the discount | UK | 2022-05-31 | SI 2022/71 Sch 3 Part 1 Table 1 |
 | `parking_england.band_1_higher_after_charge_certificate` | The council | flat | input: band 1 higher-level penalty charge notices paid after a charge certificate | UK | 2022-05-31 | SI 2022/71 Sch 3 Part 1 Table 1 |
@@ -335,12 +339,6 @@ from model year 2026.
 | `victim_surcharge_england_wales.fine_rate` | His Majesty's Courts and Tribunals Service | rate | input: fines of £5,000 or less imposed on the firm for offences from 16 June 2022, in pounds | UK | 2022-06-16 | Criminal Justice Act 2003 (Surcharge) Order 2012 (SI 2012/1696), art 6 and Schedule Table 3 (as substituted by SI 2022/584) |
 | `victim_surcharge_england_wales.fine_cap` | His Majesty's Courts and Tribunals Service | flat | input: fines above £5,000 imposed on the firm for offences from 16 June 2022 | UK | 2022-06-16 | Criminal Justice Act 2003 (Surcharge) Order 2012 (SI 2012/1696), art 6 and Schedule Table 3 (as substituted by SI 2022/584) |
 | `victim_surcharge_england_wales.conditional_discharge` | His Majesty's Courts and Tribunals Service | flat | input: conditional discharges ordered against the firm for offences from 16 June 2022 | UK | 2022-06-16 | Criminal Justice Act 2003 (Surcharge) Order 2012 (SI 2012/1696), art 6 and Schedule Table 3 (as substituted by SI 2022/584) |
-| `right_to_rent.lodger_first_breach` | The Home Office | flat | input: disqualified lodgers penalised (lodger, first breach) | UK | 2024-02-13 | Home Office, Code of practice for landlords and their agents: the right to rent scheme, 1 October 2026 (accessible HTML), Stage 3 table and Faster Payment Option |
-| `right_to_rent.lodger_first_breach_fast_payment` | The Home Office | flat | input: disqualified lodgers penalised (lodger, first breach, paid within 21 days) | UK | 2024-02-13 | Home Office, Code of practice for landlords and their agents: the right to rent scheme, 1 October 2026 (accessible HTML), Stage 3 table and Faster Payment Option |
-| `right_to_rent.lodger_repeat_breach` | The Home Office | flat | input: disqualified lodgers penalised (lodger, repeat breach) | UK | 2024-02-13 | Home Office, Code of practice for landlords and their agents: the right to rent scheme, 1 October 2026 (accessible HTML), Stage 3 table and Faster Payment Option |
-| `right_to_rent.occupier_first_breach` | The Home Office | flat | input: disqualified other occupiers penalised (other occupier, first breach) | UK | 2024-02-13 | Home Office, Code of practice for landlords and their agents: the right to rent scheme, 1 October 2026 (accessible HTML), Stage 3 table and Faster Payment Option |
-| `right_to_rent.occupier_first_breach_fast_payment` | The Home Office | flat | input: disqualified other occupiers penalised (other occupier, first breach, paid within 21 days) | UK | 2024-02-13 | Home Office, Code of practice for landlords and their agents: the right to rent scheme, 1 October 2026 (accessible HTML), Stage 3 table and Faster Payment Option |
-| `right_to_rent.occupier_repeat_breach` | The Home Office | flat | input: disqualified other occupiers penalised (other occupier, repeat breach) | UK | 2024-02-13 | Home Office, Code of practice for landlords and their agents: the right to rent scheme, 1 October 2026 (accessible HTML), Stage 3 table and Faster Payment Option |
 | `removed_vehicles.police_removal_on_road_upright_undamaged_le_3_5t` | The police or removal authority | flat | input: vehicles removed by the police, on road upright undamaged up to 3.5 tonnes | UK | 2023-04-06 | Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331 |
 | `removed_vehicles.police_removal_on_road_upright_undamaged_3_5_to_7_5t` | The police or removal authority | flat | input: vehicles removed by the police, on road upright undamaged 3.5 to 7.5 tonnes | UK | 2023-04-06 | Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331 |
 | `removed_vehicles.police_removal_on_road_upright_undamaged_7_5_to_18t` | The police or removal authority | flat | input: vehicles removed by the police, on road upright undamaged 7.5 to 18 tonnes | UK | 2023-04-06 | Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges) Regulations 2008 (SI 2008/2095), as amended by SI 2023/331 |
@@ -3127,22 +3125,17 @@ firm is based, so they are not limited by the firm's nation. Two laws word the a
 openly than the others: the tribunal may vary a decision on the tax adviser penalty, and the
 Scottish Ministers may modify a reservoir penalty notice. Both laws state the sum itself.
 
-**When a penalty counts as fixed.** A penalty is a row where the law sets the sum, so that
-whoever decides the penalty, and the tribunal on appeal, must keep to that sum once the
-breach is shown. It stays a row if HMRC can afterwards forgive part of a penalty already
-due, as section 102 of the Taxes Management Act 1970 allows, or if a reasonable excuse or
-special circumstances can remove or reduce it. It is documented, not a row, where the body
-or the tribunal can choose a lower sum when it decides the penalty, because the sum in the
-law is then only a ceiling. Landfill Tax, Aggregates Levy, Climate Change Levy and Stamp
-Duty Land Tax penalties are of that kind. Appeal words such as "vary" or "substitute
-another amount" do not make the sum a ceiling: only words that let the decider pick any
-amount do. Nor does a power to reduce a penalty because the person has disclosed what was
-missing. Where the law sets several sums by the facts, each sum is its own row. The seventh
-check, below, gives the detail.
+**When a penalty is a row.** A penalty is coded when the law states its amount. Where the
+body or the tribunal may lower that amount, the description says so, and the user enters
+only penalties charged in full. A sum the law gives as a maximum, or leaves to the body to
+decide case by case, is documented, not coded. A level the law obliges a body to set and
+publish in advance for every case counts as stated. A reasonable excuse or special circumstances
+that can remove or reduce a stated sum do not change this. Where the law sets several sums
+by the facts, each sum is its own row.
 
 **Not coded:**
 
-- Stamp Duty Land Tax late return penalties of £100 and £200 (Finance Act 2003 Sch 10 para 3), which were rows before this check: the tribunal may reduce a penalty under that Part to any amount, including nil (Sch 14 para 5(4)(c)), so the sum is a ceiling.
+- Right to rent penalties. The Immigration Act 2014 gives only a maximum: the sum is what the Secretary of State considers appropriate, up to £20,000 (ss.23(2) and 25(4)). The published sums are in a code of practice that lists the factors considered (s.32(2)). Penalties for employing someone without the right to work are out for the same reason: the notice names a sum up to a prescribed maximum (Immigration, Asylum and Nationality Act 2006 s.15(2)), with the factors in a code (s.19(1)).
 - The £60 vehicle exhaust emissions fixed penalty (SI 2002/1808 and the Welsh and Scottish versions): the notice goes to the person using the vehicle at a roadside test.
 - The Electoral Commission's £200 fixed monetary penalty (SI 2010/2860): no offence was read for which a business is the one liable.
 - Tobacco and vape retail licence fixed penalties at level 4 on the standard scale (Tobacco and Vapes Act 2026): no start date has been appointed.
@@ -3162,8 +3155,8 @@ instruments were not opened, Welsh and Scottish law was not searched by title fo
 word fees alone, and later amendments were not checked for every match.
 
 Each sum and the person liable were read in the law. Where the law gives no start date,
-the row's description says how the date was chosen. One row was removed, ten were
-reworded and the rows below were added. The ten are three Insurance Premium Tax rows,
+the row's description says how the date was chosen. Ten rows were reworded and the rows
+below were added. The ten are three Insurance Premium Tax rows,
 which now say how to count a late return and a late payment for the same period, and
 five Welsh and two Scottish late return rows, which now say the penalty may be reduced
 for disclosure.
@@ -3761,12 +3754,11 @@ notice is entered twice.
 | `gambling_commission.application_fee_remote_gambling_software` | Gambling Commission | banded | input: applications for a remote gambling software operating licence charged in full | GB | 2026-10-01 | Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026 |
 | `gambling_commission.application_fee_remote_external_lottery_manager` | Gambling Commission | banded | input: applications for a remote external lottery manager operating licence charged in full | GB | 2026-10-01 | Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026 |
 
-**How appeal words and reductions are read.**
-
-- Words that give the decider a free choice of amount make the sum in the law a ceiling, so the penalty is documented and is not a row. Climate Change Levy is an example: HMRC or the tribunal "may reduce the penalty to such amount (including nil) as they think proper".
-- Words that only name what the tribunal may do with a decision do not. "Confirm, vary or cancel", "quash or vary" and "substitute another amount" leave the one sum the law states. This is a reading of the words, and no court decision on them was looked for. It is least certain for the vaping and share scheme penalties: if it were wrong, those rows would go.
-- A power to reduce a penalty for disclosure does not make the sum a ceiling, even with no lower limit, because it opens only when the person has disclosed what the missing return withheld. The Welsh Revenue Authority and Revenue Scotland have this power over late return penalties. Sending the late return is itself much of the disclosure, so a reduction may often be possible. The rows give the sum before any reduction, so enter only penalties charged in full.
-- Where the law sets several sums by the facts, such as how many units were found or how many times it has happened, each sum is its own row.
+**How reductions are read.** A power to lower a stated sum does not remove a row, whoever
+holds it and whenever it is used. The Welsh Revenue Authority and Revenue Scotland may
+reduce late return penalties because the person has disclosed what was missing. Sending the
+late return is itself much of the disclosure, so a reduction may often be possible. The rows
+give the sum before any reduction, so enter only penalties charged in full.
 
 **Limits to note.**
 
@@ -3789,9 +3781,7 @@ notice is entered twice.
 
 **Not coded:**
 
-- The £250 Climate Change Levy penalty for a return or payment that regulations require and that was not made in time (Finance Act 2000 Sch 6 para 41(3)), which was a row before this check: HMRC or the tribunal may reduce it to any amount, including nil (para 104(1)(a)), so the sum is a ceiling.
-- The other set sums for Climate Change Levy, for the same reason: £50, or the levy wrongly shown if more, for an invoice (para 141A), £250 (paras 57, 116, 125 and 146) and £10,000 (para 114).
-- Advance tax clearance penalties of £5,000 for not telling HMRC of a change, £5,000 for not giving required information and £10,000 for a false or misleading statement (Finance Act 2026 ss.269(5), 270(4) and 271(3)): the Act leaves the rules on assessment, review and appeal to regulations (s.273(4)), and none were found. The sums can be added when the regulations are made, unless they let a lower sum be chosen.
+- Advance tax clearance penalties of £5,000 for not telling HMRC of a change, £5,000 for not giving required information and £10,000 for a false or misleading statement (Finance Act 2026 ss.269(5), 270(4) and 271(3)): the Act leaves the rules on assessment, review and appeal to regulations (s.273(4)), and none were found. The sums can be added when the regulations are made.
 - The £5,000 and £10,000 penalties for a relevant individual of a tax adviser (Finance Act 2026 s.235): the individual is liable, not the business.
 - The daily and inaccurate return penalties for a registered pension scheme return (Finance Act 2004 s.257(2) and (4)), which are maxima.
 - The Welsh penalties for a return still missing after 12 months where information is deliberately withheld (Tax Collection and Management (Wales) Act 2016 ss.120(2) and 120F(3)): £300 or a greater sum of up to 95% of the tax, so a range.
@@ -3805,6 +3795,96 @@ notice is entered twice.
 - Termination and credit cover sums for capacity market contracts (SI 2026/850), which are set per megawatt and follow an index.
 - Gambling Commission reduced application fees, first annual fees, change of control fees and the separate fee for some combined remote licences. The firm supplies these in `gambling_commission.fees_other`.
 - Northern Ireland land registration fees that do not follow the value of the land, from 28 June 2028, and Registry of Deeds fees from 6 August 2027 (SR 2026/224 and SR 2026/225), which are not in force yet. The firm supplies these amounts.
+
+### Penalties the law states and a body may lower
+
+Built on 26 December 2026. The law states each sum below, and HMRC, the regulator or the
+tribunal may lower it, so enter only penalties charged in full. Each sum, the person liable
+and the start date were read in the law.
+
+| Row | Payee | Shape | Units | Nations | First in force | Source |
+|---|---|---|---|---|---|---|
+| `hmrc_penalties.landfill_tax_administrative_failure` | HM Revenue and Customs | flat | input: landfill Tax administrative failures penalised at £250 | England, Northern Ireland | 1996-08-01 | Finance Act 1996 Schedule 5 paragraphs 21(3), 22(1) and (3), 25(1) and 60(4); Landfill Tax Regulations 1996 (SI 1996/1527) regs 5(5) and 16ZA(2) |
+| `hmrc_penalties.landfill_tax_records_not_made_daily` | HM Revenue and Customs | flat | input: days a failure to make Landfill Tax records continued after the first penalty | England, Northern Ireland | 1996-08-01 | Finance Act 1996 Schedule 5 paragraphs 22(2) and 25(1) |
+| `hmrc_penalties.aggregates_levy_administrative_failure` | HM Revenue and Customs | flat | input: aggregates Levy failures penalised at £250 | England, Wales, Northern Ireland | 2002-04-01 | Finance Act 2001 ss.25(3) and 46(1), Schedule 4 paragraph 3(2), Schedule 7 paragraph 2(6) and Schedule 9 paragraph 6(3); SI 2002/761 reg 38; SI 2001/4027 reg 21 |
+| `hmrc_penalties.aggregates_levy_administrative_failure_scotland` | HM Revenue and Customs | flat | input: aggregates Levy failures penalised at £250, Scotland | Scotland | 2002-04-01, until 31 March 2026 | Finance Act 2001 ss.25(3) and 46(1), Schedule 4 paragraph 3(2), Schedule 7 paragraph 2(6) and Schedule 9 paragraph 6(3); SI 2002/761 reg 38; SI 2001/4027 reg 21; SI 2026/355 reg 2 |
+| `hmrc_penalties.aggregates_levy_tax_representative` | HM Revenue and Customs | flat | input: aggregates Levy failures to ask for approval of a tax representative | England, Wales, Northern Ireland | 2002-04-01 | Finance Act 2001 ss.33(3) and 46(1) |
+| `hmrc_penalties.aggregates_levy_tax_representative_scotland` | HM Revenue and Customs | flat | input: aggregates Levy failures to ask for approval of a tax representative, Scotland | Scotland | 2002-04-01, until 31 March 2026 | Finance Act 2001 ss.33(3) and 46(1); SI 2026/355 reg 2 |
+| `hmrc_penalties.ccl_administrative_failure` | HM Revenue and Customs | flat | input: climate Change Levy administrative failures penalised at £250 | UK | 2001-04-01 | Finance Act 2000 Schedule 6 paragraphs 104(1), 116(6) and 125(6); SI 2001/838 reg 60; SI 2001/7 reg 20 |
+| `hmrc_penalties.ccl_tax_representative` | HM Revenue and Customs | flat | input: climate Change Levy failures to ask for approval of a tax representative | UK | 2001-04-01 | Finance Act 2000 Schedule 6 paragraphs 104(1) and 114(3) |
+| `hmrc_penalties.ccl_incorrect_invoice` | HM Revenue and Customs | rate | input: climate Change Levy wrongly shown on invoices, in cases of more than £50, in pounds | UK | 2002-07-24 | Finance Act 2000 Schedule 6 paragraphs 104(1) and 141A(3) |
+| `hmrc_penalties.ccl_incorrect_invoice_minimum` | HM Revenue and Customs | flat | input: invoices with £50 or less of Climate Change Levy wrongly shown | UK | 2002-07-24 | Finance Act 2000 Schedule 6 paragraphs 104(1) and 141A(3) |
+| `hmrc_penalties.ppt_requirement_failure` | HM Revenue and Customs | flat | input: plastic packaging tax requirement failures | UK | 2022-04-01 | Finance Act 2021 s.80(1)(a) and (6); in force 1 April 2022 (SI 2021/1409 reg 4) |
+| `hmrc_penalties.ppt_requirement_failure_daily` | HM Revenue and Customs | flat | input: days, after the first, that a plastic packaging tax requirement failure continued | UK | 2022-04-01 | Finance Act 2021 s.80(1)(b) and (6); in force 1 April 2022 (SI 2021/1409 reg 4) |
+| `environment_agency.chmm_registration_failure` | Clean Heat Market Mechanism administrator (Consolidated Fund) | flat | input: clean Heat Market Mechanism registration failures | UK | 2025-04-01 | Clean Heat Market Mechanism Regulations 2025 (SI 2025/81) regs 37(2), 38 and 40, in force 1 April 2025 |
+| `environment_agency.chmm_registration_failure_daily` | Clean Heat Market Mechanism administrator (Consolidated Fund) | flat | input: days a Clean Heat Market Mechanism registration failure continued | UK | 2025-04-01 | Clean Heat Market Mechanism Regulations 2025 (SI 2025/81) regs 37(2), 38 and 40, in force 1 April 2025 |
+| `environment_agency.chmm_inaccurate_boiler_sales` | Clean Heat Market Mechanism administrator (Consolidated Fund) | flat | input: inaccurate notifications of fossil fuel boiler sales | UK | 2025-04-01 | Clean Heat Market Mechanism Regulations 2025 (SI 2025/81) regs 37(2), 38 and 42, in force 1 April 2025 |
+| `environment_agency.chmm_records_failure` | Clean Heat Market Mechanism administrator (Consolidated Fund) | flat | input: clean Heat Market Mechanism record-keeping failures | UK | 2025-04-01 | Clean Heat Market Mechanism Regulations 2025 (SI 2025/81) regs 37(2), 38 and 43, in force 1 April 2025 |
+| `environment_agency.chmm_corporate_change_not_notified` | Clean Heat Market Mechanism administrator (Consolidated Fund) | flat | input: changes of corporate structure not notified under the Clean Heat Market Mechanism | UK | 2025-04-01 | Clean Heat Market Mechanism Regulations 2025 (SI 2025/81) regs 37(2), 38 and 44, in force 1 April 2025 |
+| `environment_agency.chmm_corporate_change_not_notified_daily` | Clean Heat Market Mechanism administrator (Consolidated Fund) | flat | input: days a change of corporate structure was not notified under the Clean Heat Market Mechanism | UK | 2025-04-01 | Clean Heat Market Mechanism Regulations 2025 (SI 2025/81) regs 37(2), 38 and 44, in force 1 April 2025 |
+| `environment_agency.chmm_information_notice_failure` | Clean Heat Market Mechanism administrator (Consolidated Fund) | flat | input: clean Heat Market Mechanism information notices not complied with | UK | 2025-04-01 | Clean Heat Market Mechanism Regulations 2025 (SI 2025/81) regs 37(2), 38 and 46, in force 1 April 2025 |
+| `environment_agency.chmm_information_notice_failure_daily` | Clean Heat Market Mechanism administrator (Consolidated Fund) | flat | input: days a Clean Heat Market Mechanism information notice was not complied with | UK | 2025-04-01 | Clean Heat Market Mechanism Regulations 2025 (SI 2025/81) regs 37(2), 38 and 46, in force 1 April 2025 |
+| `uk_ets_penalties.permit_condition_failure` | The UK ETS regulator | flat | input: uK ETS permit condition failures | UK | 2020-11-12 | Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 51 |
+| `uk_ets_penalties.permit_condition_failure_daily` | The UK ETS regulator | flat | input: days a UK ETS permit condition failure continued after the initial notice | UK | 2020-11-12 | Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 51 |
+| `uk_ets_penalties.transfer_underreporting_daily` | The UK ETS regulator | flat | input: days allowances were not transferred or surrendered after the initial notice, permit transfer cases | UK | 2025-01-01 | Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 53, art 53(2) substituted 1 January 2025 by SI 2024/1366 |
+| `uk_ets_penalties.small_emitter_penalty_unpaid` | The UK ETS regulator | rate | input: hospital or small emitter target penalties (art 54) not paid on time, in pounds | UK | 2020-11-12 | Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 55 |
+| `uk_ets_penalties.small_emitter_penalty_unpaid_daily` | The UK ETS regulator | flat | input: days a hospital or small emitter target penalty stayed unpaid after the initial notice | UK | 2020-11-12 | Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 55 |
+| `uk_ets_penalties.small_emitter_underreporting` | The UK ETS regulator | flat | input: hospital or small emitter scheme years with unreported emissions | UK | 2020-11-12 | Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 56 |
+| `uk_ets_penalties.small_emitter_notice_late` | The UK ETS regulator | flat | input: hospital or small emitter notices given after 31 March and by 31 October | UK | 2020-11-12 | Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 57 |
+| `uk_ets_penalties.small_emitter_notice_not_given` | The UK ETS regulator | flat | input: hospital or small emitter notices not given by 31 October, no penalty year | UK | 2020-11-12 | Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 57 |
+| `uk_ets_penalties.permit_surrender_not_applied` | The UK ETS regulator | flat | input: uK ETS permit surrender applications not made on time | UK | 2020-11-12 | Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 58 |
+| `uk_ets_penalties.installation_information_failure` | The UK ETS regulator | flat | input: uK ETS failures to submit art 27A information | UK | 2025-01-01 | Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 60A, inserted 1 January 2025 by SI 2024/1366 |
+| `uk_ets_penalties.installation_information_failure_daily` | The UK ETS regulator | flat | input: days art 27A information was not submitted after the initial notice | UK | 2025-01-01 | Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 60A, inserted 1 January 2025 by SI 2024/1366 |
+| `uk_ets_penalties.aviation_failure` | The UK ETS regulator | flat | input: uK ETS aviation monitoring plan, monitoring and reporting failures | UK | 2020-11-12 | Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 61 to 64 |
+| `uk_ets_penalties.aviation_failure_daily` | The UK ETS regulator | flat | input: days a UK ETS aviation failure continued after the initial notice | UK | 2020-11-12 | Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 61 to 64 |
+| `uk_ets_penalties.return_of_allowances_failure` | The UK ETS regulator | flat | input: uK ETS notices to return allowances not complied with | UK | 2022-04-14 | Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 64A, inserted 14 April 2022 by SI 2022/454 |
+| `uk_ets_penalties.return_of_allowances_failure_daily` | The UK ETS regulator | flat | input: days a UK ETS notice to return allowances was not complied with after the initial notice | UK | 2022-04-14 | Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 64A, inserted 14 April 2022 by SI 2022/454 |
+| `uk_ets_penalties.maritime_failure` | The UK ETS regulator | flat | input: uK ETS maritime monitoring plan, monitoring and reporting failures | UK | 2026-07-01 | Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 64B to 64E, inserted 1 July 2026 by SI 2026/392 |
+| `uk_ets_penalties.maritime_failure_daily` | The UK ETS regulator | flat | input: days a UK ETS maritime failure continued after the initial notice | UK | 2026-07-01 | Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 64B to 64E, inserted 1 July 2026 by SI 2026/392 |
+| `uk_ets_penalties.enforcement_notice_failure` | The UK ETS regulator | flat | input: uK ETS enforcement notices not complied with | UK | 2020-11-12 | Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 65 |
+| `uk_ets_penalties.enforcement_notice_failure_daily` | The UK ETS regulator | flat | input: days a UK ETS enforcement notice was not complied with after the initial notice | UK | 2020-11-12 | Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 65 |
+| `uk_ets_penalties.deficit_notice_failure_daily` | The UK ETS regulator | flat | input: days a UK ETS deficit notice was not complied with after the initial notice | UK | 2025-01-01 | Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 65A, inserted 1 January 2025 by SI 2024/1366 |
+| `uk_ets_penalties.information_notice_failure` | The UK ETS regulator | flat | input: uK ETS information notices not complied with | UK | 2020-11-12 | Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 66 |
+| `uk_ets_penalties.information_notice_failure_daily` | The UK ETS regulator | flat | input: days a UK ETS information notice was not complied with after the initial notice | UK | 2020-11-12 | Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 66 |
+| `uk_ets_penalties.false_information` | The UK ETS regulator | flat | input: uK ETS cases of false or misleading information | UK | 2020-11-12 | Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 67 |
+| `uk_ets_penalties.access_refused` | The UK ETS regulator | flat | input: uK ETS refusals of access to premises | UK | 2020-11-12 | Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 68 |
+| `corsia_penalties.monitoring_failure` | The CORSIA regulator | flat | input: cORSIA monitoring plan, monitoring and reporting failures | UK | 2021-05-26 | Air Navigation (Carbon Offsetting and Reduction Scheme for International Aviation) Order 2021 (SI 2021/534) arts 53(1), 54(1) and 55 to 58, in force 26 May 2021 |
+| `corsia_penalties.monitoring_failure_daily` | The CORSIA regulator | flat | input: days a CORSIA monitoring or reporting failure continued after the initial notice | UK | 2021-05-26 | Air Navigation (Carbon Offsetting and Reduction Scheme for International Aviation) Order 2021 (SI 2021/534) arts 53(1), 54(1) and 55 to 58, in force 26 May 2021 |
+| `corsia_penalties.records_failure` | The CORSIA regulator | flat | input: cORSIA record-keeping failures | UK | 2021-05-26 | Air Navigation (Carbon Offsetting and Reduction Scheme for International Aviation) Order 2021 (SI 2021/534) arts 53(1), 54(1) and 59, in force 26 May 2021 |
+| `corsia_penalties.enforcement_notice_failure` | The CORSIA regulator | flat | input: cORSIA enforcement notices not complied with | UK | 2021-05-26 | Air Navigation (Carbon Offsetting and Reduction Scheme for International Aviation) Order 2021 (SI 2021/534) arts 53(1), 54(1) and 60, in force 26 May 2021 |
+| `corsia_penalties.enforcement_notice_failure_daily` | The CORSIA regulator | flat | input: days a CORSIA enforcement notice was not complied with after the initial notice | UK | 2021-05-26 | Air Navigation (Carbon Offsetting and Reduction Scheme for International Aviation) Order 2021 (SI 2021/534) arts 53(1), 54(1) and 60, in force 26 May 2021 |
+| `corsia_penalties.information_notice_failure` | The CORSIA regulator | flat | input: cORSIA information notices not complied with | UK | 2021-05-26 | Air Navigation (Carbon Offsetting and Reduction Scheme for International Aviation) Order 2021 (SI 2021/534) arts 53(1), 54(1) and 61, in force 26 May 2021 |
+| `corsia_penalties.information_notice_failure_daily` | The CORSIA regulator | flat | input: days a CORSIA information notice was not complied with after the initial notice | UK | 2021-05-26 | Air Navigation (Carbon Offsetting and Reduction Scheme for International Aviation) Order 2021 (SI 2021/534) arts 53(1), 54(1) and 61, in force 26 May 2021 |
+| `corsia_penalties.false_information` | The CORSIA regulator | flat | input: cORSIA cases of false or misleading information | UK | 2021-05-26 | Air Navigation (Carbon Offsetting and Reduction Scheme for International Aviation) Order 2021 (SI 2021/534) arts 53(1), 54(1) and 62, in force 26 May 2021 |
+| `corsia_penalties.access_refused` | The CORSIA regulator | flat | input: cORSIA refusals of access to premises | UK | 2021-05-26 | Air Navigation (Carbon Offsetting and Reduction Scheme for International Aviation) Order 2021 (SI 2021/534) arts 53(1), 54(1) and 63, in force 26 May 2021 |
+| `vehicle_emissions_trading_penalties.payment_unpaid` | The Vehicle Emissions Trading Schemes administrator | rate | input: vehicle Emissions Trading Schemes payments left outstanding after the payment notice fell due, in pounds | UK | 2024-01-03 | Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 97, in force 3 January 2024 |
+| `vehicle_emissions_trading_penalties.payment_unpaid_daily` | The Vehicle Emissions Trading Schemes administrator | flat | input: days a Vehicle Emissions Trading Schemes payment was overdue | UK | 2024-01-03 | Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 97, in force 3 January 2024 |
+| `vehicle_emissions_trading_penalties.payment_unpaid_daily_share` | The Vehicle Emissions Trading Schemes administrator | rate | input: amount in the payment notice times days overdue, in pound-days | UK | 2024-01-03 | Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 97, in force 3 January 2024 |
+| `vehicle_emissions_trading_penalties.vehicle_information_failure` | The Vehicle Emissions Trading Schemes administrator | flat | input: vehicle Emissions Trading Schemes vehicle information failures | UK | 2024-01-03 | Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 98, 105 and 106, in force 3 January 2024 |
+| `vehicle_emissions_trading_penalties.vehicle_information_failure_car` | The Vehicle Emissions Trading Schemes administrator | flat | input: cars and zero-emission M1 special purpose vehicles that an information failure relates to | UK | 2024-01-03 | Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 98, 105 and 106, in force 3 January 2024 |
+| `vehicle_emissions_trading_penalties.vehicle_information_failure_van` | The Vehicle Emissions Trading Schemes administrator | flat | input: vans and zero-emission N1 or N2 special purpose vehicles that an information failure relates to | UK | 2024-01-03 | Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 98, 105 and 106, in force 3 January 2024 |
+| `vehicle_emissions_trading_penalties.other_information_failure` | The Vehicle Emissions Trading Schemes administrator | flat | input: vehicle Emissions Trading Schemes other information failures | UK | 2024-01-03 | Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 98, 105 and 106, in force 3 January 2024 |
+| `vehicle_emissions_trading_penalties.records_failure` | The Vehicle Emissions Trading Schemes administrator | flat | input: vehicle Emissions Trading Schemes record-keeping failures | UK | 2024-01-03 | Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 99, in force 3 January 2024 |
+| `vehicle_emissions_trading_penalties.information_notice_failure` | The Vehicle Emissions Trading Schemes administrator | flat | input: vehicle Emissions Trading Schemes information notices not complied with or answered falsely | UK | 2024-01-03 | Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 100, 105 and 106, in force 3 January 2024 |
+| `vehicle_emissions_trading_penalties.investigation_notice_failure` | The Vehicle Emissions Trading Schemes administrator | rate | input: UK turnover of the firm for each such failure, where 0.5% is less than £750,000 (UK turnover under £150 million), in pounds | UK | 2024-01-03 | Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 101, 105 and 106, in force 3 January 2024 |
+| `vehicle_emissions_trading_penalties.investigation_notice_failure_maximum` | The Vehicle Emissions Trading Schemes administrator | flat | input: such failures by a firm with UK turnover of £150 million or more | UK | 2024-01-03 | Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 101, 105 and 106, in force 3 January 2024 |
+| `vehicle_emissions_trading_penalties.officer_or_access_refused` | The Vehicle Emissions Trading Schemes administrator | flat | input: vehicle Emissions Trading Schemes failures to make an officer available or allow access | UK | 2024-01-03 | Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 102 and 103, in force 3 January 2024 |
+| `vehicle_emissions_trading_penalties.false_application` | The Vehicle Emissions Trading Schemes administrator | flat | input: vehicle Emissions Trading Schemes applications with false or misleading information | UK | 2024-01-03 | Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 105, in force 3 January 2024 |
+| `vehicle_emissions_trading_penalties.enforcement_notice_failure` | The Vehicle Emissions Trading Schemes administrator | flat | input: vehicle Emissions Trading Schemes enforcement notices not complied with | UK | 2024-01-03 | Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 104, in force 3 January 2024 |
+| `vehicle_emissions_trading_penalties.enforcement_notice_failure_daily` | The Vehicle Emissions Trading Schemes administrator | flat | input: days a Vehicle Emissions Trading Schemes enforcement notice was not complied with | UK | 2024-01-03 | Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394) arts 96 and 104, in force 3 January 2024 |
+
+**Limits to note.**
+
+- Some rows cover several failures with the same sum, such as the £250 Landfill Tax and Aggregates Levy penalties, so add the failures together. Climate Change Levy has two £250 rows: late returns and payments, and other failures.
+- The daily UK ETS and CORSIA penalties run from the day of the regulator's initial notice. Where the law sets a most, the row's description gives the most days to enter for one failure.
+- The Vehicle Emissions Trading Schemes daily penalty for an unpaid payment is two rows that add: £750 a day, and 0.75% a day of the payment.
+- Landfill Tax rows cover England and Northern Ireland, where the tax is charged now. It was also charged on disposals in Scotland before 1 April 2015 and in Wales before 1 April 2018, and the rows read 0 for firms there in those years. Aggregates Levy ended in Scotland on 1 April 2026: the two rows ending in `_scotland` cover firms there up to model year 2025.
+
+**Not coded:**
+
+- The UK ETS penalties that are formulas on the carbon price or on costs avoided (SI 2020/1265 arts 50, 53(2)(a), 54, 57(3)(b), 59, 60 and 65A(2)(a)), and the part of the hospital and small emitter under-reporting penalty charged for each tonne (art 56(2)): £10 times an inflation factor, which uses the price index for a different month from the coded sums, and that month's index was not read. The flat £5,000 is a row.
+- The £250 Climate Change Levy penalty for not telling HMRC of an end to taxable supplies (Finance Act 2000 Sch 6 para 57(2)): legislation.gov.uk shows the paragraph as prospective, with no start date.
+- The Landfill Tax penalty of half the tax for breaching a walking possession agreement (Finance Act 1996 Sch 5 para 24), a share of each case's tax that was not in this pass. The same penalties for the other levies were not read.
 
 ### Changes made by 2026 instruments
 
@@ -3972,13 +4052,13 @@ Built on 24 December 2026, after reading each source on legislation.gov.uk.
 - Offshore environmental fixed monetary penalties at £2,500, £1,000 and £500, with two-thirds for payment within 28 days.
 - Community Infrastructure Levy flat surcharges of £50 and £500.
 - The Scottish road works inspection fee (£36 from 1 April 2014), the HGV road user levy fixed penalty (£300; the keeper commits the offence too), the biodiversity gain site register false information penalty (£5,000), the estate agent redress scheme penalty charge (£1,000), the trust services fixed monetary penalty (£1,000, or £800 within 21 days) and the wireless telegraphy fixed penalty (£100).
-- Clean Heat Market Mechanism penalties under regs 41 and 45, which the administrator must impose and cannot lower. Care Quality Commission penalty notices: the sums for service providers and the sums not split by person. Health service medicines information penalties: the single £1,000 and the daily sums by income band.
+- Clean Heat Market Mechanism penalties under regs 41 and 45, which the administrator must impose and cannot lower (the others are in the section on penalties a body may lower). Care Quality Commission penalty notices: the sums for service providers and the sums not split by person. Health service medicines information penalties: the single £1,000 and the daily sums by income band.
 
 **HMRC penalties:**
 
 - Late returns and late payment for the annual tax on enveloped dwellings, the soft drinks levy and plastic packaging tax; late Digital Services Tax and interest restriction returns; flat Economic Crime Levy penalties.
 - An unpublished tax strategy, an unnotified uncertain tax treatment, a country-by-country report failure, an unmet information notice, and VAT records not preserved.
-- Flat excise and Insurance Premium Tax penalties; Gift Aid donor intermediary, alcohol wholesaler registration and Reserved Investor Fund information penalties; tobacco track and trace penalties.
+- Flat excise, Insurance Premium Tax and Climate Change Levy penalties; Gift Aid donor intermediary, alcohol wholesaler registration and Reserved Investor Fund information penalties; tobacco track and trace penalties.
 - Machine games duty late returns (£100 to £400) and payment defaults (2% to 4%) from 1 February 2013, and an interest restriction return submitted by a company that was not appointed (£1,000, periods ending on or after 31 March 2026).
 
 **Leftover penalties, added on 25 December 2026:**
@@ -4012,14 +4092,11 @@ where the sum applies. Each case goes in one of the two. The model does not chec
 - Vehicles for sale or repair on a road (£100) and abandoned vehicles (£200), England from 6 April 2006 and Wales from 15 March 2007.
 
 **Not coded:**
-- The UK ETS penalty for understated emissions. It was removed, because art 48(1) of SI 2020/1265 lets the regulator set a lower sum, and of the art 52 penalties art 48(3)(a) protects only the excess emissions penalty.
-- The other UK ETS civil penalties. Arts 54, 59 and 65A(a) are formulas on the carbon price, and the rest fall under art 48.
 - Variable monetary penalties, sums for individuals, and the early discount a Northern Ireland council may offer on the commercial waste receptacle penalty. The £100 itself is stated in art 22B(2) and stays built.
 - The Northern Ireland EU ETS excess emissions penalty: €100 per allowance, raised by the EU price index and converted at an official rate. Neither figure was read.
-- Business rates challenge false information penalties in England (£500, or £200 for a smaller proposer) and Wales (£200): the valuation officer may remit them in full (SI 2009/2268 reg 9B(4); WSI 2023/350 reg 17(4)).
+- Business rates challenge false information penalties in England (£500, or £200 for a smaller proposer) and Wales (£200), not yet built. The valuation officer may remit them in full (SI 2009/2268 reg 9B(4); WSI 2023/350 reg 17(4)), which does not itself keep them out.
 - Fixed Penalty Order items 30 (the driver's haulage permit offence), 31 (obstructing an examiner) and 32 (breaching a prohibition notice, which is given to the driver), and the £60 Northern Ireland penalty for other breaches of Taxis Act s.3, which any person can owe.
-- Not coded: the Clean Heat Market Mechanism penalties the administrator may waive or lower (regs 40, 42 to 44 and 46), and the Care Quality Commission sums for registered managers.
-- The Landfill Tax, Aggregates Levy and plastic packaging tax administrative penalties: HMRC may reduce each to any amount, including nil.
+- The Care Quality Commission sums for registered managers.
 - Fulfilment house penalties: the Act sets only maxima, and the regulations were not identified.
 - The 12-month return penalties for these taxes where information is deliberately withheld, which are higher shares that depend on behaviour.
 - The VAT daily penalty for late returns and payments (Value Added Tax Act 1994 s.69(5)), whose daily rate can be a share of the VAT due; the penalty for other breaches is built.
