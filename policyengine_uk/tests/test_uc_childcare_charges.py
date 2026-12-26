@@ -225,3 +225,49 @@ def test_scottish_non_uc_deduction_after_uc_ends(older_cost, expected):
         "council_tax_reduction_working_age_childcare_deduction", YEAR
     )
     assert deduction[0] == expected
+
+
+def test_september_input_only_for_another_family():
+    flag = "is_before_first_september_following_16th_birthday"
+    sim = simulate(
+        [
+            (1, [({"age": 3}, 6_000)], "LONDON"),
+            (1, [({"age": 16, flag: True}, 0)], "LONDON"),
+        ]
+    )
+    assert sim.calculate(ELEMENT, YEAR)[0] == 5_100
+    assert sim.calculate("universal_credit", YEAR)[0] == pytest.approx(
+        6_229.80 + 5_100, abs=0.01
+    )
+
+
+def test_september_input_only_for_older_sibling():
+    sim = lone_parent(
+        {"age": 35, "employment_income": 12_000},
+        [
+            {"age": 3, "childcare_expenses": 6_000},
+            {"age": 17, "is_before_first_september_following_16th_birthday": True},
+        ],
+    )
+    assert sim.calculate(ELEMENT, YEAR)[0] == 5_100
+    assert sim.calculate("universal_credit", YEAR)[0] == pytest.approx(
+        10_297.80 + 5_100, abs=0.01
+    )
+
+
+def test_september_input_preserves_other_families_birthdays():
+    flag = "is_before_first_september_following_16th_birthday"
+    sim = simulate(
+        [
+            (1, [({"age": 6}, 0), ({"age": 17, "date_of_birth": day}, 1_200)], "WALES")
+            for day in (20080831, 20080901)
+        ]
+        + [
+            (1, [({"age": 16, flag: True}, 1_200)], "WALES"),
+            (1, [({"age": 16, flag: False}, 1_200)], "WALES"),
+        ]
+    )
+    np.testing.assert_allclose(sim.calculate(ELEMENT, YEAR)[::2], [0, 1_020, 1_020, 0])
+    # A subsequent full-array input explicitly sets every row.
+    sim.set_input(flag, YEAR, [False] * sim.persons.count)
+    np.testing.assert_array_equal(sim.calculate(ELEMENT, YEAR), 0)

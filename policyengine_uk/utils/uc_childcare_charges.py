@@ -3,6 +3,10 @@
 from policyengine_core.model_api import max_
 
 from policyengine_uk.utils.capital_valuation import exact_amount
+from policyengine_uk.utils.state_pension import SEPTEMBER_STATUS, split_amount_rows
+from policyengine_uk.variables.household.demographic.is_before_first_september_following_16th_birthday import (
+    is_before_first_september_following_16th_birthday,
+)
 
 
 def uc_childcare_charges(benunit, period, *, reconstruct_pennies=False):
@@ -23,10 +27,20 @@ def uc_childcare_charges(benunit, period, *, reconstruct_pennies=False):
         expenses = exact_amount(expenses)
     charges = max_(expenses, 0)
     claimant = person("is_uc_assessed_claimant", period)
+    before_september = person(SEPTEMBER_STATUS, period)
+    supplied = split_amount_rows(person, SEPTEMBER_STATUS, period, before_september)
+    if not supplied.all():
+        # Only fill missing rows, leaving an explicit false in force.
+        before_september = before_september | (
+            ~supplied
+            & is_before_first_september_following_16th_birthday.formula(
+                person, period, None
+            )
+        )
     child = (
         person("is_child_or_qualifying_young_person_for_universal_credit", period)
         & ~person("is_uc_claimant", period)
-        & person("is_before_first_september_following_16th_birthday", period)
+        & (person("is_child_for_universal_credit", period) | before_september)
     )
     # A claimant-only record can supply the eligible child count directly.
     # Where dependants are present, the cap count can include older ones.
