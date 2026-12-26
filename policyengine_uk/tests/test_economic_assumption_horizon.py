@@ -268,8 +268,9 @@ def test_a_dated_growth_reform_past_the_data_extends_the_index():
     """A change ending on 31 March 2080 restores the old rate on 1 April.
 
     The builder sees that April value, so the index runs to January 2081.
-    Fiscal conversion then moves it to January 2080, so a horizon read from the
-    converted series is a year short of the index, which is right regardless.
+    Fiscal conversion then moves the RPI series to January 2080. Private
+    pensions rise by the RPI of the year before, so their growth series has a
+    value for one more year, and the horizon read from all the series is 2081.
     """
     reformed = reformed_system({"2080-01-01.2080-03-31": 0.05}, series=RPI_GROWTH)
     assumptions = reformed.parameters.gov.economic_assumptions
@@ -277,7 +278,7 @@ def test_a_dated_growth_reform_past_the_data_extends_the_index():
     held_rate = ECONOMIC_ASSUMPTIONS.yoy_growth.obr.rpi(str(HORIZON))
 
     assert last_year(index) == 2081
-    assert growth_horizon(assumptions.yoy_growth) == 2080
+    assert growth_horizon(assumptions.yoy_growth) == 2081
     assert index("2080") == round(index("2079") * 1.05, 5)
     assert index("2081") == round(index("2080") * (1 + held_rate), 5)
 
