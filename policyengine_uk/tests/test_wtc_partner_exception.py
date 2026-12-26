@@ -205,13 +205,17 @@ def test_a_reform_to_the_lower_hours():
     ),
 )
 def test_drawn_couples_with_a_child(year, couples):
-    award = {"pip": 100}
+    # First isolate the partner exception, then allow the worker’s own route.
+    partner_only = {"pip": 100, "meets_wtc_schedule_1": False}
     families = [
         ([(h1, award if e1 else {}), (h2, award if e2 else {})], 0)
+        for award in (partner_only, {"pip": 100})
         for h1, e1, h2, e2 in couples
     ]
     eligible = simulate(families, year).calculate("is_WTC_eligible", year)
     assert eligible.tolist() == [
         max(h1, h2) >= 16 and (h1 + h2 >= 24 or (h1 >= 16 and e2) or (h2 >= 16 and e1))
         for h1, e1, h2, e2 in couples
+    ] + [
+        max(h1, h2) >= 16 and (h1 + h2 >= 24 or e1 or e2) for h1, e1, h2, e2 in couples
     ]
