@@ -336,3 +336,31 @@
     housing_benefit_unused_bedrooms: 0
   output:
     is_housing_benefit_qualifying_parent_or_carer: false
+
+- name: Losing the only qualifying benefit ends both Scottish pregnancy payments
+  period: 2024
+  input: &lothian
+    <<: *single
+    age: 30
+    housing_benefit_reported: 1
+    claims_universal_credit: false
+    rent: 21000
+    region: SCOTLAND
+    brma: LOTHIAN
+    employment_income: 14500
+    best_start_pregnancy_weeks: 26
+    best_start_foods_pregnancy_paid_weeks: 20
+  output:
+    housing_benefit: 0
+    best_start_grant: 0
+    best_start_foods: 0
+
+- name: A spare room preserves HB and both pregnancy payments in Lothian
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *lothian
+    num_bedrooms: 2
+  output:
+    best_start_grant: 754.65
+    best_start_foods: 106  # £5.30 x 20
