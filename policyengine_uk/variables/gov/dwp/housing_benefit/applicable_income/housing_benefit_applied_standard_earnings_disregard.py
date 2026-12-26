@@ -37,7 +37,10 @@ class housing_benefit_applied_standard_earnings_disregard(Variable):
             permitted > 0,
             min_(
                 net_earnings,
-                max_(permitted, benunit("is_lone_parent", period) * standard),
+                max_(
+                    permitted,
+                    benunit("is_housing_benefit_lone_parent", period) * standard,
+                ),
             ),
             standard,
         )

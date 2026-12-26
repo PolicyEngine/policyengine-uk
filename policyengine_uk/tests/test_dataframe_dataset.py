@@ -86,6 +86,7 @@ from policyengine_uk.data.input_dataframe import (
 )
 from policyengine_uk.scenarios import no_economic_assumptions
 from policyengine_uk.scenarios.uc_reform import REBALANCING_YEARS
+from policyengine_uk.utils.uc_reclaim import RECLAIM_OUTPUTS
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
@@ -775,8 +776,10 @@ def differing_variables(left, right, years) -> list:
     differing = []
     for variable in left.tax_benefit_system.variables:
         for year in years:
-            ours = np.asarray(left.calculate(variable, year))
-            theirs = np.asarray(right.calculate(variable, year))
+            # A Universal Credit reclaim is worked out for one month only.
+            period = f"{year}-12" if variable in RECLAIM_OUTPUTS else year
+            ours = np.asarray(left.calculate(variable, period))
+            theirs = np.asarray(right.calculate(variable, period))
             if not np.array_equal(ours, theirs, equal_nan=ours.dtype.kind == "f"):
                 differing.append((variable, year))
     return differing
