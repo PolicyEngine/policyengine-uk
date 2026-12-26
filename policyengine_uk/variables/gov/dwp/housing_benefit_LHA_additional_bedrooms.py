@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit_unused_bedrooms import (
+    has_spare_bedroom,
+)
 from policyengine_uk.variables.gov.dwp.housing_benefit_LHA_allowed_bedrooms import (
     housing_benefit_other_occupiers,
 )
@@ -74,12 +77,16 @@ class housing_benefit_LHA_additional_bedrooms(Variable):
         p = parameters(period).gov.dwp.LHA
         claimant = person("is_claimant_or_partner", period)
         placed = person("is_child_or_young_person_placed_with_family", period)
+        # A placement establishes the placement route itself. A supplied
+        # qualification for a different family can default this one to false,
+        # so check the bedroom condition directly for the placed child.
+        spare = has_spare_bedroom(benunit, period)
         qualifying = benunit("is_housing_benefit_qualifying_parent_or_carer", period)
         own = where(
             p.overnight_care_beyond_claimant,
             overnight_care
             & ~joint_tenant_outside_hb_family(person, period)
-            & (~placed | benunit.project(qualifying)),
+            & (~placed | benunit.project(spare)),
             overnight_care & claimant,
         )
         others = others * p.overnight_care_beyond_claimant
@@ -94,6 +101,7 @@ class housing_benefit_LHA_additional_bedrooms(Variable):
                 carer.great_britain,
             )
             & qualifying
+            & spare
         )
         # Reg 13D(3B): two additional bedrooms where both apply.
         return 1.0 * overnight_room + 1.0 * carer_room

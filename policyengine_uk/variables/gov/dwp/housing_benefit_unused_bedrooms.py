@@ -1,6 +1,11 @@
 from policyengine_uk.model_api import *
 
 
+def has_spare_bedroom(benunit, period):
+    # Only an explicit zero rules out a room. The default (-1) is unknown.
+    return benunit.household("housing_benefit_unused_bedrooms", period) != 0
+
+
 class housing_benefit_unused_bedrooms(Variable):
     value_type = int
     entity = Household

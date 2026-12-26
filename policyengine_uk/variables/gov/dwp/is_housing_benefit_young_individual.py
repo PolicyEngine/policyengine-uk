@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit_unused_bedrooms import (
+    has_spare_bedroom,
+)
 
 
 class is_housing_benefit_young_individual(Variable):
@@ -47,6 +50,6 @@ class is_housing_benefit_young_individual(Variable):
             benunit("is_housing_benefit_single_claimant", period)
             & (benunit("eldest_claimant_or_partner_age", period) < threshold)
             & ~requires_overnight_care
-            & ~carer_exempt
+            & ~(carer_exempt & has_spare_bedroom(benunit, period))
             & ~benunit("has_other_housing_benefit_shared_rate_exemption", period)
         )

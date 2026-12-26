@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit_unused_bedrooms import (
+    has_spare_bedroom,
+)
 
 
 class is_housing_benefit_qualifying_parent_or_carer(Variable):
@@ -42,7 +45,6 @@ class is_housing_benefit_qualifying_parent_or_carer(Variable):
         )
         # The opening words need a bedroom "additional to those used by the
         # persons who occupy the dwelling".
-        unused = benunit.household("housing_benefit_unused_bedrooms", period)
-        # The default (-1) preserves qualification when use is unknown.
-        spare_bedroom = unused != 0
-        return benunit.any(placed | between_placements) & spare_bedroom
+        return benunit.any(placed | between_placements) & has_spare_bedroom(
+            benunit, period
+        )
