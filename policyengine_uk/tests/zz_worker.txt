@@ -1,0 +1,90 @@
+"""Throwaway: made-up homes, one year, saved for the comparison. argv: year out"""
+import sys, warnings
+from datetime import date
+import numpy as np
+warnings.filterwarnings("ignore")
+import policyengine_uk
+from policyengine_uk import Simulation
+year, out = int(sys.argv[1]), sys.argv[2]
+rng = np.random.default_rng(3688 + year)
+REG = ["LONDON","NORTH_EAST","SOUTH_WEST","EAST_MIDLANDS","SCOTLAND","WALES","NORTHERN_IRELAND"]
+Y = lambda d: {k: {year: v} for k, v in d.items()}
+people, units, homes, kids, route, entered = {}, {}, {}, [], [], []
+def award(age, region):
+    if age < 16:
+        o = [dict(dla_sc_category="LOWER"), dict(dla_sc_category="MIDDLE"), dict(dla_sc_category="HIGHER", dla_m_category="HIGHER"), dict(dla_m_category="LOWER")]
+        if region == "SCOTLAND" and year >= 2021: o += [dict(cdp_care_category="MIDDLE", has_transferred_to_cdp=True)] * 3
+    else:
+        o = [dict(pip_dl_category="STANDARD"), dict(pip_m_category="ENHANCED"), dict(pip_dl_category="ENHANCED", pip_m_category="STANDARD"), dict(armed_forces_independence_payment=9_000.0)]
+        if region == "SCOTLAND" and year >= 2022: o += [dict(adp_daily_living_category="STANDARD", has_transferred_to_adp=True)] * 3
+    return dict(o[int(rng.integers(len(o)))])
+def kid(region):
+    born = date(year - int(rng.integers(0, 18)), int(rng.integers(1, 13)), int(rng.integers(1, 29)))
+    if born > date(year, 10, 6): born = born.replace(year=year - 1)
+    age = max(year - born.year - ((10, 6) < (born.month, born.day)), 0)
+    d = dict(age=age, childcare_expenses=float(rng.choice([0, 900, 3_650, 6_000, 12_000, 30_000])))
+    if rng.random() < .85: d["date_of_birth"] = int(born.strftime("%Y%m%d"))
+    r, x = "none", rng.random()
+    if x < .2: d.update(award(age, region)); r = "award only"
+    elif x < .26: d.update(award(age, region)); d["is_disabled_for_benefits"] = True; r = "award and flag"
+    elif x < .3: d["is_disabled_for_benefits"] = True; r = "flag"
+    elif x < .34: d["is_blind"] = True; r = "blind"
+    return d, r
+def adult(kind, region):
+    d = dict(age=int(rng.integers(19, 60)), hours_worked=float(rng.choice([0, 900, 1_900])))
+    pay = float(rng.choice([0, 4_000, 9_000, 12_000, 15_000, 25_000, 40_000, 60_000, 99_000, 101_000, 130_000], p=[.05, .05, .05, .1, .15, .2, .15, .1, .05, .05, .05]))
+    if kind == "pensioner": d.update(age=int(rng.integers(67, 90)), state_pension=float(rng.integers(3_000, 11_000)), private_pension_income=float(rng.choice([0, 5_000, 20_000]))); pay = 0.0
+    if kind == "self": d["self_employment_income"] = pay
+    elif kind == "loss": d.update(self_employment_income=0.0, trading_loss=float(rng.integers(1_000, 20_000)), employment_income=pay)
+    else: d["employment_income"] = pay
+    if rng.random() < .3: d["savings_interest_income"] = float(rng.integers(0, 9_000))
+    if rng.random() < .15: d["dividend_income"] = float(rng.integers(0, 9_000))
+    if rng.random() < .1: d.update(award(30, region))
+    return d
+H = 45
+for h in range(H):
+    mem = []; region = REG[int(rng.choice(7, p=[.2, .1, .15, .1, .2, .1, .15]))]
+    for b in range(1 + (rng.random() < .3)):
+        kind = str(rng.choice(["work", "work", "work", "self", "loss", "pensioner"]))
+        unit = [adult(kind, region)]
+        if rng.random() < .5: unit.append(adult(kind if kind == "pensioner" else "work", region))
+        n = 0 if kind == "pensioner" and rng.random() < .7 else int(rng.integers(0 if b else 1, 4))
+        for a in unit: a["is_claimant_or_partner"] = True; a["is_parent"] = bool(n)
+        ks = [kid(region) for _ in range(n)]
+        for k, _ in ks: k["is_parent"] = False; k["is_claimant_or_partner"] = False
+        rs = ["adult"] * len(unit) + [r for _, r in ks]; names = []
+        for i, d in enumerate(unit + [k for k, _ in ks]):
+            nm = f"p{h}_{b}_{i}"; people[nm] = Y(d); names.append(nm); kids.append(i >= len(unit)); route.append(rs[i])
+        units[f"b{h}_{b}"] = dict(members=names, **Y(dict(would_claim_uc=bool(rng.random() < .5)))); entered.append(int(rng.integers(0, 5)))
+        mem += names
+        if b == 0 and rng.random() < .15:
+            nm = f"p{h}_g"; people[nm] = Y(dict(age=int(rng.integers(18, 30)), employment_income=float(rng.choice([0, 18_000])))); kids.append(False); route.append("adult")
+            units[f"b{h}_g"] = dict(members=[nm]); entered.append(int(rng.integers(0, 5))); mem.append(nm)
+    homes[f"h{h}"] = dict(members=mem, **Y(dict(region=region, savings=float(rng.choice([0, 0, 5_000, 12_000, 40_000])), rent=float(rng.choice([0, 6_000, 12_000])))))
+SOME = ["tax_free_childcare", "universal_credit", "household_net_income", "tax_free_childcare_child_share_of_year", "tax_free_childcare_eligible", "tax_free_childcare_eligible_declaration_periods", "gov_spending", "gov_balance"]
+P_ = "tax_free_childcare_eligible_declaration_periods"
+res = {}
+for sc in ("none", "periods"):
+    un = units if sc == "none" else {k: dict(v, **{P_: {year: e}}) for (k, v), e in zip(units.items(), entered)}
+    sim = Simulation(situation=dict(people=people, benunits=un, households=homes))
+    want = SOME
+    if sc == "none":
+        base = sim
+        want = SOME + sorted(v for v, x in sim.tax_benefit_system.variables.items() if v not in SOME and str(x.definition_period).lower().endswith(("year", "month")))
+    bad = []
+    for v in want:
+        try: a = np.asarray(sim.calculate(v, year))
+        except Exception as e: bad.append(f"{v}:{type(e).__name__}"); continue
+        res[f"{sc}|{v}"] = a.astype("S40") if a.dtype.kind in "OUS" else a
+    if sc == "none": res["failed"] = np.array(bad or ["-"]); res["asked"] = np.array(len(want))
+from policyengine_uk.utils.dates import birth_day
+from policyengine_core.periods import period
+P = base.get_variable_population("age"); PD = period(str(year))
+res["born"] = birth_day(P, PD); res["kids"] = np.array(kids); res["route"] = np.array(route); res["entered"] = np.array(entered)
+res["unit"] = np.array([list(units).index("b" + (n[1:].rsplit("_", 1)[0] if not n.endswith("_g") else n[1:])) for n in people])
+res["home"] = np.array([int(n[1:].split("_")[0]) for n in people]); res["names"] = np.array(list(people))
+res["country"] = np.array([list(homes.values())[i]["region"][year] for i in res["home"]])
+res["paid"] = sum((np.asarray(base.calculate(v, year)) > 0) for v in ("dla", "pip", "armed_forces_independence_payment", "child_disability_payment", "adult_disability_payment")) > 0
+for v in ("is_disabled_for_benefits", "is_blind", "childcare_expenses", "age"): res[v] = np.asarray(base.calculate(v, year))
+res["homes"] = np.array(H)
+np.savez(out, **res); print(policyengine_uk.__file__)
