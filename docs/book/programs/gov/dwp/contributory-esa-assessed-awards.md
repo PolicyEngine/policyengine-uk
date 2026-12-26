@@ -15,9 +15,16 @@ dataset supplies these facts, so population results use reported amounts.
 | `esa_contrib_assessed_assessment_phase_weeks` | Whole weeks payable in the assessment phase. | `0` |
 | `esa_contrib_assessed_weekly_pension` | Weekly pension payments that can reduce the award. | `0` |
 
-Enter the weeks for each year: a year without its own weeks pays nothing. An
-award outside the support group lasts at most 365 days, counted across years, so
-leave out weeks past that. The model pays at most 52 weeks in a year.
+Enter payable weeks for each year. A year without its own weeks pays nothing.
+The model pays at most 52 weeks in a year. Count the 365 days across years
+for the same pair of contribution years. Leave out days in the support group,
+other days entitled to the support component and assessment days immediately
+followed by either. For example, 13 assessment weeks followed immediately by
+the support group leave all 52 later work-related weeks available. In 2025-26
+that is £4,786.60 at £92.05 a week. Entering 39 weeks loses £1,196.65.
+A new period can start if both contribution conditions are met again and the
+second condition uses a pair including a year later than the previous pair's
+last year (Welfare Reform Act 2007 section 1A(3) and (5)).
 
 ## An example
 
@@ -99,7 +106,7 @@ reduce, net income can be further from the law than with the switch off.
 
 Some facts need their own input:
 
-- The work-related activity group's payments stop after 365 days, but limited
+- When the 365 counted days run out, limited
   capability for work can go on. Set `uc_limited_capability_for_work` if the
   weeks left to enter are fewer than 26.
 - Housing Benefit does not read the group for its main-phase personal allowance.
