@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import stored_as_input
 from policyengine_uk.utils.disability_awards import positive_award
 
 
@@ -33,7 +34,7 @@ def has_limited_capability_for_work(person, period):
 
 
 def limited_capability_rules_out_disability_premium(
-    person, period, applicant, bars_alone=False
+    person, period, applicant, assessment, bars_alone=False
 ):
     """Whether limited capability for work rules the premium out for a
     member's family.
@@ -46,9 +47,10 @@ def limited_capability_rules_out_disability_premium(
     people who make the claim, and ``bars_alone`` those whose limited capability
     is enough by itself."""
     limited_capability = has_limited_capability_for_work(person, period)
-    return ~person.benunit.any(applicant & ~limited_capability) | person.benunit.any(
-        bars_alone & limited_capability
-    )
+    barred = person.benunit(assessment, period)
+    if not stored_as_input(person.benunit, assessment, period):
+        barred = barred | ~person.benunit.any(applicant & ~limited_capability)
+    return barred | person.benunit.any(bars_alone & limited_capability)
 
 
 def meets_legacy_disability_premium_condition(
@@ -60,15 +62,17 @@ def meets_legacy_disability_premium_condition(
     a listed benefit or blindness, whether or not the generic disability input
     is set, unless limited capability for work rules the premium out. The generic
     input and the two Scottish payments still count at any age and whatever the
-    capability for work, in every scheme. Housing Benefit has an age limit for them too, but
-    Scotland's Council Tax Reduction, which shares this test, dropped its age
-    limit for the enhanced premium in June 2022 (S.S.I. 2022/161), so a limit
-    here needs a separate test for each scheme.
+    capability for work, in every scheme. The ordinary premium still tests
+    the award holder's age even in Scottish mixed-age couples, where SSI
+    2022/161 reg 3(4)(g) instead tests either partner's age.
 
     ``applicant`` marks who makes the claim, the claimant and partner unless
     given; see limited_capability_rules_out_disability_premium."""
     if applicant is None:
         applicant = person("is_claimant_or_partner", period)
+        assessment = "housing_benefit_claimant_has_limited_capability_for_work"
+    else:
+        assessment = "council_tax_reduction_applicant_has_limited_capability_for_work"
     under_age = ~person("has_attained_state_pension_credit_qualifying_age", period)
     return (
         person("is_disabled_for_benefits", period)
@@ -78,7 +82,7 @@ def meets_legacy_disability_premium_condition(
             has_award_for_legacy_disability_premium(person, period, parameters)
             & under_age
             & ~limited_capability_rules_out_disability_premium(
-                person, period, applicant, bars_alone
+                person, period, applicant, assessment, bars_alone
             )
         )
     )

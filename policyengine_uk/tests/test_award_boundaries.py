@@ -5,6 +5,35 @@ import pytest
 from policyengine_uk import Simulation
 
 
+PIP = {"age": 40, "pip_m_category": "STANDARD"}
+
+
+@pytest.mark.parametrize(
+    "couple,base,weekly", [(False, 2429.59, 44.85), (True, 4275.07, 64)]
+)
+@pytest.mark.parametrize("barred", [True, False])
+def test_welsh_claimant(couple, base, weekly, barred):
+    # Sch 3 para 13(9). The taper is 65% of the applicable amount change.
+    people = [dict(PIP, private_pension_income=12000, housing_benefit_reported=1)]
+    if couple:
+        people.append({"age": 40})
+    sim = family(
+        2026,
+        "WALES",
+        people,
+        7000,
+        would_claim_uc=False,
+        housing_benefit_claimant_has_limited_capability_for_work=barred,
+        council_tax_reduction_applicant_has_limited_capability_for_work=not barred,
+    )
+    assert sim.calculate("housing_benefit", 2026)[0] == pytest.approx(
+        base + (0 if barred else weekly * 52 * 0.65), abs=0.02
+    )
+    assert sim.calculate("council_tax_reduction_working_age_adult_premiums", 2026)[
+        0
+    ] == pytest.approx(weekly * 52 if barred else 0, abs=0.02)
+
+
 def family(year, region, people, rent=0, **claims):
     def inputs(fields):
         return {key: {year: value} for key, value in fields.items()}

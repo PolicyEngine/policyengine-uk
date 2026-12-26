@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
+    ctr_disability_premium,
+)
 from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_legacy_benefits import (
     meets_legacy_disability_premium_condition,
 )
@@ -76,6 +79,10 @@ class council_tax_reduction_premiums(Variable):
                 "council_tax_reduction_pensioner_child_disability_premiums", period
             ),
             benunit("working_age_benefits_premiums", period)
+            + (
+                ctr_disability_premium(benunit, period, parameters)
+                - benunit("disability_premium", period)
+            )
             + (
                 benunit("council_tax_reduction_severe_disability_premium", period)
                 - benunit("severe_disability_premium", period)

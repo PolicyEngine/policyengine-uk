@@ -11,6 +11,7 @@ Universal Credit follows its single or joint claimants.
 """
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import stored_as_input
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
     uses_pre_2022_scottish_ctr,
@@ -261,6 +262,43 @@ def _disability_benefit_stopped_in_hospital(benunit, period, parameters):
     )
 
 
+def ctr_disability_condition(benunit, period, parameters):
+    """Test the liable applicant independently of who claims Housing Benefit."""
+    person = benunit.members
+    family = working_age_applicant_or_partner(person, period)
+    bars_alone = False
+    # SSI 2022/271 reg 3(2)(c). As for other annual parameter changes,
+    # the April snapshot first includes 3 November 2022 in 2023-24.
+    scotland = parameters(period).gov.local_authorities.scotland.council_tax_reduction
+    if scotland.working_age.disability_premium_bars_partner_limited_capability:
+        bars_alone = person("is_uc_single_or_joint_claimant", period) & benunit.project(
+            is_scotland_scheme(benunit.household("country", period))
+            & benunit("council_tax_reduction_universal_credit_award", period)
+        )
+    return family & meets_legacy_disability_premium_condition(
+        person, period, parameters, possible_applicants(benunit, period), bars_alone
+    )
+
+
+def ctr_disability_premium(benunit, period, parameters):
+    """Retain an explicit premium override for the benefit unit."""
+    premium = benunit("disability_premium", period)
+    variable = benunit.simulation.tax_benefit_system.get_variable("disability_premium")
+    if variable.is_neutralized or stored_as_input(
+        benunit, "disability_premium", period
+    ):
+        return premium
+    p = parameters(period).gov.dwp.disability_premia
+    weekly = where(
+        working_age_couple(benunit, period), p.disability_couple, p.disability_single
+    )
+    return (
+        weekly
+        * WEEKS_IN_YEAR
+        * benunit.any(ctr_disability_condition(benunit, period, parameters))
+    )
+
+
 def working_age_adult_premium_conditions(benunit, period, parameters):
     """Whether the applicant's family qualifies for the disability, enhanced
     disability and severe disability premiums, and whether the severe
@@ -276,7 +314,7 @@ def working_age_adult_premium_conditions(benunit, period, parameters):
     hospital.
     """
     dwp = parameters(period).gov.dwp.disability_premia
-    disability = benunit("disability_premium", period) > 0
+    disability = ctr_disability_premium(benunit, period, parameters) > 0
     enhanced = benunit("council_tax_reduction_enhanced_disability_premium", period) > 0
     severe_weekly = (
         benunit("council_tax_reduction_severe_disability_premium", period)
@@ -312,36 +350,7 @@ def working_age_adult_premium_conditions(benunit, period, parameters):
         person("receives_severe_disability_premium_qualifying_benefit", period)
         & ~person("is_cared_for_by_carer_benefit_recipient", period)
     ) & (others_counted == 0)
-    head_disabled = head_has(
-        meets_legacy_disability_premium_condition(
-            person, period, parameters, applicant=head
-        )
-    )
-    # Scotland: limited capability for work of anyone the family's Universal
-    # Credit award is made to ends a premium that rests on a listed benefit,
-    # whichever of a couple applies (SSI 2021/249 Sch 1 para 12(8)(b)).
-    scotland = parameters(period).gov.local_authorities.scotland.council_tax_reduction
-    if scotland.working_age.disability_premium_bars_partner_limited_capability:
-        applicant = working_age_applicant_or_partner(person, period)
-
-        has_award = applicant & person("is_uc_single_or_joint_claimant", period)
-        has_award = has_award & benunit.project(
-            benunit("council_tax_reduction_universal_credit_award", period)
-        )
-
-        def qualifies(bars_alone):
-            return benunit.any(
-                applicant
-                & meets_legacy_disability_premium_condition(
-                    person, period, parameters, applicant, bars_alone
-                )
-            )
-
-        disability = disability & ~(
-            is_scotland_scheme(benunit.household("country", period))
-            & qualifies(False)
-            & ~qualifies(has_award)
-        )
+    head_disabled = head_has(ctr_disability_condition(benunit, period, parameters))
     return (
         where(head_applies_alone, head_disabled, disability)
         | _disability_benefit_stopped_in_hospital(benunit, period, parameters),
