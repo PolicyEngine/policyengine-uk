@@ -1,10 +1,15 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_pence, exact_weekly_pence
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
+    has_earned_income,
     non_dependant_weekly_deduction,
 )
 from policyengine_uk.variables.gov.dwp.support_for_mortgage_interest._qualifying_benefit import (
     LOANS_BEGAN,
+    on_pension_credit_route,
+)
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
+    is_full_time_student_non_dep,
 )
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
     _sum_of_rounded_shares,
@@ -19,6 +24,33 @@ from policyengine_uk.variables.household.income.pays_rent_to_householder import 
 
 # £1 billion. It keeps the sums below in whole pence for an endless debt.
 MOST_DEBT_IN_PENCE = 1e11
+
+
+def pension_credit_exempt(person, period, p):
+    """SPC Regs Sch. II para. 14(7). Operations alone do not exempt a child."""
+    uc_without_earnings = (
+        person("is_uc_assessed_claimant", period)
+        & (person.benunit("universal_credit_pre_benefit_cap", period) > 0)
+        & ~has_earned_income(person, period)
+    )
+    # Reg. 1(2) defines group membership by limited capability for work.
+    esa_without_component = person("is_on_income_related_esa", period) & ~person(
+        "esa_includes_support_component", period
+    )
+    under_25 = person("age", period) < p.income_related_benefit_age_limit
+    return (
+        is_full_time_student_non_dep(person, period)
+        | person("is_on_pension_credit", period)
+        | (
+            under_25
+            & (
+                person("is_on_income_support", period)
+                | person("is_on_income_based_jsa", period)
+                | esa_without_component
+                | uc_without_earnings
+            )
+        )
+    )
 
 
 def pays_the_owner(person, period):
@@ -46,8 +78,10 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
         "the home also has rent, the head's family is taken to be liable for "
         "it unless shares are entered.) Nil before 2018-19, when the loans "
         "began. The "
-        "weekly amounts, income bands and exemptions are Housing Benefit's: "
-        "these benefits have the same amounts and bands. The non-dependants are "
+        "weekly amounts and income bands are Housing Benefit's. Pension Credit "
+        "uses its own exemptions, including under-25s on income-related ESA "
+        "without a support component (esa_includes_support_component). "
+        "The non-dependants are "
         "the adults of the household outside the family, and adults in it who "
         "are not the claimant, their partner or a child or young person. "
         "Boarders and lodgers who pay on a "
@@ -105,13 +139,9 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
             ~lodging_family,
         )
         p = parameters(period).gov.dwp.housing_benefit.non_dep_deduction
-        charged = (
-            non_dependant
-            & (person("age", period) >= p.age_threshold)
-            & ~person("housing_benefit_non_dep_deduction_exempt", period)
-        )
+        chargeable = non_dependant & (person("age", period) >= p.age_threshold)
         weekly = non_dependant_weekly_deduction(person, period, parameters)
-        amounts = charged * exact_weekly_pence(weekly * WEEKS_IN_YEAR) / 100
+        base = chargeable * exact_weekly_pence(weekly * WEEKS_IN_YEAR) / 100
         # One deduction for a couple, the higher (IS Regs Sch. 3 para. 18(3)).
         first_of_couple = couple & (
             person.get_rank(
@@ -119,8 +149,6 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
             )
             == 0
         )
-        higher = benunit.project(benunit.max(amounts * couple))
-        amounts = where(couple, first_of_couple * higher, amounts)
         # Joint occupiers share each deduction by the housing costs that each of
         # them pays, to the nearest penny (para. 18(5)).
         debt = where(owes, min_(exact_pence(capital), MOST_DEBT_IN_PENCE), 0)
@@ -128,7 +156,10 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
 
         # A tenant shares liability only with those owners who also pay rent.
         # Other adults' deductions still use all the owners' debts.
-        def shares(amounts):
+        def shares(exempt):
+            amounts = base * ~exempt
+            higher = benunit.project(benunit.max(amounts * couple))
+            amounts = where(couple, first_of_couple * higher, amounts)
             result = _sum_of_rounded_shares(
                 benunit, [(amounts * ~tenant, debt, total_debt)]
             )
@@ -145,7 +176,13 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
                 )
             return result
 
-        deductions = shares(amounts)
+        # Choose the rule for the owner, not for the non-dependant.
+        pensioner = on_pension_credit_route(benunit, period)
+        deductions = where(
+            pensioner,
+            shares(pension_credit_exempt(person, period, p)),
+            shares(person("housing_benefit_non_dep_deduction_exempt", period)),
+        )
         # None if the claimant or partner is blind or gets a benefit such as
         # Attendance Allowance (para. 18(6)).
         exempt = benunit("housing_benefit_non_dep_deductions_claimant_exempt", period)

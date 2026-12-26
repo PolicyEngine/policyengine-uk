@@ -57,3 +57,36 @@ def test_joint_tenant_of_only_one_owner():
     assert loans([first, PC, worker], [["first", "pc", "worker"]]) == pytest.approx(
         [3660, 7320 - 52 * 131.45, 0], abs=0.001
     )
+
+
+@pytest.mark.parametrize("support", [False, True])
+def test_under_25_esa(support):
+    owner = ("owner", 75, 100_000, {}, {})
+    son = (
+        "son",
+        23,
+        0,
+        {"esa_income_reported": 3700, "esa_includes_support_component": support},
+        {"claimant_or_partner_esa_income": 3700, "esa_income": 3700},
+    )
+    assert loans([owner, son], [["owner", "son"]], 2025) == pytest.approx(
+        [3660 - (52 * 19.65 if support else 0), 0], abs=0.001
+    )
+
+
+@pytest.mark.parametrize("away", [False, True])
+def test_operations_do_not_exempt_a_normally_resident_son(away):
+    son = (
+        "son",
+        35,
+        0,
+        {
+            "employment_income": 40_000,
+            "weekly_hours": 40,
+            "is_away_on_armed_forces_operations": away,
+        },
+        {},
+    )
+    assert loans([PC, son], [["pc", "son"]]) == pytest.approx(
+        [7320 - 52 * 131.45, 0], abs=0.001
+    )
