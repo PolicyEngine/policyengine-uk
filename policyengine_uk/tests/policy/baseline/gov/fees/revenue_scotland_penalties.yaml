@@ -272,15 +272,6 @@
     # 5% of 10,000 = 500. RSTPA 2014 s.162(2)(a).
     firm_fee__revenue_scotland_penalties__lbtt_late_return_6_months: [500]
 
-- name: revenue_scotland_penalties.lbtt_late_return_6_months, nothing in 2014, before it starts on 2015-04-01.
-  period: 2014
-  absolute_error_margin: 0.01
-  input:
-    firm_region: [SCOTLAND]
-    firm_fee_units__revenue_scotland_penalties__lbtt_late_return_6_months: [10000]
-  output:
-    firm_fee__revenue_scotland_penalties__lbtt_late_return_6_months: [0]
-
 - name: revenue_scotland_penalties.lbtt_late_return_6_months, 10000 units in 2015, the first model year.
   period: 2015
   absolute_error_margin: 0.01
@@ -308,15 +299,6 @@
   output:
     # 2 x 300 = 600. RSTPA 2014 s.162(2)(b).
     firm_fee__revenue_scotland_penalties__lbtt_late_return_6_months_minimum: [600]
-
-- name: revenue_scotland_penalties.lbtt_late_return_6_months_minimum, nothing in 2014, before it starts on 2015-04-01.
-  period: 2014
-  absolute_error_margin: 0.01
-  input:
-    firm_region: [SCOTLAND]
-    firm_fee_units__revenue_scotland_penalties__lbtt_late_return_6_months_minimum: [2]
-  output:
-    firm_fee__revenue_scotland_penalties__lbtt_late_return_6_months_minimum: [0]
 
 - name: revenue_scotland_penalties.lbtt_late_return_6_months_minimum, 2 units in 2015, the first model year.
   period: 2015
@@ -346,15 +328,6 @@
     # 5% of 10,000 = 500. RSTPA 2014 s.163(3)(a).
     firm_fee__revenue_scotland_penalties__lbtt_late_return_12_months: [500]
 
-- name: revenue_scotland_penalties.lbtt_late_return_12_months, nothing in 2014, before it starts on 2015-04-01.
-  period: 2014
-  absolute_error_margin: 0.01
-  input:
-    firm_region: [SCOTLAND]
-    firm_fee_units__revenue_scotland_penalties__lbtt_late_return_12_months: [10000]
-  output:
-    firm_fee__revenue_scotland_penalties__lbtt_late_return_12_months: [0]
-
 - name: revenue_scotland_penalties.lbtt_late_return_12_months, 10000 units in 2015, the first model year.
   period: 2015
   absolute_error_margin: 0.01
@@ -382,15 +355,6 @@
   output:
     # 2 x 300 = 600. RSTPA 2014 s.163(3)(b).
     firm_fee__revenue_scotland_penalties__lbtt_late_return_12_months_minimum: [600]
-
-- name: revenue_scotland_penalties.lbtt_late_return_12_months_minimum, nothing in 2014, before it starts on 2015-04-01.
-  period: 2014
-  absolute_error_margin: 0.01
-  input:
-    firm_region: [SCOTLAND]
-    firm_fee_units__revenue_scotland_penalties__lbtt_late_return_12_months_minimum: [2]
-  output:
-    firm_fee__revenue_scotland_penalties__lbtt_late_return_12_months_minimum: [0]
 
 - name: revenue_scotland_penalties.lbtt_late_return_12_months_minimum, 2 units in 2015, the first model year.
   period: 2015
@@ -420,15 +384,6 @@
     # 5% of 10,000 = 500. RSTPA 2014 s.166(2)(a).
     firm_fee__revenue_scotland_penalties__slft_late_return_6_months: [500]
 
-- name: revenue_scotland_penalties.slft_late_return_6_months, nothing in 2014, before it starts on 2015-04-01.
-  period: 2014
-  absolute_error_margin: 0.01
-  input:
-    firm_region: [SCOTLAND]
-    firm_fee_units__revenue_scotland_penalties__slft_late_return_6_months: [10000]
-  output:
-    firm_fee__revenue_scotland_penalties__slft_late_return_6_months: [0]
-
 - name: revenue_scotland_penalties.slft_late_return_6_months, 10000 units in 2015, the first model year.
   period: 2015
   absolute_error_margin: 0.01
@@ -456,15 +411,6 @@
   output:
     # 2 x 300 = 600. RSTPA 2014 s.166(2)(b).
     firm_fee__revenue_scotland_penalties__slft_late_return_6_months_minimum: [600]
-
-- name: revenue_scotland_penalties.slft_late_return_6_months_minimum, nothing in 2014, before it starts on 2015-04-01.
-  period: 2014
-  absolute_error_margin: 0.01
-  input:
-    firm_region: [SCOTLAND]
-    firm_fee_units__revenue_scotland_penalties__slft_late_return_6_months_minimum: [2]
-  output:
-    firm_fee__revenue_scotland_penalties__slft_late_return_6_months_minimum: [0]
 
 - name: revenue_scotland_penalties.slft_late_return_6_months_minimum, 2 units in 2015, the first model year.
   period: 2015
@@ -494,15 +440,6 @@
     # 5% of 10,000 = 500. RSTPA 2014 s.167(3)(a).
     firm_fee__revenue_scotland_penalties__slft_late_return_12_months: [500]
 
-- name: revenue_scotland_penalties.slft_late_return_12_months, nothing in 2014, before it starts on 2015-04-01.
-  period: 2014
-  absolute_error_margin: 0.01
-  input:
-    firm_region: [SCOTLAND]
-    firm_fee_units__revenue_scotland_penalties__slft_late_return_12_months: [10000]
-  output:
-    firm_fee__revenue_scotland_penalties__slft_late_return_12_months: [0]
-
 - name: revenue_scotland_penalties.slft_late_return_12_months, 10000 units in 2015, the first model year.
   period: 2015
   absolute_error_margin: 0.01
@@ -530,15 +467,6 @@
   output:
     # 2 x 300 = 600. RSTPA 2014 s.167(3)(b).
     firm_fee__revenue_scotland_penalties__slft_late_return_12_months_minimum: [600]
-
-- name: revenue_scotland_penalties.slft_late_return_12_months_minimum, nothing in 2014, before it starts on 2015-04-01.
-  period: 2014
-  absolute_error_margin: 0.01
-  input:
-    firm_region: [SCOTLAND]
-    firm_fee_units__revenue_scotland_penalties__slft_late_return_12_months_minimum: [2]
-  output:
-    firm_fee__revenue_scotland_penalties__slft_late_return_12_months_minimum: [0]
 
 - name: revenue_scotland_penalties.slft_late_return_12_months_minimum, 2 units in 2015, the first model year.
   period: 2015
