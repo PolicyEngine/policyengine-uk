@@ -23,7 +23,7 @@ from policyengine_uk.variables.gov.hmrc.income_tax.charges.winter_fuel_payment_c
 # s. 193A(2)(b)(i): one measure of the relief leaves out the reduction for the
 # married couple's allowance (ITA 2007 Part 3 Chapter 3). The Marriage
 # Allowance is in Chapter 3A, which the section does not name, so it counts.
-EXCLUDED_REDUCTIONS = ("capped_mcad",)
+EXCLUDED_REDUCTIONS = ("capped_mcad", "community_investment_tax_relief")
 MARRIAGE_ALLOWANCE = "marriage_allowance_tax_reduction"
 # Choices the model makes from the tax position. They stay as made when tax is
 # worked out again without the contributions, except an election the person
@@ -46,6 +46,12 @@ def tax_reductions(person, period, excluded=()):
     if not names:
         return np.zeros(person.count)
     reductions = add_step_6_reductions(person, period, names)
+    if "community_investment_tax_relief" in excluded and "other_tax_credits" in names:
+        reductions = reductions - clip(
+            person("community_investment_tax_relief", period),
+            0,
+            max_(0, person("other_tax_credits", period)),
+        )
     if MARRIAGE_ALLOWANCE in names:
         # An election held as made skips the recipient's income conditions
         # (ITA 2007 s. 55B(2)), which the contributions can change.

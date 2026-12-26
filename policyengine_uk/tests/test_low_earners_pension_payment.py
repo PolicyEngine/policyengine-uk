@@ -393,3 +393,17 @@ def test_child_cannot_displace_parent_for_charge(children, expected):
     assert (
         simulate(2025, people, benunits=family).calculate(PAYMENT, 2025)[0] == expected
     )
+
+
+def test_only_community_investment_is_excluded_from_other_credits():
+    # £1,486 falls to £486. Excluding £1,486, £986 or £0 of the
+    # credit leaves £1,000, £986 or £0 saved respectively.
+    people = [
+        worker(
+            20_000, 5_000, other_tax_credits=1486, community_investment_tax_relief=part
+        )
+        for part in (1486, 986, 0)
+    ]
+    np.testing.assert_allclose(
+        simulate(2025, people).calculate(PAYMENT, 2025), [0, 14, 1000], atol=0.01
+    )
