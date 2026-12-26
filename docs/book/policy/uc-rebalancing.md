@@ -160,7 +160,7 @@ New claimants then get the uprated amount in 2028-29 and 2029-30, and every late
 
 The freeze reaches the element through parameter processing. A `Scenario(parameter_changes=...)` change and a `reform=` dictionary keyed by year (`reform={"gov.dwp.universal_credit.rebalancing.health_element_freeze": {"2028": False, "2029": False}}`) both re-run it, before any 2026-27 to 2029-30 health element is calculated. A `reform=` key naming a single day edits the annualised parameter on that day only and does not.
 
-Use a year or a `"start.stop"` key for any reform of the rebalancing. A single-day key is applied after the steps that build a simulation, so a 1 January key reaches only what is read later, on that day. It changes the new claimants' amount, and with `active` the health element, but not the protected amount, the standard allowance's uplift or who is a new claimant.
+Use a year or a `"start.stop"` key for any reform of the rebalancing. In a `reform=` dictionary, a single-day key is applied after the steps that build a simulation, so a 1 January key reaches only what is read later, on that day. It changes the new claimants' amount, and with `active` the health element, but not the protected amount, the standard allowance's uplift or who is a new claimant.
 
 ## Legislative reference
 

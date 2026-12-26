@@ -284,6 +284,24 @@ def test_a_change_after_construction_reaches_the_health_element(path, new_claima
         np.testing.assert_array_equal(after[year], at_construction[year])
 
 
+@pytest.mark.parametrize("key", ["2028-01-01", "2028"])
+@pytest.mark.parametrize(
+    "path,new_claimant",
+    [(PROTECTED_AMOUNT, False), (NEW_CLAIMANT_AMOUNT, True)],
+    ids=["protected", "new_claimant"],
+)
+def test_a_single_day_key_reaches_only_the_new_claimants_amount(
+    path, new_claimant, key
+):
+    """A ``reform=`` key for 1 January is applied after the steps that build a
+    simulation. A year key reaches both amounts."""
+    simulation = household_simulation(reform={path: {key: 300}})
+    simulation.set_input(STATUS, 2028, [new_claimant])
+    reached = new_claimant or key == "2028"
+    amount = 3_600 if reached else EXISTING[2028]
+    assert element(simulation, 2028) == pytest.approx([amount], abs=0.01)
+
+
 def test_a_scenario_modifier_reaches_the_health_element():
     def nobody_has_limited_capability(simulation):
         for year in YEARS:

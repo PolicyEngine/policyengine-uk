@@ -18,8 +18,8 @@ SECTION_4_LAST_YEAR = 2029
 # amount: from the first year of the rebalancing to the end of the data's
 # projection. Other code reads this
 # (for example to warn that a reform to elements.disabled.amount does not reach
-# these years' awards). Later years fall to the uc_LCWRA_element formula, which
-# pays every claimant the new-claimant amount.
+# these years' awards). In later years the uc_LCWRA_element formula pays every
+# claimant that single amount, which equals the new claimants'.
 REBALANCING_YEARS = range(FIRST_REBALANCING_YEAR, PROJECTION_END_YEAR + 1)
 
 
