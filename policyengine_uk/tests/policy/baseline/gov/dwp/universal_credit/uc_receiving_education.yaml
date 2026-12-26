@@ -715,7 +715,7 @@
         age: 30
         current_education: TERTIARY
         is_in_full_time_education: true
-        aa_category: LOWER
+        attendance_allowance: 3_988.40
         uc_limited_capability_for_work: true
     benunits:
       benunit:
