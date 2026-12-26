@@ -10,3 +10,4 @@ test_memberless_group_flags.py
 test_uc_first_reclaim.py
 test_state_pension_split_periods.py
 test_ni_coinciding_thresholds.py
+test_household_subset_current_law.py
