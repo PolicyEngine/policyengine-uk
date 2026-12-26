@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.income_tax import supplied_tax_input
+from policyengine_uk.utils.income_tax import (
+    age_allowance_affects_profit_tax,
+    supplied_tax_input,
+)
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
 
 DECISION = (
@@ -266,6 +269,28 @@ class pension_credit_employment_income_tax(Variable):
         return max_(0, benunit.sum(added * claimant_or_partner))
 
 
+def counted_tax_on_profit(person, period, traders):
+    """Remove profit without undoing the couple's Marriage Allowance election.
+
+    Use counted tax on both sides. The giver's tax on a pension remains
+    deductible under SPC reg 17(10)(a), but tax on excluded rent does not.
+    """
+    deduction = "legacy_means_test_deducted_income_tax"
+    election = "makes_marriage_allowance_election"
+    other = person_variable_with_inputs(
+        person.simulation,
+        period,
+        {
+            "self_employment_income": where(
+                traders, 0, person("self_employment_income", period)
+            ),
+            election: person(election, period),
+        },
+        deduction,
+    )
+    return person(deduction, period) - other
+
+
 class pension_credit_self_employment_income_tax(Variable):
     value_type = float
     entity = BenUnit
@@ -275,7 +300,9 @@ class pension_credit_self_employment_income_tax(Variable):
         "adds to their income tax before the winter fuel payment charge, "
         "beneath any employed earnings: the fall in "
         "their income tax without anyone's employed earnings when nobody has "
-        "self-employment income either, never negative. Pension Credit income "
+        "self-employment income either, never negative. For a 2015-16 age "
+        "allowance election, compare counted tax with and without profit "
+        "while keeping the election fixed. Pension Credit income "
         "replaces it with the notional tax of the Computation of Earnings "
         "Regulations 1996 reg. 14 (SPC Regs 2002 reg. 17(11)). " + DECISION
     )
@@ -289,4 +316,26 @@ class pension_credit_self_employment_income_tax(Variable):
             person, period, parameters, NO_EARNINGS
         )
         claimant_or_partner = person("is_claimant_or_partner", period)
+        if period.start.year == 2015:
+            traders = claimant_or_partner & (
+                person("self_employment_income", period) > 0
+            )
+            affected = benunit.any(
+                traders & age_allowance_affects_profit_tax(person, period, parameters)
+            ) & benunit.any(
+                claimant_or_partner
+                & person("makes_marriage_allowance_election", period)
+            )
+            if (
+                affected.any()
+                and supplied_tax_input(
+                    person, "legacy_means_test_deducted_income_tax", period
+                )
+                is None
+            ):
+                added = where(
+                    benunit.project(affected),
+                    counted_tax_on_profit(person, period, traders),
+                    added,
+                )
         return max_(0, benunit.sum(added * claimant_or_partner))

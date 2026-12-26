@@ -328,6 +328,8 @@ def test_profit_and_pension_tax_at_election(nation):
         "income_support_applicable_income",
     ):
         assert values(sim, name) == pytest.approx(expected, abs=0.01)
+    # SPC reg 17(10)(a) likewise keeps the giver's pension tax.
+    assert values(sim, "pension_credit_income") == pytest.approx(expected, abs=0.01)
     if nation == "ENGLAND":
         assert values(sim, "housing_benefit")[0] == pytest.approx(4352.54, abs=0.01)
 

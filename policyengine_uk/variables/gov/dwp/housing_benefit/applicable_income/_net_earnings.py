@@ -10,6 +10,7 @@ from policyengine_uk.utils.supplied_inputs import set_model_value
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     NO_EARNINGS,
     PRE_CHARGE_TAX,
+    counted_tax_on_profit,
     earnings_sources,
     person_variable_with_inputs,
 )
@@ -431,18 +432,10 @@ def legacy_applicable_income_tax(
         notional = income_tax.rates.uk.rates[0] * max_(
             0, profit - income_tax.allowances.personal_allowance.amount
         )
-        election = "makes_marriage_allowance_election"
-        other = person_variable_with_inputs(
-            person.simulation,
-            period,
-            {
-                "self_employment_income": where(traders, 0, profit),
-                election: person(election, period),
-            },
-            deduction,
-        )
         affected = members & person.benunit.any(traders) & ~use_report
-        profit_adjustment = where(affected, other - person(deduction, period), 0)
+        profit_adjustment = where(
+            affected, -counted_tax_on_profit(person, period, traders), 0
+        )
         notional_tax = benunit.sum(where(traders, notional, 0))
     # With estimates alone, a Step 7 charge can move between the two
     # partners, so floor only their combined deduction. The floor also stops
