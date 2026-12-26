@@ -292,3 +292,47 @@
     is_housing_benefit_qualifying_parent_or_carer: false
     is_housing_benefit_young_individual: false
     housing_benefit: 8975.20
+
+# Maidstone categories D and E, £276.16 and £356.71 x 52.
+- name: Without a report of sharing the two older sons use separate rooms
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &sons
+    people:
+      parent:
+        age: 40
+        is_household_head: true
+        housing_benefit_reported: 1
+        is_housing_benefit_approved_foster_parent_without_placement: true
+      elder: {age: 17, is_male: true, current_education: UPPER_SECONDARY}
+      younger: {age: 16, is_male: true, current_education: UPPER_SECONDARY}
+    benunits:
+      family: {members: [parent, elder, younger], claims_universal_credit: false}
+    households:
+      home: &three_rooms
+        <<: *flat
+        members: [parent, elder, younger]
+        num_bedrooms: 3
+  output:
+    housing_benefit: 14360.32
+
+- name: Two older sons sharing leave a bedroom for fostering
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *sons
+    households:
+      home:
+        <<: *three_rooms
+        housing_benefit_unused_bedrooms: 1
+  output:
+    housing_benefit: 18548.92
+
+- name: No unused bedroom overrides an inferred spare room
+  period: 2024
+  input:
+    <<: *single
+    num_bedrooms: 2
+    housing_benefit_unused_bedrooms: 0
+  output:
+    is_housing_benefit_qualifying_parent_or_carer: false

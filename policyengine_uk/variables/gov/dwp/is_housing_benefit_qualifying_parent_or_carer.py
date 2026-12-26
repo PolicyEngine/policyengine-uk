@@ -5,7 +5,7 @@ from policyengine_uk.variables.gov.dwp.LHA_allowed_bedrooms import child_bedroom
 def bedrooms_used_by_occupiers(benunit, period, placed):
     """The bedrooms the people in the dwelling use, for each family's claim.
 
-    Nobody records who sleeps where. This takes a couple to share a bedroom,
+    Without an assessed count, take a couple to share a bedroom,
     and children under 16 to share as the size criteria pair them (HB Regs
     2006 reg 13D(3)). Everyone else has their own. ``placed`` marks the
     children placed with the family itself, who don't occupy its dwelling
@@ -49,7 +49,8 @@ class is_housing_benefit_qualifying_parent_or_carer(Variable):
         "foster parent without a placement for at most 52 weeks "
         "(is_housing_benefit_approved_foster_parent_without_placement). "
         "Both routes require a bedroom beyond those the people in the "
-        "dwelling use. The model has no record of who sleeps where, so it "
+        "dwelling use. Enter housing_benefit_unused_bedrooms for either "
+        "route, including zero if none are spare. Otherwise the model "
         "takes a couple to share a bedroom, children under 16 to share as the "
         "size criteria pair them, and everyone else to have their own. A child "
         "placed with this family is left out, so the child's own bedroom "
@@ -84,5 +85,8 @@ class is_housing_benefit_qualifying_parent_or_carer(Variable):
         # persons who occupy the dwelling".
         bedrooms = benunit.household("num_bedrooms", period)
         used = bedrooms_used_by_occupiers(benunit, period, placed)
-        spare_bedroom = (bedrooms <= 0) | (bedrooms > used)
+        unused = benunit.household("housing_benefit_unused_bedrooms", period)
+        spare_bedroom = where(
+            unused >= 0, unused > 0, (bedrooms <= 0) | (bedrooms > used)
+        )
         return benunit.any(placed | between_placements) & spare_bedroom
