@@ -5,7 +5,11 @@ class uc_maximum_amount(Variable):
     value_type = float
     entity = BenUnit
     label = "maximum Universal Credit amount"
-    documentation = "This is your total entitlement, before reduction due to income."
+    documentation = (
+        "This is your total entitlement, before reduction due to income. In "
+        "2021-22 one of the twelve assessment periods is at the rates of "
+        "2020-21 (uc_april_rates_adjustment)."
+    )
     definition_period = YEAR
     unit = GBP
     defined_for = "is_uc_eligible"
@@ -17,4 +21,5 @@ class uc_maximum_amount(Variable):
         "uc_carer_element",
         "uc_housing_costs_element",
         "uc_childcare_element",
+        "uc_april_rates_adjustment",
     ]
