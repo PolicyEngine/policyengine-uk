@@ -1,0 +1,107 @@
+"""Throwaway: made-up homes for one kind of entry and one year. argv: kind year homes out"""
+import sys, warnings, json
+from datetime import date
+import numpy as np
+warnings.filterwarnings("ignore")
+import policyengine_uk
+from policyengine_uk import Simulation
+from policyengine_uk.programs import budget_variables
+kind, year, H, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
+SEED = {"none": 1, "q0": 2, "q1": 3, "q2": 4, "q4": 5, "flag": 6, "student": 7, "noclaim": 8, "scotland": 9, "y2022": 10, "y2023": 11, "mixed": 12, "student2": 13}[kind]
+rng = np.random.default_rng([90210, SEED, year])
+REG = ["LONDON", "NORTH_EAST", "SOUTH_WEST", "EAST_MIDLANDS", "SCOTLAND", "WALES", "NORTHERN_IRELAND"]
+Q = "tax_free_childcare_eligible_declaration_periods"
+people, units, homes, info = {}, {}, {}, []
+student_kind = kind.startswith("student")
+def pick(x, p=None): return x[int(rng.choice(len(x), p=p))]
+def benefit(age, region):
+    if age < 16:
+        o = [dict(dla_sc_category="LOWER"), dict(dla_sc_category="MIDDLE"), dict(dla_sc_category="HIGHER", dla_m_category="HIGHER"), dict(dla_m_category="LOWER")]
+        if region == "SCOTLAND" and year >= 2021: o += [dict(cdp_care_category="MIDDLE", has_transferred_to_cdp=True)] * 3
+    else:
+        o = [dict(pip_dl_category="STANDARD"), dict(pip_m_category="ENHANCED"), dict(pip_dl_category="ENHANCED", pip_m_category="STANDARD")]
+    return dict(pick(o))
+def kid(region):
+    born = date(year - int(rng.integers(0, 17)), int(rng.integers(1, 13)), int(rng.integers(1, 29)))
+    if born > date(year, 10, 6): born = born.replace(year=year - 1)
+    age = max(year - born.year - ((10, 6) < (born.month, born.day)), 0)
+    d = dict(age=age, date_of_birth=int(born.strftime("%Y%m%d")), childcare_expenses=float(np.round(pick([0, 1, 1, 1, 2]) * rng.uniform(500, 20_000))), is_parent=False, is_claimant_or_partner=False, employment_income=0.0)
+    if rng.random() < .45:
+        d.update(benefit(age, region))
+        if kind == "flag" or rng.random() < .1: d["is_disabled_for_benefits"] = True
+    elif kind == "flag" and rng.random() < .3: d["is_disabled_for_benefits"] = True
+    if rng.random() < .08: d["would_claim_scp"] = False
+    return d
+def adult(region, first, both):
+    x = rng.random(); top = 45_000 if both else 80_000
+    d = dict(age=int(rng.integers(20, 60)), hours_worked=float(pick([0, 1_000, 1_900], [.1, .2, .7])), is_claimant_or_partner=True)
+    pay = float(np.round(rng.uniform(8_000, top)))
+    if not first and rng.random() < .2: pay = 0.0
+    if x < .1: d["self_employment_income"] = pay
+    elif x < .16: d.update(self_employment_income=0.0, trading_loss=float(rng.integers(1_000, 20_000)), employment_income=pay)
+    else: d["employment_income"] = pay
+    if rng.random() < .15: d["savings_interest_income"] = float(rng.integers(0, 3_000))
+    if rng.random() < .08: d["dividend_income"] = float(rng.integers(0, 5_000))
+    if rng.random() < .06: d.update(benefit(30, region))
+    stu = student_kind and first or rng.random() < .04
+    d["childcare_grant_full_time_student"] = bool(stu)
+    if stu: d["childcare_grant_student_finance_eligible"] = True
+    if stu and student_kind: 
+        pay = float(np.round(rng.uniform(8_000, 45_000)))
+        for k in ("employment_income", "self_employment_income"):
+            if d.get(k): d[k] = pay
+    return d
+for h in range(H):
+    region = "SCOTLAND" if kind == "scotland" else "LONDON" if student_kind and rng.random() < .5 else pick(REG, [.2, .1, .15, .1, .2, .1, .15])
+    mem = []
+    for b in range(1 + (rng.random() < .15)):
+        both = rng.random() < .5
+        unit = [adult(region, True, both)] + ([adult(region, False, both)] if both else [])
+        ks = [kid(region) for _ in range(int(rng.integers(1, 4)))]
+        for a in unit: a["is_parent"] = True
+        names = []
+        for i, d in enumerate(unit + ks):
+            n = f"p{h}_{b}_{i}"; people[n] = d; names.append(n)
+        u = dict(would_claim_uc=bool(kind != "noclaim" and rng.random() < .93))
+        if kind == "noclaim" and rng.random() < .5: u["uc_childcare_element"] = 0.0
+        if rng.random() < (.5 if student_kind else .12): u["would_claim_uc_childcare"] = False
+        if kind in ("q0", "q1", "q2", "q4"): u[Q] = int(kind[1])
+        elif kind in ("student2", "mixed"): u[Q] = int(rng.integers(0, 5))
+        units[f"b{h}_{b}"] = dict(members=names, **{k: {year: v} for k, v in u.items()}); mem += names
+    x = rng.random()
+    if x < .1:
+        n = f"p{h}_g"; people[n] = dict(age=int(rng.integers(19, 30)), employment_income=float(pick([0, 18_000]))); units[f"b{h}_g"] = dict(members=[n]); mem.append(n)
+    elif x < .18:
+        n = f"p{h}_o"; people[n] = dict(age=int(rng.integers(68, 88)), state_pension=float(rng.integers(3_000, 11_000)), private_pension_income=float(pick([0, 9_000]))); units[f"b{h}_o"] = dict(members=[n]); mem.append(n)
+    hh = dict(region=region, savings=float(pick([0, 0, 0, 3_000, 9_000, 14_000, 20_000])))
+    if rng.random() < .6: hh.update(rent=float(np.round(rng.uniform(4_000, 24_000))), tenure_type="RENT_PRIVATELY")
+    if rng.random() < .7: hh["council_tax"] = float(np.round(rng.uniform(900, 2_600)))
+    homes[f"h{h}"] = dict(members=mem, **{k: {year: v} for k, v in hh.items()})
+def run(extra=None):
+    un = {k: dict(v, **{a: {year: b} for a, b in (extra or {}).items()}) for k, v in units.items()}
+    return Simulation(situation=dict(people={n: {k: {year: v} for k, v in d.items()} for n, d in people.items()}, benunits=un, households=homes))
+CH = "forgoes_universal_credit_for_tax_free_childcare"
+NAMES = ["household_net_income", "hbai_household_net_income", "warm_home_discount", "income_tax", "uc_deductions", CH] + budget_variables("benefit")
+res = {}
+sim = run()
+for v in NAMES: res[v] = np.asarray(sim.calculate(v, year, map_to="household"), dtype=float)
+members = np.asarray(sim.populations["household"].members_entity_id)
+res["home_of"] = members
+for v in ("tax_free_childcare", "childcare_grant", "dla", "pip", "child_disability_payment", "adult_disability_payment", "is_disabled_for_benefits"): res["p|" + v] = np.asarray(sim.calculate(v, year), dtype=float)
+unit_home = sim.populations["benunit"].value_from_first_person(members)
+for v in ("uc_childcare_element", CH, Q): res["u|" + v] = np.asarray(sim.calculate(v, year), dtype=float)
+res["unit_of"] = np.asarray(sim.populations["benunit"].members_entity_id)
+if len(sys.argv) > 5:
+    if sys.argv[5] == "all":
+        for v, x in sorted(sim.tax_benefit_system.variables.items()):
+            if "all|" + v in res or not str(x.definition_period).lower().endswith("year"): continue
+            try: a = np.asarray(sim.calculate(v, year))
+            except Exception: continue
+            res["all|" + v] = a.astype("S40") if a.dtype.kind in "OUS" else a
+    for tag, extra in (("claims", {CH: False}), ("forgoes", {CH: True}), ("notfc", {"would_claim_tfc": False})):
+        other = run(extra)
+        for v in ["household_net_income", "childcare_grant", "uc_deductions"] + ([x for x in NAMES] if tag != "notfc" else []): res[f"{tag}|{v}"] = np.asarray(other.calculate(v, year, map_to="household"), dtype=float)
+res["inputs"] = np.array([json.dumps(dict(home={k: v for k, v in homes[f"h{h}"].items() if k != "members"}, families=[dict({k: v for k, v in units[u].items() if k != "members"}, people=[people[m] for m in units[u]["members"]]) for u in units if u.split("_")[0] == f"b{h}"]), default=str).replace(f'{{"{year}": ', "").replace("}", "") for h in range(H)])
+res["student"] = np.array([any(people[m].get("childcare_grant_full_time_student") for m in homes[f"h{h}"]["members"]) for h in range(H)])
+res["claims_uc"] = np.array([any(units[u].get("would_claim_uc", {year: True})[year] for u in units if u.split("_")[0] == f"b{h}" and u.split("_")[1] in "01") for h in range(H)])
+np.savez(out, **res); print(policyengine_uk.__file__)

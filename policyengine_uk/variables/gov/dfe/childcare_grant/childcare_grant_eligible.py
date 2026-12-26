@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dfe.childcare_grant._tax_free_childcare import (
+    share_of_year_under_tax_free_childcare,
+)
 
 
 class childcare_grant_eligible(Variable):
@@ -7,8 +10,12 @@ class childcare_grant_eligible(Variable):
     label = "Eligible for Childcare Grant"
     documentation = (
         "Whether the person is eligible for Childcare Grant under the England full-time undergraduate scheme. "
-        "This is a first-pass model using existing student-finance and childcare-support proxies."
+        "This is a first-pass model using existing student-finance and childcare-support proxies. "
+        "The Working Tax Credit and Universal Credit childcare elements and NHS support for childcare "
+        "end the grant for the year. Tax-Free Childcare ends it only for the part of the year that the "
+        "family's declarations cover, so it makes the person ineligible only if they cover the whole year."
     )
+    reference = "https://www.legislation.gov.uk/uksi/2011/1986/regulation/45"
     definition_period = YEAR
     defined_for = "would_claim_childcare_grant"
 
@@ -46,7 +53,9 @@ class childcare_grant_eligible(Variable):
             household_income < income_limit,
         )
 
-        tax_free_childcare = benunit.sum(benunit.members("tax_free_childcare", period))
+        under_tax_free_childcare = share_of_year_under_tax_free_childcare(
+            benunit, period, parameters
+        )
         wtc_childcare = benunit("WTC_childcare_element", period)
         uc_childcare = benunit("uc_childcare_element", period)
         nhs_childcare_support = benunit.any(
@@ -54,7 +63,7 @@ class childcare_grant_eligible(Variable):
         )
 
         has_incompatible_support = (
-            (tax_free_childcare > 0)
+            (under_tax_free_childcare >= 1)
             | (wtc_childcare > 0)
             | (uc_childcare > 0)
             | nhs_childcare_support
