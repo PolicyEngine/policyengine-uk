@@ -309,24 +309,6 @@ def test_core_builder_fresh_mid_month_calculation():
     _assert_july(sim, [True], [391.07], [119.82])
 
 
-@pytest.mark.parametrize("method", ["calculate", "calculate_add"])
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason=(
-        "Core 3.43.0 simulations/simulation.py:2480 reads July's cache key "
-        "and line 2986 subdivides sums from the first of July."
-    ),
-)
-def test_core_mid_month_calculation_after_july(method):
-    sim = _core_simulation()
-    for name in OUTPUTS:
-        sim.calculate(name, "2022-07")
-    calculate = getattr(sim, method)
-    results = [calculate(name, MID_MONTH)[0] for name in OUTPUTS]
-    assert results == [False, 0, 0]
-
-
 MIDS = pytest.mark.parametrize(
     "mid", [MID_MONTH, period(MID_MONTH)], ids=["string", "period"]
 )
@@ -346,45 +328,13 @@ def test_mid_month_get_array_cannot_return_july(mid):
                 sim.get_array(name, mid)
 
 
-@MIDS
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason=(
-        "Core 3.43.0 simulations/simulation.py:3433 reads the monthly key "
-        "from data_storage/in_memory_storage.py:207 without a formula."
-    ),
-)
-def test_core_mid_month_get_array_cannot_return_july(mid):
-    assert _core_simulation().get_array("uc_reclaim_earnings", mid) is None
-
-
-@pytest.mark.parametrize("route", ["axis", "scalar"])
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason=(
-        "Core 3.43.0 simulations/simulation_builder.py:618 drops the day "
-        "from the default before an axis or an undated amount uses it."
-    ),
-)
-def test_core_mid_month_default_cannot_supply_july(route):
+def test_core_mid_month_default_cannot_supply_july():
+    # Core 3.43.0 dropped the day from a mid-month default before an axis or
+    # an undated amount used it, so either supplied July. From 3.49.27 core
+    # refuses a default period that starts after the first.
     builder = SimulationBuilder()
-    builder.set_default_period(MID_MONTH)
-    history = _history()
-    earnings = history["uc_reclaim_earnings"]
-    del earnings["2022-07"]
-    if route == "scalar":
-        history["uc_reclaim_earnings"] = 0
-    situation = _situation(history)
-    if route == "axis":
-        situation["axes"] = [
-            [dict(name="uc_reclaim_earnings", min=0, max=500, count=2)]
-        ]
-    sim = builder.build_from_dict(CountryTaxBenefitSystem(), situation)
-    if route == "scalar":
-        sim.set_input("uc_reclaim_earnings", "2022-06", [earnings["2022-06"]])
-    assert not sim.calculate("uc_first_reclaim_supported", "2022-07").any()
+    with pytest.raises(ValueError, match="A month cannot start on 2022-07-15"):
+        builder.set_default_period(MID_MONTH)
 
 
 @pytest.mark.parametrize("value", [0, 500, None])
@@ -393,8 +343,8 @@ def test_core_mid_month_default_cannot_supply_july(route):
     "route", ["family", "flat", "axis", "default", "data frame", "set_input"]
 )
 def test_a_month_has_one_spelling(route, key, value):
-    # Core keeps inputs under the text supplied, so one household's second
-    # spelling could replace another household's amount.
+    # Core before 3.49.27 kept inputs under the text supplied, so one
+    # household's second spelling could replace another household's amount.
     name = "uc_reclaim_earnings"
     history = _history()
     history[name][key] = value
@@ -582,12 +532,19 @@ def test_mid_month_lookup_cannot_share_calendar_month_results(calendar_first):
                     sim.calculate(name, MID_MONTH)
 
 
-@pytest.mark.parametrize("route", ["flat", "set_input"])
-def test_mid_month_writes_cannot_replace_calendar_month_facts(route):
+@pytest.mark.parametrize(
+    ("route", "message"),
+    [
+        # From 3.49.27 core refuses to store the input before the model can.
+        pytest.param("flat", "anchored mid-month", id="flat"),
+        pytest.param("set_input", "one calendar month", id="set_input"),
+    ],
+)
+def test_mid_month_writes_cannot_replace_calendar_month_facts(route, message):
     name = "uc_reclaim_earnings"
     period = "month:2022-07-15"
     sim = _simulate(_history())
-    with pytest.raises(ValueError, match="one calendar month"):
+    with pytest.raises(ValueError, match=message):
         if route == "flat":
             Simulation(situation={name: {period: 500}})
         else:
