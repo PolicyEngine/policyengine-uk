@@ -465,6 +465,15 @@ def test_the_election_releases_its_branches(monkeypatch):
     # and its own results, until household net income is calculated.
     year = 2026
     simulation = Simulation(situation=situation(ELECTING_COUPLE, year))
+    # float32 drops this entry's fraction of a penny, so the simulation and
+    # its branches mark it (utils.entered_fractions).
+    employment_income = simulation.calculate("employment_income_before_lsr", year)
+    simulation.set_input(
+        "employment_income_before_lsr",
+        year,
+        np.asarray(employment_income, dtype=np.float64) + 0.001,
+    )
+    assert simulation._entered_fractions
     get_branch = type(simulation).get_branch
     made = []
 
@@ -485,6 +494,9 @@ def test_the_election_releases_its_branches(monkeypatch):
         assert not any(p._holders for p in branch.populations.values())
         assert not branch._fast_cache
         assert not getattr(branch, "_model_values", {})
+        assert not getattr(branch, "_entered_fractions", {})
+        assert len(branch.populations["household"].ids) == 0
+        assert branch.populations["household"].members_entity_id is None
     # The simulation keeps the values it calculated before branching.
     assert simulation.get_array("adjusted_net_income", year) is not None
 

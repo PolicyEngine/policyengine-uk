@@ -34,6 +34,7 @@ test_household_subset_current_law.py tests how a subset reads current law.
 import ast
 import inspect
 import re
+import weakref
 from pathlib import Path
 
 import numpy as np
@@ -665,6 +666,51 @@ def test_dropped_subset_releases_branch_arrays():
     assert np.array_equal(
         simulation.baseline.calculate("income_tax", 2026), expected_base
     )
+
+
+def arrays_of(simulation):
+    """Every array with an entry for each entity that ``simulation`` holds."""
+    held = [
+        *simulation.__dict__.get("_entered_fractions", {}).values(),
+        *simulation.__dict__.get("_model_values", {}).values(),
+    ]
+    for key, population in simulation.populations.items():
+        held.append(population.ids)
+        for holder in population._holders.values():
+            held += holder._memory_storage._arrays.values()
+        if key != "person":
+            held += [
+                population._members_entity_id,
+                population._members_role,
+                population._members_position,
+                population._ordered_members_map,
+            ]
+    return [array for array in held if isinstance(array, np.ndarray)]
+
+
+@pytest.mark.parametrize("copies", [1, 3])
+def test_a_dropped_subset_keeps_no_array(copies):
+    # policyengine-core keeps the branches a calculation makes until that
+    # calculation ends, so what a dropped one still holds adds up.
+    simulation = Simulation(situation=situation([COUPLE, EMPLOYED], 2026))
+    simulation.set_input(
+        "employment_income_before_lsr", 2026, np.array([20_000.001, 6_000.0, 30_000.0])
+    )
+    simulation.calculate("income_tax", 2026)
+    in_the_couple = np.array([True, True, False])
+    with household_subset(simulation, "test", in_the_couple, copies) as subset:
+        branch = subset.simulation
+        branch.calculate("income_tax", 2026)
+        # Read these, so that the branch holds them.
+        benunit = branch.populations["benunit"]
+        assert len(benunit.members_position) == len(benunit.ordered_members_map)
+        kept = [weakref.ref(array) for array in arrays_of(branch)]
+        assert branch._entered_fractions
+        assert len(kept) > 100
+        del subset, benunit
+    assert branch.branch_name == "test"
+    assert arrays_of(branch) == []
+    assert [array().shape for array in kept if array() is not None] == []
 
 
 def test_subset_falls_back_when_reported_benefit_inputs_present():
