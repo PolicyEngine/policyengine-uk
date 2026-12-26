@@ -186,6 +186,34 @@ LEGACY_INCOMES = (
 )
 
 
+@pytest.mark.parametrize("country, age", [("ENGLAND", 70), ("WALES", 40)])
+def test_signed_tax_is_independent_of_an_unrelated_carer(country, age):
+    tax = "income_tax_before_winter_fuel_payment_charge"
+    tenant = {
+        "age": age,
+        "care_hours": 0,
+        "state_pension": 0,
+        "employment_income": 200,
+        "private_pension_income": 15_000,
+        tax: -760,
+    }
+    home = {**COUNCIL_TENANT, "country": country, "rent": 9_000, "council_tax": 1_500}
+    scottish_carer = ([{"employment_income": 5_000, tax: 0}], NO_UC, {})
+    for others in ([], [scottish_carer]):
+        sim = simulate(2025, [([tenant], NO_UC, home), *others])
+        # Pay bears £200 / £15,200 of the £760 refund.
+        for benefit in ("housing_benefit", "council_tax_reduction"):
+            assert sim.calculate(f"{benefit}_net_earnings", 2025)[0] == 210
+        assert sim.calculate("housing_benefit_applicable_income", 2025)[0] == 14_990
+        if country == "ENGLAND":
+            assert sim.calculate("housing_benefit", 2025)[0] == pytest.approx(
+                6_932.48, abs=0.01
+            )
+            assert sim.calculate("council_tax_reduction", 2025)[0] == pytest.approx(
+                961.04, abs=0.01
+            )
+
+
 def test_means_tests_leave_out_the_supplement_and_its_tax():
     # Pension £15,000 and Carer's Allowance £81.90 × 52 = £4,258.80 in 2024-25.
     # Tax on those two: 19% of £2,306 and 20% of the next £4,382.80, £1,314.70.

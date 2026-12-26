@@ -543,7 +543,7 @@ def person_net_earnings(
     if supplement_beside_pay.any():
         # And the tax they add. Supplied tax keeps its amount, less that.
         added = person("legacy_means_test_uncounted_benefit_income_tax", period)
-        tax = max_(0, tax - added)
+        tax = where(supplement_beside_pay, max_(0, tax - added), tax)
     income_tax = tax * min_(earnings_share, 1)
     if use_reported_employment_tax:
         reported, use_report = _legacy_payroll_report(
