@@ -1,0 +1,170 @@
+description: Amounts for the family's children and young persons in the applicable amount of a working-age applicant without Universal Credit under Kingston upon Thames's Council Tax Reduction scheme.
+metadata:
+  label: Kingston upon Thames working-age Council Tax Reduction applicable amounts
+child_or_young_person:
+  description: Weekly amount for each child or young person in the family in Kingston upon Thames's working-age Council Tax Reduction scheme.
+  values:
+    # The council's texts for 2023-24 and 2024-25 print these amounts. The other
+    # years take the prescribed amounts, because every text from 2023-24 to 2026-27
+    # says that the council uprates its allowances and premiums with them. The
+    # working-age tables for 2025-26 and 2026-27 still print the 2024-25 amounts.
+    2015-04-01: 66.90
+    2020-04-01: 68.27
+    2021-04-01: 68.60
+    2022-04-01: 70.80
+    2023-04-01: 77.78
+    2024-04-01: 83.24
+    2025-04-01: 84.66
+    2026-04-01: 87.88
+  metadata:
+    label: Kingston upon Thames working-age CTR child or young person amount
+    unit: currency-GBP
+    period: week
+    uprating: gov.benefit_uprating_cpi
+    reference:
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2023, para. 26(1)(b) and Sch. 3 para. 3
+        href: &scheme_2023 https://www.kingston.gov.uk/sites/default/files/downloads/CTRS_2023_Final.pdf
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2024, para. 26(1)(b) and Sch. 3 para. 3
+        href: &scheme_2024 https://www.kingston.gov.uk/sites/default/files/downloads/Council_Tax_Reduction_Scheme_2024_2025.pdf
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2025, para. 26(1)(b) and Sch. 3 para. 3
+        href: &scheme_2025 https://www.kingston.gov.uk/sites/default/files/2025-04/Council_Tax_Reduction_Scheme_2025_26.pdf
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2026, para. 26(1)(b) and Sch. 3 para. 3
+        href: &scheme_2026 https://www.kingston.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%202026%20-%202027.pdf
+      - title: SI 2012/2885 Sch. 2 (the prescribed amounts for each year, the same as Housing Benefit)
+        href: &prescribed_amounts https://www.legislation.gov.uk/uksi/2012/2885/schedule/2
+child_limit:
+  description: Number of children and young persons whose amounts Kingston upon Thames includes in a working-age applicable amount, where a later one was born on or after the date in child_limit_born_from. The council applies the limit from 1 April 2017.
+  values:
+    2015-04-01: .inf
+    2017-04-01: 2
+  metadata:
+    label: Kingston upon Thames working-age CTR child limit
+    unit: child
+    period: year
+    reference:
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2023, para. 26(1)(b)(i)
+        href: *scheme_2023
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2024, para. 26(1)(b)(i)
+        href: *scheme_2024
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2025, para. 26(1)(b)(i)
+        href: *scheme_2025
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2026, para. 26(1)(b)(i)
+        href: *scheme_2026
+child_limit_born_from:
+  description: Kingston upon Thames limits the amounts only for a third or later child or young person born on or after this date, written as a YYYYMMDD number. The scheme says born after 1 April 2017.
+  values:
+    0001-01-01: 20170402
+  metadata:
+    label: Kingston upon Thames working-age CTR child limit first date of birth
+    unit: date
+    period: year
+    reference:
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2023, para. 26(1)(b)(i)
+        href: *scheme_2023
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2024, para. 26(1)(b)(i)
+        href: *scheme_2024
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2025, para. 26(1)(b)(i)
+        href: *scheme_2025
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2026, para. 26(1)(b)(i)
+        href: *scheme_2026
+disabled_child_premium:
+  description: Weekly disabled child premium for each child or young person who qualifies in Kingston upon Thames's working-age Council Tax Reduction scheme.
+  values:
+    2015-04-01: 60.06
+    2017-04-01: 60.90
+    2018-04-01: 62.86
+    2019-04-01: 64.19
+    2020-04-01: 65.52
+    2021-04-01: 65.94
+    2022-04-01: 68.04
+    2023-04-01: 74.69
+    2024-04-01: 80.01
+    2025-04-01: 81.37
+    2026-04-01: 84.46
+  metadata:
+    label: Kingston upon Thames working-age CTR disabled child premium
+    unit: currency-GBP
+    period: week
+    uprating: gov.benefit_uprating_cpi
+    reference:
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2023, Sch. 3 paras. 13 and 17
+        href: *scheme_2023
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2024, Sch. 3 paras. 13 and 17
+        href: *scheme_2024
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2025, Sch. 3 paras. 13 and 17
+        href: *scheme_2025
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2026, Sch. 3 paras. 13 and 17
+        href: *scheme_2026
+      - title: SI 2012/2885 Sch. 2 (the prescribed amounts for each year, the same as Housing Benefit)
+        href: *prescribed_amounts
+child_enhanced_disability_premium:
+  description: Weekly enhanced disability premium for each child or young person who qualifies in Kingston upon Thames's working-age Council Tax Reduction scheme.
+  values:
+    2015-04-01: 24.43
+    2017-04-01: 24.78
+    2018-04-01: 25.48
+    2019-04-01: 26.04
+    2020-04-01: 26.60
+    2021-04-01: 26.67
+    2022-04-01: 27.44
+    2023-04-01: 30.17
+    2024-04-01: 32.20
+    2025-04-01: 32.75
+    2026-04-01: 33.99
+  metadata:
+    label: Kingston upon Thames working-age CTR enhanced disability premium for a child or young person
+    unit: currency-GBP
+    period: week
+    uprating: gov.benefit_uprating_cpi
+    reference:
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2023, Sch. 3 paras. 12 and 17
+        href: *scheme_2023
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2024, Sch. 3 paras. 12 and 17
+        href: *scheme_2024
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2025, Sch. 3 paras. 12 and 17
+        href: *scheme_2025
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2026, Sch. 3 paras. 12 and 17
+        href: *scheme_2026
+      - title: SI 2012/2885 Sch. 2 (the prescribed amounts for each year, the same as Housing Benefit)
+        href: *prescribed_amounts
+child_enhanced_disability_premium_benefits:
+  description: Awards that qualify a child or young person for the enhanced disability premium in Kingston upon Thames's working-age Council Tax Reduction scheme, namely the highest rate of the care component of disability living allowance, or the daily living component of personal independence payment at either rate.
+  values:
+    # The council's texts for 2023-24 to 2026-27 print this list. The earlier
+    # years are assumed to have the same one.
+    2015-04-01:
+      - has_highest_dla_sc_award
+      - pip_dl
+  metadata:
+    label: Kingston upon Thames working-age CTR enhanced disability premium awards for a child or young person
+    unit: list
+    period: year
+    reference:
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2023, Sch. 3 para. 12(1)(b) and (c)
+        href: *scheme_2023
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2024, Sch. 3 para. 12(1)(b) and (c)
+        href: *scheme_2024
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2025, Sch. 3 para. 12(1)(b) and (c)
+        href: *scheme_2025
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2026, Sch. 3 para. 12(1)(b) and (c)
+        href: *scheme_2026
+family_premium:
+  description: Weekly family premium for a family with a child or young person in Kingston upon Thames's working-age Council Tax Reduction scheme. The council sets it at nil from 1 May 2016.
+  values:
+    2015-04-01: 17.45
+    2016-05-01: 0
+  metadata:
+    label: Kingston upon Thames working-age CTR family premium
+    unit: currency-GBP
+    period: week
+    reference:
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2023, Sch. 3 para. 4
+        href: *scheme_2023
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2024, Sch. 3 para. 4
+        href: *scheme_2024
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2025, Sch. 3 para. 4
+        href: *scheme_2025
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2026, Sch. 3 para. 4
+        href: *scheme_2026
+      - title: The Housing Benefit Regulations 2006, Sch. 3 para. 3 (the amount for 2015-16 and later)
+        href: &housing_benefit https://www.legislation.gov.uk/uksi/2006/213/schedule/3

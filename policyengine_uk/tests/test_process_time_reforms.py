@@ -32,7 +32,7 @@ triple lock rate and rounded to the nearest 5p, so the checks of 1 and 3
 compare them with ``uprated``, exactly.
 """
 
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
 
 import pytest
 from hypothesis import HealthCheck, given, settings
@@ -189,6 +189,26 @@ def test_the_state_pension_is_non_decreasing_in_the_minimum_rate(low, high):
     assert pensions[0] <= pensions[1]
 
 
+def earnings_element(simulation, april):
+    """What earnings add to an April's rise: to 2029, May to July growth the
+    year before; from 2030, the rise that keeps the pension's April 2029 value
+    relative to earnings, rounded up to 0.1 percentage points (Budget 2026,
+    Box 5A)."""
+
+    def earnings_growth(year):
+        return Decimal(repr(published(value(simulation, AWE, f"{year}-07-01"))))
+
+    if april < 2030:
+        return float(earnings_growth(april - 1))
+    earnings = pension = Decimal(1)
+    for year in range(2030, april + 1):
+        earnings *= 1 + earnings_growth(year - 1)
+        if year < april:
+            rise = value(simulation, TRIPLE_LOCK, f"{year}-01-01")
+            pension *= 1 + Decimal(repr(published(rise)))
+    return float((earnings / pension - 1).quantize(Decimal("0.001"), ROUND_CEILING))
+
+
 @PROPERTY_SETTINGS
 @given(
     rate=st.integers(-50, 200).map(lambda n: n / 1000 + 0.0003),
@@ -205,7 +225,7 @@ def test_earnings_growth_sets_the_next_aprils_triple_lock_by_its_rule(
     cpi = value(reformed, CPI_SEPTEMBER, f"{year}-09-01")
     expected = max(
         value(reformed, MINIMUM_RATE, f"{year + 1}-04-30"),
-        published(rate + gap),
+        earnings_element(reformed, year + 1),
         published(cpi),
     )
     assert value(reformed, TRIPLE_LOCK, f"{year + 1}-01-01") == pytest.approx(expected)

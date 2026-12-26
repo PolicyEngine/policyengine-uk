@@ -1,0 +1,11 @@
+description: Social Security Scotland accepts applications for the Best Start Grant Early Learning Payment from this date, written as YYYYMMDD.
+# Schedule 3 paragraph 1(a) refers to 25 April 2019, when the amending regulations
+# were made, but the schedule came into force on 29 April.
+values:
+  2019-04-06: 20190429
+metadata:
+  unit: date
+  label: Best Start Grant Early Learning Payment start date
+  reference:
+    - title: The Early Years Assistance (Best Start Grants) (Scotland) Amendment (No. 2) Regulations 2019, commencement of schedule 3
+      href: https://www.legislation.gov.uk/ssi/2019/157/regulation/2/made

@@ -159,7 +159,20 @@ cannot follow gets no bound either: a formula it does not list, such as the
 State Pension or a company car benefit, a relief the law caps, or a formula a
 reform replaces, whose amount stops matching the parts listed here. The
 function assumes entries in whole pence. An entry in fractions of a penny
-reads as an error and adds to the bound.
+reads as an error and adds to the bound, and gets no bound where float32 drops
+the fraction: pay of £40,200.001 is held as £40,200
+(``policyengine_uk.utils.entered_fractions``). Nor does an amount Core uprated
+from an earlier year.
+
+A formula the function does not list can also come out at nil because float32
+hid the last penny of it, as where payments for private use take all but a
+penny off a company car benefit. A nil car benefit counts as nil only where the
+amounts behind it leave no doubt (``_nil_is_certain``).
+
+Where the bound is under half the least excess, it also settles the other
+side. Income held over a limit by no more than the bound was entered at the
+limit: anyone entered over it sits further away. So the float64 test lets such
+a person pass (``c.rate_test_slack``).
 
 An entry is an amount with no formula, or any amount supplied as an input for
 the year: in a situation, a dataset or a YAML test, or through
@@ -313,6 +326,7 @@ import numpy as np
 from policyengine_core import periods
 from policyengine_core.parameters import get_parameter
 
+from policyengine_uk.utils.entered_fractions import entered_in_fractions
 from policyengine_uk.utils.income_tax import (
     CPS_FULL_TRANSFER,
     STATUTORY_MARRIAGE_ALLOWANCE_VARIABLES,
@@ -326,6 +340,7 @@ from policyengine_uk.utils.income_tax import (
     uses_welsh_income_tax,
     welsh_income_tax_scale,
 )
+from policyengine_uk.utils.company_car import share_of_year_available
 from policyengine_uk.utils.marriage_allowance import (
     marriage_allowance_rate_limits,
     meets_marriage_allowance_rate_test,
@@ -390,10 +405,10 @@ SUMS = {
         (),
     ),
     "taxable_property_income": (
-        ("property_income",),
+        ("property_income", "taxable_rent_a_room_income"),
         ("deductible_property_finance_costs", "property_allowance_deduction"),
         True,
-        ("taxable_rent_a_room_income",),
+        (),
     ),
     "taxable_savings_interest_income": (
         ("savings_interest_income", "other_investment_income"),
@@ -518,6 +533,9 @@ def _inputs(person, period, income_tax):
             & (partner_offer > 0)
             & person("would_claim_marriage_allowance", period)
         )
+    can_hide_an_excess, rate_test_slack = _hidden_excess(
+        person, period, income_tax, limits, earned_exclusions
+    )
     return dict(
         savings=savings,
         marriage_allowance_candidate=candidate,
@@ -540,9 +558,8 @@ def _inputs(person, period, income_tax):
             np.asarray(limits.savings_allowance, dtype=np.float64), savings.shape
         ),
         old_order_meets_rate_test=_old_order_meets_rate_test(person, period, limits),
-        can_hide_an_excess=_can_hide_an_excess(
-            person, period, income_tax, limits, earned_exclusions
-        ),
+        can_hide_an_excess=can_hide_an_excess,
+        rate_test_slack=rate_test_slack,
     )
 
 
@@ -675,20 +692,23 @@ def _build(inputs, income_tax):
     # or whose float32 error the model cannot bound under the least excess
     # (``_can_hide_an_excess``), the test keeps room below each limit, as
     # ``main``'s search does for everyone: income held at a limit may have
-    # been entered over it.
+    # been entered over it. For anyone whose float32 error the model bounds
+    # well under the least excess, income held over a limit by no more than
+    # that bound was entered at the limit (``_hidden_excess``).
+    slack = TIE + columns.get("rate_test_slack", zero)
     room = RATE_TEST_ROOM + RATE_TEST_ROOM_FRACTION * np.maximum(
         np.maximum(np.abs(non_savings_limit), np.abs(basic_rate_limit)),
         np.abs(c.non_savings_below_first + c.step_3_income),
     )
     c.rate_test_limits = SimpleNamespace(
         non_savings=np.where(
-            c.low_precision, non_savings_limit - room, non_savings_limit + TIE
+            c.low_precision, non_savings_limit - room, non_savings_limit + slack
         ),
         basic_rate=np.where(
-            c.low_precision, basic_rate_limit - room, basic_rate_limit + TIE
+            c.low_precision, basic_rate_limit - room, basic_rate_limit + slack
         ),
         starting=np.where(c.low_precision, c.starting_limit - room, c.starting_limit),
-        savings_allowance=c.rate_test_savings_allowance + TIE,
+        savings_allowance=c.rate_test_savings_allowance + slack,
     )
     return c
 
@@ -737,6 +757,37 @@ def _entry_error(amount):
     )
 
 
+def _nil_is_certain(person, period, income_tax, name):
+    """Whether a nil amount the model holds for the formula ``name`` is nil on
+    the amounts entered, not a penny or less that float32 rounding hid.
+
+    Only a formula that takes one amount off another can hide one. The
+    company car benefit takes payments for private use off the car's yearly
+    amount (ITEPA 2003 s. 144): it is nil for certain with no car, or where the
+    payments exceed that amount by more than float32 can move the two. Taxable
+    rent-a-room income takes a limit of thousands of pounds off receipts, where
+    float32 holds every penny. Pension and trade loss relief have rules of
+    their own in ``_held_error``."""
+    if name == "company_car_benefit":
+
+        def held(variable):
+            return np.maximum(0, np.asarray(person(variable, period), dtype=np.float64))
+
+        price = held("company_car_list_price")
+        payments = held("company_car_private_use_payments")
+        cap = income_tax.benefits_in_kind.company_car.capital_contribution_cap
+        contributions = np.minimum(held("company_car_capital_contributions"), cap)
+        before_payments = (
+            np.maximum(0, price - contributions)
+            * held("company_car_appropriate_percentage")
+            * share_of_year_available(person, period)
+        )
+        # Far more than the float32 rounding of the price and the payments.
+        margin = PENNY + 1e-6 * (price + payments)
+        return (price == 0) | (payments >= before_payments + margin)
+    return np.ones(person.count, dtype=bool)
+
+
 def _listed(person, period, variables):
     """The components an ``adds`` or ``subtracts`` attribute names, which can
     be a list or the path of a parameter that holds one."""
@@ -760,7 +811,9 @@ def _held_error(person, period, income_tax, name, known):
       supplied amount in place of the variable's formula or sum, so the
       function applies this rule before the rules below and reads none of the
       amounts that formula or sum would. A value the model stored itself
-      (``set_model_value``) is not supplied.
+      (``set_model_value``) is not supplied. An entry in fractions of a penny
+      that float32 drops gets no bound (``entered_in_fractions``), and nor
+      does an amount Core uprated from an entry for an earlier year.
     - A scalar parameter: nil. Its value is read at the period's start,
       without storage as a float32 variable. The sum that includes it still
       accounts for rounding when that sum is stored.
@@ -774,8 +827,9 @@ def _held_error(person, period, income_tax, name, known):
       whole loss. Pension relief: the bound of the contributions, where the
       relief is all of them. A capped relief gets no bound.
     - A variable in ``EXACT``: nil.
-    - Any other formula: nil where the amount is nil, and no bound elsewhere,
-      as for the State Pension or a company car benefit.
+    - Any other formula: nil where the amount is nil and float32 cannot have
+      hidden a penny of it (``_nil_is_certain``), and no bound elsewhere, as
+      for the State Pension or a company car benefit.
 
     ``known`` holds the bounds already worked out, by component name."""
     if name in known:
@@ -808,7 +862,9 @@ def _held_error(person, period, income_tax, name, known):
         # The model reads this amount as supplied and never works out its
         # parts, so neither does this function: a part can be a formula the
         # tax calculation would not otherwise run.
-        known[name] = _entry_error(held)
+        known[name] = np.where(
+            entered_in_fractions(person, name, period), np.inf, _entry_error(held)
+        )
         return known[name]
     plus, minus, floored, after = (), (), False, ()
     if name == "net_income_before_trade_loss_relief":
@@ -870,14 +926,27 @@ def _held_error(person, period, income_tax, name, known):
             read_part(part, error) for part in plus + minus + after
         )
     elif variable.is_input_variable():
-        bound = _entry_error(held)
+        # Not supplied for this year, so carried over from an earlier year's
+        # entry. Growth leaves an amount in fractions of a penny.
+        grown = getattr(variable, "uprating", None) is not None
+        bound = unless_nil(held, np.inf) if grown else _entry_error(held)
     else:
-        bound = unless_nil(held, np.inf)
+        bound = np.where(
+            (held == 0) & _nil_is_certain(person, period, income_tax, name),
+            0.0,
+            np.inf,
+        )
     known[name] = bound
     return bound
 
 
 def _can_hide_an_excess(person, period, income_tax, limits, earned_exclusions):
+    """People whose float32 error the model cannot bound under the least amount
+    the entries can sit over a limit (``_hidden_excess``)."""
+    return _hidden_excess(person, period, income_tax, limits, earned_exclusions)[0]
+
+
+def _hidden_excess(person, period, income_tax, limits, earned_exclusions):
     """People for whom float32 can have moved the amounts the Marriage
     Allowance rate test reads by as much as the least amount the entries can
     sit over a limit. For them income the model holds at a limit may have been
@@ -901,7 +970,13 @@ def _can_hide_an_excess(person, period, income_tax, limits, earned_exclusions):
     the limit between two pence, and income can then sit a quarter, a half or
     three quarters of a penny over it. So the function asks for the bound to
     stay below that least excess. An exclusion from earned income, which only
-    a reform gives, gets no bound."""
+    a reform gives, gets no bound.
+
+    The second value is the slack the float64 test allows over each limit. Say
+    the bound is ``b`` and the least excess ``e``. Income entered at a limit or
+    under it is held no more than ``b`` over it, and income entered over it is
+    held at least ``e - b`` over it. Where ``b`` is under half of ``e`` the two
+    never meet, so the slack is ``b``. It is nil elsewhere."""
     known = {}
     bound = sum(
         _held_error(person, period, income_tax, name, known)
@@ -933,7 +1008,8 @@ def _can_hide_an_excess(person, period, income_tax, limits, earned_exclusions):
             least_excess, (np.floor(pence + 1e-6) + 1 - pence) * PENNY
         )
     # TIE keeps the comparison clear of the slack the float64 test allows.
-    return bound > least_excess - 10 * TIE
+    least_excess = least_excess - 10 * TIE
+    return bound > least_excess, np.where(2 * bound < least_excess, bound, 0.0)
 
 
 def _non_savings_tax(c, income):
