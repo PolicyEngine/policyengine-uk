@@ -194,7 +194,7 @@ def payment_to(
         def where_no_relief(net_pay):
             return held_without_relief if net_pay is nil else held
 
-        def outcomes(net_pay, output, raised=0, **changes):
+        def outcomes(net_pay, output, raised=0, assumed_at_source=0, **changes):
             """``output`` with ``net_pay`` as the contributor's only deduction
             for pension contributions, and rate limits raised by ``raised``."""
             inputs = {
@@ -230,7 +230,7 @@ def payment_to(
             inputs["net_income"] = income_before_relief
             inputs["adjusted_net_income"] = where(
                 contributor,
-                income_before_relief - gift - net_pay - at_source,
+                income_before_relief - gift - net_pay - at_source - assumed_at_source,
                 person("adjusted_net_income", period),
             )
             values = person_variable_with_inputs(
@@ -274,13 +274,16 @@ def payment_to(
             person, period
         )
         if (contributor & named).any():
-            income, allowance, tax = outcomes(nil, rate_position, raised)
+            income, allowance, tax = outcomes(
+                nil, rate_position, raised, assumed_at_source=contributions
+            )
             extends = contributor & named & (income > basic_rate_limit + gift)
             if extends.any():
                 _, _, tax_extended = outcomes(
                     nil,
                     rate_position,
                     raised + contributions * extends,
+                    assumed_at_source=contributions,
                     personal_allowance=allowance,
                 )
                 relief_at_source = relief_at_source + where(
