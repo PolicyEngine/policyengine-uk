@@ -1,0 +1,47 @@
+- name: Case 1, each of two young people on an eligible disability award receives a payment.
+  period: 2026
+  input:
+    people:
+      person1: {age: 40}
+      person2: {age: 12, cdp_care_category: HIGHER}
+      person3: {age: 18, adp_daily_living_category: ENHANCED}
+      person4: {age: 10, cdp_care_category: MIDDLE}
+    benunits:
+      benunit: {members: [person1, person2, person3, person4]}
+    households:
+      household: {members: [person1, person2, person3, person4], region: SCOTLAND}
+  output:
+    child_winter_heating_payment: [0, 265.50, 265.50, 0]
+  absolute_error_margin: 0.01
+
+- name: Case 2, a young person turning 19 after the first day of the qualifying week can qualify.
+  period: 2026
+  input:
+    people:
+      person1: {age: 19, date_of_birth: 20070921, has_enhanced_adp_daily_living_award: true}
+      person2: {age: 19, date_of_birth: 20070922, has_enhanced_adp_daily_living_award: true}
+    benunits:
+      benunit: {members: [person1, person2]}
+    households:
+      household: {members: [person1, person2], region: SCOTLAND}
+  output:
+    child_winter_heating_payment: [0, 265.50]
+  absolute_error_margin: 0.01
+
+- name: Case 3, the highest rate of DLA care qualified for the first winter.
+  period: 2020
+  input:
+    region: SCOTLAND
+    age: 12
+    has_highest_dla_sc_award: true
+  output:
+    child_winter_heating_payment: 200
+
+- name: Case 4, the winter after launch included enhanced-rate PIP.
+  period: 2021
+  input:
+    region: SCOTLAND
+    age: 17
+    has_enhanced_pip_dl_award: true
+  output:
+    child_winter_heating_payment: 202

@@ -1,0 +1,9 @@
+description: Whether the model treats legacy award categories as Child Disability Payment by default.
+values:
+  0001-01-01: false
+  2025-04-01: true
+metadata:
+  label: Child Disability Payment legacy transfer complete
+  unit: bool
+  reference:
+    - href: https://www.socialsecurity.gov.scot/asset-storage/production/downloads/Child-Disability-Payment-statistics-to-31-March-2025-publication.pdf#page=18

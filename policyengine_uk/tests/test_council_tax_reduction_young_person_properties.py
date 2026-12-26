@@ -1,8 +1,16 @@
 """Each Council Tax Reduction scheme's own young person.
 
-Scotland's working-age scheme, from 1 April 2022, defines a young person as a
-Universal Credit qualifying young person (Council Tax Reduction (Scotland)
-Regulations 2021 reg. 6(1); UC Regs 2013 reg. 5). England, Wales and
+Scotland's working-age scheme, from 1 April 2022, defines a young person by
+the qualifying young person of UC Regs 2013 reg. 5 (Council Tax Reduction
+(Scotland) Regulations 2021 reg. 6(1)). For a person entitled to an existing
+benefit, the Secretary of State has reg. 5(5) apply as if it also named that
+benefit (SI 2014/1230 reg. 28(b)). Under Interpretation Act 1978 s. 20(2),
+which s. 23(1) applies to subordinate legislation, the model reads the
+Scottish reference to reg. 5 as including that modification, so the
+scheme's young person is the Universal Credit qualifying young person
+(is_qualifying_young_person_for_universal_credit).
+The law is unsettled on whether the Scottish reference carries reg. 28(b).
+England, Wales and
 Scotland's pension-age scheme use the Child Benefit qualifying young person
 (SI 2012/2885 reg. 2; WSI 2013/3029 reg. 2; SSI 2012/319 reg. 4), as Scotland's
 working-age scheme did until 31 March 2022 (SSI 2012/303 reg. 4). Every scheme
@@ -16,8 +24,10 @@ Invariants:
    the claimant or partner) exactly where the family is in Scotland, is not a
    pensioner for Council Tax Reduction and the year is 2022-23 or later.
    Everywhere else it is the legacy (Child Benefit) flag. Checked over
-   every combination of the inputs the two definitions read, and over
-   generated benefit units of any shape.
+   every combination of the age, education, training, terminal-date,
+   looked-after and claimant inputs, and over generated benefit units of
+   any shape. None of these draws an existing-benefit report;
+   test_scottish_working_age_reads_reg_28 and the YAML cases cover reg. 28.
 2. No claimant or partner is their own benefit unit's child or young person,
    under any scheme.
 3. A member under 16 who is not looked after is in the family under every
@@ -34,6 +44,11 @@ Invariants:
    means test where Scotland's working-age scheme does not read them as a
    young person. A member who is not the applicant never counts: a young
    person's income is not the applicant's.
+7. Adoption placements. From 2022-23, placing any member of a Scottish
+   working-age family for adoption leaves its lone-parent status and its
+   applicable amount unchanged: SSI 2021/249 reg. 7(8) takes out only a
+   child or young person placed with a foster carer, and the applicant is
+   responsible for one who normally lives with them (reg. 7(2)).
 
 The pensioner test and the claimant and partner are supplied, so these tests
 exercise the young person rule alone; the YAML cases use the derived tests.
@@ -151,7 +166,10 @@ def assert_scheme_selection(units, year):
     sim = simulate(units, year)
     people = [p for unit in units for p in unit["members"]]
     claimant_or_partner = np.array([p["is_claimant_or_partner"] for p in people])
-    looked_after = np.array([p["is_looked_after_by_local_authority"] for p in people])
+    # Only a person under 18 can be looked after (is_looked_after_child).
+    looked_after = np.array(
+        [p["is_looked_after_by_local_authority"] and p["age"] < 18 for p in people]
+    )
     under_16 = np.array([p["age"] < 16 for p in people])
     flag = sim.calculate("is_child_or_young_person_for_council_tax_reduction", year)
     legacy = sim.calculate("is_child_or_young_person_for_legacy_benefits", year)
@@ -388,6 +406,50 @@ def test_scottish_working_age_differs_from_child_benefit_at_19():
     assert not all(expected) and any(expected)
 
 
+def test_scottish_working_age_reads_reg_28():
+    # Not vacuous for reg. 28(b): a 19-year-old at school before the
+    # Universal Credit terminal date meets reg. 5 with or without their own
+    # Housing Benefit in 2026, but only without it are they a young person
+    # for Scotland's working-age scheme. A formula that read reg. 5 alone
+    # for Scotland would keep both.
+    base = {
+        "current_education": "UPPER_SECONDARY",
+        "is_in_approved_training": False,
+        "receives_benefits_in_own_right": False,
+        "is_looked_after_by_local_authority": False,
+        "age_started_or_accepted_current_education_or_training": 17,
+        "housing_benefit_reported": 0,
+    }
+    adult = dict(
+        base,
+        age=45,
+        current_education="NOT_IN_EDUCATION",
+        is_before_universal_credit_qualifying_young_person_terminal_date=False,
+        is_claimant_or_partner=True,
+    )
+    young = dict(
+        base,
+        age=19,
+        is_before_universal_credit_qualifying_young_person_terminal_date=True,
+        is_claimant_or_partner=False,
+    )
+    units = [
+        {
+            "country": "SCOTLAND",
+            "pensioner": False,
+            "members": [adult, dict(young, housing_benefit_reported=report)],
+        }
+        for report in (0, 3_000)
+    ]
+    sim = simulate(units, 2026)
+    regulation_5 = sim.calculate(
+        "is_qualifying_young_person_under_universal_credit_regulation_5", 2026
+    )[1::2]
+    flag = sim.calculate("is_child_or_young_person_for_council_tax_reduction", 2026)
+    np.testing.assert_array_equal(regulation_5, [True, True])
+    np.testing.assert_array_equal(flag[1::2], [True, False])
+
+
 def test_applicants_own_earnings_count_under_every_scheme():
     # Invariant 6. Parents aged 45 and 46 are the benefit unit's claimant and
     # partner; with them lives a member aged 18 or 19 at school or in approved
@@ -459,3 +521,43 @@ def test_applicants_own_earnings_count_under_every_scheme():
     # Not vacuous: a non-applicant who is the scheme's young person does not
     # count, nor one who is not.
     assert (~heads & ~young_person).any() and (~heads & young_person).any()
+
+
+@SETTINGS
+@given(
+    st.lists(families(), min_size=1, max_size=4),
+    st.sampled_from((2022, 2026)),
+    st.data(),
+)
+def test_scottish_working_age_adoption_placement_keeps_the_family(units, year, data):
+    # Invariant 7.
+    units = [dict(unit, country="SCOTLAND", pensioner=False) for unit in units]
+    people = [p for unit in units for p in unit["members"]]
+    placed = data.draw(
+        st.lists(st.booleans(), min_size=len(people), max_size=len(people))
+    )
+
+    def with_placement(flags):
+        result, k = [], 0
+        for unit in units:
+            members = []
+            for p in unit["members"]:
+                members.append(dict(p, is_placed_for_adoption=flags[k]))
+                k += 1
+            result.append(dict(unit, members=members))
+        return result
+
+    outputs = []
+    for flags in ([False] * len(people), placed):
+        sim = simulate(with_placement(flags), year)
+        outputs.append(
+            (
+                sim.calculate(
+                    "is_child_or_young_person_for_council_tax_reduction", year
+                ),
+                sim.calculate("is_council_tax_reduction_lone_parent", year),
+                sim.calculate("council_tax_reduction_applicable_amount", year),
+            )
+        )
+    for before, after in zip(*outputs):
+        np.testing.assert_array_equal(before, after)

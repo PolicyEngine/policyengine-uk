@@ -7,9 +7,10 @@ class uc_income_tax_on_earnings(Variable):
     entity = Person
     label = "Universal Credit deduction for income tax on the person's earnings"
     documentation = (
-        "Income tax the person pays in respect of their own employment and "
-        "self-employment, which Universal Credit deducts from their earned "
-        "income. Tax on pensions, State Pension, property, savings and "
+        "The annual estimate of income tax attributable to the person's "
+        "earnings for Universal Credit, including self-employment. "
+        "The earned income calculation can use reported payroll tax for "
+        "the employment part. Tax on pensions, State Pension, property, savings and "
         "dividends is not deducted, nor is the High Income Child Benefit "
         "Charge or the pension annual allowance charge."
     )

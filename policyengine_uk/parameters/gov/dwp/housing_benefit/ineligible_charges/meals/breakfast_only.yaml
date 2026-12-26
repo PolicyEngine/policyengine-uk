@@ -21,7 +21,20 @@ metadata:
   unit: currency-GBP
   period: week
   label: housing benefit meals deduction, breakfast only
+  # Each April the amount rises by the previous September's CPI and is rounded
+  # to the nearest 5p. For April 2027 that gives the amount DWP proposes.
+  uprating:
+    parameter: gov.benefit_uprating_cpi
+    at_defined_interval:
+      start: "0001-01-01"
+      end: "0002-01-01"
+      enactment: "0002-04-01"
+    rounding:
+      type: nearest
+      interval: 0.05
   reference:
+    - title: Proposed benefit and pension rates 2027 to 2028 (DWP, gov.uk)
+      href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028
     - title: Housing Benefit Regulations 2006 Sch 1 para 2(5)
       href: https://www.legislation.gov.uk/uksi/2006/213/schedule/1/paragraph/2
     - title: Housing Benefit (Persons who have attained the qualifying age for state pension credit) Regulations 2006 Sch 1 para 2(5)

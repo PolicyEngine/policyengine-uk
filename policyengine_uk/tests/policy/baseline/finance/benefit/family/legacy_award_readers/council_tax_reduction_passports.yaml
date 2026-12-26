@@ -127,14 +127,13 @@
 
 # Non-dependant deductions (Merton's working-age scheme, which follows the
 # Default Scheme): no deduction for a non-dependant "who is on" Income Support,
-# income-based JSA or income-related ESA. One deduction is made per non-
-# dependant benefit unit (the higher of its members'); Merton's lowest band is
-# £5.20 a week for a non-dependant not in remunerative work, £270.40 a year.
+# income-based JSA or income-related ESA. Merton takes the higher deduction
+# for a non-dependant couple without Universal Credit and assesses other
+# adults separately. Its lowest band is £5.20 a week, or £270.40 a year.
 # The applicant is the eldest, so their benefit unit holds the household head;
 # the non-dependant benefit unit is a claimant ("nondep") and another adult
-# ("other") who is neither their partner nor their dependant. Universal Credit
-# is entered as 0 for that benefit unit so that its no-earnings exemption does
-# not apply.
+# ("other") who is neither their partner nor their dependant. The other
+# benefit unit does not claim Universal Credit.
 
 - name: Another member's ESA does not exempt a non-dependant from the deduction
   period: 2027
@@ -161,6 +160,7 @@
       nondep_unit:
         members: [nondep, other]
         universal_credit: 0
+        would_claim_uc: false
     households:
       household:
         members: [applicant, nondep, other]
@@ -319,6 +319,7 @@
       nondep_unit:
         members: [nondep, lodger, other]
         universal_credit: 0
+        would_claim_uc: false
     households:
       household:
         members: [applicant, nondep, lodger, other]

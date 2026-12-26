@@ -18,6 +18,8 @@ from policyengine_core.simulations.simulation import (
     _uprating_index_value,
 )
 
+from policyengine_uk.data.entity_contract import align_years
+
 
 ISA_INCOME_CONTRACT_KEY = "policyengine_uk.isa_income_contract"
 SAVINGS_INTEREST = "savings_interest_income"
@@ -276,6 +278,10 @@ def normalized_single_year(dataset, previous_isa=None):
 def normalized_dataset(dataset):
     from policyengine_uk.data.dataset_schema import UKMultiYearDataset
 
+    # Each year's ISA interest carries into the next row by row, so every
+    # year's rows must name the same records in the same order. A dataset
+    # already in order is returned as it is.
+    dataset = align_years(dataset)
     # A cache stores the canonical object once. Revalidate declarations and
     # participating amounts, but retain that object on subsequent loads.
     if all(

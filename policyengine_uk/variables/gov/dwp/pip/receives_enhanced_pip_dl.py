@@ -9,4 +9,6 @@ class receives_enhanced_pip_dl(Variable):
     value_type = bool
 
     def formula(person, period, parameters):
-        return person("pip_dl_category", period) == PIPCategory.ENHANCED
+        return ~person("uses_adp", period) & (
+            person("pip_dl_category", period) == PIPCategory.ENHANCED
+        )

@@ -20,10 +20,63 @@ Do not treat every string as a remote URL. Local file paths are valid dataset
 sources when an upstream package has downloaded or materialized a remote dataset
 to disk.
 
+## Input-frame source year
+
+A frame exported by a data-built simulation declares its source year as the
+integer `frame.attrs["policyengine_uk.data_year"]`. The loader uses that
+declaration to keep earlier supplied inputs from changing the dataset's origin.
+Those earlier values and identifiers remain supplied inputs, replayed in the
+frame's column order; later dataset years remain materialized. An explicit
+declaration must be an integer from 1 through 9999, excluding booleans.
+
+pandas copies `attrs` to column selections, so a declaration can outlive the
+declared year's columns. When the frame has recognized whole-year inputs for
+later years but none for the declared year, use the first of those later years
+and warn. An empty first year would make the reported State Pension zero.
+Identifier-only frames, and frames whose only inputs come before the declared
+year, keep the declared year.
+
+For an annual variable given only for whole years, replay just the years before
+the source year. Setting its later years again from the frame would undo what
+the dataset load did to them, such as the freeze under
+`no_economic_assumptions`.
+
+Gate automatic export on the population's `built_from_data` provenance, not on
+the presence of an internal dataset object. UK situations hold internal
+single-year snapshots, and a dataset clone rebuilt through
+`build_from_situation` is a situation. Neither gains an observed source year.
+
+Keep the per-year ISA contract for replay-only earlier years, including its
+normalized representation and original projection. Every materialized year,
+including an explicitly declared anchor with no annual data, must satisfy the
+existing contract-coverage rules. Earlier data must not be relabelled as
+unnormalized gross interest or lose its projection origin on a later export.
+
+Unmarked frames retain the existing earliest-whole-year inference. After
+validation and dataset construction succeed, warn with a standard `UserWarning`
+if recognized nonidentifier inputs span multiple whole calendar years. Report
+the earliest and latest input years, the inferred earliest year, and the remedy
+of restoring a known `policyengine_uk.data_year` attribute. This notice does not
+recover provenance or change any values. Marked frames and frames without that
+annual span stay quiet; identifier, monthly and unknown-column years do not
+make the frame ambiguous for this notice.
+
+This metadata contract does not add an H5 schema or infer lost provenance from cash
+amounts, identifiers, filenames or model versions. External writers that drop
+DataFrame attributes, including CSV writers, must preserve and restore the
+source-year, ISA-income and savings-projection declarations themselves.
+
 ## Remote Datasets
 
 UK directly supports `hf://` dataset URLs through the PolicyEngine Core
-Hugging Face download path. It also supports `gs://` URLs by resolving the
+Hugging Face download path. Core's `parse_hf_url` reads them as
+`hf://owner/repo/path/to/file.h5[@revision]`: the first two parts name the
+repository, and the rest, folders included, is the file's path in it. Core
+downloads from Hugging Face model repositories only, so UK refuses
+`hf://datasets/...` URLs; download such a file first and pass its local path.
+UK also refuses a URL that names no file after the repository: fewer than
+three parts, an empty path, or a path ending in `/`.
+It also supports `gs://` URLs by resolving the
 requested object or version through Google Cloud Storage, downloading it into a
 generation-keyed local cache, and then loading the resulting H5 file. Google
 Cloud Storage sources require the `google-cloud-storage` package and application
@@ -189,6 +242,32 @@ to zero, so a change to an ISA limit changes nothing on such data.
 [Microcosm issue 1415](https://github.com/PolicyEngine/microcosm/issues/1415)
 covers imputing the subscriptions and balances.
 
+## Main-home land component
+
+A dataset may store two annual household columns: `main_residence_land_value`
+as a float64 GBP stock and `main_residence_land_value_supplied` as a Boolean.
+The value is land already included in `main_residence_value`, not an additional
+asset. Producers supply a nonnegative amount and a `True` flag for each covered
+household, including a covered zero. An uncovered household has value zero and
+flag `False`. Absent columns use those zero/`False` defaults. The flag is
+authoritative: an absent or false flag keeps the existing regional estimate
+even beside a positive value. No negative missing marker is needed.
+
+This paired contract supports partial coverage without imputing households
+from `local_authority`, whose engine default is Maidstone.
+`household_land_value` retains its regional and saved-residential-aggregate
+fallback where the flag is false. Other property components retain regional
+intensity, and directly owned domestic land continues to count in full.
+
+The dataset projector uses the same cumulative house-price-index ratio and
+storage precision as `main_residence_value`, holding the supplied land share
+constant. Beyond the materialized horizon the variable's house-price index
+continues that projection. This does not recalculate a residual land share
+when house prices and rebuild costs grow differently. The Boolean flag carries
+forward without uprating; producers supply later coverage changes explicitly.
+The component adds nothing to property wealth, total wealth or means-test
+capital sources.
+
 ## Defaults
 
 `policyengine_uk` does not silently choose a default dataset when no situation is
@@ -328,6 +407,18 @@ with a reporting family, so Child Tax Credit, Working Tax Credit and Income
 Support take-up also follow reported claims there. Explicit inputs override
 these defaults, including a future calibrated dataset column (uk-data#448).
 
+Dataset-built `Microsimulation` objects also emit one construction-time
+`UserWarning` naming formula-less Boolean `would_claim_*` inputs that default
+to `True` and have no genuine supplied input period. The check uses the final
+variable registry and readable holder input periods, so formulas, neutralized
+definitions, explicit scenario inputs and DataFrame period replays are
+respected; calculated caches do not count as supplied inputs. One supplied
+period is enough: this is an omission-by-variable diagnostic, not a check of
+every year or record or a certification of take-up calibration. It changes no
+defaults, inputs or results. Pass `warn_on_missing_takeup_inputs=False` to
+`Microsimulation` to suppress it. Plain `Simulation` and situation-built
+`Microsimulation` do not emit this diagnostic.
+
 Do not rebuild an existing data-built simulation by calling core's
 `SimulationBuilder.build_from_dict` directly. In core 3.33.2 this leaves stale
 dataset provenance, which copies inherit. Use UK `build_from_situation` instead.
@@ -336,8 +427,8 @@ dataset provenance, which copies inherit. Use UK `build_from_situation` instead.
 
 Dataset projection grows existing `council_tax_benefit_reported` person inputs
 by their household's council tax bill factor, using `person_household_id` to
-map the factor. The factor uses each country's council tax receipts growth
-net of household weight growth; UNKNOWN uses England's series. Reported
+map the factor. The factor uses each country's council tax uprating series
+net of household weight growth. UNKNOWN uses England's series. Reported
 reductions therefore retain their share of the bill. Northern Ireland's
 factor remains one, so both its supplied bill and reduction stay flat. This
 does not classify any Northern Ireland report as domestic rate relief.

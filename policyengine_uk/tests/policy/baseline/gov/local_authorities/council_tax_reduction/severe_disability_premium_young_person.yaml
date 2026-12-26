@@ -1,8 +1,20 @@
 # SSI2021/249 regs6,8(2)(a),Sch1para13. Existing2026 model controls:
 # allowance95.55*52=4968.60; severe86.05*52=4474.60; withdrawal20%.
-# PIP qualifies SDP but generic disability flag is separately supplied/defaultfalse.
+# The legacy PIP category transfers to ADP. The ADP award also qualifies for
+# the standard disability premium of £44.85 a week in 2026-27.
+# Enhanced PIP daily living also qualifies for the enhanced disability premium,
+# 22.00*52=1144 (HB Regs 2006 Sch3 para15(1)(c); IS Regs 1987 Sch2
+# para13A(1ZA)(c); SSI2021/249 Sch1 para14(1)(f)).
 # Pension12570:no tax; PIP disregarded; Child Benefit claim declined.
-# CTR=2000-20%*(12570-allowance):479.72 or1374.64.
+# CTR is £2,000 minus 20% of (£12,570 minus £8,444.80), or £1,174.96 under the shared
+# formula and Scotland's working-age route. If the student is a qualifying young person,
+# that route (council_tax_reduction_devolved_working_age) makes the applicant
+# a lone parent with a child premium: (95.55 + 109.85 + 44.85 disability premium
+# + 86.05 severe disability premium + 22.00 enhanced disability premium) * 52
+# = £18,631.60 (SSI 2026/56
+# reg 14), above the 12,570 income, so the award is the full 2,000. The shared
+# council_tax_reduction_applicable_amount (£12,919.40) has no child amounts and
+# no longer sets the award.
 # Annual UC terminal-date input represents unavailable assessment-period detail.
 # Reverse case supplies CB family status: input-contract composition,
 # not a naturally derived eligibility pair or full statutory rate audit.
@@ -48,19 +60,25 @@
         council_tax: 2000
         savings: 0
   output:
-    simulated_council_tax_reduction_benunit: 479.72
-    disability_premium: 0
-    enhanced_disability_premium: 0
+    # 2000 - 20% * (12570 - 8444.80) = 1174.96.
+    simulated_council_tax_reduction_benunit: 1174.96
+    is_council_tax_reduction_lone_parent: false
+    # 4968.60 + 2332.20 + 1144.
+    council_tax_reduction_working_age_applicable_amount: 8444.8
+    disability_premium: 2332.2
+    enhanced_disability_premium: 1144
     severe_disability_premium: 4474.6
     council_tax_reduction_pensioner: false
     council_tax_reduction_applicable_income: 12570
-    council_tax_reduction_applicable_amount: 4968.6
+    # 4968.60 + 2332.20 + 1144.
+    council_tax_reduction_applicable_amount: 8444.8
     council_tax_reduction_non_dep_deductions: 0
     severe_disability_premium_before_non_dependant_test: 4474.6
     council_tax_reduction_severe_disability_premium: 0
-    working_age_benefits_premiums: 4474.6
-    benefits_premiums: 4474.6
-    income_support_applicable_amount: 9443.2
+    # 2332.20 + 4474.60 + 1144 = 7950.80; add 4968.60 for Income Support.
+    working_age_benefits_premiums: 7950.8
+    benefits_premiums: 7950.8
+    income_support_applicable_amount: 12919.4
 - name: Before terminal date both definitions retain Scottish CTR premium
   period: 2026
   absolute_error_margin: 0.01
@@ -99,19 +117,25 @@
         council_tax: 2000
         savings: 0
   output:
-    simulated_council_tax_reduction_benunit: 1374.64
-    disability_premium: 0
-    enhanced_disability_premium: 0
+    simulated_council_tax_reduction_benunit: 2000
+    is_council_tax_reduction_lone_parent: true
+    council_tax_reduction_working_age_child_amounts: 109.85 * 52
+    council_tax_reduction_working_age_adult_premiums: (44.85 + 86.05 + 22.00) * 52
+    council_tax_reduction_working_age_applicable_amount: (95.55 + 109.85 + 44.85 + 86.05 + 22.00) * 52
+    council_tax_reduction_working_age_applicable_income: 12570
+    disability_premium: 2332.2
+    enhanced_disability_premium: 1144
     severe_disability_premium: 4474.6
     council_tax_reduction_pensioner: false
     council_tax_reduction_applicable_income: 12570
-    council_tax_reduction_applicable_amount: 9443.2
+    # 4968.60 + 2332.20 + 4474.60 + 1144 = 12919.40.
+    council_tax_reduction_applicable_amount: 12919.4
     council_tax_reduction_non_dep_deductions: 0
     severe_disability_premium_before_non_dependant_test: 4474.6
     council_tax_reduction_severe_disability_premium: 4474.6
-    working_age_benefits_premiums: 4474.6
-    benefits_premiums: 4474.6
-    income_support_applicable_amount: 9443.2
+    working_age_benefits_premiums: 7950.8
+    benefits_premiums: 7950.8
+    income_support_applicable_amount: 12919.4
 - name: 'Supplied-status contract: UC young person outside CB family restores Scottish
     CTR premium'
   period: 2026
@@ -152,16 +176,24 @@
         council_tax: 2000
         savings: 0
   output:
-    simulated_council_tax_reduction_benunit: 1374.64
-    disability_premium: 0
-    enhanced_disability_premium: 0
+    simulated_council_tax_reduction_benunit: 2000
+    is_council_tax_reduction_lone_parent: true
+    council_tax_reduction_working_age_child_amounts: 109.85 * 52
+    council_tax_reduction_working_age_adult_premiums: (44.85 + 86.05 + 22.00) * 52
+    council_tax_reduction_working_age_applicable_amount: (95.55 + 109.85 + 44.85 + 86.05 + 22.00) * 52
+    council_tax_reduction_working_age_applicable_income: 12570
+    disability_premium: 2332.2
+    enhanced_disability_premium: 1144
     severe_disability_premium: 0
     council_tax_reduction_pensioner: false
     council_tax_reduction_applicable_income: 12570
-    council_tax_reduction_applicable_amount: 9443.2
+    # 4968.60 + 2332.20 + 4474.60 + 1144 = 12919.40.
+    council_tax_reduction_applicable_amount: 12919.4
     council_tax_reduction_non_dep_deductions: 0
     severe_disability_premium_before_non_dependant_test: 4474.6
     council_tax_reduction_severe_disability_premium: 4474.6
-    working_age_benefits_premiums: 0
-    benefits_premiums: 0
-    income_support_applicable_amount: 4968.6
+    # The non-dependant bars the severe premium. The standard and enhanced
+    # premiums total 3476.20; add 4968.60 for Income Support.
+    working_age_benefits_premiums: 3476.2
+    benefits_premiums: 3476.2
+    income_support_applicable_amount: 8444.8

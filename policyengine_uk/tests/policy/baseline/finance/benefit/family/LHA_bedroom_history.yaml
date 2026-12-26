@@ -1,0 +1,123 @@
+- name: A child with middle-rate DLA and no overnight carer gets no care room in 2014
+  period: 2014
+  input: &single_parent
+    # Supply the UC claim and young person status because the separate
+    # eligibility checks need Pension Credit and ESA rates missing in 2014.
+    # Neither child is old enough to be a qualifying young person.
+    people:
+      parent:
+        age: 30
+        is_household_head: true
+        is_qualifying_young_person_for_universal_credit: false
+      older_child:
+        age: 8
+        is_qualifying_young_person_for_universal_credit: false
+        dla_sc_category: MIDDLE
+        cannot_reasonably_share_bedroom_due_to_disability: true
+      younger_child:
+        age: 6
+        is_qualifying_young_person_for_universal_credit: false
+    benunits:
+      family:
+        members: [parent, older_child, younger_child]
+        is_uc_eligible: true
+        claims_universal_credit: true
+    households:
+      home:
+        members: [parent, older_child, younger_child]
+        tenure_type: RENT_PRIVATELY
+        rent: 10_400
+        num_bedrooms: 3
+  output:
+    # UC Schedule 4 paragraph 12(3) requires a carer who stays overnight.
+    meets_lha_overnight_care_condition: [false, false, false]
+    housing_benefit_LHA_additional_bedrooms: 0
+
+- name: A child who cannot share gives the family a third bedroom in 2014
+  period: 2014
+  input: *single_parent
+  output:
+    # Paragraph 10 gives the parent one room and the two children under
+    # ten one shared room. Under paragraph 12(6) and (8) the eight-year-old
+    # needs a separate room, so each child has one and the total is three.
+    LHA_cannot_share_bedrooms: 1
+    LHA_additional_bedrooms: 1
+    LHA_allowed_bedrooms: 3
+
+- name: Housing Benefit also allows the child a separate bedroom in 2014
+  period: 2014
+  input: *single_parent
+  output:
+    housing_benefit_LHA_cannot_share_bedrooms: 1
+    housing_benefit_LHA_allowed_bedrooms: 3
+
+- name: Joint claimants who cannot share get no extra bedroom in 2016
+  period: 2016
+  input: &joint_claimants
+    people:
+      claimant:
+        age: 40
+        is_household_head: true
+        pip_dl: 3_000
+        cannot_reasonably_share_bedroom_due_to_disability: true
+      partner:
+        age: 38
+    benunits:
+      couple:
+        members: [claimant, partner]
+        claims_universal_credit: true
+    households:
+      home:
+        members: [claimant, partner]
+        tenure_type: RENT_PRIVATELY
+        rent: 10_400
+        num_bedrooms: 2
+  output:
+    is_uc_single_or_joint_claimant: [true, true]
+    is_member_of_couple_who_cannot_share_bedroom: [false, false]
+    LHA_cannot_share_bedrooms: 0
+    housing_benefit_LHA_cannot_share_bedrooms: 0
+
+- name: A couple member supplied as qualifying gets the extra bedroom in 2016
+  period: 2016
+  input:
+    people:
+      claimant:
+        age: 40
+        is_household_head: true
+        is_member_of_couple_who_cannot_share_bedroom: true
+      partner:
+        age: 38
+    benunits:
+      couple:
+        members: [claimant, partner]
+        claims_universal_credit: true
+    households:
+      home:
+        members: [claimant, partner]
+        tenure_type: RENT_PRIVATELY
+        rent: 10_400
+        num_bedrooms: 2
+  output:
+    # The 2017 start date decides who qualifies by rule. It doesn't cancel
+    # an answer that a user or a reform supplies.
+    LHA_cannot_share_bedrooms: 1
+    housing_benefit_LHA_cannot_share_bedrooms: 1
+
+- name: Joint claimants who cannot share get one extra bedroom in 2017
+  period: 2017
+  input: *joint_claimants
+  output:
+    is_uc_single_or_joint_claimant: [true, true]
+    is_member_of_couple_who_cannot_share_bedroom: [true, false]
+    LHA_cannot_share_bedrooms: 1
+    housing_benefit_LHA_cannot_share_bedrooms: 1
+
+- name: A single renter without a qualifying award gets no care room in 2014
+  period: 2014
+  input:
+    age: 30
+  output:
+    meets_lha_overnight_care_condition: false
+    is_housing_benefit_young_individual: true
+    housing_benefit_LHA_additional_bedrooms: 0

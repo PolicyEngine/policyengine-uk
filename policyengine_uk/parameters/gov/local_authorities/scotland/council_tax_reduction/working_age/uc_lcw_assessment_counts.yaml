@@ -1,0 +1,13 @@
+description: Whether Scottish working-age Council Tax Reduction uses a Universal Credit limited capability for work assessment to qualify an applicant for the higher single personal allowance or the £20 earnings disregard.
+values:
+  2013-04-01: false
+  2022-06-20: true
+metadata:
+  label: Scottish working-age Council Tax Reduction recognises Universal Credit capability assessments
+  unit: bool
+  period: year
+  reference:
+    - title: The Council Tax Reduction (Scotland) Amendment (No. 3) Regulations 2022 reg. 1 (commencement)
+      href: https://www.legislation.gov.uk/ssi/2022/161/regulation/1/made
+    - title: The Council Tax Reduction (Scotland) Amendment (No. 3) Regulations 2022 reg. 3(4)(a) and (5)(a)(ii)
+      href: https://www.legislation.gov.uk/ssi/2022/161/regulation/3/made

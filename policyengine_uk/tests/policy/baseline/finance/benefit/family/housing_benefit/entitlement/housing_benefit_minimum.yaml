@@ -1,0 +1,413 @@
+- name: A weekly Housing Benefit calculation below 50p is not payable
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    age: 40
+    tenure_type: RENT_PRIVATELY
+    brma: BARNSLEY
+    rent: 4160
+    private_pension_income: 11166.60
+    housing_benefit_reported: 1
+    claims_universal_credit: false
+  output:
+    housing_benefit_applicable_income: 11166.60
+    housing_benefit_applicable_amount: 4786.60
+    LHA_cap: 4160
+    housing_benefit_pre_benefit_cap: 0
+    housing_benefit: 0
+
+- name: Housing Benefit of exactly 50p per week is payable
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    age: 40
+    tenure_type: RENT_PRIVATELY
+    brma: BARNSLEY
+    rent: 4160
+    private_pension_income: 11146.60
+    housing_benefit_reported: 1
+    claims_universal_credit: false
+  output:
+    housing_benefit: 26
+
+- name: Apply the minimum before averaging the accommodation segments
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    age: 40
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 4160
+    in_specified_or_temporary_accommodation: true
+    claims_universal_credit: false
+    would_claim_housing_benefit: true
+    employment_income: 11608.60
+    weekly_hours: 15
+    income_tax: 0
+    national_insurance: 0
+  output:
+    # £13 before 5 October pays nothing. After 5 October, the £77.73
+    # weekly earnings disregard lifts the annualised amount to £2,640.274.
+    # Only 183 days of the 365-day year pay at that rate.
+    housing_benefit: 1323.7538
+
+- name: Working-age claimant receives nothing at 49p a week
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    age: 40
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 25.48
+    housing_benefit_reported: 1
+    claims_universal_credit: false
+  output:
+    housing_benefit_pension_age_regulations_apply: false
+    housing_benefit: 0
+
+- name: Working-age claimant receives the full award at 49.6p a week
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    age: 40
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 25.792
+    housing_benefit_reported: 1
+    claims_universal_credit: false
+  output:
+    housing_benefit_pension_age_regulations_apply: false
+    housing_benefit: 25.792
+
+- name: Pension-age claimant receives nothing at 49p a week
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    age: 75
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 25.48
+    housing_benefit_reported: 1
+    claims_universal_credit: false
+  output:
+    housing_benefit_pension_age_regulations_apply: true
+    housing_benefit: 0
+
+- name: Pension-age claimant receives the full award at 50p a week
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    age: 75
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 26
+    housing_benefit_reported: 1
+    claims_universal_credit: false
+  output:
+    housing_benefit_pension_age_regulations_apply: true
+    housing_benefit: 26
+
+- name: A tapered award of exactly 49.5p a week rounds up to 50p and is payable
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &tapered
+    age: 40
+    tenure_type: RENT_PRIVATELY
+    brma: BARNSLEY
+    rent: 3767.40
+    private_pension_income: 10543
+    housing_benefit_reported: 1
+    claims_universal_credit: false
+  output:
+    # £72.45 - 65% x (£202.75 - £92.05) = £0.495 a week.
+    housing_benefit_applicable_amount: 4786.60
+    housing_benefit: 25.74
+
+- name: A tapered award of 48.85p a week is not payable
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *tapered
+    # One penny a week more income.
+    private_pension_income: 10543.52
+  output:
+    housing_benefit: 0
+
+- name: A rent of 49.5p a week is payable without any income
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &council
+    age: 40
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 25.74
+    housing_benefit_reported: 1
+    claims_universal_credit: false
+  output:
+    housing_benefit: 25.74
+
+- name: A rent of 49.3p a week is not payable
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *council
+    rent: 25.636
+  output:
+    housing_benefit: 0
+
+- name: The benefit cap leaves a whole year's minimum when only part of the year is payable
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    age: 40
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 4160
+    in_specified_or_temporary_accommodation: true
+    claims_universal_credit: false
+    would_claim_housing_benefit: true
+    employment_income: 11608.60
+    weekly_hours: 15
+    income_tax: 0
+    national_insurance: 0
+    benefit_cap_welfare_benefits: 12000
+    housing_benefit_benefit_cap: 10000
+  output:
+    # Housing Benefit is payable for 183 days of the year, so 50p a week would
+    # be £13.04. The model caps the year as a whole and leaves £26.
+    housing_benefit_pre_benefit_cap: 1323.7538
+    housing_benefit: 26
+
+- name: The benefit cap doesn't top up an award below £26 a year
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    age: 40
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 1550
+    in_specified_or_temporary_accommodation: true
+    claims_universal_credit: false
+    would_claim_housing_benefit: true
+    employment_income: 11608.60
+    weekly_hours: 15
+    income_tax: 0
+    national_insurance: 0
+    benefit_cap_welfare_benefits: 12000
+    housing_benefit_benefit_cap: 10000
+  output:
+    # £30.274 a year, payable for 183 days of 365.
+    housing_benefit: 15.18
+
+- name: An award less than a penny a year short of 49.5p a week is not payable
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *tapered
+    # £4,086 - 65% x (£11,033.16 - £4,786.60) = £25.736, or 49.49p a week.
+    rent: 4086
+    private_pension_income: 11033.16
+  output:
+    housing_benefit: 0
+
+- name: An award of exactly 49.5p a week is payable at a high income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *council
+    # £33,004.40 - 65% x (£67,842.84 - £17,106.44) = £25.74.
+    rent: 33004.40
+    housing_benefit_applicable_amount: 17106.44
+    housing_benefit_applicable_income: 67842.84
+  output:
+    housing_benefit_entitlement: 25.74
+
+- name: An award of exactly 49.5p a week is payable after a non-dependant deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *council
+    # A week: £143.64 - £101.35 - 65% x (£156.35 - £92.05) = 49.5p.
+    rent: 7469.28
+    private_pension_income: 8130.20
+    housing_benefit_non_dep_deductions: 5270.20
+  output:
+    housing_benefit_applicable_amount: 4786.60
+    housing_benefit_entitlement: 25.74
+
+- name: An award of exactly 49.5p a week is payable after a deduction for meals
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *council
+    # £8,333.52 - £226.20 - 65% x (£17,219.80 - £4,786.60) = £25.74.
+    rent: 8333.52
+    meals_included_in_rent: BREAKFAST_ONLY
+    housing_benefit_applicable_income: 17219.80
+  output:
+    housing_benefit_meals_deduction: 226.20
+    housing_benefit_entitlement: 25.74
+
+- name: An award of exactly 49.5p a week is payable with two kinds of earnings
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *council
+    age: 24
+    rent: 4092.14
+    employment_income: 8202.23
+    self_employment_income: 2104.57
+    weekly_hours: 12
+    income_tax: 0
+    national_insurance: 0
+  output:
+    housing_benefit_entitlement: 25.74
+
+- name: An award of exactly 49.5p a week is payable after two non-dependant deductions
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 55, is_household_head: true, private_pension_income: 4113.20, housing_benefit_reported: 1}
+      b: {age: 40, employment_income: 18000, weekly_hours: 35}
+      c: {age: 40, employment_income: 30000, weekly_hours: 35}
+    benunits:
+      a: {members: [a], claims_universal_credit: false}
+      b: {members: [b], claims_universal_credit: false}
+      c: {members: [c], claims_universal_credit: false}
+    households:
+      household: {members: [a, b, c], tenure_type: RENT_FROM_COUNCIL, rent: 10023.52}
+  output:
+    # A week: £192.76 - £84.85 - £106.05 - 65% x (£79.10 - £77) = 49.5p.
+    housing_benefit_non_dep_deductions: [9926.80, 0, 0]
+    housing_benefit_entitlement: [25.74, 0, 0]
+
+- name: A part of the year at exactly 49.5p a week is payable with two kinds of earnings
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *council
+    age: 24
+    rent: 4062.89
+    in_specified_or_temporary_accommodation: true
+    employment_income: 8300.23
+    self_employment_income: 2104.57
+    weekly_hours: 12
+    income_tax: 0
+    national_insurance: 0
+  output:
+    # £25.74 a year before 5 October, for 182 days of 365. Then the £66.41
+    # weekly disregard gives £4,062.89 - 65% x £3,017.68 = £2,101.40.
+    housing_benefit_entitlement: 1066.41
+
+- name: A part of the year just short of 49.5p a week is not payable
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *council
+    age: 24
+    rent: 4062.89
+    in_specified_or_temporary_accommodation: true
+    # A penny a year more than the case above: £25.7335 before 5 October.
+    employment_income: 8300.24
+    self_employment_income: 2104.57
+    weekly_hours: 12
+    income_tax: 0
+    national_insurance: 0
+  output:
+    # £2,101.39 a year from 5 October, for 183 days of 365.
+    housing_benefit_entitlement: 1053.57
+
+- name: An award of 49.47p a week at a high income is not payable
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *council
+    # £38,789.28 - £6,003.40 - 65% x (£66,786.48 - £16,386.24) = £25.724.
+    rent: 38789.28
+    housing_benefit_non_dep_deductions: 6003.40
+    housing_benefit_applicable_amount: 16386.24
+    housing_benefit_applicable_income: 66786.48
+  output:
+    housing_benefit_entitlement: 0
+
+- name: An award just short of 49.5p a week after a deduction for meals is not payable
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *council
+    # £11,065.54 - £1,939.60 - 65% x (£18,968.91 - £4,968.60) = £25.7385.
+    rent: 11065.54
+    meals_included_in_rent: AT_LEAST_THREE_A_DAY
+    housing_benefit_applicable_amount: 4968.60
+    housing_benefit_applicable_income: 18968.91
+  output:
+    housing_benefit_meals_deduction: 1939.60
+    housing_benefit_entitlement: 0
+
+- name: Joint tenants just short of 49.5p a week because their rent doesn't divide evenly receive nothing
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 40, is_household_head: true, private_pension_income: 12_000.03, housing_benefit_reported: 1}
+      b: {age: 40, private_pension_income: 12_000.03, housing_benefit_reported: 1}
+      c: {age: 40, private_pension_income: 12_000.03, housing_benefit_reported: 1}
+    benunits:
+      a: {members: [a], claims_universal_credit: false}
+      b: {members: [b], claims_universal_credit: false, liable_for_share_of_household_rent: true}
+      c: {members: [c], claims_universal_credit: false, liable_for_share_of_household_rent: true}
+    households:
+      household: {members: [a, b, c], tenure_type: RENT_FROM_COUNCIL, rent: 14_143.40}
+  output:
+    # £14,143.40 / 3 - 65% x (£12,000.03 - £4,786.60) = £25.7372, or 49.495p a
+    # week. A share rounded to £4,714.47 would give £25.7405.
+    housing_benefit_entitlement: [0, 0, 0]
+
+- name: Joint tenants a sixtieth of a penny a year short of 49.5p a week receive nothing
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 40, is_household_head: true, private_pension_income: 12_000.39, housing_benefit_reported: 1}
+      b: {age: 40, private_pension_income: 12_000.39, housing_benefit_reported: 1}
+      c: {age: 40, private_pension_income: 12_000.39, housing_benefit_reported: 1}
+    benunits:
+      a: {members: [a], claims_universal_credit: false}
+      b: {members: [b], claims_universal_credit: false, liable_for_share_of_household_rent: true}
+      c: {members: [c], claims_universal_credit: false, liable_for_share_of_household_rent: true}
+    households:
+      household: {members: [a, b, c], tenure_type: RENT_FROM_COUNCIL, rent: 14_144.11}
+  output:
+    # £14,144.11 / 3 - 65% x (£12,000.39 - £4,786.60) = £25.739833..., a
+    # sixtieth of a penny under £25.74 (49.5p x 52).
+    housing_benefit_entitlement: [0, 0, 0]
+
+- name: Joint tenants receive an award of exactly 49.5p a week when each owes half a penny
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 40, is_household_head: true, private_pension_income: 12_000.30, housing_benefit_reported: 1}
+      b: {age: 40, private_pension_income: 12_000.30, housing_benefit_reported: 1}
+    benunits:
+      a: {members: [a], claims_universal_credit: false}
+      b: {members: [b], claims_universal_credit: false, liable_for_share_of_household_rent: true}
+    households:
+      household: {members: [a, b], tenure_type: RENT_FROM_COUNCIL, rent: 9_429.29}
+  output:
+    # £9,429.29 / 2 - 65% x (£12,000.30 - £4,786.60) = £25.74.
+    housing_benefit_entitlement: [25.74, 25.74]
+
+- name: A reform to the minimum applies to the weekly award
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *council
+    rent: 51.48
+    gov.dwp.housing_benefit.minimum_weekly_amount: 1
+  output:
+    # 99p a week.
+    housing_benefit: 0
+
+- name: An award at a reformed minimum is payable
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *council
+    rent: 52
+    gov.dwp.housing_benefit.minimum_weekly_amount: 1
+  output:
+    housing_benefit: 52

@@ -33,6 +33,7 @@ gov.economic_assumptions.yoy_growth.obr.average_earnings:
 gov.economic_assumptions.yoy_growth.obr.consumer_price_index:
 - afcs_reported
 - alcohol_and_tobacco_consumption
+- armed_forces_independence_payment
 - bus_fare_spending
 - bus_fare_spending_reported
 # Legacy bsp_reported can include War Widow's Pension and Widowed Parent's
@@ -40,6 +41,7 @@ gov.economic_assumptions.yoy_growth.obr.consumer_price_index:
 # source person table supplies both widowed_parents_allowance_reported and
 # war_widows_pension_reported. The separate benefits still grow by CPI (#2381).
 - bsp_reported
+- carers_allowance_care_charges
 - carers_allowance_reported
 - child_benefit_reported
 - child_tax_credit_reported
@@ -94,7 +96,10 @@ gov.economic_assumptions.yoy_growth.obr.petrol_spending_litre_proxy:
 - petrol_spending
 gov.economic_assumptions.yoy_growth.obr.house_prices:
 - main_residence_value
+- main_residence_land_value
 - other_residential_property_value
+# The let part of other_residential_property_value grows with its total.
+- buy_to_let_property_value
 # Imputed additional-dwelling prices share the home-price forecast,
 # holding the imputed purchase quantity fixed.
 - additional_residential_property_purchased
@@ -106,6 +111,7 @@ gov.economic_assumptions.yoy_growth.capital_gains:
 - capital_gains
 - capital_gains_before_response
 - capital_gains_badr
+- capital_gains_investors_relief
 - capital_gains_residential_property
 - capital_gains_carried_interest
 gov.economic_assumptions.yoy_growth.obr.per_capita.gdp:
@@ -133,12 +139,17 @@ gov.economic_assumptions.yoy_growth.obr.per_capita.gdp:
 - net_financial_wealth
 - non_residential_property_value
 - non_residential_property_secured_debt
+- other_property_value
 - other_residential_property_secured_debt
+- overseas_property_value
 # Non-residential purchase prices and land retain GDP-per-capita growth.
 - non_residential_property_purchased
 - owned_land
-# A formula of benunit_reported_capital; listed so a dataset that stores it
-# directly is uprated like the input.
+- owned_land_secured_debt
+# The formula returns -1, meaning no complete override;
+# pension_credit_assessable_capital assesses a financial-only report through
+# benunit_reported_capital instead. This index uprates programme observations
+# that a dataset stores directly in the column.
 - pension_credit_reported_capital
 - pension_income
 - private_pension_wealth
@@ -152,6 +163,7 @@ gov.economic_assumptions.yoy_growth.obr.per_capita.gdp:
 - sublet_income
 - consumer_debt
 - mortgage_debt
+- student_loan_balance
 - rent_paid_as_boarder
 - rent_paid_as_lodger
 - owned_company_capital
@@ -228,3 +240,25 @@ gov.economic_assumptions.yoy_growth.orr.per_capita.rail_passenger_journeys:
 - rail_usage
 gov.economic_assumptions.yoy_growth.ons.population:
 - household_weight
+# UK totals of the keys' components, which grow like the column they sum,
+# times population as household weights do (policyengine-uk#2896). In a dataset
+# without household weights they grow like the column alone.
+gov.economic_assumptions.yoy_growth.uk_totals.per_capita_gdp:
+- uk_total_corporate_wealth
+- uk_total_private_pension_wealth
+gov.economic_assumptions.yoy_growth.uk_totals.consumer_price_index:
+- uk_total_food_and_non_alcoholic_beverages_consumption
+- uk_total_alcohol_and_tobacco_consumption
+- uk_total_clothing_and_footwear_consumption
+- uk_total_housing_water_and_electricity_consumption
+- uk_total_household_furnishings_consumption
+- uk_total_health_consumption
+- uk_total_transport_consumption
+- uk_total_communication_consumption
+- uk_total_recreation_consumption
+- uk_total_education_consumption
+- uk_total_restaurants_and_hotels_consumption
+- uk_total_miscellaneous_consumption
+# State Pension not claimed grows with the State Pension rates (#3542).
+gov.economic_assumptions.yoy_growth.triple_lock:
+- unclaimed_state_pension

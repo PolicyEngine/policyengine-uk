@@ -8,7 +8,7 @@ consumer_incidence:
   values:
     2010-01-01: 1
 rate:
-  description: Price per tonne of carbon emissions
+  description: Price per tonne of carbon emissions.
   metadata:
     label: Carbon tax
     unit: currency-GBP

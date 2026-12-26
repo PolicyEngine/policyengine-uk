@@ -43,14 +43,13 @@ invariant 4:
    (SI 2012/2885 Sch 1 para 13 and equivalents), Pension Credit income plus
    the savings credit where the award is savings credit only (para 14), and
    Pension Credit income otherwise.
-2. Pound for pound, every scheme: raising IIDB or IB by d, or awarding SDA,
-   raises Council Tax Reduction income plus the family's pre-charge income tax
-   and National Insurance by exactly the added amount, wherever the general rules
-   apply before and after and the zero floor does not bind. The reduction
-   never rises where the route (general rules, savings credit only, guarantee
-   credit) is unchanged; in the national schemes, where both awards are
-   strictly between nil and the liability, it falls by 20% of the rise in
-   income.
+2. Raising IIDB or IB, or awarding SDA, raises income before tax, National
+   Insurance and the earnings disregard by exactly the added amount wherever
+   the general rules apply before and after and the zero floor does not bind.
+   The reduction never rises where the disregard and route (general rules,
+   savings credit only, guarantee credit) are unchanged. In the national
+   schemes, where both awards are strictly between nil and the liability,
+   it falls by 20% of the rise in assessed income.
 3. War pensions: adding war pensions and Armed Forces Compensation Scheme
    payments leaves Council Tax Reduction income unchanged under the general
    rules, in every scheme.
@@ -103,6 +102,7 @@ WORKING_AGE_AREAS = {
 NATIONAL_SCHEME_AREAS = {"MAIDSTONE", "CARDIFF", "GLASGOW_CITY"}
 BENUNIT_VARIABLES = [
     "council_tax_reduction_applicable_income",
+    "council_tax_reduction_working_age_earnings_disregard",
     "council_tax_benefit",
     "council_tax_reduction_pensioner",
     "council_tax_reduction_relevant_income_based_benefit",
@@ -350,7 +350,13 @@ ADDED = {
     st.sampled_from(sorted(CHANGES)),
 )
 @example(
-    [GENERAL_RULES_PENSIONER, KINGSTON_COUPLE, PARTIAL_AWARD_PENSIONER],
+    [
+        GENERAL_RULES_PENSIONER,
+        # The first adult receives IB. Test both the worker and the partner.
+        KINGSTON_COUPLE,
+        dict(KINGSTON_COUPLE, earnings=[0.0, 8_000.0]),
+        PARTIAL_AWARD_PENSIONER,
+    ],
     "incapacity_benefit",
 )
 @example([PARTIAL_AWARD_PENSIONER], "iidb")
@@ -364,17 +370,24 @@ def test_each_benefit_counts_pound_for_pound_in_every_scheme(families, change):
     base, plus = slice(0, None, 2), slice(1, None, 2)
     added = np.array([ADDED[change](fam["benefits"][0]) for fam in families])
     income = v["council_tax_reduction_applicable_income"]
-    with_tax = income + v["tax"]
     r = route(v)
     passported = v["council_tax_reduction_relevant_income_based_benefit"].astype(bool)
+    # Kingston, Merton and Newham Schedule 7 para 12(1), (5) and (6).
+    # IB or SDA can exempt the recipient's own earnings. Add back the
+    # disregard to check that the benefit itself still counts in full.
+    disregard = v["council_tax_reduction_working_age_earnings_disregard"]
+    before_deductions = income + v["tax"] + disregard
     general = (r[base] == 0) & (r[plus] == 0) & ~passported[base] & ~passported[plus]
     unfloored = general & (income[base] > 0)
     assert np.allclose(
-        (with_tax[plus] - with_tax[base])[unfloored], added[unfloored], atol=0.01
+        (before_deductions[plus] - before_deductions[base])[unfloored],
+        added[unfloored],
+        atol=0.01,
     ), (change, [f for f, u in zip(families, unfloored) if u])
     ctr = v["council_tax_benefit"]
+    same_disregard = np.isclose(disregard[base], disregard[plus], atol=0.01, rtol=0)
     same_route = r[base] == r[plus]
-    assert np.all((ctr[plus] <= ctr[base] + 0.01)[same_route]), change
+    assert np.all((ctr[plus] <= ctr[base] + 0.01)[same_route & same_disregard]), change
     national = np.array([fam["area"] in NATIONAL_SCHEME_AREAS for fam in families])
     liability = v["liability"]
     partial = (

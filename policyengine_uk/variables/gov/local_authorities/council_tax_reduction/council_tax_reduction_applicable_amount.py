@@ -16,7 +16,13 @@ class council_tax_reduction_applicable_amount(Variable):
         "For a pensioner we also add an amount for each child or young "
         "person in the family (council_tax_reduction_pensioner_child_amounts) "
         "and the family premium "
-        "(council_tax_reduction_pensioner_family_premium)."
+        "(council_tax_reduction_pensioner_family_premium). A pensioner's "
+        "council_tax_reduction_premiums include the disabled child and "
+        "enhanced disability premiums for each qualifying child or young "
+        "person (council_tax_reduction_pensioner_child_disability_premiums). "
+        "For a working-age applicant in Merton, Kingston upon Thames, Newham "
+        "or Westminster we add the council's own amounts for children "
+        "(council_tax_reduction_local_working_age_child_amounts)."
     )
     definition_period = YEAR
     unit = GBP
@@ -99,19 +105,25 @@ class council_tax_reduction_applicable_amount(Variable):
             + couple * couple_personal_allowance
             + lone_parent * lone_parent_personal_allowance
         ) * WEEKS_IN_YEAR
-        # We currently include the severe disability and carer premiums for
-        # pensioners, and choose the schedule by the same pensioner test.
+        # For a pensioner, council_tax_reduction_premiums holds the severe
+        # disability and carer premiums and the disabled child and enhanced
+        # disability premiums for the family's children and young persons
+        # (SI 2012/2885 Sch 1 para 6(1)(d)). It chooses the schedule by the
+        # same pensioner test.
         premiums = benunit("council_tax_reduction_premiums", period)
         # A pensioner's amounts for the children and young persons in the
         # family and the family premium (SI 2012/2885 Sch 1 para 6(1)(b)-(c);
         # WSI 2013/3029 Sch 1 para 1(1)(b)-(c); SSI 2012/319 reg 20(b)).
-        # We add neither for working-age families here.
+        # Four councils' working-age schemes add their own amounts for children.
+        # Scotland's and Wales's working-age awards read
+        # council_tax_reduction_working_age_applicable_amount instead.
         child_amounts = add(
             benunit,
             period,
             [
                 "council_tax_reduction_pensioner_child_amounts",
                 "council_tax_reduction_pensioner_family_premium",
+                "council_tax_reduction_local_working_age_child_amounts",
             ],
         )
         return personal_allowance + premiums + child_amounts

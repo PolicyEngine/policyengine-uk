@@ -19,6 +19,7 @@ class salary_sacrifice_broad_base_haircut(Variable):
     definition_period = YEAR
     value_type = float
     unit = GBP
+    current_law_read = True
     reference = "https://policyengine.org/uk/research/uk-salary-sacrifice-cap"
 
     def formula(person, period, parameters):

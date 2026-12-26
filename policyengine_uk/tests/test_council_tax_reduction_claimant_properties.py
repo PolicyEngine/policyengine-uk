@@ -7,9 +7,9 @@ reduction (SI 2012/2885 Sch 1 paras 2-3; SI 2013/3029 regs 22-25; SSI
 (the household reference person, a householder) as the liable resident, and
 families liable for a share of the rent as jointly liable with the head's.
 
-Where the rent is shared, a full-time student is excluded from entitlement
-(Default Scheme Sch para 75(1)); the model takes a person in higher education
-as one, so a family there claims only through a liable non-student.
+Where the rent is shared, the Default Scheme excludes full-time students
+who are not pensioners (Sch paras 3(2), 74 and 75(1)). Newham's working-age
+scheme counts students (paras 24 and 29(5) refer to the blank para 75).
 
 Invariants, for any generated population of households, including ties in
 age, no head flagged, several heads flagged, sharer families with no member
@@ -20,23 +20,23 @@ independently.
 1. One head: exactly one family in each household contains the household
    head. With one or more members flagged, it holds a flagged member; with
    none, it holds a member of the greatest age.
-2. Claimants: a household whose rent is not shared has at most one claimant
-   family, the head's, and the head's family claims whenever the head is
-   18 or over and, where the rent is shared, not a student (including a
-   grandparent head whose family's claimant and partner are 17-year-old
-   parents). A family with no member aged 18 or over never claims (no one
-   under 18 can be liable, LGFA 1992 s.6(5)), and where the rent is shared
-   no family claims through students alone. Every person treated as liable
-   is 18 or over and in the head's family or a sharer family. Pin: a family
-   claims if and only if it has a member treated as liable who, where the
-   rent is shared, is not a student.
+2. Only the head's family claims if nobody else shares the rent. Where
+   rent is shared, the head's family claims whenever the adult head is
+   eligible under the student rules. This includes a grandparent heading
+   a family whose claimant and partner are 17-year-old parents. Everyone
+   liable is 18 or over (LGFA 1992 s.6(5)) and in the head's family or a
+   sharer family. A family claims exactly when at least one liable member
+   meets the student rules for that claim.
 3. Simulated reductions: no family outside the claimants gets one, and a
    household's total never exceeds its council tax. (Reported reductions,
    used where a scheme is not modelled, are outside this test.)
-4. Non-dependants: no claimant or partner of a claimant family is a
-   non-dependant (the applicant's family, SI 2012/2885 reg 9(2)(a)). Pin: no
-   member of a sharer family is one, and every adult outside the claimant
-   families, the sharer families and boarders' and lodgers' families is one.
+4. Non-dependants: no applicant or partner of a claimant family
+   (is_council_tax_reduction_applicant_or_partner) is a non-dependant (the
+   applicant's family, SI 2012/2885 reg 9(2)(a)). Pin: no member of a sharer
+   family is one except a member outside its applicant's family
+   (is_benefit_unit_non_dependant_for_council_tax_reduction), and every
+   adult outside the claimant families, the sharer families and boarders'
+   and lodgers' families is one.
 5. Differential: where the input flags exactly one member of a household,
    or no household in the simulation has the input (so the flag's formula
    picks the eldest), the family holding the head is the one holding the
@@ -44,21 +44,18 @@ independently.
    (Every programme reads the same head; see
    test_household_head_agreement_properties.py.)
 6. Not age: with one head flagged, raising every other adult's age above
-   the head's does not change who claims. Each person's claimant-or-partner
-   role is held at the model's reading of the drawn ages: the age
-   presumption (a member 20 or more years younger than the claimant is their
-   child) would otherwise read the head, or an adult of another family, as
-   a raised member's child.
+   the head's does not change who claims when family roles, Pension Credit
+   age eligibility and each family's scheme are held fixed.
 7. No-op: where the flagged head is strictly the eldest member and the rent
    is not shared, the claimant family is the eldest adult's family, the
    previous rule.
-8. Shares: in every household, the claimant families' shares of the council
-   tax sum to at most one, so jointly liable claims never cover more than
-   the whole council tax.
+8. Shares: where all claims count the same tenants, their shares sum to at
+   most one. In Newham each claim uses its own scheme's divisor, so the
+   shares can sum to more than one. The award limit in 3 still applies.
 """
 
 import numpy as np
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
@@ -190,7 +187,7 @@ def build(population, age_override=None):
                 facts["age"].append(child_age)
             facts["household"].extend([h] * len(ids))
             facts["benunit"].extend([benunit_index] * len(ids))
-            # The first family is only a sharer if it does not hold the head.
+            # Only families after the first can have the rent-sharing flag.
             facts["sharer"].append(fam["sharer"] and f > 0)
             benunits[f"h{h}_f{f}"] = {
                 "members": ids,
@@ -242,17 +239,69 @@ def per_household(values, facts):
     return np.bincount(household_of_benunit(facts), weights=values.astype(float))
 
 
+def single_adult_family(age, *, student=False, sharer=False):
+    """Complete generator-shaped facts for a pinned single-adult family."""
+    return dict(
+        ages=[age],
+        child_age=None,
+        earnings=[0.0, 0.0],
+        students=[student, False],
+        sharer=sharer,
+        minor_age=None,
+        minor_parents=None,
+    )
+
+
 @PROPERTY_SETTINGS
+# #3138: Two liable students make the mixed-scheme awards exceed the bill.
+@example(
+    population=[
+        dict(
+            families=[
+                single_adult_family(70),
+                single_adult_family(40, sharer=True),
+                single_adult_family(20, student=True, sharer=True),
+                single_adult_family(21, student=True, sharer=True),
+            ],
+            scheme=("ENGLAND", "NEWHAM"),
+            bill_limit_binds=True,
+            council_tax=3_000.0,
+            rent=12_000.0,
+            savings=0.0,
+            head_flags="one",
+            head_choice=[0],
+        )
+    ]
+)
+# The national pensioner scheme includes this liable student of Pension Credit age.
+@example(
+    population=[
+        dict(
+            families=[
+                single_adult_family(70, student=True),
+                single_adult_family(40, sharer=True),
+            ],
+            scheme=("ENGLAND", "MAIDSTONE"),
+            council_tax=3_000.0,
+            rent=12_000.0,
+            savings=0.0,
+            head_flags="one",
+            head_choice=[0],
+        )
+    ]
+)
 @given(population)
 def test_claimant_invariants(population):
     situation, facts = build(population)
     sim = Simulation(situation=situation)
     head = calc(sim, "benunit_contains_household_head")
     claimant = calc(sim, "council_tax_reduction_claimant_benunit")
-    sharer = facts["sharer"]
+    sharer = facts["sharer"] & ~head
     shared = per_household(sharer, facts) > 0
+    assert np.array_equal(shared, calc(sim, "council_tax_reduction_claims_are_joint"))
     n_households = shared.size
     person_household = facts["household"]
+    unit_household = household_of_benunit(facts)
     person_head_family = head[facts["benunit"]]
 
     # 1. One head, holding a flagged member if any, else the eldest.
@@ -272,7 +321,6 @@ def test_claimant_invariants(population):
     claimants = per_household(claimant, facts)
     assert np.all(claimants[~shared] == 1)  # every head here is 18 or over
     age = calc(sim, "age")
-    claimant_or_partner = calc(sim, "is_claimant_or_partner")
     has_adult = np.zeros(claimant.size, dtype=bool)
     np.logical_or.at(has_adult, facts["benunit"], age >= 18)
     assert not np.any(claimant & ~has_adult)
@@ -281,9 +329,24 @@ def test_claimant_invariants(population):
     in_head_or_sharer = (head | sharer)[facts["benunit"]]
     assert np.all(age[liable] >= 18)
     assert np.all(in_head_or_sharer[liable])
-    student = calc(sim, "in_HE")
-    person_shared = shared[person_household]
-    excluded_student = person_shared & student
+    # The generator supplies no independent tenants. Every liable person
+    # is an applicant or partner, so the family's benefit test applies.
+    applicant_or_partner = calc(sim, "is_council_tax_reduction_applicant_or_partner")
+    assert np.all(applicant_or_partner[liable])
+    pensioner = calc(sim, "council_tax_reduction_pensioner")
+    qualifying_age = calc(sim, "has_attained_state_pension_credit_qualifying_age")
+    default_excluded = calc(sim, "in_HE") & ~(
+        qualifying_age & pensioner[facts["benunit"]]
+    )
+    newham = np.array(
+        [house["scheme"] == ("ENGLAND", "NEWHAM") for house in population]
+    )
+    newham_working_age = newham[unit_household] & ~pensioner
+    excluded_student = (
+        shared[person_household]
+        & default_excluded
+        & ~newham_working_age[facts["benunit"]]
+    )
     head_adult = np.zeros(claimant.size, dtype=bool)
     np.logical_or.at(
         head_adult,
@@ -291,12 +354,6 @@ def test_claimant_invariants(population):
         head_person & (age >= 18) & ~excluded_student,
     )
     assert np.all(claimant[head_adult])
-    claimants_not_shared = per_household(claimant, facts)[~shared]
-    assert np.all(claimants_not_shared <= 1)
-    has_adult_non_student = np.zeros(claimant.size, dtype=bool)
-    np.logical_or.at(has_adult_non_student, facts["benunit"], (age >= 18) & ~student)
-    benunit_shared = shared[household_of_benunit(facts)]
-    assert not np.any(claimant & benunit_shared & ~has_adult_non_student)
     has_liable = np.zeros(claimant.size, dtype=bool)
     np.logical_or.at(has_liable, facts["benunit"], liable & ~excluded_student)
     assert np.array_equal(claimant, has_liable)
@@ -308,9 +365,31 @@ def test_claimant_invariants(population):
     council_tax = calc(sim, "council_tax")
     assert np.all(per_household(reduction, facts) <= council_tax + 0.01)
 
-    # 8. Shares of the council tax sum to at most one.
+    # Keep the pinned Newham example above the bill before its limit applies.
+    if any(house.get("bill_limit_binds", False) for house in population):
+        local = calc(sim, "newham_council_tax_reduction")
+        uncapped = per_household(np.where(pensioner, reduction, local), facts)
+        capped = per_household(reduction, facts)
+        for h, house in enumerate(population):
+            if house.get("bill_limit_binds", False):
+                assert uncapped[h] > council_tax[h]
+                assert np.isclose(capped[h], council_tax[h], atol=0.01, rtol=0)
+
+    # 8. SI 2012/2885 Sch 1 para 7(3)-(5) and Newham para 29(3)-(5).
+    # A couple sharing only with each other gets one undivided bill.
     share = calc(sim, "council_tax_reduction_joint_liability_share")
-    assert np.all(per_household(share * claimant, facts) <= 1 + 1e-6)
+    for h in range(n_households):
+        claims = np.flatnonzero(claimant & (unit_household == h))
+        tenants = liable & (person_household == h)
+        mixed = newham[h] and np.any(pensioner[claims]) and np.any(~pensioner[claims])
+        if not mixed or not np.any(tenants & default_excluded):
+            assert share[claims].sum() <= 1 + 1e-6
+            continue
+        for unit in claims:
+            counted = tenants & ~default_excluded if pensioner[unit] else tenants
+            other_family = np.any(counted & (facts["benunit"] != unit))
+            divisor = counted.sum() if other_family else 1
+            assert np.isclose(share[unit], 1 / divisor)
 
     # 4. Non-dependants.
     non_dep = calc(sim, "council_tax_reduction_individual_non_dep_deduction_eligible")
@@ -318,8 +397,9 @@ def test_claimant_invariants(population):
     person_sharer = sharer[facts["benunit"]]
     lodger = calc(sim, "pays_rent_to_householder")
     adult = age >= 18
-    assert not np.any(non_dep & person_claimant & claimant_or_partner)
-    assert not np.any(non_dep & person_sharer)
+    in_unit = calc(sim, "is_benefit_unit_non_dependant_for_council_tax_reduction")
+    assert not np.any(non_dep & person_claimant & applicant_or_partner)
+    assert not np.any(non_dep & person_sharer & ~in_unit)
     assert np.all(non_dep[adult & ~person_claimant & ~person_sharer & ~lodger])
 
     # 5. Differential with the person-level household head flag. Once anyone in
@@ -358,9 +438,17 @@ def test_claimant_does_not_follow_age(population):
     # 6. Not age.
     drawn = Simulation(situation=situation)
     before = calc(drawn, "council_tax_reduction_claimant_benunit")
-    roles = calc(drawn, "is_claimant_or_partner")
-    for person, role in zip(raised["people"].values(), roles):
-        person["is_claimant_or_partner"] = {YEAR: bool(role)}
+    # Crossing Pension Credit age can change a student's eligibility or
+    # switch a Newham family to the pensioner scheme.
+    for variable in (
+        "is_claimant_or_partner",
+        "has_attained_state_pension_credit_qualifying_age",
+    ):
+        for person, value in zip(raised["people"].values(), calc(drawn, variable)):
+            person[variable] = {YEAR: bool(value)}
+    pensioner = calc(drawn, "council_tax_reduction_pensioner")
+    for unit, value in zip(raised["benunits"].values(), pensioner):
+        unit["council_tax_reduction_pensioner"] = {YEAR: bool(value)}
     after = calc(Simulation(situation=raised), "council_tax_reduction_claimant_benunit")
     assert np.array_equal(before, after)
 

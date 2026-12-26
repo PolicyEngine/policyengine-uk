@@ -1,0 +1,296 @@
+- name: A sole owner cannot be their own non-dependant
+  period: 2026
+  input:
+    age: 45
+    tenure_type: OWNED_OUTRIGHT
+    rent: 0
+    benunit_is_rent_liable: false
+    is_liable_for_household_rent: false
+  output:
+    # HB reg 3 and UC Sch 4 para 9. There is no other tenant.
+    is_non_dependant_of_household_head: false
+    is_uc_non_dependant_of_household_head: false
+
+- name: Jo and Lee share the deduction for a non-dependant in another family
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &tenants
+    people:
+      jo: &jo
+        age: 43
+        is_household_head: true
+        is_claimant_or_partner: true
+        is_liable_for_household_rent: true
+        housing_benefit_reported: 1
+      lee: &lee {age: 38, is_claimant_or_partner: false, is_liable_for_household_rent: true}
+      sam: &sam {age: 30, is_claimant_or_partner: true, is_liable_for_household_rent: false}
+    benunits:
+      tenants: &claim
+        members: [jo, lee]
+        claims_universal_credit: false
+        legacy_benefits_closed: false
+        housing_benefit_assessable_capital: 0
+        housing_benefit_applicable_income: 0
+      friend: {members: [sam]}
+    households:
+      home: &council {members: [jo, lee, sam], tenure_type: RENT_FROM_COUNCIL, rent: 6_000}
+  output:
+    # HB regs 12B(4) and 74(5). Jo gets (£6,000 − 52 × £20.40) ÷ 2.
+    housing_benefit_eligible_rent: [3_000, 0]
+    housing_benefit_non_dep_deductions: [530.40, 0]
+    housing_benefit_entitlement: [2_469.60, 0]
+
+- name: Jo and Lee share the same deduction with Sam in their survey family
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *tenants
+    people:
+      jo: *jo
+      lee: *lee
+      sam: {<<: *sam, is_claimant_or_partner: false}
+    benunits:
+      tenants: {<<: *claim, members: [jo, lee, sam]}
+  output:
+    # HB reg 74(5). Sam lives with both, so Jo still bears £10.20 a week.
+    housing_benefit_non_dep_deductions: 530.40
+    housing_benefit_entitlement: 2_469.60
+
+- name: Jo pays three quarters of the rent owed by two joint tenants
+  period: 2026
+  input:
+    people:
+      jo: &jo_pays {<<: *jo, personal_rent: 4_500}
+      lee: &lee_pays {<<: *lee, personal_rent: 1_500}
+    benunits:
+      tenants: *claim
+    households:
+      home: {<<: *council, members: [jo, lee]}
+  output:
+    # HB reg 12B(4) follows the payments. UC Sch 4 para 35(4) counts people.
+    housing_benefit_eligible_rent: 4_500
+    housing_benefit_entitlement: 4_500
+    uc_eligible_rent: 3_000
+
+- name: Jo owes three quarters of half the rent and the same part of Sam's deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      jo: *jo_pays
+      lee: *lee_pays
+      sam: *sam
+      kit: {age: 39, is_claimant_or_partner: true, is_liable_for_household_rent: true, personal_rent: 6_000}
+    benunits:
+      tenants: {<<: *claim, share_of_household_rent: 0.5}
+      friend: {members: [sam], share_of_household_rent: 0}
+      sharer: {members: [kit], share_of_household_rent: 0.5}
+    households:
+      home: {<<: *council, members: [jo, lee, sam, kit], rent: 12_000}
+  output:
+    # HB regs 12B(4) and 74(5). £20.40 × 52 × 1/2 × 3/4 for Jo, 1/2 for Kit.
+    housing_benefit_eligible_rent: [4_500, 0, 6_000]
+    housing_benefit_non_dep_deductions: [397.80, 0, 530.40]
+
+- name: Bea's lodging bill is separate from Cam's direct rent with Bea listed first
+  period: 2026
+  input:
+    people:
+      alex: &alex {age: 50, is_household_head: true, is_claimant_or_partner: true, is_liable_for_household_rent: true, personal_rent: 3_000}
+      bea: &bea
+        age: 40
+        is_claimant_or_partner: true
+        is_liable_for_household_rent: false
+        personal_rent: 2_000
+        householder_rent_agreement_type: COMMERCIAL
+      cam: &cam {age: 40, is_claimant_or_partner: false, is_liable_for_household_rent: true, personal_rent: 3_000}
+    benunits:
+      landlord: {members: [alex]}
+      tenants: {members: [bea, cam]}
+    households:
+      home: {members: [alex, bea, cam], rent: 6_000}
+  output: &lodgings
+    # UC reg 25 and HB reg 8. Of £5,000, Cam owes £3,000 and Bea owes £2,000.
+    pays_rent_to_householder: [false, true, false]
+    uc_eligible_rent: [3_000, 2_000]
+    housing_benefit_eligible_rent: [3_000, 2_000]
+
+- name: Bea still owes only the lodging bill with Cam listed first
+  period: 2026
+  input:
+    people:
+      alex: *alex
+      cam: *cam
+      bea: *bea
+    benunits:
+      landlord: {members: [alex]}
+      tenants: {members: [cam, bea]}
+    households:
+      home: {members: [alex, cam, bea], rent: 6_000}
+  output:
+    <<: *lodgings
+    pays_rent_to_householder: [false, false, true]
+
+- name: Dev claims Universal Credit and owes the council rent while Mina heads the survey family
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mina: {age: 45, is_household_head: true, is_claimant_or_partner: true, is_uc_claimant: false, is_liable_for_household_rent: false}
+      dev: {age: 25, is_claimant_or_partner: false, is_uc_claimant: true, is_liable_for_household_rent: true}
+    benunits:
+      family: {members: [mina, dev], is_uc_eligible: true, claims_universal_credit: true}
+    households:
+      home: {<<: *council, members: [mina, dev]}
+  output:
+    # UC Sch 4 paras 1, 2, 9 and 14. Dev gets £6,000 less 12 × £96.55 for Mina.
+    is_uc_assessed_claimant: [false, true]
+    uc_eligible_rent: 6_000
+    uc_non_dep_deductions: 1_158.60
+    uc_housing_costs_element: 4_841.40
+
+- name: A Cardiff sharer's noncommercial arrears reduce only the head's Council Tax Reduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 45, is_household_head: true, personal_rent: 3_000}
+      sharer: {age: 40, personal_rent: 6_000, householder_rent_agreement_type: NON_COMMERCIAL}
+    benunits:
+      first: {members: [head], benunit_is_rent_liable: false, would_claim_uc: false}
+      second: {members: [sharer], benunit_is_rent_liable: true, liable_for_share_of_household_rent: true, would_claim_uc: false}
+    households:
+      home: {<<: *council, members: [head, sharer], region: WALES, local_authority: CARDIFF, council_tax: 1_800}
+  output:
+    # WSI 2013/3029 reg 9(3), Sch 6 paras 4–5. £3,000 arrears to the head.
+    # Each gets £900 before the head's deduction of 52 × £6.70.
+    pays_rent_to_householder: [false, true]
+    council_tax_reduction_non_dep_deductions: [348.40, 0]
+    simulated_council_tax_reduction_benunit: [551.60, 900]
+    council_tax_reduction: 1_451.60
+
+- name: Pat's board includes breakfast and Sal pays separately for hers
+  period: 2026
+  input: &board
+    people: &boarders
+      kim: {age: 50, is_household_head: true, is_claimant_or_partner: true}
+      pat: {age: 38, is_claimant_or_partner: true, rent_paid_as_boarder: 3_000, householder_rent_agreement_type: COMMERCIAL}
+      sal: {age: 24, is_claimant_or_partner: false, rent_paid_as_boarder: 2_000, householder_rent_agreement_type: COMMERCIAL}
+    benunits:
+      host: {members: [kim]}
+      boarders:
+        members: [pat, sal]
+        meals_included_in_rent: BREAKFAST_ONLY
+        housing_benefit_board_and_attendance_determination: true
+    households:
+      home: {members: [kim, pat, sal], tenure_type: OWNED_OUTRIGHT, rent: 0}
+  output: &one_breakfast
+    # HB Sch 1 para 2(5)–(7) and reg 13(7). £3,000 − 52 × £4.50 for Pat alone.
+    housing_benefit_eligible_rent: [0, 3_000]
+    housing_benefit_meals_deduction: [0, 234]
+    LHA_cap: [0, 2_766]
+
+- name: Pat's board includes breakfast and Sal pays only for lodging
+  period: 2026
+  input:
+    <<: *board
+    people:
+      <<: *boarders
+      sal: {age: 24, is_claimant_or_partner: false, rent_paid_as_lodger: 2_000}
+  # HB Sch 1 para 2(5)–(7). Sal's separate lodging covers no breakfast.
+  output: *one_breakfast
+
+- name: Nel pays Alex commercial rent and lives with both Alex and joint tenant Bea
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &joint_lodger
+    people:
+      alex: &host {age: 32, is_household_head: true}
+      bea: &tenant {age: 31}
+      nel: &lodger {age: 30, rent_paid_as_lodger: 3_000, householder_rent_agreement_type: COMMERCIAL}
+    benunits:
+      first: {members: [alex]}
+      second: {members: [bea], liable_for_share_of_household_rent: true}
+      third: {members: [nel]}
+    households:
+      home: {members: [alex, bea, nel], rent: 12_000, tenure_type: RENT_PRIVATELY}
+  output:
+    # HB regs 3(2)(e), 13D(2) and 74. Only Bea loses 52 × £20.40.
+    # Alex takes the shared rate. Bea has two rooms for herself and Nel.
+    housing_benefit_non_dep_deductions: [0, 1_060.80, 0]
+    housing_benefit_has_non_dependant: [false, true, false]
+    housing_benefit_LHA_category: [A, C, A]
+    housing_benefit_severe_disability_premium_applies: [false, false, false]
+
+- name: Only Alex qualifies for the severe disability premium when both tenants receive PIP
+  period: 2026
+  input:
+    <<: *joint_lodger
+    people:
+      alex: {<<: *host, pip_dl: 3_000}
+      bea: {<<: *tenant, pip_dl: 3_000}
+      nel: *lodger
+  output:
+    # HB Sch 3 para 14. Nel is Bea's non-dependant alone. Reg 74(6)
+    # exempts both tenants from deductions, leaving two rooms each.
+    housing_benefit_non_dep_deductions: [0, 0, 0]
+    housing_benefit_has_non_dependant: [false, true, false]
+    housing_benefit_LHA_category: [C, C, A]
+    housing_benefit_severe_disability_premium_applies: [true, false, false]
+
+- name: A tenant owes none of this period's rent while two joint tenants each owe £3,000
+  period: 2026
+  input:
+    people:
+      jo: {<<: *jo, personal_rent: 0}
+      lee: {<<: *lee, personal_rent: 3_000}
+      sam: {<<: *lee, personal_rent: 3_000}
+    benunits:
+      tenants: {<<: *claim, members: [jo, lee, sam]}
+    households:
+      home: *council
+  output:
+    # HB reg 8 still recognises Jo's tenancy. Reg 12B(4) gives £0 of £6,000.
+    housing_benefit_eligible: true
+    housing_benefit_eligible_rent: 0
+    housing_benefit_entitlement: 0
+
+- name: Alex bears a Cardiff deduction only for Bea's noncommercial debt
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      alex: *alex
+      bea: &bea_noncommercial {<<: *bea, householder_rent_agreement_type: NON_COMMERCIAL}
+      cam: *cam
+    benunits:
+      first: &cardiff_head {members: [alex], would_claim_uc: false}
+      second: &cardiff_sharers {members: [bea, cam], liable_for_share_of_household_rent: true, would_claim_uc: false}
+    households:
+      home: &cardiff {<<: *council, members: [alex, bea, cam], region: WALES, local_authority: CARDIFF, council_tax: 1_800}
+  output: &noncommercial_debt
+    # UC reg 25 and HB reg 9 exclude the £2,000 Bea owes Alex. WSI 2013/3029
+    # reg 9(2)(d) excludes Cam as an independent joint tenant. Under reg 9(3),
+    # Bea's noncommercial agreement costs Alex alone 52 × £6.70 (Sch 6 para 5).
+    pays_rent_to_householder: [false, true, false]
+    uc_eligible_rent: [3_000, 0]
+    housing_benefit_eligible_rent: [3_000, 0]
+    council_tax_reduction_liable_person: [true, true, true]
+    council_tax_reduction_non_dep_deductions: [348.40, 0]
+
+- name: Alex bears the same Cardiff deduction with Cam listed before Bea
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      alex: *alex
+      cam: *cam
+      bea: *bea_noncommercial
+    benunits:
+      first: *cardiff_head
+      second: {<<: *cardiff_sharers, members: [cam, bea]}
+    households:
+      home: {<<: *cardiff, members: [alex, cam, bea]}
+  output:
+    <<: *noncommercial_debt
+    pays_rent_to_householder: [false, false, true]

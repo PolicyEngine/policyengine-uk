@@ -1,0 +1,8 @@
+- name: Scottish ADS starts at 40000
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    region: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    additional_residential_property_purchased: [1, 39999, 40000, 40001]
+  output:
+    land_and_buildings_transaction_tax: [0, 0, 3200, 3200.08]

@@ -1,0 +1,188 @@
+# England and Northern Ireland, rates from 1 April 2025
+# https://www.gov.uk/stamp-duty-land-tax/residential-property-rates
+# At £400,000 the standard charge is 2% × £125,000 + 5% × £150,000 = £10,000.
+# First-time buyers pay 5% × £100,000 = £5,000.
+
+- name: No rates and no purchase leave the annualised charge and tax totals at zero
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    region: LONDON
+    main_residence_value: 400_000
+    council_tax: 0
+    household_owns_tv: false
+  output:
+    main_residence_purchase_probability: 0
+    main_residence_first_purchase_share: 0
+    main_residence_sdlt_if_first_purchase: 5_000
+    main_residence_sdlt_if_other_purchase: 10_000
+    annualised_main_residence_sdlt: 0
+    stamp_duty_land_tax: 0
+    expected_sdlt: 0
+    household_tax: 0
+    gov_tax: 0
+
+- name: Fractional rates leave tax totals unchanged without a purchase
+  # 1/8 × (1/4 × £5,000 + 3/4 × £10,000) = £1,093.75.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    region: LONDON
+    main_residence_value: 400_000
+    main_residence_purchase_probability: 0.125
+    main_residence_first_purchase_share: 0.25
+    council_tax: 0
+    household_owns_tv: false
+  output:
+    main_residence_sdlt_if_first_purchase: 5_000
+    main_residence_sdlt_if_other_purchase: 10_000
+    annualised_main_residence_sdlt: 1093.75
+    stamp_duty_land_tax: 0
+    expected_sdlt: 0
+    household_tax: 0
+    gov_tax: 0
+
+- name: A purchase without rates still counts once at standard rates
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    region: LONDON
+    main_residence_value: 400_000
+    property_purchased: true
+    council_tax: 0
+    household_owns_tv: false
+  output:
+    annualised_main_residence_sdlt: 0
+    sdlt_on_residential_property_transactions: 10_000
+    stamp_duty_land_tax: 10_000
+    expected_sdlt: 10_000
+    household_tax: 10_000
+    gov_tax: 10_000
+
+- name: Zero first purchase share matches a repeat buyer at the £250,000 band edge
+  # Standard charge = 2% × £125,000. First purchases are tax-free to £300,000.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    region: NORTHERN_IRELAND
+    main_residence_value: 250_000
+    property_purchased: true
+    main_residence_purchase_probability: 1
+    main_residence_first_purchase_share: 0
+  output:
+    main_residence_sdlt_if_first_purchase: 0
+    main_residence_sdlt_if_other_purchase: 2_500
+    annualised_main_residence_sdlt: 2_500
+    sdlt_on_residential_property_transactions: 2_500
+    stamp_duty_land_tax: 2_500
+
+- name: A certain first purchase below the cap counts only once in tax totals
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    region: LONDON
+    main_residence_value: 400_000
+    property_purchased: true
+    main_residential_property_purchased_is_first_home: true
+    main_residence_purchase_probability: 1
+    main_residence_first_purchase_share: 1
+    council_tax: 0
+    household_owns_tv: false
+  output:
+    annualised_main_residence_sdlt: 5_000
+    sdlt_on_residential_property_transactions: 5_000
+    stamp_duty_land_tax: 5_000
+    expected_sdlt: 5_000
+    household_tax: 5_000
+    gov_tax: 5_000
+
+- name: First-time relief includes the £500,000 cap
+  # First purchase = 5% × £200,000. Standard = £2,500 + 5% × £250,000.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    region: LONDON
+    main_residence_value: 500_000
+    property_purchased: true
+    main_residential_property_purchased_is_first_home: true
+    main_residence_purchase_probability: 1
+    main_residence_first_purchase_share: 1
+  output:
+    main_residence_sdlt_if_first_purchase: 10_000
+    main_residence_sdlt_if_other_purchase: 15_000
+    annualised_main_residence_sdlt: 10_000
+    sdlt_on_residential_property_transactions: 10_000
+
+- name: First buyers pay standard rates one penny and one pound above the cap
+  # Relief is lost on the whole price. £15,000 + 5% × (£0.01 or £1).
+  # Allow £0.001 for float32 storage of the unrounded charges.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    region: [LONDON, NORTHERN_IRELAND]
+    main_residence_value: [500000.01, 500_001]
+    property_purchased: [true, true]
+    main_residential_property_purchased_is_first_home: [true, true]
+    main_residence_purchase_probability: [1, 1]
+    main_residence_first_purchase_share: [1, 1]
+  output:
+    main_residence_sdlt_if_first_purchase: [15000.0005, 15000.05]
+    main_residence_sdlt_if_other_purchase: [15000.0005, 15000.05]
+    annualised_main_residence_sdlt: [15000.0005, 15000.05]
+    sdlt_on_residential_property_transactions: [15000.0005, 15000.05]
+
+- name: Scotland and Wales have no main-home SDLT in 2026
+  # Neither country is in the SDLT area (Finance Act 2003 s. 48).
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    region: [SCOTLAND, WALES]
+    main_residence_value: [400_000, 400_000]
+    main_residence_purchase_probability: [0.125, 0.125]
+    main_residence_first_purchase_share: [0.25, 0.25]
+  output:
+    main_residence_sdlt_if_first_purchase: [0, 0]
+    main_residence_sdlt_if_other_purchase: [0, 0]
+    annualised_main_residence_sdlt: [0, 0]
+
+- name: Abolishing SDLT removes both possible charges and their annualised value
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    gov.hmrc.stamp_duty.abolish: true
+    region: LONDON
+    main_residence_value: 400_000
+    main_residence_purchase_probability: 0.125
+    main_residence_first_purchase_share: 0.25
+  output:
+    main_residence_sdlt_if_first_purchase: 0
+    main_residence_sdlt_if_other_purchase: 0
+    annualised_main_residence_sdlt: 0
+
+- name: The annualised charge requires liability even with directly supplied charges
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    region: SCOTLAND
+    main_residence_purchase_probability: 0.125
+    main_residence_first_purchase_share: 0.25
+    main_residence_sdlt_if_first_purchase: 5_000
+    main_residence_sdlt_if_other_purchase: 10_000
+  output:
+    annualised_main_residence_sdlt: 0
+
+- name: Wales still pays SDLT before Land Transaction Tax
+  # On 30 April 2017 Wales was in scope (FA 2003 s. 48). Relief started
+  # on 22 November 2017 (FA 2018 s. 41). Both buyers pay the FA 2003
+  # s. 55 Table A charge of 2% × £125,000 + 5% × £150,000 = £10,000.
+  period: 2017
+  absolute_error_margin: 0
+  input:
+    region: WALES
+    main_residence_value: 400_000
+    main_residence_purchase_probability: 0.125
+    main_residence_first_purchase_share: 0.25
+  output:
+    main_residence_sdlt_if_first_purchase: 10_000
+    main_residence_sdlt_if_other_purchase: 10_000
+    annualised_main_residence_sdlt: 1_250

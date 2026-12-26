@@ -5,9 +5,11 @@ description: >
   Regulations list attendance allowance (either rate), the care component of
   disability living allowance at the highest or middle rate, the daily living
   component of personal independence payment at either rate, armed forces
-  independence payment, and the Scottish equivalents. The Scottish benefits
-  are not separate model variables, and the lists differ slightly between
-  instruments. The 8 April 2013 date is Great Britain's: S.I. 2013/388 added
+  independence payment, the care component of Child Disability Payment at
+  the middle or highest rate, and Adult Disability Payment daily living.
+  The model represents Pension Age Disability Payment and Scottish Adult
+  Disability Living Allowance through the legacy equivalents. The lists
+  differ slightly between instruments. S.I. 2013/388 added
   the PIP daily living component and S.I. 2013/591 added armed forces
   independence payment. This list applies in Great Britain; the
   severe_qualifying_benefits_northern_ireland parameter holds Northern
@@ -32,6 +34,10 @@ metadata:
       href: https://www.legislation.gov.uk/uksi/2013/388/regulation/2
     - title: "The Armed Forces and Reserve Forces Compensation Scheme (Consequential Provisions: Subordinate Legislation) Order 2013 art. 2"
       href: https://www.legislation.gov.uk/uksi/2013/591/article/2
+    - title: S.I. 2021/786 Sch. 5 para. 6 (Child Disability Payment in Housing Benefit)
+      href: https://www.legislation.gov.uk/uksi/2021/786/schedule/5/paragraph/6
+    - title: S.I. 2022/177 art. 9 (Adult Disability Payment in Housing Benefit)
+      href: https://www.legislation.gov.uk/uksi/2022/177/article/9
 values:
   2006-03-06:
     - attendance_allowance
@@ -41,3 +47,16 @@ values:
     - dla_sc_middle_plus
     - pip_dl
     - armed_forces_independence_payment
+  2021-07-26:
+    - attendance_allowance
+    - dla_sc_middle_plus
+    - pip_dl
+    - armed_forces_independence_payment
+    - has_middle_or_higher_cdp_care_award
+  2022-03-21:
+    - attendance_allowance
+    - dla_sc_middle_plus
+    - pip_dl
+    - armed_forces_independence_payment
+    - has_middle_or_higher_cdp_care_award
+    - adp_daily_living

@@ -9,4 +9,6 @@ class receives_highest_dla_sc(Variable):
 
     def formula(person, period, parameters):
         category = person("dla_sc_category", period)
-        return category == category.possible_values.HIGHER
+        return ~person("uses_cdp", period) & (
+            category == category.possible_values.HIGHER
+        )

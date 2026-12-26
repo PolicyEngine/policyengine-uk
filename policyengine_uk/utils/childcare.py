@@ -8,8 +8,10 @@ the first base hours within working-parent provision in those same terms.
 
 The national-average age-group funding table remains an annual valuation
 proxy, sampled once for the model year, not a provider fee or term calendar.
-The qualifying age band is shared by all hours funded in a term. Annual
-working-parent hours/rollout and family eligibility/take-up stay annual.
+The qualifying age band is shared by all hours funded in a term. The
+working-parent hours and minimum age are read once for each term, since the
+law has changed them on 1 September (2017, 2024 and 2025). Family
+eligibility/take-up stay annual.
 
 Existing explicitly supplied annual shares or amounts have no term identity.
 Their complete original calculation remains authoritative; these helpers do
@@ -52,16 +54,54 @@ def _school_terms(person, period, starts):
     return tuple(index < count for index in range(len(starts)))
 
 
-def _scale_in_term(scale, born, start):
-    """Apply an existing age scale from the term after each threshold birthday."""
+def _scale_in_term(scale, born, start, below=np.inf):
+    """Apply an existing age scale from the term after each threshold birthday.
+
+    Thresholds at or above ``below`` are left out."""
     result = np.zeros(born.shape, dtype=np.asarray(scale.amounts).dtype)
     for threshold, amount in zip(scale.thresholds, scale.amounts):
         if np.isneginf(threshold):
             result = np.full(born.shape, amount)
-        elif not np.isposinf(threshold):
+        elif threshold < below and not np.isposinf(threshold):
             reaches = add_months_to_yyyymmdd(born, MONTHS_IN_YEAR * threshold)
             result = np.where(reaches < start, amount, result)
     return result
+
+
+def term_parameter_instants(year: int) -> tuple:
+    """The days on which each of term_starts(year)'s terms reads a dated
+    parameter. The summer term reads 30 April, the day the model takes annual
+    values, so a reform for the fiscal year from 6 April covers it."""
+    return (f"{year}-04-30", f"{year}-09-01", f"{year + 1}-01-01")
+
+
+def working_parent_term_hours(person, period, parameters) -> tuple:
+    """Weekly working-parent hours a child is old enough for, term by term.
+
+    Zero before the child reaches the minimum age in force for the term, or
+    where the law gives no hours at its age. School, compulsory school age,
+    nation and family conditions are applied elsewhere.
+    """
+    born = birth_day(person, period)
+    school_ages = parameters(period).gov.dfe.compulsory_school_age
+    school_age = min(
+        threshold
+        for threshold, compulsory in zip(school_ages.thresholds, school_ages.amounts)
+        if compulsory
+    )
+    hours = []
+    for start, instant in zip(
+        term_starts(period.start.year), term_parameter_instants(period.start.year)
+    ):
+        p = parameters(instant).gov.dfe.extended_childcare_entitlement
+        attains_minimum_age = add_months_to_yyyymmdd(
+            born, MONTHS_IN_YEAR * p.young_child_minimum_age
+        )
+        hours.append(
+            _scale_in_term(p.hours, born, start, below=school_age)
+            * (attains_minimum_age < start)
+        )
+    return tuple(hours)
 
 
 def universal_childcare_terms(person, period, parameters) -> tuple:
@@ -93,7 +133,6 @@ def childcare_term_value(person, period, parameters, component: str):
     starts = term_starts(period.start.year)
     count = len(starts)
     born = birth_day(person, period)
-    age = person("age", period)
     school = _school_terms(person, period, starts)
     participating = person.benunit("extended_childcare_entitlement_eligible", period)
     child_hours = person("max_free_entitlement_hours_used", period)
@@ -105,33 +144,20 @@ def childcare_term_value(person, period, parameters, component: str):
         np.minimum(used_annual, p.targeted_childcare_entitlement.hours_entitlement)
         / count
     )
-    working_hours = np.zeros(person.count)
-    working_terms = tuple(np.zeros(person.count, dtype=bool) for _ in starts)
+    working_hours = tuple(np.zeros(person.count) for _ in starts)
     # This is a scalar shortcut for a whole population, not an array branch.
     # As before, a non-participating family need not calculate child work rules.
     if np.any(participating):
         qualifying = person("extended_childcare_entitlement_qualifying_child", period)
         family_hours = person.benunit("maximum_extended_childcare_hours_usage", period)
-        # Keep the existing annual hours/rollout schedule unchanged.
-        hours_age = np.maximum(
-            age, p.extended_childcare_entitlement.young_child_minimum_age
-        )
-        weekly_working = np.minimum(
-            np.minimum(
-                p.extended_childcare_entitlement.hours.calc(hours_age), child_hours
-            ),
-            family_hours,
-        )
-        working_hours = weekly_working * p.weeks_per_year / count
-        working_count = np.rint(
-            person("extended_childcare_entitlement_term_share", period) * count
-        )
-        working_terms = tuple(
-            (index >= count - working_count)
-            & school[index]
-            & participating
-            & qualifying
-            for index in range(count)
+        usage_cap = np.minimum(child_hours, family_hours)
+        working_hours = tuple(
+            np.minimum(weekly_hours, usage_cap)
+            * (p.weeks_per_year / count)
+            * (in_school_term & participating & qualifying)
+            for weekly_hours, in_school_term in zip(
+                working_parent_term_hours(person, period, parameters), school
+            )
         )
 
     universal_terms = tuple(np.zeros(person.count, dtype=bool) for _ in starts)
@@ -168,7 +194,7 @@ def childcare_term_value(person, period, parameters, component: str):
         universal = universal_terms[index] & universal_eligible
         target_value = targeted_hours * target * rate
         universal_value = universal_hours * universal * rate
-        working_value = working_hours * working_terms[index] * rate
+        working_value = working_hours[index] * rate
         if component == "working":
             value += working_value
         elif component == "targeted":

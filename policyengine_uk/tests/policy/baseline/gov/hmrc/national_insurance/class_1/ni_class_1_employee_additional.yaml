@@ -1,15 +1,35 @@
+# https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023
+# https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2023-to-2024
+# https://www.legislation.gov.uk/ukpga/2022/43/section/2/enacted
+
 - name: NI Class 1 employee additional contributions - income below UEL
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     ni_class_1_income: 30_000
   output:
+    # £30,000 falls below the £50,270 upper earnings limit.
     ni_class_1_employee_additional: 0
 
 - name: NI Class 1 employee additional contributions - income above UEL
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     ni_class_1_income: 100_000
   output:
-    ni_class_1_employee_additional: (100_000 - 50_270) * 0.0325
+    # (£100,000 − £50,270) × 2% = £994.60.
+    ni_class_1_employee_additional: (100_000 - 50_270) * 0.02
+
+- name: Ordinary additional employee NI follows the November 2022 rate change
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    ni_class_1_income: 62_268
+    is_full_year_category_a_director: false
+  output:
+    # £5,189 per month less HMRC’s £4,189 limit. The model uses £966.73 × 52 ÷ 12.
+    ni_class_1_employee_additional:
+      2022-12: 20
+      2022-11: 20
+      2022-10: 32.50
+      2022-04: 32.50

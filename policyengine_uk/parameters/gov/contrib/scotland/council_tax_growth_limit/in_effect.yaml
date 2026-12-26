@@ -1,0 +1,10 @@
+description: Whether the model limits annual growth in Scottish council tax bills.
+values:
+  0001-01-01: false
+metadata:
+  unit: bool
+  period: year
+  label: Scottish council tax freeze or cap in effect
+  reference:
+    - title: Scottish Government, Council Tax billed and received
+      href: https://www.gov.scot/publications/council-tax-collection-statistics-2025-26/pages/3/

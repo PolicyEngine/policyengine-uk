@@ -1,7 +1,9 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.childcare import (
     childcare_term_value,
+    term_parameter_instants,
     uses_legacy_childcare_inputs,
+    working_parent_term_hours,
 )
 
 
@@ -16,8 +18,8 @@ class extended_childcare_entitlement_total_per_child(Variable):
         "schedule, the child's usage and the family's usage cap, over the "
         "terms the child is old enough for and not yet at school. Native "
         "awards intersect those terms and use the same qualifying-age "
-        "funding proxy as base hours in each common term, with the existing "
-        "annual hours and funding-year schedules. Supplied legacy annual "
+        "funding proxy as base hours in each common term, with the hours in "
+        "force in that term and the annual funding-year schedule. Supplied legacy annual "
         "shares or amounts retain their original annual calculation."
     )
     definition_period = YEAR
@@ -39,15 +41,27 @@ class extended_childcare_entitlement_total_per_child(Variable):
         qualifying_child = person(
             "extended_childcare_entitlement_qualifying_child", period
         )
-        # A child below the minimum age in the middle of the year gets the
-        # hours for that age in the terms after it reaches it.
-        hours_age = max_(age, p.extended_childcare_entitlement.young_child_minimum_age)
-        weekly_hours = (
-            p.extended_childcare_entitlement.hours.calc(hours_age) * qualifying_child
+        usage_cap = min_(
+            person("max_free_entitlement_hours_used", period),
+            person.benunit("maximum_extended_childcare_hours_usage", period),
         )
-        child_usage = person("max_free_entitlement_hours_used", period)
-        family_usage = person.benunit("maximum_extended_childcare_hours_usage", period)
-        hours_used = min_(min_(weekly_hours, child_usage), family_usage)
+        # An annual share names no terms, so it takes one level of hours: the
+        # average over the terms in which the law gives this child any.
+        by_term = [
+            min_(hours, usage_cap)
+            for hours in working_parent_term_hours(person, period, parameters)
+        ]
+        terms = sum(hours > 0 for hours in by_term)
+        # A child given a share but too young for every term takes the hours
+        # of the minimum age, in the first term the law gives any.
+        level = np.zeros(person.count)
+        for instant in term_parameter_instants(period.start.year):
+            in_force = parameters(instant).gov.dfe.extended_childcare_entitlement
+            hours = in_force.hours.calc(max_(age, in_force.young_child_minimum_age))
+            level = where(level > 0, level, hours)
+        hours_used = qualifying_child * where(
+            terms > 0, sum(by_term) / max_(terms, 1), min_(level, usage_cap)
+        )
         term_share = person("extended_childcare_entitlement_term_share", period)
         before_school = person("early_years_term_share_before_school", period)
         return (

@@ -349,6 +349,7 @@
         members: [carer]
         country: SCOTLAND
         region: SCOTLAND
+        household_energy_payment: 0
   output:
     carer_support_payment: 86.45 * 52
     scottish_carer_supplement: 11.70 * 52

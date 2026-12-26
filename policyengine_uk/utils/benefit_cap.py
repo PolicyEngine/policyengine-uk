@@ -39,12 +39,12 @@ def benefit_cap_couple(benunit, period):
     (is_uc_assessed_claimant): a single claimant or joint claimants, and the
     other member of a couple where one member claims as a single person
     (UC Regs 2013 reg 78(2)). Otherwise it is Housing Benefit's claimant and
-    partner (is_claimant_or_partner; HB Regs 2006 regs 2(1), 75A). One total
-    of welfare benefits (benefit_cap_welfare_benefits) serves both caps: a
-    family receiving both awards is capped only through Universal Credit (UC
-    Regs 2013 reg 80(2A); HB Regs 2006 reg 75F(1)(g)), so its total is the
-    Universal Credit couple's. The two couples are the same unless
-    is_uc_claimant is entered.
+    partner (is_claimant_or_partner; HB Regs 2006 regs 2(1), 75A). Both caps
+    count this couple's welfare benefits (benefit_cap_welfare_benefits, and
+    uc_benefit_cap_welfare_benefits without Housing Benefit). Universal Credit
+    alone caps a family receiving both awards (UC Regs 2013 reg 80(2A); HB
+    Regs 2006 reg 75F(1)(g)), so the Universal Credit couple counts. The two
+    couples match unless the inputs set is_uc_claimant.
     """
     person = benunit.members
     on_universal_credit = benunit("universal_credit_pre_benefit_cap", period) > 0
@@ -53,3 +53,31 @@ def benefit_cap_couple(benunit, period):
         person("is_uc_assessed_claimant", period),
         person("is_claimant_or_partner", period),
     )
+
+
+def benefit_cap_exempts_carers(benunit, period, parameters):
+    """Whether carers are outside the benefit cap where the family lives.
+
+    Great Britain's cap counted Carer's Allowance, and gave carers no
+    exemption, until 7 November 2016 (HB Regs 2006 regs 75F and 75G and UC
+    Regs 2013 regs 79(4) and 83 as first in force). Northern Ireland's cap
+    exempted carers, and left Carer's Allowance out, from its start on 31 May
+    2016 (SR 2006/405 regs 73F(1)(h) and 73G). Until 7 November 2016 that
+    covered only a claimant or partner; the model covers a young person too.
+    An unknown country follows Great Britain.
+    """
+    exempt_in_great_britain = parameters(
+        period
+    ).gov.dwp.benefit_cap_carer_exemption_in_great_britain
+    country = benunit.household("country", period)
+    in_northern_ireland = country == country.possible_values.NORTHERN_IRELAND
+    return where(in_northern_ireland, True, exempt_in_great_britain)
+
+
+def counted_carers_allowance(benunit, period, parameters, couple):
+    """The couple's Carer's Allowance, where the cap counts it."""
+    exempt = benefit_cap_exempts_carers(benunit, period, parameters)
+    if exempt.all():
+        return benunit.empty_array()
+    paid = benunit.sum(benunit.members("carers_allowance", period) * couple)
+    return where(exempt, 0, paid)

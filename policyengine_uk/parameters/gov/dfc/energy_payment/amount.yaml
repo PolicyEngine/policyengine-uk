@@ -1,0 +1,12 @@
+description: Northern Ireland's Energy Payment for people on a means-tested benefit. It was paid once, in March 2022, to people who received a qualifying benefit on any day from 13 to 19 December 2021. The value is dated to cover 2021-22, the year of both the test and the payment.
+values:
+  2015-01-01: 0
+  2021-04-06: 200
+  2022-04-06: 0
+metadata:
+  label: Northern Ireland Energy Payment
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: The Energy Payment Support Scheme Regulations (Northern Ireland) 2022, Schedule paragraphs 1 and 2
+      href: https://www.legislation.gov.uk/nisr/2022/28/schedule/made

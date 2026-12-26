@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_household_rent import (
+    shares_rent_with_head,
+)
 
 
 class council_tax_reduction_claims_are_joint(Variable):
@@ -6,9 +9,9 @@ class council_tax_reduction_claims_are_joint(Variable):
     entity = Household
     label = "Families in the household claim Council Tax Reduction on their shares"
     documentation = (
-        "Whether the household's rent is shared between families, so that "
-        "each family liable for it is jointly liable for the council tax and "
-        "claims Council Tax Reduction on its own part. Each claim, joint or "
+        "Whether families share the household's rent, people in more than one "
+        "family are liable for the council tax, or an independent joint "
+        "tenant shares the liability. Each claim, joint or "
         "not, is assessed on the applicant's own family: its scheme "
         "(council_tax_reduction_pensioner) and its exemption from "
         "non-dependant deductions "
@@ -22,6 +25,15 @@ class council_tax_reduction_claims_are_joint(Variable):
 
     def formula(household, period, parameters):
         person = household.members
-        return household.any(
-            person.benunit("liable_for_share_of_household_rent", period)
+        shares_rent = household.any(shares_rent_with_head(person.benunit, period))
+        liable = person("council_tax_reduction_liable_person", period)
+        applicant_or_partner = person(
+            "is_council_tax_reduction_applicant_or_partner", period
         )
+        independent_joint_tenant = household.any(liable & ~applicant_or_partner)
+        # Joint owners in separate families, supplied as liable without the
+        # rent-sharing flag.
+        liable_families = household.sum(
+            person("is_benunit_head", period) * person.benunit.any(liable)
+        )
+        return shares_rent | independent_joint_tenant | (liable_families > 1)

@@ -198,13 +198,16 @@ def test_hb_and_ctr_net_earnings_equal_main(template, families, pay_override):
     variables = ("housing_benefit_net_earnings", "council_tax_reduction_net_earnings")
     simulation = simulate(template, families)
     head = {name: calculate(simulation, name) for name in variables}
-    # Both caller formulas are unchanged from main. Replace only their bound
-    # helper in a fresh simulation, restoring it even when an assertion fails.
+
+    def main_fallback(person, period, pension_contribution_deduction_rate, **_options):
+        return main_earnings(person, period, pension_contribution_deduction_rate)
+
+    # Compare both callers without payroll reports to the historical helper.
     with pytest.MonkeyPatch.context() as patch:
         for name in variables:
             variable = simulation.tax_benefit_system.get_variable(name)
             formula = next(iter(variable.formulas.values()))
-            patch.setitem(formula.__globals__, "person_net_earnings", main_earnings)
+            patch.setitem(formula.__globals__, "person_net_earnings", main_fallback)
         main = simulate(template, families)
         for name in variables:
             np.testing.assert_array_equal(

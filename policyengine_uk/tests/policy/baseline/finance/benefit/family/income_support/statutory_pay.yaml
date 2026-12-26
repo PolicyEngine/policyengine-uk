@@ -343,3 +343,33 @@
         members: [person1, person2]
   output:
     income_support: 0
+
+- name: Income Support keeps estimated tax on sick pay even when employment benefits are overridden
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 40
+        income_support_reported: 1_500
+        weekly_hours: 6
+        employment_income: 4_000
+        statutory_sick_pay: 500
+        employment_benefits: 0
+        employment_income_tax_paid: 200
+      child:
+        age: 2
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: false
+    households:
+      household:
+        members: [parent, child]
+        region: LONDON
+        tenure_type: OWNED_OUTRIGHT
+  output:
+    income_tax: [0, 0]
+    income_support_net_earnings: 4_000
+    # £4,000 wages less the £1,040 disregard plus £500 sick pay.
+    income_support_applicable_income: 3_460
+    income_support: 1_246

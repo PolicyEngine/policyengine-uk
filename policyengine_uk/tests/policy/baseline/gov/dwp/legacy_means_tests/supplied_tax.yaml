@@ -1,0 +1,478 @@
+- name: A pensioner without earnings deducts their own tax beside a supplied assessment
+  # SI 2012/2885 Sch 1 para 17(13) and Sch 5 para 23. Ignore the £1 of
+  # interest. Neither pensioner has earnings, so both deduct the actual
+  # pension tax of 20% × (£14,070 - £12,570) = £300. The award is
+  # £2,000 - 20% × (£14,070 - £300 - £256 × 52) = £1,908.40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      saver:
+        age: 72
+        private_pension_income: 14_070
+        savings_interest_income: 1
+      other:
+        age: 72
+        private_pension_income: 14_070
+        pension_credit_income_tax_without_earnings: 350
+    benunits:
+      saver:
+        members: [saver]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      other:
+        members: [other]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      saver:
+        members: [saver]
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        council_tax: 2_000
+      other:
+        members: [other]
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        council_tax: 2_000
+  output:
+    council_tax_reduction: [1_908.40, 1_908.40]
+    council_tax_reduction_tax_deduction: [300, 300]
+    pension_credit_self_employment_income_tax: [0, 0]
+
+- name: Pension Credit leaves out tax on interest beside a trader supplying zero
+  # SPC Regs 2002 reg 17(10)(a) and Sch IV para 18. Interest bears
+  # 20% × (£8,000 - £3,500 - £1,000) = £700. Of £1,000 tax, deduct
+  # only £300 on the pension. £14,070 - £300 = £13,770. Neither
+  # person has wages and the trader's £1 profit bears no tax.
+  period: 2026
+  input:
+    people:
+      saver:
+        age: 72
+        private_pension_income: 14_070
+        savings_interest_income: 8_000
+      trader:
+        age: 72
+        self_employment_income: 1
+        pension_credit_income_tax_without_employment_income: 0
+    benunits:
+      saver:
+        members: [saver]
+      trader:
+        members: [trader]
+    households:
+      saver:
+        members: [saver]
+        region: SOUTH_EAST
+      trader:
+        members: [trader]
+        region: SOUTH_EAST
+  output:
+    pension_credit_income: [13_770, 0]
+    legacy_means_test_uncounted_income_tax_without_earnings: [700, 0]
+    pension_credit_employment_income_tax: [0, 0]
+    council_tax_reduction_tax_deduction: [300, 0]
+
+- name: Removing a non-claimant's trade moves the Child Benefit charge to the claimant
+  # ITEPA 2003 s 681C. Without the trade, the claimant's £70,000
+  # attracts 50% × £1,406 = £703. Tax is £15,118 + £703 = £15,821.
+  # SPC Regs 2002 reg 17(10)(a) and Sch IV para 18. The model assigns
+  # the extra charge to excluded income. Deduct £786 - £703 = £83.
+  # £16,500 - £83 = £16,417 exceeds the £16,014.96 guarantee.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 70
+        private_pension_income: 16_500
+        savings_interest_income: 53_500
+      trader:
+        age: 44
+        self_employment_income: 80_000
+      child:
+        age: 3
+    benunits:
+      family:
+        members: [claimant, trader, child]
+        would_claim_pc: true
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, trader, child]
+        region: SOUTH_EAST
+  output:
+    pension_credit_income_tax_without_earnings: [15_821, 0, 0]
+    pension_credit_income: 16_417
+    pension_credit: 0
+
+- name: A partner's trust receipt leaves excluded miscellaneous income out of the tax base
+  # SI 2012/2885 Sch 1 para 17(13) and Sch 5 para 22. The subtotal
+  # excludes £4,000 and the trust is below £10,000. Deduct only
+  # 2 × 20% × (£14,070 - £12,570) = £600. The award is
+  # £2,000 - 20% × (£28,140 - £600 - £19,934.20) = £478.84.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 72
+        private_pension_income: 14_070
+        miscellaneous_income: 4_000
+        legacy_benefits_miscellaneous_income: 0
+      second:
+        age: 72
+        private_pension_income: 14_070
+        other_investment_income: 1
+        part_2_capital_income: 1
+    benunits:
+      couple:
+        members: [first, second]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [first, second]
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        council_tax: 2_000
+  output:
+    council_tax_reduction_tax_deduction: 600
+    council_tax_reduction: 478.84
+
+- name: A joint deduction reflects the Marriage Allowance transfer without interest
+  # ITA 2007 ss 55B–55C and SI 2012/2885 Sch 1 paras 11 and 17(13).
+  # Neither partner has earnings. Actual tax is £0 + £300. Removing
+  # interest allows a £1,260 transfer. Tax becomes 20% × (£12,000 -
+  # £11,310) = £138 and £300 - £252 = £48. Deduct £186. The award
+  # is £2,000 - 20% × (£26,070 - £186 - £19,934.20) = £810.04.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 72
+        private_pension_income: 12_000
+        savings_interest_income: 6_000
+        pension_credit_income_tax_without_earnings: 200
+        would_claim_marriage_allowance: true
+      second:
+        age: 72
+        private_pension_income: 14_070
+        pension_credit_income_tax_without_earnings: 100
+        would_claim_marriage_allowance: true
+    benunits:
+      couple:
+        members: [first, second]
+        is_married: true
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [first, second]
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        council_tax: 2_000
+  output:
+    council_tax_reduction_tax_deduction: 186
+    council_tax_reduction: 810.04
+
+- name: Combine signed Marriage Allowance effects before flooring the deduction
+  # ITA 2007 ss 55B–55C and SI 2012/2885 Sch 1 paras 11 and 17(13).
+  # Removing interest increases one partner's tax by £138 and cuts
+  # the other's by £252. Apply both changes to their supplied actual
+  # tax. (£200 + £138) + (£100 - £252) = £186. With only £100
+  # supplied between them, the deduction is max(0, £100 - £114) = £0.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 72
+        private_pension_income: 12_000
+        savings_interest_income: 6_000
+        income_tax_before_winter_fuel_payment_charge: 200
+        would_claim_marriage_allowance: true
+      second:
+        age: 72
+        private_pension_income: 14_070
+        income_tax_before_winter_fuel_payment_charge: 100
+        would_claim_marriage_allowance: true
+      third:
+        age: 72
+        private_pension_income: 12_000
+        savings_interest_income: 6_000
+        income_tax_before_winter_fuel_payment_charge: 0
+        would_claim_marriage_allowance: true
+      fourth:
+        age: 72
+        private_pension_income: 14_070
+        income_tax_before_winter_fuel_payment_charge: 100
+        would_claim_marriage_allowance: true
+    benunits:
+      couple:
+        members: [first, second]
+        is_married: true
+      other:
+        members: [third, fourth]
+        is_married: true
+    households:
+      home:
+        members: [first, second]
+        region: SOUTH_EAST
+      other:
+        members: [third, fourth]
+        region: SOUTH_EAST
+  output:
+    council_tax_reduction_tax_deduction: [186, 0]
+    council_tax_reduction_income_tax_on_other_counted_income: [338, -152, 138, -152]
+
+- name: A property allowance election can depend on another benefit unit's trade
+  # SI 2025/969 regs 3 and 4. Without the trade the couple gets
+  # Pension Credit, so only the younger claimant gets a Winter Fuel
+  # Payment. The landlord's payment rises from £150 to £200.
+  # ITTOIA 2005 s 783BK permits partial relief. The model compares
+  # £4,211 on expenses plus the charge with £4,386 on the allowance.
+  # £4,361 is less than £4,386 but £4,411 is more. Tax before the
+  # charge therefore changes from £4,211 to £4,386 without the trade.
+  # SI 2012/2885 Sch 1 para 17(13) and Sch 5 para 23 exclude the
+  # £500 tax on the property profit, leaving £3,886 on the pension.
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 70
+        is_benunit_head: true
+        self_employment_income: 40_000
+      partner:
+        age: 85
+        is_benunit_head: false
+      landlord:
+        age: 85
+        is_benunit_head: true
+        private_pension_income: 32_000
+        property_rental_income: 3_500
+        property_income: 3_300
+        property_finance_costs: 1_675
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_pc: true
+        would_claim_uc: false
+      landlord:
+        members: [landlord]
+        would_claim_pc: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner, landlord]
+        country: ENGLAND
+  output:
+    income_tax_before_winter_fuel_payment_charge: [5_234, 0, 4_211]
+    pension_credit_income_tax_without_earnings: [0, 0, 4_386]
+    council_tax_reduction_tax_deduction: [5_234, 3_886]
+
+- name: A non-claimant's trade cannot put the Child Benefit charge on a counted pension
+  # ITEPA 2003 s 681C. Removing the trade moves 50% × £1,406 = £703
+  # to the pensioner. SI 2012/2885 Sch 1 paras 11 and 17(13) allow
+  # tax on the applicant's pension. The charge recovers Child Benefit.
+  # Deduct 20% × £37,700 + 40% × £19,730 = £15,432.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 70
+        private_pension_income: 70_000
+      trader:
+        age: 44
+        self_employment_income: 80_000
+      child:
+        age: 3
+    benunits:
+      family:
+        members: [claimant, trader, child]
+        would_claim_pc: true
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, trader, child]
+        region: SOUTH_EAST
+  output:
+    pension_credit_income_tax_without_earnings: [16_135, 0, 0]
+    council_tax_reduction_tax_deduction: 15_432
+
+- name: With no trade the assessment without earnings also prices the wages
+  # SI 2012/2885 Sch 1 paras 17(13) and 19 and Sch 5 para 23.
+  # Ignore the £1 interest. Tax is 20% × (£14,570 - £12,570) = £400.
+  # Wages add £400 - £350 = £50. Deduct £50 + £350 = £400.
+  # £2,000 - 20% × (£14,570 - £400 - £260 - £13,312) = £1,880.40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 72
+    private_pension_income: 14_070
+    employment_income: 500
+    savings_interest_income: 1
+    pension_credit_income_tax_without_earnings: 350
+    would_claim_pc: false
+    would_claim_uc: false
+    would_claim_council_tax_reduction: true
+    region: SOUTH_EAST
+    local_authority: MAIDSTONE
+    council_tax: 2_000
+  output:
+    pension_credit_employment_income_tax: 50
+    council_tax_reduction_income_tax_on_other_counted_income: 350
+    council_tax_reduction_tax_deduction: 400
+    council_tax_reduction: 1_880.40
+
+- name: Housing Benefit deducts all the tax on a pension and wages
+  # HB (SPC) Regs 2006 regs 33(12) and 36. Both sources count, so
+  # deduct all 20% × (£14,570 - £12,570) = £400. With the £260
+  # disregard the award is £7,000 - 65% × (£13,910 - £13,312) = £6,611.30.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 72
+    private_pension_income: 14_070
+    employment_income: 500
+    pension_credit_income_tax_without_employment_income: 350
+    would_claim_pc: false
+    would_claim_uc: false
+    would_claim_housing_benefit: true
+    region: SOUTH_EAST
+    local_authority: MAIDSTONE
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 7_000
+  output:
+    legacy_means_test_uncounted_income_tax_without_earnings: 0
+    legacy_means_test_deducted_income_tax: 400
+    housing_benefit: 6_611.30
+
+- name: Housing Benefit deducts the employee's tax beside a separate trader
+  # HB (SPC) Regs 2006 regs 33(12) and 36. Deduct £350 on the pension
+  # and £50 on the wages. The other household's £1 profit bears no tax.
+  # £7,000 - 65% × (£14,570 - £400 - £260 - £13,312) = £6,611.30.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      employee:
+        age: 72
+        private_pension_income: 14_070
+        employment_income: 500
+        pension_credit_income_tax_without_employment_income: 350
+      trader:
+        age: 72
+        self_employment_income: 1
+        pension_credit_income_tax_without_employment_income: 0
+    benunits:
+      employee:
+        members: [employee]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+      trader:
+        members: [trader]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_housing_benefit: false
+    households:
+      employee:
+        members: [employee]
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 7_000
+      trader:
+        members: [trader]
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+  output:
+    legacy_means_test_uncounted_income_tax_without_earnings: [0, 0]
+    legacy_means_test_deducted_income_tax: [400, 0]
+    housing_benefit: [6_611.30, 0]
+
+- name: The Child Benefit charge on removing trade is excluded with the interest
+  # ITEPA 2003 ss 681B and 681C. Without the trade the applicant bears
+  # 50% × £1,406 = £703. SI 2012/2885 Sch 1 para 17(13) and Sch 5
+  # para 23 allow tax on the pension alone. Remove the charge and
+  # interest tax together. £16,035 - (£703 + £12,846) = £2,486,
+  # which is 20% × (£25,000 - £12,570).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        private_pension_income: 25_000
+        savings_interest_income: 45_000
+        pension_credit_income_tax_without_employment_income: 15_332
+      trader:
+        age: 44
+        self_employment_income: 80_000
+        pension_credit_income_tax_without_employment_income: 20_838
+      child:
+        age: 3
+        pension_credit_income_tax_without_employment_income: 0
+    benunits:
+      family:
+        members: [claimant, trader, child]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [claimant, trader, child]
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        council_tax: 2_000
+  output:
+    council_tax_reduction_tax_deduction: 2_486
+    council_tax_reduction: 615.95
+
+- name: A landlord shares a Winter Fuel Payment with a couple who trade
+  # SI 2025/969 regs 3 and 4, ITEPA 2003 s 681I and ITTOIA 2005 s 783BK.
+  # Without the trade the landlord's payment rises from £150 to £200.
+  # The allowance then costs £4,386 against £4,211 + £200 on expenses.
+  # SI 2012/2885 Sch 1 para 17(13) and Sch 5 para 23 exclude tax on rent.
+  # Deduct £4,386 - 20% × (£3,500 - £1,000) = £3,886 on the pension.
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 70
+        is_benunit_head: true
+        self_employment_income: 40_000
+        pension_credit_income_tax_without_earnings: 0
+      partner:
+        age: 85
+        is_benunit_head: false
+        pension_credit_income_tax_without_earnings: 0
+      landlord:
+        age: 85
+        is_benunit_head: true
+        private_pension_income: 32_000
+        property_rental_income: 3_500
+        property_income: 3_300
+        property_finance_costs: 1_675
+        pension_credit_income_tax_without_earnings: 4_386
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_pc: true
+        would_claim_uc: false
+      landlord:
+        members: [landlord]
+        would_claim_pc: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner, landlord]
+        country: ENGLAND
+  output:
+    income_tax_before_winter_fuel_payment_charge: [5_234, 0, 4_211]
+    council_tax_reduction_tax_deduction: [5_234, 3_886]

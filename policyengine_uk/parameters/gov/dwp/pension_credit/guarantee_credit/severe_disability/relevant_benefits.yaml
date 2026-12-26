@@ -1,12 +1,13 @@
-description: Benefits which confer entitlement to an increase to the Pension Credit
-  Minimum Guarantee.
+description: Benefits whose receipt satisfies the Pension Credit severe disability addition benefit test.
 metadata:
   economy: false
   label: Pension Credit severe disability criteria
   propagate_metadata_to_children: true
   reference:
   - href: https://www.legislation.gov.uk/uksi/2002/1792/schedule/I/paragraph/1
-    title: The State Pension Credit Regulations 2002 sch. 1 p. 1
+    title: The State Pension Credit Regulations 2002 Sch. I para. 1
+  - href: https://www.legislation.gov.uk/uksi/2022/177/article/8
+    title: The Social Security (Disability Assistance for Working Age People) (Consequential Amendments) Order 2022 art. 8
   unit: list
 values:
   2002-01-01:
@@ -14,3 +15,9 @@ values:
   - dla_sc_middle_plus
   - pip_dl
   - armed_forces_independence_payment
+  2022-03-21:
+  - attendance_allowance
+  - dla_sc_middle_plus
+  - pip_dl
+  - armed_forces_independence_payment
+  - adp_daily_living

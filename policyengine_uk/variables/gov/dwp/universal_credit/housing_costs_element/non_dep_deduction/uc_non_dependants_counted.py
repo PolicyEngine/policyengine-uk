@@ -27,6 +27,7 @@ class uc_non_dependants_counted(Variable):
         liable_family = benunit.any(person("is_liable_for_household_rent", period))
         claims = (
             liable_family
+            & benunit("uc_householder_rent_is_allowed", period)
             & benunit("is_uc_eligible", period)
             & benunit("claims_universal_credit", period)
         )

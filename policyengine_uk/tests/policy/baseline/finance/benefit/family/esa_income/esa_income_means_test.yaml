@@ -1,0 +1,971 @@
+# Welfare Reform Act 2007 s.4(1) and Sch 1 para 6(1)(a), (c), (d) and (2).
+# The couple cannot get income-related ESA while they get Pension Credit.
+# Otherwise ESA covers at most the shortfall in their joint income.
+# ESA Regs 2008 reg 67 and Sch 4 paras 1, 3, 5 and 11 to 13. The pensioner
+# premium falls by the amount of either component. No enhanced disability
+# premium is payable with it. In 2018 the weekly total is £114.85 + £133.95
+# = £114.85 + £96.30 + £37.65 with the support component, or £114.85 +
+# £104.90 + £29.05 with the work-related activity component.
+# The guarantee is the same £248.80 a week, £12,937.60 a year (State Pension
+# Credit Act 2002 s.2 and SPC Regs 2002 reg 6(1)(a)). Neither partner reached
+# pensionable age before April 2016, so no Savings Credit (s.3(1)).
+# The miscellaneous income is a purchased annuity. The Part 2 tag identifies
+# the same payment for Pension Credit (SPC Regs Sch IV para 18 and Sch V
+# Part II para 26). ESA counts the payment under regs 104 and 105(2).
+
+- name: Pension Credit covers the shortfall of a couple with £3,880 of miscellaneous income
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger:
+        age: 60
+        esa_income_reported: 3_000
+        miscellaneous_income: 3_880
+        part_2_capital_income: 3_880
+      older:
+        age: 66
+        date_of_birth: 19520701
+        gender: MALE
+        state_pension: 9_000
+    benunits:
+      couple:
+        members: [younger, older]
+        would_claim_uc: false
+        would_claim_pc: true
+    households:
+      home:
+        members: [younger, older]
+  output:
+    # £12,937.60 - (£9,000 + £3,880) = £57.60.
+    pension_credit_income: 12_880
+    pension_credit: 57.60
+    esa_income: 0
+
+- name: Neither award is payable with £3,990 of miscellaneous income
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger:
+        age: 60
+        esa_income_reported: 3_000
+        miscellaneous_income: 3_990
+        part_2_capital_income: 3_990
+      older:
+        age: 66
+        date_of_birth: 19520701
+        gender: MALE
+        state_pension: 9_000
+    benunits:
+      couple:
+        members: [younger, older]
+        would_claim_uc: false
+        would_claim_pc: true
+    households:
+      home:
+        members: [younger, older]
+  output:
+    # £9,000 + £3,990 = £12,990, £52.40 above both limits.
+    pension_credit_income: 12_990
+    pension_credit: 0
+    esa_income: 0
+    claimant_or_partner_esa_income: 0
+    is_on_income_related_esa: [false, false]
+
+# In 2025 the couple allowance and pensioner premium total £144.65 +
+# £201.95 = £346.60 a week, £18,023.20 a year (ESA Regs Sch 4 paras 1
+# and 11). SI 2025/295 art 29(2)(a) sets the same couple guarantee.
+- name: A protected mixed-age couple above the 2025 guarantee gets no ESA
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger:
+        age: 60
+        esa_income_reported: 3_000
+        private_pension_income: 8_024
+      older:
+        age: 72
+        date_of_birth: 19530301
+        gender: MALE
+        state_pension: 10_000
+        # Continuous receipt as a couple since May 2019 (SI 2019/37 art 4).
+        pension_credit_reported: 1
+    benunits:
+      couple:
+        members: [younger, older]
+        would_claim_uc: false
+        would_claim_pc: true
+    households:
+      home:
+        members: [younger, older]
+  output:
+    # £18,024 exceeds £18,023.20 by 80p.
+    has_mixed_age_couple_pension_credit_saving: true
+    pension_credit: 0
+    esa_income: 0
+
+- name: A mixed-age couple without protection gets only the shortfall after tariff income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger:
+        age: 60
+        esa_income_reported: 3_000
+        esa_includes_support_component: true
+        private_pension_income: 7_000
+      older:
+        age: 68
+        state_pension: 10_000
+    benunits:
+      couple:
+        members: [younger, older]
+        would_claim_uc: false
+    households:
+      home:
+        members: [younger, older]
+        savings: 7_000
+  output:
+    # State Pension Credit Act 2002 s.4(1A) excludes this couple.
+    # ESA Regs reg 118 gives (£7,000 - £6,000) / £250 = £4 a week.
+    # (£144.65 + £153.45 + £48.50) x 52 - £17,000 - £208 = £815.20.
+    has_mixed_age_couple_pension_credit_saving: false
+    pension_credit: 0
+    esa_income_tariff_income: 208
+    esa_income: 815.20
+    claimant_or_partner_esa_income: 815.20
+
+- name: A mixed-age couple qualifies for two severe disability rates
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger:
+        age: 60
+        esa_income_reported: 6_000
+        private_pension_income: 11_000
+        pip_dl: 5_000
+      older:
+        age: 68
+        state_pension: 11_000
+        attendance_allowance: 5_000
+    benunits:
+      couple:
+        members: [younger, older]
+        would_claim_uc: false
+    households:
+      home:
+        members: [younger, older]
+  output:
+    # Both receive qualifying benefits and neither has a paid carer.
+    # ESA Regs Sch 4 paras 6 and 11(2), Sch 8 para 11.
+    # (£346.60 + £165.80) x 52 - £22,000 = £4,644.80.
+    severe_disability_premium: 8_621.60
+    esa_income: 4_644.80
+
+- name: A working-age couple keeps the reported award despite high pension income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger:
+        age: 55
+        esa_income_reported: 3_000
+      older:
+        age: 60
+        private_pension_income: 30_000
+    benunits:
+      couple:
+        members: [younger, older]
+        would_claim_uc: false
+    households:
+      home:
+        members: [younger, older]
+  output:
+    # Neither has reached State Pension age. The model accepts the
+    # reported £3,000 and there is no tariff income to deduct.
+    is_SP_age: [false, false]
+    esa_income: 3_000
+
+- name: ESA disregards £20 a week of a part-time partner's earnings
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 503.20
+        private_pension_income: 7_000
+      partner:
+        age: 68
+        state_pension: 10_000
+        employment_income: 1_560
+        hours_worked: 104
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+  output:
+    # Sch 7 para 7(4). £18,023.20 - (£18,560 - £1,040).
+    esa_income_mixed_age_limit: 503.20
+    esa_income: 503.20
+
+- name: Permitted work leaves only the unused part of the limit for the partner
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 8_000
+        employment_income: 9_880
+        hours_worked: 780
+      partner:
+        age: 68
+        state_pension: 10_000
+        employment_income: 1_560
+        hours_worked: 104
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+  output:
+    # Sch 7 paras 5 and 6(b). Disregard £190 and 16 × £12.21 - £190
+    # = £5.36 a week. £18,023.20 - £10,000 - £1,560 + £278.72.
+    esa_income: 6_741.92
+
+- name: Lower-limit work leaves part of £20 for the partner
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 3_000
+        self_employment_income: 780
+        hours_worked: 832
+        private_pension_income: 6_000
+      partner:
+        age: 68
+        state_pension: 10_000
+        employment_income: 1_560
+        hours_worked: 104
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+  output:
+    # Reg 45(2), Sch 7 paras 5 and 6(a). £20 - £15 = £5 unused.
+    # £18,023.20 - £16,000 - (£30 - £5) × 52.
+    esa_income: 723.20
+
+- name: Industrial Injuries Disablement Benefit counts on both sides of the 2018 guarantee
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant1:
+        age: 60
+        esa_income_reported: 3_000
+        iidb: 2_000
+        private_pension_income: 1_937
+      partner1: &pensioner2018
+        age: 66
+        date_of_birth: 19520701
+        gender: MALE
+        state_pension: 9_000
+      claimant2:
+        age: 60
+        esa_income_reported: 3_000
+        iidb: 2_000
+        private_pension_income: 1_938
+      partner2: *pensioner2018
+    benunits:
+      below:
+        members: [claimant1, partner1]
+        would_claim_uc: false
+        would_claim_pc: true
+      above:
+        members: [claimant2, partner2]
+        would_claim_uc: false
+        would_claim_pc: true
+    households:
+      home1:
+        members: [claimant1, partner1]
+      home2:
+        members: [claimant2, partner2]
+  output:
+    # Reg 104. £9,000 + £2,000 + £1,938 exceeds £12,937.60.
+    pension_credit: [0.60, 0]
+    esa_income: [0, 0]
+
+- name: Industrial Injuries Disablement Benefit counts when protected Pension Credit ends
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant1:
+        age: 60
+        esa_income_reported: 3_000
+        iidb: 2_000
+        private_pension_income: 6_023
+      partner1: &protected
+        age: 72
+        date_of_birth: 19530301
+        gender: MALE
+        state_pension: 10_000
+        pension_credit_reported: 1
+      claimant2:
+        age: 60
+        esa_income_reported: 3_000
+        iidb: 2_000
+        private_pension_income: 6_024
+      partner2: *protected
+    benunits:
+      below:
+        members: [claimant1, partner1]
+        would_claim_uc: false
+        would_claim_pc: true
+      above:
+        members: [claimant2, partner2]
+        would_claim_uc: false
+        would_claim_pc: true
+    households:
+      home1:
+        members: [claimant1, partner1]
+      home2:
+        members: [claimant2, partner2]
+  output:
+    # Reg 104. £10,000 + £2,000 + £6,024 exceeds £18,023.20.
+    pension_credit: [0.20, 0]
+    esa_income: [0, 0]
+
+- name: ESA deducts tax on miscellaneous receipts before flooring income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 1_909.20
+        miscellaneous_income: 17_000
+        miscellaneous_income_trading_allowance_deduction: 0
+      partner:
+        age: 68
+        state_pension: 0
+    benunits:
+      couple:
+        members: [claimant, partner]
+        is_married: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+        region: LONDON
+  output:
+    # Sch 8 para 1. (£17,000 - £12,570) × 20% = £886.
+    income_tax: [886, 0]
+    esa_income_mixed_age_limit: 1_909.20
+    esa_income: 1_909.20
+
+- name: A trading loss cannot reduce pension income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 3_000
+        private_pension_income: 7_000
+        trading_loss: 1_000
+      partner:
+        age: 68
+        state_pension: 10_000
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+  output:
+    # Reg 98(11). Only £17,000 of pensions count.
+    esa_income: 1_023.20
+
+- name: ESA includes non-taxable social security and the actual contributory awards
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 3_000
+        private_pension_income: 4_000
+        maternity_allowance: 1_000
+        esa_contrib: 500
+      partner:
+        age: 68
+        sda: 1_500
+        state_pension: 10_000
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+  output:
+    # Reg 104. £14,000 pensions + £3,000 countable benefits.
+    esa_income: 1_023.20
+
+- name: War pensions and widowed parent's allowance share the family maximum
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 3_000
+        private_pension_income: 5_000
+        widowed_parents_allowance: 1_000
+      partner:
+        age: 68
+        state_pension: 10_000
+        afcs: 1_040
+        war_widows_pension: 1_000
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+  output:
+    # Sch 8 paras 17 and 39. £10 per payment, £20 total per week.
+    # £18,023.20 - (£18,040 - £1,040).
+    esa_income: 1_023.20
+
+- name: Each qualifying war or widowhood payment has its own disregard
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant1: &widow
+        age: 60
+        esa_income_reported: 3_000
+        private_pension_income: 6_480
+      partner1:
+        age: 68
+        state_pension: 10_000
+        afcs: 1_040
+      claimant2: *widow
+      partner2:
+        age: 68
+        state_pension: 10_000
+        war_widows_pension: 1_040
+      claimant3:
+        age: 60
+        esa_income_reported: 3_000
+        private_pension_income: 6_480
+        widowed_parents_allowance: 1_040
+      partner3:
+        age: 68
+        state_pension: 10_000
+    benunits:
+      disablement:
+        members: [claimant1, partner1]
+        would_claim_uc: false
+      war_widow:
+        members: [claimant2, partner2]
+        would_claim_uc: false
+      widowed_parent:
+        members: [claimant3, partner3]
+        would_claim_uc: false
+    households:
+      home1:
+        members: [claimant1, partner1]
+      home2:
+        members: [claimant2, partner2]
+      home3:
+        members: [claimant3, partner3]
+  output:
+    # Sch 8 para 17. Each family has just one £10 weekly disregard.
+    # £18,023.20 - £16,480 - (£1,040 - £520) = £1,023.20.
+    esa_income: [1_023.20, 1_023.20, 1_023.20]
+
+- name: A lodger couple shares one ESA rent disregard
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        is_household_head: true
+        esa_income_reported: 3_000
+        private_pension_income: 6_000
+      partner:
+        age: 68
+        state_pension: 10_000
+      lodger1:
+        age: 32
+        rent_paid_as_lodger: 1_040
+      lodger2:
+        age: 32
+        rent_paid_as_lodger: 1_040
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+      lodgers:
+        members: [lodger1, lodger2]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner, lodger1, lodger2]
+  output:
+    # Sch 8 para 20. £18,023.20 - £16,000 - (£2,080 - £1,040).
+    esa_income: [983.20, 0]
+
+- name: ESA passports tax credits and counts only Working Tax Credit
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 3_000
+      partner:
+        age: 66
+        state_pension: 1_892.88
+        employment_income: 7_280
+        hours_worked: 832
+        working_tax_credit_reported: 1
+        child_tax_credit_reported: 1
+      child:
+        age: 10
+    benunits:
+      couple:
+        members: [claimant, partner, child]
+        would_claim_uc: false
+        would_claim_pc: false
+    households:
+      home:
+        members: [claimant, partner, child]
+  output:
+    # TCA 2002 s 7(2) and SI 2002/2008 reg 4(1)(e). ESA lifts the
+    # income test even though £8,872.88 exceeds the £6,420 threshold.
+    tax_credits_current_year_income: 8_872.88
+    tax_credits_applicable_income: 0
+    working_tax_credit: 3_970
+    child_tax_credit: 3_325
+    # ESA reg 94(1)(b)(iii), Sch 7 para 7 and Sch 8 para 7.
+    # £12,937.60 - £1,892.88 - (£7,280 - £1,040) - £3,970 × 364 / 365.
+    esa_income: 845.60
+
+- name: The Scottish Carer Supplement stays out of ESA income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 3_000
+        private_pension_income: 7_000
+        scottish_carer_supplement: 500
+      partner:
+        age: 68
+        state_pension: 10_000
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+        region: SCOTLAND
+  output:
+    # Sch 8 para 76 (SI 2026/246 art 22). Only the pensions count.
+    esa_income_mixed_age_limit: 2_068.92
+
+- name: Partner's disregard is limited to net earnings and cannot shelter sick pay
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 3_000
+        private_pension_income: 6_000
+        statutory_sick_pay: 1_000
+      partner:
+        age: 68
+        state_pension: 10_000
+        employment_income: 1_200
+        employee_pension_contributions: 400
+        hours_worked: 52
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+  output:
+    # Reg 96(3), Sch 7 para 7. Net earnings of £1,000 are disregarded.
+    # Reg 95(2)(b) and reg 104(8). Sick pay is other income.
+    esa_income: 1_023.20
+
+- name: Tax on a partner's pension and part-time wages is deducted once
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 3_000
+      partner:
+        age: 68
+        state_pension: 4_600
+        employment_income: 13_400
+        hours_worked: 520
+    benunits:
+      couple:
+        members: [claimant, partner]
+        is_married: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+        region: LONDON
+  output:
+    # Reg 96 deducts (£13,400 - £12,570) × 20% = £166 from wages.
+    # Sch 8 para 1 leaves £1,086 - £166 = £920 to deduct from the pension.
+    # £18,023.20 - (£18,000 - £1,086 - £1,040).
+    esa_exempt_work_earnings: [0, 254.50]
+    income_tax: [0, 1_086]
+    esa_income: 2_149.20
+
+- name: Reaching Pension Credit age before the man's State Pension age leaves the report uncapped
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 3_000
+        private_pension_income: 3_938
+      partner:
+        age: 64
+        date_of_birth: 19531101
+        gender: MALE
+        private_pension_income: 9_000
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+        would_claim_pc: true
+    households:
+      home:
+        members: [claimant, partner]
+  output:
+    # October precedes his 65th birthday (Pensions Act 1995 Sch 4 para 1).
+    is_SP_age: [false, false]
+    meets_pension_credit_age_conditions: true
+    pension_credit: 0
+    esa_income: 3_000
+
+- name: At exactly 16 times the minimum wage paragraph 6 no longer applies
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 8_000
+        employment_income: 9_518.08
+        hours_worked: 780
+      partner:
+        age: 68
+        state_pension: 10_000
+        employment_income: 1_560
+        hours_worked: 104
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+  output:
+    # Sch 7 paras 6(b) and 7(4). £183.04 is exactly 16 × £11.44.
+    # (£142.25 + £190.70) × 52 - £10,000 - (£30 - £20) × 52.
+    esa_exempt_work_earnings: [183.04, 30]
+    esa_income: 6_793.40
+
+- name: Half the pension contribution brings earnings exactly to the higher limit
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 8_000
+        employment_income: 8_723.52
+        employee_pension_contributions: 108.16
+        hours_worked: 780
+      partner:
+        age: 68
+        state_pension: 10_000
+        employment_income: 1_560
+        hours_worked: 104
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+  output:
+    # ESA Regs Sch 7 paras 6(b) and 7(4). (£8,723.52 - £54.08) / 52
+    # = £166.72 = 16 × £10.42. £15,956.20 - £10,000 - (£30 - £20) × 52.
+    esa_income: 5_436.20
+
+- name: A maintenance grant reduces the ESA limit after travel and books deductions
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        pip_dl_category: STANDARD
+        esa_income_reported: 3_000
+        private_pension_income: 6_000
+        education_grants: 1_733
+        student_loans: 0
+      partner:
+        age: 68
+        state_pension: 10_000
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+  output:
+    # With no loan available, ESA reg 132(3) leaves £1,733 - £303 - £390
+    # = £1,040 of grant. The weekly disregard in reg 137(3) is for loans.
+    # Sch 4 paras 1, 5 and 11 give (£144.65 + £201.95) × 52 = £18,023.20.
+    # £18,023.20 - £6,000 - £10,000 - £1,040 = £983.20.
+    esa_income: 983.20
+
+- name: A paid councillor with a supplied work exemption keeps the screened award
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 5_000
+        private_pension_income: 5_000
+        employment_income: 3_120
+        hours_worked: 936
+        esa_income_claimant_remunerative_work: false
+      partner:
+        age: 68
+        state_pension: 10_000
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+  output:
+    # ESA reg 40(2)(a) and Sch 7 para 7 would give a councillor
+    # £18,023.20 - £15,000 - (£3,120 - £1,040) = £943.20. The override
+    # covers other work too, so keep £5,000 less £0 tariff.
+    esa_income: 5_000
+
+- name: ESA deducts tax on directly entered contributory ESA and JSA
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant1:
+        age: 60
+        esa_income_reported: 1_109.20
+        private_pension_income: 7_000
+        esa_contrib: 6_000
+      partner1: &pensioner
+        age: 68
+        state_pension: 4_000
+      claimant2:
+        age: 60
+        esa_income_reported: 1_109.20
+        private_pension_income: 7_000
+        jsa_contrib: 6_000
+      partner2: *pensioner
+    benunits:
+      esa:
+        members: [claimant1, partner1]
+        is_married: false
+        would_claim_uc: false
+      jsa:
+        members: [claimant2, partner2]
+        is_married: false
+        would_claim_uc: false
+    households:
+      home1:
+        members: [claimant1, partner1]
+        region: LONDON
+      home2:
+        members: [claimant2, partner2]
+        region: LONDON
+  output:
+    # ITEPA 2003 s 660 and ESA Regs Sch 8 para 1. Tax on the award
+    # is (£13,000 - £12,570) × 20% = £86. £18,023.20 - £17,000 + £86.
+    esa_income: [1_109.20, 1_109.20]
+
+- name: ESA deducts tax on contributory ESA calculated from the report
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 1_109.20
+        private_pension_income: 7_000
+        esa_contrib_reported: 6_000
+      partner:
+        age: 68
+        state_pension: 4_000
+    benunits:
+      couple:
+        members: [claimant, partner]
+        is_married: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+        region: LONDON
+  output:
+    # ITEPA 2003 s 660 and ESA Regs Sch 8 para 1. The £6,000 award
+    # brings taxable income to £13,000, giving the same £86 deduction.
+    esa_contrib: [6_000, 0]
+    esa_income: 1_109.20
+
+- name: Tax caused by a company car cannot increase ESA
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 3_000
+        private_pension_income: 7_000
+      partner:
+        age: 68
+        state_pension: 10_000
+        employment_income: 1_040
+        hours_worked: 52
+        company_car_benefit: 3_960
+    benunits:
+      couple:
+        members: [claimant, partner]
+        is_married: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+        region: LONDON
+  output:
+    # ESA Regs Sch 8 paras 1 and 22 exclude the car and the £486 tax it
+    # causes. Sch 7 para 7 covers all £1,040 of wages. £18,023.20 - £17,000.
+    esa_income: 1_023.20
+    income_tax: [0, 486]
+
+- name: A partner's small loan and a child's grant both leave the ESA limit unchanged
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant1: &claiming
+        age: 60
+        is_claimant_or_partner: true
+        esa_income_reported: 3_000
+        private_pension_income: 7_000
+      partner1:
+        age: 68
+        is_claimant_or_partner: true
+        state_pension: 10_000
+        student_loans: 1_000
+      claimant2: *claiming
+      partner2:
+        age: 68
+        is_claimant_or_partner: true
+        state_pension: 10_000
+      child:
+        age: 16
+        is_claimant_or_partner: false
+        education_grants: 1_000
+    benunits:
+      student:
+        members: [claimant1, partner1]
+        would_claim_uc: false
+      parent:
+        members: [claimant2, partner2, child]
+        would_claim_uc: false
+    households:
+      home1:
+        members: [claimant1, partner1]
+        savings: 7_000
+      home2:
+        members: [claimant2, partner2, child]
+        savings: 7_000
+  output:
+    # ESA reg 137(3)(e), (5) and (6) leave £1,000 - £303 - £390 - 43 × £10
+    # below zero, so the partner's loan counts as £0. Reg 83(2) excludes
+    # the child's grant. Reg 118 gives (£7,000 - £6,000) / £250 × £1 × 52
+    # = £208 tariff income each. Both limits are £18,023.20 - £17,000
+    # - £208 = £815.20.
+    is_couple: [true, true]
+    esa_income: [815.20, 815.20]
+
+- name: A partner entitled to a carer benefit attracts one carer premium
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        private_pension_income: 8_500
+        esa_income_reported: 3_000
+      partner:
+        age: 68
+        state_pension: 11_000
+        is_entitled_to_carer_benefit: true
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+  output:
+    # Sch 4 paras 8 and 11(3). Entitlement alone gives £46.40 a week.
+    # £18,023.20 + £2,412.80 - £19,500 = £936.
+    carers_allowance: [0, 0]
+    carer_premium: 2_412.80
+    esa_income: 936

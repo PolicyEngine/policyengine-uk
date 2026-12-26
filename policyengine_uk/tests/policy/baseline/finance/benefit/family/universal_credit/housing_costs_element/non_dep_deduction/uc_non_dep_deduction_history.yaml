@@ -1,0 +1,51 @@
+- name: One non-dependant costs a Universal Credit tenant £840.72 in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input: &tenant_with_non_dependant
+    people:
+      tenant:
+        age: 45
+        is_household_head: true
+      non_dependant:
+        age: 25
+    benunits:
+      renter:
+        members: [tenant]
+        claims_universal_credit: true
+      other:
+        members: [non_dependant]
+    households:
+      home:
+        members: [tenant, non_dependant]
+        tenure_type: RENT_PRIVATELY
+        rent: 10_400
+  output:
+    uc_non_dep_deductions: [840.72, 0]
+
+- name: One non-dependant costs a Universal Credit tenant £865.92 in 2018
+  period: 2018
+  absolute_error_margin: 0.01
+  input: *tenant_with_non_dependant
+  output:
+    uc_non_dep_deductions: [865.92, 0]
+
+- name: One non-dependant costs a Universal Credit tenant £886.68 in 2019
+  period: 2019
+  absolute_error_margin: 0.01
+  input: *tenant_with_non_dependant
+  output:
+    uc_non_dep_deductions: [886.68, 0]
+
+- name: One non-dependant costs a Universal Credit tenant £832.44 in 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input: *tenant_with_non_dependant
+  output:
+    uc_non_dep_deductions: [832.44, 0]
+
+- name: One non-dependant costs a Universal Credit tenant £832.44 in 2016
+  period: 2016
+  absolute_error_margin: 0.01
+  input: *tenant_with_non_dependant
+  output:
+    uc_non_dep_deductions: [832.44, 0]

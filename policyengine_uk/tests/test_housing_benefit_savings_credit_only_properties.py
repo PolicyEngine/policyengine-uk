@@ -28,16 +28,13 @@ or earnings, with private pension on a £250 grid:
 1. Monotonicity: on every step on which the family has a savings-credit-only
    award at both ends, household net income, excluding the TV licence, does
    not fall.
-2. Boundary: on the step where savings credit ends, household net income does
-   not fall, excluding the TV licence, the Scottish Pension Age Winter
-   Heating Payment and the winter fuel payment charge, which the model makes
-   depend on receiving Pension Credit (the free licence at 75, the Scottish
-   payment's Pension Credit rates, and the charge, from which Pension Credit
-   exempts a person with more than £35,000 of total income: ITEPA 2003 s.
-   681I), and the Winter Fuel Payment, whose amount depends on it (one
-   payment for a couple on a relevant benefit, shared amounts otherwise).
-   Housing Benefit switches from the Secretary of State's figure to its own
-   rules there.
+2. Boundary: on the step where savings credit ends, the remaining household
+   net income does not fall after adjusting for the TV licence, Winter Fuel
+   Payment, Pension Age Winter Heating Payment, Winter Heating Payment and
+   winter fuel payment charge. Those items can change with Pension Credit
+   receipt. The £62 Scottish Winter Heating Payment ends at this boundary
+   (SSI 2023/16 reg. 4(2)(a)(i), SSI 2026/170 reg. 11). Housing Benefit
+   switches from the Secretary of State's figure to its own rules there.
 3. Differential: a savings-credit-only family's Housing Benefit income is the
    Pension Credit income, recomputed here from pensions, income tax and the
    deemed income on savings, plus the savings credit, less the earnings
@@ -169,6 +166,7 @@ BENUNIT_VARIABLES = [
     "housing_benefit_assessable_capital",
     "housing_benefit_tariff_income",
     "council_tax_benefit",
+    "winter_heating_payment",
 ]
 HOUSEHOLD_VARIABLES = [
     "household_net_income",
@@ -232,6 +230,14 @@ WIDE_GAP_COUPLES = [
     for first, second in [(80, 100), (100, 80)]
 ]
 
+SCOTTISH_CREDIT_BOUNDARY = dict(
+    adults=[dict(age=87, disability={}, blind=True, state_pension=1_406.29)],
+    country="SCOTLAND",
+    rent=11_135.73,
+    council_tax=692.63,
+    savings=0.0,
+)
+
 
 @PROPERTY_SETTINGS
 @given(st.lists(family(), min_size=1, max_size=4))
@@ -255,6 +261,7 @@ def test_net_income_rises_with_private_pension_on_savings_credit_only(families):
 @PROPERTY_SETTINGS
 @given(st.lists(family(), min_size=1, max_size=4))
 @example(WIDE_GAP_COUPLES)
+@example([SCOTTISH_CREDIT_BOUNDARY])
 def test_net_income_does_not_fall_where_savings_credit_ends(families):
     g = grid(families)
     net = (
@@ -262,6 +269,7 @@ def test_net_income_does_not_fall_where_savings_credit_ends(families):
         + g["tv_licence"]
         - g["winter_fuel_allowance"]
         - g["pawhp"]
+        - g["winter_heating_payment"]
         + g["winter_fuel_payment_charge"]
     )
     step = np.diff(net, axis=1)
@@ -269,6 +277,12 @@ def test_net_income_does_not_fall_where_savings_credit_ends(families):
     assert ends.any(axis=1).all(), families
     for i, fam in enumerate(families):
         for k in np.flatnonzero(ends[i]):
+            # Pension Credit qualifies Scottish claimants for the £62 annual payment.
+            expected_payment = 62 if fam["country"] == "SCOTLAND" else 0
+            assert tuple(g["winter_heating_payment"][i, k : k + 2]) == (
+                expected_payment,
+                0,
+            ), describe(fam, g, i, k)
             assert step[i, k] >= -0.01, (
                 *describe(fam, g, i, k),
                 f"net income change {step[i, k]:.2f}",

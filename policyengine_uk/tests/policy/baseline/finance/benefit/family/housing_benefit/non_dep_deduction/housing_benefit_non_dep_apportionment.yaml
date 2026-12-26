@@ -1,0 +1,456 @@
+- name: Round a half-penny joint tenant deduction upwards
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 40
+        is_household_head: true
+        housing_benefit_reported: 1
+      b:
+        age: 40
+        housing_benefit_reported: 1
+      d:
+        age: 40
+    benunits:
+      a:
+        members: [a]
+        claims_universal_credit: false
+      b:
+        members: [b]
+        claims_universal_credit: false
+        liable_for_share_of_household_rent: true
+      d:
+        members: [d]
+        claims_universal_credit: false
+    households:
+      household:
+        members: [a, b, d]
+        tenure_type: RENT_PRIVATELY
+        brma: BARNSLEY
+        rent: 10000
+  output:
+    housing_benefit_non_dep_deductions: [511.16, 511.16, 0]
+    housing_benefit: [4488.84, 4488.84, 0]
+
+- name: Round each joint tenant's weekly non-dependant deduction to a penny
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 40
+        is_household_head: true
+        housing_benefit_reported: 1
+      b:
+        age: 40
+        housing_benefit_reported: 1
+      c:
+        age: 40
+        housing_benefit_reported: 1
+      d:
+        age: 40
+    benunits:
+      a:
+        members: [a]
+        claims_universal_credit: false
+      b:
+        members: [b]
+        claims_universal_credit: false
+        liable_for_share_of_household_rent: true
+      c:
+        members: [c]
+        claims_universal_credit: false
+        liable_for_share_of_household_rent: true
+      d:
+        members: [d]
+        claims_universal_credit: false
+    households:
+      household:
+        members: [a, b, c, d]
+        tenure_type: RENT_PRIVATELY
+        brma: BARNSLEY
+        rent: 15000
+  output:
+    housing_benefit_non_dep_deductions: [334.36, 334.36, 334.36, 0]
+    housing_benefit: [4665.64, 4665.64, 4665.64, 0]
+
+- name: Two separate non-dependants cost each joint tenant twice £9.83 a week
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &two_non_dependants
+    people:
+      a: {age: 40, is_household_head: true, housing_benefit_reported: 1}
+      b: {age: 40, housing_benefit_reported: 1}
+      d: {age: 40}
+      e: {age: 40}
+    benunits:
+      a: &head {members: [a], claims_universal_credit: false}
+      b: &sharer
+        members: [b]
+        claims_universal_credit: false
+        liable_for_share_of_household_rent: true
+      d: &non_dep {members: [d], claims_universal_credit: false}
+      e: {members: [e], claims_universal_credit: false}
+    households:
+      household:
+        members: [a, b, d, e]
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 10000
+  output:
+    housing_benefit_non_dep_deductions: [1022.32, 1022.32, 0, 0]
+    housing_benefit: [3977.68, 3977.68, 0, 0]
+
+- name: A non-dependant couple costs each joint tenant £9.83 a week
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_non_dependants
+    benunits:
+      a: *head
+      b: *sharer
+      d: {members: [d, e], claims_universal_credit: false}
+  output:
+    housing_benefit_non_dep_deductions: [511.16, 511.16, 0]
+    housing_benefit: [4488.84, 4488.84, 0]
+
+- name: A 0.5% rent share attracts a 10p weekly deduction
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people: &people
+      a: {age: 40, is_household_head: true, housing_benefit_reported: 1}
+      b: {age: 40, housing_benefit_reported: 1}
+      d: {age: 40}
+    benunits:
+      a: {<<: *head, share_of_household_rent: 0.995}
+      b: {<<: *sharer, share_of_household_rent: 0.005}
+      d: *non_dep
+    households: &home
+      household:
+        members: [a, b, d]
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 10000
+  output:
+    housing_benefit_non_dep_deductions: [1016.60, 5.20, 0]
+    housing_benefit: [8933.40, 44.80, 0]
+
+- name: Only the other joint occupiers split £19.65 in the ratio 3 to 7
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &three_tenants
+    people:
+      a: {age: 40, is_household_head: true, housing_benefit_reported: 1}
+      b: {age: 40, housing_benefit_reported: 1}
+      c: {age: 40, housing_benefit_reported: 1}
+      d: {age: 40}
+    benunits: &three_tenant_units
+      a: {<<: *head, share_of_household_rent: 0.5}
+      b: {<<: *sharer, share_of_household_rent: 0.15}
+      c: {<<: *sharer, members: [c], share_of_household_rent: 0.35}
+      d:
+        <<: *non_dep
+        non_dependant_normally_resides_with: OTHER_JOINT_OCCUPIERS
+    households:
+      household:
+        members: [a, b, c, d]
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 10000
+  output:
+    housing_benefit_non_dep_deductions: [0, 306.80, 715.52, 0]
+    housing_benefit: [5000, 1193.20, 2784.48, 0]
+
+- name: The household head's family alone bears £19.65 a week
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *three_tenants
+    benunits:
+      <<: *three_tenant_units
+      d:
+        <<: *non_dep
+        non_dependant_normally_resides_with: HOUSEHOLD_HEAD_FAMILY
+  output:
+    housing_benefit_non_dep_deductions: [1021.80, 0, 0, 0]
+    housing_benefit: [3978.20, 1500, 3500, 0]
+
+- name: An exempt joint tenant bears none of the deduction
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *people
+      a: {age: 40, is_household_head: true, is_blind: true, housing_benefit_reported: 1}
+    benunits:
+      a: *head
+      b: *sharer
+      d: *non_dep
+    households: *home
+  output:
+    housing_benefit_non_dep_deductions: [0, 511.16, 0]
+    housing_benefit: [5000, 4488.84, 0]
+
+- name: A 90% share of £126.65 rounds up to £113.99 a week
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *people
+      d: {age: 40, household_benefits_individual_non_dep_deduction: 6585.80}
+    benunits:
+      a: {<<: *head, share_of_household_rent: 0.9}
+      b: {<<: *sharer, share_of_household_rent: 0.1}
+      d: *non_dep
+    households: *home
+  output:
+    housing_benefit_non_dep_deductions: [5927.48, 658.84, 0]
+    housing_benefit: [3072.52, 341.16, 0]
+
+- name: A whole annual deduction keeps its fraction of a weekly penny
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *people
+      d: {age: 40, household_benefits_individual_non_dep_deduction: 1000}
+    benunits:
+      a: *head
+      b: *sharer
+      d:
+        <<: *non_dep
+        non_dependant_normally_resides_with: HOUSEHOLD_HEAD_FAMILY
+    households: *home
+  output:
+    housing_benefit_non_dep_deductions: [1000, 0, 0]
+    housing_benefit: [4000, 5000, 0]
+
+- name: A share just below a half penny rounds down
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *people
+      d: {age: 40, household_benefits_individual_non_dep_deduction: 6585.80}
+    benunits:
+      # 823/2048 and 1225/2048 of £126.65 are 5,089.4995p and 7,575.5005p.
+      a: {<<: *head, share_of_household_rent: 0.40185546875}
+      b: {<<: *sharer, share_of_household_rent: 0.59814453125}
+      d: *non_dep
+    households: *home
+  output:
+    housing_benefit_non_dep_deductions: [2646.28, 3939.52, 0]
+
+- name: The deduction is split before it is rounded
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *people
+      # £19.2692 a week, so each half is £9.6346, not half of £19.27.
+      d: {age: 40, household_benefits_individual_non_dep_deduction: 1002}
+    benunits:
+      a: *head
+      b: *sharer
+      d: *non_dep
+    households: *home
+  output:
+    housing_benefit_non_dep_deductions: [500.76, 500.76, 0]
+
+- name: Sixty-five per cent of £1,002 a year is 1,252.5p a week and rounds up
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *people
+      d: {age: 40, household_benefits_individual_non_dep_deduction: 1002}
+    benunits:
+      a: {<<: *head, share_of_household_rent: 0.65}
+      b: {<<: *sharer, share_of_household_rent: 0.35}
+      d: *non_dep
+    households: *home
+  output:
+    housing_benefit_non_dep_deductions: [651.56, 350.48, 0]
+
+- name: A deduction that isn't whole pence a week is split unrounded
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *people
+      # 2,111.3992p a week, as a projected rate can be. Five sixths is
+      # 1,759.4994p. Five sixths of 2,111.40p would round up.
+      d: {age: 40, household_benefits_individual_non_dep_deduction: 1097.9276}
+    benunits:
+      a: {<<: *head, share_of_household_rent: 0.8333333333333334}
+      b: {<<: *sharer, share_of_household_rent: 0.16666666666666666}
+      d: *non_dep
+    households: *home
+  output:
+    housing_benefit_non_dep_deductions: [914.68, 183.04, 0]
+
+- name: One sixth of £19.65 is 327.5p and rounds up
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people: *people
+    benunits:
+      a: {<<: *head, share_of_household_rent: 0.8333333333333334}
+      b: {<<: *sharer, share_of_household_rent: 0.16666666666666666}
+      d: *non_dep
+    households: *home
+  output:
+    housing_benefit_non_dep_deductions: [851.76, 170.56, 0]
+
+- name: One household's impossible deduction doesn't reach another household
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 40, is_household_head: true, housing_benefit_reported: 1}
+      b: {age: 40, housing_benefit_reported: 1}
+      d: {age: 40, household_benefits_individual_non_dep_deduction: 6585.80}
+      x: {age: 40, is_household_head: true, housing_benefit_reported: 1}
+      y: {age: 40, household_benefits_individual_non_dep_deduction: .inf}
+    benunits:
+      a: *head
+      b: *sharer
+      d: *non_dep
+      x: {members: [x], claims_universal_credit: false}
+      y: {members: [y], claims_universal_credit: false}
+    households:
+      first: {members: [a, b, d], tenure_type: RENT_FROM_COUNCIL, rent: 10000}
+      second: {members: [x, y], tenure_type: RENT_FROM_COUNCIL, rent: 10000}
+  output:
+    # Half of £126.65 is £63.325, which rounds up to £63.33.
+    benunits:
+      a: {housing_benefit: 1706.84}
+      b: {housing_benefit: 1706.84}
+
+- name: A share stored exactly, just below a half penny, rounds down
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 40, is_household_head: true, housing_benefit_reported: 1}
+      b: {age: 40, housing_benefit_reported: 1}
+      d: {age: 40, household_benefits_individual_non_dep_deduction: 5902}
+    benunits:
+      a:
+        members: [a]
+        claims_universal_credit: false
+        share_of_household_rent: 0.718017578125
+      b:
+        members: [b]
+        claims_universal_credit: false
+        liable_for_share_of_household_rent: true
+        share_of_household_rent: 0.281982421875
+      d: *non_dep
+    households:
+      household: {members: [a, b, d], tenure_type: RENT_FROM_COUNCIL, rent: 24576}
+  output:
+    # 2,941/4,096 of £113.50 is 8,149.4995p, and 1,155/4,096 is 3,200.5005p.
+    housing_benefit_non_dep_deductions: [4237.48, 1664.52, 0]
+
+- name: Three twenty-eighths of £81.90 is 877.5p and rounds up
+  period: 2020
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 40, is_household_head: true, housing_benefit_reported: 1}
+      b: {age: 40, housing_benefit_reported: 1}
+      c: {age: 40, housing_benefit_reported: 1}
+      d: {age: 40, household_benefits_individual_non_dep_deduction: 4258.80}
+    benunits:
+      a:
+        members: [a]
+        claims_universal_credit: false
+        share_of_household_rent: 0.328
+      b:
+        members: [b]
+        claims_universal_credit: false
+        liable_for_share_of_household_rent: true
+        share_of_household_rent: 0.072
+      c:
+        members: [c]
+        claims_universal_credit: false
+        liable_for_share_of_household_rent: true
+        share_of_household_rent: 0.6
+      d:
+        members: [d]
+        claims_universal_credit: false
+        non_dependant_normally_resides_with: OTHER_JOINT_OCCUPIERS
+    households:
+      household: {members: [a, b, c, d], tenure_type: RENT_FROM_COUNCIL, rent: 10000}
+  output:
+    # 0.072 / (0.072 + 0.6) = 3/28. The rest, 7,312.5p, rounds up too.
+    housing_benefit_non_dep_deductions: [0, 456.56, 3802.76, 0]
+
+- name: A part of the rent just below a half penny rounds down
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 40, is_household_head: true, housing_benefit_reported: 1}
+      b: {age: 40, housing_benefit_reported: 1}
+      c: {age: 40, housing_benefit_reported: 1}
+      d: {age: 40, household_benefits_individual_non_dep_deduction: 6585.80}
+    benunits:
+      a:
+        members: [a]
+        claims_universal_credit: false
+        share_of_household_rent: 0.459
+      b:
+        members: [b]
+        claims_universal_credit: false
+        liable_for_share_of_household_rent: true
+        share_of_household_rent: 0.396
+      c:
+        members: [c]
+        claims_universal_credit: false
+        liable_for_share_of_household_rent: true
+        share_of_household_rent: 0.145
+      d:
+        members: [d]
+        claims_universal_credit: false
+        non_dependant_normally_resides_with: OTHER_JOINT_OCCUPIERS
+    households:
+      household: {members: [a, b, c, d], tenure_type: RENT_FROM_COUNCIL, rent: 10000}
+  output:
+    # 396/541 of £126.65 is 9,270.4991p, and 145/541 is 3,394.5009p.
+    housing_benefit_non_dep_deductions: [0, 4820.40, 1765.40, 0]
+
+- name: Round once when one partner pays the household head commercially
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 40, is_household_head: true, is_claimant_or_partner: true, housing_benefit_reported: 1}
+      b: {age: 40, is_claimant_or_partner: true, housing_benefit_reported: 1}
+      c: {age: 40, is_claimant_or_partner: true, housing_benefit_reported: 1}
+      d:
+        age: 30
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 3000
+        householder_relationship: NOT_CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+        household_benefits_individual_non_dep_deduction: 2346.24
+      e:
+        age: 30
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 1000
+        householder_relationship: NOT_CLOSE_RELATIVE
+        householder_rent_agreement_type: NON_COMMERCIAL
+        household_benefits_individual_non_dep_deduction: 1022.84
+    benunits:
+      a: {members: [a], claims_universal_credit: false}
+      b: {members: [b], claims_universal_credit: false, liable_for_share_of_household_rent: true}
+      c: {members: [c], claims_universal_credit: false, liable_for_share_of_household_rent: true}
+      couple: {members: [d, e], claims_universal_credit: false}
+    households:
+      household: {members: [a, b, c, d, e], tenure_type: RENT_FROM_COUNCIL, rent: 18000}
+  output:
+    # The couple brings one deduction a week: £19.67 for the household head,
+    # who counts only e, and £45.12 for the other two tenants. The head bears
+    # 1,967p / 3 = 656p. Each of the others bears 1,967p / 3 + 2,545p / 2 =
+    # 1,928.17p, so 1,928p. Rounding the two parts apart would give 1,929p.
+    housing_benefit_non_dep_deductions: [341.12, 1002.56, 1002.56, 0]

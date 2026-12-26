@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.employee_ni import employee_additional_rate
 
 
 class salary_sacrifice_pension_ni_employee(Variable):
@@ -13,7 +14,7 @@ class salary_sacrifice_pension_ni_employee(Variable):
         "top slice of earnings: it bears the main rate between the primary "
         "threshold and the upper earnings limit, the additional rate above "
         "the limit, and nothing below the threshold or for a person who is "
-        "not liable to primary contributions (ni_liable). "
+        "not liable to primary contributions (ni_class_1_primary_liable). "
         "\n\n"
         "This measures part of ni_class_1_employee, which already charges the "
         "NIC-only excess. Do not add it to a National Insurance total."
@@ -22,7 +23,6 @@ class salary_sacrifice_pension_ni_employee(Variable):
     definition_period = YEAR
     value_type = float
     unit = GBP
-    defined_for = "ni_liable"
     reference = (
         "https://policyengine.org/uk/research/uk-salary-sacrifice-cap",
         "https://www.legislation.gov.uk/ukpga/1992/4/section/8",
@@ -41,6 +41,15 @@ class salary_sacrifice_pension_ni_employee(Variable):
             monthly_charge = scale.calc(earnings, factor=factor) - scale.calc(
                 earnings - excess, factor=factor
             )
+            # Only the additional rate follows the assumed month-end payday.
+            # Keep the main band and both thresholds on their original dates.
+            upper = scale.components[2]
+            rate_change = employee_additional_rate(parameters, month) - upper.rate
+            if rate_change:
+                limit = upper.threshold * factor
+                monthly_charge += rate_change * (
+                    max_(earnings - limit, 0) - max_(earnings - excess - limit, 0)
+                )
             directors = class_1.directors.full_year_category_a_2022_23
             if directors.in_effect:
                 annual_earnings = person("ni_class_1_income", period)
@@ -53,5 +62,5 @@ class salary_sacrifice_pension_ni_employee(Variable):
                     annual_charge / MONTHS_IN_YEAR,
                     monthly_charge,
                 )
-            charge += monthly_charge
+            charge += person("ni_class_1_primary_liable", month) * monthly_charge
         return charge

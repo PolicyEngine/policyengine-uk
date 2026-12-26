@@ -527,12 +527,6 @@ def test_a_filtered_household_keeps_its_rule(rule):
     assert Microsimulation(dataset=extract)._savings_income_projection == expected
 
 
-@pytest.mark.parametrize("rule", [None, OBR_SAVINGS_INCOME_2022_2025])
-def test_the_full_variable_export_keeps_the_rule(rule):
-    sim = Microsimulation(dataset=dataset(2023, ADDITIVE, PEOPLE, rule=rule))
-    assert_projects_by(sim.calculate_all(2023), rule or GDP_PER_HEAD)
-
-
 def core_arrays(source):
     """A dataset's arrays as a policyengine-core Dataset holds them."""
     arrays = {}

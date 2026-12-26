@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.capital_valuation import exact_amount
 
 
 class carers_allowance_weekly_earnings_above_limit(Variable):
@@ -30,8 +31,9 @@ class carers_allowance_weekly_earnings_above_limit(Variable):
 
     def formula(person, period, parameters):
         limit = parameters(period).gov.dwp.carers_allowance.earnings_limit
-        weekly = person("carers_allowance_earnings", period) / WEEKS_IN_YEAR
-        # Disregard a fraction of a penny; the tolerance keeps an exact
-        # number of pence safe from floating-point error.
-        weekly_in_pence = np.floor(weekly * 100 + 1e-6) / 100
-        return max_(0, weekly_in_pence - limit)
+        # Count the pence in float64. In float32 a whole penny a week over the
+        # limit can fall just short of it.
+        annual = exact_amount(person("carers_allowance_earnings", period))
+        # Disregard a fraction of a penny, after removing binary noise.
+        weekly_pence = np.floor(np.round(annual * 100 / WEEKS_IN_YEAR, 6))
+        return max_(0, weekly_pence / 100 - limit)

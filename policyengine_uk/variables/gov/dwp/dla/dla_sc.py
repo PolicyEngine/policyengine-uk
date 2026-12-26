@@ -12,7 +12,7 @@ class dla_sc(Variable):
         dla_sc = parameters(period).gov.dwp.dla.self_care
         category = person("dla_sc_category", period)
         categories = category.possible_values
-        return (
+        annual = (
             select(
                 [
                     category == categories.HIGHER,
@@ -29,3 +29,4 @@ class dla_sc(Variable):
             )
             * WEEKS_IN_YEAR
         )
+        return where(person("uses_cdp", period), 0, annual)

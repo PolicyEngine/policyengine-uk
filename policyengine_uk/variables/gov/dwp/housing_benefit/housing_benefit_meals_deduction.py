@@ -7,9 +7,10 @@ class housing_benefit_meals_deduction(Variable):
     label = "Housing Benefit deduction for meals in the rent"
     documentation = (
         "The amount of the rent that is ineligible for Housing Benefit "
-        "because it pays for meals: a fixed weekly amount for the claimant "
-        "and each family member, by the meals provided and whether the "
-        "person is 16 or over."
+        "because it pays for meals. A fixed weekly amount applies to each "
+        "person covered by the charge, by the meals provided and whether the "
+        "person is 16 or over. Only meals included in eligible rent for "
+        "that person count (housing_benefit_meals_in_eligible_rent)."
     )
     definition_period = YEAR
     unit = GBP
@@ -21,15 +22,15 @@ class housing_benefit_meals_deduction(Variable):
 
     def formula(benunit, period, parameters):
         p = parameters(period).gov.dwp.housing_benefit.ineligible_charges.meals
-        meals = benunit("meals_included_in_rent", period)
-        provision = meals.possible_values
         person = benunit.members
+        meals = person("housing_benefit_meals_in_eligible_rent", period)
+        provision = meals.possible_values
         # Sch 1 para 2(4): a person attains 16 on the first Monday in
         # September after their 16th birthday; annual ages cannot place that
         # date, so the age is used.
-        aged_16_or_over = benunit.sum(person("age", period) >= 16)
-        under_16 = benunit.sum(person("age", period) < 16)
-        members = aged_16_or_over + under_16
+        adult = person("age", period) >= 16
+        full = p.at_least_three_a_day
+        partial = p.fewer_than_three_a_day
         weekly = select(
             [
                 meals == provision.AT_LEAST_THREE_A_DAY,
@@ -37,12 +38,10 @@ class housing_benefit_meals_deduction(Variable):
                 meals == provision.BREAKFAST_ONLY,
             ],
             [
-                aged_16_or_over * p.at_least_three_a_day.aged_16_or_over
-                + under_16 * p.at_least_three_a_day.under_16,
-                aged_16_or_over * p.fewer_than_three_a_day.aged_16_or_over
-                + under_16 * p.fewer_than_three_a_day.under_16,
-                members * p.breakfast_only,
+                where(adult, full.aged_16_or_over, full.under_16),
+                where(adult, partial.aged_16_or_over, partial.under_16),
+                p.breakfast_only,
             ],
             default=0,
         )
-        return weekly * WEEKS_IN_YEAR
+        return benunit.sum(weekly) * WEEKS_IN_YEAR

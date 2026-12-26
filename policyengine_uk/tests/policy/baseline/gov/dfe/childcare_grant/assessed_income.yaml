@@ -1,0 +1,136 @@
+# SLC 2026/27 guidance, pp. 45–46: £10,380.24 less (£13,835 - £9,727)
+# leaves £6,272.24 for one child. £5,200 of charges costs the grant £4,420.
+- name: Case 1, qualifying charges limit payment below the assessed balance.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1: &assessed_student
+        age: 24
+        is_parent: true
+        current_education: TERTIARY
+        childcare_grant_full_time_student: true
+        childcare_grant_assessed_dependants_income: 13_835
+      person2:
+        age: 4
+        childcare_expenses: 5_200
+    benunits: &one_child_benunit
+      family:
+        members: [person1, person2]
+    households: &one_child_household
+      home:
+        members: [person1, person2]
+        country: ENGLAND
+  output:
+    childcare_grant: [4_420, 0]
+
+- name: Case 2, the assessed balance limits payment on higher charges.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1: *assessed_student
+      person2:
+        age: 4
+        childcare_expenses: 20_000
+    benunits: *one_child_benunit
+    households: *one_child_household
+  output:
+    childcare_grant: [6_272.24, 0]
+
+# SLC's two-child example reduces £17,796.48 by £12,000 - £11,118.
+- name: Case 3, two children use the two-child maximum and threshold.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        <<: *assessed_student
+        childcare_grant_assessed_dependants_income: 12_000
+      person2:
+        age: 4
+        childcare_expenses: 20_000
+      person3:
+        age: 7
+        childcare_expenses: 5_000
+    benunits:
+      family:
+        members: [person1, person2, person3]
+    households:
+      home:
+        members: [person1, person2, person3]
+        country: ENGLAND
+  output:
+    childcare_grant: [16_914.48, 0, 0]
+
+- name: Case 4, no report uses the existing household-income cutoff.
+  period: 2025
+  input:
+    people:
+      person1: &student_without_assessment
+        age: 24
+        is_parent: true
+        current_education: TERTIARY
+        childcare_grant_full_time_student: true
+        childcare_grant_household_income: 35_000
+      person2: &child_with_high_charges
+        age: 4
+        childcare_expenses: 20_000
+    benunits: *one_child_benunit
+    households: *one_child_household
+  output:
+    childcare_grant_eligible: [false, false]
+    childcare_grant: [0, 0]
+
+- name: Case 5, a reported zero qualifies despite the high household-income proxy.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        <<: *student_without_assessment
+        childcare_grant_assessed_dependants_income: 0
+      person2: *child_with_high_charges
+    benunits: *one_child_benunit
+    households: *one_child_household
+  output:
+    childcare_grant_eligible: [true, false]
+    childcare_grant: [10_380.24, 0]
+
+- name: Case 6, reordered members preserve the eldest eligible student's assessed award.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        <<: *assessed_student
+        age: 22
+        childcare_grant_assessed_dependants_income: 9_727
+      person2: *assessed_student
+      person3: *child_with_high_charges
+    benunits:
+      family:
+        members: [person3, person2, person1]
+    households:
+      home:
+        members: [person3, person2, person1]
+        country: ENGLAND
+  output:
+    childcare_grant_eligible: [true, true, false]
+    childcare_grant: [0, 6_272.24, 0]
+
+- name: Case 7, a previous model year's assessment does not replace a missing report.
+  period: 2026
+  input:
+    people:
+      person1:
+        <<: *student_without_assessment
+        childcare_grant_assessed_dependants_income:
+          2025: 0
+      person2: *child_with_high_charges
+    benunits: *one_child_benunit
+    households: *one_child_household
+  output:
+    childcare_grant_assessed_dependants_income: [-1, -1]
+    childcare_grant_eligible: [false, false]
+    childcare_grant: [0, 0]

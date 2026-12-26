@@ -1,0 +1,10 @@
+description: Maximum total weekly disregard for the family's qualifying war pensions and widowhood benefits under income-related ESA.
+metadata:
+  label: Income-related ESA family disregard limit
+  period: week
+  unit: currency-GBP
+  reference:
+    - title: Employment and Support Allowance Regulations 2008, Schedule 8 paragraph 39
+      href: https://www.legislation.gov.uk/uksi/2008/794/schedule/8/paragraph/39
+values:
+  2008-10-27: 20

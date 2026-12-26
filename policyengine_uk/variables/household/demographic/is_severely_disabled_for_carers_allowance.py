@@ -8,11 +8,11 @@ class is_severely_disabled_for_carers_allowance(Variable):
     documentation = (
         "A severely disabled person within SSCBA 1992 s.70(2): one for whom "
         "attendance allowance, the care component of disability living "
-        "allowance at the highest or middle rate, the daily living component "
-        "of personal independence payment, or armed forces independence "
-        "payment is payable. A carer benefit can only be paid for caring for "
-        "such a person. The Scottish equivalents, which Carer Support Payment "
-        "also accepts, are not separate model variables, and the constant "
+        "allowance or Child Disability Payment at the highest or middle rate, "
+        "the daily living component of Personal Independence Payment or Adult "
+        "Disability Payment, or Armed Forces Independence Payment is payable. "
+        "These Scottish awards also qualify a cared-for person for Carer Support "
+        "Payment. The constant "
         "attendance allowances prescribed by the Invalid Care Allowance "
         "Regulations 1976 reg 3 are not modelled."
     )

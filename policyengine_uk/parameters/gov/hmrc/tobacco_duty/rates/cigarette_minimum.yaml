@@ -1,5 +1,29 @@
 description: Tobacco duty cigarette minimum amount per cigarette.
 values:
+  # The minimum began on 20 May 2017 (Finance Act 2017 s. 23).
+  '2015-03-18': 0
+  '2017-05-20': 0.26863
+  '2017-11-22':
+    value: 0.28015
+    metadata:
+      effective_time: '18:00:00'
+  '2018-10-29':
+    value: 0.29395
+    metadata:
+      effective_time: '18:00:00'
+  '2020-03-11':
+    value: 0.30523
+    metadata:
+      effective_time: '18:00:00'
+  '2020-11-16': 0.3209
+  '2021-10-27':
+    value: 0.34786
+    metadata:
+      effective_time: '18:00:00'
+  '2023-03-15':
+    value: 0.39345
+    metadata:
+      effective_time: '18:00:00'
   '2023-11-22':
     value: 0.4228
     metadata:

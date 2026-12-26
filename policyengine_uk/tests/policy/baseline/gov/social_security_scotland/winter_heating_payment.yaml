@@ -1,0 +1,71 @@
+- name: Case 1, Pension Credit qualifies in the first winter.
+  period: 2022
+  input:
+    region: SCOTLAND
+    age: 75
+    pension_credit: 1_000
+  output:
+    winter_heating_payment: 50
+
+- name: Case 2, UC with a child under five qualifies without employment.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 4}
+    benunits:
+      benunit: {members: [person1, person2], universal_credit: 1_000}
+    households:
+      household: {members: [person1, person2], region: SCOTLAND}
+  output:
+    winter_heating_payment: 62
+
+- name: Case 3, employment rules out the UC route with a non-disabled young child.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30, employment_status: PT_EMPLOYED}
+      person2: {age: 4}
+    benunits:
+      benunit: {members: [person1, person2], universal_credit: 1_000}
+    households:
+      household: {members: [person1, person2], region: SCOTLAND}
+  output:
+    winter_heating_payment: 0
+
+- name: Case 4, an employed Universal Credit recipient qualifies with a disabled child element.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30, employment_status: PT_EMPLOYED}
+      person2: {age: 10, uc_individual_disabled_child_element: 1_000}
+    benunits:
+      benunit: {members: [person1, person2], universal_credit: 1_000}
+    households:
+      household: {members: [person1, person2], region: SCOTLAND}
+  output:
+    winter_heating_payment: 62
+
+- name: Case 5, the child is five on the first day of the November qualifying week.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 4, date_of_birth: 20211102}
+    benunits:
+      benunit: {members: [person1, person2], universal_credit: 1_000}
+    households:
+      household: {members: [person1, person2], region: SCOTLAND}
+  output:
+    winter_heating_payment: 0
+
+- name: Case 6, mortgage support passports an eligible claimant.
+  period: 2025
+  input:
+    age: 38
+    region: SCOTLAND
+    universal_credit: 0
+    winter_heating_payment_mortgage_interest_eligible: true
+  output:
+    winter_heating_payment: 59.75
+  absolute_error_margin: 0.01

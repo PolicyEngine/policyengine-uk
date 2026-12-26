@@ -1,0 +1,39 @@
+- name: Housing costs add rent, mortgage payments and water charges
+  period: 2026
+  input:
+    rent: 9_000
+    mortgage_interest_repayment: 2_000
+    mortgage_capital_repayment: 4_000
+    water_and_sewerage_charges: 600
+    structural_insurance_payments: 200
+  output:
+    mortgage: 6_000
+    housing_costs: 15_600
+    structural_insurance_payments: 200
+
+- name: Yearly childcare spending gives its average weekly cost
+  period: 2026
+  input:
+    childcare_expenses: 5_200
+  output:
+    weekly_childcare_expenses: 100
+
+- name: Weekly childcare spending defaults to zero
+  period: 2026
+  input: {}
+  output:
+    weekly_childcare_expenses: 0
+    structural_insurance_payments: 0
+    external_child_payments: 0
+
+- name: Contributions to a student living away reduce the paying household's HBAI income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    employment_income: 12_000
+    external_child_payments: 1_200
+    council_tax: 0
+  output:
+    external_child_payments: 1_200
+    hbai_household_net_income_before_reset_to_zero: 10_800

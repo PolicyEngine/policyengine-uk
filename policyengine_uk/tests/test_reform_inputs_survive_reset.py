@@ -26,6 +26,7 @@ from hypothesis import strategies as st
 from policyengine_core.periods import period
 
 from policyengine_uk import Simulation
+from policyengine_uk.simulation import _input_key_logs
 from policyengine_uk.model_api import (
     MONTH,
     YEAR,
@@ -120,6 +121,16 @@ STORING = {
 }
 
 
+def assert_no_write_log_open(simulation):
+    """The simulation's input record is a set of (variable, branch, period)
+    keys, and no reform or scenario modifier is still logging writes to it."""
+    keys = simulation._user_input_keys
+    assert isinstance(keys, set)
+    assert all(len(key) == 3 for key in keys)
+    assert not getattr(keys, "logs", None)
+    assert id(simulation) not in _input_key_logs
+
+
 @pytest.mark.parametrize("route", STORING)
 def test_a_reform_keeps_what_it_stores_through_a_reset(route):
     simulation = built()
@@ -128,7 +139,9 @@ def test_a_reform_keeps_what_it_stores_through_a_reset(route):
     simulation.apply_reform(STORING[route])
     assert simulation.input_variables == recorded + [SCOPED]
     assert names == recorded
-    assert type(simulation._user_input_keys) is set
+    # The input record stays a set of keys, and no write log of the reform
+    # stays open once it has run.
+    assert_no_write_log_open(simulation)
     assert simulation.tax_benefit_system.simulation is simulation
     assert simulation.calculate(SCOPED, AWARD_YEAR).tolist() == [0]
     # From policyengine-core 3.33.0 derivative keeps every input, named or not.
@@ -321,7 +334,7 @@ def test_a_reform_that_raises_leaves_the_record_as_it_was():
         simulation.apply_reform(as_reform(apply))
     # A failed reform names nothing, and logs nothing afterwards.
     assert simulation.input_variables == recorded
-    assert type(simulation._user_input_keys) is set
+    assert_no_write_log_open(simulation)
     assert simulation.tax_benefit_system.simulation is simulation
     simulation.set_input(SCOPED, AWARD_YEAR, [5])
     assert simulation.calculate(SCOPED, AWARD_YEAR).tolist() == [5]

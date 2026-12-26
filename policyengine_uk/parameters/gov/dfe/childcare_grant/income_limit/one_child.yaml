@@ -1,4 +1,4 @@
-description: Household income limit for Childcare Grant where the application covers one child.
+description: Upper assessed dependants' income limit for Childcare Grant where the application covers one child.
 values:
   2025-01-01: 20_107.23
   2026-01-01: 20_107.23
@@ -7,5 +7,9 @@ metadata:
   period: year
   label: Childcare Grant income limit for one child
   reference:
+    - title: Education (Student Support) Regulations 2011, regulation 47(2C), 2025/26
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/47/2025-08-01
+    - title: Education (Student Support) Regulations 2011, regulation 47(2C), 2026/27
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/47/2026-08-01
     - title: Childcare Grant - Eligibility
       href: https://www.gov.uk/childcare-grant/eligibility

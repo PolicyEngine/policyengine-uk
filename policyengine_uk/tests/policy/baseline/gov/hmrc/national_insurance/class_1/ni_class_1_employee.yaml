@@ -1,3 +1,6 @@
+# https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2023-to-2024
+# https://www.legislation.gov.uk/ukpga/2022/43/section/2/enacted
+
 - name: NI Class 1 employee contributions - below PT
   period: 2023
   input:
@@ -7,16 +10,18 @@
 
 - name: NI Class 1 employee contributions - between PT and UEL
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     ni_class_1_income: 30_000
   output:
+    # At the opening 2023-24 rates, (£30,000 − £12,570) × 12% = £2,091.60.
     ni_class_1_employee: (30_000 - 12_570) * 0.12
 
 - name: NI Class 1 employee contributions - above UEL
   period: 2023
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     ni_class_1_income: 70000
   output:
-    ni_class_1_employee: (50_270 - 12_570) * 0.12 + (70_000 - 50_270) * 0.0325
+    # £37,700 at 12% plus £19,730 at 2% gives £4,918.60.
+    ni_class_1_employee: (50_270 - 12_570) * 0.12 + (70_000 - 50_270) * 0.02

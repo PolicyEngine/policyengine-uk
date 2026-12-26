@@ -12,7 +12,7 @@ class social_security_income(Variable):
     adds = [
         "state_pension",
         "incapacity_benefit",
-        "jsa_contrib_reported",
+        "jsa_contrib",
         "esa_contrib_reported",
         "carers_allowance",
         "carer_support_payment",

@@ -212,7 +212,7 @@
     is_uc_eligible: [true, false, true]
     uc_non_dependants_counted: [false, false, true]
     uc_non_dep_deductions: [0, 0, 1_000]
-    housing_benefit_non_dep_deductions: [0, 400, 400]
+    housing_benefit_non_dep_deductions: [0, 399.88, 399.88]
     council_tax_reduction_claimant_benunit: [false, true, true]
     council_tax_reduction_individual_non_dep_deduction_eligible: [true, false, false]
 
@@ -267,8 +267,8 @@
     uc_non_dep_deductions: [1_000, 0, 0]
     LHA_allowed_bedrooms: [2, 1, 1]
     # HB apportions the deduction between the joint occupiers by their shares
-    # of the rent (reg 74(5)).
-    housing_benefit_non_dep_deductions: [400, 400, 0]
+    # of the rent, rounding each weekly share to £7.69 (reg 74(5)).
+    housing_benefit_non_dep_deductions: [399.88, 399.88, 0]
     council_tax_reduction_claimant_benunit: [true, true, false]
     council_tax_reduction_individual_non_dep_deduction_eligible: [false, false, true]
 

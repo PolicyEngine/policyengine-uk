@@ -32,7 +32,7 @@ class machine_games_duty(Variable):
         schedule = {
             **machine_games.rates.children,
             "higher_stake_at_higher_rate": (
-                machine_games.higher_stake_machines_at_higher_rate
+                machine_games.children["higher_stake_machines_at_higher_rate"]
             ),
         }
         total = 0

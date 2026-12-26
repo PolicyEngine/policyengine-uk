@@ -1,0 +1,10 @@
+description: The proposed Scottish council tax charge for Band J is this multiple of the local Band D charge.
+values:
+  2028-04-01: 4.627777777777778 # 1666 / 360
+metadata:
+  unit: /1
+  period: year
+  label: Scottish council tax Band J ratio
+  reference:
+    - title: Council Tax (High Value Dwellings etc.) (Scotland) Bill, section 1
+      href: https://www.parliament.scot/-/media/files/legislation/bills/s7-bills/council-tax-high-value-dwellings-etc-scotland-bill/introduced/spbill02s072026.pdf#page=3

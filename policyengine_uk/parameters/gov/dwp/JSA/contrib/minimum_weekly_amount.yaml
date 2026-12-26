@@ -1,0 +1,12 @@
+description: Minimum weekly contributory Jobseeker's Allowance amount that is payable.
+metadata:
+  economy: false
+  period: week
+  label: Minimum payable weekly contributory Jobseeker's Allowance
+  reference:
+    - title: Jobseeker's Allowance Regulations 2013, regulation 52
+      href: https://www.legislation.gov.uk/uksi/2013/378/regulation/52
+  unit: currency-GBP
+values:
+  # Start alongside the existing contributory JSA parameter series.
+  2015-04-01: 0.1

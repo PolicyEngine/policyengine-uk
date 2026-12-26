@@ -276,6 +276,34 @@
     esa_income_claimant_remunerative_work: true
     esa_income_eligible: false
 
+- name: ESA deducts the additional Class 1 rate on each payday in 2022-23 (reg 96(3))
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        esa_income_reported: 5_000
+        hours_worked: 520
+        employment_income: 62_268
+        # Statutory sick pay is outside the ESA earnings base (reg 95(2)(b)).
+        statutory_sick_pay: 1_200
+    benunits:
+      benunit:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      household:
+        members: [claimant]
+  output:
+    # Health and Social Care Levy (Repeal) Act 2022 s.2, from 6 November.
+    # (£5,189 - £966.73 × 52 / 12) × (7 × 3.25% + 5 × 2%) = £327.45.
+    # Main band at 30 April: (£966.73 - £190) × 52 × 13.25% = £5,351.67.
+    # (£62,268 - £12,339.20 PAYE - £5,351.67 - £327.45) / 52 = £850.96.
+    esa_exempt_work_earnings: 850.96
+    esa_income_claimant_remunerative_work: true
+    esa_income: 0
+
 - name: A carer claimant is not taken out of remunerative work
   period: 2025
   absolute_error_margin: 0
@@ -351,6 +379,65 @@
     esa_income_claimant_remunerative_work: false
     esa_income_eligible: true
     esa_income: 5_000
+
+- name: Welsh and English claimants both exceed £195.50 a week at current rates
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    country: [WALES, ENGLAND]
+    age: [40, 40]
+    hours_worked: [780, 780]  # 15 × 52
+    employment_income: [14_000, 14_000]
+    personal_pension_contributions: [6_860, 6_860]
+    esa_income_reported: [5_000, 5_000]
+    would_claim_uc: [false, false]
+  output:
+    # PAYE 20% × (14,000 - 12,570) = 286. Class 1 ≈ 8% × 1,430 = 114.40.
+    # (14,000 - 286 - 114.40 - 6,860 / 2) / 52 = £195.57.
+    esa_exempt_work_earnings: [195.57, 195.57]
+    esa_income_eligible: [false, false]
+
+- name: Higher Welsh PAYE brings a 15-hour working week within the £195.50 limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    country: WALES
+    age: 40
+    hours_worked: 780  # 15 × 52
+    employment_income: 14_000
+    personal_pension_contributions: 6_860
+    esa_income_reported: 5_000
+    would_claim_uc: false
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+  output:
+    # PAYE 21% × (14,000 - 12,570) = 300.30. Class 1 ≈ 8% × 1,430 = 114.40.
+    # (14,000 - 300.30 - 114.40 - 6,860 / 2) / 52 = £195.29.
+    esa_exempt_work_earnings: 195.29
+    esa_income_claimant_remunerative_work: false
+    esa_income_eligible: true
+
+- name: Welsh and English traders have the same weekly earnings at current rates
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    country: [WALES, ENGLAND]
+    age: [40, 40]
+    self_employment_income: [20_000, 20_000]
+  output:
+    # (20,000 - (20% tax + 6% Class 4) × (20,000 - 12,570)) / 52 = £347.47.
+    esa_exempt_work_earnings: [347.47, 347.47]
+
+- name: A Welsh rate change leaves reg 99 trading tax at the UK basic rate
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    country: WALES
+    age: 40
+    self_employment_income: 20_000
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+  output:
+    # 20% × (20,000 - 12,570) = 1,486 tax. Class 4 is 6% × 7,430 = 445.80.
+    esa_exempt_work_earnings: (20_000 - 1_486 - 445.80) / 52
 
 - name: Reg 99's Class 4 is on the profit before capital allowances (reg 98(5))
   period: 2025

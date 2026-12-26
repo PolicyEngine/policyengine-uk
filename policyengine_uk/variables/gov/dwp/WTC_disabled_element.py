@@ -6,7 +6,10 @@ class WTC_disabled_element(Variable):
     entity = BenUnit
     label = "Working Tax Credit disabled element"
     definition_period = YEAR
-    reference = "https://www.legislation.gov.uk/uksi/2002/2005/regulation/9"
+    reference = (
+        "https://www.legislation.gov.uk/uksi/2002/2005/part/1",
+        "https://www.legislation.gov.uk/uksi/2002/2005/regulation/9",
+    )
     unit = GBP
     defined_for = "is_WTC_eligible"
 
@@ -19,5 +22,4 @@ class WTC_disabled_element(Variable):
             & person("is_disabled_for_benefits", period)
             & person("is_claimant_or_partner", period)
         )
-        qualifies = benunit.any(person_qualifies)
-        return qualifies * WTC.elements.disabled
+        return benunit.sum(person_qualifies) * WTC.elements.disabled

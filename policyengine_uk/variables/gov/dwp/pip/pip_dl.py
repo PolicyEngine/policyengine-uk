@@ -12,7 +12,7 @@ class pip_dl(Variable):
     def formula(person, period, parameters):
         pip_dl = parameters(period).gov.dwp.pip.daily_living
         category = person("pip_dl_category", period)
-        return (
+        annual = (
             select(
                 [
                     category == PIPCategory.ENHANCED,
@@ -27,3 +27,4 @@ class pip_dl(Variable):
             )
             * WEEKS_IN_YEAR
         )
+        return where(person("uses_adp", period), 0, annual)

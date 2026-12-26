@@ -236,3 +236,15 @@
   output:
     # Worker with no salary sacrifice still has employment income reduced by 0.16%
     salary_sacrifice_broad_base_haircut: -80  # -50_000 * 0.0016
+
+- name: Ordinary employee salary sacrifice uses each month-end additional rate in 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    ni_class_1_income: 72_000
+    salary_sacrifice_pension_ni_excess: 12_000
+  output:
+    # Hypothetical £1,000 monthly excess entirely above the limit.
+    # HMRC 2022–23 rates apply at seven month ends from April to October.
+    salary_sacrifice_pension_ni_employee: 7 * 32.50 + 5 * 20

@@ -1,0 +1,8 @@
+description: Certified disablement percentages supported by Article 6 basic pension rates. Article 42(5) requires multiples of ten for assessments of at least twenty percent.
+values:
+  2026-04-06: [20,30,40,50,60,70,80,90,100]
+metadata:
+  label: War Disablement Pension certified basic pension bands
+  reference:
+    - title: Service Pensions Order 2006, Article 42 and Schedule 1, as amended
+      href: https://www.legislation.gov.uk/uksi/2006/606/article/42

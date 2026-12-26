@@ -1,0 +1,12 @@
+description: Great Britain introduced managed migration to Universal Credit on this date, given as year, month and day.
+values:
+  0001-01-01: [2019, 7, 24]
+metadata:
+  unit: date
+  period: year
+  label: Universal Credit transitional element start date
+  reference:
+    - title: The Universal Credit (Managed Migration Pilot and Miscellaneous Amendments) Regulations 2019, regulation 1(2)
+      href: https://www.legislation.gov.uk/uksi/2019/1152/regulation/1
+    - title: The Universal Credit (Managed Migration Pilot and Miscellaneous Amendments) Regulations 2019, regulation 3(7)
+      href: https://www.legislation.gov.uk/uksi/2019/1152/regulation/3

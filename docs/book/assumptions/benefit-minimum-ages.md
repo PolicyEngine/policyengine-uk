@@ -67,15 +67,14 @@ or establish independently encoded parity.
 
 ## Combined CSP conditions
 
-This change is stacked on the repaired [PR #2473](https://github.com/PolicyEngine/policyengine-uk/pull/2473).
 Both the age condition and the earnings condition apply to computed CSP, including
-the reported-Carer’s-Allowance input proxy. Natural-pay cases combine age15,
-fractional ages below16, age16, the exact annual earnings limit and favorable
-fractional-penny treatment. The shared reader retains merged [PR #2444](https://github.com/PolicyEngine/policyengine-uk/pull/2444)
-NI-age deductions. Existing annual/award-week, PAYE and care-charge qualifications
-remain in the [CSP earnings assumptions](carer-support-payment-earnings.md).
-
-Only after #2473 actually merges should this branch be retargeted and revalidated
-on current main; a queue entry or passing checks do not establish that landing.
-The shared-parameter change in open [PR #2518](https://github.com/PolicyEngine/policyengine-uk/pull/2518)
-requires future CSP-reader/prose coordination; it is not copied or repaired here.
+the reported-Carer’s-Allowance input proxy. Natural-pay tests combine age 15,
+fractional ages below 16, age 16, the exact annual earnings limit and favorable
+fractional-penny treatment. The shared earnings reader deducts Class 2 and Class 4
+contributions only where the person's age leaves them liable
+([PR #2444](https://github.com/PolicyEngine/policyengine-uk/pull/2444)). It
+deducts the pension share in
+`gov.dwp.carers_allowance.pension_contribution_deduction_rate`, so a reform to that
+parameter changes both Carer's Allowance and CSP. The annual, award-week, PAYE and
+care-charge qualifications are in the
+[CSP earnings assumptions](carer-support-payment-earnings.md).

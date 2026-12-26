@@ -1,0 +1,9 @@
+description: Social Security Scotland multiplies the Best Start Foods basic weekly rate by this factor for infants on the higher rate.
+values:
+  2019-08-12: 2
+metadata:
+  unit: /1
+  label: Best Start Foods higher-rate multiplier
+  reference:
+    - title: The Welfare Foods (Best Start Foods) (Scotland) Regulations 2019, regulation 13
+      href: https://www.legislation.gov.uk/ssi/2019/193/regulation/13

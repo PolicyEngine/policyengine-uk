@@ -1,0 +1,9 @@
+description: Social Security Scotland applies the School Age Payment to children whose birthday at this age falls during the year starting on 1 March.
+values:
+  2019-06-03: 5
+metadata:
+  unit: year
+  label: Best Start Grant school-age cohort
+  reference:
+    - title: The Early Years Assistance (Best Start Grants) (Scotland) Regulations 2018, schedule 4, paragraph 2
+      href: https://www.legislation.gov.uk/ssi/2018/370/schedule/4/paragraph/2

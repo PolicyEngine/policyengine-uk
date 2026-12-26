@@ -1,0 +1,22 @@
+description: Disability benefits a child must receive to be a child who cannot share a bedroom in the LHA size criteria. The switches beside this list say when each benefit's rule starts.
+values:
+  # The rule starts on 4 December 2013 for Universal Credit and Great Britain's
+  # Housing Benefit, and on 20 February 2017 for Northern Ireland's. The earlier
+  # date lets the model work out 2012 and 2013, which it reads at 1 January.
+  2011-04-01:
+    - dla_sc_middle_plus
+  2021-07-26:
+    - dla_sc_middle_plus
+    - has_middle_or_higher_cdp_care_award
+metadata:
+  unit: list
+  label: LHA child who cannot share qualifying benefits
+  reference:
+    - title: Universal Credit Regulations 2013 Sch 4 para 12(6)(a)
+      href: https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/12
+    - title: Housing Benefit Regulations 2006 reg 2(1), "child who cannot share a bedroom"
+      href: https://www.legislation.gov.uk/uksi/2006/213/regulation/2
+    - title: Housing Benefit (State Pension Credit) Regulations 2006 reg 2(1), "child who cannot share a bedroom"
+      href: https://www.legislation.gov.uk/uksi/2006/214/regulation/2
+    - title: Child Disability Payment consequential amendments, SI 2021/786
+      href: https://www.legislation.gov.uk/uksi/2021/786/contents/made

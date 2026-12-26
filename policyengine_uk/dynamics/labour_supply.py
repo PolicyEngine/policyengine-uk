@@ -109,7 +109,7 @@ def apply_labour_supply_responses(
     and extensive margin (participation) responses to policy changes.
 
     Args:
-        sim: PolicyEngine simulation object (should have baseline attribute)
+        sim: PolicyEngine simulation built with a reform
         target_variable: Variable that drives labour supply decisions. The
             default is HBAI net income before HBAI resets a negative income
             to zero: the household's actual budget constraint. The reset is
@@ -128,11 +128,13 @@ def apply_labour_supply_responses(
             year
         )
     )
-    if (not follow_obr) or (sim.baseline is None):
+    if (not follow_obr) or (not sim.compares_with_current_law):
         return
 
     # Calculate income changes using household_net_income
-    baseline_income = sim.baseline.calculate(target_variable, year, map_to="person")
+    baseline_income = sim.current_law_simulation().calculate(
+        target_variable, year, map_to="person"
+    )
     reform_income = sim.calculate(target_variable, year, map_to="person")
 
     baseline_income = baseline_income
@@ -211,7 +213,7 @@ def apply_progression_responses(
     how individuals adjust their working hours in response to policy changes.
 
     Args:
-        sim: PolicyEngine simulation object (should have baseline attribute)
+        sim: PolicyEngine simulation built with a reform
         target_variable: Variable that drives labour supply decisions. The
             default is HBAI net income before HBAI resets a negative income
             to zero: the household's actual budget constraint. The reset is

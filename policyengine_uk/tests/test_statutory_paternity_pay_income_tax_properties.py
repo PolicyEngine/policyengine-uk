@@ -13,10 +13,13 @@ or without children, across the four UK nations, in which one adult receives
 statutory paternity pay:
 
 1. Monotonic: raising the recipient's statutory paternity pay, with
-   everything else fixed, never lowers the recipient's income tax or the
-   family's total income tax. A Child Benefit opt-out can lower the family's
-   tax as income rises (the High Income Child Benefit Charge stops when the
-   benefit stops), for wages too, so the generated families do not opt out.
+   everything else fixed, never lowers the family's total income tax, nor the
+   recipient's while the couple's Marriage Allowance election stays the same.
+   A Child Benefit opt-out can lower the family's tax as income rises (the
+   High Income Child Benefit Charge stops when the benefit stops), for wages
+   too, so the generated families do not opt out. A couple can stop electing
+   as the recipient's income rises, and the recipient's own tax then falls
+   while the couple's rises (intended; ITA 2007 s. 55B(6)).
 2. Bounds: a pound more of statutory paternity pay raises the family's
    income tax, before the winter fuel payment charge and less the High
    Income Child Benefit Charge, by at most a pound, for families that do not
@@ -28,7 +31,7 @@ statutory paternity pay:
    - ITA 2007 s. 12B cuts the Personal Savings Allowance from £1,000 to £500
      once the recipient has higher-rate income, and to nil with
      additional-rate income, so one pound across the basic rate limit can
-     cost £100 of tax on savings.
+     cost £100 of tax.
    - ITEPA 2003 s. 681C(3)(b) rounds the charge's percentage down to a
      whole number, so one pound across a £200 step adds 1% of the year's
      Child Benefit at once.
@@ -57,7 +60,7 @@ an input for everyone.
 """
 
 import numpy as np
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
@@ -254,6 +257,51 @@ class Results:
         return float(self.members(variable, i, version).sum())
 
 
+ELECTION = "makes_marriage_allowance_election"
+
+# Intended exception to invariant 1 for the recipient alone (2026-27). The
+# recipient has no wages; their spouse earns £24,000 and pays 2,286. On
+# £12,000 of statutory paternity pay the recipient gives up £1,260 of
+# allowance, paying 20% x (12,000 - 11,310) = 138 for the spouse's 252
+# reduction. On £12,570 giving it up would cost 252 for 252, so no one
+# elects: the recipient pays nothing and the couple 114 more.
+STOPS_ELECTING = dict(
+    adults=[
+        dict(
+            age=33,
+            wages=0.0,
+            profit=0.0,
+            pension_income=0.0,
+            savings=0.0,
+            dividends=0.0,
+            pension_contributions=0.0,
+            student_loan_plan="NONE",
+            claims_marriage_allowance=True,
+        ),
+        dict(
+            age=33,
+            wages=24_000.0,
+            profit=0.0,
+            pension_income=0.0,
+            savings=0.0,
+            dividends=0.0,
+            pension_contributions=0.0,
+            student_loan_plan="NONE",
+            claims_marriage_allowance=True,
+        ),
+    ],
+    married=True,
+    child_ages=[],
+    region="NORTH_EAST",
+    tenure="RENT_PRIVATELY",
+    rent=0.0,
+    would_claim_uc=False,
+    recipient=0,
+    low=12_000.0,
+    high=12_570.0,
+)
+
+
 def claims_marriage_allowance(family):
     return family["married"] and any(
         adult["claims_marriage_allowance"] for adult in family["adults"]
@@ -261,15 +309,19 @@ def claims_marriage_allowance(family):
 
 
 @PROPERTY_SETTINGS
+@example(population=[STOPS_ELECTING])
 @given(population=populations())
 def test_income_tax_never_falls_as_statutory_paternity_pay_rises(population):
     results = Results(population)
     for i, family in enumerate(population):
         # Invariant 1.
+        same_election = np.array_equal(
+            results.members(ELECTION, i, HIGH), results.members(ELECTION, i, LOW)
+        )
         recipient_gain = results.recipient("income_tax", i, HIGH) - results.recipient(
             "income_tax", i, LOW
         )
-        assert recipient_gain >= -TOLERANCE, family
+        assert recipient_gain >= -TOLERANCE or not same_election, family
         family_gain = results.family_total(
             "income_tax", i, HIGH
         ) - results.family_total("income_tax", i, LOW)
@@ -293,6 +345,14 @@ def test_income_tax_never_falls_as_statutory_paternity_pay_rises(population):
             # 388.64 -> 389 pair cannot cross a personal-allowance
             # taper-rounding step.
             assert gain <= family["high"] - family["low"] + TOLERANCE, family
+
+
+def test_a_couple_can_stop_electing_as_statutory_paternity_pay_rises():
+    results = Results([STOPS_ELECTING])
+    assert results.members(ELECTION, 0, LOW).tolist() == [1.0, 0.0]
+    assert results.members(ELECTION, 0, HIGH).tolist() == [0.0, 0.0]
+    assert results.members("income_tax", 0, LOW).tolist() == [138, 2_034]
+    assert results.members("income_tax", 0, HIGH).tolist() == [0, 2_286]
 
 
 @PROPERTY_SETTINGS
@@ -429,17 +489,23 @@ def rise(results, variable):
 
 
 def test_a_pound_of_statutory_paternity_pay_can_halve_the_savings_allowance():
-    # Wages of £48,270 and £2,000 of savings interest give taxable income of
-    # 50,270 - 12,570 = £37,700, exactly the basic rate limit, so the
-    # Personal Savings Allowance is £1,000 (ITA 2007 s. 12B). A pound of
-    # statutory paternity pay gives higher-rate income and a £500 allowance.
-    # Non-savings income goes from £35,700 to £35,701 (20p more). Savings tax
+    # Wages of £48,270 and £2,000 of savings interest give taxable income
+    # of 50,270 - 12,570 = £37,700, exactly the basic rate limit, so the
+    # Personal Savings Allowance is £1,000 (ITA 2007 s. 12B). A pound
+    # of statutory paternity pay gives higher-rate income and a £500
+    # allowance. Under the order non-savings, savings, dividends, savings tax
     # goes from 20% of 1,000 = £200 to 20% of 1,499 plus 40% of 1 = £300.20.
+    # Setting £1,500 of the Personal Allowance against savings instead leaves
+    # the last pound within the £500 savings allowance. Pay of 37,201 then
+    # bears 20%, so income tax rises from £7,340 to £7,440.20, not £7,440.40
+    # (ITA 2007 s. 25(2)). That pound would bear 40% but for the savings nil
+    # rate, so it still counts as higher-rate income (s. 12B(8)(b)(ii)), and
+    # the allowance stays at £500.
     results = Results([single_earner(48_270.0, savings=2_000.0)])
     assert results.recipient("savings_allowance", 0, LOW) == 1_000
     assert results.recipient("savings_allowance", 0, HIGH) == 500
     assert (
-        abs(rise(results, "income_tax_before_winter_fuel_payment_charge") - 100.4)
+        abs(rise(results, "income_tax_before_winter_fuel_payment_charge") - 100.2)
         < 0.01
     )
 

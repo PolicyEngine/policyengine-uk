@@ -167,6 +167,35 @@
     # RNI £12,430; £4,526 at 20%, £14,136 at 21%, £1,338 at 42%.
     personal_pension_contributions_tax: 4_435.72
 
+- name: Welsh rates apply to the pension excess on either side of the UK basic rate limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: [WALES, WALES]
+    employment_income: [30_000, 45_270]
+    employer_pension_contributions: [70_000, 70_000]
+    unused_pension_annual_allowance: [0, 0]
+    gov.hmrc.income_tax.rates.wales.basic: 0.11
+    gov.hmrc.income_tax.rates.wales.higher: 0.12
+  output:
+    # £70,000 - £60,000 = £10,000 excess (FA 2004 s. 227(4AB)).
+    pension_annual_allowance_chargeable_amount: [10_000, 10_000]
+    # £30,000 - £12,570 + £10,000 < £37,700, so £10,000 × 21%.
+    # £37,700 - (£45,270 - £12,570) leaves £5,000 at 21% and £5,000 at 42%.
+    personal_pension_contributions_tax: [2_100, 3_150]
+
+- name: Welsh and English pension excesses have identical charges at current rates
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: [WALES, LONDON, WALES, LONDON]
+    employment_income: [30_000, 30_000, 45_270, 45_270]
+    employer_pension_contributions: [70_000, 70_000, 70_000, 70_000]
+    unused_pension_annual_allowance: [0, 0, 0, 0]
+  output:
+    # The same £10,000 excess costs £10,000 × 20% or £5,000 × 20% + £5,000 × 40%.
+    personal_pension_contributions_tax: [2_000, 2_000, 3_000, 3_000]
+
 - name: RAS eligibility starts strictly above the ordinary UK basic-rate limit
   period: 2024
   absolute_error_margin: 0.01

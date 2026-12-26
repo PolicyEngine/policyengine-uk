@@ -3,11 +3,11 @@ from policyengine_uk.model_api import *
 
 def hb_capped_childcare_charges(benunit, period, parameters):
     """Aggregate childcare spending capped using the existing age-based count."""
-    expenses = max_(add(benunit, period, ["childcare_expenses"]), 0)
+    expenses = max_(benunit.members("childcare_expenses", period), 0)
     count = benunit("num_relevant_children_for_housing_benefit_childcare", period)
     p = parameters(period).gov.dwp.tax_credits.working_tax_credit.elements
     cap = select([count == 1, count > 1], [p.childcare_1, p.childcare_2], default=0)
-    return min_(expenses, cap * WEEKS_IN_YEAR)
+    return min_(benunit.sum(expenses), cap * WEEKS_IN_YEAR)
 
 
 class housing_benefit_applicable_income_childcare_element(Variable):
@@ -17,7 +17,7 @@ class housing_benefit_applicable_income_childcare_element(Variable):
     definition_period = YEAR
     unit = GBP
     documentation = (
-        "Aggregate childcare_expenses, capped using the existing age-eligible "
+        "Sum of positive childcare expenses, capped using the age-eligible "
         "child count and limited by remaining earnings plus WTC/CTC payments. "
         "Provider eligibility, excluded charge types, work/leave conditions "
         "and incapacity/continuation exceptions are not assessed. The child "

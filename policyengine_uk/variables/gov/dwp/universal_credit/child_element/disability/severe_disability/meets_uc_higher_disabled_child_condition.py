@@ -13,8 +13,8 @@ class meets_uc_higher_disabled_child_condition(Variable):
         "unless an amount is supplied directly. It retains the existing "
         "nonstatutory weekly amount tolerance for those paid-amount proxies; "
         "they do not establish underlying entitlement from partial payments. "
-        "Separate Scottish awards and benefit payable but for a hospital "
-        "stay are not represented. The child amount separately checks "
+        "Highest-rate CDP care and enhanced ADP daily living awards also "
+        "qualify. The model reads paid awards. The child amount separately checks "
         "dependent child or qualifying young person status and excludes "
         "the UC claimant. The shared tax-credit severe disability flag, "
         "attendance allowance and AFIP do not establish this UC condition."
@@ -38,4 +38,10 @@ class meets_uc_higher_disabled_child_condition(Variable):
             person("pip_dl", period)
             >= dwp.pip.daily_living.enhanced * WEEKS_IN_YEAR - tolerance
         )
-        return person("is_blind", period) | highest_dla_care | enhanced_pip_daily_living
+        return (
+            person("is_blind", period)
+            | highest_dla_care
+            | enhanced_pip_daily_living
+            | person("has_highest_cdp_care_award", period)
+            | person("has_enhanced_adp_daily_living_award", period)
+        )

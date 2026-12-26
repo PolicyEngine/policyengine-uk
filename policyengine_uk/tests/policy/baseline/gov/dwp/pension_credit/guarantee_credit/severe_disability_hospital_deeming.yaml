@@ -1,0 +1,495 @@
+# State Pension Credit Regulations 2002 (SI 2002/1792) Sch I para 1(2)(b) to
+# (bd) and reg 6(5). For head (b) only, a partner who would receive a
+# qualifying benefit but for a hospital stay is treated as in receipt:
+# Attendance Allowance or DLA care (1(2)(b), more than 28 days as a patient),
+# or PIP or ADP daily living, Pension Age Disability Payment or Scottish adult
+# DLA care (1(2)(ba) to (bd), each benefit's own hospital rule). Reg 6(5)(b)
+# pays two rates only where head (b) is met "otherwise than by virtue of
+# paragraph 1(2)(b)". 2026-27 weekly rates: one rate 86.05 (4,474.60 a year),
+# two rates 172.10 (8,949.20 a year).
+
+- name: A single claimant treated as in receipt only through a hospital stay gets nothing
+  # Para 1(2)(b) applies "for the purposes of sub-paragraph (1)(b)" only, so
+  # hospital deeming cannot meet head (a)(i).
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant:
+        age: 80
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        country: ENGLAND
+  output:
+    severe_disability_minimum_guarantee_addition: 0
+
+- name: A partner treated as in receipt by para 1(2)(b) gives one rate
+  # Head (b) holds only by virtue of 1(2)(b), so reg 6(5)(b) does not apply
+  # and reg 6(5)(a) gives one rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        aa_category: HIGHER
+      partner:
+        age: 78
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        country: ENGLAND
+  output:
+    severe_disability_minimum_guarantee_addition: 4_474.60
+
+- name: Without the hospital input the same couple gets nothing
+  # Partner neither receives a qualifying benefit nor is blind: no head holds.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant:
+        age: 80
+        aa_category: HIGHER
+      partner:
+        age: 78
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        country: ENGLAND
+  output:
+    severe_disability_minimum_guarantee_addition: 0
+
+- name: A partner treated as in receipt by para 1(2)(ba) to (bd) keeps two rates
+  # Reg 6(5)(b) excludes only 1(2)(b), so two rates. DMG 78050 reads the
+  # exclusion as also covering a partner treated as receiving PIP or ADP;
+  # the model follows the regulation's words.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        aa_category: HIGHER
+      partner:
+        age: 70
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        country: ENGLAND
+  output:
+    severe_disability_minimum_guarantee_addition: 8_949.20
+
+- name: Both on PIP daily living, one's PIP stopped by the hospital rules, keeps two rates
+  # Para 1(2)(ba): treated as in receipt of PIP daily living. Reg 6(5)(b).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        pip_dl_category: STANDARD
+      partner:
+        age: 68
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        country: ENGLAND
+  output:
+    severe_disability_minimum_guarantee_addition: 8_949.20
+
+- name: Both partners in hospital under para 1(2)(b) get one rate
+  # Head (b)(i) holds for both through 1(2)(b); reg 6(5)(b) is excluded.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 82
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+      partner:
+        age: 79
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        country: ENGLAND
+  output:
+    severe_disability_minimum_guarantee_addition: 4_474.60
+
+- name: Both partners in hospital under para 1(2)(ba) to (bd) get two rates
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 72
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+      partner:
+        age: 70
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        country: ENGLAND
+  output:
+    severe_disability_minimum_guarantee_addition: 8_949.20
+
+- name: One partner under para 1(2)(b) and the other under 1(2)(ba) to (bd) get one rate
+  # Head (b) relies on 1(2)(b) for one partner, so reg 6(5)(b) is excluded.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+      partner:
+        age: 70
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        country: ENGLAND
+  output:
+    severe_disability_minimum_guarantee_addition: 4_474.60
+
+- name: Hospital deeming does not meet the blind-partner head
+  # Hospital deeming reaches para 1(1)(b) only, so it cannot meet (c)(i).
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant:
+        age: 80
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+      partner:
+        age: 78
+        is_blind: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        country: ENGLAND
+  output:
+    severe_disability_minimum_guarantee_addition: 0
+
+- name: A partner in actual receipt keeps two rates even with the hospital input set
+  # Actual receipt meets (b)(i) otherwise than by virtue of 1(2)(b).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        aa_category: HIGHER
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+      partner:
+        age: 78
+        aa_category: HIGHER
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        country: ENGLAND
+  output:
+    severe_disability_minimum_guarantee_addition: 8_949.20
+
+- name: A carer benefit for the partner in receipt leaves one rate under hospital deeming
+  # The daughter's Carer's Allowance is attributed to the claimant, the only
+  # partner in actual receipt: a carer benefit for one only of the partners
+  # (para 1(1)(b)(ii)), so reg 6(5)(a). The daughter is ignored as a resident
+  # (para 2(2)(a), PIP daily living). In her own unit the partner, in hospital
+  # and not in actual receipt, counts as a resident aged 18 or over.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 75
+        aa_category: HIGHER
+      partner:
+        age: 72
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+      daughter:
+        age: 50
+        pip_dl_category: STANDARD
+        care_hours: 35
+        carers_allowance_reported: 1
+    benunits:
+      couple:
+        members: [claimant, partner]
+      daughter_unit:
+        members: [daughter]
+    households:
+      household:
+        members: [claimant, partner, daughter]
+        country: ENGLAND
+  output:
+    is_cared_for_by_carer_benefit_recipient: [true, false, false]
+    severe_disability_minimum_guarantee_addition: [4_474.60, 0]
+
+- name: A carer benefit for the partner in receipt also leaves one rate under the PIP hospital head
+  # As above, but the partner is treated as in receipt under 1(2)(ba) to
+  # (bd), which alone would keep two rates. The daughter's Carer's Allowance
+  # is attributed to the claimant, so para 1(1)(b)(ii) and reg 6(5)(a) give
+  # one rate. Without the daughter's carer benefit the couple would get two.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 75
+        aa_category: HIGHER
+      partner:
+        age: 72
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+      daughter:
+        age: 50
+        pip_dl_category: STANDARD
+        care_hours: 35
+        carers_allowance_reported: 1
+    benunits:
+      couple:
+        members: [claimant, partner]
+      daughter_unit:
+        members: [daughter]
+    households:
+      household:
+        members: [claimant, partner, daughter]
+        country: ENGLAND
+  output:
+    is_cared_for_by_carer_benefit_recipient: [true, false, false]
+    severe_disability_minimum_guarantee_addition: [4_474.60, 0]
+
+- name: Without the carer benefit the same household keeps two rates
+  # Control for the case above: the daughter still lives with them and is
+  # ignored (para 2(2)(a), PIP daily living), but receives no carer benefit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 75
+        aa_category: HIGHER
+      partner:
+        age: 72
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+      daughter:
+        age: 50
+        pip_dl_category: STANDARD
+    benunits:
+      couple:
+        members: [claimant, partner]
+      daughter_unit:
+        members: [daughter]
+    households:
+      household:
+        members: [claimant, partner, daughter]
+        country: ENGLAND
+  output:
+    severe_disability_minimum_guarantee_addition: [8_949.20, 0]
+
+- name: A carer benefit for a partner only treated as in receipt leaves one rate
+  # Para 1(1)(b)(ii) and reg 6(5)(b) ask about a carer benefit "in respect of
+  # caring for either partner", not only one in actual receipt. Hospital
+  # deeming does not make a partner eligible for the model's attribution, so
+  # the input supplies the mark.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        aa_category: HIGHER
+      partner:
+        age: 70
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+        is_cared_for_by_carer_benefit_recipient: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        country: ENGLAND
+  output:
+    severe_disability_minimum_guarantee_addition: 4_474.60
+
+- name: Carer benefits for both partners, one only treated as in receipt, leave nothing
+  # Para 1(1)(b)(ii) allows a carer benefit for one only of the partners.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant:
+        age: 80
+        aa_category: HIGHER
+        is_cared_for_by_carer_benefit_recipient: true
+      partner:
+        age: 70
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+        is_cared_for_by_carer_benefit_recipient: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        country: ENGLAND
+  output:
+    severe_disability_minimum_guarantee_addition: 0
+
+- name: A carer benefit for a blind partner does not stop the blind-partner head
+  # Para 1(1)(c)(iv) asks only about caring for the partner in receipt ("the
+  # person to whom head (c)(i) applies"), so a carer benefit for the blind
+  # partner leaves one rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        aa_category: HIGHER
+      partner:
+        age: 78
+        is_blind: true
+        is_cared_for_by_carer_benefit_recipient: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        country: ENGLAND
+  output:
+    severe_disability_minimum_guarantee_addition: 4_474.60
+
+- name: The residence condition still applies under hospital deeming
+  # Para 1(1)(b)(ii): an adult son with no qualifying benefit lives with them.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant:
+        age: 80
+        aa_category: HIGHER
+      partner:
+        age: 70
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+      son:
+        age: 45
+    benunits:
+      couple:
+        members: [claimant, partner]
+      son_unit:
+        members: [son]
+    households:
+      household:
+        members: [claimant, partner, son]
+        country: ENGLAND
+  output:
+    severe_disability_minimum_guarantee_addition: [0, 0]
+
+- name: A dependant's hospital input changes nothing
+  # Deeming applies to the partners in head (b); a child is neither.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 79
+        is_parent: true
+        aa_category: HIGHER
+      child:
+        age: 12
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [claimant, child]
+    households:
+      household:
+        members: [claimant, child]
+        country: ENGLAND
+  output:
+    severe_disability_minimum_guarantee_addition: 4_474.60
+
+- name: Northern Ireland applies the same para 1(2)(b) rule
+  # SPC Regs (NI) 2003 Sch 1 para 1(2)(b) and reg 6(5)(b) carry the same
+  # para 1(2)(b) exclusion. The amounts use the model's shared 2026 parameter.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        aa_category: HIGHER
+      partner:
+        age: 78
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        country: NORTHERN_IRELAND
+  output:
+    severe_disability_minimum_guarantee_addition: 4_474.60
+
+- name: Northern Ireland's PIP hospital head keeps two rates
+  # SPC Regs (NI) 2003 Sch 1 para 1(2)(ba), inserted by SR 2016/228 reg 25(4).
+  # The amounts use the model's shared 2026 parameter.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        pip_dl_category: ENHANCED
+      partner:
+        age: 68
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        country: NORTHERN_IRELAND
+  output:
+    severe_disability_minimum_guarantee_addition: 8_949.20

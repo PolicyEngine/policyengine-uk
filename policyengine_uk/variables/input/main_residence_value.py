@@ -15,3 +15,8 @@ class main_residence_value(Variable):
     unit = GBP
     quantity_type = STOCK
     uprating = "gov.economic_assumptions.indices.obr.house_prices"
+
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable=baseline_variable)
+        # Preserve pence when this value supplies the main-home purchase price.
+        self.dtype = np.float64

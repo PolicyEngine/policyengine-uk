@@ -1,0 +1,10 @@
+description: A person must have attained this age to receive a Category D retirement pension.
+values:
+  1992-07-01: 80
+metadata:
+  period: year
+  unit: year
+  label: Category D State Pension minimum age
+  reference:
+    - title: Social Security Contributions and Benefits Act 1992, sections 78(3) and 173
+      href: https://www.legislation.gov.uk/ukpga/1992/4/section/78
