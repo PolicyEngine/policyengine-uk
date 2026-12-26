@@ -59,6 +59,17 @@ award with no support group weeks in the year always rules the higher element
 out. To give another answer, set `uc_limited_capability_for_WRA` or
 `uc_limited_capability_for_work`.
 
+From 6 April 2026, a person newly qualifying for the support group without
+protection also needs `uc_receives_new_claimant_health_element` set to
+`true` on the benefit unit. Weeks alone cannot establish protection.
+For a single English council tenant aged 50 with £12,000 rent, 52 support
+weeks, no pension and no other income, ESA is £7,586.80 in 2026-27.
+The new rate of £217.26 a month (£2,607.12 a year) gives £12,119.12 UC.
+The default protected rate of £429.80 (£5,157.60 a year) gives £14,669.60.
+Protection covers pre-2026 claimants, those meeting the severe conditions
+criteria and those who are terminally ill (UC regulations 27, 27A and
+[36](https://www.legislation.gov.uk/uksi/2013/376/regulation/36)).
+
 ## What the model leaves out
 
 The calculation follows the Great Britain regulations. Northern Ireland has its

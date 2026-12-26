@@ -227,6 +227,29 @@ def test_a_reform_of_the_support_component():
 COUNCIL_TENANT = {"rent": 12_000, "tenure_type": "RENT_FROM_COUNCIL"}
 
 
+@pytest.mark.parametrize(
+    "inputs, monthly, uc",
+    [
+        ({}, 429.80, 14_669.60),
+        ({"uc_receives_new_claimant_health_element": True}, 217.26, 12_119.12),
+    ],
+)
+def test_support_group_health_rates_2026(inputs, monthly, uc):
+    # UC reg 36. Rent + 12 × (standard allowance £424.90 + health) less ESA.
+    sim = simulate(
+        2026,
+        [("ENGLAND", [[claimant(52)]])],
+        family_inputs=inputs,
+        home_inputs=COUNCIL_TENANT,
+    )
+    for name, expected in [
+        ("esa_contrib", 7_586.80),
+        ("uc_LCWRA_element", monthly * 12),
+        ("universal_credit", uc),
+    ]:
+        assert sim.calculate(name, 2026).tolist() == pytest.approx([expected], abs=0.01)
+
+
 def test_pension_for_esa_and_annual_pension_for_uc():
     homes = [
         ("ENGLAND", [[claimant(52, pension=105, private_pension_income=annual)]])
