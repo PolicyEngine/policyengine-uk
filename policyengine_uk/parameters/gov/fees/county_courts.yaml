@@ -1,4 +1,4 @@
-description: "County court fees on liquor licence applications in Northern Ireland."
+description: "County court fees in Northern Ireland, on liquor licence applications, civil bills and small claims."
 metadata:
   label: "County courts (Northern Ireland)"
 # Set steps to 1 April 2028; carried forward after, not a forecast.
@@ -246,3 +246,678 @@ underage_functions:
           href: https://www.legislation.gov.uk/nisr/2026/36/made
         - title: "nidirect, selling alcohol: licensed premises and registered clubs"
           href: https://www.nidirect.gov.uk/articles/selling-alcohol-licensed-premises-and-registered-clubs
+civil_bill_up_to_1000:
+  description: "Fee on a civil bill, application or notice, or a counterclaim or set-off, claiming money or goods worth £1,000 or less: £244 from 1 April 2026, £249 from 1 April 2027 and £254 from 1 April 2028 (SR 2026/36, Schedule 1 Section I items 6 and 10). Applications to the small claims court have their own rows. Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "County court fee, civil bill up to £1,000, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "County courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Civil bills and counterclaims for £1,000 or less in Northern Ireland county courts"
+          unit: claim
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "County court fee, civil bill up to £1,000, Northern Ireland in force"
+  amount:
+    description: "County court fee, civil bill up to £1,000, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 244
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section I items 6 and 10, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2027-04-01:
+        value: 249
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section I items 6 and 10, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2028-04-01:
+        value: 254
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section I items 6 and 10, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+    metadata:
+      unit: currency-GBP
+      label: "County court fee, civil bill up to £1,000, Northern Ireland"
+civil_bill_1000_to_5000:
+  description: "Fee on a civil bill, application or notice, or a counterclaim or set-off, claiming money or goods worth more than £1,000 and up to £5,000: £269 from 1 April 2026, £274 from 1 April 2027 and £279 from 1 April 2028 (SR 2026/36, Schedule 1 Section I items 6 and 10). Applications to the small claims court have their own rows. Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "County court fee, civil bill of £1,000 to £5,000, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "County courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Civil bills and counterclaims for more than £1,000 and up to £5,000 in Northern Ireland county courts"
+          unit: claim
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "County court fee, civil bill of £1,000 to £5,000, Northern Ireland in force"
+  amount:
+    description: "County court fee, civil bill of £1,000 to £5,000, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 269
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section I items 6 and 10, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2027-04-01:
+        value: 274
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section I items 6 and 10, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2028-04-01:
+        value: 279
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section I items 6 and 10, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+    metadata:
+      unit: currency-GBP
+      label: "County court fee, civil bill of £1,000 to £5,000, Northern Ireland"
+civil_bill_over_5000:
+  description: "Fee on a civil bill, application or notice, or a counterclaim or set-off, claiming money or goods worth more than £5,000: £302 from 1 April 2026, £308 from 1 April 2027 and £314 from 1 April 2028 (SR 2026/36, Schedule 1 Section I items 6 and 10). Applications to the small claims court have their own rows. Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "County court fee, civil bill over £5,000, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "County courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Civil bills and counterclaims for more than £5,000 in Northern Ireland county courts"
+          unit: claim
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "County court fee, civil bill over £5,000, Northern Ireland in force"
+  amount:
+    description: "County court fee, civil bill over £5,000, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 302
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section I items 6 and 10, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2027-04-01:
+        value: 308
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section I items 6 and 10, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2028-04-01:
+        value: 314
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section I items 6 and 10, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+    metadata:
+      unit: currency-GBP
+      label: "County court fee, civil bill over £5,000, Northern Ireland"
+civil_bill_ejectment_or_other:
+  description: "Fee on a civil bill in an ejectment action, or on any other civil bill that does not claim money or goods: £244 from 1 April 2026, £249 from 1 April 2027 and £254 from 1 April 2028 (SR 2026/36, Schedule 1 Section I items 7 and 8). Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "County court fee, ejectment or other civil bill, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "County courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Ejectment and other civil bills in Northern Ireland county courts"
+          unit: claim
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "County court fee, ejectment or other civil bill, Northern Ireland in force"
+  amount:
+    description: "County court fee, ejectment or other civil bill, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 244
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section I items 7 and 8, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2027-04-01:
+        value: 249
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section I items 7 and 8, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2028-04-01:
+        value: 254
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section I items 7 and 8, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+    metadata:
+      unit: currency-GBP
+      label: "County court fee, ejectment or other civil bill, Northern Ireland"
+decree_or_order:
+  description: "Fee on a decree, award, judgment, order or dismiss, other than an interlocutory order: £123 from 1 April 2026, £125 from 1 April 2027 and £128 from 1 April 2028 (SR 2026/36, Schedule 1 Section I item 12). Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "County court fee, decree or judgment, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "County courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "County court decrees, awards and judgments charged to the firm in Northern Ireland"
+          unit: decree
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "County court fee, decree or judgment, Northern Ireland in force"
+  amount:
+    description: "County court fee, decree or judgment, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 123
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section I item 12, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2027-04-01:
+        value: 125
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section I item 12, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2028-04-01:
+        value: 128
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section I item 12, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+    metadata:
+      unit: currency-GBP
+      label: "County court fee, decree or judgment, Northern Ireland"
+certificate_of_readiness:
+  description: "Fee on a certificate of readiness: £407 from 1 April 2026, £415 from 1 April 2027 and £423 from 1 April 2028 (SR 2026/36, Schedule 1 Section I item 14). Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "County court fee, certificate of readiness, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "County courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Certificates of readiness lodged in Northern Ireland county courts"
+          unit: certificate
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "County court fee, certificate of readiness, Northern Ireland in force"
+  amount:
+    description: "County court fee, certificate of readiness, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 407
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section I item 14, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2027-04-01:
+        value: 415
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section I item 14, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2028-04-01:
+        value: 423
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section I item 14, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+    metadata:
+      unit: currency-GBP
+      label: "County court fee, certificate of readiness, Northern Ireland"
+notice_of_appeal:
+  description: "Fee on a notice of appeal to a county court, where no other line sets a fee: £244 from 1 April 2026, £249 from 1 April 2027 and £254 from 1 April 2028 (SR 2026/36, Schedule 1 Section I item 15). Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "County court fee, notice of appeal, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "County courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Notices of appeal to a county court in Northern Ireland"
+          unit: appeal
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "County court fee, notice of appeal, Northern Ireland in force"
+  amount:
+    description: "County court fee, notice of appeal, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 244
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section I item 15, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2027-04-01:
+        value: 249
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section I item 15, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2028-04-01:
+        value: 254
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section I item 15, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+    metadata:
+      unit: currency-GBP
+      label: "County court fee, notice of appeal, Northern Ireland"
+application_to_judge:
+  description: "Fee on a notice of application, summons or motion to a judge or district judge, or for a review by the judge, where no other line sets a fee: £189 from 1 April 2026, £193 from 1 April 2027 and £197 from 1 April 2028 (SR 2026/36, Schedule 1 Section I items 20 and 21). Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "County court fee, application to a judge, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "County courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Applications to a county court judge or district judge in Northern Ireland"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "County court fee, application to a judge, Northern Ireland in force"
+  amount:
+    description: "County court fee, application to a judge, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 189
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section I items 20 and 21, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2027-04-01:
+        value: 193
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section I items 20 and 21, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2028-04-01:
+        value: 197
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section I items 20 and 21, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+    metadata:
+      unit: currency-GBP
+      label: "County court fee, application to a judge, Northern Ireland"
+witness_summons:
+  description: "Fee on a witness summons: £49 from 1 April 2026, £50 from 1 April 2027 and £51 from 1 April 2028 (SR 2026/36, Schedule 1 Section I item 23). Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "County court fee, witness summons, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "County courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "County court witness summonses in Northern Ireland"
+          unit: summons
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "County court fee, witness summons, Northern Ireland in force"
+  amount:
+    description: "County court fee, witness summons, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 49
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section I item 23, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2027-04-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section I item 23, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2028-04-01:
+        value: 51
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section I item 23, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+    metadata:
+      unit: currency-GBP
+      label: "County court fee, witness summons, Northern Ireland"
+small_claim_up_to_300:
+  description: "Fee to lodge a small claims application, or a counterclaim or set-off, in Northern Ireland for £300 or less: £49 from 1 April 2026, £50 from 1 April 2027 and £51 from 1 April 2028 (SR 2026/36, Schedule 1 Section V items 1 and 2). Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Small claims fee, up to £300, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "County courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Small claims applications and counterclaims in Northern Ireland for £300 or less"
+          unit: claim
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Small claims fee, up to £300, Northern Ireland in force"
+  amount:
+    description: "Small claims fee, up to £300, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 49
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section V items 1 and 2, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2027-04-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section V items 1 and 2, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2028-04-01:
+        value: 51
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section V items 1 and 2, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+    metadata:
+      unit: currency-GBP
+      label: "Small claims fee, up to £300, Northern Ireland"
+small_claim_300_to_500:
+  description: "Fee to lodge a small claims application, or a counterclaim or set-off, in Northern Ireland for more than £300 and up to £500: £81 from 1 April 2026, £83 from 1 April 2027 and £85 from 1 April 2028 (SR 2026/36, Schedule 1 Section V items 1 and 2). Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Small claims fee, £300 to £500, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "County courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Small claims applications and counterclaims in Northern Ireland for more than £300 and up to £500"
+          unit: claim
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Small claims fee, £300 to £500, Northern Ireland in force"
+  amount:
+    description: "Small claims fee, £300 to £500, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 81
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section V items 1 and 2, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2027-04-01:
+        value: 83
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section V items 1 and 2, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2028-04-01:
+        value: 85
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section V items 1 and 2, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+    metadata:
+      unit: currency-GBP
+      label: "Small claims fee, £300 to £500, Northern Ireland"
+small_claim_500_to_1000:
+  description: "Fee to lodge a small claims application, or a counterclaim or set-off, in Northern Ireland for more than £500 and up to £1,000: £113 from 1 April 2026, £115 from 1 April 2027 and £117 from 1 April 2028 (SR 2026/36, Schedule 1 Section V items 1 and 2). Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Small claims fee, £500 to £1,000, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "County courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Small claims applications and counterclaims in Northern Ireland for more than £500 and up to £1,000"
+          unit: claim
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Small claims fee, £500 to £1,000, Northern Ireland in force"
+  amount:
+    description: "Small claims fee, £500 to £1,000, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 113
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section V items 1 and 2, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2027-04-01:
+        value: 115
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section V items 1 and 2, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2028-04-01:
+        value: 117
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section V items 1 and 2, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+    metadata:
+      unit: currency-GBP
+      label: "Small claims fee, £500 to £1,000, Northern Ireland"
+small_claim_1000_to_3000:
+  description: "Fee to lodge a small claims application, or a counterclaim or set-off, in Northern Ireland for more than £1,000 and up to £3,000: £163 from 1 April 2026, £166 from 1 April 2027 and £169 from 1 April 2028 (SR 2026/36, Schedule 1 Section V items 1 and 2). Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Small claims fee, £1,000 to £3,000, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "County courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Small claims applications and counterclaims in Northern Ireland for more than £1,000 and up to £3,000"
+          unit: claim
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Small claims fee, £1,000 to £3,000, Northern Ireland in force"
+  amount:
+    description: "Small claims fee, £1,000 to £3,000, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 163
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section V items 1 and 2, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2027-04-01:
+        value: 166
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section V items 1 and 2, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2028-04-01:
+        value: 169
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section V items 1 and 2, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+    metadata:
+      unit: currency-GBP
+      label: "Small claims fee, £1,000 to £3,000, Northern Ireland"
+small_claim_over_3000:
+  description: "Fee to lodge a small claims application, or a counterclaim or set-off, in Northern Ireland for more than £3,000: £244 from 1 April 2026, £249 from 1 April 2027 and £254 from 1 April 2028 (SR 2026/36, Schedule 1 Section V items 1 and 2). Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Small claims fee, over £3,000, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "County courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Small claims applications and counterclaims in Northern Ireland for more than £3,000"
+          unit: claim
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Small claims fee, over £3,000, Northern Ireland in force"
+  amount:
+    description: "Small claims fee, over £3,000, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 244
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section V items 1 and 2, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2027-04-01:
+        value: 249
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section V items 1 and 2, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2028-04-01:
+        value: 254
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section V items 1 and 2, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+    metadata:
+      unit: currency-GBP
+      label: "Small claims fee, over £3,000, Northern Ireland"
+small_claim_set_aside:
+  description: "Fee to apply to set aside a small claims default decree: £25 from 1 April 2026, £26 from 1 April 2027 and £27 from 1 April 2028 (SR 2026/36, Schedule 1 Section V item 5). Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Small claims fee, setting aside a default decree, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "County courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Applications to set aside a small claims default decree in Northern Ireland"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Small claims fee, setting aside a default decree, Northern Ireland in force"
+  amount:
+    description: "Small claims fee, setting aside a default decree, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 25
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section V item 5, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2027-04-01:
+        value: 26
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section V item 5, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+      2028-04-01:
+        value: 27
+        metadata:
+          reference:
+            - title: "County Court Fees Order (Northern Ireland) 1996 Schedule 1 Section V item 5, as substituted by SR 2026/36 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+    metadata:
+      unit: currency-GBP
+      label: "Small claims fee, setting aside a default decree, Northern Ireland"

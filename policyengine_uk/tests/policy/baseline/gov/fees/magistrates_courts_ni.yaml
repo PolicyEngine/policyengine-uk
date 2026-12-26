@@ -909,3 +909,144 @@
     firm_fee_units__magistrates_courts_ni__duplicate_licence: [2]
   output:
     firm_fee__magistrates_courts_ni__duplicate_licence: [0]
+
+- name: magistrates_courts_ni.civil_process, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__civil_process: [10]
+  output:
+    # 10 x 50 = 500. SR 2026/37 Schedule 1 items 1 and 3.
+    firm_fee__magistrates_courts_ni__civil_process: [500]
+
+- name: magistrates_courts_ni.civil_process, 10 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__civil_process: [10]
+  output:
+    # 10 x 51 = 510. SR 2026/37 Schedule 1 items 1 and 3.
+    firm_fee__magistrates_courts_ni__civil_process: [510]
+
+- name: magistrates_courts_ni.civil_process, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__civil_process: [10]
+  output:
+    firm_fee__magistrates_courts_ni__civil_process: [490]
+
+- name: magistrates_courts_ni.civil_process, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__civil_process: [10]
+  output:
+    firm_fee__magistrates_courts_ni__civil_process: [0]
+
+- name: magistrates_courts_ni.civil_process, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__magistrates_courts_ni__civil_process: [10]
+  output:
+    firm_fee__magistrates_courts_ni__civil_process: [0]
+
+- name: magistrates_courts_ni.civil_decree_or_counterclaim, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__civil_decree_or_counterclaim: [10]
+  output:
+    # 10 x 34 = 340. SR 2026/37 Schedule 1 items 2 and 4.
+    firm_fee__magistrates_courts_ni__civil_decree_or_counterclaim: [340]
+
+- name: magistrates_courts_ni.civil_decree_or_counterclaim, 10 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__civil_decree_or_counterclaim: [10]
+  output:
+    # 10 x 35 = 350. SR 2026/37 Schedule 1 items 2 and 4.
+    firm_fee__magistrates_courts_ni__civil_decree_or_counterclaim: [350]
+
+- name: magistrates_courts_ni.civil_decree_or_counterclaim, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__civil_decree_or_counterclaim: [10]
+  output:
+    firm_fee__magistrates_courts_ni__civil_decree_or_counterclaim: [330]
+
+- name: magistrates_courts_ni.civil_decree_or_counterclaim, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__civil_decree_or_counterclaim: [10]
+  output:
+    firm_fee__magistrates_courts_ni__civil_decree_or_counterclaim: [0]
+
+- name: magistrates_courts_ni.civil_decree_or_counterclaim, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__magistrates_courts_ni__civil_decree_or_counterclaim: [10]
+  output:
+    firm_fee__magistrates_courts_ni__civil_decree_or_counterclaim: [0]
+
+- name: magistrates_courts_ni.civil_appeal_or_case_stated, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__civil_appeal_or_case_stated: [2]
+  output:
+    # 2 x 166 = 332. SR 2026/37 Schedule 1 items 9 and 11.
+    firm_fee__magistrates_courts_ni__civil_appeal_or_case_stated: [332]
+
+- name: magistrates_courts_ni.civil_appeal_or_case_stated, 2 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__civil_appeal_or_case_stated: [2]
+  output:
+    # 2 x 169 = 338. SR 2026/37 Schedule 1 items 9 and 11.
+    firm_fee__magistrates_courts_ni__civil_appeal_or_case_stated: [338]
+
+- name: magistrates_courts_ni.civil_appeal_or_case_stated, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__civil_appeal_or_case_stated: [2]
+  output:
+    firm_fee__magistrates_courts_ni__civil_appeal_or_case_stated: [326]
+
+- name: magistrates_courts_ni.civil_appeal_or_case_stated, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__magistrates_courts_ni__civil_appeal_or_case_stated: [2]
+  output:
+    firm_fee__magistrates_courts_ni__civil_appeal_or_case_stated: [0]
+
+- name: magistrates_courts_ni.civil_appeal_or_case_stated, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__magistrates_courts_ni__civil_appeal_or_case_stated: [2]
+  output:
+    firm_fee__magistrates_courts_ni__civil_appeal_or_case_stated: [0]

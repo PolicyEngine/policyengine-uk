@@ -811,3 +811,171 @@
     firm_fee_units__hm_courts_and_tribunals_service__administrator_appointment_notice: [2]
   output:
     firm_fee__hm_courts_and_tribunals_service__administrator_appointment_notice: [0]
+
+- name: hm_courts_and_tribunals_service.property_tribunal_application_114, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__hm_courts_and_tribunals_service__property_tribunal_application_114: [10]
+  output:
+    # 10 x 114 = 1,140. SI 2026/642 Sch 6.
+    firm_fee__hm_courts_and_tribunals_service__property_tribunal_application_114: [1140]
+
+- name: hm_courts_and_tribunals_service.property_tribunal_application_114, nothing in 2026, before it starts on 2026-07-13.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__hm_courts_and_tribunals_service__property_tribunal_application_114: [10]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__property_tribunal_application_114: [0]
+
+- name: hm_courts_and_tribunals_service.property_tribunal_application_114, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__hm_courts_and_tribunals_service__property_tribunal_application_114: [10]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__property_tribunal_application_114: [0]
+
+- name: hm_courts_and_tribunals_service.property_tribunal_application_200, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__hm_courts_and_tribunals_service__property_tribunal_application_200: [10]
+  output:
+    # 10 x 200 = 2,000. SI 2026/642 Sch 6.
+    firm_fee__hm_courts_and_tribunals_service__property_tribunal_application_200: [2000]
+
+- name: hm_courts_and_tribunals_service.property_tribunal_application_200, nothing in 2026, before it starts on 2026-07-13.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__hm_courts_and_tribunals_service__property_tribunal_application_200: [10]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__property_tribunal_application_200: [0]
+
+- name: hm_courts_and_tribunals_service.property_tribunal_application_200, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__hm_courts_and_tribunals_service__property_tribunal_application_200: [10]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__property_tribunal_application_200: [0]
+
+- name: hm_courts_and_tribunals_service.property_tribunal_rent_application, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__hm_courts_and_tribunals_service__property_tribunal_rent_application: [10]
+  output:
+    # 10 x 47 = 470. SI 2026/642 Sch 6.
+    firm_fee__hm_courts_and_tribunals_service__property_tribunal_rent_application: [470]
+
+- name: hm_courts_and_tribunals_service.property_tribunal_rent_application, nothing in 2026, before it starts on 2026-07-13.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__hm_courts_and_tribunals_service__property_tribunal_rent_application: [10]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__property_tribunal_rent_application: [0]
+
+- name: hm_courts_and_tribunals_service.property_tribunal_rent_application, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__hm_courts_and_tribunals_service__property_tribunal_rent_application: [10]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__property_tribunal_rent_application: [0]
+
+- name: hm_courts_and_tribunals_service.property_tribunal_mobile_home_pitch_fee, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__hm_courts_and_tribunals_service__property_tribunal_mobile_home_pitch_fee: [10]
+  output:
+    # 10 x 23 = 230. SI 2026/642 Sch 6.
+    firm_fee__hm_courts_and_tribunals_service__property_tribunal_mobile_home_pitch_fee: [230]
+
+- name: hm_courts_and_tribunals_service.property_tribunal_mobile_home_pitch_fee, nothing in 2026, before it starts on 2026-07-13.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__hm_courts_and_tribunals_service__property_tribunal_mobile_home_pitch_fee: [10]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__property_tribunal_mobile_home_pitch_fee: [0]
+
+- name: hm_courts_and_tribunals_service.property_tribunal_mobile_home_pitch_fee, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__hm_courts_and_tribunals_service__property_tribunal_mobile_home_pitch_fee: [10]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__property_tribunal_mobile_home_pitch_fee: [0]
+
+- name: hm_courts_and_tribunals_service.property_tribunal_hearing_227, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__hm_courts_and_tribunals_service__property_tribunal_hearing_227: [10]
+  output:
+    # 10 x 227 = 2,270. SI 2026/642 Sch 6.
+    firm_fee__hm_courts_and_tribunals_service__property_tribunal_hearing_227: [2270]
+
+- name: hm_courts_and_tribunals_service.property_tribunal_hearing_227, nothing in 2026, before it starts on 2026-07-13.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__hm_courts_and_tribunals_service__property_tribunal_hearing_227: [10]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__property_tribunal_hearing_227: [0]
+
+- name: hm_courts_and_tribunals_service.property_tribunal_hearing_227, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__hm_courts_and_tribunals_service__property_tribunal_hearing_227: [10]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__property_tribunal_hearing_227: [0]
+
+- name: hm_courts_and_tribunals_service.property_tribunal_hearing_300, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__hm_courts_and_tribunals_service__property_tribunal_hearing_300: [10]
+  output:
+    # 10 x 300 = 3,000. SI 2026/642 Sch 6.
+    firm_fee__hm_courts_and_tribunals_service__property_tribunal_hearing_300: [3000]
+
+- name: hm_courts_and_tribunals_service.property_tribunal_hearing_300, nothing in 2026, before it starts on 2026-07-13.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__hm_courts_and_tribunals_service__property_tribunal_hearing_300: [10]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__property_tribunal_hearing_300: [0]
+
+- name: hm_courts_and_tribunals_service.property_tribunal_hearing_300, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__hm_courts_and_tribunals_service__property_tribunal_hearing_300: [10]
+  output:
+    firm_fee__hm_courts_and_tribunals_service__property_tribunal_hearing_300: [0]

@@ -1,4 +1,4 @@
-description: "Magistrates' court fees on liquor, betting, gaming, lottery and club applications in Northern Ireland."
+description: "Magistrates' court fees in Northern Ireland, on liquor, betting, gaming, lottery and club applications and civil debt and ejectment cases."
 metadata:
   label: "Magistrates' courts (Northern Ireland)"
 # SR 1996/102 Schedule 1 as substituted by SR 2026/37, with steps to 1 April 2028; carried forward
@@ -973,3 +973,138 @@ duplicate_licence:
     metadata:
       unit: currency-GBP
       label: "NI magistrates' court fee, duplicate licence or certificate"
+civil_process:
+  description: "Magistrates' court fee, Northern Ireland, on a process in debt proceedings (ordinary, enforcement or committal) or in ejectment proceedings: £49 from 1 April 2026, £50 from 1 April 2027 and £51 from 1 April 2028 (SR 2026/37, Schedule 1 items 1 and 3). Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "NI magistrates' court fee, debt or ejectment process"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Magistrates' courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Debt and ejectment processes issued in Northern Ireland magistrates' courts"
+          unit: process
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI magistrates' court fee, debt or ejectment process in force"
+  amount:
+    description: "NI magistrates' court fee, debt or ejectment process."
+    values:
+      2026-04-01:
+        value: 49
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 Schedule 1 items 1 and 3, as substituted by SR 2026/37 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2027-04-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 Schedule 1 items 1 and 3, as substituted by SR 2026/37 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2028-04-01:
+        value: 51
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 Schedule 1 items 1 and 3, as substituted by SR 2026/37 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+    metadata:
+      unit: currency-GBP
+      label: "NI magistrates' court fee, debt or ejectment process"
+civil_decree_or_counterclaim:
+  description: "Magistrates' court fee, Northern Ireland, on a set-off, counterclaim, decree or dismiss in debt proceedings, or a decree or dismiss in ejectment proceedings: £33 from 1 April 2026, £34 from 1 April 2027 and £35 from 1 April 2028 (SR 2026/37, Schedule 1 items 2 and 4). Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "NI magistrates' court fee, decree, set-off or counterclaim"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Magistrates' courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Decrees, set-offs and counterclaims in Northern Ireland magistrates' courts"
+          unit: document
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI magistrates' court fee, decree, set-off or counterclaim in force"
+  amount:
+    description: "NI magistrates' court fee, decree, set-off or counterclaim."
+    values:
+      2026-04-01:
+        value: 33
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 Schedule 1 items 2 and 4, as substituted by SR 2026/37 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2027-04-01:
+        value: 34
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 Schedule 1 items 2 and 4, as substituted by SR 2026/37 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2028-04-01:
+        value: 35
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 Schedule 1 items 2 and 4, as substituted by SR 2026/37 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+    metadata:
+      unit: currency-GBP
+      label: "NI magistrates' court fee, decree, set-off or counterclaim"
+civil_appeal_or_case_stated:
+  description: "Magistrates' court fee, Northern Ireland, on a copy notice of appeal in civil proceedings, or on a written application for a case stated: £163 from 1 April 2026, £166 from 1 April 2027 and £169 from 1 April 2028 (SR 2026/37, Schedule 1 items 9 and 11). Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "NI magistrates' court fee, civil appeal or case stated"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Magistrates' courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Civil appeals from, and applications for a case stated by, Northern Ireland magistrates' courts"
+          unit: appeal
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI magistrates' court fee, civil appeal or case stated in force"
+  amount:
+    description: "NI magistrates' court fee, civil appeal or case stated."
+    values:
+      2026-04-01:
+        value: 163
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 Schedule 1 items 9 and 11, as substituted by SR 2026/37 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2027-04-01:
+        value: 166
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 Schedule 1 items 9 and 11, as substituted by SR 2026/37 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+      2028-04-01:
+        value: 169
+        metadata:
+          reference:
+            - title: "Magistrates' Courts Fees Order (Northern Ireland) 1996 Schedule 1 items 9 and 11, as substituted by SR 2026/37 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/37/made
+    metadata:
+      unit: currency-GBP
+      label: "NI magistrates' court fee, civil appeal or case stated"

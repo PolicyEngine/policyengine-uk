@@ -1,4 +1,4 @@
-description: "Civil court issue, enforcement and application fees in England and Wales."
+description: "Civil court issue, enforcement and application fees in England and Wales, and property tribunal fees in England."
 metadata:
   label: "HM Courts and Tribunals Service"
 # Sums from 13 July 2026, carried forward, not a forecast.
@@ -1157,3 +1157,201 @@ administrator_appointment_notice:
     metadata:
       unit: currency-GBP
       label: "Court fee, notice of appointment of an administrator"
+property_tribunal_application_114:
+  description: "Fee to apply to the First-tier Tribunal (Property Chamber) in the cases the Schedule puts at this sum, such as leasehold enfranchisement, service charges, appointing a manager, park home pitch disputes and Housing Act 2004 appeals listed in item 3.9: £114 from 13 July 2026 (SI 2013/1179 art 4 and Schedule 1, as amended by SI 2026/642). An application under two or more provisions pays only the highest fee (art 4(2A)). Earlier fees are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Property tribunal application fee, £114 cases, England"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Property tribunal applications charged £114 in England"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Property tribunal application fee, £114 cases, England in force"
+  amount:
+    description: "Property tribunal application fee, £114 cases, England."
+    values:
+      2026-07-13:
+        value: 114
+        metadata:
+          reference:
+            - title: "First-tier Tribunal (Property Chamber) Fees Order 2013 (SI 2013/1179) Schedule 1, as substituted by SI 2026/642 Schedule 6 from 13 July 2026 (SI 2026/665)"
+              href: https://www.legislation.gov.uk/uksi/2026/642/made
+    metadata:
+      unit: currency-GBP
+      label: "Property tribunal application fee, £114 cases, England"
+property_tribunal_application_200:
+  description: "Fee to apply to the First-tier Tribunal (Property Chamber) in the cases the Schedule puts at this sum, such as other Housing Act 2004, Landlord and Tenant Act, electrical safety, caravan site and client money protection cases: £200 from 13 July 2026 (SI 2013/1179 art 4 and Schedule 1, as amended by SI 2026/642). An application under two or more provisions pays only the highest fee (art 4(2A)). Earlier fees are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Property tribunal application fee, £200 cases, England"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Property tribunal applications charged £200 in England"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Property tribunal application fee, £200 cases, England in force"
+  amount:
+    description: "Property tribunal application fee, £200 cases, England."
+    values:
+      2026-07-13:
+        value: 200
+        metadata:
+          reference:
+            - title: "First-tier Tribunal (Property Chamber) Fees Order 2013 (SI 2013/1179) Schedule 1, as substituted by SI 2026/642 Schedule 6 from 13 July 2026 (SI 2026/665)"
+              href: https://www.legislation.gov.uk/uksi/2026/642/made
+    metadata:
+      unit: currency-GBP
+      label: "Property tribunal application fee, £200 cases, England"
+property_tribunal_rent_application:
+  description: "Fee to apply to the First-tier Tribunal (Property Chamber) about rent under section 14(A1) or (A3) or 39(9)(b)(i) of the Housing Act 1988: £47 from 13 July 2026 (SI 2013/1179 art 4 and Schedule 1, as amended by SI 2026/642). The tenant may be the one who applies: enter only applications the firm paid for. Earlier fees are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Property tribunal application fee, rent cases, England"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Property tribunal rent applications charged £47 in England"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Property tribunal application fee, rent cases, England in force"
+  amount:
+    description: "Property tribunal application fee, rent cases, England."
+    values:
+      2026-07-13:
+        value: 47
+        metadata:
+          reference:
+            - title: "First-tier Tribunal (Property Chamber) Fees Order 2013 (SI 2013/1179) Schedule 1, as substituted by SI 2026/642 Schedule 6 from 13 July 2026 (SI 2026/665)"
+              href: https://www.legislation.gov.uk/uksi/2026/642/made
+    metadata:
+      unit: currency-GBP
+      label: "Property tribunal application fee, rent cases, England"
+property_tribunal_mobile_home_pitch_fee:
+  description: "Fee to apply to the First-tier Tribunal (Property Chamber) under the pitch fee paragraphs of Schedule 1 to the Mobile Homes Act 1983 listed in item 5.3: £23 from 13 July 2026 (SI 2013/1179 art 4 and Schedule 1, as amended by SI 2026/642). An application under two or more provisions pays only the highest fee (art 4(2A)). Earlier fees are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Property tribunal application fee, £23 mobile home cases, England"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Property tribunal applications charged £23 in England"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Property tribunal application fee, £23 mobile home cases, England in force"
+  amount:
+    description: "Property tribunal application fee, £23 mobile home cases, England."
+    values:
+      2026-07-13:
+        value: 23
+        metadata:
+          reference:
+            - title: "First-tier Tribunal (Property Chamber) Fees Order 2013 (SI 2013/1179) Schedule 1, as substituted by SI 2026/642 Schedule 6 from 13 July 2026 (SI 2026/665)"
+              href: https://www.legislation.gov.uk/uksi/2026/642/made
+    metadata:
+      unit: currency-GBP
+      label: "Property tribunal application fee, £23 mobile home cases, England"
+property_tribunal_hearing_227:
+  description: "Hearing fee in a First-tier Tribunal (Property Chamber) case with a £114 application fee: £227 from 13 July 2026 (SI 2013/1179 art 4 and Schedule 1, as amended by SI 2026/642). Applications joined for one hearing pay only the highest hearing fee (art 4(2C)). Rent and £23 mobile home applications have no hearing fee. Earlier fees are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Property tribunal hearing fee, £114 cases, England"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Property tribunal hearings charged £227 in England"
+          unit: hearing
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Property tribunal hearing fee, £114 cases, England in force"
+  amount:
+    description: "Property tribunal hearing fee, £114 cases, England."
+    values:
+      2026-07-13:
+        value: 227
+        metadata:
+          reference:
+            - title: "First-tier Tribunal (Property Chamber) Fees Order 2013 (SI 2013/1179) Schedule 1, as substituted by SI 2026/642 Schedule 6 from 13 July 2026 (SI 2026/665)"
+              href: https://www.legislation.gov.uk/uksi/2026/642/made
+    metadata:
+      unit: currency-GBP
+      label: "Property tribunal hearing fee, £114 cases, England"
+property_tribunal_hearing_300:
+  description: "Hearing fee in a First-tier Tribunal (Property Chamber) case with a £200 application fee: £300 from 13 July 2026 (SI 2013/1179 art 4 and Schedule 1, as amended by SI 2026/642). Applications joined for one hearing pay only the highest hearing fee (art 4(2C)). Rent and £23 mobile home applications have no hearing fee. Earlier fees are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Property tribunal hearing fee, £200 cases, England"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Property tribunal hearings charged £300 in England"
+          unit: hearing
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Property tribunal hearing fee, £200 cases, England in force"
+  amount:
+    description: "Property tribunal hearing fee, £200 cases, England."
+    values:
+      2026-07-13:
+        value: 300
+        metadata:
+          reference:
+            - title: "First-tier Tribunal (Property Chamber) Fees Order 2013 (SI 2013/1179) Schedule 1, as substituted by SI 2026/642 Schedule 6 from 13 July 2026 (SI 2026/665)"
+              href: https://www.legislation.gov.uk/uksi/2026/642/made
+    metadata:
+      unit: currency-GBP
+      label: "Property tribunal hearing fee, £200 cases, England"
