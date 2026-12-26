@@ -138,6 +138,8 @@ def test_an_upper_profits_limit_below_the_lower_one_leaves_no_main_band():
     np.testing.assert_array_equal(sim.calculate("ni_class_4_main", 2026), 0)
     ni_class_4 = sim.calculate("ni_class_4", 2026)
     assert (ni_class_4 >= 0).all()
+    # The second pays 2% of £8,000, the fourth 2% of £10,000.
+    np.testing.assert_allclose(ni_class_4, [0, 160, 0, 200], atol=0.01, rtol=0)
     # The fourth person has no Class 1: 2% of 20,000 - 10,000.
     assert float(ni_class_4[3]) == pytest.approx(200, abs=0.01)
 

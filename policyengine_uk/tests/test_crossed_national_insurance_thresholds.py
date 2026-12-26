@@ -141,6 +141,29 @@ def test_the_annual_maximum_for_an_employee_with_profits():
 
 
 @pytest.mark.parametrize(
+    "year,pay,profits,expected",
+    [
+        # Case 1: 6% of £12,570 caps the 2% charge at £754.20.
+        (
+            2026,
+            30_000,
+            [37_700, 37_720, 75_420, 100_000],
+            [754, 754.20, 754.20, 754.20],
+        ),
+        # 9.73% of £11,908 plus one week of Class 2.
+        (2022, 30_000, [100_000], [1_161.80]),
+        (2023, 15_000, [10_000], [200]),
+    ],
+)
+def test_case_one_with_crossed_profits_limits(year, pay, profits, expected):
+    people = [{"employment_income": pay, "self_employment_income": p} for p in profits]
+    simulation = simulate(people, year, {UPPER_LIMIT: 0, UPPER_PROFITS_LIMIT: 0})
+    np.testing.assert_allclose(
+        simulation.calculate("ni_class_4", year), expected, atol=0.01
+    )
+
+
+@pytest.mark.parametrize(
     "variable",
     [
         "pension_credit_self_employment_deductions",
