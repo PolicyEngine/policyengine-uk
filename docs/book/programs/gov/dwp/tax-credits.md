@@ -177,8 +177,9 @@ Applicable income is zero while they receive Income Support, income-based JSA,
 income-related ESA or Pension Credit. The disregard for pension,
 investment and property income is the
 `means_test/non_earned_disregard.yaml` parameter. Awards below
-`min_benefit` (£26) are paid as zero. From 2015, before dropping a
-full-year award below this minimum, the model checks the daily rates
+`min_benefit` (£26) are paid as zero. From 2015, when the year-to-year
+comparison changes assessed income and the annual calculation falls below
+this minimum, the model checks the daily rates
 under [regulations 7–9](https://www.legislation.gov.uk/uksi/2002/2008/regulation/7).
 It uses the rounded award if this keeps the claim payable. Other payments
 retain the annual approximation, including the existing childcare cost cap.

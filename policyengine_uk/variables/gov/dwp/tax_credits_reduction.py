@@ -93,9 +93,12 @@ class tax_credits_reduction(Variable):
         below = (maximum > 0) & (maximum - reduction < tc.min_benefit)
         if period.start.year < 2015 or not tc.active or rate <= 0 or not below.any():
             return reduction
+        # Only correct losses introduced by the year-to-year comparison.
+        # The annual approximation on unchanged assessments is separate.
+        changed = income != benunit("tax_credits_current_year_income", period)
         award = daily_rate_award(benunit, period, tc, income)
         return where(
-            below & (award >= tc.min_benefit * 100),
+            below & changed & (award >= tc.min_benefit * 100),
             maximum - award / 100,
             reduction,
         )
