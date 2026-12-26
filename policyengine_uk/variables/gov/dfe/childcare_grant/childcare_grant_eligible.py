@@ -40,11 +40,7 @@ class childcare_grant_eligible(Variable):
             p.income_limit.two_or_more_children,
         )
         assessed_income = person("childcare_grant_assessed_dependants_income", period)
-        income_eligible = where(
-            assessed_income >= 0,
-            person("childcare_grant_award_balance", period) > 0,
-            household_income < income_limit,
-        )
+        balance = person("childcare_grant_award_balance", period)
 
         tax_free_childcare = benunit.sum(benunit.members("tax_free_childcare", period))
         wtc_childcare = benunit("WTC_childcare_element", period)
@@ -60,14 +56,29 @@ class childcare_grant_eligible(Variable):
             | nhs_childcare_support
         )
 
-        return (
+        otherwise_eligible = (
             in_england
             & is_parent
             & (eligible_children > 0)
             & is_full_time_student
             & student_finance_eligible
             & ~receives_postgraduate_loan
-            & income_eligible
             & ~has_incompatible_support
             & uses_qualifying_provider
+        )
+        # A supplied assessment can include the children's income, common
+        # to both claims. Keep its priority over a same-age partner's proxy
+        # even when regulation 47(2C) leaves no award to rank.
+        age = person("age", period)
+        exhausted = (
+            otherwise_eligible
+            & person("would_claim_childcare_grant", period)
+            & (assessed_income >= 0)
+            & (balance == 0)
+        )
+        tied_with_exhausted_claim = age == benunit.max(where(exhausted, age, -1))
+        return otherwise_eligible & where(
+            assessed_income >= 0,
+            balance > 0,
+            (household_income < income_limit) & ~tied_with_exhausted_claim,
         )
