@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.capital_valuation import exact_amount
-from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
+from policyengine_uk.utils.class_2 import class_2_liable
 from policyengine_uk.utils.income_tax import calc_main_income_tax
 
 
@@ -33,13 +33,16 @@ class carers_allowance_earnings(Variable):
         "Until 6 April 2024 reg. 14(2)(a) also deducted the Class 2 "
         "contributions payable on the chargeable profit; that paragraph was "
         "omitted with compulsory Class 2, whose flat rate is nil from "
-        "2024-25. Class 2 uses ni_liable's annual approximation of the "
-        "exemption after the week State Pension age is reached. Class 4 uses "
+        "2024-25. Class 2 counts the weeks up to the one in which State "
+        "Pension age is reached (ni_class_2_weeks). Class 4 uses "
         "ni_class_4_liable: reaching State Pension age during the tax year "
         "leaves that year's contributions payable.\n\n"
-        "Not modelled: the deduction for care charges (Schedule 3, up to half "
-        "of net earnings) and the Schedule 1 disregards, so this can overstate "
-        "earnings for a carer who pays for care while at work."
+        "Care charges (regs. 10(3)(b) and 13(3) and Schedule 3): what the "
+        "carer pays for care while at work, entered as "
+        "carers_allowance_care_charges, comes off last, up to half of net "
+        "earnings. Carer Support Payment has the same rule (SSI 2023/302 "
+        "Schedule 2). They don't come off in Northern Ireland, whose own "
+        "regulations (SR 1996/520) have not been read on this point. Not modelled: the Schedule 1 disregards."
     )
     definition_period = YEAR
     unit = GBP
@@ -55,6 +58,10 @@ class carers_allowance_earnings(Variable):
         dict(
             title="Social Security Benefit (Computation of Earnings) Regulations 1996 reg. 14",
             href="https://www.legislation.gov.uk/uksi/1996/2745/regulation/14",
+        ),
+        dict(
+            title="Social Security Benefit (Computation of Earnings) Regulations 1996 Schedule 3",
+            href="https://www.legislation.gov.uk/uksi/1996/2745/schedule/3",
         ),
         dict(
             title="Social Security Contributions and Benefits Act 1992 s. 11(7)",
@@ -120,10 +127,9 @@ class carers_allowance_earnings(Variable):
         # allowances. The flat rate is nil from 2024-25.
         class_2 = p.national_insurance.class_2
         trading_class_2 = (
-            person("ni_liable", period)
+            person("ni_class_2_weeks", period)
             * class_2_liable(profit, class_2)
             * np.float64(class_2.flat_rate)
-            * class_2_contribution_weeks(period.start.year)
         )
 
         # Regs. 10(4)(b) and 13(1)(b)(ii), (4)(c) and (10)(b): one half of
@@ -134,7 +140,7 @@ class carers_allowance_earnings(Variable):
         pension_deduction = pension_share * exact_amount(
             person("pension_contributions", period)
         )
-        return max_(
+        net_earnings = max_(
             0,
             pay
             - pay_tax
@@ -145,3 +151,16 @@ class carers_allowance_earnings(Variable):
             - trading_class_2
             - pension_deduction,
         )
+        # Regs. 10(3)(b) and 13(3)(b) and Schedule 3: charges for care while
+        # the carer works, up to half of net earnings.
+        # SI 1996/2745 and SSI 2023/302 cover Great Britain only.
+        country = person.household("country", period).decode_to_str()
+        care_charges = where(
+            country == "NORTHERN_IRELAND",
+            0,
+            max_(0, exact_amount(person("carers_allowance_care_charges", period))),
+        )
+        maximum_share = parameters(
+            period
+        ).gov.dwp.carers_allowance.care_charges_maximum_share
+        return net_earnings - min_(care_charges, maximum_share * net_earnings)

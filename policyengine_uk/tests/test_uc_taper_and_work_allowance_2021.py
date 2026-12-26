@@ -167,6 +167,31 @@ def test_a_reform_of_the_year_applies_all_year():
     assert held[0] == pytest.approx(0.63 * (7 * 907 + 5 * 865), abs=0.02)
 
 
+def test_one_taper_all_year_still_meets_two_maximum_amounts():
+    """With 63% kept all year, a single person of 40 with net earnings of 580 a
+    month has 46.11 in each of the six periods with the uplift, or 276.66, and
+    nothing after it. The taper changes nothing without earnings: 4,600 a year
+    of Maternity Allowance leaves 6 x (411.51 - 383.33) = 169.06 either way."""
+    kept = {MEANS_TEST + "reduction_rate": {"2021": 0.63}}
+    families = [(580, 1, 0, 0, region) for region in REGIONS]
+    award = simulate(families, 2021, kept).calculate("universal_credit", 2021)[::2]
+    np.testing.assert_allclose(award, 276.66, atol=0.01)
+    for reform in (None, kept):
+        simulation = Simulation(
+            situation={
+                "people": {
+                    "claimant": {
+                        "age": {2021: 40},
+                        "maternity_allowance": {2021: 4_600},
+                    }
+                }
+            },
+            reform=reform,
+        )
+        award = simulation.calculate("universal_credit", 2021)
+        np.testing.assert_allclose(award, 169.06, atol=0.01)
+
+
 def test_earnings_entered_for_people():
     """20,000 of pay leaves 17,262.16 after tax and National Insurance."""
     year = 2021

@@ -71,11 +71,16 @@ class uc_income_reduction(Variable):
         )
         unearned_income = benunit("uc_unearned_income", period)
         maximum_credit = benunit("uc_maximum_amount", period)
-        if len(set(rates)) == 1:
+        increase = parameters(
+            period
+        ).gov.dwp.universal_credit.standard_allowance.temporary_increase
+        same_maximum = increase.months in (0, MONTHS_IN_YEAR)
+        if len(set(rates)) == 1 and same_maximum:
             earned_income = benunit("uc_earned_income", period)
             return min_(maximum_credit, rates[0] * earned_income + unearned_income)
         # Regulation 22 tests each assessment period, so earnings that leave
-        # nothing before the change can leave an award after it.
+        # nothing before the change can leave an award after it, and a reform
+        # that keeps one taper all year still meets two maximum amounts.
         return sum(
             min_(
                 maximum,
