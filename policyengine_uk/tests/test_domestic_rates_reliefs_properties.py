@@ -553,3 +553,21 @@ def test_negative_report_cannot_offset_another_familys_support():
     # Only £300 of the £1,200 bill is unsupported.
     sim = Simulation(situation=inputs)
     assert sim.calculate("domestic_rates_less_reliefs", 2025)[0] == 900
+
+
+REPORTED_BENEFITS = {"gov.contrib.policyengine.disable_simulated_benefits": True}
+
+
+@pytest.mark.parametrize("reported", [False, True])
+def test_rate_relief_uses_supplied_uc(reported):
+    inputs = on_universal_credit(2025, [dict(ages=[35, age]) for age in (6, 6, 10)])
+    for i, award in enumerate([0, 5000, 9869.68]):
+        if reported:
+            inputs["people"][f"p{i}_0"]["universal_credit_reported"] = {2025: award}
+        else:
+            inputs["benunits"][f"b{i}"]["universal_credit"] = {2025: award}
+    sim = Simulation(situation=inputs, reform=REPORTED_BENEFITS if reported else None)
+    # No award, full relief, then 15% of £1,000 above the older child's £8,869.68 maximum.
+    np.testing.assert_allclose(
+        sim.calculate("domestic_rates_payable", 2025), [1200, 0, 150], atol=0.01
+    )

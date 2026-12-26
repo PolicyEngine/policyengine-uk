@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.variables.gov.local_authorities.housing_benefit_rate_rebate import (
     reported_rate_rebate,
 )
@@ -38,9 +39,16 @@ class universal_credit_rate_relief(Variable):
         if not p.in_effect:
             return benunit.empty_array()
         country = benunit.household("country", period)
-        # Regulation 2: an award the benefit cap or deductions reduce to nil
-        # still counts as entitlement.
-        entitled = benunit("is_uc_entitled", period)
+        award = benunit("universal_credit", period)
+        if is_supplied_input(benunit, "universal_credit", period, award):
+            # Regulation 10(1)(d): the supplied award establishes entitlement.
+            entitled = award > 0
+        else:
+            # Regulation 2 includes calculated awards capped or deducted to nil.
+            entitled = benunit("is_uc_entitled", period)
+            award = benunit("universal_credit_pre_benefit_cap", period) - benunit(
+                "uc_benefit_cap_reduction_after_floor", period
+            )
         on_housing_benefit = (benunit("housing_benefit", period) > 0) | (
             reported_rate_rebate(benunit, period) > 0
         )
@@ -60,9 +68,6 @@ class universal_credit_rate_relief(Variable):
             benunit("uc_earned_income_before_work_allowance", period)
             - benunit("uc_work_allowance", period) * p.work_allowance_share,
             0,
-        )
-        award = benunit("universal_credit_pre_benefit_cap", period) - benunit(
-            "uc_benefit_cap_reduction_after_floor", period
         )
         income = earnings + benunit("uc_unearned_income", period) + award
         excess = max_(income - benunit("uc_maximum_amount", period), 0)
