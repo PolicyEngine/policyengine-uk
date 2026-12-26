@@ -250,6 +250,8 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # itself must delete them too, or use extend_single_year_dataset; otherwise the
 # copy keeps the earlier year's value. Unused annual allowance comes from a
 # moving window of three prior tax years (Finance Act 2004 s. 228A) (#2523).
+# Tax credits compare one year's income with the previous year's, so a later year
+# needs its own (#3464).
 # A Childcare Grant assessment applies to one academic year. Without a
 # fresh assessment the grant uses the household income proxy (#2604). A
 # payroll tax report is the tax on that year's wages, so a projected year, with
@@ -276,6 +278,7 @@ YEAR_SPECIFIC_INPUTS = frozenset(
         "uc_migration_indicative_amount",
         "uc_migration_maximum_amount",
         "uc_migration_total_legacy_amount",
+        "tax_credits_previous_year_income",
         "unused_pension_annual_allowance",
     }
 )

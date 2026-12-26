@@ -192,6 +192,26 @@ week was paid at the flat rate, up to 39 weeks and 2 weeks. Weeks carry to
 later years, as the pay does: when you enter pay for a later year, enter its
 weeks too, or -1 to have them estimated.
 
+### Previous year's income
+
+The test compares the income of the tax year with that of the year before it
+([Tax Credits Act 2002 section 7(3)](https://www.legislation.gov.uk/ukpga/2002/21/section/7)).
+Enter the claimants' income for the previous year, worked out by the same
+rules, as `tax_credits_previous_year_income`. `tax_credits_relevant_income` is
+then:
+
+| This year's income | Income used |
+|--------------------|-------------|
+| Higher by up to the rise disregard, or lower by up to the fall disregard | Previous year's |
+| Higher by more | This year's less the rise disregard |
+| Lower by more | This year's plus the fall disregard |
+
+`means_test/income_rise_disregard.yaml` is £5,000 in 2015-16 and £2,500 from
+2016-17. `means_test/income_fall_disregard.yaml` is £2,500
+([SI 2002/2008 regulation 5](https://www.legislation.gov.uk/uksi/2002/2008/regulation/5)).
+Without an entry the model uses this year's income alone. An entry applies to
+the year it is made for and does not carry to later years.
+
 ## One-off Covid-19 support payment
 
 The [initial Treasury Direction](https://assets.publishing.service.gov.uk/media/606ee5ede90e076f4f581acd/WTC_Direction_060421.pdf#page=2)
