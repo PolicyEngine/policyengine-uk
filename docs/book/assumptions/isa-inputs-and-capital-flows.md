@@ -188,7 +188,8 @@ share-like part that holds the ISAs, from `sources` drops the balances with it.
 For a Universal Credit unit that reports its capital
 (`benunit_reported_capital` or `uc_reported_capital`, zero or more), the formula
 leaves the unit's claimant's and partner's ISAs in the pool and subtracts the
-report, as it does for their company holdings. A nonnegative
+report, as it does for their company holdings. Housing Benefit does the same
+with `benunit_reported_capital`. A nonnegative
 `pension_credit_reported_capital` replaces the unit's calculated Pension Credit
 capital.
 
