@@ -889,9 +889,9 @@ What the rows leave out:
 | `environment_agency.batteries_operator_approval_other` | Environment Agency | flat | input: other battery treatment or export operator approvals | England | 1 Apr 2026 | Waste (Miscellaneous) (England) Charging Scheme 2018 Part 3 para 12 |
 | `environment_agency.batteries_additional_exporter_site` | Environment Agency | flat | input: additional battery exporter sites | England | 1 Apr 2026 | Waste (Miscellaneous) (England) Charging Scheme 2018 Part 3 para 12 |
 | `environment_agency.batteries_breach_of_undertaking` | Environment Agency | flat | input: battery approval breaches of undertaking charged | England | 1 Apr 2026 | Waste (Miscellaneous) (England) Charging Scheme 2018 Part 3 para 12 |
-| `environment_agency.waste_carrier_new` | Environment Agency | flat | input: new upper-tier waste carrier, broker or dealer registrations (each lasts 3 years) | England | 1 Apr 2026 | Waste (Miscellaneous) (England) Charging Scheme 2018 Part 4 para 13 |
-| `environment_agency.waste_carrier_renewal` | Environment Agency | flat | input: upper-tier waste carrier, broker or dealer renewals | England | 1 Apr 2026 | Waste (Miscellaneous) (England) Charging Scheme 2018 Part 4 para 13 |
-| `environment_agency.waste_carrier_add_type` | Environment Agency | flat | input: registration types added | England | 1 Apr 2026 | Waste (Miscellaneous) (England) Charging Scheme 2018 Part 4 para 13 |
+| `environment_agency.waste_carrier_new` | Environment Agency | flat | input: new upper-tier waste carrier, broker or dealer registrations (each lasts 3 years) | England | 1 Apr 2026 | Waste (Miscellaneous) (England) Charging Scheme 2018 Part 4 para 13; ended from 22 July 2027 by SI 2026/873 reg 26 |
+| `environment_agency.waste_carrier_renewal` | Environment Agency | flat | input: upper-tier waste carrier, broker or dealer renewals | England | 1 Apr 2026 | Waste (Miscellaneous) (England) Charging Scheme 2018 Part 4 para 13; ended from 22 July 2027 by SI 2026/873 reg 26 |
+| `environment_agency.waste_carrier_add_type` | Environment Agency | flat | input: registration types added | England | 1 Apr 2026 | Waste (Miscellaneous) (England) Charging Scheme 2018 Part 4 para 13; from 22 July 2027 only for registrations still running, SI 2026/873 regs 26 and 30(4) |
 | `environment_agency.shipment_export_recovery_1_to_5` | Environment Agency | flat | input: notifications for export for recovery covering 1 to 5 single shipments | England | 1 Apr 2026 | Waste (Miscellaneous) (England) Charging Scheme 2018 Part 5 para 14A, tables 1-2 |
 | `environment_agency.shipment_export_recovery_6_to_20` | Environment Agency | flat | input: notifications for export for recovery covering 6 to 20 single shipments | England | 1 Apr 2026 | Waste (Miscellaneous) (England) Charging Scheme 2018 Part 5 para 14A, tables 1-2 |
 | `environment_agency.shipment_export_recovery_21_to_100` | Environment Agency | flat | input: notifications for export for recovery covering 21 to 100 single shipments | England | 1 Apr 2026 | Waste (Miscellaneous) (England) Charging Scheme 2018 Part 5 para 14A, tables 1-2 |
@@ -1434,8 +1434,8 @@ What the rows leave out:
 | `pensions_regulator.master_trust_authorisation` | The Pensions Regulator | flat | input: master trust authorisation applications (new schemes) | GB | 1 Oct 2018 | SI 2018/1030 reg 4(4) |
 | `pensions_regulator.cdc_authorisation` | The Pensions Regulator | flat | input: cDC scheme authorisation applications | GB | 1 Aug 2022 | SI 2022/255 reg 7 |
 | `pensions_regulator.information_notice_fixed_penalty` | The Pensions Regulator | flat | input: pensions Regulator section 77A fixed penalty notices | UK | 2021-10-01 | SI 2021/754 regs 1 and 5; SR 2021/243 reg 5 (Northern Ireland) |
-| `pharmaceutical_society_of_northern_irela.premises_retention_fee` | Pharmaceutical Society of Northern Ireland | flat | input: registered retail pharmacy premises | Northern Ireland | 1 Jan 2011 | SR 2010/404 reg 5; Medicines Act 1968 ss75-76 |
-| `pharmaceutical_society_of_northern_irela.premises_registration` | Pharmaceutical Society of Northern Ireland | flat | input: premises registrations | Northern Ireland | 1 Jan 2011 | SR 2010/404 reg 5; Medicines Act 1968 ss75-76 |
+| `pharmaceutical_society_of_northern_irela.premises_retention_fee` | Pharmaceutical Society of Northern Ireland | flat | input: registered retail pharmacy premises | Northern Ireland | 1 Jan 2011 | SR 2010/404 reg 5; Medicines Act 1968 ss75-76; SR 2026/219 reg 2(b), from 1 January 2027 |
+| `pharmaceutical_society_of_northern_irela.premises_registration` | Pharmaceutical Society of Northern Ireland | flat | input: premises registrations | Northern Ireland | 1 Jan 2011 | SR 2010/404 reg 5; Medicines Act 1968 ss75-76; SR 2026/219 reg 2(a), from 1 January 2027 |
 | `pharmaceutical_society_of_northern_irela.late_payment_penalty` | Pharmaceutical Society of Northern Ireland | flat | input: late retention fee payments | Northern Ireland | 1 Jan 2011 | SR 2010/404 reg 5 |
 | `planning_inspectorate.nsip_pre_application_basic` | The Planning Inspectorate | flat | input: years of basic-tier pre-application service | England and Wales | 1 Apr 2026 | Planning Act 2008; SI 2010/106 as amended |
 | `planning_inspectorate.nsip_pre_application_standard` | The Planning Inspectorate | flat | input: years of standard-tier pre-application service | England and Wales | 1 Apr 2026 | Planning Act 2008; SI 2010/106 as amended |
@@ -2248,7 +2248,7 @@ What the rows leave out:
 | `land_and_property_services.scale_over_250k_paper` | Land and Property Services | flat | input: transfers, leases or exchanges with value £250,001 and over, applied for on paper | Northern Ireland | 8 Sep 2014 | Land Registry (Fees) Order (NI) 2014 (SR 2014/139) Sch 1 Pts I and II |
 | `land_and_property_services.scale_over_250k_electronic` | Land and Property Services | flat | input: transfers, leases or exchanges with value £250,001 and over, applied for electronically | Northern Ireland | 8 Sep 2014 | Land Registry (Fees) Order (NI) 2014 (SR 2014/139) Sch 1 Pts I and II |
 | `land_and_property_services.first_registration_paper` | Land and Property Services | flat | input: first registration applications on paper | Northern Ireland | 8 Sep 2014 | Land Registry (Fees) Order (NI) 2014 (SR 2014/139) Sch 1 Pts I and II |
-| `land_and_property_services.first_registration_electronic` | Land and Property Services | flat | input: first registration applications made electronically | Northern Ireland | 8 Sep 2014 | Land Registry (Fees) Order (NI) 2014 (SR 2014/139) Sch 1 Pts I and II |
+| `land_and_property_services.first_registration_electronic` | Land and Property Services | flat | input: first registration applications made electronically | Northern Ireland | 8 Sep 2014 | Land Registry (Fees) Order (NI) 2014 (SR 2014/139) Sch 1 Pts I and II; Land Registry (Fees) Order (NI) 2026 (SR 2026/224) Sch 1 Pt 2 item 5, from 28 June 2028 |
 | `land_and_property_services.fees_other` | Land and Property Services | variable (`firm_ni_land_registration_fees_other_paid`) | amount supplied | Northern Ireland | 8 Sep 2014 | SR 2014/139 Sch 1 Pt II |
 | `licensing_authorities.premises_application_band_a` | Licensing authority (council) | flat | input: premises licence or club premises certificate applications and full variations, premises in rateable value band A | England and Wales | 7 Feb 2005 | SI 2005/79 regs 3-6, Schs 2-5 |
 | `licensing_authorities.premises_application_band_b` | Licensing authority (council) | flat | input: premises licence or club premises certificate applications and full variations, premises in rateable value band B | England and Wales | 7 Feb 2005 | SI 2005/79 regs 3-6, Schs 2-5 |
@@ -2297,8 +2297,8 @@ What the rows leave out:
 | `local_planning_authorities.mineral_site_monitoring_visit_inactive` | Local planning authority | flat | input: monitoring visits to the firm's other mineral or landfill sites | England | 2026-12-08 | Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) reg 15(4) and (5), as substituted by SI 2026/1192 from 8 December 2026 |
 | `local_policing_bodies.special_police_services` | Local policing bodies | variable (`firm_special_police_services_paid`) | amount supplied | England and Wales | 1 Apr 2026 | Police Act 1996 s25 |
 | `marine_management_organisation.marine_licence_band_1` | Marine Management Organisation | flat | input: band 1 marine licence applications | England | 1 Apr 2026 | Marine Licensing (Application Fees) Regulations 2014 (SI 2014/615) as amended by SI 2026/1180 |
-| `marine_management_organisation.marine_licence_hours` | Marine Management Organisation | flat | input: mMO hours charged on band 2 and band 3 applications, variations and transfers (band 2 hours limited so the fee stays within the band maximum) | England | 1 Apr 2026 | Marine Licensing (Application Fees) Regulations 2014 (SI 2014/615) as amended by SI 2026/1180 |
-| `marine_management_organisation.marine_licence_monitoring_hours` | Marine Management Organisation | flat | input: mMO hours charged for monitoring licence conditions | England | 1 Apr 2026 | Marine Licensing (Application Fees) Regulations 2014 (SI 2014/615) as amended by SI 2026/1180 |
+| `marine_management_organisation.marine_licence_hours` | Marine Management Organisation | flat | input: mMO hours charged on band 2 and band 3 applications, variations and transfers (band 2 hours limited so the fee stays within the band maximum) | England | 1 Apr 2026 | Marine Licensing (Application Fees) Regulations 2014 (SI 2014/615) as amended by SI 2026/1180; £160 from 1 April 2027 worked out from SI 2026/1180 reg 18 and the ONS consumer prices index (D7BT) |
+| `marine_management_organisation.marine_licence_monitoring_hours` | Marine Management Organisation | flat | input: mMO hours charged for monitoring licence conditions | England | 1 Apr 2026 | Marine Licensing (Application Fees) Regulations 2014 (SI 2014/615) as amended by SI 2026/1180; £160 from 1 April 2027 worked out from SI 2026/1180 reg 18 and the ONS consumer prices index (D7BT) |
 | `marine_management_organisation.marine_licence_fees_other` | Marine Management Organisation | variable (`firm_mmo_marine_licence_fees_other_paid`) | amount supplied | England | 1 Apr 2026 | Marine Licensing (Application Fees) Regulations 2014 (SI 2014/615) as amended by SI 2026/1180 |
 | `marine_management_organisation.marine_disposal_levy` | Marine Management Organisation | rate | input: tonnes of dredged material: the licensed maximum before 4 January 2027 (at most 1,500,000 t, the £15,000 cap) and tonnes disposed at sea from 2027 (at most 2,000,000 t, the £60,000 cap) | England | 1 Apr 2026 | SI 2014/615 Sch 2 table 2 as inserted by SI 2026/1180 |
 | `maritime_and_coastguard_agency.surveyor_hours` | Maritime and Coastguard Agency | flat | input: hours of MCA surveyor time on the firm's surveys and inspections | UK | 13 Nov 2019 | Merchant Shipping (Fees) Regulations 2018 (SI 2018/1104) reg 2 'standard hourly rate' |
@@ -2393,8 +2393,8 @@ What the rows leave out:
 | `ni_water.trade_effluent_sludge` | NI Water | rate | input: cubic metres discharged times the effluent's suspended solids over the standard 240 mg/l (St/Ss) | Northern Ireland | 1 Apr 2026 | Water and Sewerage Services (NI) Order 2006; NI Water Scheme of Charges 2026/27 |
 | `niea.hazardous_waste_consignment` | Northern Ireland Environment Agency | flat | input: hazardous waste consignment or carrier's round codes requested (not exempt) | Northern Ireland | 16 Jul 2005 | Hazardous Waste Regulations (NI) 2005 (SR 2005/300) reg 36 |
 | `niea.hazardous_waste_consignment_batteries` | Northern Ireland Environment Agency | flat | input: consignment codes for loads of lead acid batteries only | Northern Ireland | 16 Jul 2005 | Hazardous Waste Regulations (NI) 2005 (SR 2005/300) reg 36 |
-| `niea.waste_carrier_upper_tier_new` | Northern Ireland Environment Agency | flat | input: new upper tier waste carrier or broker registrations | Northern Ireland | 2026-01-19 | DAERA, Registration of carriers and brokers (updated 20 November 2026), under the Waste (Fees and Charges) (Amendment No. 1) Regulations (Northern Ireland) 2026 (SR 2026/8), in operation 19 January 2026 |
-| `niea.waste_carrier_upper_tier_renewal` | Northern Ireland Environment Agency | flat | input: upper tier waste carrier or broker registration renewals | Northern Ireland | 2026-01-19 | DAERA, Registration of carriers and brokers (updated 20 November 2026), under the Waste (Fees and Charges) (Amendment No. 1) Regulations (Northern Ireland) 2026 (SR 2026/8), in operation 19 January 2026 |
+| `niea.waste_carrier_upper_tier_new` | Northern Ireland Environment Agency | flat | input: new upper tier waste carrier or broker registrations | Northern Ireland | 2026-01-19 | DAERA, Registration of carriers and brokers (updated 20 November 2026), under the Waste (Fees and Charges) (Amendment No. 1) Regulations (Northern Ireland) 2026 (SR 2026/8), in operation 19 January 2026; SR 2026/228 regs 2(2)(a) and 3(2)(a), from 15 December 2026 |
+| `niea.waste_carrier_upper_tier_renewal` | Northern Ireland Environment Agency | flat | input: upper tier waste carrier or broker registration renewals | Northern Ireland | 2026-01-19 | DAERA, Registration of carriers and brokers (updated 20 November 2026), under the Waste (Fees and Charges) (Amendment No. 1) Regulations (Northern Ireland) 2026 (SR 2026/8), in operation 19 January 2026; SR 2026/228 regs 2(2)(b) and 3(2)(b), from 15 December 2026 |
 | `north_sea_transition_authority.levy_producing` | North Sea Transition Authority | flat | input: offshore producing licences the firm holds at 1 April | UK | 1 Apr 2026 | SI 2026/181 regs 2-5 (total £44,734,000) |
 | `north_sea_transition_authority.levy_non_producing` | North Sea Transition Authority | flat | input: other non-producing, Innovate Phase C and exploration licences held at 1 April | UK | 1 Apr 2026 | SI 2026/181 regs 2-5 (total £44,734,000) |
 | `north_sea_transition_authority.levy_micro_phase_b` | North Sea Transition Authority | flat | input: innovate Phase B licences held by a micro-business | UK | 1 Apr 2026 | SI 2026/181 regs 2-5 (total £44,734,000) |
@@ -2677,7 +2677,7 @@ What the rows leave out:
 | `energy_certificate_penalties.northern_ireland_dwelling` | District council | flat | input: energy performance certificate penalty charge notices, dwelling, Northern Ireland | Northern Ireland | 2026-12-24 | Energy Performance of Buildings (Certificates and Inspections) Regulations (Northern Ireland) 2008 (SR 2008/170) reg 35, revised text read 24 December 2026 |
 | `energy_certificate_penalties.northern_ireland_non_dwelling_flat` | District council | flat | input: energy performance certificate penalty charge notices, building other than a dwelling in the case reg 35(2)(d) gives, Northern Ireland | Northern Ireland | 2026-12-24 | Energy Performance of Buildings (Certificates and Inspections) Regulations (Northern Ireland) 2008 (SR 2008/170) reg 35, revised text read 24 December 2026 |
 | `waste_fixed_penalties.england_wales_duty_of_care` | Waste collection authority or the regulator | flat | input: waste duty of care fixed penalty notices paid in full | England, Wales | 2026-12-24 | Environmental Protection Act 1990 s.34A(9) to (11), revised text read 24 December 2026 |
-| `waste_fixed_penalties.england_wales_carrier_authority` | Waste collection authority or the regulator | flat | input: fixed penalties for not producing waste carrier authority given to the business | England, Wales | 2007-03-15 | Control of Pollution (Amendment) Act 1989 s.5B, revised text read 24 December 2026 |
+| `waste_fixed_penalties.england_wales_carrier_authority` | Waste collection authority or the regulator | flat | input: fixed penalties for not producing waste carrier authority given to the business | England, Wales | 2007-03-15 | Control of Pollution (Amendment) Act 1989 s.5B, revised text read 24 December 2026; from 22 July 2027 Wales, and England only for registrations still running, SI 2026/873 regs 23(1) and 30(4) |
 | `waste_fixed_penalties.northern_ireland_duty_of_care` | Department of Agriculture, Environment and Rural Affairs or district council (Northern Ireland) | flat | input: waste duty of care fixed penalty notices, Northern Ireland | Northern Ireland | 2013-03-11 | Waste and Contaminated Land (Northern Ireland) Order 1997 (SI 1997/2778 (NI 19)) art 5A, revised text read 24 December 2026 |
 | `waste_fixed_penalties.northern_ireland_carrier_authority` | Department of Agriculture, Environment and Rural Affairs (Northern Ireland) | flat | input: fixed penalties for not producing waste carrier authority given to the business, Northern Ireland | Northern Ireland | 2013-03-11 | Waste and Contaminated Land (Northern Ireland) Order 1997 (SI 1997/2778 (NI 19)) art 42B, revised text read 24 December 2026 |
 | `waste_fixed_penalties.northern_ireland_commercial_receptacle` | District council (Northern Ireland) | flat | input: commercial waste receptacle fixed penalty notices, Northern Ireland | Northern Ireland | 2008-04-07 | Waste and Contaminated Land (Northern Ireland) Order 1997 (SI 1997/2778 (NI 19)) art 22B, inserted by SI 2007/611 (NI 3) art 10, revised text read 24 December 2026 |
@@ -3219,6 +3219,38 @@ descriptions now say the penalty may be reduced for disclosure.
 - The £5,000 and £10,000 penalties for a relevant individual of a tax adviser (Finance Act 2026 s.235): the individual is liable, not the business.
 - The daily and inaccurate return penalties for a registered pension scheme return (Finance Act 2004 s.257(2) and (4)), which are maxima.
 - The Welsh penalties for a return still missing after 12 months where information is deliberately withheld (Tax Collection and Management (Wales) Act 2016 ss.120(2) and 120F(3)): £300 or a greater sum of up to 95% of the tax, so a range.
+
+### Changes made by 2026 instruments
+
+Updated on 26 December 2026. Regulations made in 2026 changed some sums already in the
+table. The old sums stay for earlier years, and the new ones apply from the dates below.
+
+| Charge | Old | New | From | Law |
+|---|---|---|---|---|
+| Northern Ireland upper tier waste carrier or broker registration, new | £191 | £199 | 15 December 2026 | SR 2026/228 regs 2(2)(a) and 3(2)(a) |
+| Northern Ireland upper tier waste carrier or broker registration, renewal | £96 | £100 | 15 December 2026 | SR 2026/228 regs 2(2)(b) and 3(2)(b) |
+| Northern Ireland pharmacy premises registration | £113 | £228 | 1 January 2027 | SR 2026/219 reg 2(a) |
+| Northern Ireland pharmacy premises retention fee | £155 | £228 | 1 January 2027 | SR 2026/219 reg 2(b) |
+| Marine licence and marine monitoring hourly rate | £155 | £160 | 1 April 2027 | SI 2026/1180 reg 18 |
+| Northern Ireland first registration (Form 1), electronic | £110 | £90 | 28 June 2028 | SR 2026/224 Sch 1 Pt 2 item 5 |
+| England waste carrier registration, new and renewal | £191.02 and £130.25 | none | 22 July 2027 | SI 2026/873 reg 26 |
+
+**The marine rate is worked out, not printed.** The regulations raise £155 by the rise in
+the consumer prices index over the year to September 2026, rounded to the nearest £1. The
+Office for National Statistics index rose from 139.3 to 144.1, or 3.5%, which gives £160.
+Later rises are not entered.
+
+**England waste carriers.** Registration in England gives way to environmental permits and
+registered exemptions on 22 July 2027. The old rules go on applying to a business while its
+existing registration runs (regs 28 and 30), so the fee for adding a type and the £300
+penalty for not producing authority stay on. From that date, enter only cases under a
+registration that is still running. Wales keeps the £300 penalty. The new permit charges are
+not in the table.
+
+**Not entered.** SR 2026/224 also replaces the Northern Ireland land registration scale fees
+from 28 June 2028. The new scale has ten bands with different limits, so it needs 20 new rows
+and an end date on the 14 old ones. Until that is done, the old rows are wrong from model
+year 2029.
 
 ## The industry checks of 24 December 2026
 

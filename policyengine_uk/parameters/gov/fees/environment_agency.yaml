@@ -1996,7 +1996,7 @@ batteries_breach_of_undertaking:
         - title: "Waste (Miscellaneous) (England) Charging Scheme 2018"
           href: https://www.gov.uk/government/publications/waste-miscellaneous-charging-scheme/waste-miscellaneous-england-charging-scheme-2018
 waste_carrier_new:
-  description: "Upper-tier waste carrier, broker or dealer registration: £191.02, CPI-uprated 1 April 2026. Registrations may be replaced by permits from 22 July 2027 (not checked); no end is cited, so the amount carries forward (carried forward, not a forecast)."
+  description: "Upper-tier waste carrier, broker or dealer registration: £191.02, CPI-uprated 1 April 2026. Carrier, broker and dealer registration ends in England on 22 July 2027 (SI 2026/873 regs 1(2) and 26), when environmental permits and registered exemptions take over; their charges are not modelled here. A registration already held can run to the day it was due to expire (regs 28 and 30), but no fee is due for that, so the row stops on that date."
   metadata:
     label: "Upper-tier waste carrier, broker or dealer registration"
     fee:
@@ -2013,6 +2013,12 @@ waste_carrier_new:
     values:
       2000-01-01: false
       2026-04-01: true
+      2027-07-22:
+        value: false
+        metadata:
+          reference:
+            - title: "The Environmental Permitting (Waste Controlling or Transporting) and Relevant Functions of Primary Authorities (Amendment) (England) Regulations 2026 (SI 2026/873), regulation 26"
+              href: https://www.legislation.gov.uk/uksi/2026/873/made
     metadata:
       unit: bool
       label: "Upper-tier waste carrier, broker or dealer registration in force"
@@ -2035,7 +2041,7 @@ waste_carrier_new:
         - title: "Waste (Miscellaneous) (England) Charging Scheme 2018"
           href: https://www.gov.uk/government/publications/waste-miscellaneous-charging-scheme/waste-miscellaneous-england-charging-scheme-2018
 waste_carrier_renewal:
-  description: "Upper-tier waste carrier, broker or dealer renewal: £130.25, CPI-uprated 1 April 2026. Registrations may be replaced by permits from 22 July 2027 (not checked); no end is cited, so the amount carries forward (carried forward, not a forecast)."
+  description: "Upper-tier waste carrier, broker or dealer renewal: £130.25, CPI-uprated 1 April 2026. Carrier, broker and dealer registration ends in England on 22 July 2027 (SI 2026/873 regs 1(2) and 26), when environmental permits and registered exemptions take over; their charges are not modelled here. A registration already held can run only to the day it was due to expire (regs 28 and 30), so the row treats renewals as ending on that date; the regulations do not mention renewals in terms."
   metadata:
     label: "Upper-tier waste carrier, broker or dealer renewal"
     fee:
@@ -2052,6 +2058,12 @@ waste_carrier_renewal:
     values:
       2000-01-01: false
       2026-04-01: true
+      2027-07-22:
+        value: false
+        metadata:
+          reference:
+            - title: "The Environmental Permitting (Waste Controlling or Transporting) and Relevant Functions of Primary Authorities (Amendment) (England) Regulations 2026 (SI 2026/873), regulation 26"
+              href: https://www.legislation.gov.uk/uksi/2026/873/made
     metadata:
       unit: bool
       label: "Upper-tier waste carrier, broker or dealer renewal in force"
@@ -2074,7 +2086,7 @@ waste_carrier_renewal:
         - title: "Waste (Miscellaneous) (England) Charging Scheme 2018"
           href: https://www.gov.uk/government/publications/waste-miscellaneous-charging-scheme/waste-miscellaneous-england-charging-scheme-2018
 waste_carrier_add_type:
-  description: "Waste carrier, broker or dealer registration, adding a type: £49.62, CPI-uprated 1 April 2026. Registrations may be replaced by permits from 22 July 2027 (not checked); no end is cited, so the amount carries forward (carried forward, not a forecast)."
+  description: "Waste carrier, broker or dealer registration, adding a type: £49.62, CPI-uprated 1 April 2026. Carrier, broker and dealer registration ends in England on 22 July 2027 (SI 2026/873 regs 1(2) and 26), when environmental permits and registered exemptions take over; their charges are not modelled here. The old rules go on applying to a carrier, broker or dealer while its registration still runs (reg 30(4)), so the row stays on for types added to those registrations. From that date enter only those. Carried forward, not a forecast."
   metadata:
     label: "Waste carrier, broker or dealer registration, adding a type"
     fee:

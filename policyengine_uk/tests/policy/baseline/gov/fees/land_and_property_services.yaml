@@ -334,3 +334,33 @@
     firm_ni_land_registration_fees_other_paid: [1000]
   output:
     firm_fee_body__land_and_property_services: [1000]
+
+- name: NI first registration (Form 1), electronic, still the old amount in 2028 because the new one starts on 28 June 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__first_registration_electronic: [3]
+  output:
+    # 3 x 110 = 330.
+    firm_fee__land_and_property_services__first_registration_electronic: [330]
+
+- name: NI first registration (Form 1), electronic, the amount from 28 June 2028.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__first_registration_electronic: [3]
+  output:
+    # 3 x 90 = 270.
+    firm_fee__land_and_property_services__first_registration_electronic: [270]
+
+- name: NI first registration (Form 1), paper, unchanged after 28 June 2028.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__first_registration_paper: [3]
+  output:
+    # 3 x 140 = 420.
+    firm_fee__land_and_property_services__first_registration_paper: [420]

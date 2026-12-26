@@ -93,7 +93,7 @@ hazardous_waste_consignment_batteries:
         - title: "DAERA, hazardous waste"
           href: https://www.daera-ni.gov.uk/articles/hazardous-waste
 waste_carrier_upper_tier_new:
-  description: "Northern Ireland upper tier waste carrier or broker registration, new: £191 (SR 2026/8). Carried forward, not a forecast."
+  description: "Northern Ireland upper tier waste carrier or broker registration, new: £191 from 19 January 2026 (SR 2026/8) and £199 from 15 December 2026 (SR 2026/228). Carried forward, not a forecast."
   metadata:
     label: "NI upper tier waste carrier registration, new"
     fee:
@@ -122,11 +122,17 @@ waste_carrier_upper_tier_new:
           reference:
             - title: "DAERA, Registration of carriers and brokers (updated 20 November 2026), under the Waste (Fees and Charges) (Amendment No. 1) Regulations (Northern Ireland) 2026 (SR 2026/8), in operation 19 January 2026"
               href: https://www.daera-ni.gov.uk/articles/registration-carriers-and-brokers
+      2026-12-15:
+        value: 199
+        metadata:
+          reference:
+            - title: "The Waste (Fees and Charges) (Amendment No.2) Regulations (Northern Ireland) 2026 (SR 2026/228), regulations 2(2)(a) and 3(2)(a)"
+              href: https://www.legislation.gov.uk/nisr/2026/228/made
     metadata:
       unit: currency-GBP
       label: "NI upper tier waste carrier registration, new"
 waste_carrier_upper_tier_renewal:
-  description: "Northern Ireland upper tier waste carrier or broker registration, renewal: £96 (SR 2026/8). Carried forward, not a forecast."
+  description: "Northern Ireland upper tier waste carrier or broker registration, renewal: £96 from 19 January 2026 (SR 2026/8) and £100 from 15 December 2026 (SR 2026/228). Carried forward, not a forecast."
   metadata:
     label: "NI upper tier waste carrier registration, renewal"
     fee:
@@ -155,6 +161,12 @@ waste_carrier_upper_tier_renewal:
           reference:
             - title: "DAERA, Registration of carriers and brokers (updated 20 November 2026), under the Waste (Fees and Charges) (Amendment No. 1) Regulations (Northern Ireland) 2026 (SR 2026/8), in operation 19 January 2026"
               href: https://www.daera-ni.gov.uk/articles/registration-carriers-and-brokers
+      2026-12-15:
+        value: 100
+        metadata:
+          reference:
+            - title: "The Waste (Fees and Charges) (Amendment No.2) Regulations (Northern Ireland) 2026 (SR 2026/228), regulations 2(2)(b) and 3(2)(b)"
+              href: https://www.legislation.gov.uk/nisr/2026/228/made
     metadata:
       unit: currency-GBP
       label: "NI upper tier waste carrier registration, renewal"

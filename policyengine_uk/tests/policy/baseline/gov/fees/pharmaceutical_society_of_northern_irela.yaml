@@ -13,8 +13,8 @@
     firm_region: [NORTHERN_IRELAND]
     firm_fee_units__pharmaceutical_society_of_northern_irela__premises_retention_fee: [3]
   output:
-    # 3 x 155 = 465.
-    firm_fee__pharmaceutical_society_of_northern_irela__premises_retention_fee: [465]
+    # 3 x 228 = 684.
+    firm_fee__pharmaceutical_society_of_northern_irela__premises_retention_fee: [684]
 
 - name: Case 2, Pharmacy premises annual retention fee (Northern Ireland), nothing for a firm in Scotland.
   period: 2027
@@ -32,8 +32,8 @@
     firm_region: [NORTHERN_IRELAND]
     firm_fee_units__pharmaceutical_society_of_northern_irela__premises_registration: [3]
   output:
-    # 3 x 113 = 339.
-    firm_fee__pharmaceutical_society_of_northern_irela__premises_registration: [339]
+    # 3 x 228 = 684.
+    firm_fee__pharmaceutical_society_of_northern_irela__premises_registration: [684]
 
 - name: Case 4, Pharmacy premises registration (Northern Ireland), nothing for a firm in Scotland.
   period: 2027
@@ -62,3 +62,23 @@
     firm_fee_units__pharmaceutical_society_of_northern_irela__late_payment_penalty: [3]
   output:
     firm_fee__pharmaceutical_society_of_northern_irela__late_payment_penalty: [0]
+
+- name: Pharmacy premises annual retention fee (Northern Ireland), the amount before 1 January 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__pharmaceutical_society_of_northern_irela__premises_retention_fee: [3]
+  output:
+    # 3 x 155 = 465.
+    firm_fee__pharmaceutical_society_of_northern_irela__premises_retention_fee: [465]
+
+- name: Pharmacy premises registration (Northern Ireland), the amount before 1 January 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__pharmaceutical_society_of_northern_irela__premises_registration: [3]
+  output:
+    # 3 x 113 = 339.
+    firm_fee__pharmaceutical_society_of_northern_irela__premises_registration: [339]

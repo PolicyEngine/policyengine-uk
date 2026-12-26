@@ -2956,3 +2956,31 @@
     firm_fee__environment_agency__chmm_boiler_sales_not_notified: [0]
     firm_fee__environment_agency__chmm_boiler_sales_not_notified_daily: [0]
     firm_fee__environment_agency__chmm_unmet_target_unit: [0]
+
+- name: Upper-tier waste carrier, broker or dealer registration, nothing after registration ends in England on 22 July 2027.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__waste_carrier_new: [3]
+  output:
+    firm_fee__environment_agency__waste_carrier_new: [0]
+
+- name: Upper-tier waste carrier, broker or dealer renewal, nothing after registration ends in England on 22 July 2027.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__waste_carrier_renewal: [3]
+  output:
+    firm_fee__environment_agency__waste_carrier_renewal: [0]
+
+- name: Waste carrier, broker or dealer registration, adding a type to a registration still running after 22 July 2027.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__waste_carrier_add_type: [3]
+  output:
+    # 3 x 49.62 = 148.86.
+    firm_fee__environment_agency__waste_carrier_add_type: [148.86]
