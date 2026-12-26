@@ -269,7 +269,6 @@ from model year 2026.
 | `hmrc_penalties.ppt_late_payment_11_months` | HM Revenue and Customs | rate | input: plastic packaging tax still unpaid 11 months after the penalty date, in pounds | UK | 2023-04-01 | Finance Act 2009 Schedule 56 paragraph 3(1)(aza) and 3(4), inserted by F(No.2)A 2023 s.338 for accounting periods from 1 April 2023 |
 | `hmrc_penalties.dst_return_tax_geared` | HM Revenue and Customs | rate | input: unpaid Digital Services Tax on returns filed 18 months to 2 years after the end of the accounting period, in pounds | UK | 2020-04-01 | Finance Act 2020 Schedule 8 paragraph 53(2)(a); s.61(2)(a), first accounting periods from 1 April 2020 |
 | `hmrc_penalties.dst_return_tax_geared_over_2_years` | HM Revenue and Customs | rate | input: unpaid Digital Services Tax on returns filed more than 2 years after the end of the accounting period, in pounds | UK | 2020-04-01 | Finance Act 2020 Schedule 8 paragraph 53(2)(b); s.61(2)(a), first accounting periods from 1 April 2020 |
-| `hmrc_penalties.ccl_regulations_failure` | HM Revenue and Customs | flat | input: climate Change Levy return or payment failures penalised | UK | 2001-04-01 | Finance Act 2000 Schedule 6 paragraph 41(3), revised text read 24 December 2026 |
 | `hmrc_penalties.gift_aid_intermediary_records_failure` | HM Revenue and Customs | flat | input: gift Aid donor intermediary record-keeping failures | UK | 2017-04-06 | Donations to Charity (Gift Aid Declarations) Regulations 2016 (SI 2016/1195) reg 12(1) and (2), in force 6 April 2017 |
 | `hmrc_penalties.gift_aid_intermediary_record_not_produced` | HM Revenue and Customs | flat | input: gift Aid donor intermediary records not produced on notice | UK | 2017-04-06 | Donations to Charity (Gift Aid Declarations) Regulations 2016 (SI 2016/1195) reg 12(4), in force 6 April 2017 |
 | `hmrc_penalties.alcohol_wholesaler_contravention` | HM Revenue and Customs | flat | input: alcohol wholesaler registration contraventions | UK | 2015-10-01 | Wholesaling of Controlled Liquor Regulations 2015 (SI 2015/1516) reg 21(2), in force 1 October 2015 |
@@ -3134,8 +3133,9 @@ breach is shown. It stays a row if HMRC can afterwards forgive part of a penalty
 due, as section 102 of the Taxes Management Act 1970 allows, or if a reasonable excuse or
 special circumstances can remove or reduce it. It is documented, not a row, where the body
 or the tribunal can choose a lower sum when it decides the penalty, because the sum in the
-law is then only a ceiling. Landfill Tax, Aggregates Levy and Stamp Duty Land Tax
-penalties are of that kind.
+law is then only a ceiling. Landfill Tax, Aggregates Levy, Climate Change Levy and Stamp
+Duty Land Tax penalties are of that kind. The seventh check, below, says how appeal words
+and reductions for disclosure are read.
 
 **Not coded:**
 
@@ -3146,6 +3146,26 @@ penalties are of that kind.
 - The £60 vehicle exhaust emissions fixed penalty (SI 2002/1808 and the Welsh and Scottish versions): the notice goes to the person using the vehicle at a roadside test.
 - The Electoral Commission's £200 fixed monetary penalty (SI 2010/2860): no offence was read for which a business is the one liable.
 - Tobacco and vape retail licence fixed penalties at level 4 on the standard scale (Tobacco and Vapes Act 2026): no start date has been appointed.
+
+### The seventh check: points the earlier checks left open
+
+Built on 26 December 2026. This check went back to penalties the earlier checks had left
+open: provisions not read, start dates not found, and appeal wording not settled. Each sum
+and the person liable were read in the law. Where the law gives no start date, the row's
+description says how the date was chosen. One row was removed, two were reworded, and the
+rows below were added.
+
+**How appeal words and reductions are read.**
+
+- Words that give the decider a free choice of amount make the sum in the law a ceiling, so the penalty is documented and is not a row. Climate Change Levy is an example: HMRC or the tribunal "may reduce the penalty to such amount (including nil) as they think proper".
+- Words that only name what the tribunal may do with a decision do not. "Confirm, vary or cancel", "quash or vary" and "substitute another amount" leave the one sum the law states. This is a reading of the words, and no court decision on them was looked for. It is least certain for the vaping and share scheme penalties: if it were wrong, those rows would go.
+- A power to reduce a penalty for disclosure does not make the sum a ceiling, even with no lower limit, because it opens only when the person has disclosed what the missing return withheld. The Welsh Revenue Authority and Revenue Scotland have this power over late return penalties. Sending the late return is itself much of the disclosure, so a reduction may often be possible. The rows give the sum before any reduction, so enter only penalties charged in full.
+- Where the law sets several sums by the facts, such as how many units were found or how many times it has happened, each sum is its own row.
+
+**Not coded:**
+
+- The £250 Climate Change Levy penalty for a return or payment that regulations require and that was not made in time (Finance Act 2000 Sch 6 para 41(3)), which was a row before this check: HMRC or the tribunal may reduce it to any amount, including nil (para 104(1)(a)), so the sum is a ceiling.
+- The other set sums for Climate Change Levy, for the same reason: £50, or the levy wrongly shown if more, for an invoice (para 141A), £250 (paras 57, 116, 125 and 146) and £10,000 (para 114).
 
 ## The industry checks of 24 December 2026
 
@@ -3285,7 +3305,7 @@ Built on 24 December 2026, after reading each source on legislation.gov.uk.
 
 - Late returns and late payment for the annual tax on enveloped dwellings, the soft drinks levy and plastic packaging tax; late Digital Services Tax and interest restriction returns; flat Economic Crime Levy penalties.
 - An unpublished tax strategy, an unnotified uncertain tax treatment, a country-by-country report failure, an unmet information notice, and VAT records not preserved.
-- Flat excise, Insurance Premium Tax and Climate Change Levy penalties; Gift Aid donor intermediary, alcohol wholesaler registration and Reserved Investor Fund information penalties; tobacco track and trace penalties.
+- Flat excise and Insurance Premium Tax penalties; Gift Aid donor intermediary, alcohol wholesaler registration and Reserved Investor Fund information penalties; tobacco track and trace penalties.
 - Machine games duty late returns (£100 to £400) and payment defaults (2% to 4%) from 1 February 2013, and an interest restriction return submitted by a company that was not appointed (£1,000, periods ending on or after 31 March 2026).
 
 **Leftover penalties, added on 25 December 2026:**

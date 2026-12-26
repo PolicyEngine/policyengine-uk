@@ -6,7 +6,7 @@ metadata:
 # (the greater of £300 and 5% of the tax, or 100% where information is deliberately
 # withheld), which need each case's tax, and late payment penalties, which were not read.
 lbtt_late_return_initial:
-  description: "Land and buildings transaction tax return not made by the filing date: £100 (RSTPA 2014 s.160(2)), from 1 April 2015. The buyer who must make the return is liable, which can be a business. Carried forward, not a forecast."
+  description: "Land and buildings transaction tax return not made by the filing date: £100 (RSTPA 2014 s.160(2)), from 1 April 2015. The buyer who must make the return is liable, which can be a business. Revenue Scotland may reduce it for disclosure (s.175) or special circumstances (s.177); a reasonable excuse is a defence (s.178). Carried forward, not a forecast."
   metadata:
     label: "LBTT late return penalty"
     fee:
@@ -39,7 +39,7 @@ lbtt_late_return_initial:
       unit: currency-GBP
       label: "LBTT late return penalty"
 lbtt_late_return_daily:
-  description: "Land and buildings transaction tax return still not made 3 months after the penalty date: £10 for each day the failure continues, for up to 90 days (RSTPA 2014 s.161(2)); automatic since 11 March 2020 (SSI 2020/73). Enter at most 90 days for each return. Carried forward, not a forecast."
+  description: "Land and buildings transaction tax return still not made 3 months after the penalty date: £10 for each day the failure continues, for up to 90 days (RSTPA 2014 s.161(2)); automatic since 11 March 2020 (SSI 2020/73). Enter at most 90 days for each return. Revenue Scotland may reduce it for disclosure (s.175) or special circumstances (s.177); a reasonable excuse is a defence (s.178). Carried forward, not a forecast."
   metadata:
     label: "LBTT late return daily penalty"
     fee:

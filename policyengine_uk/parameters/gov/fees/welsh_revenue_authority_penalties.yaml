@@ -8,7 +8,7 @@ metadata:
 # made (the greater of £300 and 5% of the tax), which need each case's tax, and the maxima the
 # Acts set (daily penalties up to £60, s.120(2) up to 95%, LDTA ss.61, 62, 66 and 68).
 ltt_late_return_initial:
-  description: "Land transaction tax return not made by the filing date, Wales: £100 (TCMA 2016 s.118(1)), from 1 April 2018. The buyer who must make the return is liable, which can be a business. Land transaction tax started on 1 April 2018 (SI 2018/33 art 3). Carried forward, not a forecast."
+  description: "Land transaction tax return not made by the filing date, Wales: £100 (TCMA 2016 s.118(1)), from 1 April 2018. The buyer who must make the return is liable, which can be a business. Land transaction tax started on 1 April 2018 (SI 2018/33 art 3). The Welsh Revenue Authority may reduce it for disclosure (s.121) or special circumstances (s.125); a reasonable excuse is a defence (s.126). Carried forward, not a forecast."
   metadata:
     label: "Land transaction tax late return penalty, Wales"
     fee:
@@ -173,7 +173,7 @@ ldt_unregistered_taxable_operations:
       unit: currency-GBP
       label: "Landfill disposals tax unregistered operations penalty, Wales"
 ldt_late_return_initial:
-  description: "Landfill disposals tax return not made by the filing date, Wales: £100 (TCMA 2016 s.118(1)), which opens a 12-month penalty period. Landfill disposals tax started on 1 April 2018 (SI 2018/35 art 3). Carried forward, not a forecast."
+  description: "Landfill disposals tax return not made by the filing date, Wales: £100 (TCMA 2016 s.118(1)), which opens a 12-month penalty period. Landfill disposals tax started on 1 April 2018 (SI 2018/35 art 3). The Welsh Revenue Authority may reduce it for disclosure (s.121) or special circumstances (s.125); a reasonable excuse is a defence (s.126). Carried forward, not a forecast."
   metadata:
     label: "Landfill disposals tax late return penalty, Wales"
     fee:
@@ -206,7 +206,7 @@ ldt_late_return_initial:
       unit: currency-GBP
       label: "Landfill disposals tax late return penalty, Wales"
 ldt_late_return_repeat_1st:
-  description: "Landfill disposals tax return late again within the penalty period, Wales, first further failure: £200 (TCMA 2016 s.118A(4) to (6)). Landfill disposals tax started on 1 April 2018 (SI 2018/35 art 3). Carried forward, not a forecast."
+  description: "Landfill disposals tax return late again within the penalty period, Wales, first further failure: £200 (TCMA 2016 s.118A(4) to (6)). Landfill disposals tax started on 1 April 2018 (SI 2018/35 art 3). The Welsh Revenue Authority may reduce it for disclosure (s.121) or special circumstances (s.125); a reasonable excuse is a defence (s.126). Carried forward, not a forecast."
   metadata:
     label: "Landfill disposals tax repeat late return penalty, Wales, first further failure"
     fee:
@@ -239,7 +239,7 @@ ldt_late_return_repeat_1st:
       unit: currency-GBP
       label: "Landfill disposals tax repeat late return penalty, Wales, first further failure"
 ldt_late_return_repeat_2nd:
-  description: "Landfill disposals tax return late again within the penalty period, Wales, second further failure: £300 (TCMA 2016 s.118A(4) to (6)). Landfill disposals tax started on 1 April 2018 (SI 2018/35 art 3). Carried forward, not a forecast."
+  description: "Landfill disposals tax return late again within the penalty period, Wales, second further failure: £300 (TCMA 2016 s.118A(4) to (6)). Landfill disposals tax started on 1 April 2018 (SI 2018/35 art 3). The Welsh Revenue Authority may reduce it for disclosure (s.121) or special circumstances (s.125); a reasonable excuse is a defence (s.126). Carried forward, not a forecast."
   metadata:
     label: "Landfill disposals tax repeat late return penalty, Wales, second further failure"
     fee:
@@ -272,7 +272,7 @@ ldt_late_return_repeat_2nd:
       unit: currency-GBP
       label: "Landfill disposals tax repeat late return penalty, Wales, second further failure"
 ldt_late_return_repeat_3rd_plus:
-  description: "Landfill disposals tax return late again within the penalty period, Wales, third or later further failure: £400 (TCMA 2016 s.118A(4) to (6)). Landfill disposals tax started on 1 April 2018 (SI 2018/35 art 3). Carried forward, not a forecast."
+  description: "Landfill disposals tax return late again within the penalty period, Wales, third or later further failure: £400 (TCMA 2016 s.118A(4) to (6)). Landfill disposals tax started on 1 April 2018 (SI 2018/35 art 3). The Welsh Revenue Authority may reduce it for disclosure (s.121) or special circumstances (s.125); a reasonable excuse is a defence (s.126). Carried forward, not a forecast."
   metadata:
     label: "Landfill disposals tax repeat late return penalty, Wales, third or later further failure"
     fee:

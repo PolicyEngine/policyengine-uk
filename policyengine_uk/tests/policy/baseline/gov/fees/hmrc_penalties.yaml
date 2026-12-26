@@ -78,14 +78,6 @@
   output:
     firm_fee__hmrc_penalties__ipt_late_daily: [60]
 
-- name: hmrc_penalties.ccl_regulations_failure, 1 units in 2020.
-  period: 2020
-  absolute_error_margin: 0.01
-  input:
-    firm_fee_units__hmrc_penalties__ccl_regulations_failure: [1]
-  output:
-    firm_fee__hmrc_penalties__ccl_regulations_failure: [250]
-
 - name: hmrc_penalties.reserved_investor_fund_information_failure, 1 units in 2024.
   period: 2024
   absolute_error_margin: 0.01

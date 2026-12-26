@@ -1606,7 +1606,7 @@ ipt_tax_representative:
       unit: currency-GBP
       label: "Insurance Premium Tax tax representative penalty"
 ipt_late_initial:
-  description: "The first penalty for paying Insurance Premium Tax or making the return late (FA 1994 Sch 7 para 15(2)): 5% of the tax due, where that is more than £250 (over £5,000). The law sets the greater of 5% and £250; the £250 cases are in ipt_late_initial_minimum, and each case goes in one of the two rows. The tax due is the tax the return shows or, with no return, the tax assessed (para 15(4)). Not settled: para 15 does not say whether a late return and a late payment for the same period are one penalty or two. A reasonable excuse removes it (para 15(5)), and the Treasury may change the sum for inflation (para 15(7)). Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for this paragraph; the share and the sum are unchanged since enactment."
+  description: "The first penalty for paying Insurance Premium Tax or making the return late (FA 1994 Sch 7 para 15(2)): 5% of the tax due, where that is more than £250 (over £5,000). The law sets the greater of 5% and £250; the £250 cases are in ipt_late_initial_minimum, and each case goes in one of the two rows. The tax due is the tax the return shows or, with no return, the tax assessed (para 15(4)). Read as one first penalty for each accounting period, whether the return, the payment or both are late, so enter each period once: para 15(2) takes 5% of the tax due for the period, and para 15(3)(a) sets a single £20 for each day the person 'fails to pay the tax or furnish the return'. This is a reading of the paragraph, which does not say so in terms. A reasonable excuse removes it (para 15(5)), and the Treasury may change the sum for inflation (para 15(7)). Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for this paragraph; the share and the sum are unchanged since enactment."
   metadata:
     label: "Insurance Premium Tax late return or payment penalty"
     fee:
@@ -1639,7 +1639,7 @@ ipt_late_initial:
       unit: /1
       label: "Insurance Premium Tax late return or payment penalty"
 ipt_late_initial_minimum:
-  description: "The first penalty for paying Insurance Premium Tax or making the return late (FA 1994 Sch 7 para 15(2)), where 5% of the tax due is £250 or less (£5,000 or less): £250. The law sets the greater of 5% and £250; the 5% cases are in ipt_late_initial, and each case goes in one of the two rows. The tax due is the tax the return shows or, with no return, the tax assessed (para 15(4)). Not settled: para 15 does not say whether a late return and a late payment for the same period are one penalty or two. A reasonable excuse removes it (para 15(5)), and the Treasury may change the sum for inflation (para 15(7)). Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for this paragraph; the share and the sum are unchanged since enactment."
+  description: "The first penalty for paying Insurance Premium Tax or making the return late (FA 1994 Sch 7 para 15(2)), where 5% of the tax due is £250 or less (£5,000 or less): £250. The law sets the greater of 5% and £250; the 5% cases are in ipt_late_initial, and each case goes in one of the two rows. The tax due is the tax the return shows or, with no return, the tax assessed (para 15(4)). Read as one first penalty for each accounting period, whether the return, the payment or both are late, so enter each period once: para 15(2) takes 5% of the tax due for the period, and para 15(3)(a) sets a single £20 for each day the person 'fails to pay the tax or furnish the return'. This is a reading of the paragraph, which does not say so in terms. A reasonable excuse removes it (para 15(5)), and the Treasury may change the sum for inflation (para 15(7)). Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for this paragraph; the share and the sum are unchanged since enactment."
   metadata:
     label: "Insurance Premium Tax late return or payment penalty, minimum"
     fee:
@@ -1738,7 +1738,7 @@ ipt_liability_notice_late_minimum:
       unit: currency-GBP
       label: "Insurance Premium Tax liability notice late payment penalty, minimum"
 ipt_late_daily:
-  description: "The daily Insurance Premium Tax penalty for each relevant day a return or payment stays late (para 15(3)(a)) or tax under a liability notice stays unpaid (para 16(3)(a)): £20 (FA 1994 Sch 7). The first penalty, the greater of 5% of the tax and £250 (paras 15(2) and 16(2)), is in separate rows. Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for these paragraphs."
+  description: "The daily Insurance Premium Tax penalty for each relevant day a return or payment stays late (para 15(3)(a)) or tax under a liability notice stays unpaid (para 16(3)(a)): £20 (FA 1994 Sch 7). The first penalty, the greater of 5% of the tax and £250 (paras 15(2) and 16(2)), is in separate rows. Enter each day once for a period, whether the return, the payment or both are late. Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for these paragraphs."
   metadata:
     label: "Insurance Premium Tax late return or payment penalty, each day"
     fee:
@@ -3420,39 +3420,6 @@ dst_return_tax_geared_over_2_years:
     metadata:
       unit: /1
       label: "Digital Services Tax return late, tax-geared penalty, over 2 years"
-ccl_regulations_failure:
-  description: "The Climate Change Levy penalty on a taxpayer who fails to make a return or pay levy as regulations require: £250 (FA 2000 Sch 6 para 41(3)). Only a reasonable excuse (para 41(4)) removes it. No power to reduce was found: the mitigation paragraphs (98 to 100) were omitted from 1 April 2009, and the rest of Schedule 6 was not read. The levy applies from 1 April 2001 (para 10), and no separate start is shown for para 41."
-  metadata:
-    label: "Climate Change Levy regulations failure penalty"
-    fee:
-      shape: flat
-      total: firm_penalties_and_awards
-      payee: "HM Revenue and Customs"
-      nations: UK
-      units:
-        input:
-          label: "Climate Change Levy return or payment failures penalised"
-          unit: penalty
-  in_force:
-    description: Whether the model has a verified amount for this charge.
-    values:
-      2000-01-01: false
-      2001-04-01: true
-    metadata:
-      unit: bool
-      label: "Climate Change Levy regulations failure penalty in force"
-  amount:
-    description: "Climate Change Levy regulations failure penalty."
-    values:
-      2001-04-01:
-        value: 250
-        metadata:
-          reference:
-            - title: "Finance Act 2000 Schedule 6 paragraph 41(3), revised text read 24 December 2026"
-              href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/41
-    metadata:
-      unit: currency-GBP
-      label: "Climate Change Levy regulations failure penalty"
 gift_aid_intermediary_records_failure:
   description: "The penalty on a Gift Aid donor intermediary for each failure to keep the records or send the annual statements the regulations require: £50 (SI 2016/1195 reg 12(1)), up to £3,000 a tax year (reg 12(2), not modelled: enter failures up to the cap). HMRC may suspend it (reg 14); no power to reduce is given. In force 6 April 2017 (reg 1)."
   metadata:
