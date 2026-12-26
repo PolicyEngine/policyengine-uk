@@ -8,6 +8,7 @@ from policyengine_uk.utils.rank_members import rank_members
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.utils.income_tax import (
     add_with_statutory_marriage_allowance,
+    effective_income_tax_allowances,
     employee_pension_relief,
     statutory_marriage_allowance_value,
     uses_welsh_income_tax,
@@ -171,7 +172,8 @@ def income_for_personal_pension_extension(person, period):
             - person("taxable_dividend_income", period)
             - person("pension_contributions_relief", period)
         )
-        income = max_(income, min_(non_savings, total - person("allowances", period)))
+        allowances = effective_income_tax_allowances(person, period)
+        income = max_(income, min_(non_savings, total - allowances))
     return (income,)
 
 
