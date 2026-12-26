@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.utils.student_loan_interest import (
     apply_market_rate_cap,
     average_over_tax_year,
@@ -18,9 +19,9 @@ class plan_2_interest_rate(Variable):
         "Before 6 April 2016, RPI only at any income. "
         "This is the rate for a UK borrower from the tax year after the one in "
         "which they complete or leave the course. Until that tax year ends, the "
-        "law charges RPI+3% at any income. Enter is_in_plan_2_course_period for "
-        "a borrower in that period. Without it they get the rate for their "
-        "income. "
+        "law charges RPI+3% at any income. Answer yes or no to "
+        "is_in_plan_2_course_period to apply these rules. Without an answer "
+        "the previous income-based estimate applies. "
         "RPI is the rise to the March before the academic year. Caps apply in "
         "some months, and the value is the average over the tax year."
     )
@@ -41,22 +42,27 @@ class plan_2_interest_rate(Variable):
 
         # Per Regulation 21AB, lower interest threshold = repayment threshold
         # Below lower: RPI only; above upper: RPI + 3%; between: linear taper
-        taper_fraction = np.clip(
-            (income - p.thresholds.plan_2)
-            / (p.interest_rates.plan_2.upper_threshold - p.thresholds.plan_2),
-            0,
-            1,
+        rates = p.interest_rates.plan_2
+        name = "is_in_plan_2_course_period"
+        answer = person(name, period)
+        if not is_supplied_input(person, name, period, answer):
+            answer = person.filled_array(-1)
+        in_course_period = answer == 1
+        after_course = answer == 0
+        lower = p.thresholds.plan_2
+        higher = where(
+            after_course, rates.post_course_upper_threshold, rates.upper_threshold
         )
-        # Until the tax year of completing or leaving the course ends, the whole
-        # extra is due at any income (reg. 21A(2)(a), and (3)(a) in 2015-16).
-        in_course_period = person("is_in_plan_2_course_period", period)
+        taper_fraction = np.clip((income - lower) / (higher - lower), 0, 1)
+        maximum = where(
+            after_course, rates.post_course_additional_rate, rates.additional_rate
+        )
         additional_rate = where(
             in_course_period,
-            p.interest_rates.plan_2.course_period_additional_rate,
-            p.interest_rates.plan_2.additional_rate * taper_fraction,
+            rates.course_period_additional_rate,
+            maximum * taper_fraction,
         )
-
-        bears_more_than_rpi = in_course_period | (income > p.thresholds.plan_2)
+        bears_more_than_rpi = in_course_period | (income > lower)
 
         def monthly_rate(date):
             rate = standard_interest_rate(gov, date) + additional_rate

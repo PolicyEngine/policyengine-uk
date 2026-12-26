@@ -42,6 +42,7 @@
     people:
       person:
         student_loan_plan: PLAN_2
+        is_in_plan_2_course_period: false
         adjusted_net_income: 40_000
   output:
     # 2025-26's thresholds are 28,470 and 51,245: 3.658% + 3% x 11,530 / 22,775

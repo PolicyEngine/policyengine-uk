@@ -14,7 +14,7 @@ metadata:
     6 April 2016 the period for a part-time course ends no later than the tax
     year with the fourth anniversary of its start.
 
-    additional_rate has the extra for later tax years.
+    post_course_additional_rate has the extra for later tax years.
 
 values:
   2012-09-01: 0.03  # 3%

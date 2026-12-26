@@ -191,7 +191,12 @@ def test_plan_2_interest_reads_the_same_income():
     """Pay at the lower threshold of £29,385 in 2026/27, with RPI set to 3%. The
     rate rises by 3 points over the £23,500 to the higher threshold of £52,885."""
     borrowers = [
-        pay(29_385, savings_interest_income=interest, student_loan_plan="PLAN_2")
+        pay(
+            29_385,
+            savings_interest_income=interest,
+            student_loan_plan="PLAN_2",
+            is_in_plan_2_course_period=False,
+        )
         for interest in (0, 2_000, 2_000.01, 2_001)
     ]
     borrowers.append(pay(29_385, esa_contrib_reported=5_000))
@@ -208,7 +213,11 @@ def test_interest_of_500_is_left_out_of_the_2016_plan_2_rate():
     """£23,000 of pay is £2,000 over the lower threshold of £21,000, and the higher
     one is £41,000. RPI was 0.9% for five months and 1.6% for seven."""
     borrower = pay(
-        23_000, age=30, savings_interest_income=500, student_loan_plan="PLAN_2"
+        23_000,
+        age=30,
+        savings_interest_income=500,
+        student_loan_plan="PLAN_2",
+        is_in_plan_2_course_period=False,
     )
     rates = calculate([borrower], 2016, variable="student_loan_interest_rate")
     expected = (5 * 0.009 + 7 * 0.016) / 12 + 0.03 * 2_000 / 20_000

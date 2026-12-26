@@ -2,20 +2,22 @@ from policyengine_uk.model_api import *
 
 
 class is_in_plan_2_course_period(Variable):
-    value_type = bool
+    # A partially supplied input array needs a third value for omitted people.
+    value_type = int
     entity = Person
-    label = "Still on the Plan 2 course, or completed or left it this tax year"
+    label = "In the Plan 2 course period this tax year (yes or no)?"
     documentation = (
         "Answer yes for each tax year in which a Plan 2 borrower is on the course "
         "the loan is for, and for the tax year in which they complete or leave it. "
         "Interest is then RPI plus 3 points at any income, before any cap. Since "
         "6 April 2016 the period for a part-time course ends no later than the tax "
         "year with the fourth anniversary of its start, so answer no for later "
-        "years. The model can't work this out. It is no unless it is entered, and "
-        "each tax year needs its own entry. It has no effect on other plans."
+        "years. Answer no after any course period ends. Without an answer the previous "
+        "income-based estimate applies. Enter True (1) or False (0) each year. "
+        "Leave it blank (-1 in arrays) if unknown. Other plans are unaffected."
     )
     definition_period = YEAR
-    default_value = False
+    default_value = -1
     reference = [
         "https://www.legislation.gov.uk/uksi/2009/470/regulation/21A",
         "https://www.legislation.gov.uk/uksi/2009/470/regulation/21A/2015-04-06",
@@ -23,4 +25,4 @@ class is_in_plan_2_course_period(Variable):
 
     def formula(person, period, parameters):
         # The period ends, so an entry for one year must not carry over.
-        return person.filled_array(False)
+        return person.filled_array(-1)

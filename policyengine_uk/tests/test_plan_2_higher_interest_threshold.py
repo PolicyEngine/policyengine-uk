@@ -45,6 +45,7 @@ def interest_rates(year, pay, reform=None, income="employment_income"):
         str(i): {
             "age": {year: 38},
             "student_loan_plan": {year: "PLAN_2"},
+            "is_in_plan_2_course_period": {year: False},
             income: {year: amount},
         }
         for i, amount in enumerate(pay)

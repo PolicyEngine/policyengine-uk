@@ -74,19 +74,28 @@ def test_rpi_plus_3_points_at_any_income(year, pay, in_period, later):
             borrower,
         ],
     )
-    assert result == close([in_period, later, later])
+
+    if year == 2015:
+        unknown = 100 * RPI[year] + 3 * 4_000 / 28_130
+    else:
+        unknown = 100 * RPI[year] + 3 * np.clip((pay - 28_470) / 20_660, 0, 1)
+    assert result == close([in_period, later, unknown])
 
 
 @pytest.mark.parametrize("together", [False, True])
 def test_only_the_person_with_the_input_is_charged_it(together):
     pay = {"employment_income": 25_000}
-    for year, extra_later in ((2015, 0), (2016, 3 * 4_000 / 20_000), (2025, 0)):
+    for year, extra_unknown in (
+        (2015, 3 * 4_000 / 28_130),
+        (2016, 3 * 4_000 / 28_130),
+        (2025, 0),
+    ):
         rpi = 100 * RPI[year]
         entered = {**pay, IN_COURSE_PERIOD: True}
         first = rates(year, [entered, pay], together=together)
-        assert first == close([rpi + 3, rpi + extra_later])
+        assert first == close([rpi + 3, rpi + extra_unknown])
         second = rates(year, [pay, entered], together=together)
-        assert second == close([rpi + extra_later, rpi + 3])
+        assert second == close([rpi + extra_unknown, rpi + 3])
 
 
 @pytest.mark.parametrize("pay", [0, 29_385, 29_386, 100_000])
@@ -104,8 +113,10 @@ def test_an_entry_for_one_year_does_not_carry_over():
         IN_COURSE_PERIOD: {2015: True},
     }
     assert rates(2015, [borrower]) == close([4.566667])
-    # 2016-17: RPI plus 3 x 4,000 / 20,000 points.
-    assert rates(2016, [borrower]) == close([1.308333 + 0.6])
+    # No answer in 2016-17 retains the previous £49,130 threshold.
+    assert rates(2016, [borrower]) == close([1.308333 + 3 * 4_000 / 28_130])
+    left = {**borrower, IN_COURSE_PERIOD: {2015: True, 2016: False}}
+    assert rates(2016, [left]) == close([1.308333 + 0.6])
     both_years = {**borrower, IN_COURSE_PERIOD: {2015: True, 2016: True}}
     assert rates(2016, [both_years]) == close([4.308333])
 
@@ -157,16 +168,32 @@ def test_other_plans_keep_their_rates(plan):
     assert with_input == without
 
 
+def test_reforming_each_upper_threshold_separately():
+    path = "gov.hmrc.student_loans.interest_rates.plan_2."
+    pay = {"employment_income": 49_130}
+    borrowers = [pay, {**pay, IN_COURSE_PERIOD: False}]
+    rpi = 100 * RPI[2025]
+    # At £69,790 the new range is twice the £20,660 above the lower limit.
+    for name, extras in (
+        ("upper_threshold", [1.5, 3 * 20_660 / 22_775]),
+        ("post_course_upper_threshold", [3, 1.5]),
+    ):
+        result = rates(2025, borrowers, reform={path + name: {"2025": 69_790}})
+        assert result == close(rpi + np.array(extras))
+
+
 def test_each_period_has_its_own_rate_to_reform():
     path = "gov.hmrc.student_loans.interest_rates.plan_2."
     borrowers = [
         {"employment_income": 60_000, IN_COURSE_PERIOD: True},
         {"employment_income": 60_000},
+        {"employment_income": 60_000, IN_COURSE_PERIOD: False},
     ]
     rpi = 100 * RPI[2025]
     for name, expected in (
-        ("course_period_additional_rate", [rpi + 1, rpi + 3]),
-        ("additional_rate", [rpi + 3, rpi + 1]),
+        ("course_period_additional_rate", [rpi + 1, rpi + 3, rpi + 3]),
+        ("additional_rate", [rpi + 3, rpi + 1, rpi + 3]),
+        ("post_course_additional_rate", [rpi + 3, rpi + 3, rpi + 1]),
     ):
         result = rates(2025, borrowers, reform={path + name: {"2025": 0.01}})
         np.testing.assert_allclose(result, expected, rtol=0, atol=1e-5)
