@@ -1,0 +1,29 @@
+description: A person must send a tax return if their total taxable income is more than this in the year.
+values:
+  2015-04-06:
+    value: 100_000
+    metadata:
+      reference:
+        - title: GOV.UK - Who must send a tax return, as updated on 6 April 2016
+          href: https://web.archive.org/web/20160505/https://www.gov.uk/self-assessment-tax-returns/who-must-send-a-tax-return
+  2023-04-06:
+    value: 150_000
+    metadata:
+      reference:
+        - title: HMRC Employer Bulletin, June 2023
+          href: https://www.gov.uk/government/publications/employer-bulletin-june-2023/june-2023-issue-of-the-employer-bulletin
+  2024-04-06:
+    value: .inf
+    metadata:
+      reference:
+        - title: HMRC Employer Bulletin, July 2024
+          href: https://www.gov.uk/government/publications/employer-bulletin-july-2024/july-2024-issue-of-the-employer-bulletin
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Total income for a tax return
+  reference:
+    - title: HMRC Employer Bulletin, June 2023
+      href: https://www.gov.uk/government/publications/employer-bulletin-june-2023/june-2023-issue-of-the-employer-bulletin
+    - title: HMRC Employer Bulletin, July 2024
+      href: https://www.gov.uk/government/publications/employer-bulletin-july-2024/july-2024-issue-of-the-employer-bulletin

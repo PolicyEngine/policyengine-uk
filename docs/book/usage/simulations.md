@@ -170,6 +170,29 @@ the model uses the rate in force on 30 April for the whole labelled year.
 This change does not introduce a pay-reference-period calculation or alter
 the dated rate parameters.
 
+## Plan 2 student loan interest during the course
+
+Until the end of the tax year in which a borrower completes or leaves the
+course, a Plan 2 loan bears interest at RPI plus 3 points at any income
+([regulation 21A(2)(a)](https://www.legislation.gov.uk/uksi/2009/470/regulation/21A)).
+After that the rate depends on income. The model can't tell which borrowers are
+in the first period. Set `is_in_plan_2_course_period` to true for the person:
+
+```python
+"graduate": {
+    "age": {2025: 22},
+    "student_loan_plan": {2025: "PLAN_2"},
+    "is_in_plan_2_course_period": {2025: True},
+    "employment_income": {2025: 25_000},
+}
+```
+
+Their `student_loan_interest_rate` for 2025-26 is then 6.66%. Without the input
+it is 3.66%, the rate for someone with that income whose course ended in an
+earlier tax year. Enter it for each tax year it applies to, as it doesn't carry
+over to the next. For a part-time course, leave it out after the tax year with
+the fourth anniversary of the start.
+
 ## Foster parents between placements
 
 Housing Benefit and Universal Credit use separate annual person inputs:

@@ -4,6 +4,9 @@ Education (Student Loans) (Repayment) Regulations 2009 (SI 2009/470) reg.
 29(4)(c) and (5). Over £2,000, all of it counts. Employment and Support
 Allowance and Incapacity Benefit never count (reg. 29(4)(d) and (g)). The Plan 2
 interest rate depends on the same income (reg. 21A(11)).
+
+These rules are for a borrower who files a tax return, so each borrower here does.
+One who repays through payroll is in test_student_loan_repayment_income.py.
 """
 
 import numpy as np
@@ -25,7 +28,12 @@ def calculate(borrowers, year=2026, variable="student_loan_repayment", **options
     region = options.pop("region", "NORTH_WEST")
     people, groups, homes = {}, {}, {}
     for n, inputs in enumerate(borrowers):
-        inputs = {"age": 35, "student_loan_plan": "PLAN_5", **inputs}
+        inputs = {
+            "age": 35,
+            "student_loan_plan": "PLAN_5",
+            "files_tax_return": True,
+            **inputs,
+        }
         people[f"person {n}"] = {key: {year: value} for key, value in inputs.items()}
         groups[f"family {n}"] = {"members": [f"person {n}"]}
         homes[f"home {n}"] = {"members": [f"person {n}"], "region": {year: region}}
@@ -109,13 +117,56 @@ def test_esa_and_incapacity_benefit_never_count():
     assert calculate(borrowers) == close([450, 450, 450, 720])
 
 
+@pytest.mark.parametrize(
+    "benefit", ["jsa_contrib_reported", "esa_contrib_reported", "incapacity_benefit"]
+)
+def test_a_benefit_below_zero_counts_as_nil(benefit):
+    """£30,000 of profit is £450, and £639 with £2,100 of dividends. A benefit of
+    -£500 neither lowers income nor brings the dividends under £2,000. Nor does it
+    make an award of Carer's Allowance, which would count."""
+    amounts = (0, 2_000, 2_000.01, 2_100)
+    borrowers = [
+        {"self_employment_income": 30_000, "dividend_income": dividends, benefit: -500}
+        for dividends in amounts
+    ]
+    assert calculate(borrowers) == close([450, 450, 630.0009, 639])
+    plan_2 = [
+        {**one, "student_loan_plan": "PLAN_2", benefit: value}
+        for one in borrowers
+        for value in (-500, 0)
+    ]
+    rates = calculate(plan_2, variable="plan_2_interest_rate")
+    assert (rates[::2] == rates[1::2]).all()
+
+
+@pytest.mark.parametrize("region", ["NORTH_WEST", "SCOTLAND"])
+@pytest.mark.parametrize("year", [2022, 2026])
+def test_a_benefit_below_zero_is_no_carers_award(region, year):
+    """The overlap rule took -£500 off an award of nil, which left £500."""
+    benefits = ("jsa_contrib_reported", "esa_contrib_reported")
+    borrowers = [{benefit: -500} for benefit in benefits]
+    for award in (
+        "carers_allowance",
+        "carer_support_payment",
+        "scottish_carer_supplement",
+    ):
+        assert (calculate(borrowers, year, award, region=region) == 0).all()
+
+
+def test_a_benefit_below_zero_does_not_raise_a_carers_award():
+    """£86.45 a week in 2026/27 is the most there is."""
+    carer = {"care_hours": 35, "esa_contrib_reported": -500}
+    assert calculate([carer], variable="carers_allowance") == close([86.45 * 52])
+
+
 def test_a_trading_loss_comes_off_what_is_left():
-    """£30,000 less £3,000: 9% of £2,000. With £3,000 of interest, 9% of £5,000."""
+    """£30,000 less £3,000 is £180, so the £444 that payroll took stands. With
+    £3,000 of interest it is 9% of £5,000."""
     borrowers = [
         pay(trading_loss=3_000, savings_interest_income=interest)
         for interest in (1_500, 3_000)
     ]
-    assert calculate(borrowers) == close([180, 450])
+    assert calculate(borrowers) == close([444, 450])
 
 
 @pytest.mark.parametrize(
@@ -162,6 +213,7 @@ def test_each_partner_has_their_own_limit():
             "employment_income": {year: 30_000},
             "dividend_income": {year: dividends},
             "student_loan_plan": {year: "PLAN_5"},
+            "files_tax_return": {year: True},
         }
         for name, dividends in adults.items()
     }
@@ -189,7 +241,7 @@ def test_nothing_below_nil_or_over_the_balance():
 
 def test_plan_2_interest_reads_the_same_income():
     """Pay at the lower threshold of £29,385 in 2026/27, with RPI set to 3%. The
-    rate rises by 3 points over the £21,860 to the higher threshold."""
+    rate rises by 3 points over the £23,500 to the higher threshold of £52,885."""
     borrowers = [
         pay(29_385, savings_interest_income=interest, student_loan_plan="PLAN_2")
         for interest in (0, 2_000, 2_000.01, 2_001)
@@ -200,8 +252,20 @@ def test_plan_2_interest_reads_the_same_income():
     }
     rates = calculate(borrowers, variable="plan_2_interest_rate", reform=reform)
     added = [0, 0, 2_000.01, 2_001, 0]
-    expected = [0.03 + 0.03 * amount / 21_860 for amount in added]
+    expected = [0.03 + 0.03 * amount / 23_500 for amount in added]
     assert rates == pytest.approx(expected, abs=1e-8)
+
+
+def test_interest_of_500_is_left_out_of_the_2016_plan_2_rate():
+    """£23,000 of pay is £2,000 over the lower threshold of £21,000, and the higher
+    one is £41,000. RPI was 0.9% for five months and 1.6% for seven."""
+    borrower = pay(
+        23_000, age=30, savings_interest_income=500, student_loan_plan="PLAN_2"
+    )
+    rates = calculate([borrower], 2016, variable="student_loan_interest_rate")
+    expected = (5 * 0.009 + 7 * 0.016) / 12 + 0.03 * 2_000 / 20_000
+    assert expected == pytest.approx(0.01608333, abs=1e-8)
+    assert rates == pytest.approx([expected], abs=1e-8)
 
 
 def test_a_reform_to_the_limit():
