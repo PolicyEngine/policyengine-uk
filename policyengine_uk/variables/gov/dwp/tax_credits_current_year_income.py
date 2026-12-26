@@ -86,7 +86,9 @@ class tax_credits_current_year_income(Variable):
         person = benunit.members
         members = person("is_claimant_or_partner", period)
         TC = parameters(period).gov.dwp.tax_credits
-        income = add_for_members(benunit, period, STEP_ONE_INCOME, members)
+        # Recover pennies before summing. A float32 total can fall just
+        # below the penny that decides whether the minimum award is paid.
+        income = add_for_members(benunit, period, STEP_ONE_INCOME, members, exact=True)
         # "If the result of this step is £300 or less, it is treated as nil. If
         # the result of this step is more than £300, only the excess is taken
         # into account in the following steps." The £300 is per claim, not per
@@ -110,11 +112,13 @@ class tax_credits_current_year_income(Variable):
             STEP_2_COMPONENTS.append("basic_income")
         # Reg. 4(5) allows the ITEPA s. 713 deduction from employment income.
         income += add_for_members(
-            benunit, period, STEP_2_COMPONENTS, members
-        ) - add_for_members(benunit, period, ["payroll_giving"], members)
+            benunit, period, STEP_2_COMPONENTS, members, exact=True
+        ) - add_for_members(benunit, period, ["payroll_giving"], members, exact=True)
         # SI 2002/2006 reg 3(1) Step Four: only the claimants' losses
         # reduce their joint income; a child's loss is not theirs.
         claimants = person("is_claimant_or_partner", period)
         return max_(
-            0, income - add_for_members(benunit, period, ["trading_loss"], claimants)
+            0,
+            income
+            - add_for_members(benunit, period, ["trading_loss"], claimants, exact=True),
         )
