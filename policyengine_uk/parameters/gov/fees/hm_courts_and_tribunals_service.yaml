@@ -1088,7 +1088,7 @@ application_to_vary_or_suspend:
       unit: currency-GBP
       label: "Court fee, application to vary a judgment or suspend enforcement"
 companies_or_insolvency_act_application:
-  description: "Fee for an application under the Companies Act 1985, the Companies Act 2006 or the Insolvency Act 1986, other than one brought by petition and where no other fee is specified: £326. Petitions are in insolvency_petition (SI 2008/1053 Schedule 1 fee 3.5, as amended by SI 2026/642 from 13 July 2026). The sum before then is not coded. Fee remissions are not modelled. Carried forward, not a forecast."
+  description: "Fee for an application under the Companies Act 1985, the Companies Act 2006 or the Insolvency Act 1986, other than one brought by petition and where no other fee is specified: £326. It is not payable where the application is made in existing proceedings (those pay fee 3.11 or 3.12, not coded). Petitions are in insolvency_petition (SI 2008/1053 Schedule 1 fee 3.5, as amended by SI 2026/642 from 13 July 2026). The sum before then is not coded. Fee remissions are not modelled. Carried forward, not a forecast."
   metadata:
     label: "Court fee, Companies Act or Insolvency Act application"
     fee:
@@ -1123,7 +1123,7 @@ companies_or_insolvency_act_application:
       unit: currency-GBP
       label: "Court fee, Companies Act or Insolvency Act application"
 administrator_appointment_notice:
-  description: "Fee to file a notice of intention to appoint an administrator, or a notice of appointment of an administrator, under Schedule B1 to the Insolvency Act 1986: £58 for each notice (SI 2008/1053 Schedule 1 fee 3.8, as amended by SI 2026/642 from 13 July 2026). The sum before then is not coded. Fee remissions are not modelled. Carried forward, not a forecast."
+  description: "Fee to file a notice of intention to appoint an administrator, or a notice of appointment of an administrator, under Schedule B1 to the Insolvency Act 1986: £58 for each notice. A person who paid it on a notice of intention pays nothing more on filing the notice of appointment of that administrator, so do not enter that second notice (SI 2008/1053 Schedule 1 fee 3.8 and its note, as amended by SI 2026/642 from 13 July 2026). The sum before then is not coded. Fee remissions are not modelled. Carried forward, not a forecast."
   metadata:
     label: "Court fee, notice of appointment of an administrator"
     fee:

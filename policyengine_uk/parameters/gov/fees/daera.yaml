@@ -1344,7 +1344,7 @@ dangerous_wild_animals_licence:
       unit: currency-GBP
       label: "Dangerous wild animals licence application fee, Northern Ireland"
 cattle_valuation_appeal:
-  description: "Fee for the owner of a bovine animal to appeal to a tribunal against its market value, as determined under the brucellosis or tuberculosis control orders in Northern Ireland: £100 (SR 2004/365 art 2). A title search of legislation.gov.uk on 26 December 2026 found no later order changing the fee. Carried forward, not a forecast."
+  description: "Fee for the owner of a bovine animal to appeal to a tribunal against its market value, as determined under the brucellosis or tuberculosis control orders in Northern Ireland: £100 (SR 2004/365 art 2). A title search of legislation.gov.uk on 26 December 2026 found no later order changing the fee; the site holds this order only as made. The appeal it attaches to is still in art 17 of the Brucellosis Control Order (Northern Ireland) 2004 (revised text), and DAERA's bovine TB control programme page, read 26 December 2026, gives the £100 fee for a herdkeeper's appeal. Carried forward, not a forecast."
   metadata:
     label: "Cattle valuation appeal fee, Northern Ireland"
     fee:
@@ -1373,6 +1373,8 @@ cattle_valuation_appeal:
           reference:
             - title: "Diseases of Animals (Valuation) (Fees) Order (Northern Ireland) 2004 (SR 2004/365) art 2, in operation 1 October 2004"
               href: https://www.legislation.gov.uk/nisr/2004/365
+            - title: "DAERA, Bovine Tuberculosis (TB) Control Programme"
+              href: https://www.daera-ni.gov.uk/articles/bovine-tuberculosis-tb-control-programme
     metadata:
       unit: currency-GBP
       label: "Cattle valuation appeal fee, Northern Ireland"
