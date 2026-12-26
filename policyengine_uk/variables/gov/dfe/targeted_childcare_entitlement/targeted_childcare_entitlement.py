@@ -21,7 +21,7 @@ class targeted_childcare_entitlement(Variable):
         "until the universal term starts (A1.4). Both can therefore have "
         "positive annual values in different terms. The year's retained "
         "national-average proxy uses each term's qualifying age band. "
-        "Supplied legacy annual shares or amounts retain their original "
+        "A supplied term share or working parent total keeps the original "
         "annual calculation; family eligibility/take-up remain annual."
     )
     reference = (
@@ -33,7 +33,7 @@ class targeted_childcare_entitlement(Variable):
     def formula(person, period, parameters):
         if not uses_legacy_childcare_inputs(person, period):
             return childcare_term_value(person, period, parameters, "targeted")
-        # Opaque annual inputs retain the complete original valuation route.
+        # A supplied share or total names no terms, so it is valued by the year.
         p = parameters(period).gov.dfe
         age = person("age", period)
         eligible_by_age = p.targeted_childcare_entitlement.age_eligibility.calc(age)
