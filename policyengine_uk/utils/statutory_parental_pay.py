@@ -147,3 +147,51 @@ def weeks_worked_out(person, payment, period, parameters):
     if is_supplied_input(person, payment, period, entered):
         from_facts = from_facts & (entered == 0)
     return np.where(from_facts, weeks, -1)
+
+
+def retain_leave_inputs(simulation, first):
+    """Keep actual Core observations through the first-year export and rebuild.
+
+    Replaying all supplied periods of a column avoids turning a projected
+    payment into an explicit override. A year with no IDs uses base order.
+    """
+    from policyengine_uk.data.entity_contract import identifier_positions
+
+    if "_pending_leave_inputs" in simulation.__dict__:
+        return
+    pending = simulation._pending_leave_inputs = []
+    branch = simulation.branch_name
+    ids = simulation.get_holder("person_id")
+    base = ids.get_array(first, branch)
+    for payment, weeks in WEEKS.items():
+        later_weeks = any(
+            when != first
+            for name in weeks
+            for when in simulation.get_holder(name).get_input_periods(branch)
+        )
+        names = (
+            payment,
+            *weeks,
+            payment + "_average_weekly_earnings",
+            payment + "_continuous_employment",
+            payment + "_qualifying_year",
+            payment + "_weeks",
+        )
+        for name in names:
+            if name not in simulation.input_variables:
+                continue
+            holder = simulation.get_holder(name)
+            periods = holder.get_input_periods(branch)
+            if not (name == payment and later_weeks) and not any(
+                when != first for when in periods
+            ):
+                continue
+            simulation.input_variables.remove(name)
+            for when in periods:
+                values = holder.get_array(when, branch)
+                if when != first and when in ids.get_input_periods(branch):
+                    rows = identifier_positions(ids.get_array(when, branch), base)
+                    values = np.where(
+                        rows >= 0, values[rows], holder.variable.default_value
+                    )
+                pending.append((name, when, values))
