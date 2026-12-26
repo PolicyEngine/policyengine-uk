@@ -10,7 +10,7 @@ class esa_contrib_assessed_conditions_met(Variable):
         "style) award: the National Insurance contributions, limited "
         "capability for work, being under State Pension age and a claim. The "
         "model does not test them. A pension that reduces the award to nil "
-        "does not change the answer: the person is still entitled."
+        "does not change entitlement. A missing or false answer keeps the report."
     )
     definition_period = YEAR
     default_value = False

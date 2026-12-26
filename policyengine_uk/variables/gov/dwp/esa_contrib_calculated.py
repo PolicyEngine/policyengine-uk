@@ -9,7 +9,7 @@ class esa_contrib_calculated(Variable):
         "Contributory Employment and Support Allowance worked out from entered facts"
     )
     documentation = (
-        "The weekly award for each group times the weeks entered for it, up "
+        "For a complete year, the weekly rate times weeks in each phase, up "
         "to 52 in all. After the assessment phase everyone gets the main "
         "rate, and people in the support group get the support component. "
         "Before April 2017 the work-related activity group had its own "

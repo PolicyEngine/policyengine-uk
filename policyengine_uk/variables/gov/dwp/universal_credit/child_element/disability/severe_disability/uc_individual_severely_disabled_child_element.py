@@ -1,5 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.assessed_esa_award import partial_esa_weeks
 
 
 class uc_individual_severely_disabled_child_element(Variable):
@@ -16,5 +15,4 @@ class uc_individual_severely_disabled_child_element(Variable):
         child = person(
             "is_child_or_qualifying_young_person_for_universal_credit", period
         ) & ~person("is_uc_claimant", period)
-        share = 1 - partial_esa_weeks(person, period) / WEEKS_IN_YEAR
-        return child * p.amount * MONTHS_IN_YEAR * share
+        return (child * p.amount) * MONTHS_IN_YEAR

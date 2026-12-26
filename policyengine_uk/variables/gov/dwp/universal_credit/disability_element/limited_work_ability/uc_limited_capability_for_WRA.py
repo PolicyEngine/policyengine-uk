@@ -1,8 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.assessed_esa_award import (
-    assessed_award_weeks,
-    at_least_half_the_year,
-)
+from policyengine_uk.utils.assessed_esa_award import assessed_award_weeks
 
 
 class uc_limited_capability_for_WRA(Variable):
@@ -23,7 +20,7 @@ class uc_limited_capability_for_WRA(Variable):
         "still in the ESA assessment phase may yet be found to. The model does "
         "not infer it the other way from a reported award, whose support "
         "component is an assumption. An award worked out from entered facts "
-        "says which group the person is in, so at least 26 weeks in the "
+        "covers the whole year. Weeks in the "
         "support group in the year give it. There is then no three-month wait "
         "for the element (reg 28(5)(b)). Users can set it directly."
     )
@@ -41,4 +38,4 @@ class uc_limited_capability_for_WRA(Variable):
         support, _, _ = assessed_award_weeks(person, period)
         return (
             person("is_disabled_for_benefits", period) & ~esa_without_support_component
-        ) | at_least_half_the_year(support)
+        ) | (support > 0)

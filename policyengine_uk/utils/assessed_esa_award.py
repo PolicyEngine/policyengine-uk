@@ -1,8 +1,7 @@
 """The weeks of a contributory Employment and Support Allowance award worked
 out from entered facts (``esa_contrib_use_assessed_award``)."""
 
-import numpy as np
-from policyengine_core.model_api import WEEKS_IN_YEAR, max_, min_
+from policyengine_core.model_api import WEEKS_IN_YEAR, min_
 
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
@@ -16,9 +15,15 @@ def assessed_award_weeks(person, period):
     are: it changes the amount payable, not the entitlement or the decision on
     limited capability for work (Welfare Reform Act 2007 ss. 1(2) and 2(1)(c)).
     """
+    if period.start.year < 2015:
+        return (person.empty_array(),) * 3
+
     has_award = person("esa_contrib_use_assessed_award", period) & person(
         "esa_contrib_assessed_conditions_met", period
     )
+
+    if not has_award.any():
+        return (person.empty_array(),) * 3
 
     def entered(group):
         # The engine carries an input into later years that have none, and an
@@ -27,55 +32,32 @@ def assessed_award_weeks(person, period):
         weeks = person(name, period)
         if not is_supplied_input(person, name, period, weeks):
             return person.empty_array()
-        return has_award * max_(weeks, 0)
+        return weeks
 
-    # A year holds 52 whole weeks: keep the later groups' weeks first.
-    support = min_(entered("support_group"), WEEKS_IN_YEAR)
-    work_related = min_(entered("work_related_group"), WEEKS_IN_YEAR - support)
-    assessment = min_(
-        entered("assessment_phase"), WEEKS_IN_YEAR - support - work_related
-    )
-    return support, work_related, assessment
-
-
-def at_least_half_the_year(weeks):
-    """Whether a yes-or-no answer for the whole year is nearer the truth as
-    yes, given the weeks for which it is known to hold."""
-    return weeks >= WEEKS_IN_YEAR / 2
-
-
-def esa_receipt_weeks(person, period):
-    """A positive report has no dates. An assessed award has a duration."""
-    paid = person("esa_contrib_reported_or_calculated", period) > 0
-    assessed = person("esa_contrib_use_assessed_award", period)
-    return paid * np.where(
-        assessed, sum(assessed_award_weeks(person, period)), WEEKS_IN_YEAR
-    )
-
-
-def partial_esa_weeks(person, period):
-    # Full-year exclusions already enter the qualifying young person tests.
-    weeks = esa_receipt_weeks(person, period)
-    age = person("age", period)
-    return weeks * (weeks < WEEKS_IN_YEAR) * (age >= 16) * (age < 20)
-
-
-def child_rate_weeks(person, period, index, limit=1):
-    """Weeks in the first 'limit' places, allowing younger siblings to move up.
-
-    Without dates, assume siblings' ESA spells start together. Re-rank only
-    at the end of each distinct spell, preserving the scheme's tie breaks.
-    """
-    included = index > 0
-    excluded = partial_esa_weeks(person, period) * included
-    weeks = (included & (index <= limit)) * WEEKS_IN_YEAR
-    start = 0
-    for end in np.unique(excluded[excluded > 0]):
-        present = included & (excluded < end)
-        rank = person.get_rank(person.benunit, index, condition=present) + 1
-        # Replace the original order for this interval.
-        weeks = weeks + (end - start) * (
-            (present & (rank <= limit)).astype(int) - (included & (index <= limit))
+    support = entered("support_group")
+    work = entered("work_related_group")
+    assessment = entered("assessment_phase")
+    # Only one main-phase group can follow assessment. Extra weeks in
+    # the final phase are clipped, never reassigned between groups.
+    one_group = ((support > 0) & (work == 0)) | ((work > 0) & (support == 0))
+    main = support + work
+    full = ((support == 0) & (work == 0) & (assessment >= WEEKS_IN_YEAR)) | (
+        one_group
+        & (
+            ((assessment == 0) & (main >= WEEKS_IN_YEAR))
+            | ((assessment == 13) & (main >= WEEKS_IN_YEAR - 13))
         )
-        start = end
-    return weeks
+    )
+    # A single rate cannot displace a report covering a birthday, a
+    # pension change, or the 2017 transition and savings provisions.
+    age = person("age", period)
+    ambiguous = (
+        ((assessment > 0) & ((age == 24) | (age == 25)))
+        | ((work > 0) & (period.start.year >= 2017))
+        | (person("esa_contrib_assessed_weekly_pension", period) > 0)
+        | (person("private_pension_income", period) > 0)
+    )
+    use = has_award & full & ~(ambiguous & (person("esa_contrib_reported", period) > 0))
+    assessment = min_(assessment, WEEKS_IN_YEAR)
+    remaining = WEEKS_IN_YEAR - assessment
+    return use * min_(support, remaining), use * min_(work, remaining), use * assessment

@@ -1,5 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.assessed_esa_award import child_rate_weeks, partial_esa_weeks
 
 
 class child_benefit_respective_amount(Variable):
@@ -23,11 +22,7 @@ class child_benefit_respective_amount(Variable):
             eligible &= (
                 person.benunit.sum(person("basic_income", period.this_year)) == 0
             )
-        index = person("child_benefit_child_index", period.this_year)
+        is_eldest = person("child_benefit_child_index", period.this_year) == 1
         child_benefit = parameters(period).gov.hmrc.child_benefit.amount
-        weeks = WEEKS_IN_YEAR - partial_esa_weeks(person, period.this_year)
-        first = child_rate_weeks(person, period.this_year, index)
-        amount = (
-            first * child_benefit.eldest + (weeks - first) * child_benefit.additional
-        )
-        return eligible * amount / MONTHS_IN_YEAR
+        amount = where(is_eldest, child_benefit.eldest, child_benefit.additional)
+        return eligible * amount * WEEKS_IN_YEAR / MONTHS_IN_YEAR

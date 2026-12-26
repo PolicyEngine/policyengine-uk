@@ -94,20 +94,22 @@ def test_rates_of_each_group(year):
         year,
         claimant(support=52),
         claimant(work_related=52),
-        claimant(assessment=13),
-        # In 2017 put the work-related weeks on or after 23 June.
-        claimant(assessment=13, age=24),
-        claimant(assessment=13, age=25),
-        claimant(support=10, work_related=5, assessment=13, age=20),
+        # Compare the phase rates over complete years.
+        claimant(assessment=52),
+        claimant(assessment=52, age=24),
+        claimant(assessment=52, age=25),
+        claimant(support=39, assessment=13, age=20),
+        claimant(work_related=39, assessment=13, age=20),
     )
     assert awards == pytest.approx(
         [
             52 * (main + support),
             52 * (main + work_related),
-            13 * main,
-            13 * young,
-            13 * main,
-            10 * (main + support) + 5 * (main + work_related) + 13 * young,
+            52 * main,
+            52 * young,
+            52 * main,
+            39 * (main + support) + 13 * young,
+            39 * (main + work_related) + 13 * young,
         ],
         abs=0.01,
     )
@@ -117,16 +119,15 @@ def test_pension_at_and_around_the_limits():
     awards = award(
         2025,
         *[
-            claimant(work_related=1, pension=pension)
+            # Use a full year to isolate the pension deduction.
+            claimant(work_related=52, pension=pension)
             # £85 takes nothing off. A penny more would take off half a penny,
             # which is left out. £86.01 takes off 50p, not 50.5p. £269.10 takes
             # off all £92.05, and more can't make the award negative.
             for pension in (-100, 0, 85, 85.01, 85.02, 86.01, 269.10, 1_000)
         ],
     )
-    assert awards == pytest.approx(
-        [92.05, 92.05, 92.05, 92.05, 92.04, 91.55, 0, 0], abs=0.001
-    )
+    assert awards == pytest.approx([4786.60] * 4 + [4786.08, 4760.60, 0, 0], abs=0.01)
 
 
 def test_weeks_are_whole_years_at_most():
@@ -139,7 +140,9 @@ def test_weeks_are_whole_years_at_most():
         claimant(support=52, esa_contrib_assessed_conditions_met=False),
     )
     assert awards == pytest.approx(
-        [52 * 140.55, 40 * 140.55 + 12 * 92.05, 0, 0, 0], abs=0.01
+        # Three overlapping phases cannot describe a year.
+        [52 * 140.55, 0, 0, 0, 0],
+        abs=0.01,
     )
 
 
@@ -147,11 +150,12 @@ def test_reported_award_is_the_default_and_never_added():
     awards = award(
         2025,
         {"age": 50, "esa_contrib_reported": 4_000},
-        claimant(support=10, esa_contrib_reported=4_000),
+        # Only a full year replaces the report.
+        claimant(support=52, esa_contrib_reported=4_000),
         # Facts without the switch change nothing.
         claimant(support=10, esa_contrib_use_assessed_award=False),
     )
-    assert awards == pytest.approx([4_000, 1_405.50, 0], abs=0.01)
+    assert awards == pytest.approx([4_000, 7_308.60, 0], abs=0.01)
 
 
 def test_income_tax_and_universal_credit_count_the_award():
@@ -199,12 +203,13 @@ def test_a_worked_out_award_acts_as_the_same_reported_one():
         np.testing.assert_allclose(worked_out, reported, atol=0.05)
 
 
-def test_weeks_are_paid_only_in_their_own_year():
-    simulation = simulate(2025, [("ENGLAND", [[claimant(support=30)]])])
-    assert simulation.calculate("esa_contrib", 2025)[0] == pytest.approx(
-        30 * 140.55, abs=0.01
-    )
-    assert simulation.calculate("esa_contrib", 2026)[0] == 0
+@pytest.mark.parametrize("switch", [False, True])
+def test_partial_weeks_keep_main_in_both_years(switch):
+    # Neither a short award nor carried weeks cover a year.
+    person = claimant(support=30, esa_contrib_use_assessed_award=switch)
+    simulation = simulate(2025, [("ENGLAND", [[person]])])
+    for year in (2025, 2026):
+        assert simulation.calculate("esa_contrib", year)[0] == 0
 
 
 def test_a_neighbour_who_uses_it_changes_nothing_else():
@@ -227,26 +232,25 @@ def test_a_reform_of_the_support_component():
 COUNCIL_TENANT = {"rent": 12_000, "tenure_type": "RENT_FROM_COUNCIL"}
 
 
-def test_known_annual_cap_exemption_for_one_support_week():
+@pytest.mark.parametrize("switch", [False, True])
+def test_one_week_keeps_main_london_cap(switch):
+    # One week cannot exempt the whole year from the cap.
+    person = claimant(1, esa_contrib_use_assessed_award=switch)
     sim = simulate(
         2025,
-        [("ENGLAND", [[claimant(1)]])],
+        [("ENGLAND", [[person]])],
         home_inputs={**COUNCIL_TENANT, "region": "LONDON", "rent": 24_000},
     )
-    # UC regs 36, 80A and 83. The annual model lifts the cap all year
-    # and gives no LCWRA element. One exempt month would give about £18,236.
-    annual = 24_000 + 12 * 400.14 - 140.55
-    assert sim.calculate("universal_credit", 2025).tolist() == pytest.approx(
-        [annual], abs=0.01
+    assert sim.calculate("universal_credit", 2025)[0] == pytest.approx(16967, abs=0.01)
+
+
+@pytest.mark.parametrize("switch", [False, True])
+def test_under_25_before_23_june_2017_keeps_main(switch):
+    # Ten weeks do not establish the rate across the June transition.
+    person = claimant(
+        age=24, assessment=5, work_related=5, esa_contrib_use_assessed_award=switch
     )
-
-
-def test_known_under_25_gap_before_23_june_2017():
-    # Unprotected claim, 10 April to 18 June after eight weeks of extended
-    # sickness on JSA (reg 5(4)(b)). SI 2017/581 reg 8 was not yet in force.
-    statutory = 10 * 57.90
-    [annual_model] = award(2017, claimant(age=24, assessment=5, work_related=5))
-    assert annual_model - statutory == pytest.approx(5 * (73.10 - 57.90), abs=0.01)
+    assert award(2017, person) == [0]
 
 
 @pytest.mark.parametrize(
@@ -289,18 +293,30 @@ def test_pension_for_esa_and_annual_pension_for_uc():
 
 
 @pytest.mark.parametrize("year, eldest", [(2025, 26.05), (2026, 27.05)])
-def test_young_person_award_weeks(year, eldest):
+@pytest.mark.parametrize("switch", [False, True])
+def test_partial_young_person_award_keeps_main(year, eldest, switch):
+    # Only the full-year calculation or a positive report excludes the child.
     parent = {"age": 50, "is_parent": True}
     student = {"age": 18, "current_education": "POST_SECONDARY"}
     homes = [
-        ("ENGLAND", [[parent, claimant(work_related=w, **student)]])
+        (
+            "ENGLAND",
+            [
+                [
+                    parent,
+                    claimant(
+                        work_related=w, esa_contrib_use_assessed_award=switch, **student
+                    ),
+                ]
+            ],
+        )
         for w in (1, 51, 52)
     ]
     homes.append(("ENGLAND", [[parent, {**student, "esa_contrib_reported": 100}]]))
     sim = simulate(year, homes)
     # SI 2006/223 reg 8 and SI 2006/965 reg 2. A report has no duration.
     assert sim.calculate("child_benefit", year).tolist() == pytest.approx(
-        [51 * eldest, eldest, 0, 0], abs=0.01
+        [52 * eldest, 52 * eldest, 0 if switch else 52 * eldest, 0], abs=0.01
     )
 
 
@@ -311,7 +327,9 @@ def test_young_person_award_weeks(year, eldest):
         ("child_minimum_guarantee_addition", 78.10 * 52),
     ],
 )
-def test_young_person_child_additions(amount, annual):
+@pytest.mark.parametrize("switch", [False, True])
+def test_partial_year_keeps_main_child_additions(amount, annual, switch):
+    # No child addition is prorated for an incomplete year.
     homes = [
         (
             "ENGLAND",
@@ -322,7 +340,10 @@ def test_young_person_child_additions(amount, annual):
                         "is_parent": True,
                     },
                     claimant(
-                        work_related=w, age=18, current_education="POST_SECONDARY"
+                        work_related=w,
+                        esa_contrib_use_assessed_award=switch,
+                        age=18,
+                        current_education="POST_SECONDARY",
                     ),
                 ]
             ],
@@ -331,19 +352,26 @@ def test_young_person_child_additions(amount, annual):
     ]
     sim = simulate(2025, homes)
     assert sim.calculate(amount, 2025).tolist() == pytest.approx(
-        [annual * 51 / 52, annual / 52, 0], abs=0.01
+        [annual, annual, 0 if switch else annual], abs=0.01
     )
 
 
-def test_younger_child_gets_first_rate_during_older_siblings_award():
+@pytest.mark.parametrize("switch", [False, True])
+def test_younger_child_keeps_main_rate_for_partial_year(switch):
+    # A short award cannot change sibling order.
     family = [
         {"age": 50, "is_parent": True},
-        claimant(work_related=13, age=18, current_education="POST_SECONDARY"),
+        claimant(
+            work_related=13,
+            esa_contrib_use_assessed_award=switch,
+            age=18,
+            current_education="POST_SECONDARY",
+        ),
         {"age": 12},
     ]
     sim = simulate(2025, [("ENGLAND", [family])])
     assert sim.calculate("child_benefit", 2025).tolist() == pytest.approx(
-        [52 * 26.05 + 39 * 17.25], abs=0.01
+        [52 * 26.05 + 52 * 17.25], abs=0.01
     )
 
 
@@ -470,18 +498,21 @@ def test_a_nil_award_still_says_which_group_the_person_is_in():
 
 
 def test_universal_credit_has_the_lower_health_element_for_the_work_group():
-    # 2015-16: £126.11 a month. The annual model gives a whole year's element,
-    # or none, so the group must hold for at least half of the 52 weeks.
+    # Exercise the lower element with complete years in the work group.
     homes = [
         ("SCOTLAND", [[claimant(age=35, **facts)]])
         for facts in (
-            {"work_related": 39},
-            {"work_related": 39, "is_disabled_for_benefits": True},
-            {"work_related": 26},
+            {"work_related": 52},
+            {"work_related": 52, "is_disabled_for_benefits": True},
+            {"work_related": 39, "assessment": 13},
             {"work_related": 25},
-            {"work_related": 25, "support": 1},
+            {"work_related": 40, "assessment": 13},
             {"assessment": 52},
-            {"work_related": 39, "esa_contrib_assessed_conditions_met": False},
+            {
+                "work_related": 39,
+                "assessment": 13,
+                "esa_contrib_assessed_conditions_met": False,
+            },
         )
     ]
     simulation = simulate(2015, homes, home_inputs=COUNCIL_TENANT)
@@ -489,9 +520,9 @@ def test_universal_credit_has_the_lower_health_element_for_the_work_group():
     assert simulation.calculate("uc_LCW_element", 2015).tolist() == pytest.approx(
         [element, element, element, 0, element, 0, 0], abs=0.01
     )
-    # The award is 39 x (£73.10 + £29.05) = £3,983.85 and comes off in full.
+    # The award is 52 x (£73.10 + £29.05) = £5,311.80 and comes off in full.
     assert simulation.calculate("universal_credit", 2015).tolist()[:2] == (
-        pytest.approx([13_343.31, 13_343.31], abs=0.02)
+        pytest.approx([12_015.36, 12_015.36], abs=0.01)
     )
 
 
@@ -501,9 +532,10 @@ def test_universal_credit_has_the_higher_health_element_for_the_support_group():
         ("ENGLAND", [[claimant(age=35, **facts)]])
         for facts in (
             {"support": 52},
-            {"support": 26},
+            # Assessment plus one group must cover the year.
+            {"assessment": 13, "support": 39},
             {"support": 25},
-            {"support": 25, "work_related": 27},
+            {"work_related": 52},
         )
     ]
     simulation = simulate(2025, homes)
@@ -511,7 +543,7 @@ def test_universal_credit_has_the_higher_health_element_for_the_support_group():
     assert simulation.calculate("uc_LCWRA_element", 2025).tolist() == pytest.approx(
         [element, element, 0, 0], abs=0.01
     )
-    # At least 26 weeks in the two groups give limited capability for work.
+    # Either main group establishes limited capability for work.
     assert simulation.calculate("uc_limited_capability_for_work", 2025).tolist() == [
         True,
         True,
@@ -523,7 +555,8 @@ def test_universal_credit_has_the_higher_health_element_for_the_support_group():
 @pytest.mark.parametrize(
     "year, facts, override",
     [
-        (2015, {"work_related": 39}, "uc_limited_capability_for_work"),
+        # Enter a complete year so the override has an element to remove.
+        (2015, {"work_related": 52}, "uc_limited_capability_for_work"),
         (2025, {"support": 52}, "uc_limited_capability_for_WRA"),
         # A claimant still in the three-month wait for the element.
         (2025, {"support": 52}, "uc_LCWRA_element"),
@@ -565,9 +598,10 @@ def test_childcare_help_counts_a_nil_award(nation, condition, year):
     # a pension leaves any of it payable.
     child = {"age": 3}
     worker = {"age": 45, "employment_income": 30_000, "in_work": True}
+    # Both the paid and nil awards must cover the year.
     others = (
-        with_pension(200, work_related=20),
-        with_pension(400, work_related=20),
+        with_pension(200, work_related=52),
+        with_pension(400, work_related=52),
         with_pension(400),
     )
     simulation = simulate(
@@ -576,3 +610,134 @@ def test_childcare_help_counts_a_nil_award(nation, condition, year):
     award = simulation.calculate("esa_contrib", year)[::3]
     assert (award > 0).tolist() == [True, False, False]
     assert simulation.calculate(condition, year)[::3].tolist() == [True, True, False]
+
+
+@pytest.mark.parametrize(
+    "year, facts, rent, region, expected",
+    [
+        (2020, claimant(1), 26_400, "LONDON", 15_410),
+        (2026, claimant(26), 26_400, "LONDON", 16_967),
+        (2025, claimant(26, employment_income=3900), 21_500, "NORTH_EAST", 14_753),
+        (2025, claimant(1), 24_000, "NORTH_EAST", 14_753),
+        (2025, with_pension(5.54, support=22, age=23), 0, "NORTH_EAST", 3515.68),
+        (2025, with_pension(67.52, assessment=13, age=43), 0, "NORTH_EAST", 1290.64),
+        (2025, with_pension(75.39, work_related=12, age=32), 0, "NORTH_EAST", 881.40),
+    ],
+)
+def test_partial_year_keeps_uc(year, facts, rent, region, expected):
+    sim = simulate(
+        year,
+        [("ENGLAND", [[facts]])],
+        home_inputs={**COUNCIL_TENANT, "rent": rent, "region": region},
+    )
+    assert sim.calculate("universal_credit", year)[0] == pytest.approx(
+        expected, abs=0.01
+    )
+
+
+@pytest.mark.parametrize(
+    "age, weeks, name, amount",
+    [
+        (50, 4, "universal_credit", 14820.12),
+        (70, 4, "pension_credit", 21804.64),
+        (50, 1, "child_benefit", 1354.60),
+    ],
+)
+def test_mixed_groups_keep_child_amounts(age, weeks, name, amount):
+    student = claimant(
+        support=weeks,
+        work_related=52 - weeks,
+        pension=270,
+        age=18,
+        current_education="POST_SECONDARY",
+        pip_dl_category="ENHANCED",
+    )
+    family = [{"age": age, "is_parent": True}, student]
+    sim = simulate(2025, [("ENGLAND", [family])])
+    assert sim.calculate(name, 2025)[0] == pytest.approx(amount, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "year, person, report",
+    [
+        (2017, claimant(work_related=30), 3064.50),
+        (2017, claimant(assessment=5, work_related=4, age=23), 521.10),
+        (2017, claimant(work_related=52), 52 * 102.15),
+        (2025, claimant(assessment=13, age=25), 947.70),
+        (2025, claimant(assessment=13, support=39, age=25), 947.70 + 39 * 140.55),
+        (2025, claimant(52, pension=185, private_pension_income=7020), 6008.60),
+        (2025, claimant(assessment=13, work_related=10), 4744.30),
+    ],
+)
+def test_report_survives_ambiguous_facts(year, person, report):
+    [paid] = award(year, {**person, "esa_contrib_reported": report})
+    assert paid == pytest.approx(report, abs=0.01)
+
+
+def test_assessment_requires_39_more_weeks_in_one_group():
+    # The final phase can be capped, but cannot be made up from two groups.
+    people = [
+        claimant(assessment=13, support=w, esa_contrib_reported=100)
+        for w in (38, 39, 40)
+    ]
+    people.append(
+        claimant(assessment=13, support=38, work_related=1, esa_contrib_reported=100)
+    )
+    annual = 13 * 92.05 + 39 * 140.55
+    assert award(2025, *people) == pytest.approx([100, annual, annual, 100], abs=0.01)
+
+
+def test_missing_conditions_keep_report():
+    person = claimant(52, esa_contrib_reported=7308.60)
+    del person["esa_contrib_assessed_conditions_met"]
+    assert award(2025, person) == pytest.approx([7308.60], abs=0.01)
+
+
+def test_changed_pension_keeps_taxable_report():
+    person = claimant(
+        52, pension=185, private_pension_income=7020, esa_contrib_reported=6008.60
+    )
+    sim = simulate(2025, [("ENGLAND", [[person]])])
+    assert sim.calculate("income_tax", 2025)[0] == pytest.approx(91.72, abs=0.01)
+
+
+def test_partial_year_keeps_income_support():
+    parent = claimant(work_related=1, is_parent=True, income_support_reported=100)
+    sim = simulate(
+        2025,
+        [("ENGLAND", [[parent, {"age": 2}]])],
+        family_inputs={"would_claim_uc": False},
+    )
+    assert sim.calculate("income_support", 2025)[0] == pytest.approx(4786.60, abs=0.01)
+
+
+def test_incomplete_hospital_year_keeps_housing_benefit():
+    patient = with_pension(
+        400, support=51, age=55, housing_benefit_reported=1, **{IN_HOSPITAL: True}
+    )
+    homes = [
+        ("SCOTLAND", [[{**patient, "esa_contrib_use_assessed_award": switch}]])
+        for switch in (True, False)
+    ]
+    sim = simulate(
+        2026, homes, family_inputs={"would_claim_uc": False}, home_inputs=COUNCIL_TENANT
+    )
+    on, off = sim.calculate("housing_benefit", 2026)
+    assert on == off
+
+
+def test_partial_year_keeps_heating_payment():
+    sim = simulate(2025, [("SCOTLAND", [[claimant(26)]])])
+    assert sim.calculate("winter_heating_payment", 2025)[0] == 0
+
+
+def test_partial_year_keeps_childcare():
+    family = [
+        claimant(work_related=1, in_work=True, employment_income=30000),
+        {"age": 45, "esa_contrib_reported": 4000},
+        {"age": 3, "childcare_expenses": 4600},
+    ]
+    sim = simulate(2019, [("ENGLAND", [family])])
+    assert sum(sim.calculate("tax_free_childcare", 2019)) == pytest.approx(
+        920, abs=0.01
+    )

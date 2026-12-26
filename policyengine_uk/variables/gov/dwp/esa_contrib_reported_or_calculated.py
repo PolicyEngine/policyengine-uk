@@ -7,7 +7,7 @@ class esa_contrib_reported_or_calculated(Variable):
     label = "Contributory Employment and Support Allowance, reported or worked out"
     documentation = (
         "The reported award by default, or the award worked out from entered "
-        "facts when esa_contrib_use_assessed_award is true. The model never "
+        "facts for a complete, unambiguous year. The model never "
         "adds the two. esa_contrib is this amount unless a user enters it "
         "directly."
     )
@@ -17,7 +17,7 @@ class esa_contrib_reported_or_calculated(Variable):
 
     def formula(person, period, parameters):
         return where(
-            person("esa_contrib_use_assessed_award", period),
+            person("has_assessed_esa_contrib_award", period),
             person("esa_contrib_calculated", period),
             person("esa_contrib_reported", period),
         )
