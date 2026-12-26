@@ -97,43 +97,68 @@ benefits. A selected carer whose overlapping benefit removes the payment
 still retains the underlying entitlement.
 
 The couple jointly elect which of them has the entitlement; the Secretary of
-State decides only where they don't. The data don't record the election, so
-the model takes the one that gives the larger award: of the otherwise eligible
-partners, the one whose candidate award is larger has the entitlement. The
-model's own awards differ only under the Budget 2026 Carer's Allowance
-earnings taper; everywhere else each eligible partner has the same rate. An
-award that an input supplies can differ in any year, and the election then
-follows it. Where the awards are equal, the model prefers a reported
-recipient. It then applies these preferences among the remaining candidates.
+State decides only where they don't. The data don't record the election. The
+model assumes that a couple knows its best choice. It works out the couple's
+taxes and benefits twice, once with each partner as the carer, and keeps the
+larger total (`is_elected_couple_carer`). It does so in two cases:
 
-1. Prefer the partner without limited capability for work and work-related
-   activity (LCWRA) if electing them gives them the carer element in a paid
-   Universal Credit award. A claim with a nil award does not qualify.
-2. Prefer a stated benefit-unit head. If the family has a child who could
-   receive extended hours in England or the Childcare Offer for Wales and
-   only the head meets the earnings threshold, prefer the other partner.
-3. Prefer the elder. At the same age, apply the childcare earnings preference
-   again where a child could qualify.
-4. Prefer a partner whose overlapping benefits leave some payment. Then
-   prefer lower earnings, fewer hours worked and the household head, in
-   that order. Listing order resolves any remaining tie.
+- both partners could have the benefit;
+- from 2016-17, one could have the benefit and the other cares but could not
+  have it, because of their pay, say. The couple can then elect the other for
+  the Universal Credit carer element alone, and nobody has the benefit. The
+  model takes that choice only where Universal Credit is paid with the element.
 
-These are modelling choices. An ineligible reported recipient or head cannot
-displace an eligible partner. The caring-hours, earnings, age and take-up
-conditions stay as they are.
+How the model compares the two:
 
-In 2030-31, the year the taper starts, the model applies the election
-separately to the weeks before the taper and the weeks under it, since the law
-restricts entitlement day by day. Where the two partners have the same award
-for those weeks, the couple elect the one with the larger award over the year,
-and then the order above applies. A partner below the earnings limit has the
-full rate in both parts and the larger award over the year, so the couple
-elect them for the whole year, even where the other partner's award under the
-taper equals the full rate, as it does at a taper rate of zero. Where both
-partners earn over the limit, neither has an award before the taper, and the
-couple elect the one with the larger award under it. Either way one partner
-has the award for the year, at any taper rate of zero or more. A
-`carers_allowance_pre_couple_limit` that an input supplies carries no dates,
+- The total is the family's part of household net income. It holds every
+  benefit in `household_benefits` except public services: Universal Credit,
+  the carer benefit left after overlapping benefits, Scottish Carer
+  Supplement, contributory and income-related ESA, Pension Credit, Housing
+  Benefit, Income Support, income-based JSA, tax credits, Council Tax
+  Reduction and free childcare. Income tax, capital gains tax, student
+  loan repayments and the TV licence come off.
+- It leaves out what household net income leaves out, such as the Warm Home
+  Discount and free school meals. Free childcare counts at what the
+  government pays for it.
+- A benefit that an input reports for one eligible partner stays with that
+  partner, even where the other choice would pay more.
+- Two couples in one home each choose with the other couple's choice held at
+  the fixed order below.
+- A calculation at other pay, such as a marginal tax rate, makes the choice
+  again.
+
+The same choice decides who has the Universal Credit carer element. Where
+neither partner has the carer benefit, only free childcare for working parents
+turns on it, so the model tries both partners only where both care and a child
+is under 5.
+
+Totals within a penny of each other count as equal. A fixed order then decides:
+
+1. a reported award (`carers_allowance_reported`), then a payment that another
+   input supplies;
+2. the larger award over the year, before overlapping benefits;
+3. for the carer benefit, a stated benefit-unit head;
+4. the elder;
+5. a partner who earns too little for the extended childcare hours;
+6. lower earnings, then fewer hours worked;
+7. a stated head of the family, then of the household;
+8. the first other entered fact that differs between the two.
+
+The order in which people are listed never decides. These are modelling
+choices. To state a couple's own choice, set `is_elected_couple_carer` to true
+for one partner and false for the other. An ineligible reported recipient or
+head cannot displace an eligible partner. The caring-hours, earnings, age and
+take-up conditions stay as they are.
+
+In 2030-31, the year the taper starts, the restriction applies separately to
+the weeks before the taper and the weeks under it, since the law restricts
+entitlement day by day. The couple make one election for the year. In weeks
+when the elected partner has no award, the other partner has it. So where one
+partner earns over the limit and the other doesn't, electing the first gives
+the second the weeks before the taper. The model doesn't try a different
+election for each part of the year.
+
+A `carers_allowance_pre_couple_limit` that an input supplies carries no dates,
 so the restriction keeps one partner's award for the whole year.
 The parts of the year reach the payment as shares of the year:
 `carers_allowance_pre_overlap` is the amount from
@@ -163,14 +188,18 @@ amount to the whole-year treatment. The model treats less than half a penny
 for the year, which in practice is floating-point residue where an
 overlapping benefit equals the award, as nil, and pays a penny.
 
-The election compares awards before overlapping benefits, so it doesn't always
-maximise what the couple receive: it can choose a partner whose overlapping
-benefits reduce CA or CSP to zero, where choosing the other partner would pay
-something. If education transfers that award to a partner without an
-overlapping benefit, both CSP paid and Scottish Carer Supplement can rise.
-For example, in 2026-27, £4,500 of contributory ESA wipes out the first
-partner's £4,495.40 CSP. The other partner gets £4,495.40 plus £608.40
-supplement after transfer. The couple's pre-overlap amount stays the same.
+An overlapping benefit can leave the elected partner no payment, and the
+couple can still have more. In 2026-27, take a disabled head of 60 and a
+partner of 70 with a State Pension of £11,500. If they elect the partner,
+their Universal Credit can include both the head's LCWRA element and the
+partner's carer element, but the State Pension cancels the partner's £4,495.40.
+With a private pension of £4,000 as well, Universal Credit would come to only
+£173. So the couple elect the head and have £19,781.40, not £15,459.32.
+
+Giving up the benefit can also leave a couple with more. Universal Credit falls
+by the whole of the benefit. So where the one partner who could have it gets
+the LCWRA element, and so can't have the carer element, the couple gain the
+carer element, £2,512.08 in 2026-27, by electing the other.
 
 The existing same-person default remains: two qualifying reported awards, or
 awards that caring hours and take-up cannot explain, indicate different care
@@ -183,8 +212,7 @@ counts as an award here. One that earnings, age or a supplied input ends does
 not, whatever the education input says.
 Where the partners care for the same person and the bar applies to one of them,
 the couple's one award can go to the other. It does not where an input gives the
-barred partner a carer benefit: the model then picks between the partners as if
-there were no bar.
+barred partner a carer benefit: the one entitlement then stays with them.
 A cached calculation is not treated as a supplied award. Where relationships
 are known, supply the same-person flag and claimant/partner flags explicitly.
 
@@ -195,13 +223,12 @@ still uses caring hours or reported receipt as a proxy for the cared-for
 person's qualifying conditions, unless `cares_for_severely_disabled_person` is
 false, which stops caring hours from qualifying.
 
-When education transfers the same-person award, the model assumes the couple
-choose to keep the new partner's CSP entitlement before overlap. Only that
-partner can then have the UC carer element for that person. If that partner
-gets the LCWRA element, neither gets the carer element (UC Regulations 2013
+Where a partner has the carer benefit, only that partner can have the UC carer
+element for that person. If a benefit is reported for a partner who gets the
+LCWRA element, neither gets the carer element
+(UC Regulations 2013
 [regulation 29](https://www.legislation.gov.uk/uksi/2013/376/regulation/29)
 and [SSCBA 1992 section 70](https://www.legislation.gov.uk/ukpga/1992/4/section/70)).
-Outside these transfers the statutory coordination with another person's UC
-carer element is a separate limitation: the UC election can still select a
-different partner from the allowance election. Scottish Carer Supplement
-remains separate from the CSP component and follows CSP actually payable.
+This holds from 2016-17, and also where education passes the award to the other
+partner. Scottish Carer Supplement remains separate from the CSP component and
+follows CSP actually payable.
