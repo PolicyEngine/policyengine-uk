@@ -14,8 +14,8 @@ class carer_support_payment_pre_overlap(Variable):
     label = "Carer Support Payment before the overlapping-benefit reduction"
     documentation = (
         "The same-person couple restriction is applied before overlapping "
-        "benefits, using the reported-award/head modelling convention described "
-        "in the carer benefit assumptions. "
+        "benefits, and keeps the award of the partner the couple elect "
+        "(is_elected_couple_carer). "
         "The Carer Support Payment component a carer in Scotland is entitled "
         "to before regulation 16(2) of the Carer Support Payment Regulations "
         "reduces it by an overlapping benefit. A carer whose payment is "
@@ -29,8 +29,8 @@ class carer_support_payment_pre_overlap(Variable):
         "Where education or training bars one partner "
         "(is_barred_from_carer_support_payment_by_education), the couple's one "
         "award can go to the other. It doesn't where an input says that the "
-        "barred partner has a carer benefit all the same: the model then picks "
-        "between the partners as if there were no bar."
+        "barred partner has a carer benefit all the same: the couple's one "
+        "entitlement then stays with them."
     )
     definition_period = YEAR
     unit = GBP
@@ -49,8 +49,7 @@ class carer_support_payment_pre_overlap(Variable):
         # The education bar leaves someone no candidate award, so the couple's
         # one award can pass to their partner. It can't where an input gives the
         # barred person a carer benefit (a payment, a Carer's Allowance amount
-        # or the entitlement itself): the partners then compare as they would
-        # without the bar.
+        # or the entitlement itself).
         barred_award = award_barred_by_education(person, period, parameters)
         holds_award = (barred_award > 0) & unlimited_carer_benefit_entitlement(
             person, period
