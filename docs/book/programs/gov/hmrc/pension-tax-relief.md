@@ -38,8 +38,19 @@ A net pay arrangement gives little or no relief to someone with little or no
 tax to save. From 2024-25 HMRC pays them the difference from relief at source
 (`low_earners_pension_payment`;
 [Finance Act 2004 s. 193A](https://www.legislation.gov.uk/ukpga/2004/12/section/193A)):
-on wages of £12,000 and £600 paid in, £600 × 20% = £120. It is a payment and
-not a deduction, so it doesn't change taxable income.
+on wages of £12,000 and £600 paid in, £600 × 20% = £120. In England in
+2025-26, wages of £13,000 instead save £86 of tax, leaving £34 to pay.
+The model assumes full take-up in the contribution year. HMRC pays later.
+The payment leaves taxable income, National Insurance and means tests unchanged.
+
+The comparison uses the larger tax saving with and without married couple's
+allowance and community investment tax relief. Include the latter in
+`other_tax_credits` and identify its share in `community_investment_tax_relief`.
+Both calculations include the claimant's or partner's Child Benefit charge,
+the winter fuel payment charge and the annual allowance charge. The pension
+excess stays fixed but its tax rate can change. Step 3 includes the saving
+on that charge when section 192(4) increases the rate limits. The model
+applies this step to England and Northern Ireland only.
 
 So someone with no earnings who makes a £3,600 gross contribution to a
 personal pension gets a £3,600 `pension_contributions_relief`, while the same

@@ -71,8 +71,8 @@ def tax_after_reductions(person, period, excluded=()):
 
 
 def tax_measures(person, period):
-    """Income tax after Step 6, as it is and without the married couple's
-    allowance (s. 193A(2)(a) and (b)), and the income that sets the charges."""
+    """Tax with and without the s. 193A(2)(b) reductions, including the
+    annual allowance charge, and the inputs to the benefit charges."""
     # ITEPA 2003 s. 681B compares the claimant and partner only.
     # As in is_higher_earner, ties go to the reported recipient first.
     adjusted = person("adjusted_net_income", period)
@@ -299,8 +299,9 @@ class low_earners_pension_payment(Variable):
         "than relief at source would have given (FA 2004 s. 193A). It is the "
         "basic rate on the relieved contributions, less the income tax they "
         "saved. The tax saved is the higher of the actual figure and the "
-        "figure without the married couple's allowance (s. 193A(2)), each "
-        "with the charges on Child Benefit and winter fuel payments. For "
+        "figure without the married couple's allowance and community "
+        "investment tax relief (s. 193A(2)). Both include the annual "
+        "allowance, Child Benefit and winter fuel payment charges. For "
         "someone taxed at the higher or additional rate, relief at source "
         "also includes the tax saved by raising their rate limits (Step 3; "
         "s. 192(4) names neither the savings higher rate nor the dividend "
@@ -310,8 +311,8 @@ class low_earners_pension_payment(Variable):
         "elected without the relief (ITA 2007 s. 55C(1)(c)). The payment is "
         "not taxable and does not count for benefits. HMRC pays it after the tax year; the model counts it "
         "in the year of the contributions, and assumes that everyone claims "
-        "it. Community investment tax relief, which s. 193A(2)(b)(ii) also "
-        "leaves out, is not separate from other_tax_credits."
+        "it. Identify the community investment part of other_tax_credits "
+        "in community_investment_tax_relief."
     )
     definition_period = YEAR
     unit = GBP
