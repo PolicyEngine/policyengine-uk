@@ -1558,3 +1558,23 @@
     council_tax: [2_146.76, 2_146.76, 2_146.76, 2_146.76, 2_146.76, 2_146.76]
   output:
     council_tax_reduction: [1_623.12, 1_623.12, 1_623.12, 1_623.12, 848.18, 848.18]
+
+- name: A larger payroll deduction must not compound a trading loss in Merton
+  # Paragraph 61(10) bars offset. With 785 withheld, 10,692 less 785
+  # and 260 leaves 9,647 at a loss or break-even, plus any profit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 40]
+    weekly_hours: [12, 12, 12]
+    employment_income: [10_692, 10_692, 10_692]
+    employment_income_tax_paid: [785, 785, 785]
+    self_employment_income: [-950, 0, 950]
+    would_claim_uc: [false, false, false]
+    would_claim_council_tax_reduction: [true, true, true]
+    region: [LONDON, LONDON, LONDON]
+    local_authority: [MERTON, MERTON, MERTON]
+    council_tax: [2_146.76, 2_146.76, 2_146.76]
+  output:
+    council_tax_reduction_applicable_income: [9_647, 9_647, 10_597]
+    council_tax_reduction: [1_211.08, 1_211.08, 1_021.08]
