@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.dates import add_months_to_yyyymmdd, birth_day
+from policyengine_uk.variables.gov.hmrc.tax_free_childcare._top_up import (
+    is_disabled_child_for_tax_free_childcare,
+)
 
 
 def _day(dates) -> np.ndarray:
@@ -58,9 +61,7 @@ class tax_free_childcare_child_share_of_year(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.hmrc.tax_free_childcare
         born = birth_day(person, period)
-        disabled = person("is_disabled_for_benefits", period) | person(
-            "is_blind", period
-        )
+        disabled = is_disabled_child_for_tax_free_childcare(person, period, parameters)
         last_day = _last_qualifying_day(
             born, where(disabled, p.age.disability, p.age.standard)
         )
