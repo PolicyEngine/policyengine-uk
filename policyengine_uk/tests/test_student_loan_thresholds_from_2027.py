@@ -4,6 +4,9 @@ SI 2009/470 Schedule 1A fixes the postgraduate (plan 3) threshold at £21,000.
 Plans 1 and 5, and Scotland's plan 4 (SSI 2000/110 reg. 2), rise by the RPI
 increase between the two Marches before the start of the previous tax year,
 rounded up to the nearest £5: 4.1% (March 2025 to March 2026) for April 2027.
+
+Everyone here has pay alone, so repays through payroll: a twelfth of the yearly
+figure each month, cut to a whole pound (SI 2009/470 reg. 44(3)).
 """
 
 import pytest
@@ -82,10 +85,10 @@ def test_postgraduate_borrower_on_30_000(year):
 def test_two_families_in_one_home_in_2027_28():
     """9% of income above each plan's threshold.
 
-    Plan 1: 0.09 x (30,000 - 28,005) = 179.55
-    Plan 2: 0.09 x (30,000 - 29,385) = 55.35
-    Plan 4: 0.09 x (40,000 - 35,185) = 433.35
-    Plan 5: 0.09 x (30,000 - 26,025) = 357.75
+    Plan 1: 0.09 x (30,000 - 28,005) = 179.55, so 12 x 14 = 168
+    Plan 2: 0.09 x (30,000 - 29,385) = 55.35, so 12 x 4 = 48
+    Plan 4: 0.09 x (40,000 - 35,185) = 433.35, so 12 x 36 = 432
+    Plan 5: 0.09 x (30,000 - 26,025) = 357.75, so 12 x 29 = 348
     """
     amounts = repayments(
         2027,
@@ -94,13 +97,13 @@ def test_two_families_in_one_home_in_2027_28():
         ("PLAN_4", 40_000),
         ("PLAN_5", 30_000),
     )
-    assert amounts == pytest.approx([179.55, 55.35, 433.35, 357.75], abs=0.01)
+    assert amounts == pytest.approx([168, 48, 432, 348], abs=0.01)
 
 
 @pytest.mark.parametrize("region", ["LONDON", "SCOTLAND", "WALES", "NORTHERN_IRELAND"])
 def test_plan_1_is_the_same_in_every_nation(region):
     amounts = repayments(2027, ("PLAN_1", 30_000), region=region)
-    assert amounts == pytest.approx([179.55], abs=0.01)
+    assert amounts == pytest.approx([168], abs=0.01)
 
 
 def test_nothing_is_due_at_the_threshold_or_below():
@@ -112,17 +115,18 @@ def test_nothing_is_due_at_the_threshold_or_below():
         ("POSTGRADUATE", 21_000),
         ("POSTGRADUATE", 0),
         ("PLAN_1", -5_000),
-        ("PLAN_1", 28_105),
-        ("POSTGRADUATE", 21_100),
+        ("PLAN_1", 28_405),
+        ("POSTGRADUATE", 21_200),
     )
-    # The last two are £100 over: 9% and 6% of £100.
-    assert amounts == pytest.approx([0, 0, 0, 0, 0, 0, 9, 6], abs=0.01)
+    # The last two are £400 and £200 over: £3 and £1 a month.
+    assert amounts == pytest.approx([0, 0, 0, 0, 0, 0, 36, 12], abs=0.01)
 
 
 def test_2026_27_is_unchanged():
-    """0.09 x (30,000 - 26,900) = 279 and 0.09 x (30,000 - 25,000) = 450."""
+    """0.09 x (30,000 - 26,900) = 279, £23.25 a month, and 0.09 x (30,000 -
+    25,000) = 450, £37.50 a month."""
     amounts = repayments(2026, ("PLAN_1", 30_000), ("PLAN_5", 30_000))
-    assert amounts == pytest.approx([279, 450], abs=0.01)
+    assert amounts == pytest.approx([276, 444], abs=0.01)
 
 
 def test_a_reform_to_the_postgraduate_threshold():
