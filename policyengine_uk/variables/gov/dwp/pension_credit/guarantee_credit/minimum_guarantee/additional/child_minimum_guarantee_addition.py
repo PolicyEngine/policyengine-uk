@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.assessed_esa_award import child_rate_weeks, partial_esa_weeks
 from policyengine_uk.utils.dates import birth_day
 
 
@@ -34,9 +35,9 @@ class child_minimum_guarantee_addition(Variable):
             )
             + 1
         )
-        first_child_born_before_cutoff = (child_index == 1) & (
-            date_of_birth < gc.child.first.born_before
-        )
+        first_weeks = child_rate_weeks(
+            person, period, where(is_child_or_qualifying_young_person, child_index, -1)
+        ) * (date_of_birth < gc.child.first.born_before)
         standard_disability_benefits = gc.child.disability.eligibility
         severe_disability_benefits = gc.child.disability.severe.eligibility
         is_disabled = add(person, period, standard_disability_benefits) > 0
@@ -51,25 +52,20 @@ class child_minimum_guarantee_addition(Variable):
         ) | blind
         is_standard_disabled = is_disabled & ~is_severely_disabled
         is_not_disabled = ~is_disabled & ~is_severely_disabled
-        child_addition = where(
-            first_child_born_before_cutoff,
-            gc.child.first.addition,
-            gc.child.addition,
-        )
-        per_child_amount = (
-            select(
-                [
-                    is_child_or_qualifying_young_person & is_not_disabled,
-                    is_child_or_qualifying_young_person & is_standard_disabled,
-                    is_child_or_qualifying_young_person & is_severely_disabled,
-                ],
-                [
-                    child_addition,
-                    child_addition + gc.child.disability.addition,
-                    child_addition + gc.child.disability.severe.addition,
-                ],
-            )
-            * WEEKS_IN_YEAR
+        child_addition = gc.child.addition
+        per_child_amount = select(
+            [
+                is_child_or_qualifying_young_person & is_not_disabled,
+                is_child_or_qualifying_young_person & is_standard_disabled,
+                is_child_or_qualifying_young_person & is_severely_disabled,
+            ],
+            [
+                child_addition,
+                child_addition + gc.child.disability.addition,
+                child_addition + gc.child.disability.severe.addition,
+            ],
+        ) * (WEEKS_IN_YEAR - partial_esa_weeks(person, period)) + first_weeks * (
+            gc.child.first.addition - child_addition
         )
         # Reg 6(6)(d) applies Schedule IIA "except where paragraph (11)
         # applies", which is "the case of a person who is awarded, or who is
