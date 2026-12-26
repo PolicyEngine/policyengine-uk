@@ -578,3 +578,25 @@ def test_abolishing_severe_disablement_allowance_ends_its_premium():
     assert premium[0] == pytest.approx(44.85 * 52, abs=0.02)
     reformed = simulate(families, 2026, reform=abolish)
     assert reformed.calculate("disability_premium", 2026)[0] == 0
+
+
+def test_ctr_respects_replacement_disability_premium():
+    from policyengine_uk.model_api import Variable
+
+    class disability_premium(Variable):
+        def formula(benunit, period, parameters):
+            return benunit("is_single", period) * 100
+
+    class replace_premium(Reform):
+        def apply(self):
+            self.update_variable(disability_premium)
+
+    families = [
+        ([dict(age=40)], "WALES"),
+        ([dict(age=40, is_disabled_for_benefits=True), dict(age=41)], "WALES"),
+    ]
+    sim = simulate(families, 2026, reform=replace_premium)
+    assert sim.calculate("disability_premium", 2026).tolist() == [100, 0]
+    assert sim.calculate(
+        "council_tax_reduction_working_age_adult_premiums", 2026
+    ).tolist() == pytest.approx([44.85 * 52, 0], abs=0.02)

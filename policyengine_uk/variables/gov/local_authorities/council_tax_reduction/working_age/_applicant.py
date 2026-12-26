@@ -270,11 +270,13 @@ def ctr_disability_condition(benunit, period, parameters):
 
 
 def ctr_disability_premium(benunit, period, parameters):
-    """Retain an explicit premium override for the benefit unit."""
+    """Apply CTR's applicant test only to the ordinary premium formula."""
     premium = benunit("disability_premium", period)
     variable = benunit.simulation.tax_benefit_system.get_variable("disability_premium")
-    if variable.is_neutralized or stored_as_input(
-        benunit, "disability_premium", period
+    if (
+        variable.is_neutralized
+        or stored_as_input(benunit, "disability_premium", period)
+        or not getattr(variable.get_formula(period), "uses_hb_claimant_test", False)
     ):
         return premium
     p = parameters(period).gov.dwp.disability_premia

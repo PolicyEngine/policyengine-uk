@@ -33,3 +33,7 @@ class disability_premium(Variable):
         )
         weekly_amount = single_premium + couple_premium
         return weekly_amount * WEEKS_IN_YEAR * has_disabled_claimant_or_partner
+
+    # CTR substitutes its applicant test only for this formula. Reforms
+    # can replace it in place, including for just part of the timeline.
+    formula.uses_hb_claimant_test = True
