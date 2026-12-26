@@ -173,13 +173,6 @@ Childcare. More tax credits can increase the benefit cap reduction.
 For eligible Northern Ireland families, the supplementary payment replaces
 the Housing Benefit lost to the cap.
 
-The first £301 of the 2023-24 means-tested Cost of Living Payments depends
-on entitlement in the month ending 25 February 2023. The model uses annual
-2022-23 awards for that month and 2023-24 awards for the £300 and £299
-payments. With only 2023-24 inputs it holds them constant under the earlier
-rules, including any awards entered directly. Supply both years when
-circumstances changed. Annual awards cannot identify gaps within a year.
-
 ## Shared means test
 
 WTC tapers first above the lower threshold. The model uses £7,955 for

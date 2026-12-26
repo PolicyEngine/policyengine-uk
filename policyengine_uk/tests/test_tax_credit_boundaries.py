@@ -12,12 +12,9 @@ def family(
     costs=(),
     rent=0,
     hours=10,
-    history=False,
 ):
-    years = [year - 1, year] if history else [year]
-
     def annual(value):
-        return {y: value for y in years}
+        return {year: value}
 
     people = {}
     for i, wage in enumerate(earnings):
@@ -33,7 +30,7 @@ def family(
         savings_interest_income=annual(interest),
     )
     for i, age in enumerate(children):
-        people[f"child{i}"] = {"age": {y: age + y - year for y in years}}
+        people[f"child{i}"] = {"age": annual(age)}
     for name, amount in costs:
         people[name]["childcare_expenses"] = annual(amount)
     return Simulation(
@@ -91,14 +88,12 @@ def test_earnings_and_interest(wages, interest, award):
     assert sum(sim.calculate("tax_free_childcare", 2024)) == (0 if award else 2000)
 
 
-@pytest.mark.parametrize("history", [True, False])
-def test_first_payment_precedes_new_award(history):
-    sim = family(2023, [10000, 16552], children=(4,), history=history)
-    if history:
-        assert sim.calculate("child_tax_credit", 2022)[0] == 0
+def test_new_award_brings_scottish_child_payment():
+    # £8.84 x 366 = £3,235.44, less 41% of £7,827 = £3,209.07. The annual
+    # rate of £3,235 leaves £25.93, below the £26 minimum.
+    sim = family(2023, [10000, 16552], children=(4,))
     assert sim.calculate("child_tax_credit", 2023)[0] == pytest.approx(26.37)
     assert sum(sim.calculate("scottish_child_payment", 2023)) == 1300
-    assert sim.calculate("cost_of_living_means_tested_payment", 2023)[0] == 300 + 299
 
 
 def test_cap_replaced_in_northern_ireland():
@@ -134,13 +129,3 @@ def test_charged_children(costs, daily):
     assert sim.calculate("WTC_childcare_element", 2024)[0] == pytest.approx(
         daily * 365 * 0.7
     )
-
-
-@pytest.mark.parametrize(
-    "previous,current,expected", [(26, 0, 301), (0, 26, 599), (26, 26, 900), (0, 0, 0)]
-)
-def test_payment_qualifying_years(previous, current, expected):
-    sim = family(2023, [10000, 16552], history=True)
-    for year, amount in [(2022, previous), (2023, current)]:
-        sim.set_input("child_tax_credit", year, [amount])
-    assert sim.calculate("cost_of_living_means_tested_payment", 2023)[0] == expected
