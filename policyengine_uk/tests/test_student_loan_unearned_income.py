@@ -117,53 +117,6 @@ def test_esa_and_incapacity_benefit_never_count():
     assert calculate(borrowers) == close([450, 450, 450, 720])
 
 
-@pytest.mark.parametrize(
-    "benefit", ["jsa_contrib_reported", "esa_contrib_reported", "incapacity_benefit"]
-)
-def test_a_benefit_below_zero_counts_as_nil(benefit):
-    """£30,000 of profit is £450, and £639 with £2,100 of dividends. A benefit of
-    -£500 neither lowers income nor brings the dividends under £2,000. Nor does it
-    make an award of Carer's Allowance, which would count."""
-    amounts = (0, 2_000, 2_000.01, 2_100)
-    borrowers = [
-        {"self_employment_income": 30_000, "dividend_income": dividends, benefit: -500}
-        for dividends in amounts
-    ]
-    assert calculate(borrowers) == close([450, 450, 630.0009, 639])
-    plan_2 = [
-        {
-            **one,
-            "student_loan_plan": "PLAN_2",
-            "in_plan_2_course_period": False,
-            benefit: value,
-        }
-        for one in borrowers
-        for value in (-500, 0)
-    ]
-    rates = calculate(plan_2, variable="plan_2_interest_rate")
-    assert (rates[::2] == rates[1::2]).all()
-
-
-@pytest.mark.parametrize("region", ["NORTH_WEST", "SCOTLAND"])
-@pytest.mark.parametrize("year", [2022, 2026])
-def test_a_benefit_below_zero_is_no_carers_award(region, year):
-    """The overlap rule took -£500 off an award of nil, which left £500."""
-    benefits = ("jsa_contrib_reported", "esa_contrib_reported")
-    borrowers = [{benefit: -500} for benefit in benefits]
-    for award in (
-        "carers_allowance",
-        "carer_support_payment",
-        "scottish_carer_supplement",
-    ):
-        assert (calculate(borrowers, year, award, region=region) == 0).all()
-
-
-def test_a_benefit_below_zero_does_not_raise_a_carers_award():
-    """£86.45 a week in 2026/27 is the most there is."""
-    carer = {"care_hours": 35, "esa_contrib_reported": -500}
-    assert calculate([carer], variable="carers_allowance") == close([86.45 * 52])
-
-
 def test_a_trading_loss_comes_off_what_is_left():
     """£30,000 less £3,000 is £180, so the £444 that payroll took stands. With
     £3,000 of interest it is 9% of £5,000."""

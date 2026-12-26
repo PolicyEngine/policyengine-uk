@@ -50,9 +50,6 @@ def tax_return_income(person, period, parameters, pence):
     never count (reg. 29(4)(d) and (g)), nor do benefits in kind (reg.
     29(4)(e)).
 
-    A benefit entered below zero counts as nil. ``net_income`` holds the negative
-    amount, so taking that amount off puts it back.
-
     Allowable deductions come off pay and benefits together (ITEPA 2003
     s. 11), so where they exceed pay, taxable employment income holds only
     part of the benefits. Taxable employment income is the pay and benefits
@@ -73,12 +70,8 @@ def tax_return_income(person, period, parameters, pence):
     )
     unearned = [person(name, period) for name in UNEARNED_INCOME]
     limit = parameters(period).gov.hmrc.student_loans.unearned_income_limit
-    over_limit = sum(max_(pence(amount), 0) for amount in unearned) > whole_pence(limit)
-    left_out = where(
-        over_limit,
-        sum(min_(amount, 0) for amount in unearned),
-        sum(unearned),
-    )
+    over_limit = sum(pence(amount) for amount in unearned) > whole_pence(limit)
+    left_out = where(over_limit, 0, sum(unearned))
     left_out += sum(person(name, period) for name in BENEFITS_NEVER_COUNTED)
     left_out += person("pension_contributions_relief", period)
     return max_(person("net_income", period) - benefits_in_income - left_out, 0)

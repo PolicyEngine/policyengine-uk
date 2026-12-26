@@ -635,3 +635,66 @@ def test_pensions_and_benefits_are_no_reason():
     ]
     assert not alone(people, 2026, FILES).any()
     assert alone(people, 2026) == close([1_344] * 5)
+
+
+@pytest.mark.parametrize(
+    "plan, last_free_year, due",
+    [
+        # 12 x £142 = 9% of a month's share of £40,000 - £21,000.
+        ("PLAN_2", 2015, 1_704),
+        # 12 x £95 = 6% of the same.
+        ("POSTGRADUATE", 2018, 1_140),
+    ],
+)
+def test_nothing_is_due_before_a_plans_first_year(plan, last_free_year, due):
+    """SI 2009/470 reg. 15(2C) as it stood in 2015 and in 2018. With job expenses
+    of £2,000 or a trade the borrower owed nothing either."""
+    person = {"employment_income": 40_000, "employment_expenses": 2_000}
+    trader = {"self_employment_income": 40_000}
+    for one in (person, trader):
+        one = {**one, "student_loan_plan": plan}
+        assert alone([one], last_free_year)[0] == 0
+        assert alone([one], last_free_year + 1)[0] > 0
+    first = alone([{**person, "student_loan_plan": plan}], last_free_year + 1)
+    assert first[0] == pytest.approx(due, abs=0.01)
+
+
+@pytest.mark.parametrize("year, limit", [(2022, 100_000), (2023, 150_000)])
+def test_a_penny_over_the_limit_on_total_income(year, limit):
+    """The parts are added in whole pence: a 32-bit sum of £150,000.01 is £150,000.
+    A pension and interest share the rest, in steps of 37 pence."""
+    pay = limit - 30_000
+    at, over = [], []
+    for step in range(60):
+        # Under £10,000 of interest, which is no reason of its own.
+        pension = round(20_001 + 0.37 * step, 2)
+        for people, extra in ((at, 0), (over, 0.01)):
+            people.append(
+                {
+                    "employment_income": pay,
+                    "private_pension_income": pension,
+                    "savings_interest_income": round(30_000 - pension + extra, 2),
+                    "student_loan_plan": "PLAN_2",
+                }
+            )
+    assert not alone(at, year, FILES).any()
+    assert alone(over, year, FILES).all()
+
+
+def test_the_borrower_a_penny_over_150_000():
+    """9% of (£150,000.01 - £27,295), not twelve deductions of £695."""
+    person = {
+        "employment_income": 120_000,
+        "private_pension_income": 20_001.02,
+        "savings_interest_income": 9_998.99,
+        "student_loan_plan": "PLAN_2",
+    }
+    assert alone([person], 2023)[0] == pytest.approx(11_043.45, abs=0.01)
+
+
+def test_equal_weekly_pay():
+    """£803.25 in each of 52 weeks: £23 a week is £1,196 (reg. 44 with a weekly
+    earnings period). In twelve equal months it is £1,188, so the P60 settles it."""
+    person = {"employment_income": 41_769, "student_loan_plan": "PLAN_2"}
+    entered = {**person, "student_loan_payroll_deductions": 1_196}
+    assert alone([person, entered], 2025).tolist() == [1_188, 1_196]

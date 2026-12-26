@@ -1,14 +1,16 @@
-"""Plan 5 student loan repayments start on 6 April 2026.
+"""Student loan repayments start on a date of each plan: Plan 5 on 6 April 2026.
 
 SI 2009/470 reg. 15(2BA), inserted by SI 2022/1335 reg. 15(9): "Despite
 paragraphs (2), (2A) and (2B), a borrower is not required to repay any part of
 a plan 5 loan on or before 5th April 2026." Reg. 15(2BB) omits (2BA) on 6 April
 2026. The model reads year Y's parameters at 30 April of Y, so the years 2015
-to 2025 carry no Plan 5 liability and 2026 onwards do.
+to 2025 carry no Plan 5 liability and 2026 onwards do. Reg. 15(2C) said the same
+of Plan 2 before 6 April 2016 and, from 2017, of postgraduate loans before 6 April
+2019.
 
 Each property draws borrowers on every plan, batched into one Simulation per
 example, and compares the model with ``reference_repayment``: the formula
-without a Plan 5 start date, which charges the plan's rate on pay above the
+without start dates, which charges the plan's rate on pay above the
 plan's threshold, in twelve monthly deductions of whole pounds (reg. 44(3)),
 capped by a positive balance.
 
@@ -18,7 +20,8 @@ Invariants:
    any income and any balance.
 2. P2: from 2026, every borrower's repayment equals the reference.
 3. P3: a borrower on any plan other than Plan 5 repays the reference amount in
-   every year from 2015.
+   every year from the plan's first: 2015, 2016 for Plan 2 and 2019 for a
+   postgraduate loan. In the years before, nothing.
 4. P4: a repayment never falls below nil and never exceeds a positive balance.
 """
 
@@ -49,6 +52,7 @@ THRESHOLD_KEYS = {
 }
 FIRST_YEAR = 2015
 PLAN_5_FIRST_YEAR = 2026
+FIRST_YEARS = {"PLAN_2": 2016, "POSTGRADUATE": 2019}
 LAST_YEAR = 2035
 
 borrowers = st.lists(
@@ -94,8 +98,7 @@ def simulate(people, year):
 
 
 def reference_repayment(sim, people, year):
-    """Repayments from the plan's rate and threshold alone, with no Plan 5
-    start date."""
+    """Repayments from the plan's rate and threshold alone, with no start date."""
     hmrc = sim.tax_benefit_system.parameters(str(year)).gov.hmrc
     p = hmrc.student_loans
     # From 2029-30 this is under the pay entered: the model takes part of
@@ -160,8 +163,12 @@ def test_p2_every_plan_follows_threshold_and_rate_from_2026_27(people, year):
 def test_p3_other_plans_unchanged_in_every_year(people, year):
     sim = simulate(people, year)
     repayment = sim.calculate("student_loan_repayment", year)
+    due = [year >= FIRST_YEARS.get(plan, FIRST_YEAR) for plan, _, _ in people]
     np.testing.assert_allclose(
-        repayment, reference_repayment(sim, people, year), rtol=1e-6, atol=0.01
+        repayment,
+        np.where(due, reference_repayment(sim, people, year), 0),
+        rtol=1e-6,
+        atol=0.01,
     )
 
 

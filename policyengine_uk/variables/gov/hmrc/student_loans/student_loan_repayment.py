@@ -13,9 +13,11 @@ class student_loan_repayment(Variable):
         "Annual student loan repayment calculated from income and plan type. "
         "Repayments are 9% of income above threshold for Plans 1/2/4/5, "
         "and 6% for Postgraduate loans, capped by the outstanding balance "
-        "when that balance is available. Plan 5 borrowers repay nothing "
-        "before 6 April 2026 (SI 2009/470 reg. 15(2BA) and (2BB)), so the "
-        "formula charges them nil for 2025-26 and earlier years. "
+        "when that balance is available. Nothing is due on a Plan 2 loan before "
+        "6 April 2016, on a postgraduate loan before 6 April 2019 (SI 2009/470 "
+        "reg. 15(2C) as it stood in 2015 and 2018) or on a Plan 5 loan before "
+        "6 April 2026 (reg. 15(2BA) and (2BB)), so the formula charges nil for "
+        "the years before. "
         "A borrower who doesn't file a tax return repays through payroll: on "
         "Class 1 earnings alone, in twelve equal months, with each month's "
         "deduction cut to a whole pound (regs. 41 and 44). Pensions, savings, "
@@ -38,6 +40,7 @@ class student_loan_repayment(Variable):
     definition_period = YEAR
     unit = GBP
     reference = [
+        "https://www.legislation.gov.uk/uksi/2009/470/regulation/15",
         "https://www.legislation.gov.uk/uksi/2009/470/regulation/20",
         "https://www.legislation.gov.uk/uksi/2009/470/regulation/29",
         "https://www.legislation.gov.uk/uksi/2009/470/regulation/31",
@@ -94,9 +97,21 @@ class student_loan_repayment(Variable):
             max_(rate * max_(0, income - threshold), through_payroll),
             through_payroll,
         )
-        # SI 2009/470 reg. 15(2BA) and (2BB): no Plan 5 repayment is due on or
-        # before 5 April 2026.
-        repayment_due = (plan != StudentLoanPlan.PLAN_5) | p.repayments_due.plan_5
+        # SI 2009/470 reg. 15: no repayment is due before 6 April 2016 on Plan 2,
+        # 2019 on a postgraduate loan ((2C) as it stood) and 2026 on Plan 5 ((2BA)).
+        repayment_due = select(
+            [
+                plan == StudentLoanPlan.PLAN_2,
+                plan == StudentLoanPlan.PLAN_5,
+                plan == StudentLoanPlan.POSTGRADUATE,
+            ],
+            [
+                p.repayments_due.plan_2,
+                p.repayments_due.plan_5,
+                p.repayments_due.postgraduate,
+            ],
+            default=True,
+        )
         uncapped_repayment = where(repayment_due, uncapped_repayment, 0)
         return where(balance > 0, min_(uncapped_repayment, balance), uncapped_repayment)
 

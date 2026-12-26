@@ -30,8 +30,5 @@ class carer_support_payment(Variable):
 
     def formula(person, period, parameters):
         pre_overlap = person("carer_support_payment_pre_overlap", period)
-        # A benefit entered below zero must not make an award, or add to one.
-        overlapping = max_(
-            person("carer_support_payment_overlapping_benefits", period), 0
-        )
+        overlapping = person("carer_support_payment_overlapping_benefits", period)
         return max_(pre_overlap - overlapping, 0)

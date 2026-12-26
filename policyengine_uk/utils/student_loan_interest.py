@@ -27,6 +27,77 @@ from policyengine_uk.variables.gov.hmrc.income_tax.net_income import net_income
 from policyengine_uk.variables.gov.hmrc.income_tax.reliefs.net_income_before_trade_loss_relief import (
     net_income_before_trade_loss_relief,
 )
+from policyengine_uk.variables.gov.hmrc.income_tax.total_income import total_income
+from policyengine_uk.variables.gov.hmrc.income_tax.total_income_charged_to_tax import (
+    total_income_charged_to_tax,
+)
+
+
+def income_before_losses_in_pence(person, period, parameters, pence=None):
+    """``net_income_before_trade_loss_relief`` in whole pence.
+
+    Each component is rounded before they are added, so no penny is lost in a
+    32-bit sum. An amount entered for the total takes the place of its parts.
+    """
+    pence = pence or (lambda name, period: whole_pence(person(name, period)))
+    name = "net_income_before_trade_loss_relief"
+    if reads_nonderived_value(
+        person.get_holder(name), period, person.simulation.branch_name
+    ) or redefines(person, net_income_before_trade_loss_relief, period):
+        return pence(name, period)
+
+    # Mirror net_income_before_trade_loss_relief without its float32 sum.
+    gov = parameters(period).gov
+    total = sum(
+        whole_pence(
+            add_with_statutory_marriage_allowance(
+                person, period, [component], "adjusted_net_income_components"
+            )
+        )
+        for component in gov.hmrc.income_tax.adjusted_net_income_components
+    )
+    if gov.contrib.ubi_center.basic_income.interactions.include_in_taxable_income:
+        total += pence("basic_income", period)
+    return total
+
+
+def total_income_in_pence(person, period, parameters):
+    """``total_income`` in whole pence, to compare it with HMRC's limits.
+
+    Around £150,000 a 32-bit amount moves in steps of 1.6 pence. An amount entered
+    for the total, or a formula of a reform's own, takes the place of the parts.
+    """
+    for variable in (total_income, total_income_charged_to_tax):
+        name = variable.__name__
+        if reads_nonderived_value(
+            person.get_holder(name), period, person.simulation.branch_name
+        ) or redefines(person, variable, period):
+            return whole_pence(person("total_income", period))
+
+    def pence(name):
+        return whole_pence(person(name, period))
+
+    # Mirror total_income_charged_to_tax: losses brought forward go back in.
+    bases = parameters(period).gov.hmrc.income_tax.bases
+    deductions = sum(
+        whole_pence(
+            add_with_statutory_marriage_allowance(
+                person,
+                period,
+                [deduction],
+                "taxable_self_employment_income_deductions",
+            )
+        )
+        for deduction in bases.taxable_self_employment_income_deductions
+        if deduction != "loss_relief"
+    )
+    before_carry_forward = max_(0, pence("self_employment_income") - deductions)
+    return (
+        income_before_losses_in_pence(person, period, parameters)
+        + before_carry_forward
+        - pence("taxable_self_employment_income")
+        - pence("net_pay_pension_relief")
+    )
 
 
 def plan_2_interest_income(person, period, parameters, answered):
@@ -51,31 +122,10 @@ def plan_2_interest_income(person, period, parameters, answered):
                 )
             return max_(
                 0,
-                before_losses()
+                income_before_losses_in_pence(person, period, parameters, pence)
                 - pence("trade_loss_relief_against_general_income", period),
             )
         return whole_pence(person(name, period))
-
-    def before_losses():
-        name = "net_income_before_trade_loss_relief"
-        if reads_nonderived_value(
-            person.get_holder(name), period, person.simulation.branch_name
-        ) or redefines(person, net_income_before_trade_loss_relief, period):
-            return pence(name, period)
-
-        # Mirror net_income_before_trade_loss_relief without its float32 sum.
-        gov = parameters(period).gov
-        total = sum(
-            whole_pence(
-                add_with_statutory_marriage_allowance(
-                    person, period, [component], "adjusted_net_income_components"
-                )
-            )
-            for component in gov.hmrc.income_tax.adjusted_net_income_components
-        )
-        if gov.contrib.ubi_center.basic_income.interactions.include_in_taxable_income:
-            total += pence("basic_income", period)
-        return total
 
     # These amounts are in whole pence already.
     income = where(
