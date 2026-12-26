@@ -34,10 +34,11 @@ class uc_childcare_element(Variable):
     entity = BenUnit
     label = "Universal Credit childcare element"
     documentation = (
-        "Only charges for a child the claimants are responsible for "
-        "count, until the 1 September after the child's 16th birthday, and "
-        "those entered for a claimant or partner. A foster child's don't. "
-        "The share of childcare charges that regulation 34 pays, up to the "
+        "Universal Credit covers childcare for children the claimants are "
+        "responsible for. The model counts the whole tax year in which the "
+        "first 1 September after a child's 16th birthday falls. Costs entered "
+        "on a claimant or partner count only with an eligible child. "
+        "Regulation 34 pays a share of charges up to the "
         "maximum amount in regulation 36. The year's charges are spread "
         "evenly, so in 2023-24, when the maximum rose on 28 June, each "
         "assessment period's share meets its own limit."

@@ -10,10 +10,10 @@ def uc_childcare_charges(benunit, period, *, reconstruct_pennies=False):
 
     UC Regs 2013 reg. 33(1)(a) (NI: SR 2016/216 reg. 34(1)(b)) covers a child
     and a qualifying young person before the 1 September after their 16th
-    birthday, "for whom the claimant is responsible". No one is responsible
-    for a child whom a local authority looks after (reg. 4(6)(a)). A person
-    counts for the whole tax year in which that 1 September falls. Costs
-    entered for a claimant or partner are the family's own and count too.
+    birthday, "for whom the claimant is responsible". The looked-after
+    input must reflect the exceptions in reg. 4A. The annual model counts
+    the whole tax year in which that September falls. Claimant and partner
+    costs count only if the family has an eligible child.
     """
     person = benunit.members
     # Preserve UC arithmetic at exact exhaustion. Only the Scottish weekly
