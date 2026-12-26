@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.household_subset import household_subset
+from policyengine_uk.utils.income_tax import income_tax_base
 from policyengine_uk.utils.income_tax_reductions import add_step_6_reductions
 
 # Settled for the whole household before the comparison, and kept in it.
@@ -16,7 +17,14 @@ def section_425_tax(person, period, income_tax):
         name for name in income_tax.step_6_tax_reductions if name != "other_tax_credits"
     ]
     reductions = add_step_6_reductions(person, period, step_6) if step_6 else 0
-    return max_(0, person("income_tax_pre_charges", period) - max_(0, reductions))
+    tax = person("income_tax_pre_charges", period)
+    # HMRC Gift Aid guidance 3.5.2. The 2015-16 scale is net of the
+    # UK credit (one ninth of cash, hence one tenth of gross dividends).
+    if period.start.year == 2015:
+        gross = income_tax_base(person, "taxable_dividend_income", period)
+        taxable = max_(0, gross - person("received_allowances_dividend_income", period))
+        tax = tax + taxable * 0.10
+    return max_(0, tax - max_(0, reductions))
 
 
 def tax_without_relief_at_source(person, period, income_tax, at_source, people):

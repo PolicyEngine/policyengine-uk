@@ -1,4 +1,4 @@
-description: Dividend income tax scale. Dividends are taxed using this scale as if they were on top of non-dividend income.
+description: Dividend income tax scale after the UK distribution credit in 2015-16. Dividends are taxed using this scale as if they were on top of non-dividend income.
 brackets:
   - rate:
       metadata:
@@ -8,7 +8,9 @@ brackets:
           - title: Finance Act 2022 s. 4
             href: https://www.legislation.gov.uk/ukpga/2022/3/section/4/enacted
       values:
-        2015-04-01: 0.075
+        # ITA 2007 s. 8 less ITTOIA 2005 ss. 397-398 on gross dividends.
+        2015-04-01: 0
+        2016-04-06: 0.075
         2022-04-01:
           value: 0.0875
           metadata:
@@ -37,7 +39,8 @@ brackets:
           - title: Finance Act 2022 s. 4
             href: https://www.legislation.gov.uk/ukpga/2022/3/section/4/enacted
       values:
-        2015-04-01: 0.325
+        2015-04-01: 0.225
+        2016-04-06: 0.325
         2022-04-01:
           value: 0.3375
           metadata:
@@ -54,7 +57,7 @@ brackets:
       metadata:
         label: Dividends higher rate threshold
       values:
-        2015-04-01: 37_500
+        2015-04-01: 31_785
         2016-04-06:
           value: 32_000
           metadata:
@@ -107,7 +110,8 @@ brackets:
           - title: Finance Act 2022 s. 4
             href: https://www.legislation.gov.uk/ukpga/2022/3/section/4/enacted
       values:
-        2015-04-01: 0.381
+        2015-04-01: 0.275
+        2016-04-06: 0.381
         2022-04-01:
           value: 0.3935
           metadata:
@@ -149,7 +153,8 @@ brackets:
         label: Extra dividend tax bracket rate
         unit: /1
       values:
-        2015-04-01: 0.381
+        2015-04-01: 0.275
+        2016-04-06: 0.381
         2022-06-05: 0.3935
     threshold:
       description: The lower threshold for the extra dividend bracket rate.
