@@ -283,18 +283,19 @@ def counted_tax_on_profit(person, period, traders):
     """
     deduction = "legacy_means_test_deducted_income_tax"
     election = "makes_marriage_allowance_election"
-    other = person_variable_with_inputs(
-        person.simulation,
-        period,
-        {
-            "self_employment_income": where(
-                traders, 0, person("self_employment_income", period)
-            ),
-            election: person(election, period),
-        },
-        deduction,
-    )
-    return person(deduction, period) - other
+    parameters = person.simulation.tax_benefit_system.parameters
+    # Pay stays the top slice of income (DECISION), so leave it out of both.
+    fixed = {
+        **dict.fromkeys(
+            employed_earnings_sources(parameters, period), np.zeros(person.count)
+        ),
+        election: person(election, period),
+    }
+    profit = person("self_employment_income", period)
+    without = {**fixed, "self_employment_income": where(traders, 0, profit)}
+    return person_variable_with_inputs(
+        person.simulation, period, fixed, deduction
+    ) - person_variable_with_inputs(person.simulation, period, without, deduction)
 
 
 class pension_credit_self_employment_income_tax(Variable):
