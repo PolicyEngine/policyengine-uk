@@ -54,14 +54,15 @@ def average_weekly_earnings(person, payment, period, parameters):
     qualifies = person(f"{payment}_continuous_employment", period) & (
         earnings >= np.round(limit, 2)
     )
-    return np.where((entered != 0) & qualifies & (earnings > 0), earnings, 0)
+    return np.where((entered >= FIRST_YEAR) & qualifies & (earnings > 0), earnings, 0)
 
 
 def received(person, payment, period):
     """The amount entered for each person who has one, and the calculated amount
     for everyone else. An amount that an earlier year's entry carries into this
-    year gives way to weeks entered for this year. A reform that neutralises
-    ``payment`` abolishes both, and one that gives it a formula decides it."""
+    year gives way to explicit no leave or complete facts for this year.
+    A reform that neutralises ``payment`` abolishes both, and one that gives
+    it a formula decides it."""
     variable = person.simulation.tax_benefit_system.variables[payment]
     if variable.is_neutralized:
         return np.zeros(person.count)
@@ -72,14 +73,26 @@ def received(person, payment, period):
     if np.any(entered != 0) and not is_supplied_input(person, payment, period, entered):
         from policyengine_uk.utils.state_pension import split_amount_rows
 
+        observed = np.zeros(person.count, dtype=bool)
+        positive_weeks = np.zeros(person.count, dtype=bool)
         for name in WEEKS[payment]:
             weeks = person(name, period)
             if is_supplied_input(person, name, period, weeks):
-                entered = np.where(
-                    split_amount_rows(person, name, period, weeks), 0, entered
-                )
+                observed |= split_amount_rows(person, name, period, weeks)
             else:
-                entered = np.where(weeks != 0, 0, entered)
+                observed |= weeks != 0
+            positive_weeks |= weeks > 0
+
+        # Complete facts can establish zero pay below the earnings limit.
+        complete = (
+            (period.start.year >= 2015)
+            & (person(f"{payment}_average_weekly_earnings", period) > 0)
+            & person(f"{payment}_continuous_employment", period)
+            & (person(f"{payment}_qualifying_year", period) >= FIRST_YEAR)
+        )
+        if payment == "statutory_maternity_pay":
+            complete &= person("maternity_allowance", period) <= 0
+        entered = np.where(observed & (~positive_weeks | complete), 0, entered)
     return np.where(entered != 0, entered, calculated)
 
 

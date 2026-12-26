@@ -7,6 +7,7 @@ class statutory_paternity_pay_paid_weeks(Variable):
     entity = Person
     label = "Weeks of Statutory Paternity Pay in the year"
     documentation = (
+        "Calculation starts in 2015-16. For earlier years enter the annual amount. "
         "Enter the qualifying tax year for every payment year or calculated "
         "pay is zero. "
         "How many of the two weeks of Statutory Paternity Pay fall in the tax "

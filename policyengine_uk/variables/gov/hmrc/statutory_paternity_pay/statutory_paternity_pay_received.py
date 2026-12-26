@@ -9,7 +9,10 @@ class statutory_paternity_pay_received(Variable):
     documentation = (
         "The amount entered in statutory_paternity_pay for this person or, "
         "where that is nil, the amount worked out from the facts entered for "
-        "them. Income, tax, National Insurance and benefits read this."
+        "them. Earlier cash carries forward unless you explicitly enter "
+        "zero or negative weeks or supply positive weeks, earnings, "
+        "continuous employment and a qualifying year for pay from 2015-16. "
+        "Income, tax, National Insurance and benefits read this."
     )
     definition_period = YEAR
     unit = GBP

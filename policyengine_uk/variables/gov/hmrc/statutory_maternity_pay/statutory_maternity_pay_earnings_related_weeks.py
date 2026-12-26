@@ -7,6 +7,7 @@ class statutory_maternity_pay_earnings_related_weeks(Variable):
     entity = Person
     label = "Weeks of Statutory Maternity Pay at the earnings-related rate in the year"
     documentation = (
+        "Calculation starts in 2015-16. For earlier years enter the annual amount. "
         "Enter the qualifying tax year for every payment year or calculated "
         "pay is zero. "
         "How many of the first six weeks of Statutory Maternity Pay fall in "

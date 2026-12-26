@@ -15,9 +15,8 @@ class statutory_maternity_pay_qualifying_year(Variable):
         "expected birth week. If birth before the 14th week triggers the "
         "early birth exception, use the limit in force immediately before "
         "the birth week. Enter the qualifying year for each payment year "
-        "or calculated pay is zero, even for continuing leave. The "
-        "model holds limits from 2014-15, and takes that year's for an earlier "
-        "one."
+        "or calculated pay is zero, even for continuing leave. Years before "
+        "2014-15 count as missing."
     )
     definition_period = YEAR
     default_value = 0
