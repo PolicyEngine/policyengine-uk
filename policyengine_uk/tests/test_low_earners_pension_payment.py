@@ -548,3 +548,51 @@ def test_explicit_zero_indistinguishable_from_missing_income():
         households=[["person_0"], ["person_1"]],
     )
     assert sim.calculate(PAYMENT, 2025)[0] == pytest.approx(0, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "pay, paid, personal, other",
+    [
+        (51_270, 1_000, 2_000, {"savings_interest_income": 4_000}),
+        (51_270, 1_000, 2_000, {"dividend_income": 4_000}),
+        (52_000, 2_600, 2_400, {"savings_interest_income": 3_000}),
+        (97_378, 57_836, 18_375, {"savings_interest_income": 17_501}),
+    ],
+)
+def test_allowance_allocation_keeps_personal_pension_extension(
+    pay, paid, personal, other
+):
+    # With investment income, net pay saves at least as much as relief
+    # at source. Without it, the last worker has £16,211 pension excess.
+    # £26,972 + £16,211 - £37,700 = £5,483 charged at 40% instead of 20%.
+    without_investment = 1_096.60 if pay == 97_378 else 0
+    people = [
+        worker(pay, paid, personal_pension_contributions=personal, **income)
+        for income in (other, {})
+    ]
+    assert simulate(2025, people).calculate(PAYMENT, 2025) == pytest.approx(
+        [0, without_investment], abs=0.01
+    )
+
+
+def test_allowance_must_cover_wages_first_from_2027():
+    # After net pay the wages no longer reach the higher rate.
+    person = worker(
+        51_270,
+        1_000,
+        personal_pension_contributions=2_000,
+        savings_interest_income=4_000,
+    )
+    assert simulate(2027, [person]).calculate(PAYMENT, 2027)[0] == pytest.approx(
+        300, abs=0.01
+    )
+
+
+@pytest.mark.parametrize("pay", [51_269.99, 51_270.01])
+def test_penny_either_side_of_higher_rate_after_net_pay(pay):
+    person = worker(
+        pay, 1_000, personal_pension_contributions=2_000, savings_interest_income=4_000
+    )
+    assert simulate(2025, [person]).calculate(PAYMENT, 2025)[0] == pytest.approx(
+        0, abs=0.01
+    )

@@ -149,6 +149,21 @@ def rate_position(person, period):
     )
 
 
+def income_for_personal_pension_extension(person, period):
+    income, _, _ = rate_position(person, period)
+    # ITA 2007 s. 25(2) maximises tax saved; s. 25(3A) ends the choice in 2027-28.
+    if period.start.year < 2027:
+        total = person("net_income", period)
+        non_savings = (
+            total
+            - person("taxable_savings_interest_income", period)
+            - person("taxable_dividend_income", period)
+            - person("pension_contributions_relief", period)
+        )
+        income = max_(income, min_(non_savings, total - person("allowances", period)))
+    return (income,)
+
+
 def relief_at_source_rules(person, period, parameters):
     """The basic rate of the person's nation, the taxable income up to which
     a lower rate applies (the Scottish starter band), and the income above
@@ -245,7 +260,7 @@ def payment_to(
         def raised_by_relief_at_source(net_pay):
             if not at_source.any():
                 return np.zeros(person.count)
-            income, _, _ = outcomes(net_pay, rate_position)
+            (income,) = outcomes(net_pay, income_for_personal_pension_extension)
             return at_source * (income > basic_rate_limit + gift)
 
         elects = contributor & (held["marriage_allowance_relinquished"] > 0)

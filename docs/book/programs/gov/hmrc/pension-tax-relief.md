@@ -71,6 +71,12 @@ Both sides of Step 3 use the Personal Allowance after deducting the gross
 contribution from adjusted net income as if relief were given at source
 ([ITA 2007 s. 58](https://www.legislation.gov.uk/ukpga/2007/3/section/58)).
 
+When a contributor also pays into a personal pension, the test for raising
+their rate limits allows the Personal Allowance to cover interest or
+dividends first where that saves more tax. From 2027-28, wages take priority
+([ITA 2007 s. 25](https://www.legislation.gov.uk/ukpga/2007/3/section/25)).
+Step 3 does not model that earlier choice for the hypothetical contribution.
+
 The original section 193A limited eligibility to income at or below the
 Personal Allowance and treated the payment as earnings.
 [SI 2026/671](https://www.legislation.gov.uk/uksi/2026/671/made) replaced
