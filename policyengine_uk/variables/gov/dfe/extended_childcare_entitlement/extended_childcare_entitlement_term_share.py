@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.childcare import (
-    term_parameter_instants,
+    foster_working_terms,
     working_parent_term_hours,
 )
 
@@ -48,20 +48,11 @@ class extended_childcare_entitlement_term_share(Variable):
 
 
 def foster_term_fraction(person, period, parameters):
-    """Fraction of otherwise payable terms after SI 2018/794 commenced.
-
-    In 2018 all working parent places were for ages three and four, with
-    the same hours and rate each term. Prorate both the total and top-up
-    over the intersection with birthday and school terms.
-    """
-    active = [
-        parameters(
-            instant
-        ).gov.dfe.extended_childcare_entitlement.foster_children_eligible
-        for instant in term_parameter_instants(period.start.year)
-    ]
-    if all(active) or not any(active):
-        return float(active[0])
+    """Intersect the foster rules with age and school for eligibility and
+    legacy annual inputs. Native amounts use the terms directly."""
+    active = foster_working_terms(person, period, parameters)
+    if all(enabled is True for enabled in active):
+        return 1.0
     hours = working_parent_term_hours(person, period, parameters)
     school = np.rint(
         person("early_years_term_share_before_school", period) * len(hours)

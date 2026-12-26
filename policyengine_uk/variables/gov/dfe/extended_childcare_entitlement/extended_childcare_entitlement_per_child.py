@@ -48,8 +48,7 @@ class extended_childcare_entitlement_per_child(Variable):
 
     def formula(person, period, parameters):
         if not uses_legacy_childcare_inputs(person, period):
-            value = childcare_term_value(person, period, parameters, "extended")
-            return apply_foster_start(value, person, period, parameters)
+            return childcare_term_value(person, period, parameters, "extended")
         # Opaque annual inputs retain the complete original valuation route.
         total_value = person("extended_childcare_entitlement_total_per_child", period)
 

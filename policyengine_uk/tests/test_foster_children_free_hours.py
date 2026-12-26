@@ -182,6 +182,31 @@ def test_commencement_intersects_birthday_and_school(born, terms):
     )
 
 
+@pytest.mark.parametrize("claim,terms", [(False, 2), (True, 3)])
+def test_universal_allocation_at_foster_commencement(claim, terms):
+    calculate = family(
+        year=2018, claims={"would_claim_universal_childcare": {2018: claim}}
+    )
+    term = 5.88 * 38 * 15 / 3
+    assert calculate("universal_childcare_entitlement")[1] == pytest.approx(
+        terms * term
+    )
+    assert calculate("extended_childcare_entitlement_per_child")[1] == pytest.approx(
+        2 * term
+    )
+
+
+@pytest.mark.parametrize("income,terms", [(1000, 0), (30000, 1)])
+def test_january_2023_without_foster_waiver(income, terms):
+    calculate = family(year=2022, born=20191215, income=income)
+    assert calculate("extended_childcare_entitlement_qualifying_child")[1] == bool(
+        terms
+    )
+    assert calculate("extended_childcare_entitlement")[0] == pytest.approx(
+        5.88 * 38 * 15 * terms / 3
+    )
+
+
 def test_full_year_under_two():
     calculate = family(born=20250615, income=1_000)
     assert calculate("extended_childcare_entitlement")[0] == pytest.approx(
