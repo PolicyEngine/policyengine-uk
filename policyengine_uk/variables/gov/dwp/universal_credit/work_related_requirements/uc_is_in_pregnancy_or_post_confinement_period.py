@@ -11,8 +11,8 @@ class uc_is_in_pregnancy_or_post_confinement_period(Variable):
         'or less since the date of her confinement". Such a claimant is '
         "subject to no work-related requirements. An input: the model has no "
         "pregnancy data. "
-        "It applies only to the year it is entered for. Enter it again for "
-        "any later year it is true of."
+        "Enter it for each year it applies. Only 2020-21 and 2021-22 "
+        "retain the previous behaviour of carrying an earlier entry forward."
     )
     reference = "https://www.legislation.gov.uk/uksi/2013/376/regulation/89"
     definition_period = YEAR

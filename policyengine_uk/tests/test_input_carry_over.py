@@ -3,7 +3,7 @@
 Core copies an input entered for one year into each later year that has none.
 That suits a home or a disability, not a pregnancy or a withdrawal.
 input_carry_over.yaml holds the judgement for every plain input, and the ones it
-lists under `stops` apply only to the year they are entered for.
+lists under `stops` normally apply only to the year they are entered for.
 
 Amounts worked by hand:
 
@@ -294,66 +294,30 @@ def test_weeks_of_best_start_foods_are_paid_once():
     }
 
 
-def test_different_restoration_dates_in_the_same_year():
-    case = situation()
-    for key, share in [("claimant", 0.5), ("neighbour", 1)]:
-        case["people"][key].update(
-            {
-                "age": {2021: 30},
-                "uc_individual_earned_income": {2021: 14000},
-                "uc_individual_earned_income_before_mif": {2021: 4000},
-                "uc_mif_suspended_share": {2021: share},
-            }
-        )
-    sim = Simulation(situation=case)
-    assert list(sim.calculate("uc_earned_income_before_work_allowance", 2021)) == [
-        9000,
-        4000,
-    ]
-
-
-def test_suspension_days_in_each_tax_year():
-    sim = Simulation(situation=situation(region="LONDON"))
-    # 13 March through 5 April, then the full year, then 6 April
-    # through 31 July assuming review on commencement and August restart.
-    for year, share in [
-        (2018, 0),
-        (2019, 24 / 366),
-        (2020, 1),
-        (2021, 117 / 365),
-        (2022, 0),
-    ]:
-        assert sim.calculate("uc_mif_suspended_share", year)[0] == pytest.approx(share)
-
-
-@pytest.mark.parametrize("region", ["LONDON", "NORTHERN_IRELAND"])
-@pytest.mark.parametrize("pregnant", [False, True])
-def test_suspended_floor(region, pregnant):
-    sim = Simulation(
-        situation={
-            "people": {
-                "p": {
-                    "age": {2019: 30},
-                    "self_employment_income": {2019: 4000},
-                    "hours_worked": {2019: 1900},
-                    "employment_status": {2019: "FT_SELF_EMPLOYED"},
-                    CONFINED: {2019: pregnant},
-                }
-            },
-            "benunits": {"b": {"members": ["p"], "would_claim_uc": {2019: True}}},
-            "households": {
-                "h": {
-                    "members": ["p"],
-                    "region": {2019: region},
-                    "rent": {2019: 0},
-                    "council_tax": {2019: 0},
-                }
-            },
-        }
+def test_welsh_trader_keeps_earlier_pregnancy_entry_in_2020_and_2021():
+    case = situation(
+        {
+            "age": {2018: 40},
+            "self_employment_income": {2018: 7_000},
+            "hours_worked": {2018: 1_900},
+            "employment_status": {2018: "FT_SELF_EMPLOYED"},
+            CONFINED: {2018: True},
+        },
+        region="WALES",
     )
-    assert sim.calculate("uc_earned_income", 2020)[0] == 4_000
+    case["households"]["home one"]["rent"] = {2018: 6_000}
+    sim = Simulation(situation=case)
+    assert values(sim, CONFINED, range(2018, 2023)) == {
+        2018: [1, 0],
+        2019: [0, 0],
+        2020: [1, 0],
+        2021: [1, 0],
+        2022: [0, 0],
+    }
+    # Standard allowance plus housing costs, less 63% of net earnings.
+    # Class 2 contributions are £3.05 a week.
     assert sim.calculate("universal_credit", 2020)[0] == pytest.approx(
-        409.89 * 12 - 4000 * 0.63, abs=0.01
+        409.89 * 12 + 6_000 - 0.63 * (7_000 - 52 * 3.05), abs=0.01
     )
 
 

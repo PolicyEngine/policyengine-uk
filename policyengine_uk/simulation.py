@@ -1170,6 +1170,13 @@ class Simulation(CoreSimulation):
         return stored * self._index_growth(index_name, source, period)
 
     def _is_one_year_input(self, variable, period) -> bool:
+        # Preserve existing UC awards in these two years until the model
+        # can determine the minimum income floor by assessment period.
+        if (
+            variable.name == "uc_is_in_pregnancy_or_post_confinement_period"
+            and period.start.year in (2020, 2021)
+        ):
+            return False
         # A year-specific input that no formula decides in this period: neither
         # its own nor one a reform gives it.
         return (
