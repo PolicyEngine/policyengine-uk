@@ -2,9 +2,10 @@
 
 SI 2002/2008 reg 5 sets the change that is ignored: a rise of £5,000 in 2015-16
 and £2,500 from 2016-17, and a fall of £2,500. Households are made up, and every
-expected amount is worked out by hand from the annual rates. The law rounds
-each element up by the day, which adds up to £11 a year to an award here, so
-the awards have a tolerance.
+expected amount is worked out by hand. Each element is rounded up to the penny by
+the day (SI 2002/2008 regs 7 and 8): in 2024-25, with 365 days, £3,456.55 and
+£547.50 for a child and the family, £2,438.20 and £2,500.25 for a worker and a
+lone parent, and £1,018.35 for 30 hours of work.
 """
 
 import io
@@ -18,7 +19,6 @@ PREVIOUS = "tax_credits_previous_year_income"
 CURRENT = "tax_credits_current_year_income"
 RELEVANT = "tax_credits_relevant_income"
 APPLICABLE = "tax_credits_applicable_income"
-DAILY_ROUNDING = 15
 
 
 def household(*families, year=2024, country="ENGLAND", birthday=None):
@@ -65,37 +65,56 @@ def lone_parent(pay, previous=None, year=2024, ages=(8,), country="ENGLAND", **a
 
 def test_sick_pay_on_top_of_last_years_pay():
     # £20,000 of pay in both years, and £1,000 of sick pay this year. The rise
-    # of £1,000 is ignored: £4,000 less 41% of (£20,000 - £19,995).
+    # of £1,000 is ignored: £4,004.05 less 41% of (£20,000 - £19,995).
     sick = {"statutory_sick_pay": 1_000}
     entered = lone_parent(20_000, previous=20_000, **sick)
     assert entered.calculate(CURRENT, 2024)[0] == 21_000
     assert entered.calculate(APPLICABLE, 2024)[0] == 20_000
     assert entered.calculate("child_tax_credit", 2024)[0] == pytest.approx(
-        3_997.95, abs=0.01
+        4_002.00, abs=0.01
     )
-    # Not entered: £4,000 less 41% of (£21,000 - £19,995).
+    # Not entered: £4,004.05 less 41% of (£21,000 - £19,995).
     assert lone_parent(20_000, **sick).calculate("child_tax_credit", 2024)[
         0
-    ] == pytest.approx(3_587.95, abs=0.01)
+    ] == pytest.approx(3_592.00, abs=0.01)
 
 
 @pytest.mark.parametrize(
     "previous, pay, relevant, award",
     [
-        # £5,950 of Working Tax Credit and £4,000 of Child Tax Credit, less
+        # £5,956.80 of Working Tax Credit and £4,004.05 of Child Tax Credit, less
         # 41% of the relevant income above £7,955.
-        (20_000, 24_000, 21_500, 4_396.55),
-        (24_000, 20_000, 22_500, 3_986.55),
-        (None, 24_000, 24_000, 3_371.55),
-        (None, 20_000, 20_000, 5_011.55),
+        # Working Tax Credit is gone at £22,483.79, the lowest income that
+        # leaves none, and Child Tax Credit falls from there (reg 8(3)):
+        # 41% of £16.21 is £6.64, and of £1,516.21 is £621.64.
+        (20_000, 24_000, 21_500, 4_407.40),
+        (24_000, 20_000, 22_500, 3_997.41),
+        (None, 24_000, 24_000, 3_382.41),
+        (None, 20_000, 20_000, 5_022.40),
     ],
 )
 def test_the_households_of_issue_3464(previous, pay, relevant, award):
     work = {"hours_worked": 30 * 52, "working_tax_credit_reported": 1}
     sim = lone_parent(pay, previous=previous, **work)
     assert sim.calculate(RELEVANT, 2024)[0] == relevant
-    assert sim.calculate("tax_credits", 2024)[0] == pytest.approx(
-        award, abs=DAILY_ROUNDING
+    assert sim.calculate("tax_credits", 2024)[0] == pytest.approx(award, abs=0.01)
+
+
+@pytest.mark.parametrize("previous, award", [(None, 978.10), (18_000, 0)])
+def test_a_large_fall_with_and_without_last_years_income(previous, award):
+    # A worker on 30 hours whose pay falls from £18,000 to £14,000. £3,456.55 less
+    # 41% of (£14,000 - £7,955) is £978.10. Last year's income is the fact that
+    # decides: with £2,500 of the fall ignored, £16,500 leaves nothing (£3,456.55
+    # less £3,503.45).
+    worker = {
+        "employment_income": 14_000,
+        "hours_worked": 30 * 52,
+        "working_tax_credit_reported": 1,
+        "child_tax_credit_reported": 0,
+    }
+    sim = household((worker, {PREVIOUS: previous}, ()))
+    assert sim.calculate("working_tax_credit", 2024)[0] == pytest.approx(
+        award, abs=0.01
     )
 
 
@@ -189,7 +208,7 @@ def test_targeted_childcare_reads_the_income_of_the_award(previous, met):
 @pytest.mark.parametrize("previous, payment", [(25_000, 900), (None, 0)])
 def test_cost_of_living_payments_of_2023_24(previous, payment):
     # Pay of £27,500 and £1,500 of sick pay after £25,000 last year. Relevant
-    # income of £26,500 leaves an award: £3,780 less 41% of £7,775 is £592.25.
+    # income of £26,500 leaves an award: £3,780.78 less 41% of £7,775 is £593.03.
     # This year's £29,000 leaves none. The model uses the annual award for
     # all three payments. Section 3 of the Social Security (Additional
     # Payments) Act 2023 tests a payment in each qualifying period separately.
@@ -235,7 +254,7 @@ def test_gift_aid_and_three_terms_of_childcare(
     assert sim.calculate(CURRENT, 2024)[0] == np.float32(pay)
     assert sim.calculate(RELEVANT, 2024)[0] == np.float32(relevant)
     assert sim.calculate("working_tax_credit", 2024)[0] == pytest.approx(
-        4_935 - 0.41 * (relevant - 7_955), abs=0.01
+        4_938.45 - 0.41 * (relevant - 7_955), abs=0.01
     )
 
 
@@ -287,9 +306,9 @@ def test_gifts_of_joint_claimants_only():
 def test_pension_after_large_fall():
     sim = lone_parent(22_000, previous=30_000, employee_pension_contributions=2_000)
     assert sim.calculate(RELEVANT, 2024)[0] == 22_500
-    # £4,000 less 41% of (£22,500 - £19,995).
+    # £4,004.05 less 41% of (£22,500 - £19,995).
     assert sim.calculate("child_tax_credit", 2024)[0] == pytest.approx(
-        2_972.95, abs=0.01
+        2_977.00, abs=0.01
     )
 
 
@@ -348,7 +367,7 @@ def test_deductions_only_in_comparison(
     income = compared if entered else expected
     assert sim.calculate(RELEVANT, 2024)[0] == income
     assert sim.calculate("child_tax_credit", 2024)[0] == pytest.approx(
-        4_000 - 0.41 * (income - 19_995), abs=0.01
+        4_004.05 - 0.41 * (income - 19_995), abs=0.01
     )
 
 

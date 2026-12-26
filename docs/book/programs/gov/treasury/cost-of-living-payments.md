@@ -258,8 +258,12 @@ whether the benefit unit had such an award:
 | No | £0 | £0 | £301 |
 
 With nothing entered, the model assumes that a benefit unit with an award in
-2023-24 had one in February 2023 too, and that one without did not. It takes
-no account of benefits, income or anything else entered for 2022.
+2023-24 had one in February 2023 too, and that one without did not. For that
+award it takes no account of anything entered for 2022.
+
+An award of £0 doesn't count, so such a unit is `HAD_NO_AWARD`: Universal Credit
+and the other benefits must come to at least a penny (section 2 of the 2023 Act),
+and a tax credit must have been paid (section 3).
 
 Otherwise, the model holds yearly amounts, so it tests receipt of each benefit
 and tax credit over the year rather than in the month ending with each
