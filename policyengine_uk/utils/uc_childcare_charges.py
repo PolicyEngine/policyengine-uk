@@ -3,9 +3,6 @@
 from policyengine_core.model_api import max_
 
 from policyengine_uk.utils.capital_valuation import exact_amount
-from policyengine_uk.utils.dates import add_months_to_yyyymmdd, birth_day
-
-SIXTEENTH_BIRTHDAY = 16 * 12
 
 
 def uc_childcare_charges(benunit, period, *, reconstruct_pennies=False):
@@ -26,13 +23,9 @@ def uc_childcare_charges(benunit, period, *, reconstruct_pennies=False):
         expenses = exact_amount(expenses)
     charges = max_(expenses, 0)
     claimant = person("is_uc_assessed_claimant", period)
-    sixteenth = add_months_to_yyyymmdd(birth_day(person, period), SIXTEENTH_BIRTHDAY)
-    # Whoever turned 16 by 31 August last year reached that 1 September before
-    # this tax year began.
-    in_time = sixteenth >= (period.start.year - 1) * 10_000 + 901
     child = (
         person("is_child_or_qualifying_young_person_for_universal_credit", period)
         & ~person("is_uc_claimant", period)
-        & in_time
+        & person("is_before_first_september_following_16th_birthday", period)
     )
     return benunit.sum(charges * (claimant | child))
