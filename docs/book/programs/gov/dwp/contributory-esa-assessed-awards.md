@@ -103,6 +103,11 @@ One support group week in a year in which some of the award is paid exempts the
 family from the benefit cap for the whole year, as a reported award does. So for
 about half a year in the support group, in a family that the cap would otherwise
 reduce, net income can be further from the law than with the switch off.
+For example, a single London council tenant aged 50 with £24,000 rent,
+no children or earnings and one support week in 2025-26 gets £28,661.13
+Universal Credit in the model. With one exempt assessment period including
+the health element, the estimate is about £18,236 (UC regulations 73, 80A
+and 83).
 
 Some facts need their own input:
 

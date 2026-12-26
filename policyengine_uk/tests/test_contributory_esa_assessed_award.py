@@ -227,6 +227,20 @@ def test_a_reform_of_the_support_component():
 COUNCIL_TENANT = {"rent": 12_000, "tenure_type": "RENT_FROM_COUNCIL"}
 
 
+def test_known_annual_cap_exemption_for_one_support_week():
+    sim = simulate(
+        2025,
+        [("ENGLAND", [[claimant(1)]])],
+        home_inputs={**COUNCIL_TENANT, "region": "LONDON", "rent": 24_000},
+    )
+    # UC regs 36, 80A and 83. The annual model lifts the cap all year
+    # and gives no LCWRA element. One exempt month would give about £18,236.
+    annual = 24_000 + 12 * 400.14 - 140.55
+    assert sim.calculate("universal_credit", 2025).tolist() == pytest.approx(
+        [annual], abs=0.01
+    )
+
+
 def test_known_under_25_gap_before_23_june_2017():
     # Unprotected claim, 10 April to 18 June after eight weeks of extended
     # sickness on JSA (reg 5(4)(b)). SI 2017/581 reg 8 was not yet in force.
