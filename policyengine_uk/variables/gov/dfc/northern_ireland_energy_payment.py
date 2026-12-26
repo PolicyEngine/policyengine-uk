@@ -1,8 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.supplied_inputs import supplied_by
-from policyengine_uk.variables.gov.dwp.universal_credit.income.uc_income_reduction import (
-    awards_by_assessment_period,
-)
+from policyengine_uk.utils.uc_award_periods import awarded_in_each_period
 
 # The week of 13 December falls in the ninth of the assessment periods that run
 # from the 6th of a month to the 5th of the next, starting in April.
@@ -14,10 +11,8 @@ def on_universal_credit_in_december(benunit, period, parameters):
     of 13 December, where the model works out the award by period. An award that
     the user enters, or one of a year without periods, counts for the year."""
     paid = benunit("universal_credit", period) > 0
-    if supplied_by(benunit, "universal_credit", period):
-        return paid
-    awards = awards_by_assessment_period(benunit, period, parameters)
-    return paid if awards is None else paid & (awards[DECEMBER] > 0)
+    awarded = awarded_in_each_period(benunit, period, parameters)
+    return paid if awarded is None else paid & awarded[DECEMBER]
 
 
 class northern_ireland_energy_payment(Variable):
