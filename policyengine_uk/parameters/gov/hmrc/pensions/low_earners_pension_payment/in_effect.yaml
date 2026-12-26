@@ -1,0 +1,12 @@
+description: Whether HMRC pays people in net pay pension schemes the amount by which relief at source would have given them more relief.
+values:
+  2015-01-01: false
+  2024-04-06: true
+metadata:
+  unit: bool
+  label: Low earner's pension payment in effect
+  reference:
+    - title: Finance Act 2004 s. 193A
+      href: https://www.legislation.gov.uk/ukpga/2004/12/section/193A
+    - title: "HMRC | Low earner's pension payment: what you need to know"
+      href: https://www.gov.uk/government/publications/low-earners-pension-payment/low-earners-pension-payment-what-you-need-to-know

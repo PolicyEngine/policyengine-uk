@@ -508,6 +508,10 @@ REVIEWED_READERS = {
         # A branch output, the entitlement check and the cut the elector
         # makes. The cut is the masked transferable amount, zero for covered
         # spouses, capped at the allowance.
+        # Read in a branch and set again at the same value in a second one, so
+        # that only the rate limits differ. A CPS transfer is added to the
+        # allowances separately, the same way in both.
+        "low_earners_pension_payment.py": 1,
         "makes_marriage_allowance_election.py": 3,
         "marriage_tax_reforms.py": 1,
         "supplied_inputs.py": 1,
