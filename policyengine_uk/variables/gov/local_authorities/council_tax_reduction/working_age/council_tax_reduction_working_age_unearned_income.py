@@ -55,7 +55,12 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         "Sch 4 para 3, which disregards tax paid on income counted under "
         "reg 39. Qualifying workers without the extra earnings disregard get "
         "up to the same amount disregarded from Working Tax Credit in Wales "
-        "and, from April 2022, Scotland."
+        "and, from April 2022, Scotland. "
+        "Student income counts for every Scottish applicant, and for a Welsh "
+        "applicant without Universal Credit "
+        "(council_tax_reduction_working_age_student_income). For a Welsh "
+        "applicant with Universal Credit it is in the Secretary of State's "
+        "income figure instead."
     )
     definition_period = YEAR
     unit = GBP
@@ -210,7 +215,7 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         # to the 'applicant' in this Part" as including the partner and,
         # unlike reg 57(6), reg 57(4) does not aggregate payments, so the
         # model gives each recipient a disregard.
-        # Neither £20 cap is applied. SSI 2012/303 Sch 4 para 40 capped its
+        # Neither £20 cap is applied here. SSI 2012/303 Sch 4 para 40 capped its
         # para 20 disregard and some student income disregards together at
         # £20 a week. WSI 2013/3029 Sch 9 para 40 also covers its para 20 (£10
         # of a war disablement or war widow's pension and some other
@@ -220,9 +225,11 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         # disregard, which a lawful award rules out (the allowance ends on
         # remarriage or a new civil or cohabiting partnership, and is not paid
         # while the recipient lives with someone as a couple: SSCBA 1992
-        # s.39A(4) to (5)). This route models no student income and, like
-        # housing_benefit_widowed_parents_allowance_income, counts no war
-        # pension, so only synthetic couples reach a cap. WSI 2013/3029 reg
+        # s.39A(4) to (5)). For a widowed parent with a student loan,
+        # council_tax_reduction_working_age_student_income takes no more than
+        # the rest of the £20 off the loan. Like
+        # housing_benefit_widowed_parents_allowance_income, this route counts
+        # no war pension. WSI 2013/3029 reg
         # 34(5) makes only the para 20(a) and (b) amounts minima.
         p_scotland = parameters(
             period
@@ -240,8 +247,13 @@ class council_tax_reduction_working_age_unearned_income(Variable):
             benunit.sum(allowance * members),
             benunit.sum(allowance_after_disregard * members),
         )
+        # SSI 2021/249 reg 57(1)(f); WSI 2013/3029 Sch 11 paras 4 and 9.
+        student_income = add(
+            benunit, period, ["council_tax_reduction_working_age_student_income"]
+        )
         return (
             income
+            + student_income
             + tax_credits
             + basic_income
             + maintenance
