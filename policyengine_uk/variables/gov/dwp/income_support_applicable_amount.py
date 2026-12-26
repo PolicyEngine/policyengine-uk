@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.demographic.country import Country
 
 
 class income_support_applicable_amount(Variable):
@@ -56,4 +57,22 @@ class income_support_applicable_amount(Variable):
         # IS Regs 1987 Sch 2 Part III: the pension-age HB and CTR schedules
         # never apply to Income Support.
         premiums = benunit("working_age_benefits_premiums", period)
+        # Sch 2 paras 11 and 12(1)(a)(i). Keep the shared HB and CTR
+        # premium unchanged and never give the disability premium twice.
+        person = benunit.members
+        receives_sda = benunit.any(
+            person("is_claimant_or_partner", period) & (person("sda", period) > 0)
+        )
+        country = benunit.household("country", period)
+        in_gb = (
+            (country == Country.ENGLAND)
+            | (country == Country.WALES)
+            | (country == Country.SCOTLAND)
+        )
+        rates = parameters(period).gov.dwp.disability_premia
+        weekly = where(single, rates.disability_single, rates.disability_couple)
+        add_premium = (
+            in_gb & receives_sda & (benunit("disability_premium", period) == 0)
+        )
+        premiums = premiums + where(add_premium, weekly * WEEKS_IN_YEAR, 0)
         return personal_allowance + premiums
