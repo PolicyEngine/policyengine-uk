@@ -76,7 +76,8 @@
 - name: Merton counts childcare when the partner receives incapacity benefit
   # Para 58(10)(h)(i) includes higher-rate short-term incapacity benefit.
   # Sch 7 paras 8 and 18. Pay of 10,000 falls short of 9,100 for care
-  # plus 52 x (10 + 17.10) = 10,509.20 in total. Only 52 x 10 applies.
+  # plus 52 x (20 + 17.10) = 11,029.20 in total. Only 52 x 20 applies: the
+  # partner's benefit gives the disability premium.
   period: 2026
   input:
     people:
@@ -88,7 +89,7 @@
     households:
       home: {members: [worker, partner, child], region: LONDON, local_authority: MERTON}
   output:
-    council_tax_reduction_working_age_earnings_disregard: 520
+    council_tax_reduction_working_age_earnings_disregard: 1_040
 
 - name: Merton counts a single worker's earnings after tax, NI and the weekly disregard
   # Tax = 20% x (21,000 - 12,570) = 1,686. NI = 8% x (16,000 - 12,570)
@@ -762,7 +763,8 @@
   # Without IB the couple counts 8,000 + 5,000 + 2 x 3,648.84 - 52 x 10.
   # With IB for the worker, the full 8,000 - 291.39 tax = 7,708.61 is
   # exempt. Income is 5,000 + 2 x 3,648.84 + 2,286.96 = 14,584.64.
-  # IB for the non-worker leaves the £520 disregard and adds £2,286.96.
+  # IB for the non-worker adds £2,286.96 and gives the disability premium, so
+  # the disregard is 52 x 20 = 1,040.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -783,8 +785,8 @@
       c: {members: [c, cp], region: LONDON, local_authority: KINGSTON_UPON_THAMES}
   output:
     council_tax_reduction_working_age_earned_income: [8_000, 7_708.61, 8_000]
-    council_tax_reduction_working_age_earnings_disregard: [520, 7_708.61, 520]
-    council_tax_reduction_applicable_income: [19_777.68, 14_584.64, 22_064.64]
+    council_tax_reduction_working_age_earnings_disregard: [520, 7_708.61, 1_040]
+    council_tax_reduction_applicable_income: [19_777.68, 14_584.64, 21_544.64]
 
 - name: Merton disregards a lone parent's earnings with 14,000 savings in 2026
   # Schedule 7 paras 5 and 18. At 12 hours only the lone parent
