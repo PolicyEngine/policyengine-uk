@@ -49,6 +49,14 @@ def test_salary_of_110000_and_10000_of_shares(household):
     assert value("extended_childcare_entitlement_meets_income_requirements")
 
 
+def test_investment_gift_reduces_pension_taper_income(household):
+    value = household(280_000, 30_000)
+    # FA 2004 s.228ZA(4)-(5) start from Step 2 net income, below £260,000.
+    assert value("pension_annual_allowance") == 60_000
+    assert value("pension_annual_allowance_adjusted_income") == 250_000
+    assert value("pension_annual_allowance_threshold_income") == 250_000
+
+
 def test_child_benefit_charge_at_lower_limit(household):
     value = household(60_200, 200, child=True)
     assert value("CB_HITC") == 0
