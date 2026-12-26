@@ -38,7 +38,8 @@ class domestic_rates_less_reliefs(Variable):
     )
 
     def formula(household, period, parameters):
-        bill = max_(household("domestic_rates", period), 0)
+        gross = household("domestic_rates", period)
+        bill = max_(gross, 0)
         rate_relief = add(
             household, period, ["universal_credit_rate_relief_above_report"]
         )
@@ -64,4 +65,9 @@ class domestic_rates_less_reliefs(Variable):
             credited = household.sum(once)
             reliefs = max_(0, reliefs - credited)
             unsupported = max_(0, unsupported - credited)
-        return bill - min_(reliefs, unsupported)
+        country = household("country", period)
+        return where(
+            country == country.possible_values.NORTHERN_IRELAND,
+            bill - min_(reliefs, unsupported),
+            gross,
+        )

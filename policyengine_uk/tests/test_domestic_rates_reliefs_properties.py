@@ -625,3 +625,12 @@ def test_abolition_keeps_supplied_council_tax_benefit():
     )
     assert sim.calculate("council_tax_benefit", 2025)[0] == 700
     assert sim.calculate("domestic_rates_payable", 2025)[0] == 0
+
+
+@pytest.mark.parametrize("abolish", [False, True])
+def test_negative_domestic_rates_outside_ni(abolish):
+    inputs = on_universal_credit(2025, [dict(ages=[40], region="LONDON", bill=-80)])
+    sim = Simulation(
+        situation=inputs, reform={"gov.contrib.abolish_domestic_rates": abolish}
+    )
+    assert sim.calculate("domestic_rates_payable", 2025)[0] == -80
