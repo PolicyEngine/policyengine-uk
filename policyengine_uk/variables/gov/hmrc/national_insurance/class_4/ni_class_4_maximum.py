@@ -40,10 +40,12 @@ class ni_class_4_maximum(Variable):
         neither_payable = ~np.logical_or.reduce(liable) & (
             person("ni_class_2", period) == 0
         )
+        # Add the months in float64 and round once, as core adds up a year.
         primary_class_1_contributions = sum(
-            person("ni_class_1_employee_primary", month) * (payable | neither_payable)
+            person("ni_class_1_employee_primary", month).astype(np.float64)
+            * (payable | neither_payable)
             for payable, month in zip(liable, months)
-        )
+        ).astype(np.float32)
         step_4_raw = step_3 - class_2_contributions - primary_class_1_contributions
         step_4 = max_(step_4_raw, 0)
         # Case 1: Step Four exceeds primary Class 1 + Class 2 + main-rate
