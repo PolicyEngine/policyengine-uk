@@ -1,9 +1,5 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
-from policyengine_uk.variables.gov.dwp.tax_credits_current_year_income import (
-    SOCIAL_SECURITY_INCOME,
-    claim_income,
-)
 
 # The branch in which tax credits are paid without the income test.
 PENSION_CREDIT_PASSPORT_BRANCH = "tax_credits_pension_credit_passport"
@@ -85,18 +81,25 @@ class tax_credits_applicable_income(Variable):
         if assessed.any() and not is_supplied_input(
             benunit, "tax_credits_current_year_income", period, income
         ):
-            reported = claim_income(
-                benunit,
-                period,
-                parameters,
-                [
-                    "esa_contrib_reported"
-                    if name == "esa_contrib_reported_or_calculated"
-                    else name
-                    for name in SOCIAL_SECURITY_INCOME
-                ],
-            )
-            income = where(assessed, reported, income)
+            # Use reported ESA throughout the income calculation so its
+            # overlap with carer benefits is consistent too (SI 1979/597 reg 12).
+            simulation = benunit.simulation
+            name = "tax_credits_reported_esa"
+            while name in simulation.branches or name == simulation.branch_name:
+                name += "_"
+            branch = simulation.get_branch(name)
+            try:
+                branch.set_input(
+                    "esa_contrib_use_assessed_award",
+                    period,
+                    person.empty_array().astype(bool),
+                )
+                reported = branch.populations[benunit.entity.key](
+                    "tax_credits_current_year_income", period
+                )
+                income = where(assessed, reported, income)
+            finally:
+                simulation.branches.pop(name, None)
         # TCA 2002 s.7(2) and SI 2002/2008 reg 4(1): no income test while "the
         # person, or either of the persons" claiming is entitled to Income
         # Support, income-based JSA or income-related ESA. That is the claimant's

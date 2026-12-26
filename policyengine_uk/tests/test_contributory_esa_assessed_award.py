@@ -812,3 +812,64 @@ def test_prior_year_pension_cannot_resolve_this_years_deduction():
     person = claimant(52, private_pension_income=20000)
     person["esa_contrib_assessed_weekly_pension"] = {2024: 0}
     assert award(2025, person) == pytest.approx([0], abs=0.01)
+
+
+def test_work_group_carer_keeps_reported_basis_for_working_tax_credit():
+    family = [
+        claimant(
+            work_related=52,
+            care_hours=40,
+            cares_for_severely_disabled_person=True,
+            would_claim_carers_allowance=True,
+        ),
+        {
+            "age": 40,
+            "employment_income": 9000,
+            "hours_worked": 1600,
+            "working_tax_credit_reported": 1,
+            "child_tax_credit_reported": 1,
+        },
+        {"age": 6},
+    ]
+    sim = simulate(
+        2019,
+        [("ENGLAND", [family])],
+        family_inputs={
+            "would_claim_WTC": True,
+            "would_claim_CTC": True,
+            "would_claim_uc": False,
+            "WTC_maximum_rate": 4780,
+        },
+    )
+    # £4,780 - 41% of (£9,000 + 52 × £66.15 - £6,420).
+    assert sim.calculate("working_tax_credit", 2019)[0] == pytest.approx(
+        2311.88, abs=0.01
+    )
+    assert sim.calculate("esa_contrib", 2019)[0] == pytest.approx(3801.20, abs=0.01)
+
+
+@pytest.mark.parametrize("year,weekly", [(2016, 62.10), (2019, 66.15), (2023, 76.75)])
+def test_tax_credit_taper_keeps_carer_income_before_esa(year, weekly):
+    family = [
+        claimant(
+            52,
+            care_hours=40,
+            cares_for_severely_disabled_person=True,
+            would_claim_carers_allowance=True,
+        ),
+        {"age": 40, "employment_income": 9000},
+        {"age": 6},
+    ]
+    sim = simulate(
+        year,
+        [("ENGLAND", [family])],
+        family_inputs={
+            "would_claim_WTC": True,
+            "would_claim_CTC": True,
+            "would_claim_uc": False,
+        },
+    )
+    assert sim.calculate("tax_credits_applicable_income", year)[0] == pytest.approx(
+        9000 + weekly * 52, abs=0.01
+    )
+    assert sim.calculate("carers_allowance", year)[0] == pytest.approx(0, abs=0.01)
