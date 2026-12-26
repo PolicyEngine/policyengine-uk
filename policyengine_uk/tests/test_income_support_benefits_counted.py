@@ -10,7 +10,7 @@ from policyengine_uk import Simulation
     [
         ("iidb", 0),
         ("sda", 0),
-        ("maternity_allowance", 0),
+        pytest.param("maternity_allowance", 0, id="maternity-flat-rate-weeks"),
         ("afcs", 520),
         ("war_widows_pension", 520),
         ("widowed_parents_allowance", 520),
@@ -46,7 +46,17 @@ def test_income_support_counts_each_pound_once(benefit, disregard):
         situation={"people": people, "benunits": families, "households": homes}
     )
     expected = [4706 - max(0, amount - disregard) for amount in amounts]
-    assert simulation.calculate("income_support_entitlement", 2024).tolist() == expected
+    if benefit == "maternity_allowance":
+        # £1 covers 1/184.03 weeks of the £90.50 weekly award.
+        expected = [4706, 4706 - 90.50 / 184.03]
+        assert simulation.calculate(
+            "income_support_entitlement", 2024
+        ).tolist() == pytest.approx(expected, abs=0.01)
+    else:
+        assert (
+            simulation.calculate("income_support_entitlement", 2024).tolist()
+            == expected
+        )
 
 
 def test_income_support_family_disregard_limit_can_be_reformed():

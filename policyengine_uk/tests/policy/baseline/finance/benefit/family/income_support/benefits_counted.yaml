@@ -54,7 +54,8 @@
     income_support_applicable_income: 5000
     income_support: 0
 
-- name: Maternity Allowance for a lone-parent family
+- name: Lone parent with Maternity Allowance weeks estimated at the flat rate
+  absolute_error_margin: 0.01
   period: 2024
   input:
     people:
@@ -78,7 +79,8 @@
   output:
     income_support_applicable_amount: 4_706
     income_support_applicable_income: 5000
-    income_support: 0
+    # £90.50 x (52 - £5,000 / £184.03) for the unpaid weeks.
+    income_support: 2247.16
 
 - name: War disablement pension for a lone-parent family
   period: 2024
