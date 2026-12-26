@@ -2,7 +2,7 @@
 
 Welfare Reform Act 2007 s. 2 and the Employment and Support Allowance
 Regulations 2013 (SI 2013/379) regs. 62 (rates) and 67 (half of a pension above
-£85 a week). The rates below are those in reg. 62 on 15 April of each year.
+£85 a week). The annual examples use the post-22 June rule for 2017-18.
 """
 
 import numpy as np
@@ -95,7 +95,7 @@ def test_rates_of_each_group(year):
         claimant(support=52),
         claimant(work_related=52),
         claimant(assessment=13),
-        # Under 25, the lower rate is for the assessment phase only.
+        # In 2017 put the work-related weeks on or after 23 June.
         claimant(assessment=13, age=24),
         claimant(assessment=13, age=25),
         claimant(support=10, work_related=5, assessment=13, age=20),
@@ -225,6 +225,14 @@ def test_a_reform_of_the_support_component():
 
 
 COUNCIL_TENANT = {"rent": 12_000, "tenure_type": "RENT_FROM_COUNCIL"}
+
+
+def test_known_under_25_gap_before_23_june_2017():
+    # Unprotected claim, 10 April to 18 June after eight weeks of extended
+    # sickness on JSA (reg 5(4)(b)). SI 2017/581 reg 8 was not yet in force.
+    statutory = 10 * 57.90
+    [annual_model] = award(2017, claimant(age=24, assessment=5, work_related=5))
+    assert annual_model - statutory == pytest.approx(5 * (73.10 - 57.90), abs=0.01)
 
 
 @pytest.mark.parametrize(
