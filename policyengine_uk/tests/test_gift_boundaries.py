@@ -91,3 +91,21 @@ def test_supplied_higher_earner_breaks_tie():
         would_claim_child_benefit=True,
     )
     assert sim.calculate("CB_HITC", 2026) == pytest.approx([0, 1_406, 0], abs=0.01)
+
+
+@pytest.mark.parametrize("gift", [140_000.04, 300_000.04, 600_000.04])
+def test_large_gift_above_childcare_limit(gift):
+    sim = family(
+        2026,
+        {
+            "adult": dict(
+                age=40,
+                employment_income=100_000.01 + gift,
+                charitable_investment_gifts=gift,
+            )
+        },
+    )
+    assert not sim.calculate("tax_free_childcare_meets_income_requirements", 2026)[0]
+    assert not sim.calculate(
+        "extended_childcare_entitlement_meets_income_requirements", 2026
+    )[0]

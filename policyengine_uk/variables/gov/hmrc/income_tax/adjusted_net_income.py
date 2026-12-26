@@ -6,12 +6,20 @@ from policyengine_uk.utils.income_tax import (
 )
 
 
-def _pence(amount):
-    """Use the higher penny if two penny amounts share a float32 value."""
-    nearest = np.rint(amount.astype(np.float64) * 100)
-    higher = nearest + 1
-    ambiguous = (higher / 100).astype(np.float32) == amount
-    return np.where(ambiguous & (np.abs(amount) < 262_144), higher, nearest)
+def _pence(amount, *, deduction=False):
+    """Highest income or lowest deduction in pence held as this float32."""
+    held = np.asarray(amount, dtype=np.float32)
+    value = held.astype(np.float64)
+    nearest = np.rint(value * 100)
+    # The rounding interval ends halfway to the adjacent float. Check the
+    # endpoint itself because an exact tie can round to either neighbour.
+    direction = np.float32(-np.inf if deduction else np.inf)
+    adjacent = np.nextafter(held, direction).astype(np.float64)
+    edge = (value + adjacent) * 50
+    outer = np.ceil(edge) if deduction else np.floor(edge)
+    outside = (outer / 100).astype(np.float32) != held
+    outer += outside * (1 if deduction else -1)
+    return np.minimum(nearest, outer) if deduction else np.maximum(nearest, outer)
 
 
 class adjusted_net_income(Variable):
@@ -63,5 +71,9 @@ class adjusted_net_income(Variable):
                 total
                 - _pence(person("trade_loss_relief_against_general_income", period)),
             )
-        adjusted = max_(0, total - _pence(relief)) - _pence(aid) - _pence(pension)
+        adjusted = (
+            max_(0, total - _pence(relief, deduction=True))
+            - _pence(aid, deduction=True)
+            - _pence(pension, deduction=True)
+        )
         return where(relief > 0, adjusted / 100, ordinary)
