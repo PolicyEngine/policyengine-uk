@@ -6,9 +6,9 @@ class best_start_foods_qualifying_benefit(Variable):
     documentation = (
         "Until 26 February 2024 Universal Credit, Housing Benefit and tax "
         "credits qualified only up to an income limit. The model spreads "
-        "annual income evenly over assessment periods and weeks, and takes "
-        "the tax credit claimants' current year income as their relevant "
-        "income. A family with both tax credits takes the lower limit set for "
+        "annual income evenly over assessment periods and weeks. For tax "
+        "credits the limit is on the relevant income of TCA 2002 s.7(3). "
+        "A family with both tax credits takes the lower limit set for "
         "that case. The four-week Working Tax Credit run-on is not modelled."
     )
     value_type = bool
@@ -44,12 +44,10 @@ class best_start_foods_qualifying_benefit(Variable):
             where(
                 working_tax_credit,
                 income_within(
-                    "tax_credits_current_year_income",
+                    "tax_credits_relevant_income",
                     limit.child_and_working_tax_credit,
                 ),
-                income_within(
-                    "tax_credits_current_year_income", limit.child_tax_credit
-                ),
+                income_within("tax_credits_relevant_income", limit.child_tax_credit),
             ),
             working_tax_credit & p.working_tax_credit_alone_qualifies,
         )
