@@ -4,6 +4,9 @@ Education (Student Loans) (Repayment) Regulations 2009 (SI 2009/470) reg.
 29(4)(c) and (5). Over £2,000, all of it counts. Employment and Support
 Allowance and Incapacity Benefit never count (reg. 29(4)(d) and (g)). The Plan 2
 interest rate depends on the same income (reg. 21A(11)).
+
+These rules are for a borrower who files a tax return, so each borrower here does.
+One who repays through payroll is in test_student_loan_repayment_income.py.
 """
 
 import numpy as np
@@ -25,7 +28,12 @@ def calculate(borrowers, year=2026, variable="student_loan_repayment", **options
     region = options.pop("region", "NORTH_WEST")
     people, groups, homes = {}, {}, {}
     for n, inputs in enumerate(borrowers):
-        inputs = {"age": 35, "student_loan_plan": "PLAN_5", **inputs}
+        inputs = {
+            "age": 35,
+            "student_loan_plan": "PLAN_5",
+            "student_loan_repaid_through_tax_return": True,
+            **inputs,
+        }
         people[f"person {n}"] = {key: {year: value} for key, value in inputs.items()}
         groups[f"family {n}"] = {"members": [f"person {n}"]}
         homes[f"home {n}"] = {"members": [f"person {n}"], "region": {year: region}}
@@ -162,6 +170,7 @@ def test_each_partner_has_their_own_limit():
             "employment_income": {year: 30_000},
             "dividend_income": {year: dividends},
             "student_loan_plan": {year: "PLAN_5"},
+            "student_loan_repaid_through_tax_return": {year: True},
         }
         for name, dividends in adults.items()
     }
