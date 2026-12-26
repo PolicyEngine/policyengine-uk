@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_award_periods import averaged_over_the_year
 
 
 class pension_credit(Variable):
@@ -47,4 +48,8 @@ class pension_credit(Variable):
         if freeze and benunit.simulation.compares_with_current_law:
             return benunit.current_law("pension_credit", period)
         else:
-            return amount
+            # A carer's Universal Credit for some months of 2021-22 takes off
+            # the addition for severe disability in those months only.
+            return averaged_over_the_year(
+                benunit, period, parameters, "pension_credit", amount
+            )
