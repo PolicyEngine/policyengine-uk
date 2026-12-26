@@ -227,8 +227,7 @@ def test_housing_benefit_income_with_profit_or_pension(nation):
 
 def test_housing_benefit_tax_on_profit_where_another_relief_leaves_none():
     # Reg. 40(1) allows only the ordinary allowance: £280 on £12,000 of profit.
-    # The model starts from the tax payable, here nil, so its deduction is too
-    # small. The £12 it adds back stays inside the £280.
+    # The notional deduction is independent of the trader's actual tax.
     reliefs = {"married_couples_allowance": 8_355, "blind_persons_allowance": 2_290}
     homes = [
         ("ENGLAND", [[{"age": 81, "self_employment_income": 12_000, relief: amount}]])
@@ -238,6 +237,7 @@ def test_housing_benefit_tax_on_profit_where_another_relief_leaves_none():
     assert values(simulation, "income_tax") == [0, 0]
     for income in values(simulation, "housing_benefit_applicable_income"):
         assert 12_000 - 280 - 260 <= income <= 12_000 - 260
+        assert income == pytest.approx(12_000 - 280 - 260, abs=0.01)
 
 
 def test_a_supplied_allowance_stands():
@@ -260,3 +260,100 @@ def test_a_greater_ordinary_allowance_replaces_it():
         reform={amount: {"2015": 12_000}},
     )
     assert values(simulation, "personal_allowance") == [12_000, 12_000]
+
+
+@pytest.mark.parametrize("year", [2015, 2016])
+def test_pension_credit_profit_reliefs_at_election(year):
+    # The 2015 list in CER reg 14 excludes Chapter 3A. From 2016 the
+    # £1,100 transfer can extinguish the £200 notional tax on £12,000.
+    homes = [
+        (
+            "ENGLAND",
+            [
+                [
+                    dict(
+                        age=81,
+                        property_income=income,
+                        would_claim_marriage_allowance=True,
+                    ),
+                    dict(
+                        age=80,
+                        self_employment_income=profit,
+                        would_claim_marriage_allowance=True,
+                    ),
+                ]
+            ],
+        )
+        for income in (10_600, 10_660)
+        for profit in (12_000, 22_000)
+    ]
+    sim = simulate(year, homes)
+    tax = values(sim, "pension_credit_self_employment_deductions", year)[1::2]
+    if year == 2015:
+        assert tax == pytest.approx([280, 2280] * 2, abs=0.01)
+        assert values(sim, "pension_credit_income")[0] == pytest.approx(
+            12_000 - 280 - 520
+        )
+        assert values(sim, "pension_credit")[0] == pytest.approx(1228.04, abs=0.01)
+    else:
+        assert tax == pytest.approx([0, 1980] * 2, abs=0.01)
+
+
+@pytest.mark.parametrize("nation", ["ENGLAND", "NORTHERN_IRELAND"])
+def test_profit_and_pension_tax_at_election(nation):
+    homes = [
+        (
+            nation,
+            [
+                [
+                    pensioner(income, would_claim_marriage_allowance=True),
+                    pensioner(
+                        age=80,
+                        self_employment_income=12_000,
+                        would_claim_marriage_allowance=True,
+                    ),
+                ]
+            ],
+        )
+        for income in (10_600, 10_660)
+    ]
+    sim = simulate(2015, homes)
+    sim.set_input("tenure_type", 2015, ["RENT_FROM_COUNCIL"] * 2)
+    sim.set_input("rent", 2015, [10_000] * 2)
+    assert values(sim, "income_tax") == pytest.approx([200, 56, 0, 268], abs=0.01)
+    # £280 notional profit tax and £10 a week disregard in either case.
+    expected = [22_600 - 200 - 280 - 520, 22_660 - 280 - 520]
+    for name in (
+        "housing_benefit_applicable_income",
+        "income_support_applicable_income",
+    ):
+        assert values(sim, name) == pytest.approx(expected, abs=0.01)
+    if nation == "ENGLAND":
+        assert values(sim, "housing_benefit")[0] == pytest.approx(4352.54, abs=0.01)
+
+
+def test_younger_trader_receives_transfer_from_older_spouse():
+    couple = [
+        pensioner(10_600, would_claim_marriage_allowance=True),
+        pensioner(
+            age=72, self_employment_income=12_000, would_claim_marriage_allowance=True
+        ),
+    ]
+    sim = simulate(2015, [("WALES", [couple])])
+    assert values(sim, "income_tax") == pytest.approx([200, 68], abs=0.01)
+    assert values(sim, "pension_credit_self_employment_deductions") == pytest.approx(
+        [0, 280]
+    )
+    assert values(sim, "housing_benefit_applicable_income") == pytest.approx([21_600])
+
+
+def test_supplied_profit_tax_is_not_adjusted():
+    trader = pensioner(
+        self_employment_income=12_000, legacy_means_test_deducted_income_tax=280
+    )
+    sim = simulate(2015, [("ENGLAND", [[trader]])])
+    for name in (
+        "housing_benefit_applicable_income",
+        "income_support_applicable_income",
+    ):
+        assert values(sim, name) == pytest.approx([12_000 - 280 - 260], abs=0.01)

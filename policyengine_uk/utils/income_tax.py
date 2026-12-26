@@ -94,17 +94,20 @@ def personal_allowance_before_election(person, period, parameters, *, ani=None):
     ) + extra_allowance_born_before_1938(person, period, parameters, ani=ani)
 
 
-def extra_allowance_outside_notional_tax(person, period, parameters):
-    """The s. 37 extra that a benefit's notional tax on profit leaves out.
-
-    In 2015-16 the rules for Pension Credit, Housing Benefit and Income Support
-    allowed only the relief of ICTA 1988 s. 257(1), the ordinary allowance. The
-    higher ones for older people were in s. 257(2) and (3).
-    """
-    # A supplied allowance stands as it is.
-    if supplied_tax_input(person, "personal_allowance", period) is not None:
-        return np.zeros(person.count)
-    return extra_allowance_born_before_1938(person, period, parameters)
+def age_allowance_affects_profit_tax(person, period, parameters):
+    """Identify traders whose own allowance or spouse's election can change."""
+    if (
+        period.start.year != 2015
+        or supplied_tax_input(person, "personal_allowance", period) is not None
+    ):
+        return np.zeros(person.count, dtype=bool)
+    higher = extra_allowance_born_before_1938(person, period, parameters) > 0
+    if not higher.any():
+        return higher
+    elects = statutory_marriage_allowance_value(
+        person, "makes_marriage_allowance_election", period
+    )
+    return higher | person.benunit.any(higher & elects)
 
 
 def supplied_tax_input(person, name, period):

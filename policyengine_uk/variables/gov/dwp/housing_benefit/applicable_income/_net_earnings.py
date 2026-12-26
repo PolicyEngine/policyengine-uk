@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import (
-    extra_allowance_outside_notional_tax,
+    age_allowance_affects_profit_tax,
     first_extended_scottish_threshold,
     supplied_tax_input,
 )
@@ -413,36 +413,57 @@ def legacy_applicable_income_tax(
     )
     # A report by someone outside the assessment changes nothing.
     use_report = use_report & members
-    # Tax on profit is notional here and allows only the ordinary Personal
-    # Allowance (HB (SPC) Regs 2006 reg 40(1) and IS Regs 1987 reg 39(1), as
-    # in force in 2015-16), so put back what the higher one saves on profit.
-    # Where another relief already leaves no tax, this adds up to £12 to a
-    # deduction that is below the notional tax, and never takes it above that.
-    income_tax = parameters(period).gov.hmrc.income_tax
-    profit_above_allowance = max_(
-        0,
-        person("self_employment_income", period)
-        - income_tax.allowances.personal_allowance.amount,
+    # HB (SPC) reg 40, NI reg 38 and IS reg 39 use only the ordinary
+    # allowance against profit in 2015-16. Reprice the other counted
+    # income with the actual election intact, including the giver's tax
+    # on a pension. A supplied deduction already includes profit tax.
+    profit_adjustment = 0
+    notional_tax = 0
+    deduction = "legacy_means_test_deducted_income_tax"
+    profit = person("self_employment_income", period)
+    traders = (
+        members
+        & (profit > 0)
+        & age_allowance_affects_profit_tax(person, period, parameters)
     )
-    saved_on_profit = income_tax.rates.uk.rates[0] * min_(
-        profit_above_allowance,
-        extra_allowance_outside_notional_tax(person, period, parameters),
-    )
-    saved = benunit.sum(saved_on_profit * members)
+    if traders.any() and supplied_tax_input(person, deduction, period) is None:
+        income_tax = parameters(period).gov.hmrc.income_tax
+        notional = income_tax.rates.uk.rates[0] * max_(
+            0, profit - income_tax.allowances.personal_allowance.amount
+        )
+        election = "makes_marriage_allowance_election"
+        other = person_variable_with_inputs(
+            person.simulation,
+            period,
+            {
+                "self_employment_income": where(traders, 0, profit),
+                election: person(election, period),
+            },
+            deduction,
+        )
+        affected = members & person.benunit.any(traders) & ~use_report
+        profit_adjustment = where(affected, other - person(deduction, period), 0)
+        notional_tax = benunit.sum(where(traders, notional, 0))
     # With estimates alone, a Step 7 charge can move between the two
     # partners, so floor only their combined deduction. The floor also stops
     # one partner's negative estimate from cancelling tax withheld from the
     # other's pay.
     if not use_report.any():
-        return max_(0, estimated_tax(members)) + saved
+        return max_(0, estimated_tax(members, profit_adjustment)) + notional_tax
     adjustment = estimate_beside_a_report(
         person, period, parameters, members, use_report
     )
-    estimated = max_(0, estimated_tax(members & ~use_report, adjustment))
+    estimated = max_(
+        0, estimated_tax(members & ~use_report, adjustment + profit_adjustment)
+    )
     other_tax = _tax_on_other_counted_income(
         person, period, parameters, use_report, counted_income_changes
     )
-    return estimated + benunit.sum(where(use_report, reported + other_tax, 0)) + saved
+    return (
+        estimated
+        + benunit.sum(where(use_report, reported + other_tax, 0))
+        + notional_tax
+    )
 
 
 def person_net_earnings(

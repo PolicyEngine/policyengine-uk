@@ -1,7 +1,7 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
+from policyengine_uk.utils.class_2 import class_2_liable
 from policyengine_uk.utils.income_tax import (
-    extra_allowance_outside_notional_tax,
+    age_allowance_affects_profit_tax,
     personal_reliefs_for_income_tax,
 )
 
@@ -19,7 +19,7 @@ class pension_credit_self_employment_deductions(Variable):
         "taxpayer) on the profit less only the personal reliefs of ITA 2007 "
         "Part 3 Chapters 2, 3 and 3A appropriate to their circumstances "
         "(in 2015-16, without the higher Personal Allowance of people born "
-        "before 6 April 1938); "
+        "before 6 April 1938 or Chapter 3A relief on their election); "
         "Class 4 contributions at the main rate on the profit between the "
         "lower and upper profits limits, where Class 4 is payable at all; and "
         "the Class 2 contributions payable, until reg. 14(2)(a) was omitted on "
@@ -61,7 +61,17 @@ class pension_credit_self_employment_deductions(Variable):
         # equals max(0, rate * max(0, profit - reliefs) - rate * amount).
         reliefs = personal_reliefs_for_income_tax(
             person, period, include_marriage_allowance=True
-        ) - extra_allowance_outside_notional_tax(person, period, parameters)
+        )
+        # CER reg 14(1) named ss. 257(1), 257A(1) and 259 in 2015-16.
+        # Where the higher allowance affects either spouse, use the
+        # ordinary allowance before either side of a transfer. SI 2016/267
+        # added Chapter 3A only from 6 April 2016.
+        affected = age_allowance_affects_profit_tax(person, period, parameters)
+        if affected.any():
+            allowance = parameters(
+                period
+            ).gov.hmrc.income_tax.allowances.personal_allowance
+            reliefs = where(affected, allowance.amount, reliefs)
         notional_tax = max_(
             0,
             basic_rate * max_(0, profit - reliefs)
