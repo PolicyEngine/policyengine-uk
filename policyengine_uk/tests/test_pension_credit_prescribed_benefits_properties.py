@@ -79,7 +79,7 @@ AMOUNTS = np.arange(0, 15_001, 1_250)
 PRESCRIBED_BENEFITS = ("iidb", "sda", "incapacity_benefit", "maternity_allowance")
 # The income tax Pension Credit income deducts: the liability before the
 # winter fuel payment charge.
-INCOME_TAX = "income_tax_before_winter_fuel_payment_charge"
+INCOME_TAX = "legacy_means_test_deducted_income_tax"
 # Reg 9 sources and the input each is set through: the tax base reads
 # reported contribution-based JSA and contributory ESA.
 REG_9_INPUTS = {
