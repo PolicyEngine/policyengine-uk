@@ -1,9 +1,9 @@
 """Age and headship break specific ties in #3339.
 
 These tests cover winter payees, Care to Learn, Marriage Allowance elections,
-equal capital gains and Childcare Grant. The winter qualifying week and a
-supplied grant assessment can distinguish people of the same age. Different
-supplied assessments with positive balances, otherwise indistinguishable
+equal capital gains and Childcare Grant. The winter qualifying week can
+distinguish people of the same age. Unequal grant assessments (including
+one missing assessment) among eligible parents, otherwise indistinguishable
 claimants and main's carer attribution can still depend on entry order.
 """
 
@@ -295,36 +295,52 @@ def test_a_single_claimant_gets_the_whole_grant():
 @pytest.mark.parametrize(
     "income, amount", [(0, 10_380.24), (19_000, 1_107.24), (20_107.23, 0.01)]
 )
-def test_assessed_parent_precedes_an_unassessed_head_of_the_same_age(income, amount):
-    # £199.62 × 52 less any income above £9,727. At £19,000 the whole
-    # assessment can be the child's net income, common to both parents.
+def test_one_assessment_keeps_the_first_eligible_parent(income, amount):
+    # £199.62 × 52 less any income above £9,727. The assessment may
+    # include the other parent's pay, which is not part of their own claim.
     people = student_parents(30, "TERTIARY", 4, first={ASSESSMENT: income})
     people["child"]["childcare_expenses"] = 30_000
     for result in in_every_order(people, ["childcare_grant"]):
-        assert result["childcare_grant"] == pytest.approx(
-            {"first": amount, "second": 0, "child": 0}, abs=0.001
+        grants = result["childcare_grant"]
+        first_parent = next(name for name in grants if name != "child")
+        assert grants == pytest.approx(
+            {
+                "first": amount if first_parent == "first" else 0,
+                "second": 10_380.24 if first_parent == "second" else 0,
+                "child": 0,
+            },
+            abs=0.001,
         )
 
 
 @pytest.mark.parametrize(
-    "children, income, amount",
+    "children, income, assessed_first, proxy",
     [
-        (1, 20_107.23, 0.01),
-        (1, 20_107.24, 0),
-        (2, 28_914.47, 0.01),
-        (2, 28_914.48, 0),
+        (1, 20_107.23, 0.01, 10_380.24),
+        (1, 20_107.24, 10_380.24, 10_380.24),
+        (1, 25_000, 10_380.24, 10_380.24),
+        (2, 25_000, 3_914.48, 17_796.48),
+        (2, 28_914.47, 0.01, 17_796.48),
+        (2, 28_914.48, 17_796.48, 17_796.48),
+        (2, 30_000, 17_796.48, 17_796.48),
     ],
 )
-def test_missing_assessment_cannot_restore_an_exhausted_grant(children, income, amount):
-    # Regulation 47(2C). The children's shared income leaves one penny
-    # of £199.62 × 52 + £9,727 or £342.24 × 52 + £11,118, then nothing.
+def test_only_the_assessed_claim_expires_at_the_limit(
+    children, income, assessed_first, proxy
+):
+    # Regulation 47(2C). One penny remains just below £199.62 × 52
+    # + £9,727 or £342.24 × 52 + £11,118. The other claim is independent.
     people = student_parents(30, "TERTIARY", 3, second={ASSESSMENT: income})
     people["child"]["childcare_expenses"] = 15_000
     if children == 2:
         people["other"] = {**people["child"], "age": 5}
     for result in in_every_order(people, ["childcare_grant"]):
-        assert sum(result["childcare_grant"].values()) == pytest.approx(
-            amount, abs=0.001
+        grants = result["childcare_grant"]
+        first_parent = next(name for name in grants if name in ("first", "second"))
+        expected = assessed_first if first_parent == "second" else proxy
+        assert sum(grants.values()) == pytest.approx(expected, abs=0.001)
+        assert grants["first"] == pytest.approx(
+            proxy if expected == proxy else 0, abs=0.001
         )
 
 

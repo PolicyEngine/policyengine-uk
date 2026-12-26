@@ -25,12 +25,12 @@ class childcare_grant(Variable):
         "For a single claimant, set would_claim_childcare_grant to false "
         "for the other parent. It defaults to true for each person. If both "
         "claim, the model pays the eldest eligible parent using that "
-        "parent's assessment. Between otherwise eligible claimants of the "
-        "same age, a supplied assessment takes priority over a missing one "
-        "even when it leaves no award. With matching "
-        "assessments or neither entered, it prefers the stated family head, "
-        "then the household head. With two different assessments it retains "
-        "the first listed. The model does not split grants under regulation "
+        "parent's assessment. When their balance reaches zero, the other "
+        "parent can become the payee. For equally old eligible parents with "
+        "matching assessments or neither entered, the model prefers the "
+        "stated family head, then the household head. If assessments differ "
+        "or only one is supplied, the first listed eligible parent receives "
+        "the grant. The model does not split grants under regulation "
         "47(5), which depends on partner status and whether the partner's "
         "student support takes account of dependants."
     )
@@ -55,19 +55,18 @@ class childcare_grant(Variable):
         family_award = min_(covered_expenses, award_balance)
         eligible_parent = person("childcare_grant_eligible", period)
         income = person("childcare_grant_assessed_dependants_income", period)
-        assessed = eligible_parent & (income >= 0)
-        # Keep the existing order for distinct assessments. Choosing by head
-        # in that case could change the amount paid to the family.
+        # A missing assessment can give a different award even when the
+        # partner has an assessment. All negative inputs mean missing.
+        assessment = where(income < 0, -1, income)
         different = person.benunit.min(
-            where(assessed, income, np.inf)
-        ) < person.benunit.max(where(assessed, income, -1))
+            where(eligible_parent, assessment, np.inf)
+        ) < person.benunit.max(where(eligible_parent, assessment, -np.inf))
         receives_family_award = (
             rank_members(
                 person,
                 period,
                 eligible_parent,
                 -person("age", period),
-                ~assessed,
                 where(different, np.arange(person.count), 0),
                 *stated_heads(person, period),
             )
