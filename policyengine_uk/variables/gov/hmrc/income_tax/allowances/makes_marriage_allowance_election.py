@@ -1,7 +1,7 @@
 from typing import NamedTuple, Optional
 
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.household_subset import household_subset
+from policyengine_uk.utils.household_subset import household_subset, _release_branch
 from policyengine_uk.utils.income_tax import (
     CPS_RESTORED_STATUTORY_DEBIT,
     CPS_SPLIT_ELECTION,
@@ -151,7 +151,7 @@ def calculate_cases(homes, name, period, cases, held):
         }
     finally:
         del simulation.branches[name]
-        release(branch)
+        _release_branch(branch)
     return {
         case_name: {
             variable: homes.expand(values, copy) for variable, values in outputs.items()
@@ -289,24 +289,6 @@ def same_bits(a, b):
         and data_a.tobytes() == data_b.tobytes()
         and mask_a.tobytes() == mask_b.tobytes()
     )
-
-
-def release(branch):
-    """Free the arrays a deleted branch holds.
-
-    policyengine-core records each new branch in every calculation then
-    under way, which keeps it until they finish. Without this, the branches
-    and their copies of the simulation's arrays would last until the
-    calculation that asked for the election (household net income, say)
-    ended. The storage is cleared directly: deleting values through the
-    branch would record a change in each of those calculations, though
-    nothing reads the branch again.
-    """
-    for population in branch.populations.values():
-        population._holders.clear()
-    branch._fast_cache = {}
-    if hasattr(branch, "_model_values"):
-        branch._model_values.clear()
 
 
 class makes_marriage_allowance_election(Variable):

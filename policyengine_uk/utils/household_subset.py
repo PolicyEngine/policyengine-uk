@@ -376,31 +376,40 @@ def _for_each_copy(values, kept, copies):
 
 
 def _release_branch(branch) -> None:
-    """Release a dropped branch and any remaining child branches."""
-    for child in list(getattr(branch, "branches", {}).values()):
+    """Free the arrays held by a dropped branch and by any branch left in it.
+
+    policyengine-core records each new branch in every calculation then under
+    way, which keeps the branch until they finish. Without this, a dropped
+    branch's arrays would last until the calculation that asked for the
+    comparison (household net income, say) ended. They are dropped directly:
+    deleting values through the branch would record a change in each of those
+    calculations, though nothing reads the branch again.
+    """
+    for child in list(branch.branches.values()):
         _release_branch(child)
-    if hasattr(branch, "branches"):
-        branch.branches.clear()
-    for population in branch.populations.values():
+    branch.branches.clear()
+    for key, population in branch.populations.items():
         population._holders.clear()
-    if hasattr(branch, "_fast_cache"):
-        branch._fast_cache = {}
-    if hasattr(branch, "_model_values"):
-        branch._model_values = {}
-    branch.__dict__.pop(WHOLE_POPULATION, None)
-    branch.__dict__.pop("_current_law", None)
+        population.ids = []
+        if key != "person":
+            population.members_entity_id = None
+            population._members_role = None
+            population._members_position = None
+            population._ordered_members_map = None
+    branch._fast_cache = {}
+    # A clone or another branch can share these, so they are not emptied.
+    for name in (
+        "_model_values",
+        "_entered_fractions",
+        "_current_law",
+        WHOLE_POPULATION,
+    ):
+        branch.__dict__.pop(name, None)
 
 
 def _drop(made) -> None:
-    """Drop the branches made for a subset, the latest first, and release
-    their copied arrays immediately.
-
-    policyengine-core records each created branch in active calculations,
-    which keeps the branch object alive until the outer calculation ends.
-    Clearing the popped branch's holders (and any remaining child branches)
-    prevents sliced copies of large microsimulation arrays from remaining
-    pinned in memory.
-    """
+    """Drop the branches made for a subset, the latest first, and free their
+    arrays."""
     for simulation, name in reversed(made):
         branch = simulation.branches.pop(name, None)
         if branch is not None:

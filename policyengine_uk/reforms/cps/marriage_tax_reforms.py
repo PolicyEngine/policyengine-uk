@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.household_subset import _release_branch
 from policyengine_uk.utils.income_tax import (
     CPS_RESTORED_STATUTORY_DEBIT,
     add_with_statutory_marriage_allowance,
@@ -34,9 +35,6 @@ from policyengine_uk.variables.gov.hmrc.income_tax.net_income import (
 )
 from policyengine_uk.variables.gov.hmrc.income_tax.adjusted_net_income import (
     adjusted_net_income as baseline_adjusted_net_income,
-)
-from policyengine_uk.variables.gov.hmrc.income_tax.allowances.makes_marriage_allowance_election import (
-    release,
 )
 from typing import Optional
 
@@ -360,7 +358,7 @@ def create_marriage_neutral_income_tax_reform(
                     )
                 finally:
                     simulation.branches.pop(name, None)
-                    release(branch)
+                    _release_branch(branch)
 
             original_tax = joint_tax("cps_separate_income", np.zeros_like(eligible))
             split_tax = joint_tax("cps_split_income", eligible)

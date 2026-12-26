@@ -495,7 +495,7 @@ def test_the_election_releases_its_branches(monkeypatch):
         assert not branch._fast_cache
         assert not getattr(branch, "_model_values", {})
         assert not getattr(branch, "_entered_fractions", {})
-        assert len(branch.populations["household"].ids) == 0
+        assert not branch.populations["household"].ids
         assert branch.populations["household"].members_entity_id is None
     # The simulation keeps the values it calculated before branching.
     assert simulation.get_array("adjusted_net_income", year) is not None
