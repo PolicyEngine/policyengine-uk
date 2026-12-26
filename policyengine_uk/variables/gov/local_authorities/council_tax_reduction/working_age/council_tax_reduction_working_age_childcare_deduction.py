@@ -38,6 +38,11 @@ def _within_childcare_age(person, period):
         )
         | (person("dla_sc", period) > 0)
         | (person("pip_dl", period) > 0)
+        # SSI 2021/249 reg 77(15)(a) includes either PIP component.
+        | (
+            is_scotland_scheme(person.household("country", period))
+            & (person("pip_m", period) > 0)
+        )
         | (person("child_disability_payment", period) > 0)
         | (person("adult_disability_payment", period) > 0)
         | (person("armed_forces_independence_payment", period) > 0)

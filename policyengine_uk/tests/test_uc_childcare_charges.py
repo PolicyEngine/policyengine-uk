@@ -393,3 +393,23 @@ def test_september_omissions_in_copies(sibling):
         0.28 + 0.55 * 0.72, abs=0.00001
     )
     assert sim.calculate("cliff_gap", YEAR)[0] == 0
+
+
+@pytest.mark.parametrize("region, expected", [("SCOTLAND", 7_000), ("WALES", 2_000)])
+def test_non_uc_mobility_only_pip(region, expected):
+    sim = lone_parent(
+        {"age": 35, "employment_income": 60_000, "weekly_hours": 35},
+        [
+            {"age": 6, "childcare_expenses": 2_000},
+            {
+                "age": 16,
+                "date_of_birth": 20090801,
+                "pip_m": 1_500,
+                "childcare_expenses": 5_000,
+            },
+        ],
+        region,
+    )
+    assert sim.calculate("universal_credit", YEAR)[0] == 0
+    deduction = "council_tax_reduction_working_age_childcare_deduction"
+    assert sim.calculate(deduction, YEAR)[0] == expected
