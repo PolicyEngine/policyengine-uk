@@ -57,13 +57,15 @@ class tax_credits_current_year_income(Variable):
     documentation = (
         "The claimant's, or joint claimants', income for the tax year "
         "(TCA 2002 s.7(4); SI 2002/2006 reg 3), before TCA 2002 s.7(2) lifts "
-        "the income test for a claimant on a prescribed benefit. The model "
-        "takes it as the relevant income (s.7(3)). Employment income includes "
+        "the income test for a claimant on a prescribed benefit. "
+        "tax_credits_relevant_income compares it with the previous year's "
+        "income (s.7(3)). Employment income includes "
         "statutory sick pay, and statutory maternity and paternity pay above "
         "£100 a week (reg 4(1)(g), (h)), and is net of qualifying Payroll "
         "Giving donations (reg. 4(5)). The income test "
         "reads tax_credits_applicable_income, which is nil while the test is "
-        "lifted; the targeted childcare criteria read this current-year income."
+        "lifted; the Child Tax Credit criterion for targeted childcare reads "
+        "this current-year income."
     )
     definition_period = YEAR
     unit = GBP
