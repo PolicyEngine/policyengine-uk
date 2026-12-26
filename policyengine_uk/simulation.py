@@ -1178,6 +1178,10 @@ class Simulation(CoreSimulation):
             and variable.get_formula(period) is None
             and not variable.adds
             and not variable.subtracts
+            and not (
+                variable.name == "uc_is_in_pregnancy_or_post_confinement_period"
+                and period.start.year in (2020, 2021)
+            )
         )
 
     def _one_year_input(self, variable, period):
