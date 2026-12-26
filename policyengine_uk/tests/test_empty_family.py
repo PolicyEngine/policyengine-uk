@@ -75,6 +75,18 @@ def test_mixed_numeric_group_links_follow_the_declared_ids():
     assert simulation.populations["household"].members_entity_id.tolist() == [0, 1]
 
 
+def test_unrelated_people_keep_separate_units_when_names_overlap():
+    simulation = Simulation(
+        situation={
+            "people": {"a": adult(), "a_": adult()},
+            "benunits": {"a": {}},
+        }
+    )
+    units = simulation.populations["benunit"]
+    assert len(set(units.ids)) == 3
+    assert units.nb_persons().tolist() == [0, 1, 1]
+
+
 def test_named_benefit_unit_without_members():
     family = {"would_claim_uc": {2025: False}}
     simulation = Simulation(

@@ -18,6 +18,15 @@ def complete_group_members(situation):
             if kind == "benunits" and not _one_family(
                 people, members, group, situation.get("households")
             ):
+                # Core now puts everyone in a sole empty group. Keep separate
+                # claimants apart when the inputs do not establish one family.
+                units = groups.copy()
+                for person in members:
+                    unit = person
+                    while unit in units:
+                        unit += "_"
+                    units[unit] = {"members": [person]}
+                situation = {**situation, kind: units}
                 continue
             situation = {
                 **situation,
