@@ -49,11 +49,32 @@ def meets_tax_free_childcare_family_conditions(benunit, period):
     )
 
 
+def tax_free_childcare_share_of_year_held(person, period, parameters, eligible_periods):
+    """The share of the year in which the family holds an eligible account for
+    each child, when it holds one for ``eligible_periods`` declaration periods
+    of the year."""
+    periods_per_year = parameters(
+        period
+    ).gov.hmrc.tax_free_childcare.declaration_periods_per_year
+    is_qualifying_child = person("tax_free_childcare_qualifying_child", period)
+    eligible_periods = min_(max_(eligible_periods, 0), periods_per_year)
+    # The share of the year in which the scheme is open to this child:
+    # it opened by date of birth in 2017-18, and closes in the September after
+    # the 11th birthday (16th if disabled). A child with no such day qualifies
+    # only if a caller says so, by supplying the age or qualifying child flag,
+    # and then has the whole year.
+    share_of_year = person("tax_free_childcare_child_share_of_year", period)
+    share_of_year = where(is_qualifying_child & (share_of_year == 0), 1, share_of_year)
+    # The number of periods doesn't say which ones, so they are taken to fall,
+    # as far as they can, while the scheme is open to the child. Multiplying
+    # the two shares would cut the year twice.
+    return min_(eligible_periods / periods_per_year, share_of_year)
+
+
 def tax_free_childcare_top_up(person, period, parameters, eligible_periods):
     """Each child's top-up when the family holds an eligible account for
     ``eligible_periods`` declaration periods of the year."""
-    tax_free_childcare = parameters(period).gov.hmrc.tax_free_childcare
-    p = tax_free_childcare.contribution
+    p = parameters(period).gov.hmrc.tax_free_childcare.contribution
 
     # Calculate per-person amounts
     is_qualifying_child = person("tax_free_childcare_qualifying_child", period)
@@ -71,23 +92,8 @@ def tax_free_childcare_top_up(person, period, parameters, eligible_periods):
 
     # Share of the year the family holds an eligible account. childcare_expenses
     # is an annual figure, so only this share of it is spent while eligible.
-    eligible_periods = min_(
-        max_(eligible_periods, 0),
-        tax_free_childcare.declaration_periods_per_year,
-    )
-    # The share of the year in which the scheme is open to this child:
-    # it opened by date of birth in 2017-18, and closes in the September after
-    # the 11th birthday (16th if disabled). A child with no such day qualifies
-    # only if a caller says so, by supplying the age or qualifying child flag,
-    # and then has the whole year.
-    share_of_year = person("tax_free_childcare_child_share_of_year", period)
-    share_of_year = where(is_qualifying_child & (share_of_year == 0), 1, share_of_year)
-    # The number of periods doesn't say which ones, so they are taken to fall,
-    # as far as they can, while the scheme is open to the child. Multiplying
-    # the two shares would cut the year twice.
-    eligible_fraction = min_(
-        eligible_periods / tax_free_childcare.declaration_periods_per_year,
-        share_of_year,
+    eligible_fraction = tax_free_childcare_share_of_year_held(
+        person, period, parameters, eligible_periods
     )
 
     # The top-up is p.rate of the *total* paid to the provider, household and
