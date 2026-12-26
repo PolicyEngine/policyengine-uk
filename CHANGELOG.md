@@ -1,3 +1,15 @@
+## [3.23.2] - 2026-12-26
+
+### Changed
+
+- policyengine-uk now requires policyengine-core 3.49.44 or later, in place of 3.49.22. With it, a reform that closes a tax band applies the next band's rate from the shared threshold, where cores before 3.49.26 added the two rates; a default period, an input or a stored result for a month or a year must start on the first of a month; a parameter file that dates two values on one day is refused; one person's or group's monthly input no longer changes another's yearly amount or flag, and where people give a State Pension split input for different periods, each person's own value is used, also where they write the same period in different ways, which was refused before; and ADD and annual totals can differ from before in float32's last place.
+- policyengine-uk no longer approves one exact policyengine-core version: its requirement states the versions it accepts, and the package lists the tests that show a core version works with it, in `policyengine_uk/tests/core_approval_tests.txt`, for policyengine.py to run before it pins one.
+
+### Fixed
+
+- Fixed the error on a reform that sets the personal allowance to zero beyond 2030-31 with policyengine-core 3.49.26 to 3.49.42. Where a reform starts two National Insurance bands at the same threshold, the upper band's rate now applies alone; the salary sacrifice National Insurance charge used to add the two rates.
+
+
 ## [3.23.1] - 2026-12-25
 
 ### Fixed
