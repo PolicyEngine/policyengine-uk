@@ -2,12 +2,152 @@
 (tax_free_childcare) and the one it would get without a Universal Credit
 claim (tax_free_childcare_without_universal_credit)."""
 
+from itertools import product
+
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import supplied_input
 
 # The entries of gov.hmrc.tax_free_childcare.disqualifying_benefits that
 # are Universal Credit. A family can drop these by not claiming; the tax
 # credits stay until the family's legacy awards end.
 UNIVERSAL_CREDIT_AWARDS = ("universal_credit", "universal_credit_pre_benefit_cap")
+
+# How far, in pounds, an amount for a year may be from a full year's pay.
+ROUNDING = 1
+
+
+def declares_for_part_of_year(benunit, period, parameters):
+    """Whether each family entered a number of declaration periods above 0 and
+    below a whole year's. (The formula gives 0 or a whole year's.)
+
+    The number has no dates, so it can't place a period: the model can't tell
+    whether it falls while the scheme is open to a child, or while a
+    disability benefit is paid. These families keep the cautious reading: the
+    periods share out the child's own share of the year, a disability benefit
+    does not make a child disabled, a whole year's top-up is weighed against
+    Universal Credit, and any top-up ends the Childcare Grant for the year.
+    """
+    entered = supplied_input(
+        benunit, "tax_free_childcare_eligible_declaration_periods", period
+    )
+    if entered is None:
+        return np.zeros(benunit.count, dtype=bool)
+    periods_per_year = parameters(
+        period
+    ).gov.hmrc.tax_free_childcare.declaration_periods_per_year
+    return (entered > 0) & (entered < periods_per_year)
+
+
+def is_entered_as_disabled(person, period):
+    """Whether a person has the generic disability input or is blind."""
+    return person("is_disabled_for_benefits", period) | person("is_blind", period)
+
+
+def _weekly_rates(gov):
+    """The weekly rates of each component, by variable, of the benefits that
+    regulation 5(5) lists."""
+    dla, pip = gov.dwp.dla, gov.dwp.pip
+    cdp = gov.social_security_scotland.child_disability_payment
+    adp = gov.social_security_scotland.adult_disability_payment
+    return {
+        "dla": {
+            "dla_sc": [
+                getattr(dla.self_care, x) for x in ("higher", "middle", "lower")
+            ],
+            "dla_m": [getattr(dla.mobility, x) for x in ("higher", "lower")],
+        },
+        "pip": {
+            "pip_dl": [pip.daily_living.enhanced, pip.daily_living.standard],
+            "pip_m": [pip.mobility.enhanced, pip.mobility.standard],
+        },
+        # Paid at one rate: both enhanced rates of Personal Independence Payment.
+        "armed_forces_independence_payment": {
+            "armed_forces_independence_payment": [
+                pip.daily_living.enhanced + pip.mobility.enhanced
+            ],
+        },
+        "child_disability_payment": {
+            "cdp_care": [getattr(cdp.care, x) for x in ("higher", "middle", "lower")],
+            "cdp_mobility": [cdp.mobility.higher, cdp.mobility.lower],
+        },
+        "adult_disability_payment": {
+            "adp_daily_living": [adp.daily_living.enhanced, adp.daily_living.standard],
+            "adp_mobility": [adp.mobility.enhanced, adp.mobility.standard],
+        },
+    }
+
+
+def _is_a_years_pay(amount, weekly_rates):
+    """Whether an amount is what the model pays in a year at one of the rates."""
+    return np.logical_or.reduce(
+        [
+            np.abs(amount - rate * WEEKS_IN_YEAR) <= ROUNDING
+            for rate in weekly_rates
+            if rate > 0
+        ]
+        or [np.zeros(len(amount), dtype=bool)]
+    )
+
+
+def is_paid_disability_benefit_all_year(person, period, parameters):
+    """Whether a benefit that regulation 5(5) lists is paid for a person
+    throughout the year.
+
+    A child is disabled only while the benefit "is being paid", and an amount
+    for the year has no dates. So the amount has to be a full year's pay:
+
+    - of a component at one of its rates, as every award category gives;
+    - or, for a benefit entered as one total, of one of its rates or a pair,
+      and no less than any categories entered with it show. A total that half
+      a year at another award would also give does not count: 26 weeks at the
+      lower rate of both components of Disability Living Allowance is a year
+      at the lower rate of one.
+
+    A benefit that a reform adds to the list counts if any of it is paid.
+    https://www.legislation.gov.uk/uksi/2015/448/regulation/5
+    """
+    gov = parameters(period).gov
+    rates = _weekly_rates(gov)
+    result = np.zeros(person.count, dtype=bool)
+    for benefit in gov.hmrc.tax_free_childcare.disabled_child_benefits:
+        paid = person(benefit, period)
+        if benefit not in rates:
+            result = result | (paid > 0)
+            continue
+        components = rates[benefit]
+        amounts = {name: person(name, period) for name in components}
+        component_all_year = np.logical_or.reduce(
+            [_is_a_years_pay(amounts[name], components[name]) for name in components]
+        )
+        totals = [
+            sum(pair) for pair in product(*([0, *x] for x in components.values()))
+        ]
+        half_years = [total * WEEKS_IN_YEAR / 2 for total in totals]
+        clear_totals = [
+            total
+            for total in totals
+            if not _is_a_years_pay(np.array(half_years), [total]).any()
+        ]
+        shown = sum(amounts.values())
+        result = result | where(
+            np.abs(paid - shown) <= ROUNDING,
+            component_all_year,
+            (paid > shown) & _is_a_years_pay(paid, clear_totals),
+        )
+    return result
+
+
+def is_disabled_child_for_tax_free_childcare(person, period, parameters):
+    """Whether a child counts as disabled: the generic disability input or
+    blindness, or a disability benefit paid throughout the year. The benefit
+    does not count for a family that entered part of the year's declaration
+    periods (declares_for_part_of_year)."""
+    part_of_year = person.benunit.project(
+        declares_for_part_of_year(person.benunit, period, parameters)
+    )
+    return is_entered_as_disabled(person, period) | (
+        is_paid_disability_benefit_all_year(person, period, parameters) & ~part_of_year
+    )
 
 
 def meets_tax_free_childcare_family_conditions(benunit, period):
@@ -42,12 +182,12 @@ def tax_free_childcare_top_up(person, period, parameters, eligible_periods):
     p = tax_free_childcare.contribution
 
     # Calculate per-person amounts
-    is_disabled = person("is_disabled_for_benefits", period)
-    is_blind = person("is_blind", period)
     is_qualifying_child = person("tax_free_childcare_qualifying_child", period)
 
-    # Person gets higher amount if either disabled or blind
-    qualifies_for_higher_amount = is_disabled | is_blind
+    # A disabled child has the higher limit.
+    qualifies_for_higher_amount = is_disabled_child_for_tax_free_childcare(
+        person, period, parameters
+    )
 
     childcare_expense = max_(person("childcare_expenses", period), 0)
     uses_qualifying_provider = person(
