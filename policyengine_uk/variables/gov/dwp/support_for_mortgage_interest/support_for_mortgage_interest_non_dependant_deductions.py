@@ -35,8 +35,10 @@ def owner_exempt(person, period, p, before_closure=False):
     if before_closure:
         # A UC award starting at abolition cannot exempt an adult on earlier
         # ESA days. The annual ESA award itself may already show as closed.
-        moves = ~person.benunit("would_claim_uc", period) & person.benunit(
-            "claims_uc_at_legacy_closure", period
+        moves = (
+            ~person.benunit("would_claim_uc", period)
+            & ~person.benunit("legacy_benefits_closed", period)
+            & person.benunit("claims_uc_at_legacy_closure", period)
         )
         uc_without_earnings = uc_without_earnings & (
             ~moves | person("smi_esa_assessment_phase", period)
