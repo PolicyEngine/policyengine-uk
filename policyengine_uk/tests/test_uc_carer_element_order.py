@@ -1,14 +1,18 @@
-"""Which partner holds the carer element: by the facts, then listing order.
+"""Which partner a couple elect as the carer: never by listing order (#3339).
 
-Partners who care for the same person get one Universal Credit carer element
-between them. The model gives it to the elder; for partners of the same age the
-order they were entered used to decide, and with it extended childcare (#3339).
+Partners who care for the same person have one carer benefit or Universal
+Credit carer element between them. They choose who has it, so the model tries
+each partner and keeps the choice that leaves the couple with more. A fixed
+rule decides equal totals.
 """
+
+from random import Random
 
 import numpy as np
 import pytest
 
 from policyengine_uk import Simulation
+from policyengine_uk.utils import couple_carer_award
 
 COUPLE = {"is_claimant_or_partner": True, "is_parent": True}
 CHILD = {"is_claimant_or_partner": False}
@@ -21,6 +25,7 @@ def in_every_order(people, variables, year=2026, region="NORTH_WEST", **options)
     number."""
     families = options.pop("families", {"family": list(people)})
     family = options.pop("family", {})
+    home = options.pop("home", {})
     names = list(people)
     orders = [names, names[::-1], names[2:] + names[1::-1]]
     situation = {"people": {}, "benunits": {}, "households": {}}
@@ -37,6 +42,7 @@ def in_every_order(people, variables, year=2026, region="NORTH_WEST", **options)
         situation["households"][f"home {i}"] = {
             "members": [f"{name} {i}" for name in order],
             "region": {year: region},
+            **{key: {year: value} for key, value in home.items()},
         }
     simulation = Simulation(situation=situation, **options)
     results = [{} for _ in orders]
@@ -148,11 +154,15 @@ def test_a_marginal_rise_in_pay_does_not_move_the_element():
         assert result["marginal_tax_rate"]["second"] == pytest.approx(0.55, abs=0.01)
 
 
-def test_the_elder_still_comes_first():
-    people = family({**WORKER, "age": 36}, {})
+@pytest.mark.parametrize(
+    "child_age, holder, amount", [(3, "second", AGED_3), (5, "first", 0)]
+)
+def test_the_elder_holds_it_unless_that_costs_the_childcare(child_age, holder, amount):
+    # No free childcare turns on the element once the youngest child is 5.
+    people = family({**WORKER, "age": 36}, {}, child_age)
     for result in in_every_order(people, [HOLDER, HOURS], family=SAME_PERSON):
-        assert holders(result) == ["first"]
-        assert result[HOURS] == 0
+        assert holders(result) == [holder]
+        assert result[HOURS] == pytest.approx(amount, abs=0.5)
 
 
 def test_partners_caring_for_different_people_both_keep_it():
@@ -242,7 +252,7 @@ def test_only_the_apprentice_meets_the_threshold_on_equal_pay():
 def test_the_element_follows_the_carer_benefit_for_the_same_person(region, limited):
     # SSCBA 1992 s. 70(7ZA) and (7ZC): one of the two may have the allowance or
     # the element for one disabled person, not each of them one. The apprentice
-    # claims the benefit, so their partner can't hold the element, though that
+    # reports the benefit, so their partner can't hold the element, though that
     # would bring the childcare.
     people = family(
         {
@@ -250,6 +260,7 @@ def test_the_element_follows_the_carer_benefit_for_the_same_person(region, limit
             "hours_worked": 900,
             "qualifies_for_apprentice_minimum_wage": True,
             "would_claim_carers_allowance": True,
+            "carers_allowance_reported": 4_495.40,
             # With this they have the LCWRA element, and only that (reg. 29(4)).
             "uc_limited_capability_for_WRA": limited,
         },
@@ -375,8 +386,68 @@ def test_the_model_gives_the_allowance_to_the_one_who_can_have_the_element_too()
         assert result[element] == pytest.approx(2_512.08, abs=0.01)
 
 
+EITHER = {"would_claim_carers_allowance": True}
+# Over the allowance's limit of £204 a week, which the element does not have.
+OVER_THE_LIMIT = {"employment_income_before_lsr": 12_000, "hours_worked": 900}
+ENTITLED = "is_entitled_to_carer_benefit"
+
+
+@pytest.mark.parametrize("region", ["NORTH_WEST", "WALES", "SCOTLAND"])
+@pytest.mark.parametrize(
+    "holder",
+    [{"uc_limited_capability_for_WRA": True}, {"uc_is_ineligible_partner": True}],
+)
+def test_a_couple_can_give_up_the_benefit_for_the_element(region, holder):
+    # Only the first could have the benefit, and they can't have the element.
+    # Universal Credit falls by the whole of the benefit, so the couple elect
+    # the worker, whose element adds 12 x £209.34. SSCBA 1992 s. 70(7ZA)(a),
+    # (7ZC)(a) and (7A)(b).
+    people = family({**EITHER, **holder}, OVER_THE_LIMIT, 6)
+    names = [ENTITLED, HOLDER, "uc_carer_element", NET]
+    elected = in_every_order(people, names, region=region, family=SAME_PERSON)
+    people["first"]["carers_allowance_reported"] = 4_495.40
+    reported = in_every_order(people, names, region=region, family=SAME_PERSON)
+    for chosen, stays in zip(elected, reported):
+        assert not any(chosen[ENTITLED].values())
+        assert holders(chosen) == ["second"]
+        assert chosen["uc_carer_element"] == pytest.approx(2_512.08, abs=0.01)
+        assert stays[ENTITLED]["first"] and holders(stays) == []
+        # The Scottish payment also brings a supplement.
+        supplement = 608.40 if region == "SCOTLAND" else 0
+        gain = chosen[NET] - stays[NET]
+        assert gain == pytest.approx(2_512.08 - supplement, abs=0.02)
+
+
+@pytest.mark.parametrize("pay", [60_000, 90_000])
+def test_no_one_gives_up_the_benefit_without_an_award(pay):
+    # The worker's pay ends Universal Credit, so there is no element to elect.
+    worker = {"employment_income_before_lsr": pay, "hours_worked": 1_900}
+    limited = {"uc_limited_capability_for_WRA": True}
+    people = family({**EITHER, **limited}, worker, 6)
+    names = ["carers_allowance", "universal_credit"]
+    for result in in_every_order(people, names, family=SAME_PERSON):
+        assert result["universal_credit"] == 0
+        assert result["carers_allowance"]["first"] == pytest.approx(86.45 * 52)
+
+
+def test_the_benefit_or_the_element_whichever_brings_the_childcare():
+    # The apprentice on £8,000 earns enough alone. Their partner needs the
+    # element for the family to have childcare, so the couple elect them.
+    apprentice = {
+        **EITHER,
+        "employment_income_before_lsr": 8_000,
+        "hours_worked": 900,
+        "qualifies_for_apprentice_minimum_wage": True,
+    }
+    people = family(apprentice, {})
+    for result in in_every_order(people, [ENTITLED, HOLDER, HOURS], family=SAME_PERSON):
+        assert not any(result[ENTITLED].values())
+        assert holders(result) == ["second"]
+        assert result[HOURS] == pytest.approx(AGED_2, abs=0.5)
+
+
 @pytest.mark.parametrize("entered", [False, True])
-def test_allowance_outside_single_claim_blocks_element(entered):
+def test_allowance_outside_a_single_claim(entered):
     partner = {"uc_is_ineligible_partner": True}
     worker = {"employment_income_before_lsr": 5_000}
     if entered:
@@ -384,11 +455,16 @@ def test_allowance_outside_single_claim_blocks_element(entered):
         worker["carers_allowance"] = 0
     people = family(worker, partner, would_claim_carers_allowance=not entered)
     variables = ["carers_allowance", HOLDER, "uc_carer_element", "universal_credit"]
+    # The couple elect the claimant, who can have the element too, unless the
+    # allowance is entered for the partner outside the claim.
+    name, element = ("second", 0) if entered else ("first", 209.34 * 12)
     for result in in_every_order(people, variables, family=SAME_PERSON):
-        assert result["carers_allowance"]["second"] == pytest.approx(86.45 * 52)
-        assert holders(result) == []
-        assert result["uc_carer_element"] == 0
-        assert result["universal_credit"] == pytest.approx(14_074.48, abs=0.02)
+        assert result["carers_allowance"][name] == pytest.approx(86.45 * 52)
+        assert holders(result) == ([] if entered else ["first"])
+        assert result["uc_carer_element"] == pytest.approx(element, abs=0.01)
+        assert result["universal_credit"] == pytest.approx(
+            14_074.48 + element, abs=0.02
+        )
 
 
 @pytest.mark.parametrize("hours", [0, 10])
@@ -539,3 +615,356 @@ def test_overlap_before_pay():
         assert round(result["household_net_income"], 2) == gross + 100 - 180
         assert round(result["household_net_income"], 2) == 16_415.40
         assert result["carers_allowance"]["worker"] == pytest.approx(86.45 * 52)
+
+
+def couple(first, second, **both):
+    """Two partners who both care and would claim the benefit."""
+    carer = {"care_hours": 35, "would_claim_carers_allowance": True, **both}
+    return {"first": {**carer, **first}, "second": {**carer, **second}}
+
+
+HEAD = {"age": 60, "is_benunit_head": True, **DISABLED}
+PENSIONER = {"age": 70, "is_benunit_head": False, "state_pension": 11_500}
+ESA = {"esa_contrib": 7_000}
+ON_ESA = {"age": 58, "is_benunit_head": False, **ESA}
+NET = "household_net_income"
+
+
+COUNCIL_TENANT = {"region": "LONDON", "rent": 6_000, "tenure_type": "RENT_FROM_COUNCIL"}
+
+
+@pytest.mark.parametrize(
+    "year, home, rows",
+    [
+        (
+            2026,
+            {"region": "NORTH_WEST"},
+            [
+                # State Pension cancels the partner's allowance, so electing
+                # the partner to free the carer element for a small award of
+                # Universal Credit would cost the head's £86.45 a week.
+                (HEAD, PENSIONER, 0, 16_115.40),
+                (HEAD, PENSIONER, 1_000, 17_115.40),
+                (HEAD, PENSIONER, 2_000, 18_115.40),
+                (HEAD, PENSIONER, 3_000, 18_981.40),
+                (HEAD, PENSIONER, 4_000, 19_781.40),
+                (HEAD, PENSIONER, 5_000, 20_581.40),
+                # So does contributory ESA. The two elections are worth the
+                # same at a pension of £4,177.92. Below it the couple take
+                # Universal Credit.
+                (HEAD, ON_ESA, 3_000, 15_593.32),
+                (HEAD, ON_ESA, 4_177, 15_593.32),
+                (HEAD, ON_ESA, 4_179, 15_594.40),
+                (HEAD, ON_ESA, 4_500, 15_915.40),
+                (HEAD, ON_ESA, 7_500, 18_915.40),
+                # The same with nobody stated as the head.
+                ({"age": 62, **DISABLED}, {"age": 60, **ESA}, 3_000, 15_593.32),
+                ({"age": 62, **DISABLED}, {"age": 60, **ESA}, 7_500, 18_915.40),
+            ],
+        ),
+        (
+            2026,
+            COUNCIL_TENANT,
+            [(HEAD, PENSIONER, 6_000, 21_381.40), (HEAD, PENSIONER, 9_000, 23_781.40)],
+        ),
+        (
+            2024,
+            {"region": "NORTHERN_IRELAND"},
+            [
+                (HEAD, {**ON_ESA, "esa_contrib": 6_500}, 3_000, 14_615.70),
+                (HEAD, {**ON_ESA, "esa_contrib": 6_500}, 7_500, 18_089.30),
+            ],
+        ),
+        (
+            2019,
+            {"region": "WALES"},
+            [
+                (
+                    {**HEAD, "age": 55},
+                    {**ON_ESA, "age": 64, "esa_contrib": 5_000},
+                    pension,
+                    expected,
+                )
+                for pension, expected in ((3_000, 11_788.98), (6_000, 14_285.30))
+            ],
+        ),
+    ],
+)
+def test_a_small_award_does_not_take_the_benefit_away(year, home, rows):
+    homes = []
+    for head, partner, pension, _ in rows:
+        people = couple(head, {**partner, "private_pension_income": pension})
+        pair = list(people.values())
+        homes += [(pair, home), (pair[::-1], home)]
+    expected = np.repeat([row[-1] for row in rows], 2)
+    net = simulated(homes, year).calculate(NET, year)
+    np.testing.assert_allclose(net, expected, atol=0.02)
+
+
+def test_the_scottish_supplement_counts_in_the_total():
+    # Electing the head pays £4,495.40 and a supplement of £608.40, but the
+    # head's own element for limited capability then takes the carer element
+    # away. The partner's State Pension cancels both payments, and the couple
+    # still have more: £15,866.47, all from Universal Credit and the pension.
+    people = couple(HEAD, {**PENSIONER, "state_pension": 9_000})
+    variables = [NET, "carer_support_payment", "scottish_carer_supplement"]
+    for result in in_every_order(people, variables, region="SCOTLAND"):
+        assert result[NET] == pytest.approx(15_866.47, abs=0.02)
+        assert not any(result["carer_support_payment"].values())
+
+
+def test_a_marginal_rise_does_not_end_the_benefit():
+    # The couple choose again on the higher pay, and only lose the basic rate.
+    people = couple(
+        {**HEAD, "employment_income_before_lsr": 8_000, "hours_worked": 600},
+        {**PENSIONER, "private_pension_income": 4_000},
+    )
+    for result in in_every_order(people, [NET, "marginal_tax_rate"]):
+        assert result[NET] == pytest.approx(27_544.32, abs=0.02)
+        assert result["marginal_tax_rate"]["first"] == pytest.approx(0.2, abs=0.001)
+
+
+@pytest.mark.parametrize("esa", [4_500, 6_000])
+def test_part_of_the_benefit_left_after_an_overlap_is_not_all_of_it(esa):
+    # The partner's ESA would leave a few pounds of the allowance, or none. The
+    # worker keeps the whole of it.
+    people = couple(
+        {"employment_income_before_lsr": 9_000}, {"esa_contrib": esa}, age=35
+    )
+    variables = ["carers_allowance", "carers_allowance_pre_overlap"]
+    for result in in_every_order(people, variables, 2030, "NORTHERN_IRELAND"):
+        assert result["carers_allowance"]["first"] > 4_495.40
+        assert result["carers_allowance"] == result["carers_allowance_pre_overlap"]
+
+
+@pytest.mark.parametrize(
+    "report",
+    [{"carers_allowance_reported": 2_000}, {"receives_carers_allowance": True}],
+)
+def test_a_reported_benefit_stays_with_that_partner(report):
+    # The partner's State Pension cancels it, which costs the couple £4,322.08.
+    people = couple(HEAD, {**PENSIONER, "private_pension_income": 4_000, **report})
+    entitled = "is_entitled_to_carer_benefit"
+    for result in in_every_order(people, [NET, entitled], family=SAME_PERSON):
+        assert result[entitled] == {"first": False, "second": True}
+        assert result[NET] == pytest.approx(15_459.32, abs=0.02)
+
+
+@pytest.mark.parametrize("claims", [True, False])
+@pytest.mark.parametrize("fact", ["savings_interest_income", "is_blind"])
+def test_equal_totals_never_turn_on_listing_order(claims, fact):
+    # The two differ only in a fact that no rule here ranks.
+    people = family({fact: 1}, {}, 6, would_claim_carers_allowance=claims)
+    elected = couple_carer_award.ELECTION
+    for result in in_every_order(people, [HOLDER, elected], family=SAME_PERSON):
+        assert holders(result) == ["second"]
+        assert result[elected]["second"] and not result[elected]["first"]
+
+
+def test_two_couples_in_a_home_choose_for_themselves():
+    small = couple(HEAD, {**PENSIONER, "private_pension_income": 4_000})
+    larger = couple({**HEAD, "age": 50}, {**ON_ESA, "age": 48})
+    people = {
+        **small,
+        **{f"other {name}": facts for name, facts in larger.items()},
+    }
+    families = {"family": list(small), "others": list(people)[2:]}
+    entitled = "is_entitled_to_carer_benefit"
+    for result in in_every_order(people, [entitled], families=families):
+        assert result[entitled] == {
+            "first": True,
+            "second": False,
+            "other first": False,
+            "other second": True,
+        }
+
+
+# Letting income on which the landlord chooses how to be taxed.
+LET = {
+    "property_rental_income": 2_000,
+    "property_income": 1_900,
+    "property_finance_costs": 950,
+}
+
+
+def drawn_couples(seed, number):
+    """Couples whose choice can move benefits and tax, one family to a home."""
+    r = Random(seed)
+    homes = []
+    for _ in range(number):
+        young = r.choice([24, 35, 60])
+        ages = r.choice([(young, young), (young + 3, young), (70, 55), (70, 70)])
+        pair = []
+        for age in ages:
+            worker = age < 66
+            pair.append(
+                {
+                    "age": age,
+                    "is_claimant_or_partner": True,
+                    "care_hours": 35,
+                    "would_claim_carers_allowance": r.random() < 0.8,
+                    "is_disabled_for_benefits": r.random() < 0.4,
+                    "employment_income_before_lsr": worker
+                    * r.choice([0, 0, 5_400, 10_590]),
+                    "esa_contrib": worker * r.choice([0, 0, 4_300, 7_000]),
+                    "state_pension": (not worker) * r.choice([2_000, 9_000, 11_500]),
+                    "private_pension_income": (age > 55) * r.choice([0, 4_000, 18_000]),
+                    "capital_gains_before_response": r.choice([0, 0, 0, 40_000]),
+                    **r.choice([{}, {}, {}, LET]),
+                }
+            )
+        child = {"age": r.choice([1, 3, 9]), "is_claimant_or_partner": False}
+        home = {
+            "region": r.choice(["NORTH_WEST", "WALES", "SCOTLAND", "NORTHERN_IRELAND"]),
+            "rent": r.choice([0, 6_000]),
+            "tenure_type": "RENT_FROM_COUNCIL",
+            "council_tax": 1_500,
+        }
+        homes.append((pair + [child] * (max(ages) < 50), home))
+    return homes
+
+
+def simulated(homes, year):
+    situation = {"people": {}, "benunits": {}, "households": {}}
+    for i, (people, home) in enumerate(homes):
+        names = [f"{i} {j}" for j in range(len(people))]
+        for name, facts in zip(names, people):
+            situation["people"][name] = {k: {year: v} for k, v in facts.items()}
+        situation["benunits"][f"family {i}"] = {
+            "members": names,
+            SAME: {year: True},
+        }
+        situation["households"][f"home {i}"] = {
+            "members": names,
+            **{k: {year: v} for k, v in home.items()},
+        }
+    return Simulation(situation=situation)
+
+
+SAME = "partners_care_for_same_severely_disabled_person"
+
+
+@pytest.mark.parametrize("year", [2016, 2019, 2022, 2026, 2030])
+def test_every_couple_has_the_better_of_the_two_elections(year):
+    homes = drawn_couples(3382 + year, 40)
+    # Each home with its first carer elected, and then with its second.
+    both = simulated(homes * 2, year)
+    elected = [np.arange(len(p)) == n for n in (0, 1) for p, _ in homes]
+    both.set_input(couple_carer_award.ELECTION, year, np.concatenate(elected))
+    elections = both.calculate(NET, year).reshape(2, -1)
+    best = elections.max(axis=0)
+    assert (np.abs(elections[0] - elections[1]) > 100).sum() > 5
+    # Reversing each couple moves neither the total nor the choice.
+    turned = [([p[1], p[0], *p[2:]], home) for p, home in homes]
+    simulation = simulated(homes + turned, year)
+    np.testing.assert_allclose(
+        simulation.calculate(NET, year).reshape(2, -1), [best, best], atol=0.02
+    )
+    starts = np.cumsum([0] + [len(people) for people, _ in homes])
+    for name in ("is_entitled_to_carer_benefit", HOLDER):
+        listed, relisted = simulation.calculate(name, year).reshape(2, -1)
+        for start, (people, _) in zip(starts, homes):
+            here, there = (v[start : start + 2].tolist() for v in (listed, relisted))
+            assert people[0] == people[1] or here == there[::-1], people
+
+
+@pytest.mark.parametrize("year", [2018, 2026])
+def test_the_choice_does_not_turn_on_what_is_asked_first(year):
+    # Several rules work out a benefit on a branch with one of its own results
+    # changed. The couples' choice there is the one they make anyway.
+    homes = drawn_couples(year, 30)
+    names = (couple_carer_award.ELECTION, NET)
+    simulation = simulated(homes, year)
+    expected = [simulation.calculate(name, year) for name in names]
+    for first in (
+        NET,
+        "tax_credits_applicable_income",
+        "pension_credit",
+        "council_tax_benefit",
+        "income_tax",
+        "universal_credit",
+        "extended_childcare_entitlement",
+        "is_cared_for_by_carer_benefit_recipient",
+    ):
+        simulation = simulated(homes, year)
+        simulation.calculate(first, year)
+        for name, values in zip(names, expected):
+            np.testing.assert_array_equal(
+                simulation.calculate(name, year), values, first
+            )
+
+
+def test_capital_gains_tax_counts_in_the_total():
+    # Either partner's allowance would bear 20% income tax. The head's would
+    # also push £4,495.40 of gains from the 18% rate to 24%, so the couple
+    # elect the other. Of the £57,000 above the exempt amount, £37,700 less
+    # £7,430 of taxable income is taxed at 18%.
+    pension = {"private_pension_income": 20_000}
+    people = couple(
+        {"is_benunit_head": True, "capital_gains_before_response": 60_000, **pension},
+        {"is_benunit_head": False, **pension},
+        age=60,
+    )
+    tax = "capital_gains_tax"
+    for result in in_every_order(people, ["carers_allowance", tax]):
+        assert result["carers_allowance"]["second"] == pytest.approx(86.45 * 52)
+        assert result[tax]["first"] == pytest.approx(
+            30_270 * 0.18 + 26_730 * 0.24, abs=0.02
+        )
+
+
+def test_the_trial_leaves_no_trace():
+    homes = drawn_couples(1, 12)
+    simulation = simulated(homes, 2026)
+    inputs = set(simulation._user_input_keys)
+    simulation.calculate(couple_carer_award.ELECTION, 2026)
+    assert not simulation.branches
+    assert set(simulation._user_input_keys) == inputs
+    held = {
+        (name, branch)
+        for population in simulation.populations.values()
+        for name, holder in population._holders.items()
+        for branch, _ in holder.get_known_branch_periods()
+    }
+    assert {branch for _, branch in held} == {"default"}
+    # Nothing that follows from the choice is held yet.
+    assert not {name for name, _ in held} & {"universal_credit", "income_tax", NET}
+
+
+def test_building_a_simulation_tries_no_election(monkeypatch):
+    # The Universal Credit rebalancing stores the health element for 2026 to
+    # 2032 as each simulation is built. Seven trials there took half a minute.
+    tried = []
+    total_with = couple_carer_award._total_with
+
+    def recording(simulation, period, *elections):
+        tried.append(period.start.year)
+        return total_with(simulation, period, *elections)
+
+    monkeypatch.setattr(couple_carer_award, "_total_with", recording)
+    simulation = simulated(drawn_couples(2, 12), 2026)
+    assert not tried
+    simulation.calculate(NET, 2026)
+    assert tried == [2026]
+
+
+def test_only_couples_with_a_choice_are_tried(monkeypatch):
+    def refuse(*_):
+        raise AssertionError("no couple here has a choice")
+
+    monkeypatch.setattr(couple_carer_award, "_total_with", refuse)
+    first, second = {"age": 40, **DISABLED}, {"age": 38, "esa_contrib": 7_000}
+    declines = {"would_claim_carers_allowance": False}
+    for people, same, year in (
+        (couple(first, second), False, 2026),
+        (couple(first, {**second, "care_hours": 34}), True, 2026),
+        (couple(first, {**second, "carers_allowance_reported": 2_000}), True, 2026),
+        (couple(first, second, **declines), True, 2026),
+        # Before 2016-17 one could have the allowance and the other the element.
+        (couple(first, {**second, **declines}), True, 2015),
+    ):
+        in_every_order(people, [NET], year, family={SAME: same})
+    # An older child does not bring the free childcare.
+    in_every_order(family(WORKER, {}, 5), [NET], family=SAME_PERSON)
+    with pytest.raises(AssertionError):
+        in_every_order(couple(first, second), [NET], family={SAME: True})
