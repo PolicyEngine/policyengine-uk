@@ -28,8 +28,15 @@ class income_support_counts_untaxed_benefits(Variable):
                 | (person("war_widows_pension", period) > 0)
             )
         )
+        # Gross IB alone cannot establish Schedule 2 paragraph 12(1)(a).
+        unknown_term = benunit.any(
+            person("is_claimant_or_partner", period)
+            & (person("incapacity_benefit", period) > 0)
+            & (person("incapacity_benefit_long_term", period) < 0)
+        )
         return (
             has_payment
+            & (~unknown_term | benunit("income_support_qualifying_disability", period))
             & ~pensioner
             & (
                 (country == Country.ENGLAND)
