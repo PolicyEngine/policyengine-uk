@@ -168,6 +168,7 @@ def income_for_personal_pension_extension(person, period):
         total = person("net_income", period)
         non_savings = (
             total
+            + person("trade_loss_relief_against_general_income", period)
             - person("taxable_savings_interest_income", period)
             - person("taxable_dividend_income", period)
             - person("pension_contributions_relief", period)
@@ -273,7 +274,13 @@ def payment_to(
         def raised_by_relief_at_source(net_pay):
             if not at_source.any():
                 return np.zeros(person.count)
-            (income,) = outcomes(net_pay, income_for_personal_pension_extension)
+            # Only the tax with net pay takes the larger figure: a limit raised
+            # in the tax without it could lower that tax below what s. 25(2)
+            # allows, and pay for relief the person already had.
+            if net_pay is nil:
+                income, _, _ = outcomes(net_pay, rate_position)
+            else:
+                (income,) = outcomes(net_pay, income_for_personal_pension_extension)
             return at_source * (income > basic_rate_limit + gift)
 
         elects = contributor & (held["marriage_allowance_relinquished"] > 0)
