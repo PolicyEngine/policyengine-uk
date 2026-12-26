@@ -19,8 +19,8 @@ class universal_childcare_entitlement(Variable):
         "determines this allocation. Native date-based awards count only "
         "the terms after the minimum-age birthday and before school. "
         "The year's existing national-average funding proxy uses the "
-        "qualifying age band in each term. Explicit legacy annual shares "
-        "or amounts retain their original annual calculation."
+        "qualifying age band in each term. A supplied term share or working "
+        "parent total keeps the original annual calculation."
     )
     reference = (
         "https://www.legislation.gov.uk/ukpga/2016/5/section/1",
@@ -31,7 +31,7 @@ class universal_childcare_entitlement(Variable):
     def formula(person, period, parameters):
         if not uses_legacy_childcare_inputs(person, period):
             return childcare_term_value(person, period, parameters, "universal")
-        # Opaque annual inputs retain the complete original valuation route.
+        # A supplied share or total names no terms, so it is valued by the year.
         p = parameters(period).gov.dfe
         age = person("age", period)
         hours = p.universal_childcare_entitlement.hours

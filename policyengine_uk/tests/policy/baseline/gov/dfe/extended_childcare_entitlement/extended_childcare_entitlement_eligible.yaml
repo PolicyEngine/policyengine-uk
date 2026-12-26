@@ -283,7 +283,8 @@
     extended_childcare_entitlement_eligible: false
 
 # Reg 13(2)(a): "nine months" from 1 September 2024 (SI 2023/1330 reg 2(5)(b)).
-# Each term reads the minimum age in force on its first day.
+# The year's terms read the minimum age in force on 30 April, 1 September and
+# 1 January.
 - name: Eligible - a child aged exactly nine months in 2025
   period: 2025
   input:

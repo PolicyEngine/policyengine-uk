@@ -15,8 +15,8 @@ class universal_childcare_entitlement_eligible(Variable):
         "one of the year's terms. A child in a reception class gets no "
         "universal hours: its school place meets the entitlement "
         "(early_years_term_share_before_school). Native eligibility starts "
-        "with the term after the minimum-age birthday. Supplied legacy "
-        "annual shares or amounts retain snapshot-age eligibility."
+        "with the term after the minimum-age birthday. With a supplied term "
+        "share or working parent total, it takes the age in mid-year."
     )
     reference = (
         "https://www.legislation.gov.uk/ukpga/2006/21/section/7",
