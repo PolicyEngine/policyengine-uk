@@ -1,5 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.income_tax import age_allowance_affects_profit_tax
 from policyengine_uk.utils.part_2_capital import ctr_part_2_income
 from policyengine_uk.utils.part_2_tax import tax_on_disregarded_income
 from policyengine_uk.utils.uc_income_tax import uc_payroll_report
@@ -122,8 +121,7 @@ class council_tax_reduction_tax_deduction(Variable):
         "formula treats neither as tax payable on income taken into "
         "account); the notional tax and "
         "contributions on profit (pension_credit_self_employment_deductions "
-        "in England and Wales, the Scottish variable in Scotland and for "
-        "2015-16 age allowance cases across Great Britain); and "
+        "in England and Wales, the Scottish variable in Scotland); and "
         "primary Class 1 contributions. The formula retains tax on counted "
         "Part 2 receipts. England Sch 1 para 17(13), Wales Sch 1 para 11(13) "
         "and Scotland reg 31(12) require a deduction for attributable tax "
@@ -386,26 +384,14 @@ class council_tax_reduction_tax_deduction(Variable):
                         tax_on_other_counted_income,
                         max_(0, total(disregarded_pension_tax)) * claims,
                     )
-            # After 2015-16 the formula prices English and Welsh notional tax with
+            # The formula prices the English and Welsh notional tax with
             # Pension Credit's variable, because the Secretary of State and
             # the Welsh Ministers allow the same personal reliefs (SI
             # 2012/2885 Sch 1 para 30; WSI 2013/3029 Sch 1 para 24): those
             # under ITA 2007 Part 3 Chapters 2, 3 and 3A.
-            relief = person("pension_credit_self_employment_deductions", period)
-            if period.start.year == 2015:
-                # SI 2012/2885 Sch 1 para 30 and WSI 2013/3029 Sch 1
-                # para 24 then named ss. 35–37, as Scotland did.
-                affected = age_allowance_affects_profit_tax(person, period, parameters)
-                if affected.any():
-                    relief = where(
-                        affected,
-                        person(
-                            "council_tax_reduction_scotland_self_employment_deductions",
-                            period,
-                        ),
-                        relief,
-                    )
-            england_and_wales_notional = total(relief)
+            england_and_wales_notional = total(
+                person("pension_credit_self_employment_deductions", period)
+            )
         else:
             tax_on_other_counted_income = zeros
             england_and_wales_notional = zeros

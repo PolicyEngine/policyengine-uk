@@ -3,6 +3,7 @@ from policyengine_core.errors import CycleError
 from policyengine_core.model_api import add, max_
 
 from policyengine_uk.utils.dates import birth_day
+from policyengine_uk.utils.pension_credit import employed_earnings_sources
 from policyengine_uk.utils.pensions import (
     pension_contributions_relief_amount,
     relevant_uk_earnings,
@@ -52,8 +53,32 @@ def income_tax_base(person, name, period):
     return person(income_tax_base_name(person, name), period)
 
 
-def ordinary_personal_allowance(person, period, parameters, *, ani=None):
-    """The tapered s. 35 allowance."""
+def family_has_earnings(person, period, parameters):
+    """Keep the ordinary allowance until means tests can price earnings
+    with the age allowance. Removing pay or profit to assess tax must not
+    change the family's eligibility, even when the trade made a loss.
+    """
+    sources = employed_earnings_sources(parameters, period) + ["self_employment_income"]
+    earns = np.logical_or.reduce([person(name, period) != 0 for name in sources])
+    return person.benunit.any(earns & person("is_claimant_or_partner", period))
+
+
+def age_allowance_limit(person, period, parameters, *, ani=None):
+    """Keep the actual taper and earnings status when pricing counted income."""
+    allowance = parameters(period).gov.hmrc.income_tax.allowances.personal_allowance
+    older = allowance.born_before_6_april_1938
+    if ani is None:
+        ani = person("adjusted_net_income", period)
+    # Unlike s. 35, s. 37 does not round the reduction to whole pounds.
+    higher = older.amount - older.reduction_rate * max_(0, ani - older.income_limit)
+    limit = getattr(person.simulation, "_age_allowance_limit", None)
+    if limit is not None:
+        return np.minimum(higher, limit)
+    return np.where(family_has_earnings(person, period, parameters), 0, higher)
+
+
+def personal_allowance_before_election(person, period, parameters, *, ani=None):
+    """The greater of the tapered s. 35 and s. 37 allowances before transfer."""
     allowance = parameters(period).gov.hmrc.income_tax.allowances.personal_allowance
     if ani is None:
         ani = person("adjusted_net_income", period)
@@ -66,65 +91,17 @@ def ordinary_personal_allowance(person, period, parameters, *, ani=None):
     ani = np.where(np.abs(held - pence) <= step, pence, held)
     excess = max_(0, ani - allowance.maximum_ANI)
     reduction = excess * allowance.reduction_rate
-    return max_(0, np.ceil(allowance.amount - reduction))
+    ordinary = max_(0, np.ceil(allowance.amount - reduction))
+    if period.start.year != 2015:
+        return ordinary
 
-
-def extra_allowance_born_before_1938(person, period, parameters, *, ani=None):
-    """How far the s. 37 allowance exceeds the s. 35 one, for people born
-    before 6 April 1938."""
-    allowance = parameters(period).gov.hmrc.income_tax.allowances.personal_allowance
     older = allowance.born_before_6_april_1938
-    # Parliament removed s. 37 from 2016-17, when its amount becomes zero.
-    if older.amount <= 0:
-        return np.zeros(person.count)
-    if ani is None:
-        ani = person("adjusted_net_income", period)
-    # S. 37(2) takes off half the income above the limit, but never goes below
-    # the ordinary allowance. It has no rounding, unlike s. 35(3).
-    higher = older.amount - older.reduction_rate * max_(0, ani - older.income_limit)
-    ordinary = ordinary_personal_allowance(person, period, parameters, ani=ani)
     entitled = birth_day(person, period) < older.born_before
-    # Preserve the baseline for the CPS reform's fully transferable allowance.
     covered = cps_full_transfer_mask(person, period)
     if covered is not None:
         entitled &= ~covered
-    # Removing earnings must not create a higher allowance where the
-    # actual income has already exhausted it.
-    entitled &= getattr(person.simulation, "_age_allowance_available", True)
-    return np.where(entitled, max_(0, higher - ordinary), 0)
-
-
-def personal_allowance_before_election(person, period, parameters, *, ani=None):
-    """The s. 35 allowance, or the s. 37 one if greater, before any transfer."""
-    return ordinary_personal_allowance(
-        person, period, parameters, ani=ani
-    ) + extra_allowance_born_before_1938(person, period, parameters, ani=ani)
-
-
-def ordinary_profit_relief(person, period, parameters):
-    """S. 55B(6) cuts the giver's s. 35 allowance even where the benefit
-    does not allow the recipient's Chapter 3A tax reduction."""
-    ordinary = parameters(period).gov.hmrc.income_tax.allowances.personal_allowance
-    given = statutory_marriage_allowance_value(
-        person, "marriage_allowance_relinquished", period
-    )
-    return max_(0, ordinary.amount - given)
-
-
-def age_allowance_affects_profit_tax(person, period, parameters):
-    """Identify traders whose own allowance or spouse's election can change."""
-    if (
-        period.start.year != 2015
-        or supplied_tax_input(person, "personal_allowance", period) is not None
-    ):
-        return np.zeros(person.count, dtype=bool)
-    higher = extra_allowance_born_before_1938(person, period, parameters) > 0
-    if not higher.any():
-        return higher
-    elects = statutory_marriage_allowance_value(
-        person, "makes_marriage_allowance_election", period
-    )
-    return higher | person.benunit.any(higher & elects)
+    higher = age_allowance_limit(person, period, parameters, ani=ani)
+    return np.where(entitled, max_(ordinary, higher), ordinary)
 
 
 def supplied_tax_input(person, name, period):

@@ -215,10 +215,8 @@ def _restrict(branch, positions) -> bool:
     populations and every value it holds. False where a held value is not one
     per entity."""
     people = positions["person"]
-    if hasattr(branch, "_age_allowance_available"):
-        branch._age_allowance_available = branch._age_allowance_available[people]
-    if hasattr(branch, "_age_allowance_election"):
-        branch._age_allowance_election = branch._age_allowance_election[people]
+    if hasattr(branch, "_age_allowance_limit"):
+        branch._age_allowance_limit = branch._age_allowance_limit[people]
     for key, population in branch.populations.items():
         kept = positions[key]
         for holder in population._holders.values():

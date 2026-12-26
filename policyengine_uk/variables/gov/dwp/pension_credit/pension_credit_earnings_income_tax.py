@@ -1,12 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import age_allowance_limit, supplied_tax_input
 from policyengine_uk.utils.compared_choices import (
     COUNTERFACTUAL,
     keep_compared_choice,
-)
-from policyengine_uk.utils.income_tax import (
-    age_allowance_affects_profit_tax,
-    extra_allowance_born_before_1938,
-    supplied_tax_input,
 )
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
 
@@ -158,26 +154,12 @@ def person_variable_with_inputs(simulation, period, inputs, output, *, recalcula
     branch = simulation.get_branch(name)
     setattr(branch, COUNTERFACTUAL, True)
     try:
-        if period.start.year == 2015 and not hasattr(
-            simulation, "_age_allowance_available"
-        ):
-            people = simulation.populations["person"]
-            parameters = simulation.tax_benefit_system.parameters
-            branch._age_allowance_available = (
-                extra_allowance_born_before_1938(people, period, parameters) > 0
+        if period.start.year == 2015:
+            branch._age_allowance_limit = age_allowance_limit(
+                simulation.populations["person"],
+                period,
+                simulation.tax_benefit_system.parameters,
             )
-            # A change of earnings cannot create or undo an election.
-            # This also fixes the tax left on the partner's pension for CTR.
-            traders = people("self_employment_income", period) > 0
-            if traders.any():
-                traders &= age_allowance_affects_profit_tax(people, period, parameters)
-            if traders.any():
-                # -1 leaves unrelated families free to make their own choice.
-                branch._age_allowance_election = np.where(
-                    people.benunit.any(traders),
-                    people("makes_marriage_allowance_election", period),
-                    -1,
-                )
         # Keep supplied inputs except the tax results the caller needs to
         # recalculate at the branch's income inputs.
         branch.drop_computed_arrays()
@@ -296,40 +278,6 @@ class pension_credit_employment_income_tax(Variable):
         return max_(0, benunit.sum(added * claimant_or_partner))
 
 
-def counted_tax_on_profit(person, period, traders):
-    """Remove profit without undoing the couple's Marriage Allowance election.
-
-    Use counted tax on both sides. The giver's tax on a pension remains
-    deductible under SPC reg 17(10)(a), but tax on excluded rent does not.
-    """
-    deduction = "legacy_means_test_deducted_income_tax"
-    election = "makes_marriage_allowance_election"
-    inputs = {election: person(election, period)}
-    # Pay is the top slice. Measure the tax added by profit beneath it.
-    parameters = person.simulation.tax_benefit_system.parameters
-    wages = person.benunit.any(has_wages(person, period, parameters))
-    before = person(deduction, period)
-    if (wages & traders).any():
-        for source in earnings_sources(parameters, period, NO_WAGES):
-            inputs[source] = where(wages, 0, person(source, period))
-        without_pay = person_variable_with_inputs(
-            person.simulation, period, inputs, deduction
-        )
-        before = where(wages, without_pay, before)
-    other = person_variable_with_inputs(
-        person.simulation,
-        period,
-        {
-            "self_employment_income": where(
-                traders, 0, person("self_employment_income", period)
-            ),
-            **inputs,
-        },
-        deduction,
-    )
-    return before - other
-
-
 class pension_credit_self_employment_income_tax(Variable):
     value_type = float
     entity = BenUnit
@@ -339,9 +287,7 @@ class pension_credit_self_employment_income_tax(Variable):
         "adds to their income tax before the winter fuel payment charge, "
         "beneath any employed earnings: the fall in "
         "their income tax without anyone's employed earnings when nobody has "
-        "self-employment income either, never negative. For a 2015-16 age "
-        "allowance election, compare counted tax with and without profit "
-        "while keeping the election fixed. Pension Credit income "
+        "self-employment income either, never negative. Pension Credit income "
         "replaces it with the notional tax of the Computation of Earnings "
         "Regulations 1996 reg. 14 (SPC Regs 2002 reg. 17(11)). " + DECISION
     )
@@ -355,26 +301,4 @@ class pension_credit_self_employment_income_tax(Variable):
             person, period, parameters, NO_EARNINGS
         )
         claimant_or_partner = person("is_claimant_or_partner", period)
-        if period.start.year == 2015:
-            traders = claimant_or_partner & (
-                person("self_employment_income", period) > 0
-            )
-            affected = benunit.any(
-                traders & age_allowance_affects_profit_tax(person, period, parameters)
-            ) & benunit.any(
-                claimant_or_partner
-                & person("makes_marriage_allowance_election", period)
-            )
-            if (
-                affected.any()
-                and supplied_tax_input(
-                    person, "legacy_means_test_deducted_income_tax", period
-                )
-                is None
-            ):
-                added = where(
-                    benunit.project(affected),
-                    counted_tax_on_profit(person, period, traders),
-                    added,
-                )
         return max_(0, benunit.sum(added * claimant_or_partner))

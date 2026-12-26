@@ -355,11 +355,6 @@ class makes_marriage_allowance_election(Variable):
         settled, weighed = choice_being_compared(
             person, "makes_marriage_allowance_election", period
         )
-        # The 2015 means tests reprice earnings under the year's election.
-        actual = getattr(simulation, "_age_allowance_election", None)
-        if actual is not None:
-            weighed = where(actual >= 0, actual == 1, weighed)
-            settled = settled | (actual >= 0)
         weighed = could_elect & settled & weighed
         could_elect = could_elect & ~settled
         if not could_elect.any():

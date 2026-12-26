@@ -15,7 +15,9 @@ class personal_allowance(Variable):
         "with matching age on 6 October, otherwise from age and "
         "months_since_last_birthday) had "
         "£10,660 instead, less half of the income above £27,700, but no less "
-        "than the tapered ordinary allowance. The model takes it that everyone claims."
+        "than the tapered ordinary allowance. The model assumes everyone claims "
+        "and applies the higher allowance only if neither claimant nor partner "
+        "has pay, trading profits or trading losses."
     )
     unit = GBP
     definition_period = YEAR

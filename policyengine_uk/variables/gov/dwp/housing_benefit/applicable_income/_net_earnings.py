@@ -1,8 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import (
-    age_allowance_affects_profit_tax,
     first_extended_scottish_threshold,
-    ordinary_profit_relief,
     supplied_tax_input,
 )
 from policyengine_uk.utils.part_2_tax import calculated_tax
@@ -11,7 +9,6 @@ from policyengine_uk.utils.supplied_inputs import set_model_value
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     NO_EARNINGS,
     PRE_CHARGE_TAX,
-    counted_tax_on_profit,
     earnings_sources,
     person_variable_with_inputs,
 )
@@ -415,49 +412,20 @@ def legacy_applicable_income_tax(
     )
     # A report by someone outside the assessment changes nothing.
     use_report = use_report & members
-    # HB (SPC) reg 40, NI reg 38 and IS reg 39 use only the ordinary
-    # allowance against profit in 2015-16. Reprice the other counted
-    # income with the actual election intact, including the giver's tax
-    # on a pension. A supplied deduction already includes profit tax.
-    profit_adjustment = 0
-    notional_tax = 0
-    deduction = "legacy_means_test_deducted_income_tax"
-    profit = person("self_employment_income", period)
-    traders = (
-        members
-        & (profit > 0)
-        & age_allowance_affects_profit_tax(person, period, parameters)
-    )
-    if traders.any() and supplied_tax_input(person, deduction, period) is None:
-        income_tax = parameters(period).gov.hmrc.income_tax
-        notional = income_tax.rates.uk.rates[0] * max_(
-            0, profit - ordinary_profit_relief(person, period, parameters)
-        )
-        affected = members & person.benunit.any(traders) & ~use_report
-        profit_adjustment = where(
-            affected, -counted_tax_on_profit(person, period, traders), 0
-        )
-        notional_tax = benunit.sum(where(traders, notional, 0))
     # With estimates alone, a Step 7 charge can move between the two
     # partners, so floor only their combined deduction. The floor also stops
     # one partner's negative estimate from cancelling tax withheld from the
     # other's pay.
     if not use_report.any():
-        return max_(0, estimated_tax(members, profit_adjustment)) + notional_tax
+        return max_(0, estimated_tax(members))
     adjustment = estimate_beside_a_report(
         person, period, parameters, members, use_report
     )
-    estimated = max_(
-        0, estimated_tax(members & ~use_report, adjustment + profit_adjustment)
-    )
+    estimated = max_(0, estimated_tax(members & ~use_report, adjustment))
     other_tax = _tax_on_other_counted_income(
         person, period, parameters, use_report, counted_income_changes
     )
-    return (
-        estimated
-        + benunit.sum(where(use_report, reported + other_tax, 0))
-        + notional_tax
-    )
+    return estimated + benunit.sum(where(use_report, reported + other_tax, 0))
 
 
 def person_net_earnings(
