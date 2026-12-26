@@ -3218,12 +3218,48 @@ give the sum before any reduction, so enter only penalties charged in full.
 
 **Not coded:**
 
-- The other set sums for Climate Change Levy, not yet built: £50, or the levy wrongly shown if more, for an invoice (para 141A), £250 (paras 57, 116, 125 and 146) and £10,000 (para 114).
 - Advance tax clearance penalties of £5,000 for not telling HMRC of a change, £5,000 for not giving required information and £10,000 for a false or misleading statement (Finance Act 2026 ss.269(5), 270(4) and 271(3)): the Act leaves the rules on assessment, review and appeal to regulations (s.273(4)), and none were found. The sums can be added when the regulations are made.
 - The £5,000 and £10,000 penalties for a relevant individual of a tax adviser (Finance Act 2026 s.235): the individual is liable, not the business.
 - The daily and inaccurate return penalties for a registered pension scheme return (Finance Act 2004 s.257(2) and (4)), which are maxima.
 - The Welsh penalties for a return still missing after 12 months where information is deliberately withheld (Tax Collection and Management (Wales) Act 2016 ss.120(2) and 120F(3)): £300 or a greater sum of up to 95% of the tax, so a range.
 - The Scottish penalties for a return still missing after 12 months where information is deliberately withheld (Revenue Scotland and Tax Powers Act 2014 ss.163(2) and 167(2)): the greater of 100% of the tax and £300, a higher share that depends on behaviour.
+
+### Penalties the law states and a body may lower
+
+Built on 26 December 2026. The law states each sum below, and HMRC, the regulator or the
+tribunal may lower it, so enter only penalties charged in full. Each sum, the person liable
+and the start date were read in the law.
+
+| Row | Payee | Shape | Units | Nations | First in force | Source |
+|---|---|---|---|---|---|---|
+| `hmrc_penalties.landfill_tax_administrative_failure` | HM Revenue and Customs | flat | input: landfill Tax administrative failures penalised at £250 | England, Northern Ireland | 1996-08-01 | Finance Act 1996 Schedule 5 paragraphs 21(3), 22(1) and (3), 25(1) and 60(4); Landfill Tax Regulations 1996 (SI 1996/1527) regs 5(5) and 16ZA(2) |
+| `hmrc_penalties.landfill_tax_records_not_made_daily` | HM Revenue and Customs | flat | input: days a failure to make Landfill Tax records continued after the first penalty | England, Northern Ireland | 1996-08-01 | Finance Act 1996 Schedule 5 paragraphs 22(2) and 25(1) |
+| `hmrc_penalties.aggregates_levy_administrative_failure` | HM Revenue and Customs | flat | input: aggregates Levy failures penalised at £250 | England, Wales, Northern Ireland | 2002-04-01 | Finance Act 2001 ss.25(3) and 46(1), Schedule 4 paragraph 3(2), Schedule 7 paragraph 2(6) and Schedule 9 paragraph 6(3); SI 2002/761 reg 38; SI 2001/4027 reg 21 |
+| `hmrc_penalties.aggregates_levy_tax_representative` | HM Revenue and Customs | flat | input: aggregates Levy failures to ask for approval of a tax representative | England, Wales, Northern Ireland | 2002-04-01 | Finance Act 2001 ss.33(3) and 46(1) |
+| `hmrc_penalties.ccl_administrative_failure` | HM Revenue and Customs | flat | input: climate Change Levy administrative failures penalised at £250 | UK | 2001-04-01 | Finance Act 2000 Schedule 6 paragraphs 104(1), 116(6) and 125(6); SI 2001/838 reg 60; SI 2001/7 reg 20 |
+| `hmrc_penalties.ccl_tax_representative` | HM Revenue and Customs | flat | input: climate Change Levy failures to ask for approval of a tax representative | UK | 2001-04-01 | Finance Act 2000 Schedule 6 paragraphs 104(1) and 114(3) |
+| `hmrc_penalties.ccl_incorrect_invoice` | HM Revenue and Customs | rate | input: climate Change Levy wrongly shown on invoices, in cases of more than £50, in pounds | UK | 2002-07-24 | Finance Act 2000 Schedule 6 paragraphs 104(1) and 141A(3) |
+| `hmrc_penalties.ccl_incorrect_invoice_minimum` | HM Revenue and Customs | flat | input: invoices with £50 or less of Climate Change Levy wrongly shown | UK | 2002-07-24 | Finance Act 2000 Schedule 6 paragraphs 104(1) and 141A(3) |
+| `hmrc_penalties.ppt_requirement_failure` | HM Revenue and Customs | flat | input: plastic packaging tax requirement failures | UK | 2022-04-01 | Finance Act 2021 s.80(1)(a) and (6); in force 1 April 2022 (SI 2021/1409 reg 4) |
+| `hmrc_penalties.ppt_requirement_failure_daily` | HM Revenue and Customs | flat | input: days, after the first, that a plastic packaging tax requirement failure continued | UK | 2022-04-01 | Finance Act 2021 s.80(1)(b) and (6); in force 1 April 2022 (SI 2021/1409 reg 4) |
+| `environment_agency.chmm_registration_failure` | Clean Heat Market Mechanism administrator (Consolidated Fund) | flat | input: clean Heat Market Mechanism registration failures | UK | 2025-04-01 | Clean Heat Market Mechanism Regulations 2025 (SI 2025/81) regs 37(2), 38 and 40, in force 1 April 2025 |
+| `environment_agency.chmm_registration_failure_daily` | Clean Heat Market Mechanism administrator (Consolidated Fund) | flat | input: days a Clean Heat Market Mechanism registration failure continued | UK | 2025-04-01 | Clean Heat Market Mechanism Regulations 2025 (SI 2025/81) regs 37(2), 38 and 40, in force 1 April 2025 |
+| `environment_agency.chmm_inaccurate_boiler_sales` | Clean Heat Market Mechanism administrator (Consolidated Fund) | flat | input: inaccurate notifications of fossil fuel boiler sales | UK | 2025-04-01 | Clean Heat Market Mechanism Regulations 2025 (SI 2025/81) regs 37(2), 38 and 42, in force 1 April 2025 |
+| `environment_agency.chmm_records_failure` | Clean Heat Market Mechanism administrator (Consolidated Fund) | flat | input: clean Heat Market Mechanism record-keeping failures | UK | 2025-04-01 | Clean Heat Market Mechanism Regulations 2025 (SI 2025/81) regs 37(2), 38 and 43, in force 1 April 2025 |
+| `environment_agency.chmm_corporate_change_not_notified` | Clean Heat Market Mechanism administrator (Consolidated Fund) | flat | input: changes of corporate structure not notified under the Clean Heat Market Mechanism | UK | 2025-04-01 | Clean Heat Market Mechanism Regulations 2025 (SI 2025/81) regs 37(2), 38 and 44, in force 1 April 2025 |
+| `environment_agency.chmm_corporate_change_not_notified_daily` | Clean Heat Market Mechanism administrator (Consolidated Fund) | flat | input: days a change of corporate structure was not notified under the Clean Heat Market Mechanism | UK | 2025-04-01 | Clean Heat Market Mechanism Regulations 2025 (SI 2025/81) regs 37(2), 38 and 44, in force 1 April 2025 |
+| `environment_agency.chmm_information_notice_failure` | Clean Heat Market Mechanism administrator (Consolidated Fund) | flat | input: clean Heat Market Mechanism information notices not complied with | UK | 2025-04-01 | Clean Heat Market Mechanism Regulations 2025 (SI 2025/81) regs 37(2), 38 and 46, in force 1 April 2025 |
+| `environment_agency.chmm_information_notice_failure_daily` | Clean Heat Market Mechanism administrator (Consolidated Fund) | flat | input: days a Clean Heat Market Mechanism information notice was not complied with | UK | 2025-04-01 | Clean Heat Market Mechanism Regulations 2025 (SI 2025/81) regs 37(2), 38 and 46, in force 1 April 2025 |
+
+**Limits to note.**
+
+- One row covers every failure of the same tax with the same sum, so add them together.
+- Landfill Tax and Aggregates Levy rows cover only the nations where the tax is charged now. A firm in Scotland or Wales could owe these penalties for earlier years, and the rows read 0 for it.
+
+**Not coded:**
+
+- The £250 Climate Change Levy penalty for not telling HMRC of an end to taxable supplies (Finance Act 2000 Sch 6 para 57(2)): legislation.gov.uk shows the paragraph as prospective, with no start date.
+- The Landfill Tax penalty of half the tax for breaching a walking possession agreement (Finance Act 1996 Sch 5 para 24), a share of each case's tax that was not in this pass. The same penalties for the other levies were not read.
 
 ### Changes made by 2026 instruments
 
@@ -3390,7 +3426,7 @@ Built on 24 December 2026, after reading each source on legislation.gov.uk.
 - Offshore environmental fixed monetary penalties at £2,500, £1,000 and £500, with two-thirds for payment within 28 days.
 - Community Infrastructure Levy flat surcharges of £50 and £500.
 - The Scottish road works inspection fee (£36 from 1 April 2014), the HGV road user levy fixed penalty (£300; the keeper commits the offence too), the biodiversity gain site register false information penalty (£5,000), the estate agent redress scheme penalty charge (£1,000), the trust services fixed monetary penalty (£1,000, or £800 within 21 days) and the wireless telegraphy fixed penalty (£100).
-- Clean Heat Market Mechanism penalties under regs 41 and 45, which the administrator must impose and cannot lower. Care Quality Commission penalty notices: the sums for service providers and the sums not split by person. Health service medicines information penalties: the single £1,000 and the daily sums by income band.
+- Clean Heat Market Mechanism penalties under regs 41 and 45, which the administrator must impose and cannot lower (the others are in the section on penalties a body may lower). Care Quality Commission penalty notices: the sums for service providers and the sums not split by person. Health service medicines information penalties: the single £1,000 and the daily sums by income band.
 
 **HMRC penalties:**
 
@@ -3435,8 +3471,7 @@ where the sum applies. Each case goes in one of the two. The model does not chec
 - The Northern Ireland EU ETS excess emissions penalty: €100 per allowance, raised by the EU price index and converted at an official rate. Neither figure was read.
 - Business rates challenge false information penalties in England (£500, or £200 for a smaller proposer) and Wales (£200): the valuation officer may remit them in full (SI 2009/2268 reg 9B(4); WSI 2023/350 reg 17(4)).
 - Fixed Penalty Order items 30 (the driver's haulage permit offence), 31 (obstructing an examiner) and 32 (breaching a prohibition notice, which is given to the driver), and the £60 Northern Ireland penalty for other breaches of Taxis Act s.3, which any person can owe.
-- Not coded: the Clean Heat Market Mechanism penalties the administrator may waive or lower (regs 40, 42 to 44 and 46), and the Care Quality Commission sums for registered managers.
-- The Landfill Tax, Aggregates Levy and plastic packaging tax administrative penalties: HMRC may reduce each to any amount, including nil.
+- The Care Quality Commission sums for registered managers.
 - Fulfilment house penalties: the Act sets only maxima, and the regulations were not identified.
 - The 12-month return penalties for these taxes where information is deliberately withheld, which are higher shares that depend on behaviour.
 - The VAT daily penalty for late returns and payments (Value Added Tax Act 1994 s.69(5)), whose daily rate can be a share of the VAT due; the penalty for other breaches is built.
