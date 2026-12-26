@@ -1,0 +1,87 @@
+"""Throwaway check. argv: out-json"""
+import sys, json, warnings
+from datetime import date
+import numpy as np
+warnings.filterwarnings("ignore")
+from policyengine_uk import Simulation
+years = [int(y) for y in sys.argv[2].split(",")]
+V = ["tax_free_childcare", "universal_credit", "childcare_grant", "forgoes_universal_credit_for_tax_free_childcare", "tax_free_childcare_eligible", "household_net_income", "housing_benefit", "council_tax_reduction", "is_disabled_for_benefits", "dla", "pip", "armed_forces_independence_payment", "child_disability_payment", "adult_disability_payment"]
+PER = "tax_free_childcare_eligible_declaration_periods"
+def run(homes, year, periods):
+    P, B, H, idx = {}, {}, {}, []
+    for h, (hh, units) in enumerate(homes):
+        mem = []
+        for b, (bu, folk) in enumerate(units):
+            nm = []
+            for i, d in enumerate(folk):
+                n = f"p{h}_{b}_{i}"; nm.append(n); idx.append((h, b, i))
+                P[n] = {k: {year: v} for k, v in d.items()}
+            bu = {k: v for k, v in bu.items() if k != PER or periods}
+            B[f"b{h}_{b}"] = {"members": nm, **{k: {year: v} for k, v in bu.items()}}; mem += nm
+        H[f"h{h}"] = {"members": mem, **{k: {year: v} for k, v in hh.items()}}
+    s = Simulation(situation=dict(people=P, benunits=B, households=H))
+    out = {"idx": idx}
+    for v in V:
+        try: a = np.asarray(s.calculate(v, year)); out[v] = [round(float(x), 2) for x in a]
+        except Exception as e: out[v] = f"{type(e).__name__} {e}"[:200]
+    return out
+REG = ["LONDON", "NORTH_WEST", "SOUTH_EAST", "SCOTLAND", "SCOTLAND", "WALES", "NORTHERN_IRELAND"]
+def draw(year, n):
+    r = np.random.default_rng(90_000 + year); pick = lambda *x: x[int(r.integers(len(x)))]; homes = []
+    for h in range(n):
+        region = pick(*REG); units = []
+        for b in range(2 if r.random() < .25 else 1):
+            student = r.random() < .25; couple = r.random() < .5; folk = []
+            for i in range(1 + couple):
+                d = dict(age=int(r.integers(19, 62)), is_claimant_or_partner=True, is_parent=True, hours_worked=float(pick(0, 850, 1000, 1900, 1900)))
+                pay = float(pick(0, 5_000, 10_000, 11_000, 13_000, 18_000, 25_000, 33_000, 42_000, 50_000, 58_000, 99_999, 100_000, 120_000))
+                if r.random() < .2: d["self_employment_income"] = pay
+                else: d["employment_income"] = pay
+                if r.random() < .1: d["trading_loss"] = 4_000.0
+                if r.random() < .2: d["savings_interest_income"] = 1_500.0
+                if r.random() < .1: d["pip_dl_category"] = "ENHANCED"
+                if student and i == 0: d.update(childcare_grant_full_time_student=True, childcare_grant_student_finance_eligible=True, age=int(r.integers(20, 40)))
+                folk.append(d)
+            for k in range(int(r.integers(1, 5))):
+                m, dd = pick((9, 1), (8, 31), (9, 5), (4, 6), (4, 5), (int(r.integers(1, 13)), int(r.integers(1, 29))), (int(r.integers(1, 13)), int(r.integers(1, 29))))
+                born = date(year - int(pick(0, 3, 6, 8, 9, 10, 11, 11, 12, 12, 13, 14, 15, 16, 16, 17)), m, dd)
+                if born > date(year, 10, 6): born = born.replace(year=year - 1)
+                age = max(0, year - born.year - ((10, 6) < (born.month, born.day)))
+                d = dict(age=age, date_of_birth=int(born.strftime("%Y%m%d")), is_claimant_or_partner=False, is_parent=False, childcare_expenses=float(pick(0, 1_234.56, 3_650, 5_000, 10_000, 10_000.01, 20_000, 20_000.01, 26_000)))
+                x = r.random()
+                if x < .45:
+                    if age < 16:
+                        w = pick(dict(dla_sc_category="LOWER"), dict(dla_sc_category="HIGHER"), dict(dla_m_category="LOWER"), dict(dla_m_category="HIGHER", dla_sc_category="MIDDLE"))
+                        if region == "SCOTLAND" and year >= 2021 and r.random() < .5: w = pick(dict(cdp_care_category="LOWER", has_transferred_to_cdp=True), dict(cdp_mobility_category="LOWER", has_transferred_to_cdp=True))
+                    else:
+                        w = pick(dict(pip_m_category="STANDARD"), dict(pip_dl_category="STANDARD"), dict(armed_forces_independence_payment=9_000.0), dict(dla_sc_category="MIDDLE"))
+                        if region == "SCOTLAND" and year >= 2022 and r.random() < .5: w = dict(adp_mobility_category="STANDARD", has_transferred_to_adp=True)
+                    d.update(w)
+                elif x < .5: d["is_blind"] = True
+                elif x < .55: d["is_disabled_for_benefits"] = True
+                folk.append(d)
+            units.append((dict(would_claim_uc=bool(r.random() < .6), **{PER: int(r.integers(0, 5))}), folk))
+        homes.append((dict(region=region, rent=float(pick(0, 9_000, 15_000)), savings=float(pick(0, 0, 8_000, 30_000))), units))
+    return homes
+def par(pay=54_000, **k): return dict(age=39, employment_income=float(pay), hours_worked=1900.0, is_claimant_or_partner=True, is_parent=True, **k)
+def kid(y, m, d, year, x, **k):
+    return dict(age=max(0, year - y - ((10, 6) < (m, d))), date_of_birth=y * 10000 + m * 100 + d, childcare_expenses=float(x), is_claimant_or_partner=False, is_parent=False, **k)
+def one(folk, region="LONDON", rent=0.0, **bu): return (dict(region=region, rent=rent, savings=0.0), [(dict(would_claim_uc=False, **bu), folk)])
+DLA = dict(dla_sc_category="MIDDLE"); ST = dict(childcare_grant_full_time_student=True, childcare_grant_student_finance_eligible=True)
+def special():
+    y = 2026; S = {}
+    for pay in range(32_000, 56_001, 2_000):
+        for q in (None, 1, 2):
+            for nm, fl in (("", {}), (" flag", dict(is_disabled_for_benefits=True))):
+                hh = one([par(pay), kid(2013, 5, 5, y, 10_000, **DLA, **fl)], **({} if q is None else {PER: q})); hh[1][0][0]["would_claim_uc"] = True
+                S[f"UC pay {pay} quarters {q}{nm}"] = hh
+    return S
+S = special(); names = list(S)
+res = {"names": names, "special": {}, "draw": {}, "homes": {}}
+if 2026 in years: res["special"] = [run([S[k]], 2026, True) for k in names]
+for y in (2019, 2020, 2021):
+    if y in years: res[f"cdp{y}"] = run([one([par(), kid(y - 13, 5, 5, y, 3650, child_disability_payment=5_000.0)], "SCOTLAND"), one([par(), kid(y - 13, 5, 5, y, 3650, adult_disability_payment=5_000.0)], "SCOTLAND")], y, True)
+for y in years:
+    hs = draw(y, 1); res["homes"][y] = hs
+    for q in (0, 1): res["draw"][f"{y}|{q}"] = run(hs, y, bool(q))
+json.dump(res, open(sys.argv[1], "w"))
