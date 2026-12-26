@@ -62,7 +62,8 @@ class tax_credits_current_year_income(Variable):
         "(s.7(3)). Employment income includes "
         "statutory sick pay, and statutory maternity and paternity pay above "
         "£100 a week (reg 4(1)(g), (h)), and is net of qualifying Payroll "
-        "Giving donations (reg. 4(5)). The income test "
+        "Giving donations (reg. 4(5)). Gross pension contributions by the "
+        "claimants are deducted (reg. 3(7)(c)). The income test "
         "reads tax_credits_applicable_income, which is nil while the test is "
         "lifted; the targeted childcare criteria read this current-year income."
     )
@@ -113,7 +114,9 @@ class tax_credits_current_year_income(Variable):
         ) - add_for_members(benunit, period, ["payroll_giving"], members)
         # SI 2002/2006 reg 3(1) Step Four: only the claimants' losses
         # reduce their joint income; a child's loss is not theirs.
-        claimants = person("is_claimant_or_partner", period)
-        return max_(
-            0, income - add_for_members(benunit, period, ["trading_loss"], claimants)
+        # Reg 3(7)(c): gross member payments, including relief, not employer
+        # contributions. Deduct them before comparing the two years.
+        deductions = add_for_members(
+            benunit, period, ["trading_loss", "pension_contributions"], members
         )
+        return max_(0, income - deductions)

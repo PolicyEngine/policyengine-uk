@@ -169,9 +169,11 @@ of the award. Without it, `tax_credits_relevant_income` is the current year's
 income.
 
 `tax_credits_applicable_income` is the claimant's and partner's income,
-without the benefits the rules disregard. The model does not yet
-deduct pension contributions
-([#2056](https://github.com/PolicyEngine/policyengine-uk/issues/2056)). It is zero while they receive Income Support, income-based JSA,
+without the benefits the rules disregard. Enter personal and employee
+pension contributions gross of relief. The model deducts both claimants'
+contributions before comparing years, excluding employer payments
+([SI 2002/2006 regulation 3(7)(c)](https://www.legislation.gov.uk/uksi/2002/2006/regulation/3)).
+Applicable income is zero while they receive Income Support, income-based JSA,
 income-related ESA or Pension Credit. The disregard for pension,
 investment and property income is the
 `means_test/non_earned_disregard.yaml` parameter. Awards below
