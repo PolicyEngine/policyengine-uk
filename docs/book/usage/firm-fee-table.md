@@ -3140,8 +3140,7 @@ and reductions for disclosure are read.
 **Not coded:**
 
 - Stamp Duty Land Tax late return penalties of £100 and £200 (Finance Act 2003 Sch 10 para 3), which were rows before this check: the tribunal may reduce a penalty under that Part to any amount, including nil (Sch 14 para 5(4)(c)), so the sum is a ceiling.
-- The £60 Self Assessment penalty for leaving required additional information out of a return (Taxes Management Act 1970 s.8(1K)): the partnership and trustee provisions and SI 2025/84 were not read, so what falls on a business rather than a person is not settled.
-- Advance tax clearance penalties of £5,000 and £10,000 (Finance Act 2026 ss.269 to 271): sections 273 and 274 were not read, so a power to lower the sums is not ruled out.
+- Advance tax clearance penalties of £5,000 for not telling HMRC of a change, £5,000 for not giving required information and £10,000 for a false or misleading statement (Finance Act 2026 ss.269(5), 270(4) and 271(3)): the Act leaves the rules on assessment, review and appeal to regulations (s.273(4)), and none were found. The sums can be added when the regulations are made, unless they let a lower sum be chosen.
 - Welsh visitor levy return penalties of £100 and £300 or more: the sections were not read in full, and no date was found from which a first return is due.
 - The £60 vehicle exhaust emissions fixed penalty (SI 2002/1808 and the Welsh and Scottish versions): the notice goes to the person using the vehicle at a roadside test.
 - The Electoral Commission's £200 fixed monetary penalty (SI 2010/2860): no offence was read for which a business is the one liable.
@@ -3155,6 +3154,28 @@ and the person liable were read in the law. Where the law gives no start date, t
 description says how the date was chosen. One row was removed, two were reworded, and the
 rows below were added.
 
+| Row | Payee | Shape | Units | Nations | First in force | Source |
+|---|---|---|---|---|---|---|
+| `hmrc_penalties.tax_adviser_prohibited_interaction` | HM Revenue and Customs | flat | input: tax adviser prohibited interactions with HMRC penalised at £5,000 | UK | 2026-08-18 | Finance Act 2026 s.234(2)(a); SI 2026/807 reg 4, in force from 18 August 2026 for the first group of advisers |
+| `hmrc_penalties.tax_adviser_prohibited_interaction_higher` | HM Revenue and Customs | flat | input: tax adviser prohibited interactions with HMRC penalised at £10,000 | UK | 2026-08-18 | Finance Act 2026 s.234(2)(b), (3) and (4); SI 2026/807 reg 4, in force from 18 August 2026 for the first group of advisers |
+| `hmrc_penalties.self_assessment_business_dates_missing` | HM Revenue and Customs | flat | input: £60 penalties for a business start or end date missing from a Self Assessment or partnership return | UK | 2026-04-06 | Taxes Management Act 1970 s.8(1K); Taxes Management Act 1970 s.12AA(5H); SI 2025/84 reg 2, returns for years after 2024-25 |
+| `hmrc_penalties.vaping_unstamped_dealing_2500` | HM Revenue and Customs | flat | input: penalties for dealing in unstamped vaping products, £2,500 cases (a first time with 1 to 99 units) | UK | 2026-10-01 | Finance Act 2026 s.125(2); SI 2026/338 reg 2(1), stamping required from 1 October 2026 |
+| `hmrc_penalties.vaping_unstamped_dealing_5000` | HM Revenue and Customs | flat | input: penalties for dealing in unstamped vaping products, £5,000 cases (a first time with 100 to 299 units, or a second time with 1 to 99) | UK | 2026-10-01 | Finance Act 2026 s.125(2); SI 2026/338 reg 2(1), stamping required from 1 October 2026 |
+| `hmrc_penalties.vaping_unstamped_dealing_7500` | HM Revenue and Customs | flat | input: penalties for dealing in unstamped vaping products, £7,500 cases (a first time with 300 to 499 units, a second time with 100 to 299, or a further time with 1 to 99) | UK | 2026-10-01 | Finance Act 2026 s.125(2); SI 2026/338 reg 2(1), stamping required from 1 October 2026 |
+| `hmrc_penalties.vaping_unstamped_dealing_10000` | HM Revenue and Customs | flat | input: penalties for dealing in unstamped vaping products, £10,000 cases (a first time with 500 units or more, a second time with 300 or more, or a further time with 100 or more) | UK | 2026-10-01 | Finance Act 2026 s.125(2); SI 2026/338 reg 2(1), stamping required from 1 October 2026 |
+| `hmrc_penalties.vaping_duty_stamp_lost_or_unused` | HM Revenue and Customs | flat | input: vaping duty stamps lost, or unused 12 months after issue | UK | 2026-10-01 | Finance Act 2026 s.126(1) and (3); Finance Act 2026 s.115(2), £2.20, in force 1 October 2026 |
+| `hmrc_penalties.sdil_regulatory_breach_daily_first` | HM Revenue and Customs | flat | input: days (up to 100 a failure) of soft drinks industry levy regulatory failures lasting 10 days or more, no earlier failure in 2 years | UK | 2018-04-06 | Finance Act 2017 Schedule 9 paragraph 1(2) and (5)(a); in force 6 April 2018 (SI 2018/464) |
+| `hmrc_penalties.sdil_regulatory_breach_daily_second` | HM Revenue and Customs | flat | input: days (up to 100 a failure) of soft drinks industry levy regulatory failures lasting 5 days or more, one earlier failure in 2 years | UK | 2018-04-06 | Finance Act 2017 Schedule 9 paragraph 1(2) and (5)(b); in force 6 April 2018 (SI 2018/464) |
+| `hmrc_penalties.sdil_regulatory_breach_daily_third_or_later` | HM Revenue and Customs | flat | input: days (up to 100 a failure) of soft drinks industry levy regulatory failures lasting 4 days or more, two or more earlier failures in 2 years | UK | 2018-04-06 | Finance Act 2017 Schedule 9 paragraph 1(2) and (5)(c); in force 6 April 2018 (SI 2018/464) |
+| `hmrc_penalties.sdil_regulatory_breach_minimum` | HM Revenue and Customs | flat | input: soft drinks industry levy regulatory failures whose daily sum is less than £50 | UK | 2018-04-06 | Finance Act 2017 Schedule 9 paragraph 1(2); in force 6 April 2018 (SI 2018/464) |
+| `hmrc_penalties.sdil_records_not_preserved` | HM Revenue and Customs | flat | input: penalties for not preserving soft drinks industry levy records | UK | 2018-04-06 | Finance Act 2017 Schedule 9 paragraphs 1(6) and 2(3); in force 6 April 2018 (SI 2018/464) |
+| `hmrc_penalties.sdil_directed_records_not_kept` | HM Revenue and Customs | flat | input: days (up to 30 a failure) of not keeping soft drinks industry levy records an HMRC direction requires | UK | 2018-04-06 | Finance Act 2017 Schedule 9 paragraph 2(1) and (2); in force 6 April 2018 (SI 2018/464) |
+| `hmrc_penalties.share_scheme_return_late_initial` | HM Revenue and Customs | flat | input: employee share scheme or securities annual returns not given by 6 July | UK | 2015-07-07 | Income Tax (Earnings and Pensions) Act 2003 s.421JC(2), Sch 2 para 81C, Sch 3 para 40C, Sch 4 para 28C and Sch 5 para 57B; Finance Act 2014 Schedule 8, returns for 2014-15 onwards |
+| `hmrc_penalties.share_scheme_return_late_3_months` | HM Revenue and Customs | flat | input: employee share scheme or securities annual returns still not given after 3 months | UK | 2015-07-07 | Income Tax (Earnings and Pensions) Act 2003 s.421JC(3), Sch 2 para 81C, Sch 3 para 40C, Sch 4 para 28C and Sch 5 para 57B; Finance Act 2014 Schedule 8, returns for 2014-15 onwards |
+| `hmrc_penalties.share_scheme_return_late_6_months` | HM Revenue and Customs | flat | input: employee share scheme or securities annual returns still not given after 6 months | UK | 2015-07-07 | Income Tax (Earnings and Pensions) Act 2003 s.421JC(4), Sch 2 para 81C, Sch 3 para 40C, Sch 4 para 28C and Sch 5 para 57B; Finance Act 2014 Schedule 8, returns for 2014-15 onwards |
+| `hmrc_penalties.share_scheme_return_late_daily` | HM Revenue and Customs | flat | input: days of an employee share scheme or securities annual return failure named in an HMRC notice, after 9 months | UK | 2015-07-07 | Income Tax (Earnings and Pensions) Act 2003 s.421JC(5) and (6), Sch 2 para 81C, Sch 3 para 40C, Sch 4 para 28C and Sch 5 para 57B; Finance Act 2014 Schedule 8, returns for 2014-15 onwards |
+| `hmrc_penalties.pension_scheme_return_not_made` | HM Revenue and Customs | flat | input: notices requiring a registered pension scheme return not complied with | UK | 2006-04-06 | Finance Act 2004 s.257(1); in force 6 April 2006 (s.284(1)) |
+
 **How appeal words and reductions are read.**
 
 - Words that give the decider a free choice of amount make the sum in the law a ceiling, so the penalty is documented and is not a row. Climate Change Levy is an example: HMRC or the tribunal "may reduce the penalty to such amount (including nil) as they think proper".
@@ -3162,10 +3183,21 @@ rows below were added.
 - A power to reduce a penalty for disclosure does not make the sum a ceiling, even with no lower limit, because it opens only when the person has disclosed what the missing return withheld. The Welsh Revenue Authority and Revenue Scotland have this power over late return penalties. Sending the late return is itself much of the disclosure, so a reduction may often be possible. The rows give the sum before any reduction, so enter only penalties charged in full.
 - Where the law sets several sums by the facts, such as how many units were found or how many times it has happened, each sum is its own row.
 
+**Limits to note.**
+
+- Start dates the law does not give. Neither vaping provision (Finance Act 2026 ss.125 and 126) states one. The rows start on 1 October 2026, when new products must be stamped and the duty the lost stamp sum is worked from begins. Older stock counts only from 1 April 2027. The £60 for a missing business date starts on 6 April 2026, the day after the first tax year it covers ends.
+- The £11 for a lost or unused vaping stamp is five times the £2.20 duty, so it needs changing if the duty changes. It is not verified for a stamp lost before 1 October 2026.
+- No rule on how HMRC assesses the two vaping penalties was found in Part 4 of the Finance Act 2026. The Act does give a right of appeal against them.
+- For the soft drinks industry levy, Finance Act 2017 Sch 9 para 2(1) refers to a requirement under section 53(2)(a), but the power to direct a person to keep records is in section 53(3)(a). The £200 a day row reads the paragraph as meaning that power.
+- The £60 covers sole traders and partnerships only. The law counts failures and does not say whether two dates missing from one return are one failure or two, so enter the penalties charged.
+- The daily share scheme penalty is a set £10, but HMRC chooses whether to charge it and for which days.
+
 **Not coded:**
 
 - The £250 Climate Change Levy penalty for a return or payment that regulations require and that was not made in time (Finance Act 2000 Sch 6 para 41(3)), which was a row before this check: HMRC or the tribunal may reduce it to any amount, including nil (para 104(1)(a)), so the sum is a ceiling.
 - The other set sums for Climate Change Levy, for the same reason: £50, or the levy wrongly shown if more, for an invoice (para 141A), £250 (paras 57, 116, 125 and 146) and £10,000 (para 114).
+- The £5,000 and £10,000 penalties for a relevant individual of a tax adviser (Finance Act 2026 s.235): the individual is liable, not the business.
+- The daily and inaccurate return penalties for a registered pension scheme return (Finance Act 2004 s.257(2) and (4)), which are maxima.
 
 ## The industry checks of 24 December 2026
 
@@ -3261,8 +3293,9 @@ chooses, or a person is liable, it is documented. These parts are not coded:
   that are maxima, the cap on the rating information daily penalty (the firm
   enters days within it), and Care
   Inspectorate Wales offences in Schedules 2 to 6 and 5A of WSI 2019/887 (not read).
-- **Second check, not coded within built items**: the P11D(b) and employment-related
-  securities late return penalties (the provisions were not read); Pillar Two
+- **Second check, not coded within built items**: the P11D(b) late return penalty (the
+  provision was not read; employment-related securities late returns are rows of the
+  seventh check); Pillar Two
   penalties after six months; the Pensions Regulator's escalating daily penalty; DVLA
   clamp, impound and storage fees (the regulations on legislation.gov.uk are shown
   only as made, with lower sums); the charge certificate stage of London LEZ and Scottish
@@ -3271,7 +3304,8 @@ chooses, or a person is liable, it is documented. These parts are not coded:
   for each nuclear operator, so they are an amount for the firm to supply; no row
   is added yet. Self
   Assessment, partnership return and Making Tax Digital penalties fall on the owner
-  (household side). DVSA graduated fixed penalties for drivers' hours and
+  (household side), apart from the £60 for a missing business start or end date, a row of
+  the seventh check. DVSA graduated fixed penalties for drivers' hours and
   overloading are given to the driver. Companies House penalties for Companies Act
   offences are chosen by the registrar. Platform reporting, ESOS and single source
   contract penalties set only maxima; such regimes are not searched further.
@@ -3347,7 +3381,6 @@ where the sum applies. Each case goes in one of the two. The model does not chec
 - Fixed Penalty Order items 30 (the driver's haulage permit offence), 31 (obstructing an examiner) and 32 (breaching a prohibition notice, which is given to the driver), and the £60 Northern Ireland penalty for other breaches of Taxis Act s.3, which any person can owe.
 - Not coded: the Clean Heat Market Mechanism penalties the administrator may waive or lower (regs 40, 42 to 44 and 46), and the Care Quality Commission sums for registered managers.
 - The Landfill Tax, Aggregates Levy and plastic packaging tax administrative penalties: HMRC may reduce each to any amount, including nil.
-- Dealing in unstamped vaping products: no start date was found for Finance Act 2026 s.125.
 - Fulfilment house penalties: the Act sets only maxima, and the regulations were not identified.
 - The 12-month return penalties for these taxes where information is deliberately withheld, which are higher shares that depend on behaviour.
 - The VAT daily penalty for late returns and payments (Value Added Tax Act 1994 s.69(5)), whose daily rate can be a share of the VAT due; the penalty for other breaches is built.

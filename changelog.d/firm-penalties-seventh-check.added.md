@@ -1,0 +1,1 @@
+The firm fee table adds penalties that earlier checks had left open: tax advisers dealing with HMRC while unregistered, a missing business start or end date in a Self Assessment return, unstamped vaping products and lost vaping duty stamps, soft drinks industry levy records and register changes, late employee share scheme returns, and pension scheme returns.
