@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_award_periods import averaged_over_the_year
 
 
 class income_support(Variable):
@@ -16,4 +17,14 @@ class income_support(Variable):
         # migration notice ends this award too: on a Universal Credit claim
         # (SI 2014/1230 reg 8(2A)) or at the notice's deadline (reg 46(1)(a)).
         closed = benunit("legacy_benefits_closed", period)
-        return where(closed, 0, benunit("income_support_entitlement", period))
+        award = where(closed, 0, benunit("income_support_entitlement", period))
+        # A carer's Universal Credit for some months of 2021-22 takes off the
+        # severe disability premium in those months only.
+        return averaged_over_the_year(
+            benunit,
+            period,
+            parameters,
+            "income_support",
+            award,
+            concerns=lambda: benunit("uc_carer_element", period) > 0,
+        )
