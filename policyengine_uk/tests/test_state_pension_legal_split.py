@@ -2039,6 +2039,16 @@ def test_equal_branch_age_input_keeps_the_split_after_reform_replay():
     assert not split_ignored(caught)
 
 
+def test_an_ignored_split_warns_when_the_pension_is_first_read():
+    """Building a simulation reads no State Pension, so it gives no warning."""
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        sim = Microsimulation(dataset=legal_pieces_dataset(is_SP_age=[False]))
+    assert not split_ignored(caught)
+    with pytest.warns(StatePensionSplitIgnoredWarning):
+        np.testing.assert_array_equal(parts(sim, DATA_YEAR)[:, 0], [0, 0, 0, 0])
+
+
 @pytest.mark.parametrize("read_during_setup", [True, False])
 def test_constructor_rechecks_the_pair_after_the_post_load_modifier(
     monkeypatch, read_during_setup
