@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.employee_ni import employee_additional_rate
+from policyengine_uk.utils.employee_ni import (
+    employee_additional_rate,
+    monthly_primary_threshold,
+)
 
 
 class ni_class_1_employee_additional(Variable):
@@ -23,10 +26,8 @@ class ni_class_1_employee_additional(Variable):
         # SSCBA 1992 s. 6(1)(a): no contribution is payable on earnings that do
         # not exceed the primary threshold, even where a reform puts the upper
         # earnings limit below it.
-        primary_threshold = (
-            class_1.employee_scale.components[1].threshold
-            * WEEKS_IN_YEAR
-            / MONTHS_IN_YEAR
+        primary_threshold = monthly_primary_threshold(
+            period, class_1.employee_scale.components[1].threshold
         )
         upper_earnings_limit = (
             class_1.employee_scale.components[2].threshold

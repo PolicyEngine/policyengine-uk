@@ -7,8 +7,9 @@ threshold no earnings are in the main band. A contribution is payable only on
 pay that exceeds the primary threshold (s. 6(1)(a)). Class 4 has the same two
 bands (s. 15(3)), with no such condition.
 
-2026-27: the primary threshold is £241.73 a week, £12,569.96 a year, and the
-rates are 8% and 2%. Class 4 starts at £12,570, at 6% and 2%.
+2026-27: regulations 10 and 11 set £242 weekly, £1,048 monthly and £12,570
+annually. The model approximates the main band using £241.73 a week or
+£12,569.96 a year. Employee rates are 8% and 2%. Class 4 starts at £12,570, at 6% and 2%.
 """
 
 import numpy as np
@@ -91,6 +92,50 @@ def test_employee_contributions(changes, pay, main, additional):
         np.testing.assert_allclose(
             simulation.calculate(variable, 2026), expected, atol=0.01, err_msg=variable
         )
+
+
+@pytest.mark.parametrize(
+    "year,changes,expected",
+    [
+        # £823 monthly until July, £1,048 thereafter. Above both,
+        # seven paydays at 3.25% and five at 2%.
+        (
+            2022,
+            {},
+            [0, 3 * 824 * 0.0325, 97.50, 102.18, 1049 * (7 * 0.0325 + 5 * 0.02)],
+        ),
+        (2026, {}, [0, 0, 0, 0, 251.76]),
+        (2026, {f"{NI}.class_1.employee_scale[1].rate": 0.02}, [0, 0, 0, 0, 251.76]),
+        (2026, {f"{NI}.class_1.employee_scale[2].rate": 0.12}, [0, 0, 0, 0, 1510.56]),
+    ],
+)
+def test_monthly_liability_for_employees_esa_and_uc(year, changes, expected):
+    pay = [9_876, 9_888, 12_000, 12_576, 12_588]
+    people = [{"employment_income": p, "uc_minimum_income_floor_gross": p} for p in pay]
+    employee_option = (
+        "gov.dwp.universal_credit.means_test.minimum_income_floor."
+        "self_employed_national_insurance"
+    )
+    simulation = simulate(
+        people, year, {UPPER_LIMIT: 0, employee_option: False, **changes}
+    )
+    for variable in (
+        "ni_class_1_employee",
+        "uc_minimum_income_floor_national_insurance",
+    ):
+        np.testing.assert_allclose(
+            simulation.calculate(variable, year), expected, atol=0.01
+        )
+    # 20% PAYE above £12,570. Compare annual deductions to the penny.
+    net_pay = np.array(pay) - [0, 0, 0, 1.20, 3.60] - expected
+    np.testing.assert_allclose(
+        52 * simulation.calculate("esa_exempt_work_earnings", year), net_pay, atol=0.01
+    )
+    if year == 2022:
+        for month, amount in (("2022-06", 32.50), ("2022-07", 0)):
+            assert simulation.calculate("ni_class_1_employee", month)[
+                2
+            ] == pytest.approx(amount)
 
 
 def test_contributions_taken_off_pay_for_the_esa_limits():

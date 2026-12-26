@@ -118,7 +118,7 @@ def test_an_upper_earnings_limit_below_the_threshold_leaves_no_main_band():
     )
     np.testing.assert_array_equal(sim.calculate("ni_class_1_employee_primary", 2026), 0)
     # 2% of 30,000 - 200 x 52 and of 60,000 - 200 x 52. The third person earns
-    # less than the threshold of 300 x 52 = 15,600, so nothing is payable.
+    # less than 300 x 52 = 15,600 and is independently exempt at age 70.
     np.testing.assert_allclose(
         sim.calculate("ni_class_1_employee", 2026), [392, 992, 0, 0], atol=0.01, rtol=0
     )
