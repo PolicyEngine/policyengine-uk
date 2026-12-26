@@ -99,6 +99,19 @@ def uses_pre_appendix_3_oxford_ctr(benunit, period, parameters):
     )
 
 
+def counts_student_income(local_authority, country):
+    """Whether the home is in Scotland, Wales or one of the four councils
+    whose working-age schemes count student income in the model."""
+    return (
+        is_scotland_scheme(country)
+        | is_wales_scheme(country)
+        | is_merton_area(local_authority, country)
+        | is_kingston_upon_thames_area(local_authority, country)
+        | is_newham_area(local_authority, country)
+        | is_westminster_area(local_authority, country)
+    )
+
+
 def is_supported_scheme(country, has_pensioner, local_authority):
     return (
         is_england_pensioner_scheme(country, has_pensioner)
