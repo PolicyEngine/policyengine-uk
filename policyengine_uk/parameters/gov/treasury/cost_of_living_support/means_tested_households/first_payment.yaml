@@ -1,0 +1,14 @@
+description: Portion of the means-tested Cost of Living Payments determined by entitlement in the preceding tax year, for the qualifying month ending 25 February 2023.
+values:
+  0001-01-01: 0
+  2023-01-01: 301
+  2024-01-01: 0
+metadata:
+  unit: currency-GBP
+  period: year
+  label: First means-tested Cost of Living Payment based on prior-year entitlement
+  reference:
+    - title: Social Security (Additional Payments) Act 2023, sections 1 and 3
+      href: https://www.legislation.gov.uk/ukpga/2023/7/section/1
+    - title: Social Security (Additional Payments) (First Qualifying Day) Regulations 2023
+      href: https://www.legislation.gov.uk/uksi/2023/361/made
