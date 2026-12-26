@@ -192,10 +192,10 @@ def test_trading_profit_takes_the_basic_rate_in_every_year(year, country):
         profit
         - 0.20 * (profit - allowance)
         - class_2.flat_rate * class_2_weeks
-        - class_4.rates.main
+        - class_4.contribution_scale.components[1].rate
         * (
-            min(profit, class_4.thresholds.upper_profits_limit)
-            - class_4.thresholds.lower_profits_limit
+            min(profit, class_4.contribution_scale.components[2].threshold)
+            - class_4.contribution_scale.components[1].threshold
         )
     )
     assert bool(simulation.calculate("pays_scottish_income_tax", year)[0]) == (

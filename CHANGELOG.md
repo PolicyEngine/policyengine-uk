@@ -1,3 +1,45 @@
+## [3.24.0] - 2026-12-26
+
+### Added
+
+- Added the Universal Credit work-related group of each claimant after the earnings thresholds, including the light touch group for employed earnings at or above the administrative earnings threshold.
+
+### Changed
+
+- Known limit of tax credits: until last year's income can be entered, they are worked out on this year's income only, so a rise or fall of up to £2,500 can change an award that the law leaves as it is.
+
+### Fixed
+
+- Twenty-six parameter files for Jobseeker's Allowance, Employment and Support Allowance, Income Support, Housing Benefit and tax credits cite legislation, DWP or HMRC instead of the UKMOD country report. Five descriptions name the right ages or say that a disregard is for earnings. No rate changes.
+- Working-age Council Tax Reduction in Wales from April 2014 and Scotland from April 2022 now disregards up to £17.10 a week of qualifying Working Tax Credit when the extra earnings disregard does not apply. Scottish awards for 2013–14 through 2021–22 still count the full credit.
+- Under a structural reform that charges one spouse when the other makes a Marriage Allowance election, or that works tax out again with inputs such as earnings changed, the model now weighs the elections a couple could make, and the property allowance choice of a landlord with finance costs, on the income tax the couple would then pay, with the exceptions that the documentation of `makes_marriage_allowance_election` and `uses_property_allowance` gives.
+- Employers now pay no secondary Class 1 National Insurance up to the upper limit on the pay of a veteran in their first civilian year, or of a new employee at a freeport or investment zone site, when the relief is claimed.
+- Universal Credit's work allowances of 2015-16 apply in Great Britain only. Northern Ireland, where Universal Credit began in September 2017, is back at the amounts it had before 3.23.0.
+- An age entered with a fraction, such as 20.5, now counts as completed years in the minimum wage category and the two working-age flags, as it does when the months are entered separately.
+- Private pensions carried past 2034 now keep following the year before's RPI, up to 5 percent.
+- Corrected the legal references of Pension Credit's carer addition, the eldest child's Child Benefit rate, the Best Start Grant pregnancy condition and the dividend allowance from 2018-19; no amount changes.
+- Student loan repayments and Plan 2 interest rates now leave out unearned income of £2,000 or less a year (interest, dividends, rent, miscellaneous income and contribution-based Jobseeker's Allowance), and Employment and Support Allowance and Incapacity Benefit of any amount.
+- Income Tax no longer comes out as not-a-number when a reform sets the basic rate to 100%, and a Gift Aid donation then has no grossed up amount and brings no relief.
+- The description of the household-based Child Benefit charge option now says that it goes by the combined income of the benefit unit, and that other families in the home do not count.
+- A reform can now set the Marriage Allowance rounding increment to zero, which means no rounding, without stopping the calculation of Income Tax.
+- A reform that sets the step for income assumed from capital to zero no longer takes away Universal Credit, Pension Credit, Housing Benefit, the older income-related benefits or Council Tax Reduction from people whose capital is within the threshold.
+- Keep the part of a Scottish family's reported Healthy Start or Best Start Foods amount that is above the Best Start Foods the model pays them in 2019-20 to 2023-24, instead of dropping it or adding a fixed share of it.
+
+
+## [3.23.4] - 2026-12-26
+
+### Changed
+
+- The council tax reduction formula, the standard reforms and the guides name National Insurance rates and thresholds by their scale paths.
+
+
+## [3.23.3] - 2026-12-26
+
+### Fixed
+
+- Universal Credit's work allowances of 2015-16 apply in Great Britain only. Northern Ireland, where Universal Credit began in September 2017, is back at the amounts it had before 3.23.0.
+
+
 ## [3.23.2] - 2026-12-26
 
 ### Changed
