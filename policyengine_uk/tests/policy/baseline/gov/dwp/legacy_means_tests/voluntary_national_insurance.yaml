@@ -477,6 +477,41 @@
         housing_benefit_assessable_capital: 16001
         housing_benefit: 0
 
+- name: A parent's loss of Pension Credit removes the tenant's UC non-dependant exemption
+  # SI 2013/376 Sch 4 paras 14 and 16. £400.14 x 12 + rent - £93.02 x 12.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      tenant: {age: 32, is_household_head: true}
+      parent: {age: 68, state_pension: 12000, ni_class_3: 907.40, is_household_head: false}
+    benunits:
+      younger: {members: [tenant], would_claim_uc: true, claims_all_entitled_benefits: true}
+      older: {members: [parent], would_claim_pc: true, would_claim_uc: false}
+    households:
+      home: {members: [tenant, parent], country: ENGLAND, region: NORTH_WEST, tenure_type: RENT_FROM_COUNCIL, rent: 7800}
+  output:
+    benunits:
+      older:
+        guarantee_credit: 0
+      younger:
+        uc_non_dep_deductions: 1116.24
+        universal_credit: 11485.44
+
+- name: A Scottish pensioner above the guarantee loses the qualifying award for Winter Heating Payment
+  period: 2025
+  input:
+    age: 68
+    state_pension: 12000
+    ni_class_3: 907.40
+    would_claim_pc: true
+    would_claim_uc: false
+    country: SCOTLAND
+    region: SCOTLAND
+  output:
+    guarantee_credit: 0
+    winter_heating_payment: 0
+
 - name: The independent assessments still value property and deduct its secured debt
   # £15,000 financial report plus 90% of £2,000 less £800 secured on it.
   # The £15,000 cash is already in the report.
