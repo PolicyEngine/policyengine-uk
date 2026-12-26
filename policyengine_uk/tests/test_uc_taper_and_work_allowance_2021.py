@@ -95,7 +95,7 @@ def test_a_lone_parent_in_2021_22():
 @pytest.mark.parametrize("rent", [0, 30_000])
 def test_around_each_allowance(year, rent):
     """Zero, each limit exactly, a penny over it, between and well above."""
-    nets = [0, 293, 293.01, 314, 335, 335.01, 515, 536, 557, 557.01, 900]
+    nets = [0, 293, 293.01, 314, 335, 335.01, 515, 515.01, 536, 557, 557.01, 900]
     families = [
         (net, adults, children, rent, "WALES")
         for net in nets
@@ -171,7 +171,8 @@ def test_one_taper_all_year_still_meets_two_maximum_amounts():
     """With 63% kept all year, a single person of 40 with net earnings of 580 a
     month has 46.11 in each of the six periods with the uplift, or 276.66, and
     nothing after it. The taper changes nothing without earnings: 4,600 a year
-    of Maternity Allowance leaves 6 x (411.51 - 383.33) = 169.06 either way."""
+    of Maternity Allowance, a twelfth each period and not rounded to the penny,
+    leaves 6 x 411.51 - 4,600 / 2 = 169.06 either way."""
     kept = {MEANS_TEST + "reduction_rate": {"2021": 0.63}}
     families = [(580, 1, 0, 0, region) for region in REGIONS]
     award = simulate(families, 2021, kept).calculate("universal_credit", 2021)[::2]
@@ -193,7 +194,8 @@ def test_one_taper_all_year_still_meets_two_maximum_amounts():
 
 
 def test_earnings_entered_for_people():
-    """20,000 of pay leaves 17,262.16 after tax and National Insurance."""
+    """20,000 of pay leaves 17,262.16 after tax and National Insurance. The
+    maximum is 12 x (411.51 - 86.67 + 282.50 + 500) + 6 x 86.67 = 13,808.10."""
     year = 2021
     simulation = Simulation(
         situation={
@@ -222,11 +224,14 @@ def test_earnings_entered_for_people():
     assert expected == pytest.approx(8_086.38, abs=0.01)
     paid = simulation.calculate("uc_income_reduction", year)[0]
     assert paid == pytest.approx(expected, abs=0.02)
+    award = simulation.calculate("universal_credit", year)[0]
+    assert award == pytest.approx(13_808.10 - 8_086.38, abs=0.02)
 
 
 def test_income_above_the_limit_leaves_exactly_nothing():
     """Pay far above the limit in every assessment period: no award at all, so
-    Tax-Free Childcare stays: 20% of 1,000 + 250 of costs (CPA 2014 s. 19)."""
+    Tax-Free Childcare stays: 250 for the 1,000 the parent pays in (CPA 2014
+    s. 1(4))."""
     year = 2021
     pays = [55_000 + 137.31 * i for i in range(300)]
     people, benunits, households = {}, {}, {}
@@ -255,3 +260,52 @@ def test_income_above_the_limit_leaves_exactly_nothing():
     assert not simulation.calculate("is_uc_entitled", year).any()
     top_up = np.asarray(simulation.calculate("tax_free_childcare", year))[1::2]
     np.testing.assert_allclose(top_up, 250, atol=0.01)
+
+
+@pytest.mark.parametrize(
+    "income, award, energy_payment",
+    [
+        # Net pay of 585 a month: 324.84 - 55% x 585 = 3.09 in December.
+        ({"employment_income": 7_020}, 273.21, 200),
+        # 650 a month: six periods of 411.51 - 409.50 = 2.01, none after them.
+        ({"employment_income": 7_800}, 12.06, 0),
+        # 653.19 a month: 63% is 411.5097, to the penny all of 411.51.
+        ({"employment_income": 7_838.28}, 0, 0),
+        # A pension of 400 a month: six periods of 11.51, none after them.
+        ({"private_pension_income": 4_800}, 69.06, 0),
+        ({"employment_income": 7_800, "universal_credit": 12}, 12, 200),
+    ],
+)
+def test_northern_irelands_energy_payment_needs_an_award_in_december(
+    income, award, energy_payment
+):
+    """SR 2022/28, Schedule: in receipt on a day from 13 to 19 December 2021."""
+    year = 2021
+    of_family = {k: {year: v} for k, v in income.items() if k == "universal_credit"}
+    simulation = Simulation(
+        situation={
+            "people": {
+                "claimant": {
+                    "age": {year: 40},
+                    **{k: {year: v} for k, v in income.items() if k not in of_family},
+                }
+            },
+            "benunits": {
+                "family": {
+                    "members": ["claimant"],
+                    "would_claim_uc": {year: True},
+                    **of_family,
+                }
+            },
+            "households": {
+                "home": {"members": ["claimant"], "region": {year: "NORTHERN_IRELAND"}}
+            },
+        }
+    )
+    paid = simulation.calculate("universal_credit", year)[0]
+    assert paid == pytest.approx(award, abs=0.01)
+    if award == 0:
+        assert paid == 0
+    assert simulation.calculate("northern_ireland_energy_payment", year)[0] == (
+        energy_payment
+    )
