@@ -109,9 +109,17 @@ def received(person, payment, period):
     if variable.get_formula(period) is not None:
         return entered
     calculated = person(f"{payment}_calculated", period)
-    if not is_supplied_input(person, payment, period, entered):
-        weeks = sum(np.abs(person(name, period)) for name in WEEKS[payment])
-        entered = np.where(weeks > 0, 0, entered)
+    if np.any(entered != 0) and not is_supplied_input(person, payment, period, entered):
+        from policyengine_uk.utils.state_pension import split_amount_rows
+
+        for name in WEEKS[payment]:
+            weeks = person(name, period)
+            if is_supplied_input(person, name, period, weeks):
+                entered = np.where(
+                    split_amount_rows(person, name, period, weeks), 0, entered
+                )
+            else:
+                entered = np.where(weeks != 0, 0, entered)
     return np.where(entered != 0, entered, calculated)
 
 
