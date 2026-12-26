@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import supplied_tax_input
 from policyengine_uk.utils.rank_members import rank_members
 from policyengine_uk.utils.child_benefit import (
     child_benefit_charge_percentage,
@@ -42,13 +43,44 @@ class CB_HITC(Variable):
         )
         liable = person("is_higher_earner", period)
         giving = person.benunit.any(person("relievable_investment_gifts", period) > 0)
-        if np.any(giving):
+        if (
+            np.any(giving)
+            and supplied_tax_input(person, "is_higher_earner", period) is None
+        ):
             # s.681B compares partners only. Preserve the ordinary tie-breaks
             # and the existing assessment for every non-giving family.
+            candidates = person("is_claimant_or_partner", period)
+            if supplied_tax_input(person, "is_claimant_or_partner", period) is None:
+                # Age alone can hide a partner. Without a couple flag, keep
+                # the highest earner before investment relief (after Gift Aid).
+                before = (
+                    person("net_income", period)
+                    - person("gift_aid_grossed_up", period)
+                    - person("pension_contributions_relief", period)
+                )
+                top = (
+                    rank_members(
+                        person,
+                        period,
+                        np.ones(person.count, dtype=bool),
+                        -np.rint(before.astype(np.float64) * 100),
+                        person("child_benefit_reported", period) <= 0,
+                        -person("age", period),
+                    )
+                    == 0
+                )
+                couple = person.benunit("is_married", period) | person.benunit(
+                    "is_couple", period
+                )
+                candidates = candidates | (
+                    (top | couple)
+                    & person("is_hbai_adult", period)
+                    & ~person("is_child_benefit_payable_for_person", period)
+                )
             rank = rank_members(
                 person,
                 period,
-                person("is_claimant_or_partner", period),
+                candidates,
                 -np.rint(income.astype(np.float64) * 100),
                 person("child_benefit_reported", period) <= 0,
                 -person("age", period),
