@@ -1,0 +1,19 @@
+description: Share of the Pensioner Cost-of-Living Payment for a person paid a shared Winter Fuel Payment, because they live with another recipient and are not on a relevant benefit.
+# The regulations raise the £100 shared payment to £250, £200 (aged 80 or over,
+# living with a younger recipient) to £350, and £150 (both 80 or over) to £300:
+# £150 each, half of the £300 added to a full payment.
+values:
+  2022-01-01: 0.5
+metadata:
+  unit: /1
+  period: year
+  label: Pensioner Cost-of-Living Payment shared fraction
+  reference:
+    - title: The Social Fund Winter Fuel Payment (Temporary Increase) Regulations 2022 reg. 2
+      href: https://www.legislation.gov.uk/uksi/2022/813/regulation/2/made
+    - title: The Social Fund Winter Fuel Payment (Temporary Increase) Regulations 2023 reg. 2
+      href: https://www.legislation.gov.uk/uksi/2023/549/regulation/2/made
+    - title: The Social Fund Winter Fuel Payment (Temporary Increase) Regulations (Northern Ireland) 2022 reg. 2
+      href: https://www.legislation.gov.uk/nisr/2022/215/regulation/2/made
+    - title: The Social Fund Winter Fuel Payment (Temporary Increase) Regulations (Northern Ireland) 2023 reg. 2
+      href: https://www.legislation.gov.uk/nisr/2023/85/regulation/2/made

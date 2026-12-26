@@ -778,10 +778,10 @@ programs:
       at least £26 of either credit for the year), the disability payment to
       each person on PIP, DLA, Attendance Allowance, Armed Forces
       Independence Payment, Adult Disability Payment or Child Disability
-      Payment, and the pensioner payment to each household with a Winter Fuel
-      Payment. It tests receipt over the year, not in the month ending with
-      each qualifying day, and has no variables for constant attendance
-      allowance or the mobility supplement.
+      Payment, and the pensioner payment to each person with a Winter Fuel
+      Payment, half of it on a shared one. It tests receipt over the year,
+      not in the month ending with each qualifying day, and has no variables
+      for constant attendance allowance or the mobility supplement.
 
   - id: energy_bills_rebate
     name: Energy Bills Rebate
