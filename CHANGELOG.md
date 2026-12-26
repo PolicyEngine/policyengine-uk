@@ -1,3 +1,10 @@
+## [3.23.3] - 2026-12-26
+
+### Fixed
+
+- Universal Credit's work allowances of 2015-16 apply in Great Britain only. Northern Ireland, where Universal Credit began in September 2017, is back at the amounts it had before 3.23.0.
+
+
 ## [3.23.2] - 2026-12-26
 
 ### Changed
