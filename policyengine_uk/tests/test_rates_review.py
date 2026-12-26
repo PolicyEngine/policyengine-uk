@@ -2,12 +2,14 @@
 
 from itertools import product
 
+import numpy as np
 import pytest
 
 from policyengine_uk import Simulation
 from policyengine_uk.tests.test_domestic_rates_reliefs_properties import (
     on_universal_credit,
 )
+from policyengine_uk.variables.gov.gov_tax import GOV_TAX_VARIABLES
 
 
 @pytest.mark.parametrize("explicit", [False, True])
@@ -51,6 +53,15 @@ def test_october_birthdays():
         inputs["people"][f"p{i}_0"]["date_of_birth"] = {2025: date}
     actual = Simulation(situation=inputs).calculate("domestic_rates_payable", 2025)
     assert actual == pytest.approx([3286, 3296, 3298, 2920], abs=0.01)
+
+
+@pytest.mark.parametrize("year", [1999, 2000, 2007])
+def test_only_domestic_rates_in_tax(year):
+    simulation = Simulation(situation=on_universal_credit(year, [dict(ages=[35])]))
+    for name in GOV_TAX_VARIABLES:
+        if name != "domestic_rates_payable":
+            simulation.set_input(name, year, np.array([0.0]))
+    assert simulation.calculate("gov_tax", year)[0] == pytest.approx(1200, abs=0.01)
 
 
 def test_pensioner_tax_includes_tv_licence():
