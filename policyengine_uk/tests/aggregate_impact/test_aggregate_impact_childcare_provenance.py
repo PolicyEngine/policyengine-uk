@@ -25,11 +25,10 @@ from policyengine_uk.utils.aggregate_impact.partition import parse_partition
 
 YEAR = 2026
 BIRTHS = [date(2023, 8, 31), date(2023, 10, 7)]
+# Each of these, supplied, turns the yearly calculation on. U and T don't.
 LEGACY = [
     "early_years_term_share_before_school",
     "extended_childcare_entitlement_term_share",
-    U,
-    T,
     W,
 ]
 X = "extended_childcare_entitlement"
@@ -134,7 +133,9 @@ def test_native_counted_once_childcare_partition(born):
 
 
 @pytest.mark.parametrize(
-    "name", LEGACY, ids=["school-share", "work-share", "U", "T", "working-total"]
+    "name",
+    [*LEGACY, U, T],
+    ids=["school-share", "work-share", "working-total", "U", "T"],
 )
 @pytest.mark.parametrize("entered", ["zero", "equal"])
 def test_original_genuine_input_is_restored(name, entered):
@@ -142,7 +143,7 @@ def test_original_genuine_input_is_restored(name, entered):
     value = 0.0 if entered == "zero" else float(sim.calculate(name, YEAR)[0])
     sim.set_input(name, YEAR, [value])
     sim._invalidate_all_caches()
-    assert is_legacy(sim)
+    assert is_legacy(sim) == (name in LEGACY)
     original = genuine(sim, name).copy()
     snapshot = guard.snapshot_inputs(sim, [name])
     guard._perturb(
@@ -153,9 +154,9 @@ def test_original_genuine_input_is_restored(name, entered):
         np.array([1.0]),
         False,
     )
-    assert is_legacy(sim)
+    assert is_legacy(sim) == (name in LEGACY)
     guard._restore(sim, name, snapshot)
-    assert is_legacy(sim)
+    assert is_legacy(sim) == (name in LEGACY)
     np.testing.assert_array_equal(genuine(sim, name), original)
 
 
