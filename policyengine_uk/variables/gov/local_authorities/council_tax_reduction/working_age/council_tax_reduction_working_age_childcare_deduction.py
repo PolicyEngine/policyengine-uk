@@ -178,7 +178,13 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
         )
         in_work = person("weekly_hours", period) >= benunit.project(hours_threshold)
         all_claimants_in_work = benunit.sum(claimant_or_partner & ~in_work) == 0
-        charges = benunit.sum(expenses)
+        charges = benunit.sum(
+            expenses
+            * (
+                claimant_or_partner
+                | person("is_child_for_working_tax_credit_childcare_element", period)
+            )
+        )
         weekly_cap = where(
             scotland,
             where(

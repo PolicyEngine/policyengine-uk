@@ -26,7 +26,10 @@ def uc_childcare_charges(benunit, period, *, reconstruct_pennies=False):
     child = (
         person("is_child_or_qualifying_young_person_for_universal_credit", period)
         & ~person("is_uc_claimant", period)
-        & person("is_before_first_september_following_16th_birthday", period)
+        & (
+            person("is_child_for_universal_credit", period)
+            | person("is_before_first_september_following_16th_birthday", period)
+        )
     )
     # A claimant-only record can supply the eligible child count directly.
     # Where dependants are present, the cap count can include older ones.
