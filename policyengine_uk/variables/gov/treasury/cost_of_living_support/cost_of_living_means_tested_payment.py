@@ -39,4 +39,32 @@ class cost_of_living_means_tested_payment(Variable):
             on_tax_credit = on_tax_credit | (
                 (award > 0) & (award >= p.minimum_tax_credit_award)
             )
-        return p.amount * (on_benefit | on_tax_credit)
+        qualifies = on_benefit | on_tax_credit
+        total = p.amount * qualifies
+        if not p.first_payment:
+            return total
+
+        # The UC assessment period ending in the month to 25 February
+        # precedes expiry. Use the prior annual award as a steady-claim
+        # proxy for those units. Keep the single-year estimate elsewhere.
+        previous = period.offset(-1)
+        expired = benunit.filled_array(False)
+        for name in (
+            "uc_is_in_startup_period",
+            "uc_is_adopter_in_first_year",
+            "uc_is_responsible_foster_parent_of_child_under_one",
+            "uc_is_in_pregnancy_or_post_confinement_period",
+            "tax_free_childcare_self_employment_start_up_period",
+            "tax_free_childcare_qualifying_temporary_absence",
+        ):
+            expired |= benunit.any(
+                benunit.members(name, previous) & ~benunit.members(name, period)
+            )
+        if not expired.any():
+            return total
+
+        prior_award = add(benunit, previous, p.qualifying_benefits) > 0
+        for credit in p.qualifying_tax_credits:
+            prior_award |= benunit(credit, previous) > 0
+        split = p.first_payment * prior_award + (p.amount - p.first_payment) * qualifies
+        return where(expired, split, total)
