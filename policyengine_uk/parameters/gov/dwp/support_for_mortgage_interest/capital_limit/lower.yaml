@@ -1,0 +1,12 @@
+description: The most debt a Support for Mortgage Interest loan covers in all other cases, such as Pension Credit.
+values:
+  2018-04-06: 100_000
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Support for Mortgage Interest lower capital limit
+  reference:
+    - title: The Loans for Mortgage Interest Regulations 2017 reg. 11(2)(b)
+      href: https://www.legislation.gov.uk/uksi/2017/725/regulation/11
+    - title: The Loans for Mortgage Interest Regulations (Northern Ireland) 2017 reg. 11(2)
+      href: https://www.legislation.gov.uk/nisr/2017/176/regulation/11

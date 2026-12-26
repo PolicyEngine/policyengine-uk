@@ -187,6 +187,7 @@ SEGMENTED_VARIABLES = {
     "housing_benefit_wtc_disregard": ("working_tax_credit", 2026),
     "housing_benefit_entitlement": ("housing_benefit", 2026),
     "tv_licence_free_licence_share": ("tv_licence", 2020),
+    "support_for_mortgage_interest_loan": ("mortgage_interest", 2024),
 }
 
 
@@ -254,6 +255,14 @@ def traced_and_untraced(request):
             {"age": {2020: 80}},
             {"pension_credit": {2020: 0}},
             {},
+        ),
+        "mortgage_interest": (
+            {"age": {2024: 40}},
+            {
+                "would_claim_uc": {2024: True},
+                "support_for_mortgage_interest_loan_capital": {2024: 100_000},
+            },
+            {"tenure_type": {2024: "OWNED_WITH_MORTGAGE"}},
         ),
     }
     case = request.param

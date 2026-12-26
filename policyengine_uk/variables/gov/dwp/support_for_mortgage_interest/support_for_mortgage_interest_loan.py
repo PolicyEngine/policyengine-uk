@@ -1,0 +1,248 @@
+from datetime import date
+from fractions import Fraction
+from math import floor
+
+import numpy as np
+
+from policyengine_uk.model_api import *
+from policyengine_uk.utils.excise import fiscal_year_segments
+from policyengine_uk.utils.single_precision import (
+    exact_pence,
+    exact_weekly_pence,
+    lower_bound,
+    upper_bound,
+    whole_pence,
+)
+from policyengine_uk.variables.gov.dwp.support_for_mortgage_interest._qualifying_benefit import (
+    LOANS_BEGAN,
+    gets_legacy_benefit,
+    gets_universal_credit,
+    income_above_guarantee,
+    on_pension_credit_route,
+)
+
+# A whole number would turn a division into a rounded one, so nil is a fraction.
+NIL = Fraction(0)
+
+
+def lowest_whole_pence(stored):
+    """The number of pence that a stored 32-bit debt stands for.
+
+    Above £131,072 one stored number can stand for two whole numbers of pence.
+    This takes the lower, so that insurance equal to the loan on the debt
+    entered always covers the loan worked out here.
+    """
+    lowest = np.ceil(lower_bound(stored) * 100)
+    whole = (lowest / 100).astype(np.float32) == stored
+    return where(whole, lowest, exact_pence(stored))
+
+
+def highest_whole_pence(stored):
+    """A stored 32-bit payment to the nearest penny or, where it can stand for
+    two whole numbers of pence, the higher."""
+    return max_(whole_pence(stored), np.floor(upper_bound(stored) * 100))
+
+
+def whole_days(share, days_in_year):
+    """The number of days that a stored 32-bit share of the tax year stands for."""
+    days = share.astype(np.float64) * days_in_year
+    whole = (np.rint(days) / days_in_year).astype(np.float32) == share
+    return where(whole, np.rint(days), days)
+
+
+def as_fractions(amounts):
+    """64-bit numbers as exact fractions, with an endless one as a very large one."""
+    finite = np.nan_to_num(np.asarray(amounts, np.float64), posinf=1e15, neginf=-1e15)
+    return np.frompyfunc(Fraction, 1, 1)(finite)
+
+
+def published_decimal(value):
+    """A parameter as the decimal that it is written as: 0.0366 is 366/10,000.
+
+    A reform can lift a limit with an endless amount: a very large one here."""
+    return Fraction(str(min(value, 1e15)))
+
+
+def nearest_penny(pence):
+    """Fractions of a penny to the nearest penny, and half a penny up."""
+    rounded = np.frompyfunc(lambda x: floor(x + Fraction(1, 2)), 1, 1)(pence)
+    return rounded.astype(np.float64)
+
+
+class support_for_mortgage_interest_loan(Variable):
+    value_type = float
+    entity = BenUnit
+    label = "Support for Mortgage Interest loan"
+    documentation = (
+        "The loan that the Department for Work and Pensions (in Northern "
+        "Ireland, the Department for Communities) offers towards mortgage "
+        "interest in the year, if the family takes it up. It is normally paid "
+        "to the lender, and the family repays it with interest when the home is "
+        "sold or changes hands. It is a debt, so it is not income: no measure "
+        "of household income, benefits or government spending counts it. "
+        "The loan is the amount owed, up to £200,000 or £100,000, times the "
+        "standard interest rate, less income above the Pension Credit minimum "
+        "guarantee, deductions for non-dependants (not on Universal Credit) and "
+        "mortgage insurance payments (not on Pension Credit), for the part of "
+        "the year after the waiting period. Each part of that period takes the "
+        "standard interest rate in force then, with income and deductions "
+        "spread evenly over the year. The year's loan is rounded once, to the "
+        "nearest penny, with half a penny rounded up. Nil before 6 April 2018, "
+        "when help with mortgage interest was part of the benefits instead: the "
+        "model does not include that. "
+        "Deductions for non-dependants (see "
+        "support_for_mortgage_interest_non_dependant_deductions) all "
+        "come off the loan: the law shares them with other housing costs in the "
+        "benefit, such as service charges, which the model does not have for "
+        "owners. "
+        "Not modelled: loans for adaptations for a disabled person, which the "
+        "limit leaves out; a family whose income equals the limit for one of the "
+        "older benefits, or is above it by less than the loan; and the four "
+        "weeks of payments after a return to work."
+    )
+    definition_period = YEAR
+    unit = GBP
+    reference = (
+        "https://www.legislation.gov.uk/uksi/2017/725/regulation/2",
+        "https://www.legislation.gov.uk/uksi/2017/725/regulation/3",
+        "https://www.legislation.gov.uk/uksi/2017/725/regulation/8",
+        "https://www.legislation.gov.uk/uksi/2017/725/regulation/10",
+        "https://www.legislation.gov.uk/uksi/2017/725/regulation/11",
+        "https://www.legislation.gov.uk/uksi/2017/725/regulation/13",
+        "https://www.legislation.gov.uk/uksi/2017/725/regulation/14",
+        "https://www.legislation.gov.uk/uksi/2017/725/regulation/14A",
+        "https://www.legislation.gov.uk/nisr/2017/176/regulation/11",
+        "https://www.legislation.gov.uk/ukpga/2016/7/section/18",
+    )
+
+    def formula(benunit, period, parameters):
+        capital = max_(0, benunit("support_for_mortgage_interest_loan_capital", period))
+        if not capital.any():
+            return benunit.empty_array()
+        year = period.start.year
+        if year < LOANS_BEGAN:
+            return benunit.empty_array()
+        p = parameters(period).gov.dwp.support_for_mortgage_interest
+
+        universal_credit = gets_universal_credit(benunit, period)
+        legacy = gets_legacy_benefit(benunit, period)
+        pension_credit = on_pension_credit_route(benunit, period)
+        # Until 2 April 2023 reg. 3(4) refused the offer to a Universal Credit
+        # claimant with any earned income, or whose partner had some.
+        if not p.universal_credit_allows_earned_income:
+            universal_credit = universal_credit & (
+                benunit("uc_earned_income_before_work_allowance", period) == 0
+            )
+
+        # Only families with a debt and a qualifying benefit go further, and
+        # their loan is worked out in exact fractions of a penny.
+        entitled = universal_credit | legacy | pension_credit
+        rows = np.flatnonzero(entitled & (capital > 0))
+        loan = np.zeros(benunit.count)
+        if not rows.size:
+            return loan
+
+        def exact(amounts):
+            return as_fractions(amounts[rows])
+
+        # Reg. 11(1), steps 3 and 4.
+        limit = where(
+            benunit("support_for_mortgage_interest_higher_limit_applies", period)[rows],
+            published_decimal(p.capital_limit.higher),
+            published_decimal(p.capital_limit.lower),
+        )
+        covered = np.minimum(exact(lowest_whole_pence(capital)), limit * 100)
+        # An entitled Universal Credit claimant has no unearned income above
+        # their maximum amount, nor a claimant of an older benefit any income
+        # above their applicable amount.
+        excess_income = where(
+            pension_credit, max_(0, income_above_guarantee(benunit, period)), 0
+        )
+        # Reg. 14: the deductions that apply to the claimant. The model has no
+        # other housing costs to share them with.
+        non_dependants = where(
+            legacy | pension_credit,
+            exact_weekly_pence(
+                benunit(
+                    "support_for_mortgage_interest_non_dependant_deductions", period
+                )
+            ),
+            0,
+        )
+        deductions = exact(excess_income) + exact(non_dependants)
+
+        # Reg. 8(1): the loan starts after the qualifying period. The months
+        # already served are read in hundredths.
+        served = exact(
+            exact_pence(
+                benunit("support_for_mortgage_interest_months_on_benefit", period)
+            )
+        )
+        legacy_months = (
+            published_decimal(p.qualifying_period.legacy_benefits)
+            * MONTHS_IN_YEAR
+            / WEEKS_IN_YEAR
+        )
+        qualifying_period = where(
+            universal_credit[rows],
+            published_decimal(p.qualifying_period.universal_credit),
+            where(legacy[rows], legacy_months, NIL),
+        )
+        wait = (
+            np.maximum(NIL, qualifying_period - np.maximum(NIL, served) / 100)
+            / MONTHS_IN_YEAR
+        )
+        # Income-related ESA ends part-way through 2026-27 for most claimants,
+        # and the loan ends with it unless Universal Credit follows.
+        days_in_year = (date(year + 1, 4, 6) - date(year, 4, 6)).days
+        person = benunit.members
+        on_esa_alone = (
+            legacy
+            & (benunit("income_support", period) == 0)
+            & (benunit("claimant_or_partner_jsa_income", period) == 0)
+        )
+        esa_share = benunit.max(
+            person("esa_income_payable_share", period)
+            * person("is_claimant_or_partner", period)
+        )
+        payable_until = (
+            exact(
+                where(on_esa_alone, whole_days(esa_share, days_in_year), days_in_year)
+            )
+            / days_in_year
+        )
+
+        # Reg. 13: each payment uses the standard rate in force at the time, so
+        # a rate counts only for the part of the year when it was in force and
+        # the loan was payable. Rates change at the start of a day.
+        payable = start = NIL
+        for rates, share in fiscal_year_segments(
+            {
+                "standard_interest_rate": parameters.gov.dwp.support_for_mortgage_interest.standard_interest_rate
+            },
+            year,
+        ):
+            end = start + Fraction(round(share * days_in_year), days_in_year)
+            payable_share = np.maximum(
+                NIL, np.minimum(end, payable_until) - np.maximum(start, wait)
+            )
+            interest = covered * published_decimal(rates.standard_interest_rate)
+            payable = payable + payable_share * np.maximum(NIL, interest - deductions)
+            start = end
+
+        # Reg. 14A. Insurance is paid in whole pence, so the year's loan is
+        # rounded before it comes off, and only then. The Regulations have no
+        # rule for a fraction of a penny. Half a penny goes up, as it does for
+        # Universal Credit (UC Regs 2013 reg. 6(1)).
+        insurance = where(
+            pension_credit,
+            0,
+            max_(
+                0,
+                highest_whole_pence(
+                    benunit("support_for_mortgage_interest_insurance_payments", period)
+                ),
+            ),
+        )
+        loan[rows] = max_(0, nearest_penny(payable) - insurance[rows]) / 100
+        return loan

@@ -292,6 +292,18 @@ programs:
     verified_start_year: 2022
     notes: Guarantee Credit and Savings Credit
 
+  - id: support_for_mortgage_interest
+    name: Support for Mortgage Interest
+    full_name: Support for Mortgage Interest loans
+    category: Benefits
+    agency: DWP
+    status: partial
+    coverage: UK
+    variable: support_for_mortgage_interest_loan
+    parameter_prefix: gov.dwp.support_for_mortgage_interest
+    verified_start_year: 2018
+    notes: The yearly loan for a family whose home loan debt is entered, from the qualifying benefits, waiting period, capital limits and standard interest rate. A loan, so it is outside household income, benefits and government spending. Survey households have none, because the data do not identify qualifying loans. The help paid as part of the benefits before 6 April 2018 is not modelled.
+
   - id: state_pension
     name: State Pension
     full_name: State Pension

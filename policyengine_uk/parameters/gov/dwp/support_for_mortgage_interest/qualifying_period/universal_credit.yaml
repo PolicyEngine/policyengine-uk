@@ -1,0 +1,15 @@
+description: Months in a row a claimant must be entitled to Universal Credit before a Support for Mortgage Interest loan starts.
+values:
+  2018-04-06: 9
+  2023-04-03: 3
+metadata:
+  unit: month
+  period: year
+  label: Support for Mortgage Interest qualifying period on Universal Credit
+  reference:
+    - title: The Loans for Mortgage Interest Regulations 2017 reg. 2(1)
+      href: https://www.legislation.gov.uk/uksi/2017/725/regulation/2
+    - title: The Loans for Mortgage Interest (Amendment) Regulations 2023 reg. 2
+      href: https://www.legislation.gov.uk/uksi/2023/226/regulation/2
+    - title: The Loans for Mortgage Interest Regulations (Northern Ireland) 2017 reg. 2(1)
+      href: https://www.legislation.gov.uk/nisr/2017/176/regulation/2
