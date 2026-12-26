@@ -34,6 +34,58 @@ def _claim(
     )
 
 
+def test_exclusion_guidance_covers_partial_years():
+    variable = _claim().tax_benefit_system.variables[
+        "uc_young_adult_housing_costs_excluded"
+    ]
+    assert "every assessment period" in variable.documentation
+    assert "Leave unset" in variable.documentation
+
+
+@pytest.mark.parametrize("year", range(2015, 2021))
+def test_without_entry_keeps_full_rent(year):
+    sim = _claim(year, excluded=None)
+    sim.set_input("rent", year, [6_504])
+    assert sim.calculate("uc_housing_costs_element", year)[0] == 6_504
+    explicit = _claim(year, excluded=False)
+    explicit.set_input("rent", year, [6_504])
+    # Main passes through the full council rent for this lone tenant.
+    # Supply it independently of the exclusion formula for the award comparison.
+    explicit.set_input("uc_housing_costs_element", year, [6_504])
+    for variable in ("uc_maximum_amount", "universal_credit"):
+        assert sim.calculate(variable, year)[0] == explicit.calculate(variable, year)[0]
+
+
+@pytest.mark.parametrize(
+    "year,age,earnings",
+    [
+        (2017, 21, 0),  # Turns 22 after the first assessment period.
+        (2017, 19, 11 * 420),  # Earnings exception after the first month.
+        (2018, 19, 0),  # Six months protected by previous earnings.
+    ],
+)
+def test_partial_year_leave_unset(year, age, earnings):
+    sim = _claim(year, age, excluded=None)
+    sim.set_input("rent", year, [5_400])
+    sim.set_input("employment_income", year, [earnings])
+    assert sim.calculate("uc_housing_costs_element", year)[0] == 5_400
+
+
+def test_full_year_excluded():
+    sim = _claim(2017, age=21)
+    sim.set_input("rent", 2017, [5_400])
+    assert sim.calculate("uc_housing_costs_element", 2017)[0] == 0
+
+
+def test_first_five_days_of_exclusion():
+    sim = _claim(2016)
+    sim.set_input("rent", 2016, [6_504])
+    # SI 2017/252 commenced on 1 April, five days before the tax year ended.
+    assert (
+        round(float(sim.calculate("uc_housing_costs_element", 2016)[0]), 2) == 6_414.90
+    )
+
+
 def test_single_19_year_old_2017():
     sim = _claim()
     assert sim.calculate("universal_credit", 2017)[0] == pytest.approx(

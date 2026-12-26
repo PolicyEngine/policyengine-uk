@@ -8,7 +8,11 @@ class uc_young_adult_housing_costs_excluded(Variable):
     definition_period = YEAR
     label = "Universal Credit young adult housing costs exclusion applies"
     documentation = (
-        "Set only for an award within Schedule 4 paragraphs 4A to 4C. "
+        "Set only if the exclusion under Schedule 4 paragraphs 4A to 4C applies "
+        "in every assessment period of the tax year (in 2018–19, in every "
+        "assessment period until the exclusion ended). Leave unset if unsure, "
+        "if the claimant turns 22, has protection from earlier earnings or "
+        "housing support, or meets an exception in any month. "
         "Allow for rollout, previous housing support, all work-related "
         "requirements and exceptions including shared accommodation rules, "
         "family circumstances, expected hours and current or recent earnings. "
