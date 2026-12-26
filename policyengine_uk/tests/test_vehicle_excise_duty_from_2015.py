@@ -475,3 +475,10 @@ def test_omitted_fuel_and_emissions_assume_petrol():
     renewal = {"car_first_registration_date": "2022-05-01", "car_list_price": 60_000}
     electric = {**renewal, "car_fuel_type": "ELECTRIC"}
     assert cars(2023, [renewal, electric]) == pytest.approx([570, 0], abs=0.01)
+
+
+def test_motor_caravan_uses_general_rate():
+    # Schedule 1 paragraph 1GA(1A) excludes motor caravans from 12 March 2020.
+    new = car("2023-05-01", 256, engine=2300)
+    caravan = {**new, "car_has_no_emissions_certificate": True}
+    assert cars(2023, [new, caravan]) == pytest.approx([2605, 325], abs=0.01)
