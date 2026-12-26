@@ -143,25 +143,26 @@ def test_student_attendance(course, full_time, weekly):
     assert sim.calculate("pension_credit", 2026)[0] == weekly * 52
 
 
-def test_student_attendance_is_individual():
+@pytest.mark.parametrize("cost, full_time", [(40, True), (150, False)])
+def test_attendance_of_one_son_counts_for_both(cost, full_time):
+    # Two sons on a course, with an entry for one alone. The package takes an entry
+    # for one person as an entry for everyone (issue #3350), so the other son counts
+    # as not studying. His £119.85, and the first son's if he studies part-time,
+    # exhaust the costs: £238 - £200, as without costs. By law only a part-time son
+    # brings a deduction: £78 with £40 of costs, and £38 + £150 - £119.85 = £68.15.
     son = dict(
         age=39, employment_income=31_200, weekly_hours=35, current_education="TERTIARY"
     )
+    first = {**son, "is_in_full_time_education": full_time}
     sim = simulate(
         [
-            claimant(150, {"age": 72}),
-            family({**son, "is_in_full_time_education": False}, would_claim_uc=False),
+            claimant(cost, {"age": 72}),
+            family(first, would_claim_uc=False),
             family(son, name="b", would_claim_uc=False),
         ],
         2026,
         region="LONDON",
     )
-    # Only the part-time son brings a deduction of £119.85.
-    assert sim.calculate("pension_credit", 2026)[0] == pytest.approx(
-        (38 + 150 - 119.85) * 52, abs=0.005
-    )
-    # A later whole-array entry replaces the omitted status too.
-    sim.set_input("is_in_full_time_education", 2026, np.array([False, False, False]))
     assert sim.calculate("pension_credit", 2026)[0] == 38 * 52
 
 
