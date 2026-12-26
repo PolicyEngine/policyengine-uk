@@ -416,6 +416,97 @@ def first_extended_scottish_threshold(scale):
     return 1 if len(scale.thresholds) == 3 else 2
 
 
+def starting_rate_limit_used_by_relief_at_source(person, period):
+    """How much of the starting rate limit for savings relief at source hides.
+
+    The model takes a personal pension contribution off non-savings income,
+    which gives basic rate relief on it. In law the relief is given at source
+    (FA 2004 s. 192(1)) and that income stays in place. A qualifying claim
+    can raise rate limits (s. 192(4)–(4B)) but never the starting rate limit
+    for savings (ITA 2007 s. 12(3)). So the non-savings income left after
+    allowances sits higher in law than in the model, by up to the
+    contribution, and uses up that much more of the limit. A net pay
+    contribution does come off employment income (s. 193(2)), so it counts
+    first and hides nothing. The formula sets allowances against non-savings
+    income first; a share that moves some of them to savings or dividends
+    raises both positions by the same amount.
+    """
+    relief = np.asarray(person("pension_contributions_relief", period), np.float64)
+    at_source = np.clip(person("personal_pension_contributions", period), 0, relief)
+    if not (at_source > 0).any():
+        return np.zeros(person.count)
+
+    def base(name):
+        return np.asarray(income_tax_base(person, name, period), dtype=np.float64)
+
+    loss_relief = base("trade_loss_relief_against_general_income")
+    allowances = base("allowances")
+    savings = np.maximum(0, base("taxable_savings_interest_income"))
+    dividends = np.maximum(0, base("taxable_dividend_income"))
+    non_savings = np.maximum(
+        0,
+        base("net_income") + loss_relief - savings - dividends,
+    )
+    # As the allocation holds pension relief on non-savings income.
+    held = np.clip(relief, 0, np.minimum(np.maximum(0, allowances), non_savings))
+    held_at_source = np.maximum(0, held - (relief - at_source))
+    left = non_savings - (loss_relief + allowances)
+    in_law = np.maximum(0, left + held_at_source)
+    hidden = in_law - np.maximum(0, left)
+
+    income_tax = person.simulation.tax_benefit_system.parameters(
+        str(period)
+    ).gov.hmrc.income_tax
+    rates = income_tax.rates
+    extra_band = 0
+    scale = rates.scotland.rates
+    basic_rate = rates.uk.rates[0]
+    savings_rate = rates.savings.basic
+    if len(scale.rates) > 1 and scale.rates[0] < basic_rate and savings_rate > 0:
+        # The Scottish starter slice saves only 19% through the deduction.
+        # Give the missing percentage point through the savings band, which is
+        # worth the savings rate (24% from 2027-28), up to the interest
+        # available. Only the restored band can be removed,
+        # even when the contribution exceeds the whole £5,000 limit.
+        remaining = np.maximum(0, left)
+        starter_slice = np.minimum(
+            hidden, np.maximum(0, scale.thresholds[1] - remaining)
+        )
+        missing = starter_slice * (basic_rate - scale.rates[0])
+        restored = np.maximum(0, rates.savings_starter_rate.allowance - remaining)
+        adjusted = np.maximum(0, np.minimum(hidden, restored) - missing / savings_rate)
+        # Round towards relief at the model's float32 precision so a
+        # rounded-up tax charge cannot eat into the starter-rate credit.
+        adjusted = np.nextafter(adjusted.astype(np.float32), np.float32(0))
+        applies = person("pays_scottish_income_tax", period) & (missing > 0)
+        hidden = np.where(applies, adjusted, hidden)
+        # Once taxed interest runs out, extra band can release allowances
+        # against dividends at less than basic rate too.
+        extra_band = np.where(applies, missing / savings_rate, 0)
+
+    # Only the excess over taxable wages, pension, rent and taxed interest
+    # risks giving relief at a lower dividend rate (#3346). The savings
+    # allowance sits above the unused starting band (ITA 2007 ss. 12–12B).
+    if period.start.year < 2016:
+        # Until #3598 models the 2015-16 dividend credit, keep the old limit.
+        dividend_shortfall = dividends > 0
+    else:
+        starter = rates.savings_starter_rate
+        unused = np.maximum(0, starter.allowance - in_law * starter.phase_out)
+        taxed_interest = np.maximum(0, savings - unused - base("savings_allowance"))
+        dividend_shortfall = (dividends > income_tax.allowances.dividend_allowance) & (
+            at_source + extra_band > in_law + taxed_interest
+        )
+    return np.where(dividend_shortfall, 0, hidden)
+
+
+def starting_rate_limit(person, period, income_tax):
+    """The starting rate limit for savings, in the model's income positions."""
+    starting_rate = income_tax.rates.savings_starter_rate
+    hidden = starting_rate_limit_used_by_relief_at_source(person, period)
+    return np.maximum(0, starting_rate.allowance - hidden * starting_rate.phase_out)
+
+
 def taxable_savings_income_in_band(
     person,
     period,
@@ -447,7 +538,7 @@ def taxable_savings_income_in_band(
     starting_end = other_income + person("savings_starter_rate_income", period)
     starting_in_band = np.maximum(0, np.minimum(band_end, starting_end) - band_start)
     nil_start = np.maximum(
-        np.maximum(other_income, income_tax.rates.savings_starter_rate.allowance),
+        np.maximum(other_income, starting_rate_limit(person, period, income_tax)),
         starting_end,
     )
     nil_end = np.minimum(savings_end, nil_start + person("savings_allowance", period))
