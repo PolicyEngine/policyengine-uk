@@ -6,6 +6,9 @@ from policyengine_uk.utils.dates import (
     grid_month,
     yyyymmdd_to_grid_months,
 )
+from policyengine_uk.variables.gov.social_security_scotland.best_start_qualifying_benefit import (
+    can_apply_with_an_award,
+)
 
 
 class best_start_early_learning_payment(Variable):
@@ -45,5 +48,16 @@ class best_start_early_learning_payment(Variable):
             & (last_day >= p.early_learning_start_date)
         )
         return (
-            person.benunit("best_start_grant_eligible", period) & eligible_this_year
+            person.benunit("best_start_grant_eligible", period)
+            & eligible_this_year
+            & can_apply_with_an_award(
+                person,
+                period,
+                parameters,
+                add_months_to_yyyymmdd(
+                    birth_day(person, period),
+                    p.early_learning_minimum_age * MONTHS_IN_YEAR,
+                ),
+                last_day,
+            )
         ) * p.early_learning_amount
