@@ -17,7 +17,11 @@ class householder_relationship(Variable):
     definition_period = YEAR
     documentation = (
         "Whether the resident householder receiving rent for the family's "
-        "occupation is this person's statutory close relative. A claimant's "
+        "occupation is this person's statutory close relative: a parent, son, "
+        "daughter, brother or sister, a parent-in-law, son-in-law or "
+        "daughter-in-law, a step-parent, stepson or stepdaughter, or the "
+        "partner of one of these. A grandparent, grandchild, aunt, uncle, "
+        "niece, nephew or cousin is not one. A claimant's "
         "or partner's relationship also applies to the other member of that "
         "couple. Supply PARENT on a child when the householder is their "
         "parent (HB regulation 9(1)(d)). PARENT also identifies a close "
@@ -25,6 +29,9 @@ class householder_relationship(Variable):
         "qualifying young person the claimant or partner is responsible for, "
         "even when that person pays no rent. UNKNOWN preserves the existing "
         "unrelated-payer assumption, without establishing a relationship. "
+        "Pension Credit housing costs take the rent of a close relative as paid "
+        "to the householder, so leave UNKNOWN for a relative who rents from "
+        "somebody else. "
         "Supply known facts rather than inferring them from benefit-unit "
         "membership."
     )
