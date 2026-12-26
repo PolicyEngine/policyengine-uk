@@ -215,14 +215,19 @@ def test_relief_at_source_still_counts_for_the_limits_and_the_taper():
         worker(52_000, 48_000, personal_pension_contributions=3_000),
         # £10,000 at source brings adjusted net income to £100,000, so the
         # allowance is whole. £97,430 with the limit at £47,700 bears £29,432.
-        # £20,000 + £49,730 x 20% = £29,946.
+        # £50,000 excess. With net pay no higher rate applies, so no
+        # s. 192(4) extension: £37,700 x 20% + £12,300 x 40% = £12,460.
+        # Without: £29,432 + £20,614.50 = £50,046.50, saving £37,586.50.
+        # With £110,000 extension: £19,486 + £10,000 = £29,486.
+        # Step 1 + Step 3 = £20,000 + £20,560.50 = £40,560.50.
+        # £40,560.50 - £37,586.50 = £2,974.
         worker(110_000, 100_000, personal_pension_contributions=10_000),
     ]
     simulation = simulate(
         2025, people, benunits=[["person_0", "person_1"], ["person_2"]]
     )
     np.testing.assert_allclose(
-        simulation.calculate(PAYMENT, 2025), [0, 1_714, 514], atol=0.05
+        simulation.calculate(PAYMENT, 2025), [0, 1_714, 2_974], atol=0.05
     )
 
 
@@ -358,3 +363,21 @@ def test_supplied_relief_is_local(mixed):
         )
     homes = [[f"person_{i}"] for i in range(len(people))]
     assert simulate(2025, people, households=homes).calculate(PAYMENT, 2025)[0] == 120
+
+
+def test_charge_on_the_same_pension_input_across_the_rate_limit():
+    # At £50,270, £20,000 excess costs £4,000 more without relief.
+    # £10,000 excess costs £2,000 more. One pound above the limit
+    # Step 3 recovers the extra charge as well as the higher-rate tax.
+    people = [
+        worker(wages, wages, employer_pension_contributions=total - wages)
+        for wages, total in [
+            (50_269, 80_000),
+            (50_270, 80_000),
+            (50_270, 70_000),
+            (50_271, 80_000),
+        ]
+    ]
+    np.testing.assert_allclose(
+        simulate(2025, people).calculate(PAYMENT, 2025), [0, 0, 514, 2_514], atol=0.01
+    )

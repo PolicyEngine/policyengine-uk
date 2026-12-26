@@ -66,9 +66,10 @@ def tax_after_reductions(person, period, excluded=()):
 def tax_measures(person, period):
     """Income tax after Step 6, as it is and without the married couple's
     allowance (s. 193A(2)(a) and (b)), and the income that sets the charges."""
+    charge = person("personal_pension_contributions_tax", period)
     return (
-        tax_after_reductions(person, period),
-        tax_after_reductions(person, period, EXCLUDED_REDUCTIONS),
+        tax_after_reductions(person, period) + charge,
+        tax_after_reductions(person, period, EXCLUDED_REDUCTIONS) + charge,
         person("is_higher_earner", period),
         person("adjusted_net_income", period),
         person("total_income", period),
@@ -84,9 +85,7 @@ def may_elect(person, period):
 def income_charges(person, period, parameters):
     """A function giving the Step 7 charges on Child Benefit and on winter
     fuel payments at given incomes, for the benefits the person's family in
-    fact receives: the relief changes their income, not their awards. The
-    annual allowance charge falls on what is paid in, whether or not it is
-    relieved, so it is left out."""
+    fact receives: the relief changes their income, not their awards."""
     charges = parameters(period).gov.hmrc.income_tax.charges
     child = charges.CB_HITC
     child_benefit = round_down_to_pounds(person.benunit("child_benefit", period))
@@ -118,7 +117,7 @@ def income_charges(person, period, parameters):
 
 def rate_position(person, period):
     """Income that the named rates can reach, the Personal Allowance, and
-    income tax after Step 6."""
+    income tax including the annual allowance charge."""
     # The property rates of 2027-28 are not the rates s. 192(4) names.
     income = person("earned_taxable_income", period)
     if period.start.year < 2027:
@@ -126,7 +125,8 @@ def rate_position(person, period):
     return (
         income,
         person("personal_allowance", period),
-        tax_after_reductions(person, period),
+        tax_after_reductions(person, period)
+        + person("personal_pension_contributions_tax", period),
     )
 
 
@@ -186,6 +186,14 @@ def payment_to(
                     contributor & (net_pay == 0),
                     0,
                     person("employee_pension_contributions", period),
+                ),
+                # Rate limits already include the contributor's relief at
+                # source. Do not restore it again in the s. 227 charge.
+                "personal_pension_contributions": where(
+                    contributor, 0, person("personal_pension_contributions", period)
+                ),
+                "pension_contributions_for_annual_allowance": person(
+                    "pension_contributions_for_annual_allowance", period
                 ),
                 "gift_aid_grossed_up": gift + raised,
                 **changes,
