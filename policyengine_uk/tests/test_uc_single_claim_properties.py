@@ -485,6 +485,13 @@ def test_maximum_amount_is_the_solo_claimants(families, year):
 @given(families=populations, year=st.sampled_from(YEARS))
 @example(families=example_families(), year=2026)
 def test_deduction_is_the_joint_claimants(families, year):
+    # A couple who care for one person elect who has the carer benefit. Their
+    # best choice, and so their income, can depend on who is in the claim, so
+    # state it.
+    families = copy.deepcopy(families)
+    for family in families:
+        family["claimant"]["is_elected_couple_carer"] = True
+        family["partner"]["is_elected_couple_carer"] = False
     single = calculate(families, year, "single")
     joint = calculate(families, year, "joint")
     for variable in [
