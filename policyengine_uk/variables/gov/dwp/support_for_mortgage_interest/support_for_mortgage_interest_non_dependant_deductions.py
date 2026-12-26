@@ -50,8 +50,7 @@ def owner_exempt(person, period, p, before_closure=False):
     if not before_closure:
         # Somebody who declines UC is no longer exempt after ESA ends.
         esa_assessment = esa_assessment & (
-            (person("esa_income_payable_share", period) == 1)
-            | person.benunit("would_claim_uc_at_legacy_closure", period)
+            person("esa_income_payable_share", period) == 1
         )
     under_25 = person("age", period) < p.income_related_benefit_age_limit
     return (
