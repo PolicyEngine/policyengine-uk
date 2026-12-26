@@ -1,7 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.couple_carer_award import elder_then_less_work
 from policyengine_uk.utils.rank_members import rank_members
-from policyengine_uk.utils.carer_support_payment import ceded_csp_to_partner
 from policyengine_uk.utils.uc_work_related_requirements import (
     other_member_of_single_claim,
 )
@@ -28,23 +27,26 @@ class uc_carer_element_included_for_claimant(Variable):
         "(`uc_LCWRA_element` positive) and more than one claimant has limited "
         "capability for work and work-related activity, the model takes it "
         "to be included in respect of one who is not a carer if there is "
-        "one. Between two carers of the same person it first leaves the "
-        "carer benefit holder free to receive the carer element, then "
-        "uses the usual age and work preferences for LCWRA. "
+        "one. Between two carers of the same person it leaves the carer "
+        "benefit holder free to have the carer element. "
         "Where it is not included (an award of nil, as in the reg. 28 "
         "waiting period), a carer's limited capability does not displace the "
         "carer element. Joint claimants who both qualify have an element "
         "each unless they care for the same severely disabled person "
         "(`partners_care_for_same_severely_disabled_person`); then only one "
         "is included, which they elect or the Secretary of State decides, "
-        "and the model takes the elder. Between two of the same age, here and "
-        "for the LCWRA element, it takes one who earns too little for the "
-        "extended childcare hours, then the one who earns less, then the one "
-        "who works fewer hours, then a stated family or household head. "
+        "and the model takes the one who leaves the couple better off "
+        "(`is_elected_couple_carer`). Between two carers of different people "
+        "who both have limited capability, the LCWRA element goes to the "
+        "elder. If they are the same age, it goes to one who earns too little "
+        "for the extended childcare hours, then the one who earns less, then "
+        "the one who works fewer hours, then a stated family or household "
+        "head. "
         "From 2016-17, if either partner is entitled to Carer's Allowance "
         "or Carer Support Payment for that person, only that partner can "
         "have the element. If they are outside the claim or have the sole "
-        "LCWRA element, neither partner gets the carer element."
+        "LCWRA element, neither partner gets the carer element, so the couple "
+        "elect the other where that leaves them with more."
     )
     definition_period = YEAR
     reference = [
@@ -80,9 +82,6 @@ class uc_carer_element_included_for_claimant(Variable):
         carer = claimant & person(
             "uc_has_regular_and_substantial_caring_responsibilities", period
         )
-        # Reg. 29(5)-(6): keep the transferred CSP entitlement and
-        # exclude the former recipient before allocating the LCWRA element.
-        carer = carer & ~ceded_csp_to_partner(person, period, parameters)
         limited_capability = claimant & person("uc_limited_capability_for_WRA", period)
         # Reg. 29(4): a carer with limited capability "(and, in the case of
         # joint claimants, the LCWRA element has not been included in respect
@@ -105,7 +104,10 @@ class uc_carer_element_included_for_claimant(Variable):
             & person("is_claimant_or_partner", period)
             & person("is_entitled_to_carer_benefit", period)
         )
-        order = elder_then_less_work(person, period)
+        # Reg. 29(3): the couple elect one of the two. The LCWRA element goes
+        # to the carer benefit's holder last, so that they can have this one.
+        not_elected = ~(same_person & person("is_elected_couple_carer", period))
+        order = (not_elected, *elder_then_less_work(person, period))
         lcwra_rank = rank_members(
             person, period, limited_capability, carer, carer_benefit, *order
         )
