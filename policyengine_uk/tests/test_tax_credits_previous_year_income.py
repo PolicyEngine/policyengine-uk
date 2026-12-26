@@ -184,6 +184,128 @@ def test_targeted_childcare_reads_the_income_of_the_award(previous, met):
 def test_cost_of_living_payments_of_2023_24(previous, payment):
     # Pay of £27,500 and £1,500 of sick pay after £25,000 last year. Relevant
     # income of £26,500 leaves an award: £3,780 less 41% of £7,775 is £592.25.
-    # This year's £29,000 leaves none.
+    # This year's £29,000 leaves none. The model uses the annual award for
+    # all three payments. Section 3 of the Social Security (Additional
+    # Payments) Act 2023 tests a payment in each qualifying period separately.
     sim = lone_parent(27_500, previous=previous, year=2023, statutory_sick_pay=1_500)
     assert sim.calculate("cost_of_living_means_tested_payment", 2023)[0] == payment
+
+
+@pytest.mark.parametrize(
+    "pay, previous, relevant, targeted, extended",
+    [
+        # £160 / 0.8 = £200. After a large fall add £2,500 to net income.
+        (13_750, 17_500, 16_050, 4_719.60, 0),
+        (13_889.99, 17_500, 16_189.99, 4_719.60, 0),
+        (13_890, 17_500, 16_190, 4_719.60, 0),
+        (13_890.01, 17_500, 16_190.01, 0, 4_719.60),
+        (13_750, None, 13_550, 4_719.60, 0),
+        # Last year's entry already excludes last year's gross gift.
+        (13_750, 14_000, 14_000, 4_719.60, 0),
+    ],
+)
+def test_gift_aid_and_three_terms_of_childcare(
+    pay, previous, relevant, targeted, extended
+):
+    adult = {
+        "employment_income": pay,
+        "hours_worked": 1_040,
+        "gift_aid": 160,
+        "statutory_sick_pay": 0,
+        "working_tax_credit_reported": 1,
+    }
+    unit = {
+        PREVIOUS: previous,
+        "would_claim_targeted_childcare": True,
+        "would_claim_extended_childcare": bool(extended),
+    }
+    sim = household((adult, unit, (2,)), birthday=7)
+    assert sim.calculate("targeted_childcare_entitlement", 2024)[1] == pytest.approx(
+        targeted
+    )
+    assert sim.calculate("extended_childcare_entitlement", 2024)[0] == pytest.approx(
+        extended
+    )
+    assert sim.calculate(CURRENT, 2024)[0] == np.float32(pay - 200)
+    assert sim.calculate(RELEVANT, 2024)[0] == np.float32(relevant)
+    assert sim.calculate("working_tax_credit", 2024)[0] == pytest.approx(
+        4_935 - 0.41 * (relevant - 7_955), abs=0.01
+    )
+
+
+@pytest.mark.parametrize("pay, eligible", [(15_689.99, True), (15_690.01, False)])
+def test_member_pension_in_comparison(pay, eligible):
+    sim = lone_parent(
+        pay,
+        previous=20_000,
+        ages=(2,),
+        employee_pension_contributions=2_000,
+        hours_worked=1_040,
+        working_tax_credit_reported=1,
+    )
+    assert sim.calculate(RELEVANT, 2024)[0] == np.float32(pay - 2_000 + 2_500)
+    name = "meets_working_tax_credit_criteria_for_targeted_childcare_entitlement"
+    assert sim.calculate(name, 2024)[0] == eligible
+
+
+@pytest.mark.parametrize("pay, met", [(16_189.99, True), (16_190.01, False)])
+def test_ctc_only_childcare_uses_income_before_gift_aid(pay, met):
+    sim = lone_parent(pay, ages=(2,), gift_aid=160, hours_worked=0)
+    assert sim.calculate(CURRENT, 2024)[0] == np.float32(pay - 200)
+    name = "meets_child_tax_credit_criteria_for_targeted_childcare_entitlement"
+    assert sim.calculate(name, 2024)[0] == met
+
+
+def test_gifts_of_joint_claimants_only():
+    people = {
+        "a": {
+            "age": {2024: 35},
+            "employment_income": {2024: 21_000},
+            "gift_aid": {2024: 80},
+        },
+        "b": {"age": {2024: 37}, "gift_aid": {2024: 160}},
+        "child": {"age": {2024: 8}, "gift_aid": {2024: 40}},
+    }
+    members = {"members": list(people)}
+    sim = Simulation(
+        situation={
+            "people": people,
+            "benunits": {"family": members.copy()},
+            "households": {"home": members.copy()},
+        }
+    )
+    assert sim.calculate(CURRENT, 2024)[0] == 21_000 - 100 - 200
+
+
+def test_pension_after_large_fall():
+    sim = lone_parent(22_000, previous=30_000, employee_pension_contributions=2_000)
+    assert sim.calculate(RELEVANT, 2024)[0] == 22_500
+    # £4,000 less 41% of (£22,500 - £19,995).
+    assert sim.calculate("child_tax_credit", 2024)[0] == pytest.approx(
+        2_972.95, abs=0.01
+    )
+
+
+@pytest.mark.parametrize(
+    "previous, targeted, extended", [(None, 4_719.60, 0), (17_500, 0, 4_719.60)]
+)
+def test_three_terms_can_switch_between_childcare_routes(previous, targeted, extended):
+    # 570 hours at £8.28. Without Gift Aid the comparison uses £16,250.
+    adult = {
+        "employment_income": 13_750,
+        "hours_worked": 1_040,
+        "working_tax_credit_reported": 1,
+        "statutory_sick_pay": 0,
+    }
+    unit = {
+        PREVIOUS: previous,
+        "would_claim_targeted_childcare": True,
+        "would_claim_extended_childcare": True,
+    }
+    sim = household((adult, unit, (2,)), birthday=7)
+    assert sim.calculate("targeted_childcare_entitlement", 2024)[1] == pytest.approx(
+        targeted
+    )
+    assert sim.calculate("extended_childcare_entitlement", 2024)[0] == pytest.approx(
+        extended
+    )
