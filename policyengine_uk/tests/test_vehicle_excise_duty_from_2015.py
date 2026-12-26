@@ -458,3 +458,20 @@ def test_no_certificate_is_distinct_from_missing_or_certified_zero():
             {**uncertified, "car_co2_emissions": 0},
         ],
     ) == [0, 0, 325, 0, 325]
+
+
+def test_full_year_off_road_and_sale():
+    licensed = car("2010-05-01", 260)
+    off_road = {"car_co2_emissions": 260}
+    assert cars(2023, [licensed, off_road]) == pytest.approx([695, 0], abs=0.01)
+
+    # Section 19 refunds eleven full months, leaving £695 / 12.
+    sold = {**licensed, "car_vehicle_excise_duty": 57.92}
+    assert cars(2023, [licensed]) == pytest.approx([695], abs=0.01)
+    assert cars(2023, [sold]) == pytest.approx([57.92], abs=0.01)
+
+
+def test_omitted_fuel_and_emissions_assume_petrol():
+    renewal = {"car_first_registration_date": "2022-05-01", "car_list_price": 60_000}
+    electric = {**renewal, "car_fuel_type": "ELECTRIC"}
+    assert cars(2023, [renewal, electric]) == pytest.approx([570, 0], abs=0.01)
