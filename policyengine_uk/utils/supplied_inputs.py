@@ -131,6 +131,8 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "monthly_domestic_energy_consumption",
         "net_income",
         "new_state_pension",
+        "ni_class_1_income",
+        "ni_class_1_primary_liable",
         "ni_class_4_losses_brought_forward",
         "ni_class_4_trading_loss",
         "ni_epg_full_rate_applies",
