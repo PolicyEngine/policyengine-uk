@@ -1,0 +1,1 @@
+NOTE: tests run on GitHub, and Python files now use four processors, so a set that timed out before should fit. Two runs at once for each pair.

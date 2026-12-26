@@ -1,0 +1,114 @@
+NOTE: tests run on GitHub, and Python files now use four processors, so a set that timed out before should fit. Two runs at once for each pair.
+uk-repair-tests/v3 39be531774: 5 files laid on a3d8efb2a3
+@@@@ 0
+            g = lambda s, v, e: np.asarray(s.calculate(v, year, map_to=e), float)
+            vo, vn = g(old, "healthy_start_vouchers_in_income", "benunit"), g(new, "healthy_start_vouchers_in_income", "benunit")
+            bsf = g(new, "best_start_foods", "benunit")
+            no, nn = g(old, "household_net_income", "household"), g(new, "household_net_income", "household")
+            dh = np.zeros(70)
+            for i, m in enumerate(meta):
+                d = vn[i] - vo[i]; dh[m["h"]] += d
+                scot += m["region"] == "SCOTLAND" and m["rep"] > 0 and 2019 <= year <= 2023
+                if abs(d) < 1e-6: continue
+                if m["region"] != "SCOTLAND" or m["rep"] == 0 or not 2019 <= year <= 2023: bad.append((year, m, d))
+                k = f"{year} {'up' if d > 0 else 'down'} {'with' if bsf[i] > 0 else 'without'} model BSF"
+                t = tally.setdefault(k, dict(n=0, lo=1e9, hi=-1e9, kinds={}))
+                t["n"] += 1; t["lo"] = round(min(t["lo"], d), 2); t["hi"] = round(max(t["hi"], d), 2); t["kinds"][m["kind"]] = t["kinds"].get(m["kind"], 0) + 1
+            assert np.allclose(nn - no, dh, atol=0.05), (year, (nn - no - dh))
+        print("HOMES", tot, "FAMILIES", fam, "scottish reporters 2019-23", scot, "MOVED OUTSIDE SCOPE", len(bad), bad[:3])
+        for k, t in sorted(tally.items()): print(k, json.dumps(t))
+>       assert False, "printed above"
+E       AssertionError: printed above
+E       assert False
+policyengine_uk/tests/test_zz_hss_compare.py:110: AssertionError
+----------------------------- Captured stdout call -----------------------------
+HOMES 1120 FAMILIES 1440 scottish reporters 2019-23 123 MOVED OUTSIDE SCOPE 0 []
+2019 down with model BSF {"n": 2, "lo": -77.23, "hi": -38.9, "kinds": {"two families": 1, "couple": 1}}
+2019 up with model BSF {"n": 1, "lo": 832.04, "hi": 832.04, "kinds": {"grown child with a child": 1}}
+2020 up with model BSF {"n": 1, "lo": 1279.0, "hi": 1279.0, "kinds": {"two families": 1}}
+2020 up without model BSF {"n": 18, "lo": 24.75, "hi": 1524.75, "kinds": {"pensioners": 6, "two families": 1, "single": 4, "grown child with a child": 2, "couple": 2, "lone parent": 3}}
+2021 up with model BSF {"n": 1, "lo": 442.0, "hi": 442.0, "kinds": {"two families": 1}}
+2021 up without model BSF {"n": 28, "lo": 24.75, "hi": 3000.0, "kinds": {"single": 3, "couple": 12, "two families": 5, "lone parent": 3, "grown child with a child": 2, "pensioners": 3}}
+2022 up with model BSF {"n": 2, "lo": 195.0, "hi": 1032.0, "kinds": {"two families": 2}}
+2022 up without model BSF {"n": 24, "lo": 24.75, "hi": 1661.2, "kinds": {"grown child with a child": 4, "two families": 6, "couple": 5, "lone parent": 4, "pensioners": 4, "single": 1}}
+2023 up with model BSF {"n": 4, "lo": 184.6, "hi": 727.8, "kinds": {"lone parent": 3, "two families": 1}}
+2023 up without model BSF {"n": 20, "lo": 24.75, "hi": 1661.2, "kinds": {"single": 1, "two families": 4, "pensioners": 4, "grown child with a child": 8, "couple": 3}}
+_______________________________ test_all_results _______________________________
+[gw0] linux -- Python 3.13.18 /home/runner/work/policyengine-uk/policyengine-uk/.venv/bin/python
+    def test_all_results():
+        out = {}
+        for year in (2019, 2021, 2023, 2025):
+            sit, meta = homes(year, 60, 7 + year); sit = clean(sit)
+            old, new = Simulation(situation=sit, reform=OldRule), Simulation(situation=sit)
+            n = err = 0
+            for name, v in new.tax_benefit_system.variables.items():
+                if v.definition_period != "year" or v.value_type not in (float, int, bool): continue
+                try: a, b = np.asarray(old.calculate(name, year), float), np.asarray(new.calculate(name, year), float)
+                except Exception: err += 1; continue
+                n += 1
+                if not np.allclose(a, b, atol=1e-3, rtol=1e-6, equal_nan=True): out.setdefault(name, []).append(year)
+            print(year, "read", n, "errors", err)
+        print("MOVED", json.dumps(out))
+>       assert False, "printed above"
+E       AssertionError: printed above
+E       assert False
+policyengine_uk/tests/test_zz_hss_compare.py:127: AssertionError
+----------------------------- Captured stdout call -----------------------------
+2019 read 1673 errors 0
+2021 read 1673 errors 0
+2023 read 1673 errors 0
+2025 read 1673 errors 0
+MOVED {"household_net_income": [2019, 2021, 2023], "hbai_benefits": [2019, 2021, 2023], "in_relative_poverty_ahc": [2019], "hbai_household_net_income_ahc": [2019, 2021, 2023], "real_hbai_household_net_income_ahc": [2019, 2021, 2023], "hbai_household_net_income": [2019, 2021, 2023], "real_hbai_household_net_income": [2019, 2021, 2023], "income_decile": [2019, 2021, 2023], "household_benefits": [201
+=============================== warnings summary ===============================
+policyengine_uk/tests/test_zz_hss_compare.py::test_all_results
+policyengine_uk/tests/test_zz_hss_compare.py::test_all_results
+policyengine_uk/tests/test_zz_hss_compare.py::test_all_results
+policyengine_uk/tests/test_zz_hss_compare.py::test_all_results
+policyengine_uk/tests/test_zz_hss_compare.py::test_all_results
+policyengine_uk/tests/test_zz_hss_compare.py::test_all_results
+policyengine_uk/tests/test_zz_hss_compare.py::test_all_results
+policyengine_uk/tests/test_zz_hss_compare.py::test_all_results
+    return weighted_income.decile_rank().values
+policyengine_uk/tests/test_zz_hss_compare.py::test_all_results
+policyengine_uk/tests/test_zz_hss_compare.py::test_all_results
+policyengine_uk/tests/test_zz_hss_compare.py::test_all_results
+policyengine_uk/tests/test_zz_hss_compare.py::test_all_results
+policyengine_uk/tests/test_zz_hss_compare.py::test_all_results
+policyengine_uk/tests/test_zz_hss_compare.py::test_all_results
+policyengine_uk/tests/test_zz_hss_compare.py::test_all_results
+policyengine_uk/tests/test_zz_hss_compare.py::test_all_results
+    return weighted_income.decile_rank().values
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED policyengine_uk/tests/test_best_start_foods_early_years.py::test_a_drawn_family_gets_the_larger_of_the_award_and_the_report[2019] - AttributeError: 'numpy.ndarray' object has no attribute 'values'
+FAILED policyengine_uk/tests/test_best_start_foods_early_years.py::test_a_drawn_family_gets_the_larger_of_the_award_and_the_report[2020] - AttributeError: 'numpy.ndarray' object has no attribute 'values'
+FAILED policyengine_uk/tests/test_best_start_foods_early_years.py::test_a_drawn_family_gets_the_larger_of_the_award_and_the_report[2021] - AttributeError: 'numpy.ndarray' object has no attribute 'values'
+FAILED policyengine_uk/tests/test_best_start_foods_early_years.py::test_a_drawn_family_gets_the_larger_of_the_award_and_the_report[2022] - AttributeError: 'numpy.ndarray' object has no attribute 'values'
+FAILED policyengine_uk/tests/test_best_start_foods_early_years.py::test_a_drawn_family_gets_the_larger_of_the_award_and_the_report[2023] - AttributeError: 'numpy.ndarray' object has no attribute 'values'
+FAILED policyengine_uk/tests/test_zz_hss_compare.py::test_figures - ValueError: Set age to the age on 6 October that date_of_birth gives: 20160813 is aged 3 on 6 October 2019, not 2.
+FAILED policyengine_uk/tests/test_zz_hss_compare.py::test_compare - AssertionError: printed above
+assert False
+FAILED policyengine_uk/tests/test_zz_hss_compare.py::test_all_results - AssertionError: printed above
+assert False
+8 failed, 37 passed, 16 warnings in 534.25s (0:08:54)
+-- failures
+E       AttributeError: 'numpy.ndarray' object has no attribute 'values'
+E       AttributeError: 'numpy.ndarray' object has no attribute 'values'
+E       AttributeError: 'numpy.ndarray' object has no attribute 'values'
+E       AttributeError: 'numpy.ndarray' object has no attribute 'values'
+E       AttributeError: 'numpy.ndarray' object has no attribute 'values'
+E           ValueError: Set age to the age on 6 October that date_of_birth gives: 20160813 is aged 3 on 6 October 2019, not 2.
+E       AssertionError: printed above
+E       assert False
+E       AssertionError: printed above
+E       assert False
+FAILED policyengine_uk/tests/test_best_start_foods_early_years.py::test_a_drawn_family_gets_the_larger_of_the_award_and_the_report[2019] - AttributeError: 'numpy.ndarray' object has no attribute 'values'
+FAILED policyengine_uk/tests/test_best_start_foods_early_years.py::test_a_drawn_family_gets_the_larger_of_the_award_and_the_report[2020] - AttributeError: 'numpy.ndarray' object has no attribute 'values'
+FAILED policyengine_uk/tests/test_best_start_foods_early_years.py::test_a_drawn_family_gets_the_larger_of_the_award_and_the_report[2021] - AttributeError: 'numpy.ndarray' object has no attribute 'values'
+FAILED policyengine_uk/tests/test_best_start_foods_early_years.py::test_a_drawn_family_gets_the_larger_of_the_award_and_the_report[2022] - AttributeError: 'numpy.ndarray' object has no attribute 'values'
+FAILED policyengine_uk/tests/test_best_start_foods_early_years.py::test_a_drawn_family_gets_the_larger_of_the_award_and_the_report[2023] - AttributeError: 'numpy.ndarray' object has no attribute 'values'
+FAILED policyengine_uk/tests/test_zz_hss_compare.py::test_figures - ValueError: Set age to the age on 6 October that date_of_birth gives: 20160813 is aged 3 on 6 October 2019, not 2.
+FAILED policyengine_uk/tests/test_zz_hss_compare.py::test_compare - AssertionError: printed above
+FAILED policyengine_uk/tests/test_zz_hss_compare.py::test_all_results - AssertionError: printed above
+@@@@ end
+FAILURE after 592 s: https://github.com/PolicyEngine/policyengine-uk/actions/runs/51875936154
