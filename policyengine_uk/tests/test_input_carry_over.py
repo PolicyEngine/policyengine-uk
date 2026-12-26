@@ -294,6 +294,88 @@ def test_weeks_of_best_start_foods_are_paid_once():
     }
 
 
+def test_different_restoration_dates_in_the_same_year():
+    case = situation()
+    for key, share in [("claimant", 0.5), ("neighbour", 1)]:
+        case["people"][key].update(
+            {
+                "age": {2021: 30},
+                "uc_individual_earned_income": {2021: 14000},
+                "uc_individual_earned_income_before_mif": {2021: 4000},
+                "uc_mif_suspended_share": {2021: share},
+            }
+        )
+    sim = Simulation(situation=case)
+    assert list(sim.calculate("uc_earned_income_before_work_allowance", 2021)) == [
+        9000,
+        4000,
+    ]
+
+
+def test_suspension_days_in_each_tax_year():
+    sim = Simulation(situation=situation(region="LONDON"))
+    # 13 March through 5 April, then the full year, then 6 April
+    # through 31 July assuming review on commencement and August restart.
+    for year, share in [
+        (2018, 0),
+        (2019, 24 / 366),
+        (2020, 1),
+        (2021, 117 / 365),
+        (2022, 0),
+    ]:
+        assert sim.calculate("uc_mif_suspended_share", year)[0] == pytest.approx(share)
+
+
+@pytest.mark.parametrize("region", ["LONDON", "NORTHERN_IRELAND"])
+@pytest.mark.parametrize("pregnant", [False, True])
+def test_suspended_floor(region, pregnant):
+    sim = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {2019: 30},
+                    "self_employment_income": {2019: 4000},
+                    "hours_worked": {2019: 1900},
+                    "employment_status": {2019: "FT_SELF_EMPLOYED"},
+                    CONFINED: {2019: pregnant},
+                }
+            },
+            "benunits": {"b": {"members": ["p"], "would_claim_uc": {2019: True}}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "region": {2019: region},
+                    "rent": {2019: 0},
+                    "council_tax": {2019: 0},
+                }
+            },
+        }
+    )
+    assert sim.calculate("uc_earned_income", 2020)[0] == 4_000
+    assert sim.calculate("universal_credit", 2020)[0] == pytest.approx(
+        409.89 * 12 - 4000 * 0.63, abs=0.01
+    )
+
+
+def test_scottish_passport_after_pregnancy():
+    case = situation(
+        {
+            "self_employment_income": {2026: 4000},
+            "hours_worked": {2026: 1900},
+            "employment_status": {2026: "FT_SELF_EMPLOYED"},
+            CONFINED: {2026: True},
+        },
+        partner={"employment_income": {2026: 10000}, "hours_worked": {2026: 1000}},
+    )
+    case["people"]["child"] = {"age": {2026: 8}, "would_claim_scp": {2026: True}}
+    case["benunits"]["one"]["members"].append("child")
+    case["households"]["home one"]["council_tax"] = {2026: 1000}
+    sim = Simulation(situation=case)
+    assert sim.calculate("universal_credit", 2027)[0] == 0
+    assert sum(sim.calculate("scottish_child_payment", 2027)) == 0
+    assert sim.calculate("council_tax_benefit", 2027)[0] == 1000
+
+
 def test_the_minimum_income_floor_returns_after_a_pregnancy():
     trader = {
         "self_employment_income": {2026: 4_000},
