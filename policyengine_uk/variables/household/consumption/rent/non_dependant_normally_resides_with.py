@@ -43,7 +43,9 @@ class non_dependant_normally_resides_with(Variable):
         "each joint tenant's size criteria and their deduction is apportioned "
         "between them. One who lives with only one joint tenant, such as that "
         "tenant's sister, counts only for that tenant, who bears the whole "
-        "deduction. The default is every joint occupier. With more than one "
+        "deduction. The default is every joint occupier for the whole year. "
+        "If residence changes, calculate each spell with its own residence "
+        "and combine the awards for the weeks covered. With more than one "
         "family sharing the rent with the household head's family, the third "
         "value covers all of those families together. Council Tax Reduction "
         "includes an adult who independently shares the tenancy in the "
@@ -242,12 +244,12 @@ def council_tax_reduction_deductions_by_residence(
     return total
 
 
-def _hb_rent_weights(benunit, period, tenants):
+def _hb_rent_weights(benunit, period, tenants, base):
     """Use entered family totals only for a complete split of one tenancy."""
-    claim, family, complete, weights = direct_rent_weights(benunit, period)
+    claim, family, complete, weights = base
     gross = benunit("benunit_rent", period)
     if not is_supplied_input(benunit, "benunit_rent", period, gross):
-        return claim, family, complete, weights, claim, family
+        return base
 
     entered = split_amount_rows(benunit, "benunit_rent", period, gross)
     _, paid, _ = personal_rent_amounts(benunit.members, period)
@@ -269,8 +271,6 @@ def _hb_rent_weights(benunit, period, tenants):
         where(use, direct, family),
         complete | use,
         weights * benunit.project(scale),
-        claim,
-        family,
     )
 
 
@@ -319,8 +319,10 @@ def housing_benefit_deductions_by_share(benunit, period, deductions, other_only)
     # the denominator. Keep the rents in pence until the weekly charge
     # has been multiplied by the claimant's payment.
     # Keep the original weights if the hosts together pay no direct rent.
-    claim, family, complete, weights, base_claim, base_family = _hb_rent_weights(
-        benunit, period, tenant_family
+    base = direct_rent_weights(benunit, period)
+    base_claim, base_family, base_complete, base_weights = base
+    claim, family, complete, weights = _hb_rent_weights(
+        benunit, period, tenant_family, base
     )
 
     def payment_share(amounts, fraction, occupiers):
@@ -344,6 +346,14 @@ def housing_benefit_deductions_by_share(benunit, period, deductions, other_only)
         rent = where(
             bill > 0, np.rint(share.astype(np.float64) * exact_pence(bill)), share
         )
+
+        # A commercial lodger pays the head. If only one other tenant
+        # remains, there is no split. Keep the original calculation even
+        # when that tenant pays only for lodging.
+        sole = _liable_people(benunit, other, tenant_family) == 1
+        weights = where(benunit.project(sole), base_weights, weights)
+        complete = where(sole, base_complete, complete)
+        family = where(sole, base_family, family)
 
         def payment(tenants):
             weight = benunit.sum(weights * tenants)
