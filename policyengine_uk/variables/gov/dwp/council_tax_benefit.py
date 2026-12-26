@@ -240,7 +240,13 @@ class council_tax_benefit(Variable):
             min_(reported, liability * share),
             reported,
         )
-        not_claiming = where(household_simulates, 0, reported)
+        # Removing another family's NI rates support does not cancel a
+        # negative report. Only positive support can cover the rates bill.
+        country = benunit.household("country", period)
+        keep_negative = (country == country.possible_values.NORTHERN_IRELAND) & (
+            reported < 0
+        )
+        not_claiming = where(household_simulates & ~keep_negative, 0, reported)
         award = _select_council_tax_benefit(
             claimant, supported, simulated, reported_claim, not_claiming
         )

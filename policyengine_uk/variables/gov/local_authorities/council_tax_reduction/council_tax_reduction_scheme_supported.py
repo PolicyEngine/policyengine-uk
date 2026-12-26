@@ -15,7 +15,9 @@ class council_tax_reduction_scheme_supported(Variable):
         "English councils it models. The scheme follows the family's own "
         "pensioner status, so families in one household can fall under "
         "different schemes. A claiming family whose scheme is not simulated "
-        "falls back to its reported reduction (council_tax_benefit)."
+        "falls back to its reported reduction (council_tax_benefit). When "
+        "domestic rates are abolished, the model also calculates the part "
+        "of each affected Northern Ireland report that remains payable."
     )
     definition_period = YEAR
 
@@ -23,4 +25,8 @@ class council_tax_reduction_scheme_supported(Variable):
         country = benunit.household("country", period)
         has_pensioner = benunit("council_tax_reduction_pensioner", period)
         local_authority = benunit.household("local_authority", period)
-        return is_supported_scheme(country, has_pensioner, local_authority)
+        # Under abolition the model determines the remaining NI award,
+        # so council_tax_benefit must not fall back to the original report.
+        return is_supported_scheme(country, has_pensioner, local_authority) | (
+            benunit("domestic_rates_support_removed", period) > 0
+        )
