@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.utils.supplied_inputs import _supplied_value, is_supplied_input
 from policyengine_uk.variables.gov.local_authorities.housing_benefit_rate_rebate import (
     reported_rate_rebate,
 )
@@ -39,6 +39,19 @@ class domestic_rates_less_reliefs(Variable):
 
     def formula(household, period, parameters):
         gross = household("domestic_rates", period)
+        if period.start.year < 2007:
+            return gross
+        # A presumed adult child can instead be an earning partner. Keep
+        # the original charge until the family roles are known.
+        person = household.members
+        roles = person("is_claimant_or_partner", period)
+        adult = person("is_hbai_adult", period)
+        if is_supplied_input(person, "is_claimant_or_partner", period, roles):
+            ambiguous = household.any(adult & ~person.benunit.any(roles))
+        else:
+            ambiguous = household.any(
+                adult & ~roles & ~person.benunit.any(person("is_parent", period))
+            )
         bill = max_(gross, 0)
         rate_relief = add(
             household, period, ["universal_credit_rate_relief_above_report"]
@@ -58,9 +71,10 @@ class domestic_rates_less_reliefs(Variable):
         # The full rebate reduces the base for Lone Pensioner Allowance.
         # Credit only the part not already paid in this family's income.
         benunit = household.simulation.populations["benunit"]
-        benefit = benunit("housing_benefit", period)
-        if is_supplied_input(benunit, "housing_benefit", period, benefit):
-            paid = min_(max_(benefit, 0), reported_rate_rebate(benunit, period))
+        rebate = reported_rate_rebate(benunit, period)
+        benefit = _supplied_value(benunit, "housing_benefit", period)
+        if benefit is not None:
+            paid = min_(max_(benefit, 0), rebate)
             once = (benunit.members_position == 0) * benunit.project(paid)
             credited = household.sum(once)
             reliefs = max_(0, reliefs - credited)
@@ -68,6 +82,8 @@ class domestic_rates_less_reliefs(Variable):
         country = household("country", period)
         return where(
             country == country.possible_values.NORTHERN_IRELAND,
-            bill - min_(reliefs, unsupported),
+            where(
+                ambiguous & (rate_relief > 0), gross, bill - min_(reliefs, unsupported)
+            ),
             gross,
         )

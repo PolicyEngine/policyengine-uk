@@ -47,7 +47,9 @@ The table below shows how the HBAI income components map to PolicyEngine variabl
 
 ## Northern Ireland domestic rates
 
-`domestic_rates_less_reliefs` floors the supplied bill at zero. A Housing Benefit report marked `housing_benefit_report_is_rate_rebate_only` reduces the bill before Lone Pensioner Allowance. For Universal Credit Rate Relief, enter each family’s fraction in `share_of_domestic_rates`. It defaults to the rent share, which may differ from rates liability for joint owners.
+`domestic_rates_less_reliefs` floors the supplied bill at zero. A Housing Benefit report marked `housing_benefit_report_is_rate_rebate_only` reduces the bill before Lone Pensioner Allowance. For Universal Credit Rate Relief, enter each family’s fraction in `share_of_domestic_rates`. Enter zero for a family without liability. A sole family defaults to the whole bill. In a shared home the model uses explicit rent shares for tenants and otherwise waits for rates shares. Supply `is_claimant_or_partner` for a couple whose ages could be read as parent and adult child.
+
+Supply `date_of_birth` for daily Lone Pensioner Allowance from the qualifying birthday. With age alone the model tests eligibility at 6 April. Enter `rate_relief_assessed_excess` for monthly income above the Universal Credit maximum at assessment if pay varies. Both reliefs assume a full-year claim unless the claim flag or annual award is supplied.
 
 HBAI deducts `domestic_rates_payable`. Abolition sets this charge to zero in Northern Ireland and removes reported Council Tax Benefit up to the bill from income. A report above the bill retains the excess. A fully supported household gains nothing.
 

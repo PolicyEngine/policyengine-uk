@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.share_of_domestic_rates import (
+    default_rates_share,
+)
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.variables.gov.local_authorities.housing_benefit_rate_rebate import (
     reported_rate_rebate,
@@ -22,7 +25,7 @@ class universal_credit_rate_relief(Variable):
         "leaves out the exception for a family in specified or temporary "
         "accommodation that has another home (regulation 10(2)). The regulations fix the "
         "income figures at the date of the claim and once a year after that; "
-        "the model uses the year's amounts."
+        "enter rate_relief_assessed_excess if pay varies."
     )
     definition_period = YEAR
     unit = GBP
@@ -32,7 +35,7 @@ class universal_credit_rate_relief(Variable):
         "https://www.legislation.gov.uk/nisr/2017/184/regulation/11",
     )
 
-    def formula(benunit, period, parameters):
+    def formula_2017_01_01(benunit, period, parameters):
         p = parameters(
             period
         ).gov.local_authorities.domestic_rates.universal_credit_rate_relief
@@ -59,7 +62,7 @@ class universal_credit_rate_relief(Variable):
         )
         bill = max_(benunit.household("domestic_rates", period), 0)
         share = benunit("share_of_domestic_rates", period)
-        share = where(share == -1, benunit("share_of_household_rent", period), share)
+        share = where(share == -1, default_rates_share(benunit, period), share)
         rates = (
             bill
             - benunit.household("domestic_rates_disabled_persons_allowance", period)
@@ -71,4 +74,6 @@ class universal_credit_rate_relief(Variable):
         )
         income = earnings + benunit("uc_unearned_income", period) + award
         excess = max_(income - benunit("uc_maximum_amount", period), 0)
+        assessed = benunit("rate_relief_assessed_excess", period)
+        excess = where(assessed >= 0, 12 * assessed, excess)
         return where(eligible, max_(rates - excess * p.withdrawal_rate, 0), 0)
