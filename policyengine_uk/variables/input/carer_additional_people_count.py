@@ -15,6 +15,9 @@ class carer_additional_people_count(Variable):
         "a week and for whom no other carer is entitled to this additional payment. "
         "Hours may overlap. Exclude care under a contract unless exempt, and "
         "unpaid voluntary work for a charity or other non-profit. Your count "
-        "confirms these conditions for all payable weeks."
+        "confirms these conditions for all payable weeks. Enter "
+        "carer_additional_person_weeks if the duration is known, including "
+        "up to 12 further award weeks after an additional person's death "
+        "while Carer Support Payment remains payable (regulation 16(4A))."
     )
     reference = "https://www.legislation.gov.uk/ssi/2023/302/regulation/14B"

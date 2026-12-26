@@ -49,6 +49,41 @@ def test_award_weeks(count, year, inputs, expected):
     )
 
 
+@pytest.mark.parametrize("weeks", [1, 13, 52])
+def test_supplied_scottish_award(weeks):
+    sim = household(1, age=46, carer_support_payment=weeks * 86.45)
+    assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
+        weeks * 10.40
+    )
+
+
+@pytest.mark.parametrize("pension", [50, 86.44, 86.45])
+def test_mover_after_overlap(pension):
+    sim = household(
+        1,
+        country="NORTHERN_IRELAND",
+        age=72,
+        state_pension=52 * pension,
+        carer_support_payment=13 * (86.45 - pension),
+    )
+    expected = 13 * 10.40 if pension < 86.45 else 0
+    assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
+        expected, abs=0.01
+    )
+
+
+@pytest.mark.parametrize(
+    "weeks, payable, expected", [(0, 100, 0), (12, 100, 124.80), (13, 0, 0)]
+)
+def test_known_award_weeks(weeks, payable, expected):
+    sim = household(
+        1, carer_support_payment=payable, carer_additional_person_weeks=weeks
+    )
+    assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
+        expected
+    )
+
+
 def test_payment_flows_to_cash_totals_once():
     before, after = (household(n, private_pension_income=16000) for n in (0, 1))
     for name in (

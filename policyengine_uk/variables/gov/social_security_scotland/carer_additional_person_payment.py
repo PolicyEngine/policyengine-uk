@@ -1,7 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.variables.gov.social_security_scotland.scottish_carer_supplement import (
-    carer_support_component,
-)
 
 
 class carer_additional_person_payment(Variable):
@@ -13,8 +10,10 @@ class carer_additional_person_payment(Variable):
     documentation = (
         "From 15 March 2026, each additional qualifying person brings a "
         "tax-exempt payment for each week Carer Support Payment remains "
-        "payable after overlap. We estimate award weeks as for the Scottish "
-        "Carer Supplement. The annual snapshot first includes the payment in "
+        "payable after overlap. Supply carer_additional_person_weeks for "
+        "known award weeks. Otherwise we use a part-year pre-overlap award "
+        "or divide paid CSP by its rate after constant weekly overlap. "
+        "The annual snapshot first includes the payment in "
         "2026-27 and misses the March 2026 start."
     )
     reference = [
@@ -27,9 +26,27 @@ class carer_additional_person_payment(Variable):
     def formula(person, period, parameters):
         scotland = parameters(period).gov.social_security_scotland
         count = max_(person("carer_additional_people_count", period), 0)
-        return count * carer_support_component(
-            person,
-            period,
-            scotland.carer_support_payment.rate,
-            scotland.carer_additional_person_payment.rate,
+        paid = person("carer_support_payment", period)
+        gross = person("carer_support_payment_pre_overlap", period)
+        overlap = person("carer_support_payment_overlapping_benefits", period)
+        rate = scotland.carer_support_payment.rate
+        # The model calculates a full year or zero before overlap. A smaller
+        # positive gross award therefore supplies its own duration.
+        full = np.asarray(rate * WEEKS_IN_YEAR, dtype=gross.dtype)
+        # Recover pennies before subtraction, especially near full overlap.
+        net_rate = rate - np.round(overlap.astype(float), 2) / WEEKS_IN_YEAR
+        safe_rate = where(rate > 0, rate, 1)
+        estimated = paid / where(net_rate > 0, net_rate, safe_rate)
+        full_award = (gross == full) & (paid == gross - overlap)
+        estimated = where(
+            (gross > 0) & (gross < full),
+            gross / safe_rate,
+            where(full_award, WEEKS_IN_YEAR, estimated),
+        )
+        supplied = person("carer_additional_person_weeks", period)
+        weeks = min_(where(supplied >= 0, supplied, estimated), WEEKS_IN_YEAR)
+        return where(
+            (paid > 0) & (rate > 0),
+            count * weeks * scotland.carer_additional_person_payment.rate,
+            0,
         )

@@ -903,7 +903,7 @@ programs:
     group: carer_benefits
     parameter_prefix: gov.social_security_scotland.carer_additional_person_payment
     verified_start_year: 2026
-    notes: Uses a supplied count for all payable weeks. The annual snapshot omits the March 2026 launch weeks.
+    notes: Uses a supplied count and either supplied or estimated award weeks. The annual snapshot omits the March 2026 launch weeks.
 
   - id: scottish_child_payment
     name: Scottish Child Payment
