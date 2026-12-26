@@ -234,3 +234,22 @@ def test_adult_grant_partner_taper():
         for income in (8_746, 9_746, 16_000)
     ]
     assert calculate("adult_dependants_grant", 2026, homes)[::2] == [3_545, 3_045, 0]
+
+
+def test_negative_sponsor_loss():
+    homes = []
+    for care in (False, True):
+        home = home_with_an_older_adult(
+            maintenance_loan_care_leaver=care,
+            net_income=80_000,
+            travel_grant_abroad_placement=True,
+            travel_grant_eligible_expenses=2_600,
+        )
+        home[0][0]["net_income"] = -60_000
+        homes.append(home)
+    assert calculate("maintenance_loan_household_income", 2025, homes)[1::2] == [
+        20_000,
+        80_000,
+    ]
+    assert calculate("maintenance_loan", 2025, homes)[1::2] == [10_544, 4_915]
+    assert calculate("travel_grant", 2025, homes)[1::2] == [2_297, 0]
