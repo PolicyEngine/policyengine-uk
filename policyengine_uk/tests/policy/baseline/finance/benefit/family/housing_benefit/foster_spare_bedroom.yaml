@@ -297,7 +297,7 @@
 - name: Without a report of sharing the two older sons use separate rooms
   period: 2024
   absolute_error_margin: 0.01
-  input: &sons
+  input: &older_sons
     people:
       parent:
         age: 40
@@ -320,7 +320,7 @@
   period: 2024
   absolute_error_margin: 0.01
   input:
-    <<: *sons
+    <<: *older_sons
     households:
       home:
         <<: *three_rooms
