@@ -659,26 +659,77 @@ def test_nothing_is_due_before_a_plans_first_year(plan, last_free_year, due):
     assert first[0] == pytest.approx(due, abs=0.01)
 
 
-@pytest.mark.parametrize("year, limit", [(2022, 100_000), (2023, 150_000)])
-def test_a_penny_over_the_limit_on_total_income(year, limit):
-    """The parts are added in whole pence: a 32-bit sum of £150,000.01 is £150,000.
-    A pension and interest share the rest, in steps of 37 pence."""
-    pay = limit - 30_000
-    at, over = [], []
-    for step in range(60):
-        # Under £10,000 of interest, which is no reason of its own.
-        pension = round(20_001 + 0.37 * step, 2)
-        for people, extra in ((at, 0), (over, 0.01)):
-            people.append(
-                {
-                    "employment_income": pay,
-                    "private_pension_income": pension,
-                    "savings_interest_income": round(30_000 - pension + extra, 2),
-                    "student_loan_plan": "PLAN_2",
-                }
-            )
-    assert not alone(at, year, FILES).any()
-    assert alone(over, year, FILES).all()
+LIMITS = [(2022, 100_000), (2023, 150_000)]
+
+
+def at_the_limit(limit, expenses, step):
+    """Pay, a pension and interest that come to the limit before ``expenses``.
+    Interest is under £10,000, which is no reason of its own."""
+    interest = 9_000 + step
+    pension = 11_000 + 10 * step
+    return {
+        "employment_income": limit - pension - interest,
+        "private_pension_income": pension,
+        "savings_interest_income": interest,
+        "employment_expenses": expenses,
+        "student_loan_plan": "PLAN_2",
+    }
+
+
+@pytest.mark.parametrize("expenses", [0, 500, 500.02])
+@pytest.mark.parametrize("year, limit", LIMITS)
+def test_whole_pounds_at_the_limit_on_total_income(year, limit, expenses):
+    """HMRC wants a return over the limit, not at it. Job expenses with pence make
+    the test a few pence more careful, so there a borrower a pound under is meant."""
+    under = 0 if expenses == int(expenses) else 1
+    people = [at_the_limit(limit - under, expenses, step) for step in range(60)]
+    assert not alone(people, year, FILES).any()
+    people = [at_the_limit(limit + 1, expenses, step) for step in range(60)]
+    assert alone(people, year, FILES).all()
+
+
+@pytest.mark.parametrize("expenses", [0, 500.02])
+@pytest.mark.parametrize("pay_share", [0.7, 0.8, 0.95])
+@pytest.mark.parametrize("year, limit", LIMITS)
+def test_a_penny_over_the_limit_on_total_income(year, limit, pay_share, expenses):
+    """Pay with pence loses some of them once expenses come off, or above
+    £131,072. A penny over the limit files however the income is split."""
+    people = []
+    for step in range(100):
+        pay = round(pay_share * limit + 0.37 * step, 2)
+        interest = round(min(9_000, 0.03 * limit) + 0.11 * step, 2)
+        people.append(
+            {
+                "employment_income": pay,
+                "savings_interest_income": interest,
+                "private_pension_income": round(limit + 0.01 - pay - interest, 2),
+                "employment_expenses": expenses,
+                "student_loan_plan": "PLAN_2",
+            }
+        )
+    assert alone(people, year, FILES).all()
+
+
+@pytest.mark.parametrize(
+    "year, region, pay, pension, expenses, due",
+    [
+        # 9% of (£100,000.01 - £500.02 - £27,295) and of (£150,000.01 - ...).
+        (2022, "LONDON", 70_000.12, 29_999.89, 500.02, 6_498.45),
+        (2023, "LONDON", 120_000.12, 29_999.89, 500.02, 10_998.45),
+        (2023, "WALES", 132_000.24, 17_999.77, 0, 11_043.45),
+        # £132,000.23 is stored as the same number as £132,000.24. This borrower is
+        # at the limit and owes £9,420, but keeps the result of filing.
+        (2023, "WALES", 132_000.23, 17_999.77, 0, 11_043.45),
+    ],
+)
+def test_pay_with_pence_beside_the_limit(year, region, pay, pension, expenses, due):
+    person = {
+        "employment_income": pay,
+        "private_pension_income": pension,
+        "employment_expenses": expenses,
+        "student_loan_plan": "PLAN_2",
+    }
+    assert alone([person], year, region=region)[0] == pytest.approx(due, abs=0.015)
 
 
 def test_the_borrower_a_penny_over_150_000():
@@ -698,3 +749,29 @@ def test_equal_weekly_pay():
     person = {"employment_income": 41_769, "student_loan_plan": "PLAN_2"}
     entered = {**person, "student_loan_payroll_deductions": 1_196}
     assert alone([person, entered], 2025).tolist() == [1_188, 1_196]
+
+
+@pytest.mark.parametrize(
+    "year, threshold",
+    [
+        (2015, 17_335),
+        (2016, 17_495),
+        (2017, 17_775),
+        (2018, 18_330),
+        (2019, 18_935),
+        (2020, 19_390),
+        (2021, 25_000),
+    ],
+)
+def test_scottish_loans_had_the_plan_1_threshold_until_april_2021(year, threshold):
+    """GOV.UK, "Previous annual repayment thresholds". £3,300 a month: in 2020-21
+    twelve deductions of 9% x (£3,300 - £19,390 / 12), in whole pounds, are £1,812."""
+    person = {
+        "employment_income": 39_600,
+        "savings_interest_income": 3_000,
+        "student_loan_plan": "PLAN_4",
+    }
+    monthly = int(0.09 * (3_300 - threshold / 12))
+    assert alone([person], year, region="SCOTLAND")[0] == 12 * monthly
+    if year == 2020:
+        assert 12 * monthly == 1_812

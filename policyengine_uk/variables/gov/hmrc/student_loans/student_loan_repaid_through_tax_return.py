@@ -1,7 +1,9 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.pensions import trading_profits_before_losses
 from policyengine_uk.utils.single_precision import whole_pence
-from policyengine_uk.utils.student_loan_interest import total_income_in_pence
+from policyengine_uk.utils.student_loan_interest import (
+    total_income_before_job_expenses_exceeds,
+)
 
 
 class student_loan_repaid_through_tax_return(Variable):
@@ -80,7 +82,6 @@ class student_loan_repaid_through_tax_return(Variable):
             other_untaxed + max_(rent_after_expenses, 0)
             >= whole_pence(p.other_untaxed_income)
         )
-        # HMRC measures total income before tax reliefs, so job expenses go back in.
         job_expenses = pence("employment_expenses")
         no_paye_income = (
             pence("taxable_employment_income") + pence("taxable_pension_income") <= 0
@@ -88,9 +89,10 @@ class student_loan_repaid_through_tax_return(Variable):
         other_income = (
             (savings_and_dividends >= whole_pence(p.savings_and_dividends))
             | has_other_untaxed_income
-            | (
-                total_income_in_pence(person, period, parameters) + job_expenses
-                > whole_pence(p.total_income)
+            # HMRC measures total income before tax reliefs, so job expenses go
+            # back in.
+            | total_income_before_job_expenses_exceeds(
+                p.total_income, person, period, parameters
             )
             | (
                 p.untaxed_state_pension

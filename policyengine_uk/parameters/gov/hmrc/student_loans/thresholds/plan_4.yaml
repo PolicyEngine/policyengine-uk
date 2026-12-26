@@ -1,6 +1,23 @@
-description: Plan 4 student loan repayment threshold (annual). Plan 4 applies to students who started undergraduate courses in Scotland on or after September 1998.
+description: Plan 4 student loan repayment threshold (annual). Plan 4 applies to students who started undergraduate courses in Scotland on or after September 1998. Before April 2021 they repaid above the Plan 1 threshold.
 values:
-  2021-04-06: 25_000
+  2015-04-06: 17_335
+  2016-04-06: 17_495
+  2017-04-06: 17_775
+  2018-04-06: 18_330
+  2019-04-06: 18_935
+  2020-04-06:
+    value: 19_390
+    metadata:
+      note: Plan 4 borrowers were on the Plan 1 threshold until April 2021.
+      reference:
+        - title: Previous annual repayment thresholds
+          href: https://www.gov.uk/guidance/previous-annual-repayment-thresholds
+  2021-04-06:
+    value: 25_000
+    metadata:
+      reference:
+        - title: The Repayment of Student Loans (Scotland) Amendment Regulations 2021 (SSI 2021/8)
+          href: https://www.legislation.gov.uk/ssi/2021/8/made
   2022-04-06: 25_375
   2023-04-06: 27_660
   2024-04-06:
