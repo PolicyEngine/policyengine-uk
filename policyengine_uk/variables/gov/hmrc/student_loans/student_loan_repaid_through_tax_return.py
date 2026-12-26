@@ -1,0 +1,79 @@
+from policyengine_uk.model_api import *
+from policyengine_uk.utils.pensions import trading_profits_before_losses
+from policyengine_uk.utils.single_precision import whole_pence
+
+
+class student_loan_repaid_through_tax_return(Variable):
+    value_type = bool
+    entity = Person
+    label = "Repays any student loan through a tax return"
+    documentation = (
+        "Whether the person files a Self Assessment return, so that any student "
+        "loan repayment is worked out on total income for the year too (SI "
+        "2009/470 reg. 29) and not on each month's Class 1 earnings alone (reg. "
+        "44). The larger of the two is what the person repays in the year. It is "
+        "true for anyone entered with files_tax_return, and for anyone who meets "
+        "a test that HMRC publishes and the model can apply: a trading profit "
+        "above the trading allowance, or a trading loss set against other income; "
+        "rent over £2,500 after expenses or £10,000 before them, or from a lodger "
+        "over the rent-a-room limit; interest and dividends of £10,000 or more; "
+        "other untaxed income of £2,500 or more; capital gains above the annual "
+        "exempt amount; the High Income Child Benefit Charge until 2023-24; and "
+        "total income over £100,000 until 2022-23 and £150,000 in 2023-24. "
+        "Anyone else is taken not to file. To say that they do, enter "
+        "files_tax_return and not this variable: a value entered here for one "
+        "person stops the test for everyone else in the simulation."
+    )
+    definition_period = YEAR
+    reference = [
+        "https://www.legislation.gov.uk/uksi/2009/470/regulation/28",
+        "https://www.legislation.gov.uk/uksi/2009/470/regulation/29",
+        "https://www.legislation.gov.uk/ukpga/1970/9/section/8",
+        "https://www.gov.uk/hmrc-internal-manuals/self-assessment-manual/sam100060",
+        "https://www.gov.uk/self-assessment-tax-returns/who-must-send-a-tax-return",
+        "https://www.gov.uk/rent-room-in-your-home/the-rent-a-room-scheme",
+    ]
+
+    def formula(person, period, parameters):
+        hmrc = parameters(period).gov.hmrc
+        p = hmrc.self_assessment
+
+        def pence(name):
+            return whole_pence(person(name, period))
+
+        trades = (trading_profits_before_losses(person, period, hmrc) > 0) | (
+            person("trade_loss_relief_against_general_income", period) > 0
+        )
+        # The property allowance is no expense, so it doesn't come off here.
+        lodger_rent = pence("taxable_rent_a_room_income")
+        rent_after_expenses = (
+            pence("property_income")
+            + lodger_rent
+            - pence("deductible_property_finance_costs")
+        )
+        lets_property = (
+            (lodger_rent > 0)
+            | (rent_after_expenses > whole_pence(p.rent_after_expenses))
+            | (pence("property_rental_income") > whole_pence(p.rent_before_expenses))
+        )
+        savings_and_dividends = pence("taxable_savings_interest_income") + pence(
+            "taxable_dividend_income"
+        )
+        other_income = (
+            (savings_and_dividends >= whole_pence(p.savings_and_dividends))
+            | (pence("miscellaneous_income") >= whole_pence(p.other_untaxed_income))
+            | (pence("total_income") > whole_pence(p.total_income))
+        )
+        # Gains above the exempt amount are always taxed.
+        has_gains = pence("capital_gains") > whole_pence(hmrc.cgt.annual_exempt_amount)
+        owes_charge = p.high_income_child_benefit_charge & (
+            person("CB_HITC", period) > 0
+        )
+        return (
+            person("files_tax_return", period)
+            | trades
+            | lets_property
+            | other_income
+            | has_gains
+            | owes_charge
+        )
