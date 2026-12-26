@@ -37,20 +37,28 @@ From the review at 2253efb286:
 From the three cases being worked out together, each on its own copy of the
 couples' households:
 
-6. A receipt the reform gives a spouse with no election, or one supplied as an
-   input. The cases that propose no receipt must still count it.
+6. A receipt the reform gives a spouse with no election, or one stored in the
+   simulation, as an input or as the model's own value. The cases that propose
+   no receipt must still count it.
 7. That receipt, and a charge on what is left of it in a counterfactual with
    earnings set to nil. The cases that propose no receipt must let such a
    counterfactual work it out again, not fix it.
 8. A charge on the wealthiest tenth of households. The copies of one household
    must not be ranked against each other.
+9. A charge on what the partner would receive in a counterfactual that sets the
+   election itself. The cases that propose no receipt must let such a
+   counterfactual work it out, not fix it at nil.
+10. A charge shared equally among all households. The copies of the couple's
+    household must not take shares of it.
 
-Each choice works income tax out once (test_one_choice_makes_one_tax_calculation),
-except where the receipt is redefined or supplied, as in 6 and 7.
+Each choice works income tax out once (test_one_choice_makes_one_tax_calculation)
+where every formula is the model's own and the simulation stores no receipt. The
+reforms here bring formulas of their own, so their cases are weighed one after
+another.
 
 Known limits, expected to fail:
 
-9. A charge on what a landlord giving up allowance lets beyond their net
+11. A charge on what a landlord giving up allowance lets beyond their net
    income in a counterfactual with earnings set to nil. The landlord's route
    settles on the property allowance with their earnings and on actual
    expenses without them. A counterfactual made from a simulation with the
@@ -59,7 +67,7 @@ Known limits, expected to fail:
    no election. Holding the route as calculated passes this case and fails
    case 4, since a measurement branch then chooses the route again under the
    branch's own election: no one rule passes both.
-10. A charge on a spouse whose partner gives up allowance. The comparison
+12. A charge on a spouse whose partner gives up allowance. The comparison
     counts the rise in the elector's own tax and the fall in the
     recipient's, so a charge the election puts on the recipient is missed
     and the model elects where no election costs less. fdaa44a9b5 has the
@@ -76,7 +84,9 @@ from policyengine_core.reforms import Reform
 from policyengine_uk import Simulation
 from policyengine_uk.model_api import YEAR, Person, Variable
 from policyengine_uk.utils.measurement_branches import measurement_branch
+from policyengine_uk.utils.supplied_inputs import set_model_value
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
+    person_variable_with_inputs,
     person_variable_with_inputs_zeroed,
 )
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances.makes_marriage_allowance_election import (
@@ -86,6 +96,7 @@ from policyengine_uk.variables.gov.hmrc.income_tax.allowances.makes_marriage_all
 TAX_YEAR = 2026
 ELECTION = "makes_marriage_allowance_election"
 RELINQUISHED = "marriage_allowance_relinquished"
+RECEIPT = "marriage_allowance_if_income_conditions_met"
 CHOICES = ([False, False], [True, False], [False, True])
 
 
@@ -344,6 +355,53 @@ class ChargeOnTheWealthiest(Reform):
         self.update_variable(charge_on_the_wealthiest())
 
 
+def charge_on_what_the_partner_would_receive():
+    """income_tax_charges on each spouse giving up allowance, of 25% of what
+    their partner would receive if they elected."""
+
+    class income_tax_charges(Variable):
+        value_type = float
+        entity = Person
+        definition_period = YEAR
+
+        def formula(person, period, parameters):
+            gives_up = person(RELINQUISHED, period) > 0
+            if not gives_up.any():
+                return np.zeros(person.count)
+            receipt = person_variable_with_inputs(
+                person.simulation, period, {ELECTION: gives_up}, RECEIPT
+            )
+            return 0.25 * gives_up * (person.benunit.sum(receipt) - receipt)
+
+    return income_tax_charges
+
+
+class ChargeOnWhatThePartnerWouldReceive(Reform):
+    def apply(self):
+        self.update_variable(charge_on_what_the_partner_would_receive())
+
+
+def charge_shared_among_households():
+    """income_tax_charges on each spouse giving up allowance, of an equal
+    share of £600 for every household in the simulation."""
+
+    class income_tax_charges(Variable):
+        value_type = float
+        entity = Person
+        definition_period = YEAR
+
+        def formula(person, period, parameters):
+            gives_up = person(RELINQUISHED, period) > 0
+            return gives_up * 600 / person.household.count
+
+    return income_tax_charges
+
+
+class ChargeSharedAmongHouseholds(Reform):
+    def apply(self):
+        self.update_variable(charge_shared_among_households())
+
+
 def adults(ages, incomes=(30_000.0, 9_000.0), second=None):
     first, other = (
         {"age": age, "employment_income": income} for age, income in zip(ages, incomes)
@@ -366,7 +424,7 @@ YOUNGER = adults([40, 38])
 NEARLY_SAVING = adults([40, 38], incomes=(30_000.0, 12_310.0))
 # The same £500 supplied, which leaves an election nothing to save.
 SUPPLIED_RECEIPT = [
-    {**NEARLY_SAVING[0], "marriage_allowance_if_income_conditions_met": 500.0},
+    {**NEARLY_SAVING[0], RECEIPT: 500.0},
     NEARLY_SAVING[1],
 ]
 # Giving up £1,260 costs the second spouse £50 and saves the first £152 beside
@@ -439,6 +497,24 @@ def net_income_first(reform, people):
     return simulation
 
 
+def with_receipts_as_the_models_own(reform, people):
+    # The receipts are stored as a scenario stores an amount, not as inputs.
+    receipts = [inputs.get(RECEIPT, 0.0) for inputs in people]
+    simulation = couple(
+        [
+            {
+                variable: value
+                for variable, value in inputs.items()
+                if variable != RECEIPT
+            }
+            for inputs in people
+        ],
+        reform,
+    )
+    set_model_value(simulation, RECEIPT, TAX_YEAR, np.array(receipts))
+    return simulation
+
+
 # reform, the couple's inputs, how the simulation is made, and whether its
 # income tax is compared too.
 CASES = {
@@ -476,6 +552,12 @@ CASES = {
         True,
     ),
     "supplied receipt": (None, SUPPLIED_RECEIPT, automatic, True),
+    "receipt stored as the model's own": (
+        None,
+        SUPPLIED_RECEIPT,
+        with_receipts_as_the_models_own,
+        True,
+    ),
     "charge on a receipt without earnings": (
         ChargeOnAReceiptWithoutEarnings,
         SAVING_LESS_THAN_THE_CHARGE,
@@ -483,6 +565,18 @@ CASES = {
         True,
     ),
     "charge on the wealthiest": (ChargeOnTheWealthiest, YOUNGER, automatic, True),
+    "charge on what the partner would receive": (
+        ChargeOnWhatThePartnerWouldReceive,
+        YOUNGER,
+        automatic,
+        True,
+    ),
+    "charge shared among households": (
+        ChargeSharedAmongHouseholds,
+        YOUNGER,
+        automatic,
+        True,
+    ),
     "charge on a letting gap in a counterfactual": (
         ChargeOnALettingGap,
         RELINQUISHING_LANDLORD,
@@ -499,11 +593,11 @@ CASES = {
 LIMITS = {
     "charge on a letting gap in a counterfactual": (
         "An election branch fixes the route settled with the election, which a "
-        "counterfactual from it keeps (limit 9 in the module docstring)."
+        "counterfactual from it keeps (limit 11 in the module docstring)."
     ),
     "charge on a partner's election": (
         "The comparison does not count a charge the election puts on the "
-        "recipient (limit 10 in the module docstring)."
+        "recipient (limit 12 in the module docstring)."
     ),
 }
 
@@ -540,10 +634,33 @@ def test_the_couple_makes_the_least_tax_election(case):
         assert simulation.calculate("income_tax", TAX_YEAR).sum() == totals[least]
 
 
+HIGHER_BASIC_RATE = {
+    "gov.hmrc.income_tax.rates.uk[0].rate": {"2026-01-01.2100-12-31": 0.21}
+}
+# The reform's formulas are part of the model. It gives a full transfer to
+# couples with a child under 6, so not to this one.
+EXPANDED_MARRIAGE_ALLOWANCE = {
+    f"gov.contrib.cps.marriage_tax_reforms.expanded_ma.{name}": {
+        "2026-01-01.2100-12-31": value
+    }
+    for name, value in {"remove_income_condition": True, "max_child_age": 5}.items()
+}
+
+
 @pytest.mark.parametrize(
     "reform, people",
-    [(None, OLDER), (None, LANDLORD), (ChargeOnAMaskedAmount, OLDER)],
-    ids=["current law", "with a landlord's route", "under a reform"],
+    [
+        (None, OLDER),
+        (None, LANDLORD),
+        (HIGHER_BASIC_RATE, OLDER),
+        (EXPANDED_MARRIAGE_ALLOWANCE, OLDER),
+    ],
+    ids=[
+        "current law",
+        "with a landlord's route",
+        "with a higher basic rate",
+        "with the model's own reform formulas",
+    ],
 )
 def test_one_choice_makes_one_tax_calculation(monkeypatch, reform, people):
     simulation = couple(people, reform)
