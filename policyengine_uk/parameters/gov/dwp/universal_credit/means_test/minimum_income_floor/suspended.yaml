@@ -1,0 +1,15 @@
+description: Whether the general coronavirus easement suspends the Universal Credit minimum income floor for the entire model year. Partial years use individual start-up entries for protected periods. Northern Ireland is assumed to follow the same full-year treatment.
+values:
+  0001-01-01: false
+  2020-01-01: true
+  2021-01-01: false
+metadata:
+  unit: bool
+  label: Universal Credit minimum income floor suspended
+  reference:
+    - title: Social Security (Coronavirus) (Further Measures) Regulations 2020, regulation 2
+      href: https://www.legislation.gov.uk/uksi/2020/371/regulation/2
+    - title: Universal Credit (Coronavirus) (Restoration of the Minimum Income Floor) Regulations 2021, regulation 2
+      href: https://www.legislation.gov.uk/uksi/2021/807/regulation/2
+    - title: Social Security (Coronavirus) (Further Measures) Regulations (Northern Ireland) 2020, regulation 2
+      href: https://www.legislation.gov.uk/nisr/2020/53/regulation/2

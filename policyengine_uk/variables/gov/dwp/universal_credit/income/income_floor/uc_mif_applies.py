@@ -24,4 +24,12 @@ class uc_mif_applies(Variable):
         gainfully_self_employed = person("uc_is_in_gainful_self_employment", period)
         # Reg. 62(5) leaves out assessment periods in a start-up period.
         in_startup_period = person("uc_is_in_startup_period", period)
-        return all_requirements & gainfully_self_employed & ~in_startup_period
+        floor = parameters(
+            period
+        ).gov.dwp.universal_credit.means_test.minimum_income_floor
+        return (
+            all_requirements
+            & gainfully_self_employed
+            & ~in_startup_period
+            & (not floor.suspended)
+        )
