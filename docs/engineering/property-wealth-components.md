@@ -208,6 +208,35 @@ purchase; overseas and unclassified other-property stocks create no UK SDLT
 transaction. `main_residential_property_purchased` retains its existing
 main-residence-value calculation.
 
+In a simulation of a household situation, `property_purchased`,
+`additional_residential_property_purchased` and
+`non_residential_property_purchased` apply only to the year they are entered
+for, so each purchase is taxed once. For a purchase in another year, enter it
+for that year too. A purchase entered for several years at once applies to each
+of them, except a year that has its own entry. An entry covers every household
+in the simulation, so where one household has an entry for a year, a household
+with none for that year has no purchase in it. Enter 2026 for a purchase in
+2026-27. A dated entry counts once in the model year in which it starts.
+For example, June 2026, February 2027 and the year from April 2026 all count
+for 2026. A period starting on 1 January keeps the named year. A year or
+month anchored mid-month is invalid. Use a single day or the model year.
+An explicit annual amount, including zero, takes priority over a part-year
+entry for the same person or household in either order.
+
+In a simulation built from a dataset or a DataFrame they carry into later years,
+because the buyers in the data stand for each later year's buyers. A frame
+exported from a situation loads back only if it has the identifiers that data
+need, such as `person_id`. It then counts as data, so a purchase in it carries
+forward. A simulation that takes another one's populations
+(`build_from_populations`) treats their purchases as that simulation does.
+
+In a household situation, enter both the gross Lifetime ISA withdrawal
+(`lifetime_isa_withdrawals`) and the part paid towards a first home
+(`lifetime_isa_withdrawals_towards_first_home`) for the year of withdrawal.
+The same period and data rules apply to both as to the three purchase inputs.
+A qualifying £10,000 withdrawal in 2026 leaves no withdrawal or charge in
+2027. Enter a later withdrawal separately, including any part used for a home.
+
 The current consumer paths below replace historical wheel file-and-line
 citations. Paths are relative to `policyengine_uk/variables/`.
 
