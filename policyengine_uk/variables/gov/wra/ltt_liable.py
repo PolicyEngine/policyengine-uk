@@ -19,6 +19,11 @@ class ltt_liable(Variable):
     ]
 
     def formula(household, period, parameters):
+        # Before the Welsh switch's first value, neither SDLT (from
+        # 1 December 2003) nor Welsh LTT (from 1 April 2018) existed.
+        if period.start < (2003, 7, 10):
+            return household.filled_array(False)
+
         country = household("country", period)
         in_wales = country == country.possible_values.WALES
         sdlt_applies_in_wales = parameters(period).gov.hmrc.stamp_duty.applies_in_wales

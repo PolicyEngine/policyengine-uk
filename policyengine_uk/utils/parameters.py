@@ -1,4 +1,6 @@
 import datetime
+import inspect
+from collections.abc import Mapping
 from typing import NamedTuple
 
 from policyengine_core.model_api import *
@@ -200,6 +202,30 @@ _OBR_ELASTICITIES_REPLACEMENT = (
     "is true, which it is by default."
 )
 
+_LONE_PARENT_HB_DISREGARD_REPLACEMENT = (
+    "No benefit formula used it, so changing it changed no award. Change "
+    "gov.dwp.housing_benefit.means_test.income_disregard.lone_parent, the "
+    "weekly net earnings that Housing Benefit disregards for a lone parent (HB "
+    "Regs 2006 Sch 4 para 4), instead."
+)
+
+_ESA_OWN_EARNINGS_DISREGARD_REPLACEMENT = (
+    "No benefit formula used it, so changing it changed no award. Income-related "
+    "ESA has no general disregard of a claimant's own earnings: it disregards "
+    "earnings from exempt work up to the exempt work limits (ESA Regs 2008 Sch "
+    "7 para 5). Change gov.dwp.ESA.exempt_work.lower_earnings_limit or "
+    "gov.dwp.ESA.exempt_work.higher_earnings_limit_minimum_wage_hours for those "
+    "limits, or gov.dwp.ESA.income.income_disregard_couple for the disregard of "
+    "a partner's earnings, instead."
+)
+
+_PENSION_DISREGARD_REPLACEMENT = (
+    "No benefit formula used it, so changing it changed no award, and the benefit's "
+    "rules have no £50 disregard for occupational and personal pensions. The "
+    "£50 a week is contributory Jobseeker's Allowance's (JSA Regs 2013 reg 51). "
+    "Change gov.dwp.JSA.contrib.pension_disregard for that benefit."
+)
+
 
 class RemovedParameter(NamedTuple):
     label: str
@@ -257,6 +283,38 @@ REMOVED_PARAMETERS = {
         "(the 16), or gov.dwp.ESA.exempt_work.fixed_higher_earnings_limit "
         "for dates before 11 April 2011.",
     ),
+    "gov.dwp.ESA.income.earn_disregard": RemovedParameter(
+        "removed income-related ESA earnings disregard",
+        _ESA_OWN_EARNINGS_DISREGARD_REPLACEMENT,
+    ),
+    "gov.dwp.ESA.income.income_disregard_lone_parent": RemovedParameter(
+        "removed income-related ESA lone parent earnings disregard",
+        _ESA_OWN_EARNINGS_DISREGARD_REPLACEMENT,
+    ),
+    "gov.dwp.ESA.income.income_disregard_single": RemovedParameter(
+        "removed income-related ESA single person earnings disregard",
+        _ESA_OWN_EARNINGS_DISREGARD_REPLACEMENT,
+    ),
+    "gov.dwp.ESA.income.pension_disregard": RemovedParameter(
+        "removed income-related ESA pension disregard",
+        _PENSION_DISREGARD_REPLACEMENT,
+    ),
+    "gov.dwp.LHA.means_test.income_disregard_lone": RemovedParameter(
+        "removed duplicate Housing Benefit lone parent earnings disregard",
+        _LONE_PARENT_HB_DISREGARD_REPLACEMENT,
+    ),
+    "gov.dwp.LHA.means_test.income_disregard_lone_parent": RemovedParameter(
+        "removed duplicate Housing Benefit lone parent earnings disregard",
+        _LONE_PARENT_HB_DISREGARD_REPLACEMENT,
+    ),
+    "gov.dwp.LHA.means_test.pension_disregard": RemovedParameter(
+        "removed Housing Benefit pension disregard",
+        _PENSION_DISREGARD_REPLACEMENT,
+    ),
+    "gov.dwp.income_support.means_test.pension_disregard": RemovedParameter(
+        "removed Income Support pension disregard",
+        _PENSION_DISREGARD_REPLACEMENT,
+    ),
     "gov.hmrc.income_tax.allowances.marriage_allowance.eligible_bands": RemovedParameter(
         "removed Marriage Allowance eligible tax bands",
         "The model no longer reads tax_band for the Marriage Allowance income "
@@ -273,13 +331,58 @@ def check_parameter_not_removed(path: str) -> None:
     """Raise a ValueError naming the replacement if path was removed.
 
     A legacy ``labor_supply_responses`` path is checked as its
-    ``labour_supply_responses`` equivalent.
+    ``labour_supply_responses`` equivalent, and a path into the ``baseline``
+    copy of the tree as the path it copies.
     """
-    removed = REMOVED_PARAMETERS.get(canonicalize_lsr_parameter_path(path))
+    name = path
+    while name.startswith("baseline."):
+        name = name[len("baseline.") :]
+    removed = REMOVED_PARAMETERS.get(canonicalize_lsr_parameter_path(name))
     if removed is not None:
         raise ValueError(
             f"The parameter {path} has been removed. {removed.replacement}"
         )
+
+
+def _paths_changed_by_core_reform(reform) -> tuple:
+    """The paths a ``Reform.from_dict`` or ``set_parameter`` class changes.
+
+    Core writes the ``apply`` of such a class, and that function holds the
+    changes it makes. A class with an ``apply`` of its own gives no paths,
+    whatever its other attributes say.
+    """
+    apply = getattr(reform, "apply", None)
+    if not inspect.isfunction(apply) or apply.__module__ != Reform.__module__:
+        return ()
+    held = inspect.getclosurevars(apply).nonlocals
+    if "modifier" in held:  # set_parameter
+        path = inspect.getclosurevars(held["modifier"]).nonlocals.get("path")
+        return (path,) if isinstance(path, str) else ()
+    changes = held.get("parameter_values")  # Reform.from_dict
+    return tuple(changes) if isinstance(changes, Mapping) else ()
+
+
+def check_reform_names_no_removed_parameter(reform) -> None:
+    """Raise if ``reform`` names a removed parameter, before any of it applies.
+
+    Core applies a reform's entries one by one, so an entry that fails leaves
+    the ones before it in place. This reads what core takes as a dictionary
+    (any other mapping is a callback or a class to core), the classes that
+    ``Reform.from_dict`` and ``set_parameter`` make, and tuples of these. What
+    a class or function written in code changes is known only as it runs, so
+    it stops at a removed parameter and keeps what it did before that.
+    """
+    if isinstance(reform, tuple):
+        for part in reform:
+            check_reform_names_no_removed_parameter(part)
+        return
+    paths = (
+        reform if isinstance(reform, dict) else _paths_changed_by_core_reform(reform)
+    )
+    for path in paths:
+        # A key that is no path is left for core to refuse.
+        if isinstance(path, str):
+            check_parameter_not_removed(path)
 
 
 class RemovedParameterNode(ParameterNode):
