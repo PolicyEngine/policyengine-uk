@@ -120,6 +120,60 @@ def test_a_sons_savings_beside_his_lifetime_isa_come_off_the_home():
     assert sim.calculate("housing_benefit_assessable_capital", YEAR)[1] == 23_000
 
 
+@pytest.mark.parametrize("savings, award", [(17_000, FULL_AWARD), (17_000.01, 0)])
+def test_each_lifetime_isa_pays_out_whole_pence(savings, award):
+    # The son has £1,000 and each partner a Lifetime ISA of £1,000.03, which
+    # pays out £750.02: £2,500.04. The parents own the rest of the savings,
+    # £16,000 or a penny more, with no entry.
+    isa = {"lifetime_isa_balance": {YEAR: 1_000.03}, "employment_income": {YEAR: 0}}
+    parent = {"private_pension_income": {YEAR: 9_500}}
+    sim = Simulation(
+        situation={
+            "people": {
+                "mother": {**parent, "age": {YEAR: 80}},
+                "father": {**parent, "age": {YEAR: 71}},
+                "son": {**isa, "age": {YEAR: 40}},
+                "partner": {**isa, "age": {YEAR: 37}},
+            },
+            "benunits": {
+                "parents": {"members": ["mother", "father"]},
+                "son": {
+                    "members": ["son", "partner"],
+                    "benunit_reported_capital": {YEAR: 2_500.04},
+                },
+            },
+            "households": {
+                "home": {
+                    "members": ["mother", "father", "son", "partner"],
+                    "country": {YEAR: "ENGLAND"},
+                    "tenure_type": {YEAR: "RENT_FROM_COUNCIL"},
+                    "rent": {YEAR: 7_200},
+                    "savings": {YEAR: savings},
+                }
+            },
+        }
+    )
+    assert capital_and_award(sim) == pytest.approx([savings - 1_000, award], abs=0.004)
+
+
+@pytest.mark.parametrize(
+    "savings, own, award",
+    [
+        # £17,000 in shares that cost nothing to sell count in full (SI 2006/214
+        # reg. 45(a)); less 10% they would be under the limit.
+        (29_000, 17_000, 0),
+        (29_000, 15_300, FULL_AWARD),
+        # Of £20,000, £10,000 is a payment for a personal injury, which the
+        # council disregards (SI 2006/214 Sch. 6 para. 17).
+        (10_000, 10_000, FULL_AWARD),
+        (20_000, 20_000, 0),
+    ],
+)
+def test_an_entry_counts_as_it_stands(savings, own, award):
+    sim = parents_and_son(savings, {"parents": own, "son": savings - own})
+    assert capital_and_award(sim) == pytest.approx([own, award], abs=0.004)
+
+
 def test_pension_age_tariff_income_reads_the_familys_own_savings():
     """£12,001 is five steps of £500 or part above £10,000: £260 a year.
     Income is £20,260, £325.80 above £19,934.20, and 65% of that is £211.77."""
@@ -189,7 +243,13 @@ def homes(draw):
             "children": draw(st.integers(0, 2)),
             "own": draw(st.one_of(st.just(-1), st.just(0), money)),
             "cash_isa": draw(st.one_of(st.just(0), money)),
-            "lifetime_isa": draw(st.sampled_from([0, 0, 4_000])),
+            "lifetime_isas": draw(
+                st.lists(
+                    st.sampled_from([0, 0, 4_000, 1_000.03, 2_345.67]),
+                    min_size=2,
+                    max_size=2,
+                )
+            ),
             "child_isa": draw(st.sampled_from([0, 0, 1_500.55])),
         }
         for _ in range(draw(st.integers(1, 3)))
@@ -215,9 +275,7 @@ def simulate(population):
                     "age": {YEAR: age},
                     "is_claimant_or_partner": {YEAR: True},
                     "cash_isa_balance": {YEAR: family["cash_isa"] if i == 0 else 0},
-                    "lifetime_isa_balance": {
-                        YEAR: family["lifetime_isa"] if i == 0 else 0
-                    },
+                    "lifetime_isa_balance": {YEAR: family["lifetime_isas"][i]},
                 }
             for i in range(family["children"]):
                 names.append(f"child_{h}_{f}_{i}")
@@ -244,6 +302,15 @@ def simulate(population):
     )
 
 
+def isas(family):
+    """The first adult's cash ISA and what each adult's Lifetime ISA pays out,
+    each a whole number of pence."""
+    return family["cash_isa"] + sum(
+        round(balance * (1 if age >= 60 else 0.75), 2)
+        for age, balance in zip(family["ages"], family["lifetime_isas"])
+    )
+
+
 def hb_capital(population):
     return simulate(population).calculate("housing_benefit_assessable_capital", YEAR)
 
@@ -262,7 +329,7 @@ def test_savings_and_investments_count_as_for_universal_credit(population):
             {
                 **home,
                 "owned_land": 0,
-                "families": [{**f, "lifetime_isa": 0} for f in home["families"]],
+                "families": [{**f, "lifetime_isas": [0, 0]} for f in home["families"]],
             }
             for home in population
         ]
@@ -282,14 +349,12 @@ def test_the_only_family_without_a_record_keeps_its_own(population):
     for home in population:
         families = []
         for family in home["families"]:
-            rate = 1 if family["ages"][0] >= 60 else 0.75
-            saved = max(0, family["own"])
-            own = saved + family["cash_isa"] + rate * family["lifetime_isa"]
+            own = max(0, family["own"]) + isas(family)
             families.append({**family, "own": own if families else -1})
             expected.append(own)
         savings = sum(max(0, family["own"]) for family in home["families"])
         known.append({"families": families, "savings": savings})
-    np.testing.assert_allclose(hb_capital(known), expected, rtol=0, atol=0.011)
+    np.testing.assert_allclose(hb_capital(known), expected, rtol=0, atol=0.004)
 
 
 @PROPERTY_SETTINGS
@@ -319,8 +384,7 @@ def test_a_home_without_a_record_shares_by_claimants_and_partners(population):
         )
         for family in home["families"]:
             # A Lifetime ISA pays out 75% before 60.
-            rate = 1 if family["ages"][0] >= 60 else 0.75
-            own = family["cash_isa"] + rate * family["lifetime_isa"]
+            own = isas(family)
             expected = pool * len(family["ages"]) / adults + own
             assert next(capital) == pytest.approx(expected, abs=0.03)
 

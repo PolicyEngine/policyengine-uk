@@ -92,13 +92,16 @@ class housing_benefit_assessable_capital(Variable):
             for is_property in (True, False)
         )
         # The household sources never include a Lifetime ISA, so subtract only
-        # the rest of a record from them.
-        lifetime_isa = 0
-        if "lifetime_isa_countable_capital" in p.person_sources:
-            lifetime_isa = benunit.sum(
-                exact_amount(person("lifetime_isa_countable_capital", period))
-                * claimant_or_partner
-            )
+        # the rest of a record from them. Value it to the penny for each holder,
+        # as the record does.
+        lifetime_isa = valued_person_capital(
+            benunit,
+            period,
+            parameters,
+            p,
+            claimant_or_partner,
+            only=("lifetime_isa_countable_capital",),
+        )
         # Count each family's record once, at its first member.
         reported_in_household = group.sum(
             benunit.project(
