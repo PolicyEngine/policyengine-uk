@@ -1,4 +1,4 @@
-description: "Energy certificate lodgement fees in England and Wales."
+description: "Energy certificate lodgement fees in England and Wales, and in Scotland."
 metadata:
   label: "Keeper of the EPC register"
 domestic_epc_lodgement:
@@ -79,3 +79,69 @@ non_domestic_lodgement:
       reference:
         - title: "The Energy Performance of Buildings (England and Wales) Regulations 2012 (SI 2012/3118), regulation 28"
           href: https://www.legislation.gov.uk/uksi/2012/3118/regulation/28
+scotland_dwelling_lodgement:
+  description: "Fee for entering energy performance data on the Scottish register, for a dwelling: £6.00 (SSI 2008/309 reg 10A(1)(a), as substituted by SSI 2026/322 from 31 October 2026). The law says the keeper \"may charge\" this fee, and only where the keeper is a Scottish public authority, so enter only entries charged in full. The earlier fee of £2.60 is not coded. The regulations that take over on 30 April 2028 set the same fee (SSI 2025/417 reg 15). Carried forward, not a forecast."
+  metadata:
+    label: "Energy certificate lodgement fee, dwelling, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Keeper of the energy performance register (Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Energy performance certificates entered on the Scottish register for dwellings"
+          unit: certificate
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-31: true
+    metadata:
+      unit: bool
+      label: "Energy certificate lodgement fee, dwelling, Scotland in force"
+  amount:
+    description: "Energy certificate lodgement fee, dwelling, Scotland."
+    values:
+      2026-10-31:
+        value: 6
+        metadata:
+          reference:
+            - title: "Energy Performance of Buildings (Scotland) Regulations 2008 (SSI 2008/309) reg 10A, as substituted by SSI 2026/322 reg 2 from 31 October 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/322/made
+    metadata:
+      unit: currency-GBP
+      label: "Energy certificate lodgement fee, dwelling, Scotland"
+scotland_other_building_lodgement:
+  description: "Fee for entering energy performance data on the Scottish register, for a building or building unit other than a dwelling: £15.50 (SSI 2008/309 reg 10A(1)(b), as substituted by SSI 2026/322 from 31 October 2026). The law says the keeper \"may charge\" this fee, and only where the keeper is a Scottish public authority, so enter only entries charged in full. The earlier fee of £12.10 is not coded. The regulations that take over on 30 April 2028 set the same fee (SSI 2025/417 reg 15). Carried forward, not a forecast."
+  metadata:
+    label: "Energy certificate lodgement fee, building other than a dwelling, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Keeper of the energy performance register (Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Energy performance certificates entered on the Scottish register for buildings other than dwellings"
+          unit: certificate
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-31: true
+    metadata:
+      unit: bool
+      label: "Energy certificate lodgement fee, building other than a dwelling, Scotland in force"
+  amount:
+    description: "Energy certificate lodgement fee, building other than a dwelling, Scotland."
+    values:
+      2026-10-31:
+        value: 15.5
+        metadata:
+          reference:
+            - title: "Energy Performance of Buildings (Scotland) Regulations 2008 (SSI 2008/309) reg 10A, as substituted by SSI 2026/322 reg 2 from 31 October 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/322/made
+    metadata:
+      unit: currency-GBP
+      label: "Energy certificate lodgement fee, building other than a dwelling, Scotland"

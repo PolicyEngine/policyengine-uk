@@ -15,3 +15,77 @@
     firm_wales_council_tax_premium_paid: [1000]
   output:
     firm_fee_body__welsh_billing_authorities: [1000]
+
+- name: welsh_billing_authorities.rates_avoidance_penalty_fixed, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_billing_authorities__rates_avoidance_penalty_fixed: [2]
+  output:
+    # 2 x 500 = 1,000. WSI 2026/43 reg 4(3)(a).
+    firm_fee__welsh_billing_authorities__rates_avoidance_penalty_fixed: [1000]
+
+- name: welsh_billing_authorities.rates_avoidance_penalty_fixed, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_billing_authorities__rates_avoidance_penalty_fixed: [2]
+  output:
+    firm_fee__welsh_billing_authorities__rates_avoidance_penalty_fixed: [1000]
+
+- name: welsh_billing_authorities.rates_avoidance_penalty_fixed, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_billing_authorities__rates_avoidance_penalty_fixed: [2]
+  output:
+    firm_fee__welsh_billing_authorities__rates_avoidance_penalty_fixed: [0]
+
+- name: welsh_billing_authorities.rates_avoidance_penalty_fixed, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__welsh_billing_authorities__rates_avoidance_penalty_fixed: [2]
+  output:
+    firm_fee__welsh_billing_authorities__rates_avoidance_penalty_fixed: [0]
+
+- name: welsh_billing_authorities.rates_avoidance_penalty_rateable_value, 40000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_billing_authorities__rates_avoidance_penalty_rateable_value: [40000]
+  output:
+    # 3% of 40,000 = 1,200. WSI 2026/43 reg 4(3)(b).
+    firm_fee__welsh_billing_authorities__rates_avoidance_penalty_rateable_value: [1200]
+
+- name: welsh_billing_authorities.rates_avoidance_penalty_rateable_value, 40000 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_billing_authorities__rates_avoidance_penalty_rateable_value: [40000]
+  output:
+    firm_fee__welsh_billing_authorities__rates_avoidance_penalty_rateable_value: [1200]
+
+- name: welsh_billing_authorities.rates_avoidance_penalty_rateable_value, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_billing_authorities__rates_avoidance_penalty_rateable_value: [40000]
+  output:
+    firm_fee__welsh_billing_authorities__rates_avoidance_penalty_rateable_value: [0]
+
+- name: welsh_billing_authorities.rates_avoidance_penalty_rateable_value, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__welsh_billing_authorities__rates_avoidance_penalty_rateable_value: [40000]
+  output:
+    firm_fee__welsh_billing_authorities__rates_avoidance_penalty_rateable_value: [0]

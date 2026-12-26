@@ -832,3 +832,77 @@
     firm_fee_units__scottish_ministers__animal_health_fpn_level_1_full: [2]
   output:
     firm_fee__scottish_ministers__animal_health_fpn_level_1_full: [0]
+
+- name: scottish_ministers.hazardous_substances_appeal_over_twice_controlled_quantity, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__hazardous_substances_appeal_over_twice_controlled_quantity: [1]
+  output:
+    # 1 x 594 = 594. SSI 2015/181 reg 55A(2)(a).
+    firm_fee__scottish_ministers__hazardous_substances_appeal_over_twice_controlled_quantity: [594]
+
+- name: scottish_ministers.hazardous_substances_appeal_over_twice_controlled_quantity, 1 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__hazardous_substances_appeal_over_twice_controlled_quantity: [1]
+  output:
+    firm_fee__scottish_ministers__hazardous_substances_appeal_over_twice_controlled_quantity: [594]
+
+- name: scottish_ministers.hazardous_substances_appeal_over_twice_controlled_quantity, nothing in 2025, before it starts on 2025-06-09.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__hazardous_substances_appeal_over_twice_controlled_quantity: [1]
+  output:
+    firm_fee__scottish_ministers__hazardous_substances_appeal_over_twice_controlled_quantity: [0]
+
+- name: scottish_ministers.hazardous_substances_appeal_over_twice_controlled_quantity, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__hazardous_substances_appeal_over_twice_controlled_quantity: [1]
+  output:
+    firm_fee__scottish_ministers__hazardous_substances_appeal_over_twice_controlled_quantity: [0]
+
+- name: scottish_ministers.hazardous_substances_appeal_other, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__hazardous_substances_appeal_other: [2]
+  output:
+    # 2 x 297 = 594. SSI 2015/181 reg 55A(2)(b).
+    firm_fee__scottish_ministers__hazardous_substances_appeal_other: [594]
+
+- name: scottish_ministers.hazardous_substances_appeal_other, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__hazardous_substances_appeal_other: [2]
+  output:
+    firm_fee__scottish_ministers__hazardous_substances_appeal_other: [594]
+
+- name: scottish_ministers.hazardous_substances_appeal_other, nothing in 2025, before it starts on 2025-06-09.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__hazardous_substances_appeal_other: [2]
+  output:
+    firm_fee__scottish_ministers__hazardous_substances_appeal_other: [0]
+
+- name: scottish_ministers.hazardous_substances_appeal_other, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__hazardous_substances_appeal_other: [2]
+  output:
+    firm_fee__scottish_ministers__hazardous_substances_appeal_other: [0]

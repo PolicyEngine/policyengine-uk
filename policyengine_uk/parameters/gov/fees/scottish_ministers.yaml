@@ -1,4 +1,4 @@
-description: "Electricity consent application fees firms pay the Scottish Ministers."
+description: "Electricity consent application fees, hazardous substances appeal fees and other sums firms pay the Scottish Ministers."
 metadata:
   label: "Scottish Ministers"
 # Section 36 and 37 consent fees, SSI 2019/176 as substituted by SSI 2022/310 from
@@ -1535,3 +1535,81 @@ animal_health_fpn_level_5_repeat:
     metadata:
       unit: currency-GBP
       label: "Animal health fixed penalty, level 5, repeat within 3 years"
+hazardous_substances_appeal_over_twice_controlled_quantity:
+  description: "Fee to appeal to the Scottish Ministers about hazardous substances consent, where the application was for more than twice the controlled quantity: £572 from 9 June 2025 and £594 from 1 April 2026 (SSI 2015/181 reg 55A(2)(a)). The fee is refunded if the appeal is rejected as invalidly made. Carried forward, not a forecast."
+  metadata:
+    label: "Hazardous substances appeal fee, over twice the controlled quantity, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Appeals in Scotland on consent over twice the controlled quantity"
+          unit: appeal
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-06-09: true
+    metadata:
+      unit: bool
+      label: "Hazardous substances appeal fee, over twice the controlled quantity, Scotland in force"
+  amount:
+    description: "Hazardous substances appeal fee, over twice the controlled quantity, Scotland."
+    values:
+      2025-06-09:
+        value: 572
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Fees for Appeals) (Scotland) Regulations 2025 (SSI 2025/124) reg 10, in force 9 June 2025"
+              href: https://www.legislation.gov.uk/ssi/2025/124
+      2026-04-01:
+        value: 594
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Hazardous Substances) (Scotland) Regulations 2015 (SSI 2015/181) reg 55A, as amended by SSI 2026/47 from 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2015/181/regulation/55A
+    metadata:
+      unit: currency-GBP
+      label: "Hazardous substances appeal fee, over twice the controlled quantity, Scotland"
+hazardous_substances_appeal_other:
+  description: "Fee to appeal to the Scottish Ministers about hazardous substances consent, for any other application for consent, or an application to remove conditions or to continue a consent: £286 from 9 June 2025 and £297 from 1 April 2026 (SSI 2015/181 reg 55A(2)(b)). The fee is refunded if the appeal is rejected as invalidly made. Carried forward, not a forecast."
+  metadata:
+    label: "Hazardous substances appeal fee, all other applications, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Appeals in Scotland on other hazardous substances applications"
+          unit: appeal
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-06-09: true
+    metadata:
+      unit: bool
+      label: "Hazardous substances appeal fee, all other applications, Scotland in force"
+  amount:
+    description: "Hazardous substances appeal fee, all other applications, Scotland."
+    values:
+      2025-06-09:
+        value: 286
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Fees for Appeals) (Scotland) Regulations 2025 (SSI 2025/124) reg 10, in force 9 June 2025"
+              href: https://www.legislation.gov.uk/ssi/2025/124
+      2026-04-01:
+        value: 297
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Hazardous Substances) (Scotland) Regulations 2015 (SSI 2015/181) reg 55A, as amended by SSI 2026/47 from 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2015/181/regulation/55A
+    metadata:
+      unit: currency-GBP
+      label: "Hazardous substances appeal fee, all other applications, Scotland"

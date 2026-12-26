@@ -1315,3 +1315,669 @@
     firm_fee_units__ofsted__pmi_follow_up_151_plus: [3]
   output:
     firm_fee__ofsted__pmi_follow_up_151_plus: [0]
+
+- name: ofsted.childrens_home_registration, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__childrens_home_registration: [2]
+  output:
+    # 2 x 3284 = 6,568. SI 2015/551 reg 6(1A).
+    firm_fee__ofsted__childrens_home_registration: [6568]
+
+- name: ofsted.childrens_home_registration, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__childrens_home_registration: [2]
+  output:
+    firm_fee__ofsted__childrens_home_registration: [6568]
+
+- name: ofsted.childrens_home_registration, nothing in 2023, before it starts on 2024-04-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__childrens_home_registration: [2]
+  output:
+    firm_fee__ofsted__childrens_home_registration: [0]
+
+- name: ofsted.childrens_home_registration, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__ofsted__childrens_home_registration: [2]
+  output:
+    firm_fee__ofsted__childrens_home_registration: [0]
+
+- name: ofsted.childrens_home_multi_building_registration, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__childrens_home_multi_building_registration: [1]
+  output:
+    # 1 x 4780 = 4,780. SI 2015/551 reg 6(1).
+    firm_fee__ofsted__childrens_home_multi_building_registration: [4780]
+
+- name: ofsted.childrens_home_multi_building_registration, 1 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__childrens_home_multi_building_registration: [1]
+  output:
+    firm_fee__ofsted__childrens_home_multi_building_registration: [4780]
+
+- name: ofsted.childrens_home_multi_building_registration, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__childrens_home_multi_building_registration: [1]
+  output:
+    firm_fee__ofsted__childrens_home_multi_building_registration: [0]
+
+- name: ofsted.childrens_home_multi_building_registration, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__ofsted__childrens_home_multi_building_registration: [1]
+  output:
+    firm_fee__ofsted__childrens_home_multi_building_registration: [0]
+
+- name: ofsted.childrens_home_small_registration, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__childrens_home_small_registration: [2]
+  output:
+    # 2 x 2006 = 4,012. SI 2015/551 reg 6(2).
+    firm_fee__ofsted__childrens_home_small_registration: [4012]
+
+- name: ofsted.childrens_home_small_registration, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__childrens_home_small_registration: [2]
+  output:
+    firm_fee__ofsted__childrens_home_small_registration: [4012]
+
+- name: ofsted.childrens_home_small_registration, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__childrens_home_small_registration: [2]
+  output:
+    firm_fee__ofsted__childrens_home_small_registration: [0]
+
+- name: ofsted.childrens_home_small_registration, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__ofsted__childrens_home_small_registration: [2]
+  output:
+    firm_fee__ofsted__childrens_home_small_registration: [0]
+
+- name: ofsted.residential_family_centre_registration, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__residential_family_centre_registration: [1]
+  output:
+    # 1 x 3284 = 3,284. SI 2015/551 reg 7(1).
+    firm_fee__ofsted__residential_family_centre_registration: [3284]
+
+- name: ofsted.residential_family_centre_registration, 1 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__residential_family_centre_registration: [1]
+  output:
+    firm_fee__ofsted__residential_family_centre_registration: [3284]
+
+- name: ofsted.residential_family_centre_registration, nothing in 2023, before it starts on 2024-04-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__residential_family_centre_registration: [1]
+  output:
+    firm_fee__ofsted__residential_family_centre_registration: [0]
+
+- name: ofsted.residential_family_centre_registration, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__ofsted__residential_family_centre_registration: [1]
+  output:
+    firm_fee__ofsted__residential_family_centre_registration: [0]
+
+- name: ofsted.residential_family_centre_small_registration, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__residential_family_centre_small_registration: [2]
+  output:
+    # 2 x 1674 = 3,348. SI 2015/551 reg 7(2).
+    firm_fee__ofsted__residential_family_centre_small_registration: [3348]
+
+- name: ofsted.residential_family_centre_small_registration, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__residential_family_centre_small_registration: [2]
+  output:
+    firm_fee__ofsted__residential_family_centre_small_registration: [3348]
+
+- name: ofsted.residential_family_centre_small_registration, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__residential_family_centre_small_registration: [2]
+  output:
+    firm_fee__ofsted__residential_family_centre_small_registration: [0]
+
+- name: ofsted.residential_family_centre_small_registration, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__ofsted__residential_family_centre_small_registration: [2]
+  output:
+    firm_fee__ofsted__residential_family_centre_small_registration: [0]
+
+- name: ofsted.fostering_agency_registration, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__fostering_agency_registration: [1]
+  output:
+    # 1 x 3284 = 3,284. SI 2015/551 reg 8(1).
+    firm_fee__ofsted__fostering_agency_registration: [3284]
+
+- name: ofsted.fostering_agency_registration, 1 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__fostering_agency_registration: [1]
+  output:
+    firm_fee__ofsted__fostering_agency_registration: [3284]
+
+- name: ofsted.fostering_agency_registration, nothing in 2023, before it starts on 2024-04-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__fostering_agency_registration: [1]
+  output:
+    firm_fee__ofsted__fostering_agency_registration: [0]
+
+- name: ofsted.fostering_agency_registration, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__ofsted__fostering_agency_registration: [1]
+  output:
+    firm_fee__ofsted__fostering_agency_registration: [0]
+
+- name: ofsted.adoption_support_agency_registration, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__adoption_support_agency_registration: [1]
+  output:
+    # 1 x 3284 = 3,284. SI 2015/551 reg 5(1).
+    firm_fee__ofsted__adoption_support_agency_registration: [3284]
+
+- name: ofsted.adoption_support_agency_registration, 1 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__adoption_support_agency_registration: [1]
+  output:
+    firm_fee__ofsted__adoption_support_agency_registration: [3284]
+
+- name: ofsted.adoption_support_agency_registration, nothing in 2023, before it starts on 2024-04-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__adoption_support_agency_registration: [1]
+  output:
+    firm_fee__ofsted__adoption_support_agency_registration: [0]
+
+- name: ofsted.adoption_support_agency_registration, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__ofsted__adoption_support_agency_registration: [1]
+  output:
+    firm_fee__ofsted__adoption_support_agency_registration: [0]
+
+- name: ofsted.adoption_support_agency_small_registration, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__adoption_support_agency_small_registration: [2]
+  output:
+    # 2 x 1393 = 2,786. SI 2015/551 reg 5(2).
+    firm_fee__ofsted__adoption_support_agency_small_registration: [2786]
+
+- name: ofsted.adoption_support_agency_small_registration, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__adoption_support_agency_small_registration: [2]
+  output:
+    firm_fee__ofsted__adoption_support_agency_small_registration: [2786]
+
+- name: ofsted.adoption_support_agency_small_registration, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__adoption_support_agency_small_registration: [2]
+  output:
+    firm_fee__ofsted__adoption_support_agency_small_registration: [0]
+
+- name: ofsted.adoption_support_agency_small_registration, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__ofsted__adoption_support_agency_small_registration: [2]
+  output:
+    firm_fee__ofsted__adoption_support_agency_small_registration: [0]
+
+- name: ofsted.voluntary_adoption_agency_registration, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__voluntary_adoption_agency_registration: [2]
+  output:
+    # 2 x 4068 = 8,136. SI 2015/551 reg 4.
+    firm_fee__ofsted__voluntary_adoption_agency_registration: [8136]
+
+- name: ofsted.voluntary_adoption_agency_registration, 2 units in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__voluntary_adoption_agency_registration: [2]
+  output:
+    firm_fee__ofsted__voluntary_adoption_agency_registration: [8136]
+
+- name: ofsted.voluntary_adoption_agency_registration, nothing in 2024, before it starts on 2025-04-01.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__voluntary_adoption_agency_registration: [2]
+  output:
+    firm_fee__ofsted__voluntary_adoption_agency_registration: [0]
+
+- name: ofsted.voluntary_adoption_agency_registration, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__ofsted__voluntary_adoption_agency_registration: [2]
+  output:
+    firm_fee__ofsted__voluntary_adoption_agency_registration: [0]
+
+- name: ofsted.voluntary_adoption_agency_small_registration, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__voluntary_adoption_agency_small_registration: [3]
+  output:
+    # 3 x 1393 = 4,179. SI 2015/551 reg 4.
+    firm_fee__ofsted__voluntary_adoption_agency_small_registration: [4179]
+
+- name: ofsted.voluntary_adoption_agency_small_registration, 3 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__voluntary_adoption_agency_small_registration: [3]
+  output:
+    firm_fee__ofsted__voluntary_adoption_agency_small_registration: [4179]
+
+- name: ofsted.voluntary_adoption_agency_small_registration, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__voluntary_adoption_agency_small_registration: [3]
+  output:
+    firm_fee__ofsted__voluntary_adoption_agency_small_registration: [0]
+
+- name: ofsted.voluntary_adoption_agency_small_registration, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__ofsted__voluntary_adoption_agency_small_registration: [3]
+  output:
+    firm_fee__ofsted__voluntary_adoption_agency_small_registration: [0]
+
+- name: ofsted.supported_accommodation_small_registration, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__supported_accommodation_small_registration: [2]
+  output:
+    # 2 x 4320 = 8,640. SI 2015/551 reg 9A(1).
+    firm_fee__ofsted__supported_accommodation_small_registration: [8640]
+
+- name: ofsted.supported_accommodation_small_registration, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__supported_accommodation_small_registration: [2]
+  output:
+    firm_fee__ofsted__supported_accommodation_small_registration: [8640]
+
+- name: ofsted.supported_accommodation_small_registration, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__supported_accommodation_small_registration: [2]
+  output:
+    firm_fee__ofsted__supported_accommodation_small_registration: [0]
+
+- name: ofsted.supported_accommodation_small_registration, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__ofsted__supported_accommodation_small_registration: [2]
+  output:
+    firm_fee__ofsted__supported_accommodation_small_registration: [0]
+
+- name: ofsted.supported_accommodation_large_registration, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__supported_accommodation_large_registration: [1]
+  output:
+    # 1 x 5520 = 5,520. SI 2015/551 reg 9A(2).
+    firm_fee__ofsted__supported_accommodation_large_registration: [5520]
+
+- name: ofsted.supported_accommodation_large_registration, 1 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__supported_accommodation_large_registration: [1]
+  output:
+    firm_fee__ofsted__supported_accommodation_large_registration: [5520]
+
+- name: ofsted.supported_accommodation_large_registration, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__supported_accommodation_large_registration: [1]
+  output:
+    firm_fee__ofsted__supported_accommodation_large_registration: [0]
+
+- name: ofsted.supported_accommodation_large_registration, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__ofsted__supported_accommodation_large_registration: [1]
+  output:
+    firm_fee__ofsted__supported_accommodation_large_registration: [0]
+
+- name: ofsted.variation, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__variation: [2]
+  output:
+    # 2 x 910 = 1,820. SI 2015/551 reg 12 to 16A.
+    firm_fee__ofsted__variation: [1820]
+
+- name: ofsted.variation, 2 units in 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__variation: [2]
+  output:
+    firm_fee__ofsted__variation: [1820]
+
+- name: ofsted.variation, nothing in 2022, before it starts on 2023-04-28.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__variation: [2]
+  output:
+    firm_fee__ofsted__variation: [0]
+
+- name: ofsted.variation, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__ofsted__variation: [2]
+  output:
+    firm_fee__ofsted__variation: [0]
+
+- name: ofsted.variation_small_adoption_agency, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__variation_small_adoption_agency: [2]
+  output:
+    # 2 x 821 = 1,642. SI 2015/551 reg 12(1)(b), 12(2)(b) and 13(2).
+    firm_fee__ofsted__variation_small_adoption_agency: [1642]
+
+- name: ofsted.variation_small_adoption_agency, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__variation_small_adoption_agency: [2]
+  output:
+    firm_fee__ofsted__variation_small_adoption_agency: [1642]
+
+- name: ofsted.variation_small_adoption_agency, nothing in 2023, before it starts on 2024-04-01.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__variation_small_adoption_agency: [2]
+  output:
+    firm_fee__ofsted__variation_small_adoption_agency: [0]
+
+- name: ofsted.variation_small_adoption_agency, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__ofsted__variation_small_adoption_agency: [2]
+  output:
+    firm_fee__ofsted__variation_small_adoption_agency: [0]
+
+- name: ofsted.minor_variation_childrens_home_or_fostering, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__minor_variation_childrens_home_or_fostering: [3]
+  output:
+    # 3 x 334 = 1,002. SI 2015/551 reg 14(3) and 16(2).
+    firm_fee__ofsted__minor_variation_childrens_home_or_fostering: [1002]
+
+- name: ofsted.minor_variation_childrens_home_or_fostering, 3 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__minor_variation_childrens_home_or_fostering: [3]
+  output:
+    firm_fee__ofsted__minor_variation_childrens_home_or_fostering: [1002]
+
+- name: ofsted.minor_variation_childrens_home_or_fostering, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__minor_variation_childrens_home_or_fostering: [3]
+  output:
+    firm_fee__ofsted__minor_variation_childrens_home_or_fostering: [0]
+
+- name: ofsted.minor_variation_childrens_home_or_fostering, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__ofsted__minor_variation_childrens_home_or_fostering: [3]
+  output:
+    firm_fee__ofsted__minor_variation_childrens_home_or_fostering: [0]
+
+- name: ofsted.minor_variation_supported_accommodation, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__minor_variation_supported_accommodation: [2]
+  output:
+    # 2 x 303 = 606. SI 2015/551 reg 16A(2).
+    firm_fee__ofsted__minor_variation_supported_accommodation: [606]
+
+- name: ofsted.minor_variation_supported_accommodation, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__minor_variation_supported_accommodation: [2]
+  output:
+    firm_fee__ofsted__minor_variation_supported_accommodation: [606]
+
+- name: ofsted.minor_variation_supported_accommodation, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__minor_variation_supported_accommodation: [2]
+  output:
+    firm_fee__ofsted__minor_variation_supported_accommodation: [0]
+
+- name: ofsted.minor_variation_supported_accommodation, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__ofsted__minor_variation_supported_accommodation: [2]
+  output:
+    firm_fee__ofsted__minor_variation_supported_accommodation: [0]
+
+- name: ofsted.minor_variation_residential_family_centre, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__minor_variation_residential_family_centre: [2]
+  output:
+    # 2 x 277 = 554. SI 2015/551 reg 15(3).
+    firm_fee__ofsted__minor_variation_residential_family_centre: [554]
+
+- name: ofsted.minor_variation_residential_family_centre, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__minor_variation_residential_family_centre: [2]
+  output:
+    firm_fee__ofsted__minor_variation_residential_family_centre: [554]
+
+- name: ofsted.minor_variation_residential_family_centre, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__minor_variation_residential_family_centre: [2]
+  output:
+    firm_fee__ofsted__minor_variation_residential_family_centre: [0]
+
+- name: ofsted.minor_variation_residential_family_centre, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__ofsted__minor_variation_residential_family_centre: [2]
+  output:
+    firm_fee__ofsted__minor_variation_residential_family_centre: [0]
+
+- name: ofsted.minor_variation_adoption_agency, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__minor_variation_adoption_agency: [2]
+  output:
+    # 2 x 231 = 462. SI 2015/551 reg 12(3) and 13(3).
+    firm_fee__ofsted__minor_variation_adoption_agency: [462]
+
+- name: ofsted.minor_variation_adoption_agency, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__minor_variation_adoption_agency: [2]
+  output:
+    firm_fee__ofsted__minor_variation_adoption_agency: [462]
+
+- name: ofsted.minor_variation_adoption_agency, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofsted__minor_variation_adoption_agency: [2]
+  output:
+    firm_fee__ofsted__minor_variation_adoption_agency: [0]
+
+- name: ofsted.minor_variation_adoption_agency, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__ofsted__minor_variation_adoption_agency: [2]
+  output:
+    firm_fee__ofsted__minor_variation_adoption_agency: [0]

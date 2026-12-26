@@ -299,3 +299,79 @@
     firm_fee_units__tobacco_vape_penalties__track_and_trace_third_or_later_category_d: [1]
   output:
     firm_fee__tobacco_vape_penalties__track_and_trace_third_or_later_category_d: [0]
+
+- name: tobacco_vape_penalties.ni_vape_vending_machine, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__tobacco_vape_penalties__ni_vape_vending_machine: [2]
+  output:
+    # 2 x 250 = 500. SR 2026/171 Sch entry 11.
+    firm_fee__tobacco_vape_penalties__ni_vape_vending_machine: [500]
+
+- name: tobacco_vape_penalties.ni_vape_vending_machine, nothing in 2026, before it starts on 2026-10-29.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__tobacco_vape_penalties__ni_vape_vending_machine: [2]
+  output:
+    firm_fee__tobacco_vape_penalties__ni_vape_vending_machine: [0]
+
+- name: tobacco_vape_penalties.ni_vape_vending_machine_paid_within_14_days, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__tobacco_vape_penalties__ni_vape_vending_machine_paid_within_14_days: [2]
+  output:
+    # 2 x 250 x 75% = 375. 2014 Act s.12(9).
+    firm_fee__tobacco_vape_penalties__ni_vape_vending_machine_paid_within_14_days: [375]
+
+- name: tobacco_vape_penalties.ni_vape_vending_machine_paid_within_14_days, nothing in 2026, before it starts on 2026-10-29.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__tobacco_vape_penalties__ni_vape_vending_machine_paid_within_14_days: [2]
+  output:
+    firm_fee__tobacco_vape_penalties__ni_vape_vending_machine_paid_within_14_days: [0]
+
+- name: tobacco_vape_penalties.ni_free_or_discounted_products, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__tobacco_vape_penalties__ni_free_or_discounted_products: [2]
+  output:
+    # 2 x 250 = 500. SR 2026/171 Sch entry 13.
+    firm_fee__tobacco_vape_penalties__ni_free_or_discounted_products: [500]
+
+- name: tobacco_vape_penalties.ni_free_or_discounted_products, nothing in 2026, before it starts on 2026-10-29.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__tobacco_vape_penalties__ni_free_or_discounted_products: [2]
+  output:
+    firm_fee__tobacco_vape_penalties__ni_free_or_discounted_products: [0]
+
+- name: tobacco_vape_penalties.ni_free_or_discounted_products_paid_within_14_days, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__tobacco_vape_penalties__ni_free_or_discounted_products_paid_within_14_days: [2]
+  output:
+    # 2 x 250 x 75% = 375. 2014 Act s.12(9).
+    firm_fee__tobacco_vape_penalties__ni_free_or_discounted_products_paid_within_14_days: [375]
+
+- name: tobacco_vape_penalties.ni_free_or_discounted_products_paid_within_14_days, nothing in 2026, before it starts on 2026-10-29.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__tobacco_vape_penalties__ni_free_or_discounted_products_paid_within_14_days: [2]
+  output:
+    firm_fee__tobacco_vape_penalties__ni_free_or_discounted_products_paid_within_14_days: [0]
