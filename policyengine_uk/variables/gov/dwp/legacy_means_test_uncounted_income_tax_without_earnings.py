@@ -24,8 +24,12 @@ def _excluded_tax(person, period):
     # An uncounted benefit can end a couple's Marriage Allowance election,
     # which raises one partner's tax and lowers the other's. Keep both signs.
     has_uncounted_benefit = add(person, period, list(TAXED_BUT_NOT_COUNTED_BENEFITS))
+    # A supplied deduction can exceed the tax due. Never let that excess
+    # increase the household's deduction beyond its entire liability.
     return where(
-        person.household.any(has_uncounted_benefit != 0), excluded, max_(0, excluded)
+        person.household.any(has_uncounted_benefit != 0),
+        where(person.household.sum(excluded) < 0, 0, excluded),
+        max_(0, excluded),
     )
 
 
@@ -55,7 +59,8 @@ class legacy_means_test_uncounted_income_tax_without_earnings(Variable):
         "or trade, subtract any supplied legacy_means_test_income_tax from "
         "actual pre-charge tax, even if that tax is also supplied. Otherwise "
         "calculate both taxes without wages or trade. Only their difference, "
-        "floored at nil unless the household has one of those two supplements, "
+        "floored at nil for the household when a supplement is paid and "
+        "otherwise for each person, "
         "is excluded from actual tax. A supplied "
         "earnings assessment does not change that difference. "
         "Income Support, Housing Benefit, Pension "

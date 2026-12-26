@@ -570,6 +570,24 @@ def test_supplied_tax_keeps_its_amount_less_the_tax_on_the_supplement():
     assert tax == pytest.approx(2_000 - 577.20 * 0.20, abs=0.02)
 
 
+@pytest.mark.parametrize("tax, counted", [(0, 2_000), (100, 50), (100, 100)])
+def test_excluded_tax_cannot_be_negative(tax, counted):
+    sim = carer(
+        2022,
+        age=76,
+        state_pension=3_000,
+        dividend_income=5_000,
+        income_tax_before_winter_fuel_payment_charge=tax,
+        legacy_means_test_income_tax=counted,
+    )
+    # Single guarantee plus carer addition, less State Pension and the
+    # balance of Carer's Allowance after the State Pension overlap.
+    before_tax = (182.60 + 38.85 - 69.70) * 52
+    assert sim.calculate("pension_credit", 2022)[0] == pytest.approx(
+        before_tax + min(tax, counted), abs=0.01
+    )
+
+
 def test_non_dependant_income_bands_count_the_supplement():
     # HB Regs 2006 reg 74(9) and SSI 2021/249 reg 90(9) list what these bands
     # leave out, and this supplement isn't on either list.
