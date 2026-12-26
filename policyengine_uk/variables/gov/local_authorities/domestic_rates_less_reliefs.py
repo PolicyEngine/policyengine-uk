@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.variables.gov.local_authorities.housing_benefit_rate_rebate import (
+    reported_rate_rebate,
+)
 from policyengine_uk.variables.gov.local_authorities.universal_credit_rate_relief_above_report import (
     reported_rates_support,
 )
@@ -17,7 +21,8 @@ class domestic_rates_less_reliefs(Variable):
         "household_benefits already counts it, so only the part of the relief "
         "above each family's own report comes off "
         "(universal_credit_rate_relief_above_report). Explicit Housing Benefit "
-        "rate rebates also reduce the bill. Unreported rebates and the older "
+        "rate rebates reduce the bill only to the extent not already paid "
+        "as supplied Housing Benefit. Unreported rebates and the older "
         "low-income rate relief are not calculated (SR 2007/203 and "
         "2007/204). The cap on a home's capital value (£400,000 from 1 April "
         "2009, SR 2009/77) isn't applied either: the model holds the bill, "
@@ -49,4 +54,14 @@ class domestic_rates_less_reliefs(Variable):
             household, period, ["domestic_rates_support_removed"]
         )
         unsupported = max_(bill - reported, 0)
+        # The full rebate reduces the base for Lone Pensioner Allowance.
+        # Credit only the part not already paid in this family's income.
+        benunit = household.simulation.populations["benunit"]
+        benefit = benunit("housing_benefit", period)
+        if is_supplied_input(benunit, "housing_benefit", period, benefit):
+            paid = min_(max_(benefit, 0), reported_rate_rebate(benunit, period))
+            once = (benunit.members_position == 0) * benunit.project(paid)
+            credited = household.sum(once)
+            reliefs = max_(0, reliefs - credited)
+            unsupported = max_(0, unsupported - credited)
         return bill - min_(reliefs, unsupported)

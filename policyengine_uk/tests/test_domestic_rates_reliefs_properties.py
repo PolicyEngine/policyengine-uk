@@ -571,3 +571,32 @@ def test_rate_relief_uses_supplied_uc(reported):
     np.testing.assert_allclose(
         sim.calculate("domestic_rates_payable", 2025), [1200, 0, 150], atol=0.01
     )
+
+
+@pytest.mark.parametrize("reported", [False, True])
+def test_supplied_housing_benefit_counts_rebate_once(reported):
+    inputs = on_universal_credit(
+        2025, [dict(ages=[80, 78]), dict(ages=[50], earnings=9000), dict(ages=[35, 6])]
+    )
+    for i, home in enumerate(inputs["households"].values()):
+        home["tv_licence"] = {2025: 0}
+        home["winter_fuel_allowance"] = {2025: 0}
+        person = inputs["people"][f"p{i}_0"]
+        person["housing_benefit_reported"] = {2025: 360}
+        person["housing_benefit_report_is_rate_rebate_only"] = {2025: True}
+        if not reported:
+            inputs["benunits"][f"b{i}"]["housing_benefit"] = {2025: 360}
+    inputs["people"]["p0_0"]["state_pension_reported"] = {2025: 9000}
+    inputs["people"]["p2_0"]["universal_credit_reported"] = {2025: 5000}
+    sim = Simulation(situation=inputs, reform=REPORTED_BENEFITS if reported else None)
+    income = sim.calculate("household_net_income", 2025)
+    if reported:
+        np.testing.assert_allclose(income, [8160, 8160, 4160], atol=0.01)
+    else:
+        # The same supplied award already pays the rebate as income.
+        for person in inputs["people"].values():
+            person["housing_benefit_report_is_rate_rebate_only"] = {2025: False}
+        ordinary = Simulation(situation=inputs)
+        np.testing.assert_allclose(
+            income, ordinary.calculate("household_net_income", 2025), atol=0.01
+        )
