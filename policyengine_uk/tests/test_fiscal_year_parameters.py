@@ -591,3 +591,99 @@ def test_future_1436_last_complete_gregorian_fiscal_interval_has_a_hand_oracle()
     assert fiscal_year_average(root.gov.future, 9998) == pytest.approx(
         (178 * 200 + 187 * 300) / 365
     )
+
+
+def _october_parameter(values):
+    from policyengine_core.parameters import ParameterNode
+    from policyengine_uk.utils.parameters import convert_to_fiscal_year_parameters
+
+    leaf = {"metadata": {"read_on_6_october": True}, "values": values}
+    root = ParameterNode("", data={"gov": {"wage": leaf}})
+    convert_to_fiscal_year_parameters(root.gov)
+    return root.gov.wage
+
+
+def test_an_october_reading_follows_a_change_after_the_yearly_records():
+    wage = _october_parameter(
+        {"2010-01-01": 12, "2050-07-01": 15, "2051-01-01": 12, "9998-07-01": 20}
+    )
+    for day, value in {
+        "2049-12-31": 12,
+        "2050-01-01": 12,
+        "2050-10-05": 12,
+        "2050-10-06": 15,
+        "2050-12-31": 15,
+        "2051-01-01": 12,
+        "9998-10-05": 12,
+        "9998-10-06": 20,
+        "9999-01-01": 20,
+    }.items():
+        assert wage(day) == value, day
+
+
+def test_an_october_reading_keeps_the_last_supported_year():
+    with pytest.raises(ValueError, match="beyond the supported Gregorian year"):
+        _october_parameter({"2010-01-01": 12, "9999-07-01": 15})
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_drawn_sparse_histories_are_read_on_30_april_and_6_october(seed):
+    """Up to 12 changes, on days next to a boundary or drawn, from 2015 to 2110."""
+    import datetime
+    import random
+
+    draw = random.Random(seed)
+    values = {"2010-01-01": 0}
+    for number in range(1, draw.randrange(2, 13)):
+        year = draw.randrange(2015, 2111)
+        near = ("01-01", "04-06", "04-30", "05-01", "10-05", "10-06", "10-07")
+        month_day = draw.choice([*near, "12-31", "07-01"])
+        if draw.random() < 0.4:
+            day = datetime.date(year, 1, 1) + datetime.timedelta(draw.randrange(365))
+            month_day = day.isoformat()[5:]
+        values[f"{year}-{month_day}"] = number
+
+    def stated(day):
+        return values[max(start for start in values if start <= day)]
+
+    wage = _october_parameter(values)
+    for year in range(2015, 2115):
+        april, october = stated(f"{year}-04-30"), stated(f"{year}-10-06")
+        for day in ("01-01", "02-01", "04-30", "10-05"):
+            assert wage(f"{year}-{day}") == april, (values, year, day)
+        for day in ("10-06", "11-15", "12-31"):
+            assert wage(f"{year}-{day}") == october, (values, year, day)
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_drawn_overrides_move_an_october_reading_only_by_january_or_october(seed):
+    """Keys for single days, months and longer spans, laid on in turn."""
+    import random
+
+    from policyengine_core.periods import instant
+    from policyengine_uk.utils.parameters import value_on_6_october
+
+    draw = random.Random(seed)
+    # 2016 has a change on 1 October; 2017 has none; 2060 has one in July.
+    history = {"2010-01-01": 1, "2016-10-01": 2, "2017-04-01": 3, "2060-07-01": 4}
+    yearly = {2016: 1, 2017: 3, 2060: 3}
+    october = {2016: 2, 2017: 3, 2060: 4}
+    for _ in range(30):
+        wage = _october_parameter(history)
+        year = draw.choice(list(yearly))
+        january_now, october_now = yearly[year], october[year]
+        for value in range(10, 10 + draw.randrange(5)):
+            first, last = sorted(draw.choices(range(1, 13), k=2))
+            if draw.random() < 0.5:
+                last = first
+            start = f"{year}-{first:02d}-01"
+            stop = f"{year}-{last:02d}-{'01' if draw.random() < 0.3 else '28'}"
+            wage.update(start=instant(start), stop=instant(stop), value=value)
+            if start <= f"{year}-01-01" <= stop:
+                january_now = value
+            if start <= f"{year}-10-06" <= stop:
+                october_now = value
+        only_january = january_now != yearly[year] and october_now == october[year]
+        expected = january_now if only_january else october_now
+        for parameter in (wage, wage.clone()):
+            assert value_on_6_october(parameter, year) == expected
