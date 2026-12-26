@@ -25,6 +25,7 @@ import numpy as np
 from policyengine_core.model_api import MONTHS_IN_YEAR
 
 from policyengine_uk.utils.dates import add_months_to_yyyymmdd, birth_day, term_starts
+from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
 
 
@@ -35,6 +36,70 @@ LEGACY_CHILDCARE_INPUTS = (
     "targeted_childcare_entitlement",
     "extended_childcare_entitlement_total_per_child",
 )
+
+
+def critical_worker_income(person, period, parameters):
+    """Adjusted net income and the part earned through extra work, in pence."""
+
+    def pence(name):
+        held = person(name, period)
+        amount = whole_pence(held)
+        entries = getattr(person.simulation, "_childcare_pennies", {}).get(
+            (name, period)
+        )
+        if entries and is_supplied_input(person, name, period, held):
+            for row, value in entries.items():
+                if held[row] == np.float32(value):
+                    amount[row] = round(value * 100)
+        return amount
+
+    extra = pence("coronavirus_critical_worker_extra_income")
+    if period.start.year != 2020 or not (extra > 0).any():
+        return np.zeros_like(extra), np.zeros_like(extra)
+
+    pay = pence("employment_income")
+    earnings = np.maximum(pay, 0) + np.maximum(pence("self_employment_income"), 0)
+    extra = np.where((extra > 0) & (earnings >= extra), extra, 0)
+
+    def supplied(name):
+        return is_supplied_input(person, name, period, person(name, period))
+
+    # Follow ITA 2007 ss 23 and 58, respecting supplied intermediate totals.
+    if supplied("adjusted_net_income"):
+        return pence("adjusted_net_income"), extra
+    if supplied("net_income"):
+        net = pence("net_income")
+    else:
+        before_loss = "net_income_before_trade_loss_relief"
+        if supplied(before_loss):
+            gross = pence(before_loss)
+        else:
+            components = parameters(
+                period
+            ).gov.hmrc.income_tax.adjusted_net_income_components
+            gross = sum(pence(name) for name in components)
+            if "taxable_pension_income" in components and not supplied(
+                "taxable_pension_income"
+            ):
+                gross += pence("private_pension_income") - pence(
+                    "taxable_pension_income"
+                )
+            # Preserve pennies from pay before taxable earnings are stored.
+            if "taxable_employment_income" in components and not supplied(
+                "taxable_employment_income"
+            ):
+                taxable = np.maximum(
+                    0,
+                    pay
+                    + pence("employment_benefits")
+                    + pence("benefits_in_kind")
+                    - pence("employment_deductions"),
+                )
+                gross += taxable - pence("taxable_employment_income")
+        net = np.maximum(0, gross - pence("trade_loss_relief_against_general_income"))
+    return net - pence("gift_aid_grossed_up") - pence(
+        "pension_contributions_relief"
+    ), extra
 
 
 def childcare_parents(person, period, scheme):

@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.childcare import term_parameter_instants
-from policyengine_uk.utils.single_precision import exact_amount
+from policyengine_uk.utils.childcare import critical_worker_income
 
 
 class extended_childcare_entitlement_critical_worker_income_exception(Variable):
@@ -26,15 +26,10 @@ class extended_childcare_entitlement_critical_worker_income_exception(Variable):
             ).gov.dfe.extended_childcare_entitlement.income.critical_worker_limit
             for instant in term_parameter_instants(period.start.year)
         )
-        income = person("adjusted_net_income", period)
-        extra = exact_amount(
-            max_(person("coronavirus_critical_worker_extra_income", period), 0)
-        )
-        # The excess is mainly the extra income if it is under twice as much.
-        # Rounded as income is stored, so that exactly half is not mainly.
-        limit_plus_twice_extra = (limit + 2 * extra).astype(np.float32)
+        income, extra = critical_worker_income(person, period, parameters)
+        excess = income - limit * 100
         return (
-            (income > limit)
-            & (income <= critical_worker_limit)
-            & (income < limit_plus_twice_extra)
+            (excess > 0)
+            & (income <= critical_worker_limit * 100)
+            & (excess < 2 * extra)
         )

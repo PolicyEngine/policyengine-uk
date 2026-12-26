@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.single_precision import exact_amount
+from policyengine_uk.utils.childcare import critical_worker_income
 
 
 class tax_free_childcare_critical_worker_income_exception(Variable):
@@ -19,15 +19,10 @@ class tax_free_childcare_critical_worker_income_exception(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.hmrc.tax_free_childcare.income
-        income = person("adjusted_net_income", period)
-        extra = exact_amount(
-            max_(person("coronavirus_critical_worker_extra_income", period), 0)
-        )
-        # Rounded as income is stored, so that income without the extra of
-        # exactly the limit is within it.
-        limit_plus_extra = (p.income_limit + extra).astype(np.float32)
+        income, extra = critical_worker_income(person, period, parameters)
+        excess = income - p.income_limit * 100
         return (
-            (income > p.income_limit)
-            & (income <= p.critical_worker_income_limit)
-            & (income <= limit_plus_extra)
+            (excess > 0)
+            & (income <= p.critical_worker_income_limit * 100)
+            & (excess <= extra)
         )
