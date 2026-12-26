@@ -216,6 +216,7 @@ def foster_family_meets_conditions(
     p = parameters(period).gov.dfe.extended_childcare_entitlement
     adult = person("is_claimant_or_partner", period)
     within_limit = expected_foster_income(person, period) <= p.income.limit
+    current = person("foster_parent_work_agreed_for_free_hours", period)
     on_parental_leave = person(
         "tax_free_childcare_qualifying_temporary_absence", period
     )
@@ -245,7 +246,7 @@ def foster_family_meets_conditions(
     ) & (within_limit | (not p.exemption.income_limit_applies))
 
     def all_meet(works):
-        works = works & within_limit
+        works = works & current & within_limit
         # Regs 14(3) and 15(3), or beside someone who meets them, regs 14(4)
         # and 15(4): foster parents can use either, like any parent.
         counts = works & np.logical_not(excluded)

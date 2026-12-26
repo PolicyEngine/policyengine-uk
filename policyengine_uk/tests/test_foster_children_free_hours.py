@@ -529,3 +529,26 @@ def test_projected_pay_limit_without_income_override(pay, eligible):
     assert award(2031, [adult(pay, FOSTER_PARENT), child]) == [
         [0, 4272.44 if eligible else 0]
     ]
+
+
+@pytest.mark.parametrize(
+    "carer,partner,child,full",
+    [
+        (adult(0, FOSTER_PARENT, {"hours_worked": 100}), None, 20300615, 15564.35),
+        (adult(1000, FOSTER_PARENT), None, 20300615, 15564.35),
+        (adult(30000, FOSTER_PARENT), adult(30000), 20301115, 10376.23),
+    ],
+)
+def test_current_paid_work_for_foster_hours(carer, partner, child, full):
+    foster = {**FOSTERED, "age": int(child == 20300615), "date_of_birth": child}
+    adults = [carer, partner] if partner else [carer]
+    families = [
+        [
+            *adults[:-1],
+            {**adults[-1], "foster_parent_work_agreed_for_free_hours": current},
+            foster,
+        ]
+        for current in (False, True)
+    ]
+    families.append([*adults, foster])
+    assert [row[-1] for row in award(2031, *families)] == [0, full, full]
