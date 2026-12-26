@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.uc_income_tax import uc_income_tax_on_earnings_slice
+from policyengine_uk.utils.uc_income_tax import (
+    tax_on_trade_from_withdrawn_allowance,
+    uc_income_tax_on_earnings_slice,
+)
 
 
 class uc_income_tax_on_earnings(Variable):
@@ -32,4 +35,6 @@ class uc_income_tax_on_earnings(Variable):
     ]
 
     def formula(person, period, parameters):
-        return uc_income_tax_on_earnings_slice(person, period, parameters)
+        return uc_income_tax_on_earnings_slice(
+            person, period, parameters
+        ) + tax_on_trade_from_withdrawn_allowance(person, period, parameters)
