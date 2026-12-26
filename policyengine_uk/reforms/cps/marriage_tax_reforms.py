@@ -407,10 +407,10 @@ def create_marriage_neutral_income_tax_reform(
             elects = cps_income_split_choice(person, period)
             if not elects.any():
                 return income
-            # The standard formula already removes the pension add-back.
-            return where(
-                elects, income - non_pension_reliefs_at_step_3(person, period), income
-            )
+            # The standard formula already removes pension relief and the
+            # investment gift restored by pool. Only these add-backs remain.
+            remaining = add(person, period, ["other_deductions", "covenanted_payments"])
+            return where(elects, income - remaining, income)
 
     class cps_split_allowance_adjustment(Variable):
         label = "Adjustment for allocation of deductions on split income"
