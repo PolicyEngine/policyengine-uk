@@ -136,9 +136,11 @@ _SCOTTISH_CTR = system.parameters(
     str(YEAR)
 ).gov.local_authorities.scotland.council_tax_reduction
 SCOTTISH_CARER_PREMIUM = _SCOTTISH_CTR.working_age.adult_premiums.carer_premium * WEEKS
-# The income tax Housing Benefit deducts: the liability before the winter fuel
-# payment charge.
+# Liability before the winter fuel payment charge and before excluding
+# tax on income that Housing Benefit disregards.
 INCOME_TAX = "income_tax_before_winter_fuel_payment_charge"
+# The income tax Housing Benefit deducts.
+HB_TAX = "legacy_means_test_deducted_income_tax"
 # The income tax and National Insurance Council Tax Reduction income deducts.
 CTR_TAX = "council_tax_reduction_tax_deduction"
 PROPERTY_SETTINGS = settings(
@@ -196,6 +198,7 @@ PERSON_VARIABLES = [
     "carer_support_payment_pre_overlap",
     "scottish_carer_supplement",
     INCOME_TAX,
+    HB_TAX,
     "national_insurance",
 ]
 CLAIMS = (True, False)
@@ -588,11 +591,10 @@ def test_council_tax_reduction_and_housing_benefit_assess_the_same_carer_income(
             + g["housing_benefit_applicable_income_childcare_element"][i]
             - g["housing_benefit_tariff_income"][i]
         )
-        # Housing Benefit deducts the whole liability; Council Tax Reduction
-        # the tax and National Insurance its scheme allows.
-        tax_only_hb_deducts = (
-            g[INCOME_TAX][i] + g["national_insurance"][i] - g[CTR_TAX][i]
-        )
+        # Housing Benefit deducts the liability less the tax on the Scottish
+        # Carer Supplement, which it doesn't count; Council Tax Reduction the
+        # tax and National Insurance its scheme allows.
+        tax_only_hb_deducts = g[HB_TAX][i] + g["national_insurance"][i] - g[CTR_TAX][i]
         ctr_after_hb_tax = ctr_income - tax_only_hb_deducts
         assert np.allclose(
             hb_before_adjustments[compared], ctr_after_hb_tax[compared], atol=0.05

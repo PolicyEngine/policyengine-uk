@@ -3,6 +3,7 @@ from policyengine_uk.utils.income_tax import (
     first_extended_scottish_threshold,
     supplied_tax_input,
 )
+from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 from policyengine_uk.utils.part_2_tax import calculated_tax
 from policyengine_uk.utils.pensions import pension_contributions_relief_amount
 from policyengine_uk.utils.supplied_inputs import set_model_value
@@ -198,6 +199,11 @@ def _tax_on_other_counted_income(
     counted = {
         name: taxable[name] for name in COUNTED_TAXABLE_INCOME if name in taxable
     }
+    if "taxable_social_security_income" in counted:
+        # Neither test counts the Scottish carers' two supplements.
+        counted["taxable_social_security_income"] = counted[
+            "taxable_social_security_income"
+        ] - add(person, period, list(TAXED_BUT_NOT_COUNTED_BENEFITS))
     # The tests leave out miscellaneous receipts matched to Part 2 capital. The
     # trading allowance then comes off the receipts that are left.
     counted["taxable_miscellaneous_income"] = person(
@@ -393,7 +399,7 @@ def legacy_applicable_income_tax(
     (_tax_on_other_counted_income).
     ``counted_income_changes`` returns a scheme's changes to that income, by
     taxable income variable. Housing Benefit passes one for Part 2 capital
-    income, rent from non-dependants and the Scottish Carer Supplement.
+    income and rent from non-dependants.
     """
     person = benunit.members
     members = person("is_claimant_or_partner", period)
@@ -469,8 +475,10 @@ def person_net_earnings(
 
     The fallback tax-attribution approximation uses earnings' share of an
     explicit raw income base including statutory pay, before losses, and tax
-    before the Winter Fuel Payment charge. This is independent of the income
-    tax definition of total_income and its component list. Benefits in kind
+    before the Winter Fuel Payment charge. The two supplements for carers in
+    Scotland, which no test counts, and the tax they add are left out of both.
+    This is independent of the income tax definition of total_income and its
+    component list. Benefits in kind
     are not earnings (reg 35(2)(a)), but PAYE collects the tax on them from
     the employment's pay, so they count with earnings in that share and in
     the base, though not in the earnings themselves. Housing Benefit
@@ -515,8 +523,10 @@ def person_net_earnings(
     )
     # Benefits in kind are taxed with the pay but are not earnings.
     benefits_in_kind = person("benefits_in_kind", period)
-    income_before_losses = income_before_losses + benefits_in_kind
     taxed_with_earnings = earnings + benefits_in_kind
+    # Leave out the two supplements that no test counts.
+    uncounted = add(person, period, list(TAXED_BUT_NOT_COUNTED_BENEFITS))
+    income_before_losses = max_(income_before_losses + benefits_in_kind - uncounted, 0)
     earnings_share = np.divide(
         taxed_with_earnings,
         income_before_losses,
@@ -526,6 +536,14 @@ def person_net_earnings(
     # Tax before the winter fuel payment charge: the charge recovers a
     # payment and is not deducted from earnings.
     tax = person("income_tax_before_winter_fuel_payment_charge", period)
+    household = person.household
+    supplement_beside_pay = household.any(uncounted != 0) & household.any(
+        taxed_with_earnings > 0
+    )
+    if supplement_beside_pay.any():
+        # And the tax they add. Supplied tax keeps its amount, less that.
+        added = person("legacy_means_test_uncounted_benefit_income_tax", period)
+        tax = where(supplement_beside_pay, max_(0, tax - added), tax)
     income_tax = tax * min_(earnings_share, 1)
     if use_reported_employment_tax:
         reported, use_report = _legacy_payroll_report(
