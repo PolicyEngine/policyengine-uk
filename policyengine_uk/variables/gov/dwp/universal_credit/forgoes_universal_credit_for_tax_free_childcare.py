@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.scottish_child_payment import annual_scottish_child_payment
+from policyengine_uk.programs import budget_programs, budget_variables_in_effect
+from policyengine_uk.utils.household_subset import household_subset
 from policyengine_uk.variables.gov.hmrc.tax_free_childcare._top_up import (
     UNIVERSAL_CREDIT_AWARDS,
 )
@@ -17,6 +18,49 @@ LEGACY_AWARDS = (
     "income_support_reported",
     "jsa_income_reported",
 )
+# Benefits that household_benefits counts but the comparison leaves out: the
+# top-up, which is added for the family that is deciding, and public services,
+# which no claim changes and which are shared out over the whole population.
+NOT_COMPARED = {"tax_free_childcare"} | {
+    term.variable for term in budget_programs() if term.kind == "public_service"
+}
+
+
+def benefits_less_income_tax(homes, name, period, parameters, forgoes):
+    """Each home's benefits other than Tax-Free Childcare, less its income tax
+    (for the winter fuel payment charge), when the families where ``forgoes``
+    is true take no Universal Credit and the others claim it.
+
+    It is worked out in a branch of ``homes`` (utils.household_subset) with
+    that choice as its input, so nothing in it waits on the choice being made.
+    Debts are owed on either choice, so no deductions come out of the award.
+    """
+    simulation = homes.simulation
+    while name in simulation.branches or name == simulation.branch_name:
+        name += "_"
+    branch = simulation.get_branch(name)
+    try:
+        benunit = branch.populations["benunit"]
+        choice = benunit.any(homes.take(forgoes))
+        branch.set_input(
+            "forgoes_universal_credit_for_tax_free_childcare", period, choice
+        )
+        branch.set_input(
+            "uc_award_carries_deductions", period, np.zeros(benunit.count, dtype=bool)
+        )
+        household = branch.populations["household"]
+        benefits = [
+            benefit
+            for benefit in budget_variables_in_effect("benefit", parameters(period))
+            if benefit not in NOT_COMPARED
+        ]
+        # In double precision, so that a sum of many amounts keeps its pennies.
+        total = -np.asarray(add(household, period, ["income_tax"]), dtype=np.float64)
+        for benefit in benefits:
+            total = total + add(household, period, [benefit])
+        return homes.expand(household.project(total))
+    finally:
+        del simulation.branches[name]
 
 
 class forgoes_universal_credit_for_tax_free_childcare(Variable):
@@ -25,16 +69,20 @@ class forgoes_universal_credit_for_tax_free_childcare(Variable):
     label = "Forgoes Universal Credit for Tax-Free Childcare"
     documentation = (
         "Whether a family that would claim Universal Credit takes Tax-Free "
-        "Childcare instead, because the top-up it would get "
-        "(tax_free_childcare_without_universal_credit) is worth more than "
-        "what the claim brings: its award before the benefit cap and "
-        "deductions, and in Scotland the Scottish Child Payment the award "
-        "qualifies its children for. Universal Credit is paid only on a "
+        "Childcare instead. It does if the top-up it would get "
+        "(tax_free_childcare_without_universal_credit) is worth more than its "
+        "award, and also leaves its household with more than the claim does "
+        "once everything else that the choice changes in household net income "
+        "is counted: the Scottish Child Payment, the means-tested Cost of "
+        "Living Payments, Winter Heating Payment and other benefits that an "
+        "award brings, and the Childcare Grant that a declaration for "
+        "Tax-Free Childcare takes away. Universal Credit is paid only on a "
         "claim, and any award ends Tax-Free Childcare, so a family better "
         "off with the top-up does not claim. The award is taken before "
-        "deductions, which repay debts the family owes either way, and "
-        "before the benefit cap, which spares the earnings the Tax-Free "
-        "Childcare work condition requires. A family with a legacy award a "
+        "deductions, which repay debts the family owes either way. The Warm "
+        "Home Discount is outside household net income, so it is not counted. "
+        "Families of one household that have the choice make it one after "
+        "another. A family with a legacy award a "
         "claim would end keeps its claim. A family that forgoes the award "
         "gets none (universal_credit_pre_benefit_cap); "
         "claims_universal_credit, which other rules read, is unchanged."
@@ -48,36 +96,53 @@ class forgoes_universal_credit_for_tax_free_childcare(Variable):
 
     def formula(benunit, period, parameters):
         p = parameters(period).gov.hmrc.tax_free_childcare
+        forgoes = np.zeros(benunit.count, dtype=bool)
         if not any(
             program in UNIVERSAL_CREDIT_AWARDS for program in p.disqualifying_benefits
         ):
             # Universal Credit no longer ends Tax-Free Childcare.
-            return np.zeros(benunit.count, dtype=bool)
+            return forgoes
         award = benunit("uc_maximum_amount", period) - benunit(
             "uc_income_reduction", period
         )
-        # Any award qualifies the family for Scottish Child Payment
-        # (is_scp_eligible). A family that could forgo has no other
-        # qualifying benefit: the rest are legacy awards, which keep the
-        # claim, or Pension Credit, which rules Universal Credit out. So the
-        # claim brings the family's whole payment. It is built from the
-        # payment's own conditions, since scottish_child_payment reads
-        # universal_credit.
-        scp = parameters(period).gov.social_security_scotland.scottish_child_payment
         person = benunit.members
-        in_scotland = person.household("country", period).decode_to_str() == "SCOTLAND"
-        scp_from_claim = (
-            benunit.sum(
-                annual_scottish_child_payment(scp, person("age", period))
-                * in_scotland
-                * person("is_scp_eligible_child", period)
-                * person("would_claim_scp", period)
-            )
-            * scp.qualifying_benefits.universal_credit
-        )
         top_up = add(benunit, period, ["tax_free_childcare_without_universal_credit"])
         esa_payable = person("esa_income_payable_share", period) > 0
         esa_award = benunit.sum(person("esa_income_reported", period) * esa_payable)
         legacy = (add(benunit, period, LEGACY_AWARDS) > 0) | (esa_award > 0)
         keeps_no_legacy_award = ~legacy | benunit("legacy_benefits_closed", period)
-        return keeps_no_legacy_award & (award > 0) & (top_up > award + scp_from_claim)
+        # Only these families have a choice to weigh.
+        undecided = (
+            benunit("claims_universal_credit", period)
+            & keeps_no_legacy_award
+            & (award > 0)
+            & (top_up > award)
+        )
+        home = benunit.value_from_first_person(person.household.members_entity_id)
+        while undecided.any():
+            # One family in each home decides at a time, with the others' choice
+            # held: some payments are the home's, not a family's.
+            waiting = np.flatnonzero(undecided)
+            _, first = np.unique(home[waiting], return_index=True)
+            deciding = np.zeros(benunit.count, dtype=bool)
+            deciding[waiting[first]] = True
+            with household_subset(
+                benunit.simulation,
+                "universal_credit_or_tax_free_childcare",
+                benunit.project(deciding),
+            ) as homes:
+                with_claim, without_claim = (
+                    benunit.value_from_first_person(
+                        benefits_less_income_tax(
+                            homes, name, period, parameters, benunit.project(choice)
+                        )
+                    )
+                    for name, choice in (
+                        ("claims_universal_credit_award", forgoes),
+                        ("takes_tax_free_childcare", forgoes | deciding),
+                    )
+                )
+            gain = np.round(top_up + without_claim - with_claim, 2)
+            forgoes = forgoes | (deciding & (gain > 0))
+            undecided = undecided & ~deciding
+        return forgoes
