@@ -362,7 +362,7 @@ closed_loop:
         - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
           href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer
 late_registration:
-  description: "Packaging registration late fee: £386. Packaging producer registration fee for the 2027 registration year (a calendar year), so dated 1 January 2027; the 2026 fees are not coded. No later fee is published, so it carries forward (carried forward, not a forecast)."
+  description: "Packaging registration late fee: £386. Packaging producer registration fee for the 2027 registration year (a calendar year), so dated 1 January 2027; the 2026 fees are not coded. No later fee is published, so it carries forward (carried forward, not a forecast). The agency may waive or reduce it if it is significantly disproportionate to its costs in a particular case (SI 2024/1332 Sch 1 para 7)."
   metadata:
     label: "Packaging registration late fee"
     fee:
@@ -394,6 +394,8 @@ late_registration:
         value: 386
         metadata:
           reference:
+            - title: "Producer Responsibility Obligations (Packaging and Packaging Waste) Regulations 2024 (SI 2024/1332) Sch 1 para 2(2) and para 7"
+              href: https://www.legislation.gov.uk/uksi/2024/1332/schedule/1
             - title: "GOV.UK, extended producer responsibility for packaging: register and pay the fee"
               href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
             - title: "GOV.UK, EPR for packaging: what you must do as a small producer"

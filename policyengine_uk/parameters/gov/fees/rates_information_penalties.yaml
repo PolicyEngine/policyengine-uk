@@ -7,7 +7,7 @@ metadata:
 # and a share of rateable value) and the Non-Domestic Rating Act 2023 penalties (not in force,
 # maxima).
 wales_change_of_circumstances:
-  description: "Non-domestic rates, Wales: penalty for not telling the billing authority within 60 days of a change in who is the ratepayer or in whether the property is occupied: £500 (WSI 2026/15 reg 4(3)), from 1 April 2026. The council may impose it and may reduce or remit it on review (reg 6(4)). The ratepayer, a business, is liable. Only the original text is published. Carried forward, not a forecast."
+  description: "Non-domestic rates, Wales: penalty for not telling the billing authority within 60 days of a change in who is the ratepayer or in whether the property is occupied: £500 (WSI 2026/15 reg 4(3)), from 1 April 2026. The council may impose it and may reduce or remit it on review (reg 6(4)). The ratepayer, a business, is liable. Only the original text is published. Enter only penalties charged in full. Carried forward, not a forecast."
   metadata:
     label: "Non-domestic rates change of circumstances penalty, Wales"
     fee:
@@ -238,7 +238,7 @@ scotland_assessor_notice_not_on_roll_56_days:
       unit: currency-GBP
       label: "Assessor information notice further penalty after 56 days, property not on the roll, Scotland"
 scotland_council_notice_s27_1:
-  description: "Non-domestic rates, Scotland: penalty for not complying with a local authority information notice under s.27(1): £95 (asp 4 s.33(2)(b)(i)). The ratepayer or person given the notice, a business, is liable; the authority may mitigate or remit (s.33(4)). Carried forward, not a forecast."
+  description: "Non-domestic rates, Scotland: penalty for not complying with a local authority information notice under s.27(1): £95 (asp 4 s.33(2)(b)(i)). The ratepayer or person given the notice, a business, is liable; the authority may mitigate or remit (s.33(4)). On appeal the First-tier Tribunal may mitigate or remit it if the penalty is excessive (s.34(4)). Enter only penalties charged in full. Carried forward, not a forecast."
   metadata:
     label: "Council rating information notice penalty under s.27(1), Scotland"
     fee:
@@ -271,7 +271,7 @@ scotland_council_notice_s27_1:
       unit: currency-GBP
       label: "Council rating information notice penalty under s.27(1), Scotland"
 scotland_council_notice_s27_3:
-  description: "Non-domestic rates, Scotland: penalty for not complying with a local authority information notice under s.27(3): £370 (asp 4 s.33(2)(b)(ii)). The ratepayer or person given the notice, a business, is liable; the authority may mitigate or remit (s.33(4)). Carried forward, not a forecast."
+  description: "Non-domestic rates, Scotland: penalty for not complying with a local authority information notice under s.27(3): £370 (asp 4 s.33(2)(b)(ii)). The ratepayer or person given the notice, a business, is liable; the authority may mitigate or remit (s.33(4)). On appeal the First-tier Tribunal may mitigate or remit it if the penalty is excessive (s.34(4)). Enter only penalties charged in full. Carried forward, not a forecast."
   metadata:
     label: "Council rating information notice penalty under s.27(3), Scotland"
     fee:
@@ -304,7 +304,7 @@ scotland_council_notice_s27_3:
       unit: currency-GBP
       label: "Council rating information notice penalty under s.27(3), Scotland"
 scotland_change_of_circumstances:
-  description: "Non-domestic rates, Scotland: penalty for not telling the local authority of a relevant change within 42 days (s.28): £370 (asp 4 s.33(3)(b)). The ratepayer or person given the notice, a business, is liable; the authority may mitigate or remit (s.33(4)). Carried forward, not a forecast."
+  description: "Non-domestic rates, Scotland: penalty for not telling the local authority of a relevant change within 42 days (s.28): £370 (asp 4 s.33(3)(b)). The ratepayer or person given the notice, a business, is liable; the authority may mitigate or remit (s.33(4)). On appeal the First-tier Tribunal may mitigate or remit it if the penalty is excessive (s.34(4)). Enter only penalties charged in full. Carried forward, not a forecast."
   metadata:
     label: "Rates change of circumstances penalty, Scotland"
     fee:

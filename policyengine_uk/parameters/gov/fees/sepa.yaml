@@ -2305,7 +2305,7 @@ charges_other:
         - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
           href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
 reservoir_non_compliance_high_risk:
-  description: "The non-compliance penalty SEPA may impose on the manager of a controlled reservoir that is a high risk reservoir, for not complying with a restoration notice, a restraint notice or an accepted enforcement undertaking: £1,000 (SSI 2016/161 Sch 2 para 9(1) and (3)(a)). On appeal the Scottish Ministers may affirm or quash the notice, or affirm it with such modifications as they think fit (Sch 6 para 9(4)(d)). In force from 1 April 2016 (art 1)."
+  description: "The non-compliance penalty SEPA may impose on the manager of a controlled reservoir that is a high risk reservoir, for not complying with a restoration notice, a restraint notice or an accepted enforcement undertaking: £1,000 (SSI 2016/161 Sch 2 para 9(1) and (3)(a)). On appeal the Scottish Ministers may affirm or quash the notice, or affirm it with such modifications as they think fit (Sch 6 para 9(4)(d)). In force from 1 April 2016 (art 1). SEPA may at any time reduce the amount in the notice (art 9(1)(c)(i)). Enter only penalties charged in full."
   metadata:
     label: "Reservoir non-compliance penalty, high risk reservoir"
     fee:
@@ -2338,7 +2338,7 @@ reservoir_non_compliance_high_risk:
       unit: currency-GBP
       label: "Reservoir non-compliance penalty, high risk reservoir"
 reservoir_non_compliance_other:
-  description: "The non-compliance penalty SEPA may impose on the manager of a controlled reservoir that is not a high risk reservoir, for not complying with a restoration notice, a restraint notice or an accepted enforcement undertaking: £600 (SSI 2016/161 Sch 2 para 9(1) and (3)(b)). On appeal the Scottish Ministers may affirm or quash the notice, or affirm it with such modifications as they think fit (Sch 6 para 9(4)(d)). In force from 1 April 2016 (art 1)."
+  description: "The non-compliance penalty SEPA may impose on the manager of a controlled reservoir that is not a high risk reservoir, for not complying with a restoration notice, a restraint notice or an accepted enforcement undertaking: £600 (SSI 2016/161 Sch 2 para 9(1) and (3)(b)). On appeal the Scottish Ministers may affirm or quash the notice, or affirm it with such modifications as they think fit (Sch 6 para 9(4)(d)). In force from 1 April 2016 (art 1). SEPA may at any time reduce the amount in the notice (art 9(1)(c)(i)). Enter only penalties charged in full."
   metadata:
     label: "Reservoir non-compliance penalty, other reservoir"
     fee:

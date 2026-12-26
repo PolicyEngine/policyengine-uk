@@ -309,7 +309,7 @@ scotland_fixed_penalty_high_late:
       unit: currency-GBP
       label: "SEPA fixed monetary penalty, high level, paid late"
 england_single_use_vapes_full:
-  description: "Fixed monetary penalty for supplying single-use vapes, England: £200 (SI 2024/1216 Sch para 1(1)(a)). Only the original text is published. Carried forward, not a forecast."
+  description: "Fixed monetary penalty for supplying single-use vapes, England: £200 (SI 2024/1216 Sch para 1(1)(a)). Only the original text is published. The regulator may at any time reduce the amount in the notice (Sch para 26(b)). Enter only penalties charged in full. Carried forward, not a forecast."
   metadata:
     label: "Single-use vapes fixed monetary penalty, England"
     fee:
@@ -342,7 +342,7 @@ england_single_use_vapes_full:
       unit: currency-GBP
       label: "Single-use vapes fixed monetary penalty, England"
 england_single_use_vapes_early:
-  description: "Fixed monetary penalty for supplying single-use vapes, England, paid within 28 days of the notice of intent: £100 (SI 2024/1216 Sch para 2(3)(b)). Carried forward, not a forecast."
+  description: "Fixed monetary penalty for supplying single-use vapes, England, paid within 28 days of the notice of intent: £100 (SI 2024/1216 Sch para 2(3)(b)). The regulator may at any time reduce the amount in the notice (Sch para 26(b)). Enter only penalties charged in full. Carried forward, not a forecast."
   metadata:
     label: "Single-use vapes fixed monetary penalty, England, paid early"
     fee:
@@ -969,7 +969,7 @@ wales_single_use_plastic_late:
       unit: currency-GBP
       label: "Single-use plastic products fixed monetary penalty, Wales, paid late"
 wales_single_use_vapes_full:
-  description: "Single-use vapes fixed monetary penalty, Wales: £200. The schedule states no late payment increase, so none is coded. Carried forward, not a forecast."
+  description: "Single-use vapes fixed monetary penalty, Wales: £200. The schedule states no late payment increase, so none is coded. The regulator may at any time reduce the amount in the notice (Sch para 28(b)). Enter only penalties charged in full. Carried forward, not a forecast."
   metadata:
     label: "Single-use vapes fixed monetary penalty, Wales"
     fee:
@@ -1002,7 +1002,7 @@ wales_single_use_vapes_full:
       unit: currency-GBP
       label: "Single-use vapes fixed monetary penalty, Wales"
 wales_single_use_vapes_early:
-  description: "Single-use vapes fixed monetary penalty, Wales, paid within 28 days of the notice of intent: £100 (50% discount). Carried forward, not a forecast."
+  description: "Single-use vapes fixed monetary penalty, Wales, paid within 28 days of the notice of intent: £100 (50% discount). The regulator may at any time reduce the amount in the notice (Sch para 28(b)). Enter only penalties charged in full. Carried forward, not a forecast."
   metadata:
     label: "Single-use vapes fixed monetary penalty, Wales, paid early"
     fee:
@@ -1398,7 +1398,7 @@ england_carrier_bag_records_late:
       unit: currency-GBP
       label: "Carrier bag penalty, England, records breach, not paid within 56 days of the final notice"
 ni_marine_licensing_full:
-  description: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual: £300. The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. Carried forward, not a forecast."
+  description: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual: £300. The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. The enforcement authority may at any time reduce the amount payable in a final notice (art 30). Enter only penalties charged in full. Carried forward, not a forecast."
   metadata:
     label: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual"
     fee:
@@ -1431,7 +1431,7 @@ ni_marine_licensing_full:
       unit: currency-GBP
       label: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual"
 ni_marine_licensing_early:
-  description: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual, paid within 28 days: £150 (50%). The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. Carried forward, not a forecast."
+  description: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual, paid within 28 days: £150 (50%). The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. The enforcement authority may at any time reduce the amount payable in a final notice (art 30). Enter only penalties charged in full. Carried forward, not a forecast."
   metadata:
     label: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual, paid early"
     fee:
@@ -1464,7 +1464,7 @@ ni_marine_licensing_early:
       unit: currency-GBP
       label: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual, paid early"
 ni_marine_licensing_late:
-  description: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual, paid late: £450 (increased by 50%). The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. Carried forward, not a forecast."
+  description: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual, paid late: £450 (increased by 50%). The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. The enforcement authority may at any time reduce the amount payable in a final notice (art 30). Enter only penalties charged in full. Carried forward, not a forecast."
   metadata:
     label: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual, paid late"
     fee:
@@ -1497,7 +1497,7 @@ ni_marine_licensing_late:
       unit: currency-GBP
       label: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual, paid late"
 ni_marine_conservation_full:
-  description: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual: £200. The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. Carried forward, not a forecast."
+  description: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual: £200. The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. The Department may at any time reduce the amount payable in the final notice (art 18). Enter only penalties charged in full. Carried forward, not a forecast."
   metadata:
     label: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual"
     fee:
@@ -1530,7 +1530,7 @@ ni_marine_conservation_full:
       unit: currency-GBP
       label: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual"
 ni_marine_conservation_early:
-  description: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual, paid within 28 days: £100 (50%). The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. Carried forward, not a forecast."
+  description: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual, paid within 28 days: £100 (50%). The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. The Department may at any time reduce the amount payable in the final notice (art 18). Enter only penalties charged in full. Carried forward, not a forecast."
   metadata:
     label: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual, paid early"
     fee:
@@ -1563,7 +1563,7 @@ ni_marine_conservation_early:
       unit: currency-GBP
       label: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual, paid early"
 ni_marine_conservation_late:
-  description: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual, paid late: £300 (increased by 50%). The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. Carried forward, not a forecast."
+  description: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual, paid late: £300 (increased by 50%). The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. The Department may at any time reduce the amount payable in the final notice (art 18). Enter only penalties charged in full. Carried forward, not a forecast."
   metadata:
     label: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual, paid late"
     fee:

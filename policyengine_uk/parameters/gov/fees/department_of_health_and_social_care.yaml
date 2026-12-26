@@ -210,7 +210,7 @@ nhs_charges_in_patient:
         - title: "GOV.UK, NHS injury costs recovery scheme: tariff and charges from 1 October 2026"
           href: https://www.gov.uk/guidance/nhs-injury-costs-recovery-scheme-tariff-and-charges-from-1-october-2026
 medicines_information_single_penalty:
-  description: "Health service medicines information penalty for not complying with a compliance notice about regs 27 or 28: a single £1,000 (SI 2018/677 reg 32(3)). Regs 31 to 33 give no power to lower or waive it. Carried forward, not a forecast."
+  description: "Health service medicines information penalty for not complying with a compliance notice about regs 27 or 28: a single £1,000 (SI 2018/677 reg 32(3)). On appeal the tribunal decides what, if any, enforcement action should be taken (SI 2000/124 reg 31(1)). Carried forward, not a forecast."
   metadata:
     label: "Medicines information single penalty"
     fee:
@@ -243,7 +243,7 @@ medicines_information_single_penalty:
       unit: currency-GBP
       label: "Medicines information single penalty"
 medicines_information_daily_small_producer_first_14_days:
-  description: "Health service medicines information daily penalty, small producer, days 1 to 14: £250 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. Carried forward, not a forecast."
+  description: "Health service medicines information daily penalty, small producer, days 1 to 14: £250 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. On appeal the tribunal decides what, if any, enforcement action should be taken (SI 2000/124 reg 31(1)). Carried forward, not a forecast."
   metadata:
     label: "Medicines information daily penalty (small producer, days 1 to 14)"
     fee:
@@ -276,7 +276,7 @@ medicines_information_daily_small_producer_first_14_days:
       unit: currency-GBP
       label: "Medicines information daily penalty (small producer, days 1 to 14)"
 medicines_information_daily_small_producer_from_day_15:
-  description: "Health service medicines information daily penalty, small producer, day 15 onwards: £500 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. Carried forward, not a forecast."
+  description: "Health service medicines information daily penalty, small producer, day 15 onwards: £500 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. On appeal the tribunal decides what, if any, enforcement action should be taken (SI 2000/124 reg 31(1)). Carried forward, not a forecast."
   metadata:
     label: "Medicines information daily penalty (small producer, day 15 onwards)"
     fee:
@@ -309,7 +309,7 @@ medicines_information_daily_small_producer_from_day_15:
       unit: currency-GBP
       label: "Medicines information daily penalty (small producer, day 15 onwards)"
 medicines_information_daily_band_5m_to_20m_first_14_days:
-  description: "Health service medicines information daily penalty, income over £5m and under £20m, days 1 to 14: £500 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. Carried forward, not a forecast."
+  description: "Health service medicines information daily penalty, income over £5m and under £20m, days 1 to 14: £500 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. On appeal the tribunal decides what, if any, enforcement action should be taken (SI 2000/124 reg 31(1)). Carried forward, not a forecast."
   metadata:
     label: "Medicines information daily penalty (income over £5m and under £20m, days 1 to 14)"
     fee:
@@ -342,7 +342,7 @@ medicines_information_daily_band_5m_to_20m_first_14_days:
       unit: currency-GBP
       label: "Medicines information daily penalty (income over £5m and under £20m, days 1 to 14)"
 medicines_information_daily_band_5m_to_20m_from_day_15:
-  description: "Health service medicines information daily penalty, income over £5m and under £20m, day 15 onwards: £1,000 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. Carried forward, not a forecast."
+  description: "Health service medicines information daily penalty, income over £5m and under £20m, day 15 onwards: £1,000 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. On appeal the tribunal decides what, if any, enforcement action should be taken (SI 2000/124 reg 31(1)). Carried forward, not a forecast."
   metadata:
     label: "Medicines information daily penalty (income over £5m and under £20m, day 15 onwards)"
     fee:
@@ -375,7 +375,7 @@ medicines_information_daily_band_5m_to_20m_from_day_15:
       unit: currency-GBP
       label: "Medicines information daily penalty (income over £5m and under £20m, day 15 onwards)"
 medicines_information_daily_band_20m_to_50m_first_14_days:
-  description: "Health service medicines information daily penalty, income £20m to under £50m, days 1 to 14: £1,000 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. Carried forward, not a forecast."
+  description: "Health service medicines information daily penalty, income £20m to under £50m, days 1 to 14: £1,000 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. On appeal the tribunal decides what, if any, enforcement action should be taken (SI 2000/124 reg 31(1)). Carried forward, not a forecast."
   metadata:
     label: "Medicines information daily penalty (income £20m to under £50m, days 1 to 14)"
     fee:
@@ -408,7 +408,7 @@ medicines_information_daily_band_20m_to_50m_first_14_days:
       unit: currency-GBP
       label: "Medicines information daily penalty (income £20m to under £50m, days 1 to 14)"
 medicines_information_daily_band_20m_to_50m_from_day_15:
-  description: "Health service medicines information daily penalty, income £20m to under £50m, day 15 onwards: £2,000 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. Carried forward, not a forecast."
+  description: "Health service medicines information daily penalty, income £20m to under £50m, day 15 onwards: £2,000 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. On appeal the tribunal decides what, if any, enforcement action should be taken (SI 2000/124 reg 31(1)). Carried forward, not a forecast."
   metadata:
     label: "Medicines information daily penalty (income £20m to under £50m, day 15 onwards)"
     fee:
@@ -441,7 +441,7 @@ medicines_information_daily_band_20m_to_50m_from_day_15:
       unit: currency-GBP
       label: "Medicines information daily penalty (income £20m to under £50m, day 15 onwards)"
 medicines_information_daily_band_50m_to_100m_first_14_days:
-  description: "Health service medicines information daily penalty, income £50m to under £100m, days 1 to 14: £2,500 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. Carried forward, not a forecast."
+  description: "Health service medicines information daily penalty, income £50m to under £100m, days 1 to 14: £2,500 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. On appeal the tribunal decides what, if any, enforcement action should be taken (SI 2000/124 reg 31(1)). Carried forward, not a forecast."
   metadata:
     label: "Medicines information daily penalty (income £50m to under £100m, days 1 to 14)"
     fee:
@@ -474,7 +474,7 @@ medicines_information_daily_band_50m_to_100m_first_14_days:
       unit: currency-GBP
       label: "Medicines information daily penalty (income £50m to under £100m, days 1 to 14)"
 medicines_information_daily_band_50m_to_100m_from_day_15:
-  description: "Health service medicines information daily penalty, income £50m to under £100m, day 15 onwards: £5,000 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. Carried forward, not a forecast."
+  description: "Health service medicines information daily penalty, income £50m to under £100m, day 15 onwards: £5,000 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. On appeal the tribunal decides what, if any, enforcement action should be taken (SI 2000/124 reg 31(1)). Carried forward, not a forecast."
   metadata:
     label: "Medicines information daily penalty (income £50m to under £100m, day 15 onwards)"
     fee:
@@ -507,7 +507,7 @@ medicines_information_daily_band_50m_to_100m_from_day_15:
       unit: currency-GBP
       label: "Medicines information daily penalty (income £50m to under £100m, day 15 onwards)"
 medicines_information_daily_band_100m_plus_first_14_days:
-  description: "Health service medicines information daily penalty, income £100m or more, days 1 to 14: £5,000 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. Carried forward, not a forecast."
+  description: "Health service medicines information daily penalty, income £100m or more, days 1 to 14: £5,000 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. On appeal the tribunal decides what, if any, enforcement action should be taken (SI 2000/124 reg 31(1)). Carried forward, not a forecast."
   metadata:
     label: "Medicines information daily penalty (income £100m or more, days 1 to 14)"
     fee:
@@ -540,7 +540,7 @@ medicines_information_daily_band_100m_plus_first_14_days:
       unit: currency-GBP
       label: "Medicines information daily penalty (income £100m or more, days 1 to 14)"
 medicines_information_daily_band_100m_plus_from_day_15:
-  description: "Health service medicines information daily penalty, income £100m or more, day 15 onwards: £10,000 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. Carried forward, not a forecast."
+  description: "Health service medicines information daily penalty, income £100m or more, day 15 onwards: £10,000 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. On appeal the tribunal decides what, if any, enforcement action should be taken (SI 2000/124 reg 31(1)). Carried forward, not a forecast."
   metadata:
     label: "Medicines information daily penalty (income £100m or more, day 15 onwards)"
     fee:
