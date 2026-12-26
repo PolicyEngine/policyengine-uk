@@ -366,3 +366,19 @@ def test_esa_owner_with_reformed_closure_on_1_january_2028():
     # The adult moves to UC only after the owner's 270 payable days.
     loan = loans(families, [["owner", "adult"]], 2027, reform=reform)[0]
     assert loan == pytest.approx(4_590.05, abs=0.01)
+
+
+@pytest.mark.parametrize("region", ["SOUTH_EAST", "NORTHERN_IRELAND"])
+@pytest.mark.parametrize("debt", [15_000, 26_000])
+@pytest.mark.parametrize("age", [24, 25])
+@pytest.mark.parametrize("year", [2025, 2026])
+def test_assessment_ends_without_uc_for_pension_credit_owner(region, debt, age, year):
+    owner = ("owner", 75, debt, {}, {})
+    adult = esa_family("adult", age, assessment=True)
+    adult[4]["would_claim_uc_at_legacy_closure"] = False
+    # Only an under-25 in assessment all year avoids the annual deduction.
+    # In 2026 the deduction exhausts either debt's interest, as on main.
+    expected = debt * 0.0366 if age < 25 and year == 2025 else 0
+    assert loans([owner, adult], [["owner", "adult"]], year, region)[
+        0
+    ] == pytest.approx(expected, abs=0.01)
