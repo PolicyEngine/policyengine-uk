@@ -10,7 +10,9 @@ class pip_at_reassessment_weekly(Variable):
     default_value = -1
     documentation = (
         "Enter the combined weekly daily living and mobility award in pounds "
-        "at reassessment. Without an entry the supplement is zero. Each person "
+        "at reassessment. For weeks recalculated under regulation 12(3), "
+        "use the increased award in a separate calculation. Without an "
+        "entry the supplement is zero. Each person "
         "keeps their last entry, including zero, when a later year is omitted "
         "(-1). Annual PIP receipts cannot establish the original weekly award."
     )

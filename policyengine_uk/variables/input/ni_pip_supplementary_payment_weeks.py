@@ -16,7 +16,12 @@ class ni_pip_supplementary_payment_weeks(Variable):
         "from the day after DLA or Part 2 payments end, up to one year from the "
         "start of Part 2 if applicable, otherwise from the start of Part 3. "
         "Exclude ineligible periods including absence, institutional stays and "
-        "custody under regulations 23 to 29. Include only weeks through "
+        "custody under regulations 23 to 30. Exclude weeks covered by earlier "
+        "Part 2 appeal payments. Count only weeks due at the entered loss. "
+        "Leave out weeks after PIP ends or the loss falls below £10, and weeks "
+        "at a revised rate after a decision increases PIP (regulation 12). "
+        "Calculate those revised weeks separately with the new award. "
+        "An annual uprating alone does not change the loss. Count only through "
         "31 March 2028."
     )
     reference = "https://www.legislation.gov.uk/nisr/2016/250/regulation/11"

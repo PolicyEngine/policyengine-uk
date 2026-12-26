@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 import numpy as np
 
 from policyengine_uk.model_api import *
@@ -60,11 +62,21 @@ class ni_pip_supplementary_payment(Variable):
             for years_back in range(2, period.start.year - FIRST_YEAR + 1):
                 earlier = weeks_in(period.offset(-years_back, "year"))
                 weeks = where(earlier > 0, 0, weeks)
-        # Recover whole weekly pennies before comparing or truncating the loss.
         # DLA defaults to zero. For PIP, zero is an explicit nil award.
         dla = latest_award(person, "pre_transfer_dla_weekly", period, missing=0)
         pip = latest_award(person, "pip_at_reassessment_weekly", period, missing=-1)
-        loss = np.rint(dla * 100) - np.rint(pip * 100)
-        eligible = in_ni & (pip > 0) & (loss >= p.minimum_loss * 100)
+        # Recover the decimal amounts from Core's float32 inputs. Rounding
+        # either award to pennies can turn a £9.996 loss into £10. Only
+        # truncate after applying the rate (regulations 8 and 10).
+        candidates = in_ni & (weeks > 0) & (pip > 0) & (dla > pip)
+        awards = zip(
+            dla[candidates].astype(np.float32), pip[candidates].astype(np.float32)
+        )
+        loss = np.zeros_like(dla, dtype=float)
+        loss[candidates] = np.fromiter(
+            ((Decimal(str(d)) - Decimal(str(a))) * 100 for d, a in awards),
+            dtype=float,
+        )
+        eligible = candidates & (loss >= p.minimum_loss * 100)
         weekly_pence = np.floor(loss * p.rate)
         return where(eligible, weekly_pence * weeks / 100, 0)
