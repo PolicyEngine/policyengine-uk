@@ -182,22 +182,96 @@ def test_a_second_family_does_not_share_the_benefit_or_the_income():
     np.testing.assert_allclose(result, [0, 234], atol=0.01)
 
 
-def test_reported_vouchers_are_not_counted_twice():
-    def counted(year, region, inputs):
-        mother = {**ADULT, "healthy_start_vouchers": 200}
-        simulation = simulate(year, [([mother, TODDLER], inputs)], region=region)
-        return float(simulation.calculate("healthy_start_vouchers_in_income", year)[0])
+def paid_and_kept(year, families, **options):
+    """Best Start Foods and the reported amount kept beside it, by person."""
+    simulation = simulate(year, families, **options)
+    names = ("best_start_foods", "healthy_start_vouchers_in_income")
+    return [np.asarray(simulation.calculate(name, year), float) for name in names]
 
-    assert counted(2018, "SCOTLAND", ON_UC) == 200
-    # The vouchers ran to 11 August 2019: 4 months and 6/31 of a month, so
-    # £200 x 4.19355 / 12 = £69.89 stays.
-    assert counted(2019, "SCOTLAND", ON_UC) == pytest.approx(69.89, abs=0.01)
-    assert counted(2019, "SCOTLAND", {}) == 200
-    assert counted(2020, "SCOTLAND", {}) == 0
-    assert counted(2024, "SCOTLAND", ON_UC) == 0
-    for region in ("LONDON", "WALES"):
-        assert counted(2019, region, ON_UC) == 200
-        assert counted(2022, region, ON_UC) == 200
+
+def born(date, age):
+    return {"age": age, "date_of_birth": date}
+
+
+def on_uc_earning(monthly):
+    return {**ON_UC, "uc_earned_income_before_work_allowance": monthly * 12}
+
+
+# What each family was paid by law, and reports. The model can't see why most
+# of them qualify, so without the report it pays them less or nothing.
+REPORTED_AWARDS = {
+    # Healthy Start at £3.10 for 18 weeks, then 34 weeks of £4.25.
+    "a toddler in the launch year": (2019, [TODDLER], ON_UC, 200.30),
+    "born after the scheme began": (2019, [born(20190909, 0)], ON_UC, 30 * 8.50),
+    # Children who moved over from Healthy Start by 31 March 2020 are paid
+    # until they are four (regulation 20).
+    "moved from Healthy Start": (2020, [born(20161214, 3)], ON_UC, 36 * 4.25),
+    "twins who moved": (2020, [born(20170305, 3)] * 2, ON_UC, 48 * 8.50),
+    # £600 and £700 in turn: one of the last two months is within £610.
+    "uneven earnings": (2020, [BABY, TODDLER], on_uc_earning(650), 52 * 12.75),
+    # The limit rose from £610 to £625 on 1 August 2021.
+    "limit raised in August": (2021, [BABY, TODDLER], on_uc_earning(625), 35 * 13.50),
+    "twins and a toddler": (
+        2021,
+        [BABY, BABY, TODDLER],
+        on_uc_earning(625),
+        35 * 22.50,
+    ),
+    # The limits ended on 26 February 2024.
+    "limits ended": (2023, [born(20210328, 2)], on_uc_earning(750), 5 * 4.95),
+}
+
+
+@pytest.mark.parametrize("name", REPORTED_AWARDS)
+def test_a_reported_award_is_kept(name):
+    year, children, inputs, award = REPORTED_AWARDS[name]
+    mother = {"age": 29, "healthy_start_vouchers": award}
+    paid, kept = paid_and_kept(year, [([mother, *children], inputs)])
+    assert paid.sum() + kept.sum() == pytest.approx(award, abs=0.01)
+
+
+def test_reported_vouchers_are_not_counted_twice():
+    def kept(year, reported, inputs=ON_UC, region="SCOTLAND"):
+        mother = {**ADULT, "healthy_start_vouchers": reported}
+        families = [([mother, BABY, TODDLER], inputs)]
+        return paid_and_kept(year, families, region=region)[1][0]
+
+    # 2020-21: the model pays £663. Only what is reported above it is kept.
+    assert kept(2020, 662.99) == 0
+    assert kept(2020, 663) == pytest.approx(0, abs=0.001)
+    assert kept(2020, 663.50) == pytest.approx(0.50, abs=0.001)
+    # Without Best Start Foods from the model the whole report is kept.
+    for year in range(2019, 2024):
+        assert kept(year, 200) == 0
+        assert kept(year, 200, inputs={}) == 200
+    # Before the scheme all is kept. From 2024-25 nothing is.
+    for inputs in (ON_UC, {}):
+        assert kept(2018, 200, inputs) == 200
+        assert kept(2024, 2_000, inputs) == 0
+        for region in ("LONDON", "WALES", "NORTHERN_IRELAND"):
+            for year in (2018, 2019, 2022, 2024):
+                assert kept(year, 200, inputs, region) == 200
+
+
+def test_members_share_the_part_above_and_other_families_do_not():
+    # 2022-23: the model pays the first family £4.50 x 52 = £234. It reports
+    # £300 + £100, so £166 is kept: £124.50 and £41.50. The grandparent and
+    # the second family with a report have no Best Start Foods.
+    families = [
+        (
+            [
+                {**ADULT, "healthy_start_vouchers": 300},
+                {**ADULT, "healthy_start_vouchers": 100},
+                TODDLER,
+            ],
+            ON_UC,
+        ),
+        ([{"age": 70}], {}),
+        ([{**ADULT, "healthy_start_vouchers": 50}, TODDLER], {}),
+    ]
+    paid, kept = paid_and_kept(2022, families, together=True)
+    np.testing.assert_allclose(paid, [0, 0, 234, 0, 0, 0], atol=0.01)
+    np.testing.assert_allclose(kept, [124.50, 41.50, 0, 0, 50, 0], atol=0.01)
 
 
 def test_reforms():
@@ -234,3 +308,33 @@ def test_drawn_families(year):
         )
         expected.append(weeks * RATE[year] * (award > 0 and income <= limit))
     np.testing.assert_allclose(credit(year, families), expected, atol=0.02)
+
+
+@pytest.mark.parametrize("year", range(2019, 2024))
+def test_a_drawn_family_gets_the_larger_of_the_award_and_the_report(year):
+    rng = np.random.default_rng(year)
+    families = []
+    for _ in range(60):
+        adults = [
+            {
+                "age": int(rng.integers(20, 50)),
+                "healthy_start_vouchers": float(rng.choice([0, 0, 90.5, 700, 1_500])),
+            }
+            for _ in range(rng.integers(1, 3))
+        ]
+        children = [{"age": age + 0.5} for age in rng.integers(0, 6, rng.integers(4))]
+        inputs = on_uc_earning(float(rng.choice([0, 600, 800])))
+        families.append(([*adults, *children], inputs))
+    simulation = simulate(year, families)
+
+    def family(name):
+        return simulation.calculate(name, year, map_to="benunit").values
+
+    paid, reported = family("best_start_foods"), family("healthy_start_vouchers")
+    kept = family("healthy_start_vouchers_in_income")
+    # The draw has reports above, below and without Best Start Foods, and none.
+    assert ((0 < paid) & (paid < reported)).any()
+    assert ((0 < reported) & (reported < paid)).any()
+    assert ((paid == 0) & (reported > 0)).any()
+    np.testing.assert_allclose(paid + kept, np.maximum(paid, reported), atol=0.01)
+    np.testing.assert_array_equal(kept[reported == 0], 0)
