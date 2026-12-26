@@ -156,6 +156,8 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "state_pension_addon_weekly_base",
         "state_pension_flat_share",
         "state_pension_split_type",
+        "statutory_maternity_pay_weeks",
+        "statutory_paternity_pay_weeks",
         "targeted_childcare_entitlement",
         "tenure_type",
         "trading_allowance_deduction",
@@ -189,7 +191,8 @@ REQUIRED_STORED_INPUTS = frozenset(
 
 # Variables whose input for an earlier year a formula reads even in a year that
 # has an input of its own: an assessed year's PIP points, the Class 4 balance of
-# earlier losses, and the evidence of earlier study for a maintenance loan. A
+# earlier losses, the evidence of earlier study for a maintenance loan, and the
+# weeks of statutory pay entered with pay that still carries forward. A
 # dataset for one year cannot hold those earlier inputs, so its export names
 # them (exported_input). test_dataset_export_later_inputs.py lists the files that
 # read earlier inputs, so a new one there is a prompt to add to this set.
@@ -200,6 +203,8 @@ READS_EARLIER_INPUTS = frozenset(
         "ni_class_4_trading_loss",
         "pip_dl_points",
         "pip_m_points",
+        "statutory_maternity_pay_weeks",
+        "statutory_paternity_pay_weeks",
         "trading_loss",
     }
 )
