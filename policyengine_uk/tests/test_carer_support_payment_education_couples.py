@@ -235,18 +235,25 @@ def training_couple(reverse, same, lcwra=None, esa=0, barred=True):
 def test_carer_element_follows_transferred_award(reverse, same, lcwra):
     sim = training_couple(reverse, same, lcwra)
     order = slice(None, None, -1 if reverse else 1)
+    # The award passes to the elder. If they have the LCWRA element, they can't
+    # have the carer element, so the couple elect the younger for that instead
+    # and nobody has the payment.
+    gives_up = same and lcwra == "elder"
     np.testing.assert_allclose(
-        sim.calculate("carer_support_payment", 2026)[order], [0, AWARD], atol=0.01
+        sim.calculate("carer_support_payment", 2026)[order],
+        [0, 0 if gives_up else AWARD],
+        atol=0.01,
     )
-    if same and lcwra == "elder":
+    if gives_up:
         assert sim.calculate("uc_LCWRA_element", 2026)[0] == pytest.approx(
             5157.60, abs=0.01
         )
-        # £666.97 x 12 + £5,157.60 LCWRA - £4,495.40 CSP.
+        # £666.97 x 12 + £5,157.60 LCWRA + £2,512.08 carer element. With the
+        # payment it would be £8,665.84.
         assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(
-            8665.84, abs=0.01
+            15_673.32, abs=0.01
         )
-    expected = [not same and lcwra != "younger", lcwra != "elder"]
+    expected = [gives_up or (not same and lcwra != "younger"), lcwra != "elder"]
     np.testing.assert_array_equal(
         sim.calculate("uc_carer_element_included_for_claimant", 2026)[order], expected
     )
