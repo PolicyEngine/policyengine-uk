@@ -176,13 +176,7 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
                 )
             return result
 
-        # Choose the rule for the owner, not for the non-dependant.
-        pensioner = on_pension_credit_route(benunit, period)
-        deductions = where(
-            pensioner,
-            shares(pension_credit_exempt(person, period, p)),
-            shares(person("housing_benefit_non_dep_deduction_exempt", period)),
-        )
+        deductions = shares(pension_credit_exempt(person, period, p))
         # None if the claimant or partner is blind or gets a benefit such as
         # Attendance Allowance (para. 18(6)).
         exempt = benunit("housing_benefit_non_dep_deductions_claimant_exempt", period)
