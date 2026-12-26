@@ -6,7 +6,6 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_de
 )
 from policyengine_uk.variables.gov.dwp.support_for_mortgage_interest._qualifying_benefit import (
     LOANS_BEGAN,
-    on_pension_credit_route,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     is_full_time_student_non_dep,
@@ -26,14 +25,15 @@ from policyengine_uk.variables.household.income.pays_rent_to_householder import 
 MOST_DEBT_IN_PENCE = 1e11
 
 
-def pension_credit_exempt(person, period, p):
-    """SPC Regs Sch. II para. 14(7). Operations alone do not exempt a child."""
+def owner_exempt(person, period, p):
+    """IS Sch 3 para 18(7), JSA Sch 2 para 17(7), ESA Sch 6 para 19(7)
+    and SPC Sch II para 14(7)."""
     uc_without_earnings = (
         person("is_uc_assessed_claimant", period)
         & (person.benunit("universal_credit_pre_benefit_cap", period) > 0)
         & ~has_earned_income(person, period)
     )
-    # Reg. 1(2) defines group membership by limited capability for work.
+    # The model cannot separately identify the work-related activity group.
     esa_without_component = person("is_on_income_related_esa", period) & ~person(
         "esa_includes_support_component", period
     )
@@ -77,10 +77,12 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
         "whoever is the household head, and is nil for any other family. (If "
         "the home also has rent, the head's family is taken to be liable for "
         "it unless shares are entered.) Nil before 2018-19, when the loans "
-        "began. The "
-        "weekly amounts and income bands are Housing Benefit's. Pension Credit "
-        "uses its own exemptions, including under-25s on income-related ESA "
+        "began. Weekly amounts and income bands follow Housing Benefit. "
+        "For all four owner benefits, operations alone do not exempt a son "
+        "or daughter. The model exempts under-25s on income-related ESA "
         "without a support component (esa_includes_support_component). "
+        "On the older benefits this also exempts the work-related activity "
+        "group, which the model cannot identify separately. "
         "The non-dependants are "
         "the adults of the household outside the family, and adults in it who "
         "are not the claimant, their partner or a child or young person. "
@@ -176,13 +178,7 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
                 )
             return result
 
-        # Choose the rule for the owner, not for the non-dependant.
-        pensioner = on_pension_credit_route(benunit, period)
-        deductions = where(
-            pensioner,
-            shares(pension_credit_exempt(person, period, p)),
-            shares(person("housing_benefit_non_dep_deduction_exempt", period)),
-        )
+        deductions = shares(owner_exempt(person, period, p))
         # None if the claimant or partner is blind or gets a benefit such as
         # Attendance Allowance (para. 18(6)).
         exempt = benunit("housing_benefit_non_dep_deductions_claimant_exempt", period)

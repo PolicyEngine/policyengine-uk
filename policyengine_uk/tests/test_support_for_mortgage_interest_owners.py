@@ -90,3 +90,42 @@ def test_operations_do_not_exempt_a_normally_resident_son(away):
     assert loans([PC, son], [["pc", "son"]]) == pytest.approx(
         [7320 - 52 * 131.45, 0], abs=0.001
     )
+
+
+@pytest.mark.parametrize(
+    "award",
+    [
+        "income_support",
+        "claimant_or_partner_jsa_income",
+        "claimant_or_partner_esa_income",
+    ],
+)
+@pytest.mark.parametrize("operations", [True, False], ids=["operations", "assessment"])
+def test_legacy_owner_exemptions(award, operations):
+    owner = ("owner", 50, 200_000, {}, {award: 4000})
+    if operations:
+        son = (
+            "son",
+            30,
+            0,
+            {
+                "employment_income": 40_000,
+                "weekly_hours": 40,
+                "is_away_on_armed_forces_operations": True,
+            },
+            {},
+        )
+    else:
+        son = (
+            "son",
+            22,
+            0,
+            {"esa_income_reported": 3700, "esa_includes_support_component": False},
+            {"claimant_or_partner_esa_income": 3700, "esa_income": 3700},
+        )
+    # IS Sch 3 para 18(7), JSA Sch 2 para 17(7), ESA Sch 6 para 19(7).
+    # £200,000 × 3.66%, less 52 × £126.65 only for the worker.
+    expected = 734.20 if operations else 7320
+    assert loans([owner, son], [["owner", "son"]], 2025) == pytest.approx(
+        [expected, 0], abs=0.001
+    )
