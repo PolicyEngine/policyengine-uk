@@ -162,8 +162,19 @@ def test_triple_lock_is_never_below_the_statutory_minimum():
     """Social Security Administration Act 1992 s150A requires a rise of at
     least earnings growth when earnings rise. For April 2022 the Social
     Security (Up-rating of Benefits) Act 2021 required at least the higher of
-    CPI and 2.5% instead."""
+    CPI and 2.5% instead.
+
+    The adjusted triple lock that Budget 2026 announced for April 2030 can pay
+    less than one year's earnings growth, which needs a change to s150A. What
+    it promises instead is that the pension never falls below its April 2029
+    value relative to earnings, so that is the minimum from April 2030."""
+    pension = earnings = 1.0
     for year, inputs in UPRATING_YEARS.items():
+        if year >= 2030:
+            pension *= 1 + uprating(year)
+            earnings *= 1 + inputs.earnings
+            assert pension >= earnings * (1 - 1e-9), year
+            continue
         if year == 2022:
             statutory_minimum = max(inputs.cpi, 0.025)
         else:

@@ -59,6 +59,48 @@
     adult_disability_payment: 10119.20
     receives_enhanced_pip_dl: false
 
+# One simulation, so each person's own age and nation decide.
+- name: Of people aged 15 and 16 in England and Scotland, only the 16-year-olds are paid, PIP in England and ADP in Scotland
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      england_15:
+        age: 15
+        pip_dl_category: ENHANCED
+        pip_m_category: ENHANCED
+      england_16:
+        age: 16
+        pip_dl_category: ENHANCED
+        pip_m_category: ENHANCED
+      scotland_15:
+        age: 15
+        pip_dl_category: ENHANCED
+        pip_m_category: ENHANCED
+      scotland_16:
+        age: 16
+        pip_dl_category: ENHANCED
+        pip_m_category: ENHANCED
+    benunits:
+      england_benunit:
+        members: [england_15, england_16]
+      scotland_benunit:
+        members: [scotland_15, scotland_16]
+    households:
+      england_household:
+        members: [england_15, england_16]
+        region: LONDON
+      scotland_household:
+        members: [scotland_15, scotland_16]
+        region: SCOTLAND
+  output:
+    # In the order england_15, england_16, scotland_15, scotland_16.
+    # (114.60 + 80.00) x 52
+    pip_dl: [0, 5959.20, 0, 0]
+    pip_m: [0, 4160, 0, 0]
+    adult_disability_payment: [0, 0, 0, 10119.20]
+    receives_enhanced_pip_dl: [false, true, false, false]
+
 # SI 2013/387 regs 3 and 17: a DLA award runs on past 16 until a PIP claim is
 # decided.
 - name: A 16-year-old still on DLA keeps it and gets no PIP

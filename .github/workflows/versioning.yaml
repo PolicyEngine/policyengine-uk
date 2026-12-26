@@ -7,9 +7,11 @@
 #    retrying if main moves (.github/prepare_release.py). Automatic runs go
 #    one at a time. While the merge queue is testing groups they release
 #    nothing, because a version commit makes GitHub start them all again; a
-#    later push or the schedule then releases everything together. The first
-#    automatic run at least six hours after the last version commit releases
-#    even so. A dispatch or a re-run doesn't wait for the queue.
+#    later push that starts this workflow, or the schedule, then releases
+#    everything together. The first automatic run at least six hours after
+#    the last version commit releases even so. The schedule tries every two
+#    hours, though GitHub can start it late or skip one. A dispatch or a
+#    re-run doesn't wait for the queue.
 # 2. Build checks out that exact commit, builds the wheel and sdist once, and
 #    checks that they hold exactly that commit's files
 #    (.github/release_artifacts.py check-dist). It attests their provenance.
@@ -95,8 +97,11 @@ jobs:
     # because each versions the latest main, fragments and all. A dispatch or
     # a re-run has a group of its own, so no other run replaces it: an
     # automatic run may release nothing while the merge queue is busy, and
-    # the request would be lost. If two runs then push at once, the later
-    # push is rejected and that run looks at main again (prepare_release.py).
+    # the request would be lost. If two runs then push at once, GitHub
+    # rejects the later push and that run looks at main again
+    # (prepare_release.py). If both made the same commit, down to the second,
+    # both pushes succeed and both runs go on with that one commit. Publish
+    # takes one run at a time for a version.
     concurrency:
       group: ${{ github.event_name == 'pull_request' && format('release-dry-run-{0}', github.event.pull_request.number) || (github.event_name == 'workflow_dispatch' || github.run_attempt > 1) && format('release-asked-{0}', github.run_id) || 'release-versioning' }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}

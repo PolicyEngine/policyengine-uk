@@ -3,9 +3,11 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
     is_scotland_scheme,
     uses_pre_2022_scottish_ctr,
 )
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age.council_tax_reduction_working_age_earnings_disregard import (
+    working_age_counted_tax_credits,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
     working_age_applicant_or_partner,
-    working_age_counted_tax_credits,
     working_age_child,
 )
 
@@ -51,8 +53,9 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         "separately, mainly from the Secretary of State's income figure plus "
         "all or part of the award. The model does not apply SSI 2012/303 "
         "Sch 4 para 3, which disregards tax paid on income counted under "
-        "reg 39. Wales still counts Working Tax Credit in full; its "
-        "Schedule 9 paragraph 58 disregard is not yet implemented (#2932)."
+        "reg 39. Qualifying workers without the extra earnings disregard get "
+        "up to the same amount disregarded from Working Tax Credit in Wales "
+        "and, from April 2022, Scotland."
     )
     definition_period = YEAR
     unit = GBP
@@ -143,7 +146,7 @@ class council_tax_reduction_working_age_unearned_income(Variable):
                 members,
             ),
         )
-        tax_credits = working_age_counted_tax_credits(benunit, period)
+        tax_credits = working_age_counted_tax_credits(benunit, period, parameters)
         bi = parameters(period).gov.contrib.ubi_center.basic_income
         basic_income = (
             add_for_members(benunit, period, ["basic_income"], members)
@@ -176,17 +179,14 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         # The child test (working_age_child) uses the model's Council Tax
         # Reduction child flag
         # (is_child_or_young_person_for_council_tax_reduction) and benefit-unit
-        # membership as a proxy for the statutory family. The flag excludes
-        # every child the model identifies as looked after through
-        # is_looked_after_child. Scotland's reg 7(8) is narrower: from April
-        # 2022 it left out a looked-after child unless placed with or living
-        # with a parent, a person with parental responsibility or an approved
-        # kinship carer, and from 31 October 2024 (SSI 2024/230) it leaves out
-        # only a child placed with a foster carer.
-        # So the model can deny the disregard where reg 7 counts a looked-after
-        # child. The flag also omits the run-on after a child's death and the
-        # Welsh and pre-April 2022 Scottish leaving-care exclusions
-        # (#2935). A household head who applies alone has no children
+        # membership as a proxy for the statutory family. From April 2022 the
+        # flag follows Scotland's reg 7(8) for a looked-after child where
+        # scottish_council_tax_reduction_child_placement gives the placement.
+        # With no placement entered, and in Wales and in Scotland before
+        # April 2022, it leaves out every looked-after child. Wales, and
+        # Scotland before April 2022, also leave out a young person whom the
+        # Leaving Care Act excludes from benefits.
+        # A household head who applies alone has no children
         # in the assessment, so gets no disregard.
         maintenance = benunit.sum(
             max_(0, person("spousal_maintenance_income", period)) * members

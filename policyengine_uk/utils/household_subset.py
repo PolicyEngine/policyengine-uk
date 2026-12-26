@@ -250,6 +250,15 @@ def _restrict(branch, positions) -> bool:
         for key, values in list(model_values.items()):
             entity = branch.tax_benefit_system.get_variable(key[0]).entity.key
             model_values[key] = values[positions[entity]]
+    # Entries whose fraction of a penny float32 dropped (see
+    # utils.entered_fractions).
+    marks = getattr(branch, "_entered_fractions", None)
+    if marks:
+        entities = branch.tax_benefit_system
+        branch._entered_fractions = {
+            key: lost[positions[entities.get_variable(key[0]).entity.key]]
+            for key, lost in marks.items()
+        }
     branch._fast_cache = {}
     return True
 

@@ -6,10 +6,16 @@ values:
   # 2021.
   2022-01-01: false
   2023-01-01: true
+  # April 2030: the adjusted triple lock replaces each year's earnings growth
+  # with the rise needed to keep the pension's April 2029 value relative to
+  # earnings (earnings_path_guarantee). Announced at Budget 2026, not yet law.
+  2030-04-01: false
 metadata:
-  documentation: Changes take effect through Scenario(parameter_changes=...), which rebuilds the uprating rates; a reform dictionary changes this parameter but not the rates.
+  documentation: A change rebuilds the uprating rates, whether it comes through Scenario(parameter_changes=...) or a reform dictionary.
   unit: bool
   label: Include average earnings in triple lock
   reference:
     - title: Social Security (Up-rating of Benefits) Act 2021, section 1
       href: https://www.legislation.gov.uk/ukpga/2021/32/section/1/enacted
+    - title: Budget 2026, paragraph 5.23 and Box 5A (adjusted triple lock from April 2030)
+      href: https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html

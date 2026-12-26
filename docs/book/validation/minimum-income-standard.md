@@ -75,6 +75,12 @@ year, at April 2026 prices. Requesting either monetary benchmark for a selected
 case in another year raises `ValueError`. Leaving the selector `UNKNOWN`
 continues to return zero and a false selection flag in every year.
 
+A case selected for 2026 stays selected in later years, because the model
+carries household inputs forward. Requesting either budget for a later year
+then raises the error for the whole simulation, even if only one household has
+a case selected. For a run that covers several years, set the selector to
+`UNKNOWN` for each year after 2026, or request these budgets for 2026 only.
+
 The model does not extrapolate the snapshot to earlier or later years, estimate
 MIS for other household types, calculate a below-MIS poverty flag or estimate
 the population below MIS. [Issue 130](https://github.com/PolicyEngine/policyengine-uk/issues/130)

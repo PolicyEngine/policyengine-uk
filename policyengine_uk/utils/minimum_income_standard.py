@@ -20,7 +20,9 @@ def minimum_income_standard_budget(household, period, parameters, basis: str):
             "Minimum Income Standard research benchmarks do not support model "
             f"year {period.start.year}. They support only model year "
             f"{_SUPPORTED_RESEARCH_YEAR}, using April {_SUPPORTED_RESEARCH_YEAR} "
-            "prices. Select UNKNOWN outside that year."
+            "prices. Select UNKNOWN outside that year. A case selected for "
+            f"{_SUPPORTED_RESEARCH_YEAR} stays selected in later years, so set "
+            "UNKNOWN for each of them."
         )
 
     fiscal_start = uk_fiscal_year_period(period.start.year).start

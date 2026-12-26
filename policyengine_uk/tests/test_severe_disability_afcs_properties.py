@@ -47,7 +47,11 @@ PROPERTY_SETTINGS = settings(
     suppress_health_check=[HealthCheck.too_slow, HealthCheck.data_too_large],
 )
 DLA_CARE = ["NONE", "LOWER", "MIDDLE", "HIGHER"]
-ATTENDANCE_ALLOWANCE = ["NONE", "LOWER", "HIGHER"]
+# Attendance Allowance is entered as an amount, because the category pays only
+# people over pension age who have neither PIP nor DLA care.
+# The lower and higher rates are £3,777.80 and £5,644.60 in 2024-25, and
+# £3,842.80 and £5,740.80 in 2025-26.
+ATTENDANCE_ALLOWANCE = [0, 3_800, 5_741]
 PIP_DAILY_LIVING = ["NONE", "STANDARD", "ENHANCED"]
 # No one may claim PIP before 16 (SI 2013/387 reg 5(1); NI SR 2016/227 reg
 # 5(1)), so a child draws no PIP category. pip_min_age.yaml checks that one
@@ -67,7 +71,7 @@ def people(draw, ages):
             if age >= PIP_MINIMUM_AGE
             else "NONE"
         ),
-        aa_category=draw(st.sampled_from(ATTENDANCE_ALLOWANCE)),
+        attendance_allowance=draw(st.sampled_from(ATTENDANCE_ALLOWANCE)),
         afcs_reported=draw(amounts),
         armed_forces_independence_payment=draw(
             st.one_of(st.just(0.0), st.just(0.0), st.floats(1, 15_000))
@@ -132,7 +136,7 @@ def reference_severely_disabled(units):
             flags.append(
                 person["dla_sc_category"] == "HIGHER"
                 or person["pip_dl_category"] == "ENHANCED"
-                or person["aa_category"] == "HIGHER"
+                or person["attendance_allowance"] == 5_741
                 or person["armed_forces_independence_payment"] > 0
             )
     return np.array(flags)

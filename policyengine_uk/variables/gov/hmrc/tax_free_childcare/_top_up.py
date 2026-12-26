@@ -61,8 +61,17 @@ def tax_free_childcare_top_up(person, period, parameters, eligible_periods):
         max_(eligible_periods, 0),
         tax_free_childcare.declaration_periods_per_year,
     )
+    # Of that, the share of the year in which the scheme is open to this child:
+    # it opened by date of birth in 2017-18, and closes in the September after
+    # the 11th birthday (16th if disabled). A child with no such day qualifies
+    # only if a caller says so, by supplying the age or qualifying child flag,
+    # and then has the whole year.
+    share_of_year = person("tax_free_childcare_child_share_of_year", period)
+    share_of_year = where(is_qualifying_child & (share_of_year == 0), 1, share_of_year)
     eligible_fraction = (
-        eligible_periods / tax_free_childcare.declaration_periods_per_year
+        eligible_periods
+        / tax_free_childcare.declaration_periods_per_year
+        * share_of_year
     )
 
     # The top-up is p.rate of the *total* paid to the provider, household and

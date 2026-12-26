@@ -115,10 +115,11 @@
         employment_income: 40_000
         student_loan_plan: PLAN_2
   output:
-    # Threshold resumes RPI uprating from 2030: 29,385 x 2.01921 / 1.97401
-    # (OBR October 2026 RPI index) = 30,057.84.
-    # 9% of (40,000 - 30,057.84) = 9% of 9,942.16 = 894.79
-    student_loan_repayment: 894.794
+    # Threshold resumes RPI uprating from 2030. SI 2009/470 reg. 8B takes the
+    # rise to March 2029, for which the model has RPI growth in 2029, 2.98%
+    # (OBR October 2026): 29,385 x 1.0298 = 30,260.67, up to £30,265.
+    # 9% of (40,000 - 30,265) = 9% of 9,735 = 876.15
+    student_loan_repayment: 876.15
 
 - name: Plan 2 - Income just below 2027 threshold
   period: 2027

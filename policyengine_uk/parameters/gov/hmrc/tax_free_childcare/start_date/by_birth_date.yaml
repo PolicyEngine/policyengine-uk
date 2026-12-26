@@ -1,0 +1,42 @@
+description: HMRC opened Tax-Free Childcare to children, and to any other child living in the same household, on this day, which depends on the child's date of birth.
+metadata:
+  type: single_amount
+  threshold_unit: date
+  amount_unit: date
+  label: Tax-Free Childcare start date by date of birth
+  documentation: Dates are written as YYYYMMDD numbers. Each bracket runs from its threshold (inclusive) to the next threshold. The trial from 14 November 2016, open only to parents recruited to it, is not included.
+  reference:
+    - title: The Childcare Payments Act 2014 (Commencement No. 3 and Transitional Provisions) Regulations 2017 - regulation 2
+      href: https://www.legislation.gov.uk/uksi/2017/578/made
+    - title: The Childcare Payments Act 2014 (Commencement No. 4) Regulations 2017 - regulation 2
+      href: https://www.legislation.gov.uk/uksi/2017/750/made
+    - title: The Childcare Payments Act 2014 (Commencement No. 5) Regulations 2017 - regulation 2
+      href: https://www.legislation.gov.uk/uksi/2017/1116/made
+    - title: The Childcare Payments Act 2014 (Commencement No. 6) Regulations 2018 - regulation 2
+      href: https://www.legislation.gov.uk/uksi/2018/27/made
+brackets:
+  # SI 2018/27 reg 2(2): everyone else.
+  - threshold:
+      2015-01-01: 0
+    amount:
+      2015-01-01: 20180214
+  # SI 2018/27 reg 2(1) and (4).
+  - threshold:
+      2015-01-01: 20090115
+    amount:
+      2015-01-01: 20180115
+  # SI 2017/1116 reg 2.
+  - threshold:
+      2015-01-01: 20111124
+    amount:
+      2015-01-01: 20171124
+  # SI 2017/750 reg 2.
+  - threshold:
+      2015-01-01: 20130401
+    amount:
+      2015-01-01: 20170714
+  # SI 2017/578 reg 2(1)(a).
+  - threshold:
+      2015-01-01: 20130901
+    amount:
+      2015-01-01: 20170421

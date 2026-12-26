@@ -29,7 +29,10 @@ class oxford_council_tax_reduction_universal_credit_other_income(Variable):
         "#1961). It takes off the part of bsp it knows is the first month's "
         "Bereavement Support Payment. The council lists that payment as "
         "capital it ignores for 52 weeks (Appendix 6), and the model takes "
-        "it that it is not income either. The model counts the "
+        "it that it is not income either. It takes off £46.40 a week of "
+        "each Carer's Allowance award in 2025-26, when the council ignores "
+        "that much "
+        "(carers_allowance_disregard). The model counts the "
         "applicant's and partner's income, as in "
         "council_tax_reduction_applicable_income: a household head who applies "
         "alone counts only their own, and the benefit unit's awards belong to "
@@ -40,6 +43,8 @@ class oxford_council_tax_reduction_universal_credit_other_income(Variable):
     definition_period = YEAR
     unit = GBP
     reference = (
+        "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26",
+        "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26/4",
         "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27",
         "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/3",
         "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/4",
@@ -70,6 +75,12 @@ class oxford_council_tax_reduction_universal_credit_other_income(Variable):
                     # and ignores it for 52 weeks from receipt. We read that as
                     # meaning it is not income.
                     amount = amount - bsp_initial_payment_in_award(person, period)
+                if source == "carers_allowance":
+                    # The 2025-26 Appendix 3 ignores £46.40 a week of Carer's
+                    # Allowance. It does not name Carer Support Payment.
+                    amount = max_(
+                        0, amount - p.carers_allowance_disregard * WEEKS_IN_YEAR
+                    )
                 income = income + benunit.sum(amount * applicant_or_partner)
             else:
                 income = income + benunit(source, period) * applicant_family

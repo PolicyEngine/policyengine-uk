@@ -100,6 +100,8 @@ PLACES = [
 # and 3,000 respectively exceed and fall below each tested year's threshold,
 # which rises from (82.30 - 1) * 52 = 4,227.60 in 2015 to 6,596.16 at the
 # model's uprated 2030 rates (test_entered_amounts_straddle_the_threshold).
+# Attendance Allowance is entered as an amount, because the category pays only
+# people over pension age who have neither PIP nor DLA care.
 AWARDS = {
     "dla_care_lowest": {"dla_sc_category": "LOWER"},
     "dla_care_middle": {"dla_sc_category": "MIDDLE"},
@@ -117,8 +119,8 @@ AWARDS = {
         "pip_dl": 0,
     },
     "afip": {"armed_forces_independence_payment": 2_000},
-    "attendance_allowance_lower": {"aa_category": "LOWER"},
-    "attendance_allowance_higher": {"aa_category": "HIGHER"},
+    "attendance_allowance_lower": {"attendance_allowance": 3_988.40},
+    "attendance_allowance_higher": {"attendance_allowance": 5_959.20},
 }
 QUALIFYING_AWARDS = ["dla_care_highest", "pip_daily_living_enhanced", "afip"]
 ADULT_AGES = [20, 30, 45, 60, 64, 66, 67, 70, 85]
@@ -219,7 +221,7 @@ def qualifies_for_scheme(inputs, place, year):
     country, council = place
     if country == "SCOTLAND":
         # SSI 2021/249 Sch 1 para 14(1), with head (g) from 2023.
-        attendance_allowance = inputs.get("aa_category") in ("LOWER", "HIGHER")
+        attendance_allowance = inputs.get("attendance_allowance", 0) > 0
         return qualifies(inputs, country, year) or (
             attendance_allowance and year >= 2023
         )

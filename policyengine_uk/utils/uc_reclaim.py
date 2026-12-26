@@ -3,7 +3,14 @@
 from policyengine_core.periods import period as parse_period
 
 
-RECLAIM_VARIABLES = frozenset(
+RECLAIM_OUTPUTS = frozenset(
+    {
+        "uc_first_reclaim_supported",
+        "uc_first_reclaim_surplus",
+        "uc_first_reclaim_pre_benefit_cap",
+    }
+)
+RECLAIM_VARIABLES = RECLAIM_OUTPUTS | frozenset(
     {
         "uc_reclaim_earnings",
         "uc_reclaim_maximum_amount",
@@ -11,9 +18,6 @@ RECLAIM_VARIABLES = frozenset(
         "uc_reclaim_stage",
         "uc_reclaim_unearned_income",
         "uc_reclaim_minimum_income_floor",
-        "uc_first_reclaim_supported",
-        "uc_first_reclaim_surplus",
-        "uc_first_reclaim_pre_benefit_cap",
     }
 )
 
@@ -29,11 +33,26 @@ def check_reclaim_start(period):
         )
 
 
+def check_reclaim_calculation(variable_name, period):
+    """Refuse to work out a reclaim for anything but one calendar month.
+
+    Core answers a yearly request before a formula sees it: with December's
+    decision, or with the sum of the months' amounts, which is no award.
+    """
+    check_reclaim_start(period)
+    if variable_name not in RECLAIM_OUTPUTS or period is None:
+        return
+    parsed = parse_period(period)
+    if parsed.unit != "month" or parsed.size != 1:
+        raise ValueError(f"Calculate {variable_name} for one calendar month.")
+
+
 def check_reclaim_input(period):
     """Accept one calendar month, written one way.
 
-    Core keeps inputs under the text supplied, so a second spelling of a month
-    could replace another household's amount.
+    Core before 3.49.27 kept inputs under the text supplied, so a second
+    spelling of a month could replace another household's amount. Later cores
+    read every spelling as the same month; the rule stays.
     """
     check_reclaim_start(period)
     parsed = parse_period(period)
