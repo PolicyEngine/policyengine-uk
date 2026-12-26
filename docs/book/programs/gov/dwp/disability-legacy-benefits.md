@@ -61,8 +61,89 @@ Eligibility is treated as binary and read straight from the dataset
 input `sda_reported`:
 
 ```python
-sda = (sda_reported > 0) * gov.dwp.sda.maximum * WEEKS_IN_YEAR
+sda_pre_overlap = (sda_reported > 0) * gov.dwp.sda.maximum * WEEKS_IN_YEAR
+sda = max(sda_pre_overlap - overlapping benefits, 0)
 ```
+
+The overlapping benefits (`gov.dwp.sda.overlapping_benefits`) are the State
+Pension without its additional pension or age addition, contributory ESA and
+JSA, Incapacity Benefit, Maternity Allowance, Widowed Parent's Allowance
+without its additional pension, and war widow's or widower's pension. The
+[Overlapping Benefits Regulations 1979](https://www.legislation.gov.uk/uksi/1979/597/contents)
+regulations 4, 6 and 12 deduct them. Rules that turn on entitlement rather than
+payment, such as those for a partner in Tax-Free Childcare, read
+`sda_pre_overlap`.
+
+Carer's Allowance continues to deduct the unreduced SDA award. Carer
+Support Payment deducts paid SDA. Its overlap list currently omits war
+widow's pension, so where that pension reduces SDA, the model can increase
+Carer Support Payment. This is a limitation of the Scottish calculation.
+
+The regulations compare payments for the same weeks. Enter the number of
+weeks with any overlapping payment in `sda_overlapping_benefit_weeks`.
+Count a shared week once and a day as a seventh of a week. Zero means
+unknown. For payments with different durations, supply their individual
+counts in `sda_state_pension_weeks`, `sda_incapacity_benefit_weeks`,
+`sda_maternity_allowance_weeks`, `sda_jsa_contrib_weeks`,
+`sda_esa_contrib_weeks`, `sda_widowed_parents_allowance_weeks` or
+`sda_war_widows_pension_weeks`. Assessed JSA also supplies its payable weeks.
+
+Each payment can deduct at most the SDA for its own weeks. With two
+constant rates, the individual durations less the combined duration give
+the number of weeks in common. Without a combined count, the model assumes
+separate periods as far as the year allows. Three or more durations do
+not identify all the shared weeks.
+
+For example, in 2026-27, 39 weeks of Maternity Allowance at £150 followed
+by 13 weeks of contributory JSA at £95.55 leave 13 × (£119.35 − £95.55)
+or £309.40. With just the combined 52 weeks the model also gives £309.40
+because it limits the maternity payment to 39 weeks. That count alone
+cannot distinguish other timings or changes of rate.
+
+With a combined count but missing individual durations, the model limits
+the deduction to twice a lower estimate of the weekly deductions. For a
+constant payment, either its full amount comes off or it exhausts SDA for
+at least the weeks implied by its maximum rate. Each remaining covered
+week loses at least the smallest annual payment divided by the combined
+count, up to the weekly SDA rate.
+
+Without any durations, the model uses the largest individual estimate to
+avoid adding deductions for the same weeks. This can leave too much SDA.
+In the maternity and JSA example it leaves £1,551.55. It limits maternity
+pay to 39 weeks and each deduction to twice the active weekly SDA for the
+minimum weeks implied by the payment's upper rate. For war widow's pension
+and Incapacity Benefit the upper estimates are respectively three and
+two and a half times the published maximum SDA, unchanged by an SDA reform.
+For a new State Pension starting this year it estimates weeks at the full
+new rate.
+
+For example, £4,826 of new State Pension in 2026-27 is 20 weeks at the full
+£241.30, and the Regulations leave £3,819.20 of the allowance. The model gives
+that with the 20 weeks entered, and also without them to someone who reached
+State Pension age in the year. To someone who reached it earlier it gives
+£1,432.20 without them. The limits also leave part of the allowance to some
+people paid a small new State Pension, war widow's pension or Incapacity Benefit
+all year: enter 52 weeks for them.
+
+The estimates can deduct too much when rates exceed the assumed bounds.
+For example, a new State Pension with a protected payment of £391.30 a week
+for 20 weeks after the year pension age was reached leaves £3,819.20 with
+the duration entered and nil without it. Supply the weeks and any separate
+additional pension where known.
+
+Some parts of a payment don't overlap, and reports don't show them. Enter the
+additional pension in Widowed Parent's Allowance as
+`widowed_parents_allowance_additional_pension`; without it the whole payment
+counts. `war_widows_pension` can also include a rent allowance, a payment for
+need or a payment under another armed forces scheme, which regulation 2 leaves
+out, and the model deducts those too.
+
+Losing the allowance can leave a household better off. Pension Credit can
+replace some or all of the lost allowance. Guarantee credit can also raise
+Housing Benefit, Council Tax Reduction or Winter Fuel Payment, depending on
+each scheme's eligibility and payment rules. Pension Credit's higher
+earnings disregard and the £20 disregard in pension-age Housing Benefit need the
+allowance to be paid, so they end when nothing is left of it.
 
 The model assumes recipients are entitled to the **maximum** age-related
 addition. This is a deliberate simplification: SDA was closed to new
@@ -74,8 +155,8 @@ nearly all recipients qualify for the highest age-related addition.
 Universal Credit counts a claimant's or assessed partner's Incapacity Benefit
 (`incapacity_benefit`) and modeled SDA award (`sda`) as unearned income, reducing
 the award pound for pound up to the maximum UC award. A positive `sda_reported`
-input therefore counts the modeled maximum SDA amount, not the reported cash
-amount. Other benefit units' income and same-unit nonclaimants' income remain
+input therefore counts the modeled maximum SDA amount less any overlapping
+benefits, not the reported cash amount. Other benefit units' income and same-unit nonclaimants' income remain
 outside the existing assessed-claimant aggregation.
 
 [GB transitional regulation 25(1)](https://www.legislation.gov.uk/uksi/2014/1230/regulation/25)
