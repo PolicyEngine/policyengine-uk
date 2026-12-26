@@ -6,6 +6,9 @@ from policyengine_uk.utils.dates import (
     grid_month,
     yyyymmdd_to_grid_months,
 )
+from policyengine_uk.variables.gov.social_security_scotland.best_start_qualifying_benefit import (
+    can_apply_with_an_award,
+)
 
 
 class best_start_pregnancy_and_baby_payment(Variable):
@@ -20,7 +23,9 @@ class best_start_pregnancy_and_baby_payment(Variable):
         "relevant. The grant began on 10 December 2018 and could be claimed "
         "up to six months after the birth, so 2018-19 covers births from 10 "
         "June 2018. Where a family reports a Sure Start Maternity Grant, only "
-        "births from the start count. Extra payments for multiple births use the existing "
+        "births from the start count. In 2021-22 a family whose Universal "
+        "Credit covers some months must be able to apply in one of them or "
+        "the next. Extra payments for multiple births use the existing "
         "multiple-birth flag or, before birth, the number of babies expected."
     )
     value_type = float
@@ -72,8 +77,19 @@ class best_start_pregnancy_and_baby_payment(Variable):
             person("best_start_pregnancy_weeks", period) >= p.pregnancy_minimum_weeks
         )
         expected = max_(benunit("best_start_expected_babies", period), 1)
+        # The grant is open from the 24th week of pregnancy, some four months
+        # before the birth.
+        can_apply = can_apply_with_an_award(
+            person,
+            period,
+            parameters,
+            add_months_to_yyyymmdd(birth_date, -4),
+            last_day,
+        )
         babies = where(
-            newborns > 0, newborns, expected * pregnant * ~any_birth_this_year
+            newborns > 0,
+            newborns * benunit.any(born_this_year & can_apply),
+            expected * pregnant * ~any_birth_this_year,
         )
         higher_rate_exception = benunit(
             "best_start_higher_birth_payment_exception", period
