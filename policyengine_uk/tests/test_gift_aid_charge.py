@@ -120,6 +120,50 @@ def test_gross_uk_dividends_before_and_after_credit_abolition():
     assert values(sim, "income_tax", 2016) == pytest.approx([500])
 
 
+def test_non_donor_in_a_separate_benefit_unit():
+    sim = Simulation(
+        situation=dict(
+            people={
+                "parent": {"age": {2026: 50}, GIFT: {2026: 1_000}},
+                "adult": {"age": {2026: 24}, "capital_gains_tax": {2026: -100}},
+            },
+            benunits={name: {"members": [name]} for name in ("parent", "adult")},
+            households={
+                "home": {
+                    "members": ["parent", "adult"],
+                    "region": {2026: "NORTHERN_IRELAND"},
+                }
+            },
+        )
+    )
+    assert values(sim, "income_tax") == pytest.approx([250, 0])
+
+
+def test_uc_deducts_reported_tax_on_employment_after_allowance_restriction():
+    # UC Regulations 55(5)(b) and 22. Assume payroll collects all the
+    # tax arising on wages, up to 20% of £12,570, and no residual charge.
+    gifts = [0, 1_000, 3_000, 10_056, 12_000]
+    sim = simulate(
+        2026,
+        [
+            [
+                {
+                    "age": 40,
+                    WAGES: 12_570,
+                    GIFT: gift,
+                    "employment_income_tax_paid": min(gift / 4, 2_514),
+                },
+                {"age": 6},
+            ]
+            for gift in gifts
+        ],
+    )
+    uc = values(sim, "universal_credit")
+    assert uc - uc[0] == pytest.approx(
+        [0, 137.50, 412.50, 1_382.70, 1_382.70], abs=0.01
+    )
+
+
 def test_capital_gains_tax_counts():
     """Gains of £4,000 less the £3,000 exemption bear 18%, £180. With no other
     tax the donor of £1,000 owes £70 more, and with £10,000 of gains nothing."""
