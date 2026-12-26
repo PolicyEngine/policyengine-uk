@@ -15,6 +15,7 @@ class plan_2_interest_rate(Variable):
     documentation = (
         "Income-contingent interest rate for Plan 2 student loans. "
         "RPI only below lower threshold, tapered to RPI+3% at upper threshold. "
+        "Before 6 April 2016, RPI only at any income. "
         "This is the rate for a UK borrower from the tax year after the one in "
         "which they complete or leave the course. Until that tax year ends, the "
         "law charges RPI+3% at any income. For a part-time course that period "
