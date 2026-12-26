@@ -1,0 +1,14 @@
+description: Council Tax Reduction leaves this yearly amount for travel out of a student's loan, or out of the grant of a student who has and could get no loan, where the applicant has no award of Universal Credit.
+values:
+  2013-04-01: 303
+metadata:
+  period: year
+  unit: currency-GBP
+  label: council tax reduction student travel costs disregard
+  reference:
+    - title: Council Tax Reduction England default scheme, paragraph 81(5)(a)
+      href: https://www.legislation.gov.uk/uksi/2012/2886/schedule/paragraph/81
+    - title: Council Tax Reduction Wales prescribed working-age scheme, Schedule 11 paragraph 9(5)(a)
+      href: https://www.legislation.gov.uk/wsi/2013/3029/schedule/11
+    - title: Council Tax Reduction Scotland working-age regulation 59(6)(a) (to 31 March 2022)
+      href: https://www.legislation.gov.uk/ssi/2012/303/regulation/59/2022-03-31
