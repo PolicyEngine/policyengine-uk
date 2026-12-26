@@ -1,5 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.employer_ni import secondary_class_1_threshold
 
 
 class ni_class_1_employer(Variable):
@@ -12,6 +11,8 @@ class ni_class_1_employer(Variable):
         "earner under 21 (s.9A) or a relevant apprentice under 25 (s.9B), "
         "earnings up to the upper secondary threshold, or the apprentice upper "
         "secondary threshold, are zero-rated."
+        " Employers can also elect a zero rate for qualifying veterans or "
+        "Freeport and Investment Zone employees. Only the highest limit applies."
     )
     definition_period = YEAR
     unit = GBP
@@ -43,10 +44,7 @@ class ni_class_1_employer(Variable):
             taxed_earnings = earnings + added_pension_contributions
         else:
             taxed_earnings = earnings
-        # Earnings above the secondary threshold, or the UST/AUST for an
-        # earner under 21 or a relevant apprentice, bear the secondary
-        # percentage (s.9A, s.9B).
-        threshold = secondary_class_1_threshold(person, period, class_1)
+        threshold = person("ni_class_1_employer_threshold", period)
         return class_1.employer_scale.components[1].rate * max_(
             taxed_earnings - threshold, 0
         )

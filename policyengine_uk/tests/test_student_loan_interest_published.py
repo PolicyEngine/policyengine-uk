@@ -73,9 +73,10 @@ def published_plan_2(year, highest):
     return sum(rates) / 1200
 
 
-def rate(variable, year, pay=20_000, reform=None):
+def rate(variable, year, pay=20_000, reform=None, **inputs):
+    inputs = {"age": 30, "employment_income": pay, **inputs}
     situation = {
-        "people": {"adult": {"age": {year: 30}, "employment_income": {year: pay}}},
+        "people": {"adult": {name: {year: value} for name, value in inputs.items()}},
         "benunits": {"benunit": {"members": ["adult"]}},
         "households": {"household": {"members": ["adult"]}},
     }
@@ -88,7 +89,14 @@ def test_plan_2_rates_are_the_published_ones(year):
     lowest = rate("plan_2_interest_rate", year)
     highest = rate("plan_2_interest_rate", year, pay=100_000)
     assert lowest == pytest.approx(published_plan_2(year, 0), abs=1e-6)
-    assert highest == pytest.approx(published_plan_2(year, 1), abs=1e-6)
+    # Until 5 April 2016 the highest rate ended with the tax year in which a
+    # borrower's course ended. After that the rate was RPI alone at any income
+    # (reg. 21A(3) as it stood).
+    charged = published_plan_2(year, 1 if year >= 2016 else 0)
+    assert highest == pytest.approx(charged, abs=1e-6)
+    # Until that tax year ends, the highest rate is charged at any income.
+    on_course = rate("plan_2_interest_rate", year, is_in_plan_2_course_period=True)
+    assert on_course == pytest.approx(published_plan_2(year, 1), abs=1e-6)
 
 
 @pytest.mark.parametrize("year", range(2017, 2026))
@@ -228,7 +236,7 @@ def test_the_trigger_is_exact_for_an_income_between_the_thresholds(
         # £28,386.75 in 2024-25, exactly at the trigger: 7.75% plus 0.15 points.
         (2024, 0.0775, 17_455.86, 5_883.53, 5_047.36, (2 * 0.078 + 10 * 0.079) / 12),
         # £29,385 in 2026-27, exactly the lower threshold: no 6% cap.
-        (2026, 0.07, 18_680.90, 10_504.45, 199.65, 0.07),
+        (2026, 0.07, 15_497.69, 10_793.91, 3_093.40, 0.07),
     ],
 )
 def test_an_income_in_three_parts_counts_to_the_penny(
@@ -382,8 +390,9 @@ def plan_2_borrowers(year, rpi, incomes):
                 )
             ),
             dict(taxable_employment_income=29385.01),
-            # One penny above the threshold, capped from September.
-            (5 * (0.07 + 0.03 * 0.01 / 21860) + 7 * 0.06) / 12,
+            # One penny above the threshold, capped from September. The
+            # thresholds are 52,885 - 29,385 = 23,500 apart.
+            (5 * (0.07 + 0.03 * 0.01 / 23500) + 7 * 0.06) / 12,
         ),
     ],
 )
@@ -405,10 +414,15 @@ def test_drawn_income_splits_match_single_income(year, rpi, limit):
     incomes = []
     for total in range(limit - 2, limit + 3):
         for count in range(1, 8):
-            for _ in range(20):
+            drawn = 0
+            while drawn < 20:
                 cuts = sorted(rng.choice(total - 1, count - 1, replace=False) + 1)
                 parts = np.diff([0, *cuts, total])
+                # Unearned income of £2,000 or less doesn't count (reg. 29(4)(c)).
+                if 0 < parts[3:].sum() <= 200_000:
+                    continue
                 incomes.append(dict(zip(TAXABLE_PARTS, parts / 100)))
+                drawn += 1
     sim = plan_2_borrowers(year, rpi, incomes)
     rates = sim.calculate("plan_2_interest_rate", year).reshape(5, -1)
     np.testing.assert_array_equal(rates, np.broadcast_to(rates[:, :1], rates.shape))
@@ -436,8 +450,9 @@ def test_drawn_income_splits_match_single_income(year, rpi, limit):
 )
 def test_plan_2_interest_preserves_income_adjustments(inputs):
     # Each route gives £29,385.01 after adjustments, so September's cap applies.
+    # The thresholds are 52,885 - 29,385 = 23,500 apart.
     sim = plan_2_borrowers(2026, 0.07, [inputs])
-    expected = (5 * (0.07 + 0.03 * 0.01 / 21_860) + 7 * 0.06) / 12
+    expected = (5 * (0.07 + 0.03 * 0.01 / 23_500) + 7 * 0.06) / 12
     assert sim.calculate("plan_2_interest_rate", 2026)[0] == pytest.approx(
         expected, abs=5e-9
     )
