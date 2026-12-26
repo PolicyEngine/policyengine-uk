@@ -31,6 +31,10 @@ class young_carer_grant(Variable):
             return 0
         country = person.household("country", period)
         age = person("age", period)
+        # Treat age as at 6 October, six months into the tax year. The
+        # grant opened on 21 October 2019 and the age extension on
+        # 16 November 2025. Check the upper limit on those dates.
+        days_to_opening = {2019: 15, 2025: 41}.get(period.start.year, 0)
         # Regulation 6: each cared-for person gets a disability benefit that
         # would qualify their carer for Carer's Allowance or carer's assistance.
         cares = (person("care_hours", period) >= p.minimum_weekly_hours) & person(
@@ -48,7 +52,7 @@ class young_carer_grant(Variable):
         eligible = (
             (country == country.possible_values.SCOTLAND)
             & (age >= p.minimum_age)
-            & (age < p.maximum_age)
+            & (age < p.maximum_age - days_to_opening / 365)
             & cares
             & ~has_carer_benefit
         )

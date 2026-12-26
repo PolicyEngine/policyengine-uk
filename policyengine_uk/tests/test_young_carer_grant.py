@@ -210,3 +210,14 @@ def test_partners_competing_for_one_grant(same, older_hours, expected):
     np.testing.assert_allclose(
         simulation.calculate("young_carer_grant", 2026), expected, atol=0.01
     )
+
+
+@pytest.mark.parametrize(
+    "year, ages, amount",
+    [(2019, [18.95, 18.96, 18.98], 300), (2025, [19.88, 19.89, 19.95], 390.25)],
+)
+def test_age_at_first_application_date(year, ages, amount):
+    # From 6 October, 0.05 years exceeds 15 days and 0.12 exceeds 41.
+    np.testing.assert_allclose(
+        grants(year, [carer(age) for age in ages]), [amount, 0, 0], atol=0.01
+    )
