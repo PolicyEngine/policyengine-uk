@@ -3134,8 +3134,11 @@ due, as section 102 of the Taxes Management Act 1970 allows, or if a reasonable 
 special circumstances can remove or reduce it. It is documented, not a row, where the body
 or the tribunal can choose a lower sum when it decides the penalty, because the sum in the
 law is then only a ceiling. Landfill Tax, Aggregates Levy, Climate Change Levy and Stamp
-Duty Land Tax penalties are of that kind. The seventh check, below, says how appeal words
-and reductions for disclosure are read.
+Duty Land Tax penalties are of that kind. Appeal words such as "vary" or "substitute
+another amount" do not make the sum a ceiling: only words that let the decider pick any
+amount do. Nor does a power to reduce a penalty because the person has disclosed what was
+missing. Where the law sets several sums by the facts, each sum is its own row. The seventh
+check, below, gives the detail.
 
 **Not coded:**
 
@@ -3149,8 +3152,10 @@ and reductions for disclosure are read.
 Built on 26 December 2026. This check went back to penalties the earlier checks had left
 open: provisions not read, start dates not found, and appeal wording not settled. Each sum
 and the person liable were read in the law. Where the law gives no start date, the row's
-description says how the date was chosen. One row was removed, two were reworded, and the
-rows below were added.
+description says how the date was chosen. One row was removed and the
+rows below were added. Three Insurance Premium Tax descriptions now say how to count a late
+return and a late payment for the same period, and seven Welsh and Scottish late return
+descriptions now say the penalty may be reduced for disclosure.
 
 | Row | Payee | Shape | Units | Nations | First in force | Source |
 |---|---|---|---|---|---|---|
