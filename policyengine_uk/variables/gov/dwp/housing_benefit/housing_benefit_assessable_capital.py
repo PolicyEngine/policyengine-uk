@@ -1,8 +1,9 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.capital_valuation import (
     exact_amount,
+    household_capital_amounts,
     round_to_penny,
-    valued_capital,
+    valued_household_sources,
     valued_person_capital,
 )
 
@@ -25,7 +26,15 @@ class housing_benefit_assessable_capital(Variable):
         "capital. It subtracts the ISA balances from the household capital before "
         "allocating the remainder. The formula allocates the unidentified household "
         "remainder by claimant and partner counts; children and young persons add no "
-        "weight. For savings credit alone, it uses the Pension Credit capital "
+        "weight. A nonnegative benunit_reported_capital, including zero, replaces "
+        "the family's share of the savings and investments and its person-level "
+        "sources. The formula subtracts it, less the family's own Lifetime ISA, "
+        "from the household's savings and investments, which never include a "
+        "Lifetime ISA, and allocates what is left among the families without a "
+        "record. The record leaves out land and property "
+        "(property_sources), which the formula allocates among all the "
+        "household's claimants and partners either way. "
+        "For savings credit alone, it uses the Pension Credit capital "
         "assessment. For a family on Universal Credit, Income Support, income-based "
         "Jobseeker's Allowance or income-related Employment and Support Allowance "
         "(housing_benefit_on_passporting_benefit), and for a pension-age family "
@@ -37,6 +46,13 @@ class housing_benefit_assessable_capital(Variable):
     quantity_type = STOCK
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/25",
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/44",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/23",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/44",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/22",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/41",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/21",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/42",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/6/paragraph/5",
         "https://www.legislation.gov.uk/nisr/2006/405/schedule/7/paragraph/5",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
@@ -52,25 +68,72 @@ class housing_benefit_assessable_capital(Variable):
             "housing_benefit_pension_age_regulations_apply", period
         )
         p = parameters(period).gov.dwp.housing_benefit.means_test.capital
-        household_capital = valued_capital(benunit, period, parameters, p)
+        household = benunit.household
+        group = household.reference_entity
         claimant_or_partner = person("is_claimant_or_partner", period)
+        # A family's own record covers its claimant's and partner's ISAs, so
+        # leave their cash and stocks and shares ISAs in the pool and subtract
+        # the record. Subtract every other person's ISA here.
+        reported_capital = exact_amount(benunit("benunit_reported_capital", period))
+        has_report = reported_capital >= 0
+        covered = claimant_or_partner & benunit.project(has_report)
+        amounts = household_capital_amounts(group, period, parameters, p, ~covered)
+        property_pool, financial_pool = (
+            valued_household_sources(
+                group,
+                period,
+                p,
+                {
+                    source: amount
+                    for source, amount in amounts.items()
+                    if (source in p.property_sources) == is_property
+                },
+            )
+            for is_property in (True, False)
+        )
+        # The household sources never include a Lifetime ISA, so subtract only
+        # the rest of a record from them. Value it to the penny for each holder,
+        # as the record does.
+        lifetime_isa = valued_person_capital(
+            benunit,
+            period,
+            parameters,
+            p,
+            claimant_or_partner,
+            only=("lifetime_isa_countable_capital",),
+        )
+        # Count each family's record once, at its first member.
+        reported_in_household = group.sum(
+            benunit.project(
+                where(has_report, max_(0, reported_capital - lifetime_isa), 0)
+            )
+            * (benunit.members_position == 0)
+        )
+        unreported_pool = where(
+            reported_in_household > 0,
+            max_(0, financial_pool - reported_in_household),
+            financial_pool,
+        )
         person_capital = valued_person_capital(
             benunit, period, parameters, p, claimant_or_partner
         )
-        benunit_claimants_and_partners = add(
-            benunit, period, ["is_claimant_or_partner"]
-        )
-        household_claimants_and_partners = benunit.max(
-            person.household.sum(person("is_claimant_or_partner", period))
-        )
-        claimant_partner_divisor = max_(1, household_claimants_and_partners)
-        household_capital_proxy = where(
-            household_claimants_and_partners > 0,
-            household_capital
-            * benunit_claimants_and_partners
-            / claimant_partner_divisor,
-            0,
-        )
+
+        def unit_share(pool, sharing):
+            """Share a household pool by claimant and partner counts."""
+            adults = claimant_or_partner & sharing
+            return (
+                household.transform_and_bubble_up(pool)
+                * benunit.sum(adults)
+                / household.transform_and_bubble_up(max_(1, group.sum(adults)))
+            )
+
+        # SI 2006/214 reg 44(1) and SI 2006/213 reg 44(1) count the whole of
+        # the claimant's own capital, with a partner's (regs 23 and 25).
+        own_capital = where(
+            has_report,
+            reported_capital,
+            unit_share(unreported_pool, ~benunit.project(has_report)) + person_capital,
+        ) + unit_share(property_pool, True)
         # SI 2006/214 reg 27(6) (NI: SR 2006/406 reg 25(6)): where the award of
         # Pension Credit is savings credit only, the Secretary of State's
         # calculation of capital is used, and the £16,000 limit applies to it.
@@ -84,7 +147,7 @@ class housing_benefit_assessable_capital(Variable):
         capital = where(
             savings_credit_only,
             exact_amount(benunit("pension_credit_assessable_capital", period)),
-            household_capital_proxy + person_capital,
+            own_capital,
         )
         # Guarantee Credit passport: SI 2006/214 reg 26 (NI: SR 2006/406
         # reg 24) disregards the whole of the capital and income of a

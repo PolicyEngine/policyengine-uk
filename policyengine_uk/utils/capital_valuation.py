@@ -214,7 +214,7 @@ def secured_capital(market_value, rate, debt, round_down, round_up=False):
 
 
 def valued_person_capital(
-    benunit, period, parameters, capital, counted, round_up=False
+    benunit, period, parameters, capital, counted, round_up=False, only=None
 ):
     """Sum ``capital.person_sources`` over the benefit unit's members for whom
     ``counted`` is true (its claimant and partner), in float64.
@@ -238,12 +238,16 @@ def valued_person_capital(
     that takes stocks_and_shares_isa off
     gov.dwp.share_like_capital.without_sale_expenses moves the stocks and
     shares ISAs into share_like_capital_with_sale_expenses, so the function
-    then values the balances less the rate too."""
+    then values the balances less the rate too.
+
+    ``only`` limits the sum to these of the counted sources."""
     person = benunit.members
     law = parameters(period)
     held_in = household_sources(law)
     total = 0
     for source in counted_person_sources(capital, law):
+        if only is not None and source not in only:
+            continue
         stored = person(source, period)
         value = exact_amount(stored)
         if held_in.get(source) in capital.sale_expenses.sources:
