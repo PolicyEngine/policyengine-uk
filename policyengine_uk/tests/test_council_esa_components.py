@@ -34,6 +34,46 @@ def family(area, people, year=2026, **benefits):
     )
 
 
+@pytest.mark.parametrize(
+    "work_decision,award",
+    [(False, 1048.04), (True, 648.92)],
+)
+def test_merton_uprated_single_esa(work_decision, award):
+    # 2030/2026 benefit CPI ratio = 1.11561364.
+    # Uprate £95.55 plus either £50.35 + £22 or £37.95 from 2026.
+    # Deduct 20% of the excess of £12,000 over 52 weekly amounts.
+    sim = family(
+        "MERTON",
+        {
+            "adult": dict(
+                age=40,
+                private_pension_income=8000,
+                esa_contrib=4000,
+                uc_limited_capability_for_work=work_decision,
+            )
+        },
+        year=2030,
+    )
+    assert sim.calculate("simulated_council_tax_reduction_benunit", 2030)[
+        0
+    ] == pytest.approx(award, abs=0.01)
+
+
+def test_merton_uprated_partner_support():
+    # Uprate £150.15 + £50.35 from 2026. The £20 disregard stays fixed.
+    sim = family(
+        "MERTON",
+        {
+            "worker": dict(age=45, employment_income=12000, weekly_hours=20),
+            "partner": dict(age=45, esa_contrib=4000),
+        },
+        year=2030,
+    )
+    assert sim.calculate("simulated_council_tax_reduction_benunit", 2030)[
+        0
+    ] == pytest.approx(838.12, abs=0.01)
+
+
 def test_merton_couple_with_credits_only():
     sim = family(
         "MERTON",
