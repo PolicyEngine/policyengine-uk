@@ -13,7 +13,7 @@ data, machine-premises and VAT work.
 
 ## Coverage and periods
 
-Car duty calculations cover 2015/25 to 2026/27, and tobacco duty 2015/16 to
+Car duty calculations cover 2015/16 to 2026/27, and tobacco duty 2015/16 to
 2026/27. Alcohol duty covers
 2015/16 to 2026/27, under two Acts: the Alcoholic Liquor Duties Act 1979 to
 31 July 2023 and Finance (No. 2) Act 2023 from 1 August 2023. The model year 2023
@@ -183,7 +183,9 @@ from 2026/27, including cars registered in 2025/26; zero-emission cars registere
 before April 2025 remain exempt from the supplement. The zero-emission exemption
 and alternative-fuel discount that ended in March 2025 are also represented.
 From 2017/18 to 2019/20 a zero-emission car priced over £40,000 paid a rate of
-its own from the second licence (£310, then £320 in 2019/20). In 2015/16 and
+its own from the second licence (£310, then £320 in 2019/20). A qualifying electric
+taxi above that threshold paid the £145 standard rate on renewal in 2019/20.
+In 2015/16 and
 2016/17 a new car paid the first-licence table for cars registered before April
 2017, free up to 130 g/km. Diesels that do not meet RDE2 moved up a band on the
 first licence from April 2018. The rates for 2016/17 and 2017/18 come from
