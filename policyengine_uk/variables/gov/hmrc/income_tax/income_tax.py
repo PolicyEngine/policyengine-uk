@@ -32,8 +32,8 @@ class income_tax(Variable):
     # The winter fuel payment charge is a Step 7 amount, alongside the other
     # s. 30 charges, but is added separately to avoid the benefit means-test
     # cycle described on income_tax_before_winter_fuel_payment_charge. The Gift
-    # Aid total is added here too. It includes allowance withdrawal, which
-    # the estimated tax on earnings does not currently separate out.
+    # Aid total includes allowance withdrawal. Means tests separately
+    # estimate the part attributable to counted pensions and trade profits.
     category = TAX
     adds = [
         "income_tax_before_winter_fuel_payment_charge",

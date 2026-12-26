@@ -1,6 +1,8 @@
 # Gift Aid and income tax
 
-`gift_aid` is the net eligible donation. [Income Tax Act 2007
+`gift_aid` is the net eligible donation. Exclude gifts without a declaration
+([s. 416](https://www.legislation.gov.uk/ukpga/2007/3/section/416)).
+Section 424 applies whether or not the charity claims. [Income Tax Act 2007
 s. 414(2)(a)](https://www.legislation.gov.uk/ukpga/2007/3/section/414)
 treats the gift as made after deduction of basic-rate income tax, and
 [s. 415](https://www.legislation.gov.uk/ukpga/2007/3/section/415) defines its
@@ -38,8 +40,13 @@ income tax and capital gains tax, `gift_aid_charge` holds the difference.
 away the donor's allowances to make up the difference, and
 [s. 424](https://www.legislation.gov.uk/ukpga/2007/3/section/424) charges what
 is left. The model adds both once in `income_tax`. It leaves allowances
-unchanged. The UC estimate therefore misses tax collected on earnings
-through allowance withdrawal. Where known, enter the actual employment
+unchanged. For people without earnings the legacy means tests deduct tax
+on pensions and taxable benefits exposed by allowance withdrawal (State
+Pension Credit Regulations 2002 reg. 17(10)(a)). Universal Credit deducts
+tax on trading profits exposed after employment has used the allowance
+(UC Regulations 2013 reg. 57(2), step 3). Both estimates cap the deduction
+at the basic rate times the income sheltered by the Personal Allowance.
+For employment, enter the actual employment
 tax in `employment_income_tax_paid`, excluding the residual s. 424 charge.
 The annual estimate cannot establish the month of payment.
 
@@ -47,7 +54,9 @@ Marriage Allowance compares both spouses' tax including the shortfall.
 Each property allowance route includes the shortfall under its own election.
 Both comparisons hold gains before the behavioural response fixed. Measuring
 the response inside either comparison would repeat the same choices.
-If one donor falls short, the calculation reads everyone's CGT and counts
+Both comparisons restrict the shortfall calculation to donor households.
+Outside these comparisons, if one donor falls short, the model reads
+everyone's CGT and counts
 only non-negative amounts against each person's own shortfall. For 2024-25
 the annual rate blends disposals before and from 30 October 2024. Supply
 `capital_gains_tax` for the actual liability when the dates are known

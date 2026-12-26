@@ -84,8 +84,9 @@ class gift_aid_charge(Variable):
         "source (FA 2004 s. 192), which doesn't lower the donor's own tax. So "
         "the charge compares the gift with the tax they would pay with the "
         "contribution left in income. Marriage Allowance and property "
-        "allowance comparisons include the charge. The UC estimate excludes "
-        "it unless tax on earnings is reported through payroll."
+        "allowance comparisons include the charge. UC estimates tax on "
+        "profits exposed by allowance withdrawal. For employment, supply "
+        "the actual tax deducted through payroll."
     )
     definition_period = YEAR
     unit = GBP
