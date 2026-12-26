@@ -1,5 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.single_precision import exact_amount
 
 # Step one of SI 2002/2006 reg 3(1): pension income (reg 5), investment income
 # (reg 10), property income (reg 11), foreign income (reg 12) and notional
@@ -63,11 +62,10 @@ class tax_credits_current_year_income(Variable):
         "income (s.7(3)). Employment income includes "
         "statutory sick pay, and statutory maternity and paternity pay above "
         "£100 a week (reg 4(1)(g), (h)), and is net of qualifying Payroll "
-        "Giving donations (reg. 4(5)). Grossed-up Gift Aid is deducted "
-        "from total income (reg. 3(7)(b)). The income test "
-        "reads tax_credits_applicable_income, which is nil while the test is "
-        "lifted; the Child Tax Credit criterion for targeted childcare reads "
-        "income before Gift Aid."
+        "Giving donations (reg. 4(5)). The model calculates this amount "
+        "before grossed-up Gift Aid and gross member pension contributions. "
+        "If entering it directly, enter income after both deductions. "
+        "The comparison uses an entered amount as it stands."
     )
     definition_period = YEAR
     unit = GBP
@@ -79,21 +77,6 @@ class tax_credits_current_year_income(Variable):
         "https://www.legislation.gov.uk/uksi/2002/2006/regulation/7",
         "https://www.legislation.gov.uk/ukpga/2003/1/section/577",
     )
-
-    def formula(benunit, period, parameters):
-        income = benunit("tax_credits_income_before_gift_aid", period)
-        claimants = benunit.members("is_claimant_or_partner", period)
-        gifts = add_for_members(benunit, period, ["gift_aid_grossed_up"], claimants)
-        return max_(0, exact_amount(income) - exact_amount(gifts))
-
-
-class tax_credits_income_before_gift_aid(Variable):
-    value_type = float
-    entity = BenUnit
-    label = "Current tax credit income before Gift Aid"
-    definition_period = YEAR
-    unit = GBP
-    reference = "https://www.legislation.gov.uk/uksi/2002/2006/regulation/3"
 
     def formula(benunit, period, parameters):
         # Members whose income counts: the claimant or, on a joint claim, the

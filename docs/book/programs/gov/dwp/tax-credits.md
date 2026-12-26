@@ -180,13 +180,15 @@ weeks too, or -1 to have them estimated.
 
 ### Previous year's income
 
-The model deducts the claimants' grossed-up Gift Aid from current income,
-even without a previous-year entry. Enter the amount donated as `gift_aid`.
-For example, £160 at a basic rate of 20% reduces income by £200. The
-comparison also deducts gross member pension contributions, including
-relief at source, from current income
+When last year's income is entered, the comparison deducts the claimants'
+grossed-up Gift Aid and gross member pension contributions (including relief
+at source) from calculated current income. Enter the donation as `gift_aid`.
+For example, £160 at a basic rate of 20% reduces comparison income by £200
 ([SI 2002/2006 regulation 3(7)](https://www.legislation.gov.uk/uksi/2002/2006/regulation/3)).
-Enter last year's income after both deductions for that year.
+Enter last year's income after both deductions for that year. If you supply
+`tax_credits_current_year_income` directly, enter it after both deductions
+too. The model uses that amount as entered. Without a previous-year entry,
+it makes neither deduction from calculated income.
 
 The test compares the income of the tax year with that of the year before it
 ([Tax Credits Act 2002 section 7(3)](https://www.legislation.gov.uk/ukpga/2002/21/section/7)).

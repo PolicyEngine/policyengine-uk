@@ -7,7 +7,10 @@ each element up by the day, which adds up to £11 a year to an award here, so
 the awards have a tolerance.
 """
 
+import io
+
 import numpy as np
+import pandas as pd
 import pytest
 from policyengine_uk import Simulation
 
@@ -68,12 +71,12 @@ def test_sick_pay_on_top_of_last_years_pay():
     assert entered.calculate(CURRENT, 2024)[0] == 21_000
     assert entered.calculate(APPLICABLE, 2024)[0] == 20_000
     assert entered.calculate("child_tax_credit", 2024)[0] == pytest.approx(
-        3_997.95, abs=DAILY_ROUNDING
+        3_997.95, abs=0.01
     )
     # Not entered: £4,000 less 41% of (£21,000 - £19,995).
     assert lone_parent(20_000, **sick).calculate("child_tax_credit", 2024)[
         0
-    ] == pytest.approx(3_587.95, abs=DAILY_ROUNDING)
+    ] == pytest.approx(3_587.95, abs=0.01)
 
 
 @pytest.mark.parametrize(
@@ -202,7 +205,7 @@ def test_cost_of_living_payments_of_2023_24(previous, payment):
         (13_889.99, 17_500, 16_189.99, 4_719.60, 0),
         (13_890, 17_500, 16_190, 4_719.60, 0),
         (13_890.01, 17_500, 16_190.01, 0, 4_719.60),
-        (13_750, None, 13_550, 4_719.60, 0),
+        (13_750, None, 13_750, 4_719.60, 0),
         # Last year's entry already excludes last year's gross gift.
         (13_750, 14_000, 14_000, 4_719.60, 0),
     ],
@@ -229,7 +232,7 @@ def test_gift_aid_and_three_terms_of_childcare(
     assert sim.calculate("extended_childcare_entitlement", 2024)[0] == pytest.approx(
         extended
     )
-    assert sim.calculate(CURRENT, 2024)[0] == np.float32(pay - 200)
+    assert sim.calculate(CURRENT, 2024)[0] == np.float32(pay)
     assert sim.calculate(RELEVANT, 2024)[0] == np.float32(relevant)
     assert sim.calculate("working_tax_credit", 2024)[0] == pytest.approx(
         4_935 - 0.41 * (relevant - 7_955), abs=0.01
@@ -254,7 +257,7 @@ def test_member_pension_in_comparison(pay, eligible):
 @pytest.mark.parametrize("pay, met", [(16_189.99, True), (16_190.01, False)])
 def test_ctc_only_childcare_uses_income_before_gift_aid(pay, met):
     sim = lone_parent(pay, ages=(2,), gift_aid=160, hours_worked=0)
-    assert sim.calculate(CURRENT, 2024)[0] == np.float32(pay - 200)
+    assert sim.calculate(CURRENT, 2024)[0] == np.float32(pay)
     name = "meets_child_tax_credit_criteria_for_targeted_childcare_entitlement"
     assert sim.calculate(name, 2024)[0] == met
 
@@ -273,11 +276,12 @@ def test_gifts_of_joint_claimants_only():
     sim = Simulation(
         situation={
             "people": people,
-            "benunits": {"family": members.copy()},
+            "benunits": {"family": {**members, PREVIOUS: {2024: 0}}},
             "households": {"home": members.copy()},
         }
     )
-    assert sim.calculate(CURRENT, 2024)[0] == 21_000 - 100 - 200
+    assert sim.calculate(CURRENT, 2024)[0] == 21_000
+    assert sim.calculate(RELEVANT, 2024)[0] == 21_000 - 100 - 200 - 2_500
 
 
 def test_pension_after_large_fall():
@@ -312,3 +316,95 @@ def test_three_terms_can_switch_between_childcare_routes(previous, targeted, ext
     assert sim.calculate("extended_childcare_entitlement", 2024)[0] == pytest.approx(
         extended
     )
+
+
+@pytest.mark.parametrize("entered", [False, True])
+@pytest.mark.parametrize(
+    "pay, gift, pension, current, previous, compared",
+    [
+        # £240 grosses up to £300. A £300 fall is ignored.
+        (22_000, 240, 0, None, 22_000, 22_000),
+        (22_000, 240, 0, None, 28_000, 21_700 + 2_500),
+        (22_000, 160, 2_000, None, 30_000, 19_800 + 2_500),
+        # An entered amount is already net of the member contribution.
+        (26_000, 0, 4_000, 22_000, 22_000, 22_000),
+        # Either side of the fall disregard, with both deductions entered.
+        (26_200, 160, 4_000, 22_000, 24_499, 24_499),
+        (26_200, 160, 4_000, 22_000, 24_501, 24_500),
+    ],
+)
+def test_deductions_only_in_comparison(
+    entered, pay, gift, pension, current, previous, compared
+):
+    adult = {
+        "employment_income": pay,
+        "gift_aid": gift,
+        "employee_pension_contributions": pension,
+    }
+    unit = {CURRENT: current, PREVIOUS: previous if entered else None}
+    sim = household((adult, unit, (8,)))
+    expected = pay if current is None else current
+    assert sim.calculate(CURRENT, 2024)[0] == expected
+    income = compared if entered else expected
+    assert sim.calculate(RELEVANT, 2024)[0] == income
+    assert sim.calculate("child_tax_credit", 2024)[0] == pytest.approx(
+        4_000 - 0.41 * (income - 19_995), abs=0.01
+    )
+
+
+@pytest.mark.parametrize("override", [False, True])
+def test_comparison_after_csv_round_trip(override):
+    # Two families share a home. Only the first reports last year's income.
+    inputs = {
+        "person_id__2023": [1, 2],
+        "person_benunit_id__2023": [1, 2],
+        "person_household_id__2023": [1, 1],
+        "age__2023": [35, 36],
+        "employment_income__2023": [22_000, 22_000],
+        "employment_income__2024": [22_000, 22_000],
+        "gift_aid__2023": [160, 160],
+        "employee_pension_contributions__2023": [2_000, 2_000],
+        f"{PREVIOUS}__2023": [30_000, -1],
+    }
+    if override:
+        inputs[f"{CURRENT}__2023"] = [19_800, 19_800]
+    sim = Simulation(dataset=pd.DataFrame(inputs))
+    saved = sim.to_input_dataframe().to_csv(index=False)
+    reloaded = Simulation(dataset=pd.read_csv(io.StringIO(saved)))
+    for model in (sim, reloaded):
+        assert model.calculate(RELEVANT, 2023).tolist() == [
+            22_300,
+            19_800 if override else 22_000,
+        ]
+        assert model.calculate(PREVIOUS, 2024).tolist() == [-1, -1]
+        assert model.calculate(RELEVANT, 2024).tolist() == [22_000, 22_000]
+
+
+@pytest.mark.parametrize(
+    "year, country, limit, criterion",
+    [
+        (2023, "SCOTLAND", 18_725, "best_start_foods_qualifying_benefit"),
+        (
+            2024,
+            "ENGLAND",
+            16_190,
+            "meets_working_tax_credit_criteria_for_targeted_childcare_entitlement",
+        ),
+    ],
+)
+def test_only_the_family_comparing_incomes_deducts_gifts(
+    year, country, limit, criterion
+):
+    adult = {"employment_income": limit + 1, "gift_aid": 160}
+    if country == "ENGLAND":
+        adult.update(hours_worked=1_040, working_tax_credit_reported=1)
+    # After the £200 gross gift the rise is exactly £2,500. The second
+    # family still exceeds the limit by £1.
+    sim = household(
+        (adult, {PREVIOUS: limit - 2_699}, (2,)),
+        (adult, {}, (2,)),
+        year=year,
+        country=country,
+    )
+    assert sim.calculate(RELEVANT, year).tolist() == [limit - 2_699, limit + 1]
+    assert sim.calculate(criterion, year).tolist() == [True, False]
