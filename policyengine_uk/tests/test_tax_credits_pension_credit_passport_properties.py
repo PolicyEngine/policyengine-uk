@@ -158,7 +158,7 @@ _PENSIONER = {
 }
 YAML_FAMILIES = [
     # Gross wages 2,600 - single disregard 5 x 52 = 2,340. With passported
-    # WTC 2,435, PC is 218.15 x 52 - 6,000 - 2,340 - 2,435 = 568.80.
+    # WTC 2,438.20, PC is 218.15 x 52 - 6,000 - 2,340 - 2,438.20 = 565.60.
     (
         [{**_PENSIONER, "state_pension": 6_000}],
         [],
@@ -166,9 +166,9 @@ YAML_FAMILIES = [
         {"savings": 10_000},
     ),
     # The same gross wages leave 2,340 after Sch VI. Passported WTC gives
-    # PC 11,343.80 - 6,600 - 2,340 - 2,435 < 0, so the passport does not hold;
-    # income-tested WTC is 2,435 - (9,200 - 7,955) x 41% = 1,924.55, and
-    # PC remains 11,343.80 - 6,600 - 2,340 - 1,924.55 = 479.25.
+    # PC 11,343.80 - 6,600 - 2,340 - 2,438.20 < 0, so the passport does not hold;
+    # income-tested WTC is 2,438.20 - (9,200 - 7,955) x 41% = 1,927.75, and
+    # PC remains 11,343.80 - 6,600 - 2,340 - 1,927.75 = 476.05.
     (
         [{**_PENSIONER, "state_pension": 6_600}],
         [],
@@ -208,7 +208,7 @@ YAML_FAMILIES = [
         {"savings": 10_000},
     ),
     # With the saving, gross wages 2,600 - couple disregard 520 = 2,080.
-    # PC is 17,313.40 - 6,000 - 2,080 - passported WTC 4,935 = 4,298.40.
+    # PC is 17,313.40 - 6,000 - 2,080 - passported WTC 4,938.45 = 4,294.95.
     (
         [
             {**_PENSIONER, "state_pension": 6_000, "months_since_last_birthday": 9},
@@ -339,15 +339,15 @@ def test_passport_works_in_traced_and_nested_branch_simulations():
         ],
         [],
         # Gross wages 2,600 less Sch VI 260 leave 2,340; PC is
-        # 218.15 x 52 - 6,000 - 2,340 - passported WTC 2,435 = 568.80.
+        # 218.15 x 52 - 6,000 - 2,340 - passported WTC 2,438.20 = 565.60.
         {},
         {},
     )
     for trace in [False, True]:
         sim = Simulation(situation=situation([family], year), trace=trace)
         assert sim.calculate("tax_credits_applicable_income", year)[0] == 0
-        assert np.isclose(sim.calculate("working_tax_credit", year)[0], 2_435)
-        assert np.isclose(sim.calculate("pension_credit", year)[0], 568.80)
+        assert np.isclose(sim.calculate("working_tax_credit", year)[0], 2_438.20)
+        assert np.isclose(sim.calculate("pension_credit", year)[0], 565.60)
         mtr = sim.calculate("marginal_tax_rate", year)[0]
         assert np.isfinite(mtr)
         assert no_passport_branch_left(sim)
