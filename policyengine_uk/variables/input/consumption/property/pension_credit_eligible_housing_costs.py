@@ -8,21 +8,35 @@ class pension_credit_eligible_housing_costs(Variable):
     definition_period = YEAR
     unit = GBP
     default_value = 0
-    reference = "https://www.legislation.gov.uk/uksi/2002/1792/schedule/II/paragraph/13"
+    reference = (
+        "https://www.legislation.gov.uk/uksi/2002/1792/schedule/II/paragraph/13",
+        "https://www.legislation.gov.uk/uksi/2002/1792/schedule/II/paragraph/14",
+    )
     documentation = (
-        "Annual family share of eligible Schedule II paragraph 13 costs, such as "
-        "ground rent on a long tenancy and eligible service charges, after paragraph "
-        "13 exclusions and before non-dependant deductions. Exclude rent covered by "
-        "Housing Benefit and mortgage interest. Enter separately because "
-        "housing_service_charges can include ineligible costs such as repairs. "
-        "Other families’ awards are checked without this addition to avoid a "
-        "circular calculation. The model skips deductions already made for the "
-        "same adult in calculated Housing Benefit. If the claimant or partner "
-        "reports Housing Benefit, it assumes all deductions were made there. "
-        "An adult child can count even in the claimant’s family or when paying "
-        "rent to a close relative. In 2026–27, £250 weekly wages plus £192.22 Universal "
-        "Credit and £44.95 Child Benefit give a £119.85 deduction instead of "
-        "£46.85 for a full-time worker. A 24-year-old on Universal Credit with "
-        "no earnings or a 75-year-old receiving Pension Credit is exempt from "
-        "the £20.40 deduction."
+        "The family's own yearly share of the housing costs that Pension Credit "
+        "can meet (State Pension Credit Regulations 2002, Schedule II, paragraph "
+        "13), such as eligible service charges and ground rent on a long lease. "
+        "Enter them after the exclusions in paragraph 13 and before any deduction "
+        "for other adults in the home. Leave out rent that Housing Benefit covers, "
+        "fuel and other ineligible services, repairs and improvements, mortgage "
+        "interest, and water charges in a Crown tenant's payments. Costs waived "
+        "because the claimant paid for the landlord's repairs count for up to 8 "
+        "weeks. The model doesn't take the amount from "
+        "housing_service_charges, which can include repairs. "
+        "Enter each joint owner's or joint tenant's own share for their own "
+        "family: the families that enter costs share the deductions for other "
+        "adults. If only the claimant's share is entered, the claimant bears the "
+        "whole deduction. "
+        "The model makes the deductions in paragraph 14 itself. Use "
+        "pension_credit_non_dependant_exception for people it can't recognise as "
+        "exempt. Don't list in the household someone who has been in hospital for "
+        "more than 52 weeks or is in prison, and enter a separate household for "
+        "someone who shares only a bathroom, lavatory or hallway. A husband or "
+        "wife who doesn't count as the claimant's partner, for example because of "
+        "immigration control, needs a benefit unit of their own. "
+        "Enter is_blind for the 28 weeks after someone stops being certified as "
+        "blind, and enter constant attendance allowance as attendance_allowance. "
+        "The model has no mortgage interest loans, so it doesn't lower the "
+        "deduction by the part that such a loan has already borne (paragraph "
+        "14(2A))."
     )

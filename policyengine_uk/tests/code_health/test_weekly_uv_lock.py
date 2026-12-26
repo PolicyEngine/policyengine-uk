@@ -1,8 +1,8 @@
-"""The weekly uv.lock refresh keeps policyengine-core at its qualified version.
+"""The weekly uv.lock refresh upgrades every package, policyengine-core included.
 
-The tests accept one policyengine-core version (test_core_version_gate.py).
-The refresh ran a plain ``uv lock --upgrade``, which moved core to its newest
-release, so its pull request failed as soon as core released again (#3213).
+pyproject.toml accepts a range of core versions, so a new core release needs no
+change here first. The refresh's pull request runs every test on the new core,
+including the ones that approve a core version (core_approval_tests.txt).
 
 This runs the workflow's own step with a stand-in for uv that records its
 arguments, so nothing is resolved or downloaded.
@@ -15,8 +15,6 @@ from pathlib import Path
 import pytest
 import yaml
 
-from policyengine_uk.utils.stored_draws import QUALIFIED_CORE_VERSIONS
-
 REPO = Path(__file__).resolve().parents[3]
 WORKFLOW = REPO / ".github" / "workflows" / "weekly-uv-lock.yaml"
 
@@ -28,7 +26,7 @@ if not WORKFLOW.exists():
     )
 
 
-def test_the_refresh_keeps_core_and_upgrades_everything_else(tmp_path):
+def test_the_refresh_upgrades_every_package(tmp_path):
     (step,) = [
         step
         for step in yaml.safe_load(WORKFLOW.read_text())["jobs"]["lock"]["steps"]
@@ -49,10 +47,4 @@ def test_the_refresh_keeps_core_and_upgrades_everything_else(tmp_path):
         check=True,
     )
 
-    (core,) = QUALIFIED_CORE_VERSIONS
-    assert (tmp_path / "arguments").read_text().splitlines() == [
-        "lock",
-        "--upgrade",
-        "--upgrade-package",
-        f"policyengine-core=={core}",
-    ]
+    assert (tmp_path / "arguments").read_text().splitlines() == ["lock", "--upgrade"]
