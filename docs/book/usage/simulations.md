@@ -170,6 +170,47 @@ the model uses the rate in force on 30 April for the whole labelled year.
 This change does not introduce a pay-reference-period calculation or alter
 the dated rate parameters.
 
+## Plan 2 student loan interest during the course
+
+Until the end of the tax year in which a borrower completes or leaves the
+course, a Plan 2 loan bears interest at RPI plus 3 points at any income, subject
+to any cap in force
+([regulation 21A(2)(a)](https://www.legislation.gov.uk/uksi/2009/470/regulation/21A)).
+After that, interest depends on income from 6 April 2016. Before that date it was
+RPI alone. The model can't tell which borrowers are in the first period. Set
+`is_in_plan_2_course_period` to true for the person:
+
+```python
+"graduate": {
+    "age": {2025: 22},
+    "student_loan_plan": {2025: "PLAN_2"},
+    "is_in_plan_2_course_period": {2025: True},
+    "employment_income": {2025: 25_000},
+}
+```
+
+Their `student_loan_interest_rate` for 2025-26 is then 6.66%. Answer yes
+(`True`) during the course period and no (`False`) afterwards. Here a no gives
+3.66%. From April 2016, answer no for a part-time course after the tax year
+containing the fourth anniversary of its start, even if the course continues.
+
+Give a separate answer for each person and tax year. Leave it out if unknown.
+Without an answer the model keeps its previous income-based estimate, even
+when another borrower answers. This can differ from an explicit no because
+the estimate uses the old September thresholds and tapers even in 2015-16.
+In input arrays use 1 for yes, 0 for no and -1 for unknown. A yes/no column
+answers for everybody in it, so a person without a yes counts as a no.
+
+Also leave it out for any tax year in which another rule sets the rate. That is
+so, for example, if the borrower pays off the loan, repays by direct debit under
+regulation 18, defers the loan for teacher training under regulation 16(3) or
+lives abroad, or if the Student Loans Company charges the higher rate because it
+lacks their details (regulations 21A and 21AA).
+
+To reform both income calculations, set `upper_threshold` and
+`post_course_upper_threshold` together, and likewise `additional_rate` and
+`post_course_additional_rate`. The course period uses `course_period_additional_rate`.
+
 ## Foster parents between placements
 
 Housing Benefit and Universal Credit use separate annual person inputs:
