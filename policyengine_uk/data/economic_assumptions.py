@@ -256,8 +256,16 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # its own wages, uses the estimate too (#2108). A UC migration assessment
 # belongs to the year its first assessment period starts (#1912). The previous
 # year's income for tax credits is a different year's in each year (#3464).
+# The Child Maintenance Service assesses the facts behind a maintenance rate for
+# one year, so a later year needs all of its own (#669).
 YEAR_SPECIFIC_INPUTS = frozenset(
     {
+        "child_maintenance_service_assessed_gross_weekly_income",
+        "child_maintenance_service_assessed_route",
+        "child_maintenance_service_basic_rate_assessment_confirmed",
+        "child_maintenance_service_qualifying_children",
+        "child_maintenance_service_relevant_other_children",
+        "child_maintenance_service_shared_care_nights",
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
         "tax_credits_previous_year_income",

@@ -4,9 +4,13 @@ whether a simulation's capital gains response needs measuring at all."""
 import pytest
 from policyengine_core.parameters import Parameter
 
-from policyengine_uk import CountryTaxBenefitSystem
-from policyengine_uk.utils.capital_gains import RESPONSE_PARAMETERS
+from policyengine_uk import CountryTaxBenefitSystem, Simulation
+from policyengine_uk.utils.capital_gains import (
+    RESPONSE_PARAMETERS,
+    rules_match_baseline,
+)
 from policyengine_uk.utils.rule_comparison import same_rules
+from policyengine_uk.utils.scenario import Scenario
 
 
 @pytest.fixture(scope="module")
@@ -42,6 +46,40 @@ def test_response_settings_can_be_left_out(system):
 
     assert not same_rules(system, copy)
     assert same_rules(system, copy, RESPONSE_PARAMETERS)
+
+
+def apply_as_scenario(simulation, reform):
+    Scenario.from_reform(reform).apply(simulation)
+
+
+@pytest.mark.parametrize(
+    "apply_reform", [apply_as_scenario, Simulation.apply_parameter_changes]
+)
+@pytest.mark.parametrize(
+    "settings_name", ["labour_supply_responses", "labor_supply_responses"]
+)
+def test_a_labour_supply_reform_matches_the_baselines_rules(
+    settings_name, apply_reform
+):
+    """A labour supply elasticity cannot move a capital gains tax rate, so a
+    reform to one, in either spelling, leaves nothing to measure."""
+    simulation = Simulation(
+        situation={
+            "people": {"adult": {"age": {2026: 40}}},
+            "benunits": {"benunit": {"members": ["adult"]}},
+            "households": {"household": {"members": ["adult"]}},
+        }
+    )
+    elasticity = f"gov.simulation.{settings_name}.income_elasticity"
+    dates = "2026-01-01.2026-12-31"
+    apply_reform(simulation, {elasticity: {dates: -0.05}})
+
+    # The reform reached the setting that the response reads.
+    settings = simulation.tax_benefit_system.parameters(
+        "2026-06-01"
+    ).gov.simulation.labour_supply_responses
+    assert settings.income_elasticity == pytest.approx(-0.05)
+    assert rules_match_baseline(simulation)
 
 
 def test_an_added_parameter_differs(system):

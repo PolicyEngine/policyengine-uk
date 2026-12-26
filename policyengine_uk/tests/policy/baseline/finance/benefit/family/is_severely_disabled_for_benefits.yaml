@@ -33,6 +33,7 @@
 - name: Attendance Allowance at the higher rate is severe (WTC reg 17(2))
   period: 2026
   input:
+    age: 70
     aa_category: HIGHER
   output:
     is_severely_disabled_for_benefits: true
@@ -40,6 +41,7 @@
 - name: Attendance Allowance at the lower rate is not severe
   period: 2026
   input:
+    age: 70
     aa_category: LOWER
   output:
     is_severely_disabled_for_benefits: false
