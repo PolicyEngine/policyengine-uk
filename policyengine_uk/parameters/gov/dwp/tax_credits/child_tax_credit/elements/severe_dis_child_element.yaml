@@ -12,7 +12,6 @@ values:
   2019-04-06:
     value: 1360
   2020-04-06:
-    # NB: EUROMOD reports 1390. This is the gov.uk value.
     value: 1385
   2021-04-06:
     value: 1390
@@ -31,5 +30,7 @@ metadata:
       href: https://www.legislation.gov.uk/uksi/2023/237/contents/made
     - title: The Tax Credits, Child Benefit and Guardian's Allowance Up-rating Regulations 2024 (SI 2024/247)
       href: https://www.legislation.gov.uk/uksi/2024/247/contents/made
-    - title: UKMOD country report (EUROMOD)
-      href: https://www.iser.essex.ac.uk/files/projects/UKMOD/EUROMOD_country_report.pdf#page=28
+    - title: The Child Tax Credit Regulations 2002, regulation 7(5) (the amount in (b) less the amount in (a); before April 2017, the same step in regulation 7(4))
+      href: https://www.legislation.gov.uk/uksi/2002/2007/regulation/7
+    - title: The Tax Credits and Guardian's Allowance Up-rating etc. Regulations 2018 (SI 2018/344), regulation 3
+      href: https://www.legislation.gov.uk/uksi/2018/344/regulation/3/made
