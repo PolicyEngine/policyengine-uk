@@ -1,9 +1,10 @@
-"""Choices between equals do not depend on listing order (#3339).
+"""Age and headship break specific ties in #3339.
 
-Who gets a couple's winter fuel
-payment, Childcare Grant or Care to Learn, and whose marginal capital gains tax rate is calculated went to whoever
-was entered first, even where age or being the head of the family tells the
-people apart.
+These tests cover winter payees, Care to Learn, Marriage Allowance elections,
+equal capital gains and Childcare Grant. The winter qualifying week and a
+supplied grant assessment can distinguish people of the same age. Different
+supplied assessments with positive balances, otherwise indistinguishable
+claimants and main's carer attribution can still depend on entry order.
 """
 
 import numpy as np
