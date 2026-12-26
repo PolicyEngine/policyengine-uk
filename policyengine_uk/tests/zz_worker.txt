@@ -1,0 +1,31 @@
+"""Throwaway worker: argv homes.json year out.npz mode"""
+import sys, json, warnings
+warnings.filterwarnings("ignore")
+import numpy as np
+import policyengine_uk
+from policyengine_uk import Simulation
+from policyengine_uk.programs import budget_variables
+CH = "forgoes_universal_credit_for_tax_free_childcare"
+V = ["household_net_income", "hbai_household_net_income", "warm_home_discount", "income_tax", "uc_deductions", CH] + budget_variables("benefit")
+PV = ["tax_free_childcare", "childcare_grant", "childcare_grant_award_balance", "childcare_grant_child_eligible", "dla", "pip", "child_disability_payment", "adult_disability_payment", "is_disabled_for_benefits", "is_blind"]
+def situation(homes, year, choice=None):
+    P, B, H = {}, {}, {}
+    for h, home in enumerate(homes):
+        mem = []
+        for f, (people, inputs) in enumerate(home["families"]):
+            names = [f"p{h}_{f}_{i}" for i in range(len(people))]
+            for n, x in zip(names, people): P[n] = {k: {year: v} for k, v in x.items()}
+            u = dict(inputs)
+            if choice is not None: u[CH] = choice
+            B[f"b{h}_{f}"] = dict(members=names, **{k: {year: v} for k, v in u.items()}); mem += names
+        H[f"h{h}"] = dict(members=mem, **{k: {year: v} for k, v in home["home"].items()})
+    return dict(people=P, benunits=B, households=H)
+def evaluate(homes, year, choice=None):
+    s = Simulation(situation=situation(homes, year, choice)); r = {}
+    for v in V: r[v] = np.asarray(s.calculate(v, year, map_to="household"), dtype=float)
+    for v in PV: r["p|" + v] = np.asarray(s.calculate(v, year), dtype=float)
+    r["home_of"] = np.asarray(s.populations["household"].members_entity_id)
+    return r
+if __name__ == "__main__":
+    homes = json.load(open(sys.argv[1])); y = int(sys.argv[2])
+    np.savez(sys.argv[3], **evaluate(homes, y)); print(policyengine_uk.__file__)
