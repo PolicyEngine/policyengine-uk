@@ -3,11 +3,16 @@
 import numpy as np
 
 from policyengine_uk.model_api import max_, min_, where
-from policyengine_uk.utils.legacy_means_test_tax import legacy_means_test_tax_split
+from policyengine_uk.utils.legacy_means_test_tax import (
+    TAXED_BUT_NOT_COUNTED_BENEFITS,
+    legacy_means_test_tax_split,
+)
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     PRE_CHARGE_TAX,
+    limit_uncounted_benefit_tax,
     person_variable_with_inputs,
+    without_uncounted_benefits,
 )
 
 # Rebuild dependent bases on both sides of a comparison, even if supplied.
@@ -69,9 +74,23 @@ def retained_receipts(person, period, counted):
 
 def calculated_tax(person, period, inputs, output=PRE_CHARGE_TAX):
     """Calculate tax for a hypothetical set of receipts without changing the parent."""
-    return person_variable_with_inputs(
+    tax = person_variable_with_inputs(
         person.simulation, period, inputs, output, recalculate=TAX_BASES_AND_LIABILITY
     )
+    if output != PRE_CHARGE_TAX:
+        return tax
+    # As in calculated_income_tax.
+    benefits = without_uncounted_benefits(person, period, inputs)
+    if not benefits:
+        return tax
+    without = person_variable_with_inputs(
+        person.simulation,
+        period,
+        {**inputs, **benefits},
+        output,
+        recalculate=TAX_BASES_AND_LIABILITY,
+    )
+    return without + limit_uncounted_benefit_tax(person, period, tax - without)
 
 
 def tax_on_disregarded_income(
@@ -93,16 +112,24 @@ def _capital_tax(person, period):
 
 
 def part_2_legacy_income_tax(
-    benunit, period, parameters, members, counted, pension, miscellaneous
+    benunit,
+    period,
+    parameters,
+    members,
+    counted,
+    pension,
+    miscellaneous,
+    adjustment=0,
 ):
     """Adjust the HB and Pension Credit deduction beneath earnings.
 
     The ordinary deduction already includes the extra tax earnings cause
     and tax on pensions and miscellaneous income. Remove the tax on excluded
     shares, then restore only the post-relief capital tax on retained receipts.
+    ``adjustment`` is added to each person's ordinary deduction first.
     """
     person = benunit.members
-    deductible = person("legacy_means_test_deducted_income_tax", period)
+    deductible = person("legacy_means_test_deducted_income_tax", period) + adjustment
     total = benunit.sum(deductible * members)
     if not counted:
         return total
@@ -110,7 +137,10 @@ def part_2_legacy_income_tax(
     earnings = employed_earnings_sources(parameters, period) + [
         "self_employment_income"
     ]
-    inputs = dict.fromkeys(earnings, np.zeros(person.count))
+    # The deduction already leaves out the tax on the uncounted benefits.
+    inputs = dict.fromkeys(
+        [*earnings, *TAXED_BUT_NOT_COUNTED_BENEFITS], np.zeros(person.count)
+    )
     excluded = {
         "private_pension_income": pension * members,
         "miscellaneous_income": miscellaneous * members,

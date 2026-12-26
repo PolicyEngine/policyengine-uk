@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     legacy_applicable_income_tax,
 )
@@ -16,7 +17,9 @@ class income_support_applicable_income(Variable):
         "National Insurance, half of pension contributions, £10 a week of "
         "widowed parent's allowance and the Schedule 8 earnings disregard, "
         "which is capped at net earnings (income_support_earnings_disregard). "
-        "Child maintenance is disregarded. Income derived from capital, such "
+        "Child maintenance is disregarded, and so are Carer's Allowance "
+        "Supplement and the Scottish Carer Supplement. "
+        "Income derived from capital, such "
         "as rent from property, interest and dividends, is treated as capital "
         "from the date it is due (regulation 48(4)) and disregarded as income "
         "(Schedule 9 paragraph 22); the capital counts through the capital "
@@ -26,11 +29,17 @@ class income_support_applicable_income(Variable):
         "paragraph 19 disregard. Rent from other premises whose value is "
         "disregarded (Schedule 10 paragraphs 2, 4 and 25 to 28) also stays "
         "income, but the model cannot identify those premises. In Great "
-        "Britain, the model can use reported payroll tax where employment "
-        "is the sole taxable source and the person has no self-employment "
-        "income, charges included in the tax estimate or statutory sick or "
-        "parental pay. The deduction is limited to their earnings after "
-        "Class 1 National Insurance and the pension deduction."
+        "Britain, the model can use reported payroll tax for the pay of a "
+        "person with no self-employment income or statutory sick or parental "
+        "pay. The report is limited to their earnings after Class 1 National "
+        "Insurance and the pension deduction. Their other counted income then "
+        "bears the rest of the tax due on both, but no less than its tax "
+        "without the pay and no more than the tax it adds on top of the pay. "
+        "The regulations do not prescribe this split. Housing Benefit's "
+        "documentation (housing_benefit_applicable_income) says how each of "
+        "those taxes is worked out. For a person with a report the model "
+        "leaves out tax on uncounted income, and charges such as the High "
+        "Income Child Benefit Charge."
     )
     definition_period = YEAR
     unit = GBP
@@ -48,6 +57,7 @@ class income_support_applicable_income(Variable):
         "https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/19",
         "https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/22",
         "https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/73",
+        "https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/81",
     )
 
     def formula(benunit, period, parameters):
@@ -89,6 +99,11 @@ class income_support_applicable_income(Variable):
             benunit, period, ["national_insurance"], members
         )
         income += add_for_members(benunit, period, ["social_security_income"], members)
+        # IS Regs 1987 Sch 9 paras 81 and 88 disregard the Scottish carers'
+        # two supplements, which social_security_income holds for income tax.
+        income -= add_for_members(
+            benunit, period, list(TAXED_BUT_NOT_COUNTED_BENEFITS), members
+        )
         # IS Regs 1987 Sch 9 para 16(h): £10 a week of widowed parent's
         # allowance is disregarded; social_security_income counts it in full.
         # Not modelled: paras 36 and 37, which limit this and the war

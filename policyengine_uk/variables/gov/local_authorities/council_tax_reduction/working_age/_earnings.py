@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
+from policyengine_uk.utils.class_2 import class_2_liable
+from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 from policyengine_uk.utils.uc_income_tax import (
     earnings_tax_reductions,
     uc_payroll_report,
@@ -23,7 +24,7 @@ STATUTORY_PAY = [
 # Taxable income in earned_income_tax's base, other than earnings, that the
 # working-age schemes do not count as unearned income. Property income is
 # outside that base (property_income_tax), as are savings and dividends.
-NOT_COUNTED_TAXABLE_UNEARNED = ["scottish_carer_supplement"]
+NOT_COUNTED_TAXABLE_UNEARNED = list(TAXED_BUT_NOT_COUNTED_BENEFITS)
 
 
 def london_disregard_schemes(benunit, period, parameters):
@@ -95,10 +96,9 @@ def _self_employed_net_profit(person, period, parameters, london):
     # Omitted from 6 April 2024 (SI 2024/377); the flat rate is nil from
     # 2024-25.
     notional_class_2 = (
-        person("ni_liable", period)
+        person("ni_class_2_weeks", period)
         * class_2_liable(profit, class_2)
         * class_2.flat_rate
-        * class_2_contribution_weeks(period.start.year)
     )
     # ITA 2007 Part 3 Chapters 2, 3 and 3A, including the blind person's
     # allowance and marriage reliefs, as in pension-age CTR.
@@ -231,9 +231,9 @@ def working_age_unearned_income_tax(person, period, parameters):
     lowest slice) bears those reductions first, so the formula takes them off
     earned_income_tax too. Less the tax on earnings, the rest is tax on
     pensions and benefits, shared pro rata with the taxable ones the schemes
-    do not count (the Scottish Carer Supplement). The tax on miscellaneous
-    income, which the schemes count as unearned income, is added
-    (_pay_and_miscellaneous_tax).
+    do not count (Carer's Allowance Supplement and the Scottish Carer
+    Supplement). The tax on miscellaneous income, which the schemes count as
+    unearned income, is added (_pay_and_miscellaneous_tax).
     """
     other_non_savings_tax = max_(
         0,

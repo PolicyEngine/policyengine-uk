@@ -8,11 +8,14 @@ class legacy_means_test_deducted_income_tax(Variable):
     documentation = (
         "The estimated income tax deduction for the person in the legacy "
         "means tests. In Great Britain, Income Support and Housing Benefit "
-        "use reported payroll tax instead when it qualifies. The estimate "
+        "use reported payroll tax for a person's pay when it qualifies, and "
+        "give their other counted income the rest of the tax due on both, "
+        "within limits (housing_benefit_applicable_income). The estimate "
         "equals the person's income tax "
         "before the winter fuel payment charge, less the tax that the income "
         "the tests treat as capital (rent from property, interest and "
-        "dividends), and the other Step 7 charges, would bear if nobody had "
+        "dividends), the two supplements for carers in Scotland that the tests "
+        "don't count, and the other Step 7 charges, would bear if nobody had "
         "employed earnings or self-employment income "
         "(legacy_means_test_uncounted_income_tax_without_earnings). The tests "
         "disregard tax only on income they take into account (IS Regs 1987 "
@@ -31,8 +34,10 @@ class legacy_means_test_deducted_income_tax(Variable):
         "partner's value can be negative, and the claimant's and partner's "
         "values together give the extra tax the earnings cause. When Housing "
         "Benefit or Income Support uses a claimant's or partner's payroll "
-        "report, it floors any remaining estimate at nil before adding the "
-        "report. With estimates alone, each test sums them over the members "
+        "report, it takes out of the other partner's estimate any Child "
+        "Benefit charge that moves between the two "
+        "(estimate_beside_a_report), then floors it at nil before adding "
+        "the report. With estimates alone, each test sums them over the members "
         "it counts and floors that sum at nil, so "
         "where the earner is a member the test does not count (for example "
         "one the model presumes to be the claimant's child), the counted "
@@ -63,6 +68,9 @@ class legacy_means_test_deducted_income_tax(Variable):
     )
 
     def formula(person, period, parameters):
+        # The second term below reads this too. Working it out here first keeps
+        # the calculation from nesting one level deeper.
+        person("legacy_means_test_uncounted_benefit_income_tax", period)
         return person("income_tax_before_winter_fuel_payment_charge", period) - person(
             "legacy_means_test_uncounted_income_tax_without_earnings", period
         )

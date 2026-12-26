@@ -60,4 +60,5 @@ class hbai_benefits(Variable):
         "carers_allowance_supplement",
         "scottish_carer_supplement",
         "armed_forces_independence_payment",
+        "northern_ireland_benefit_cap_payment",
     ]

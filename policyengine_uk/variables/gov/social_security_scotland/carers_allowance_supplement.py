@@ -9,38 +9,47 @@ class carers_allowance_supplement(Variable):
     definition_period = YEAR
     unit = GBP
     documentation = (
-        "Positive annual payment after overlap stands in for receipt on each "
-        "qualifying date. Carer Support Payment first qualifies in the second "
-        "half of 2023-24. From 15 March 2026 the weekly Scottish Carer "
-        "Supplement replaces this payment for ordinary Carer Support Payment "
-        "awards. From 2026-27 either benefit qualifies only if no weekly "
-        "supplement is paid. Annual inputs cannot distinguish weeks of "
-        "receipt. Overseas residence is outside the model."
+        "Two payments a year to people in Scotland who get Carer's Allowance "
+        "on a qualifying date, one in April and one in October. Carer Support "
+        "Payment also qualified from April 2024 until 14 March 2026. It "
+        "started on 19 November 2023, after the last qualifying date of "
+        "2023-24, and an award backdated before that day counts as Carer's "
+        "Allowance until then. From 15 March 2026 Carer Support Payment comes "
+        "with the weekly Scottish Carer Supplement instead "
+        "(scottish_carer_supplement). Only people who still get Carer's "
+        "Allowance itself, under a saving for people aged 65 or over in 2002, "
+        "keep this payment, so from 2026-27 the model pays it on an amount of "
+        "carers_allowance in Scotland with no Carer Support Payment. A few "
+        "people whose Carer Support Payment was running on after a death or a "
+        "move on 14 March 2026 also keep it: enter carers_allowance_supplement "
+        "for them. The model has annual amounts and no dates, so a payment at "
+        "any time in the year counts as receipt on both qualifying dates. It "
+        "leaves out people who live abroad. The supplement is taxable from "
+        "2018-19, and the income-related benefits don't count it."
     )
     reference = (
-        "https://www.mygov.scot/carers-allowance-supplement",
         "https://www.legislation.gov.uk/asp/2018/9/section/81",
-        "https://www.legislation.gov.uk/ssi/2023/302/schedule/1/paragraph/9",
-        "https://www.legislation.gov.uk/ssi/2025/340/schedule/1/paragraph/2",
-        "https://www.legislation.gov.uk/ssi/2025/340/regulation/6",
+        "https://www.legislation.gov.uk/ssi/2023/302/regulation/20/2023-11-19",
+        "https://www.legislation.gov.uk/ssi/2025/340/schedule/1/paragraph/2/made",
+        "https://www.legislation.gov.uk/ssi/2025/340/regulation/6/made",
+        "https://www.legislation.gov.uk/ukpga/2019/1/section/12",
+        "https://www.mygov.scot/carers-allowance-supplement",
     )
 
     def formula_2018(person, period, parameters):
         year = period.start.year
         scotland = person.household("country", period) == Country.SCOTLAND
-        first = second = person("carers_allowance", period) > 0
-        if year >= 2023:
-            paid = person("carer_support_payment", period) > 0
-            second = second | paid
-            if year >= 2024:
-                first = first | paid
-            if year >= 2026:
-                weekly = person("scottish_carer_supplement", period) > 0
-                first = second = first & ~weekly
+        qualifies = person("carers_allowance", period) > 0
+        if year >= 2024:
+            support = person("carer_support_payment", period) > 0
+            # Section 81(2) of the 2018 Act, before and after SSI 2025/340.
+            # The two benefits aren't paid together, so someone with Carer
+            # Support Payment isn't one of the people kept on the other.
+            qualifies = qualifies | support if year < 2026 else qualifies & ~support
 
         def amount(month):
             return parameters(
                 f"{year}-{month:02d}-01"
             ).gov.social_security_scotland.carers_allowance_supplement.amount
 
-        return scotland * (first * amount(4) + second * amount(10))
+        return scotland * qualifies * (amount(4) + amount(10))
