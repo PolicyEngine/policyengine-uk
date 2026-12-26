@@ -15,7 +15,11 @@ class student_loan_repayment(Variable):
         "and 6% for Postgraduate loans, capped by the outstanding balance "
         "when that balance is available. Plan 5 borrowers repay nothing "
         "before 6 April 2026 (SI 2009/470 reg. 15(2BA) and (2BB)), so the "
-        "formula charges them nil for 2025-26 and earlier years. Payroll "
+        "formula charges them nil for 2025-26 and earlier years. Unearned "
+        "income (interest, dividends, rent, miscellaneous income and "
+        "contribution-based Jobseeker's Allowance) counts only where it is over "
+        "£2,000 in the year, and then all of it does (reg. 29(4)(c)). Incapacity "
+        "Benefit and Employment and Support Allowance never count. Payroll "
         "Giving donations do not reduce repayments, as under PAYE (regs. 41 "
         "and 44). Self Assessment takes total income after the donation "
         "(reg. 29(4)). The model does not know who repays that way, so for "
@@ -27,9 +31,10 @@ class student_loan_repayment(Variable):
 
     def formula(person, period, parameters):
         plan = person("student_loan_plan", period)
-        # Net income before Payroll Giving, less benefits in kind (SI 2009/470
-        # regs. 29(4)(e), 41).
-        income = student_loan_income(person, period)
+        # Net income before Payroll Giving, less benefits in kind, unearned
+        # income of up to £2,000, ESA and incapacity benefit (SI 2009/470 regs.
+        # 29(4)(c) to (e) and (g), 41).
+        income = student_loan_income(person, period, parameters)
         balance = max_(0, person("student_loan_balance", period))
         p = parameters(period).gov.hmrc.student_loans
 
