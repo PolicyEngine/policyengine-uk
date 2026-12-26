@@ -201,6 +201,8 @@ def test_a_diesel_at_zero_takes_the_first_row_of_its_table_from_2025():
     """Table 2 begins "equal to or exceeding 0", so it has no £10 row."""
     row = [car("2025-05-01", 0, "DIESEL_NON_RDE2")]
     assert cars(2025, row) == [130]
+    assert cars(2026, [car("2026-05-01", 0, "DIESEL_NON_RDE2")]) == [135]
+    assert cars(2027, [car("2027-05-01", 0, "DIESEL_NON_RDE2")]) == [140]
 
 
 def test_couple_and_second_family_each_pay_for_their_own_car():
