@@ -44,6 +44,42 @@ def average_weekly_earnings(person, payment, period, parameters):
     earnings = exact_amount(person(f"{payment}_average_weekly_earnings", period))
     entered = np.asarray(person(f"{payment}_qualifying_year", period))
     this_year = period.start.year
+    # A single period can straddle April. Infer continuation only where
+    # the two sets of paid weeks fit one birth and the facts agree.
+    if this_year > 2015 and np.any(entered == 0):
+        weeks = WEEKS[payment]
+        current = [person(name, period) for name in weeks]
+        if np.any(sum(current) > 0):
+            previous = period.last_year
+            prior = [person(name, previous) for name in weeks]
+            if np.any(sum(prior) > 0):
+                maximum = getattr(parameters(period).gov.hmrc, payment).maximum_weeks
+                if len(weeks) == 2:
+                    fits = (
+                        (prior[0] + current[0] <= maximum.earnings_related)
+                        & (prior[1] + current[1] <= maximum.later)
+                        & ((prior[1] <= 0) | (current[0] <= 0))
+                    )
+                else:
+                    fits = prior[0] + current[0] <= maximum
+                continuing = (
+                    fits
+                    & (sum(current) > 0)
+                    & (sum(prior) > 0)
+                    & person(f"{payment}_continuous_employment", previous)
+                    & (
+                        earnings
+                        == exact_amount(
+                            person(f"{payment}_average_weekly_earnings", previous)
+                        )
+                    )
+                )
+                original = person(f"{payment}_qualifying_year", previous)
+                entered = np.where(
+                    (entered == 0) & continuing,
+                    np.where(original > 0, original, this_year - 1),
+                    entered,
+                )
     qualifying_year = np.clip(
         np.where(entered == 0, this_year, entered),
         min(FIRST_YEAR, this_year),

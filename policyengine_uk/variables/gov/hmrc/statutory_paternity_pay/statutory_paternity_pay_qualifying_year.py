@@ -10,8 +10,9 @@ class statutory_paternity_pay_qualifying_year(Variable):
         "applies (2025 for 2025-26). Normally use the 15th week before the "
         "expected birth week. If birth before the 14th week triggers the "
         "early birth exception, use the limit in force immediately before "
-        "the birth week. The default, 0, means the year the pay is for. The "
-        "model holds limits from 2015-16, and takes that year's for an earlier "
+        "the birth week. Zero uses the payment year unless matching "
+        "leave continues from last year. Enter the year for a new birth. The "
+        "model holds limits from 2014-15, and takes that year's for an earlier "
         "one."
     )
     definition_period = YEAR

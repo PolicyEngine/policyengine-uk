@@ -6,6 +6,8 @@ class statutory_maternity_pay_average_weekly_earnings(Variable):
     entity = Person
     label = "Average weekly earnings for Statutory Maternity Pay"
     documentation = (
+        "Enter the qualifying tax year if different from the payment year "
+        "and not established by continuing leave. "
         "Average gross weekly earnings in the eight weeks or so up to the 15th "
         "week before the week the baby is due. Under the early birth "
         "exception (birth before the 14th week before the expected birth "
