@@ -222,3 +222,36 @@ def test_earnings_entered_for_people():
     assert expected == pytest.approx(8_086.38, abs=0.01)
     paid = simulation.calculate("uc_income_reduction", year)[0]
     assert paid == pytest.approx(expected, abs=0.02)
+
+
+def test_income_above_the_limit_leaves_exactly_nothing():
+    """Pay far above the limit in every assessment period: no award at all, so
+    Tax-Free Childcare stays: 20% of 1,000 + 250 of costs (CPA 2014 s. 19)."""
+    year = 2021
+    pays = [55_000 + 137.31 * i for i in range(300)]
+    people, benunits, households = {}, {}, {}
+    for i, pay in enumerate(pays):
+        people[f"a{i}"] = {
+            "age": {year: 40},
+            "employment_income": {year: pay},
+            "weekly_hours": {year: 37.5},
+        }
+        people[f"c{i}"] = {"age": {year: 4}, "childcare_expenses": {year: 1_250}}
+        members = [f"a{i}", f"c{i}"]
+        benunits[f"b{i}"] = {"members": members, "would_claim_uc": {year: True}}
+        households[f"h{i}"] = {
+            "members": members,
+            "region": {year: REGIONS[i % 4]},
+            "tenure_type": {year: "RENT_FROM_COUNCIL" if i % 3 else "OWNED_OUTRIGHT"},
+            "rent": {year: 4_801.37 + i if i % 3 else 0},
+        }
+    simulation = Simulation(
+        situation={"people": people, "benunits": benunits, "households": households}
+    )
+    award = simulation.calculate("uc_maximum_amount", year) - simulation.calculate(
+        "uc_income_reduction", year
+    )
+    assert (np.asarray(award) == 0).all()
+    assert not simulation.calculate("is_uc_entitled", year).any()
+    top_up = np.asarray(simulation.calculate("tax_free_childcare", year))[1::2]
+    np.testing.assert_allclose(top_up, 250, atol=0.01)
