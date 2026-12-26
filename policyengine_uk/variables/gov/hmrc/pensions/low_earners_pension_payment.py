@@ -5,6 +5,7 @@ from policyengine_uk.utils.child_benefit import (
 )
 from policyengine_uk.utils.household_subset import household_subset
 from policyengine_uk.utils.rank_members import rank_members
+from policyengine_uk.utils.supplied_inputs import supplied_input
 from policyengine_uk.utils.income_tax import (
     add_with_statutory_marriage_allowance,
     employee_pension_relief,
@@ -343,6 +344,12 @@ class low_earners_pension_payment(Variable):
         if not p.in_effect:
             return nil
         contributions = employee_pension_relief(person, period, parameters)
+        # Another family's adjusted_net_income entry leaves this person's at nil.
+        if supplied_input(person, "adjusted_net_income", period) is not None:
+            unread = (person("adjusted_net_income", period) == 0) & (
+                person("employment_income", period) > contributions
+            )
+            contributions = where(unread, 0, contributions)
         if not (contributions > 0).any():
             return nil
         rate, lower_rate_limit, basic_rate_limit = relief_at_source_rules(
