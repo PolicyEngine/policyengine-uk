@@ -109,7 +109,10 @@ def hb_accommodation_segments(benunit, period, parameters):
             default=rates.couple_minors,
         )
         weekly = select(
-            [benunit("is_lone_parent", period), benunit("is_couple", period)],
+            [
+                benunit("is_housing_benefit_lone_parent", period),
+                benunit("is_couple", period),
+            ],
             [
                 where(older, rates.lone_parent_older, rates.lone_parent_younger),
                 couple_amount,
