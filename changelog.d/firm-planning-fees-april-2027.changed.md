@@ -1,0 +1,1 @@
+The 56 planning fee rows for England now carry the sums from 1 April 2027, worked out from the rise in the consumer prices index to September 2026 (SI 2012/2920 regulation 18A). Model year 2027 shows these sums.
