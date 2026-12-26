@@ -112,11 +112,30 @@ def foster_working_terms(person, period, parameters):
         p = parameters(instant).gov.dfe.extended_childcare_entitlement
         if not p.foster_children_eligible:
             terms.append(~foster)
-        elif not p.foster_minimum_income_waived:
+        elif not p.foster_minimum_income_waived or not p.exemption.partner_eligible:
             # January 2023: ordinary work, leave and start-up routes remain.
-            fails = person("is_claimant_or_partner", period) & ~person(
-                "extended_childcare_entitlement_work_condition", period
-            )
+            adult = person("is_claimant_or_partner", period)
+            fails = np.zeros_like(adult)
+            if not p.foster_minimum_income_waived:
+                fails = adult & ~person(
+                    "extended_childcare_entitlement_work_condition", period
+                )
+            if not p.exemption.partner_eligible:
+                # Reg 14(4) still covered the foster parent. A partner
+                # who is not a foster parent had to qualify independently.
+                partner = adult & ~person("is_foster_parent", period)
+                paid_work = (
+                    person("in_work", period)
+                    | person(
+                        "extended_childcare_entitlement_on_specified_leave", period
+                    )
+                    | person(
+                        "tax_free_childcare_self_employment_start_up_period", period
+                    )
+                ) & person(
+                    "extended_childcare_entitlement_meets_income_requirements", period
+                )
+                fails |= partner & ~paid_work
             terms.append(~foster | ~person.benunit.any(fails))
         else:
             terms.append(True)

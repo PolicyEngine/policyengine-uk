@@ -452,3 +452,60 @@ def test_the_input_never_takes_hours_away(year):
         assert (with_input >= without).all()
         assert (with_input[:, 0] > without[:, 0]).any() == (year >= 2023)
         assert (with_input[:, 1] > 0).any() == (year >= 2018)
+
+
+@pytest.mark.parametrize(
+    "exception",
+    [
+        UNABLE,
+        {"uc_limited_capability_for_work": True},
+        {"receives_carers_allowance": True},
+        {"receives_uc_carer_element": True},
+        {"receives_limited_capability_for_work_credits": True},
+        {"esa_contrib": 500},
+        {"incapacity_benefit": 500},
+        {"sda": 500},
+    ],
+)
+@pytest.mark.parametrize("year,expected", [(2022, 0), (2023, 5.88 * 38 * 15)])
+def test_partner_exception_commencement(year, expected, exception):
+    # First eligible in January 2023 or for all three terms from April.
+    child = three(year, FOSTERED)
+    if year == 2022:
+        child["date_of_birth"] = 20190915
+    assert award(year, [adult(30_000, FOSTER_PARENT), adult(0, exception), child]) == [
+        [0, 0, expected]
+    ]
+
+
+@pytest.mark.parametrize("year,expected", [(2022, 0), (2023, 3351.60)])
+def test_partner_income_related_esa_commencement(year, expected):
+    calculate = family(
+        year=year,
+        partner=0,
+        born=20190915 if year == 2022 else 20200115,
+        claims={"claimant_or_partner_esa_income": {year: 500}},
+    )
+    assert calculate("extended_childcare_entitlement")[0] == pytest.approx(expected)
+
+
+def test_partner_exception_preserves_earlier_terms_and_parent_route():
+    carer = adult(30_000, FOSTER_PARENT)
+    child = three(2022, FOSTERED)
+    assert award(
+        2022,
+        [carer, adult(0, UNABLE), child],
+        [adult(0, UNABLE, FOSTER_PARENT), adult(30_000), child],
+        [carer, adult(30_000, UNABLE), child],
+    ) == [[0, 0, 2234.40], [0, 0, 3351.60], [0, 0, 3351.60]]
+
+
+@pytest.mark.parametrize("income", [30_000, 60_000])
+def test_partner_exception_keeps_two_targeted_terms(income):
+    # Turns two in June. Autumn and spring targeted funding is independent.
+    calculate = family(
+        year=2022, income=income, partner=0, limited_capability=True, born=20200615
+    )
+    assert calculate("targeted_childcare_entitlement")[1] == pytest.approx(
+        8.28 * 15 * 38 * 2 / 3
+    )
