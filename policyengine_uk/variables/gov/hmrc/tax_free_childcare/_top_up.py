@@ -35,6 +35,20 @@ def meets_tax_free_childcare_family_conditions(benunit, period):
     )
 
 
+def is_disabled_child_for_tax_free_childcare(person, period, parameters):
+    """Whether a child counts as disabled for Tax-Free Childcare: a benefit
+    that regulation 5(5) lists is paid for them in this calculation, or they
+    are certified as blind. The generic disability input counts too.
+
+    https://www.legislation.gov.uk/uksi/2015/448/regulation/5
+    """
+    disabled = person("is_disabled_for_benefits", period) | person("is_blind", period)
+    benefits = parameters(period).gov.hmrc.tax_free_childcare.disabled_child_benefits
+    for benefit in benefits:
+        disabled = disabled | (person(benefit, period) > 0)
+    return disabled
+
+
 def tax_free_childcare_top_up(person, period, parameters, eligible_periods):
     """Each child's top-up when the family holds an eligible account for
     ``eligible_periods`` declaration periods of the year."""
@@ -42,12 +56,12 @@ def tax_free_childcare_top_up(person, period, parameters, eligible_periods):
     p = tax_free_childcare.contribution
 
     # Calculate per-person amounts
-    is_disabled = person("is_disabled_for_benefits", period)
-    is_blind = person("is_blind", period)
     is_qualifying_child = person("tax_free_childcare_qualifying_child", period)
 
-    # Person gets higher amount if either disabled or blind
-    qualifies_for_higher_amount = is_disabled | is_blind
+    # A disabled child has the higher limit.
+    qualifies_for_higher_amount = is_disabled_child_for_tax_free_childcare(
+        person, period, parameters
+    )
 
     childcare_expense = max_(person("childcare_expenses", period), 0)
     uses_qualifying_provider = person(
@@ -61,17 +75,19 @@ def tax_free_childcare_top_up(person, period, parameters, eligible_periods):
         max_(eligible_periods, 0),
         tax_free_childcare.declaration_periods_per_year,
     )
-    # Of that, the share of the year in which the scheme is open to this child:
+    # The share of the year in which the scheme is open to this child:
     # it opened by date of birth in 2017-18, and closes in the September after
     # the 11th birthday (16th if disabled). A child with no such day qualifies
     # only if a caller says so, by supplying the age or qualifying child flag,
     # and then has the whole year.
     share_of_year = person("tax_free_childcare_child_share_of_year", period)
     share_of_year = where(is_qualifying_child & (share_of_year == 0), 1, share_of_year)
-    eligible_fraction = (
-        eligible_periods
-        / tax_free_childcare.declaration_periods_per_year
-        * share_of_year
+    # The number of periods doesn't say which ones, so they are taken to fall,
+    # as far as they can, while the scheme is open to the child. Multiplying
+    # the two shares would cut the year twice.
+    eligible_fraction = min_(
+        eligible_periods / tax_free_childcare.declaration_periods_per_year,
+        share_of_year,
     )
 
     # The top-up is p.rate of the *total* paid to the provider, household and
