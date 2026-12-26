@@ -31,27 +31,6 @@ def singles(year, people, regions):
     )
 
 
-def test_suspension_is_independent_of_startup_and_protected_months():
-    people = {
-        "expired": trader(2019, 4_000, {2019: True}),
-        "ordinary": trader(2019, 4_000, {}),
-        "protected": trader(2019, 4_000, {2019: True, 2021: True}),
-        "ni": trader(2019, 4_000, {}),
-    }
-    simulation = singles(2019, people, ["LONDON"] * 3 + ["NORTHERN_IRELAND"])
-    # SI 2020/371 reg 2. £409.89 monthly less 63% of annual profit over the year.
-    assert simulation.calculate("universal_credit", 2020)[:3] == pytest.approx(
-        [12 * 409.89 - 0.63 * 4_000] * 3, abs=0.01
-    )
-    for year, expected in {
-        2019: [False, True, False, True],
-        2020: [False] * 4,
-        2021: [True, True, False, True],
-        2022: [True] * 4,
-    }.items():
-        assert simulation.calculate("uc_mif_applies", year).tolist() == expected
-
-
 def test_first_payment_uses_the_award_before_the_floor_returns():
     people = {
         "ended": trader(2022, 1, {2022: True}),

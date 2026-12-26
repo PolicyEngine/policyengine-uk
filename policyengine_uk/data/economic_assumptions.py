@@ -261,8 +261,7 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # in the year they are given for. An input here that has no formula reads as its
 # default in any other year (Simulation._run_formula).
 # Start-up, adoption, fostering an infant and leave have different legal
-# end dates. Repeat a temporary fact in every year it still applies, including
-# any protected start-up months after the coronavirus suspension.
+# end dates. Repeat a temporary fact in every year it still applies.
 ONE_YEAR_FACTS = frozenset(
     {
         "best_start_expected_babies",
