@@ -707,10 +707,8 @@
 # Flow-through to the applicable amounts.
 
 - name: The premium is part of the legacy benefit premiums
-  # Isolates the severe premium. PIP also qualifies for the disability premium
-  # (HB Regs 2006 Sch 3 para 13(1)(a)(i)), but its flag is_disabled_for_benefits
-  # is an input with no formula (the Enhanced FRS supplies it), so it is set
-  # false here rather than left to its default.
+  # HB Schedule 3 para 13(1)(a)(i) counts PIP even without the flag.
+  # Both premiums apply, (44.85 + 86.05) * 52.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -719,4 +717,6 @@
     is_disabled_for_benefits: false
   output:
     carer_premium: 0
-    benefits_premiums: 4474.60
+    severe_disability_premium: 4474.60
+    disability_premium: 2332.20
+    benefits_premiums: 6806.80

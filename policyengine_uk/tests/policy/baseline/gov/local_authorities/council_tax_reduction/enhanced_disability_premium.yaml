@@ -18,12 +18,10 @@
 # a case supplies, or else the flag's formula, which counts DLA care of at
 # least 52 times the highest weekly rate. The model reads each year's rules at
 # 30 April.
-# Unless a case sets `is_disabled_for_benefits`, it keeps its default, false,
-# and the model pays no disability premium, although the schemes give one to
-# a claimant under the qualifying age who receives these awards (for example
-# HB Regs 2006 Sch 3 paras 12(a) and 13(1)(a)(i); Merton's rules Sch 3 paras
-# 9(a) and 10(1)(a)(i)). In those cases the totals from
-# `council_tax_reduction_premiums` down follow that default, not the schemes.
+# Ordinary premium under Schedule 1 paras 11-12 (Scotland), Schedule 7
+# paras 9-10 (Wales) and London Schedule 3 paras 9-10. In 2026-27 add
+# 44.85 * 52 = 2,332.20 for a single applicant or 64 * 52 = 3,328 for a
+# couple once, even where the disability indicator is also set.
 # 2026-27 amounts: enhanced disability premium £22.00 single, £31.40 couple;
 # severe disability premium £86.05 single.
 
@@ -44,8 +42,8 @@
     council_tax_reduction_pensioner: false
     # 22.00 * 52 = 1,144.00.
     council_tax_reduction_enhanced_disability_premium: 1_144
-    # Plus the severe disability premium, 86.05 * 52 = 4,474.60: 5,618.60.
-    council_tax_reduction_premiums: 5_618.60
+    # (44.85 + 22 + 86.05) * 52.
+    council_tax_reduction_premiums: 7_950.80
 
 - name: Case 2, Scottish working-age CTR counts attendance allowance at either rate from 2023.
   period: 2026
@@ -67,8 +65,8 @@
     # Para 14(1)(g): 22.00 * 52 = 1,144.00.
     meets_council_tax_reduction_enhanced_disability_premium_condition: true
     council_tax_reduction_enhanced_disability_premium: 1_144
-    # Severe disability premium 4,474.60 + 1,144.00 = 5,618.60.
-    council_tax_reduction_premiums: 5_618.60
+    # (44.85 + 22 + 86.05) * 52.
+    council_tax_reduction_premiums: 7_950.80
 
 - name: Case 3, Scottish working-age CTR does not count attendance allowance in 2022.
   period: 2022
@@ -86,9 +84,8 @@
   output:
     meets_council_tax_reduction_enhanced_disability_premium_condition: false
     council_tax_reduction_enhanced_disability_premium: 0
-    # The model pays only the severe disability premium, at the 2022-23
-    # single rate £69.40: 69.40 * 52 = 3,608.80.
-    council_tax_reduction_premiums: 3_608.80
+    # Ordinary and severe premiums (36.20 + 69.40) * 52.
+    council_tax_reduction_premiums: 5_491.20
 
 - name: Case 4, Scottish working-age CTR pays the couple rate for an over-age partner from 2023.
   period: 2026
@@ -119,9 +116,8 @@
     # Scottish councils apply no age limit under para 14(1)(b): 31.40 * 52 =
     # 1,632.80.
     council_tax_reduction_enhanced_disability_premium: 1_632.80
-    # The model pays no other premium, because only one partner has a severe
-    # disability premium qualifying benefit.
-    council_tax_reduction_premiums: 1_632.80
+    # Para 11(b) also gives 64 * 52 for the mixed-age couple.
+    council_tax_reduction_premiums: 4_960.80
 
 - name: Case 5, Scottish working-age CTR applied the age limit in 2022.
   period: 2022
@@ -213,9 +209,8 @@
     council_tax_reduction_head_applies_alone: true
     council_tax_reduction_pensioner: false
     meets_council_tax_reduction_enhanced_disability_premium_condition: [true, false, false, false]
-    # The head's own single-rate premium 1,144.00, plus the severe disability
-    # premium 4,474.60 (the other residents are under 18): 5,618.60.
-    council_tax_reduction_premiums: 5_618.60
+    # The head receives (44.85 + 22 + 86.05) * 52.
+    council_tax_reduction_premiums: 7_950.80
 
 - name: Case 8, a Scottish household head who applies alone and receives attendance allowance gets the premium.
   period: 2026
@@ -252,9 +247,8 @@
   output:
     council_tax_reduction_head_applies_alone: true
     council_tax_reduction_pensioner: false
-    # Para 14(1)(g) 1,144.00 plus the severe disability premium 4,474.60:
-    # 5,618.60.
-    council_tax_reduction_premiums: 5_618.60
+    # The head receives (44.85 + 22 + 86.05) * 52.
+    council_tax_reduction_premiums: 7_950.80
 
 - name: Case 9, AFIP adds no enhanced disability premium to a Merton reduction.
   period: 2026
@@ -286,13 +280,12 @@
     # Merton omits AFIP from Sch 3 para 12(1).
     meets_council_tax_reduction_enhanced_disability_premium_condition: false
     council_tax_reduction_enhanced_disability_premium: 0
-    # AFIP counts toward the severe disability premium: 86.05 * 52 =
-    # 4,474.60.
-    council_tax_reduction_premiums: 4_474.60
-    # Personal allowance 95.55 * 52 = 4,968.60, plus 4,474.60: 9,443.20.
-    council_tax_reduction_applicable_amount: 9_443.20
-    # 1,800 - 20% of (12,000 - 9,443.20) = 1,800 - 511.36 = 1,288.64.
-    simulated_council_tax_reduction_benunit: 1_288.64
+    # AFIP qualifies under Merton Sch 3 para 10. Add (44.85 + 86.05) * 52.
+    disability_premium: 2_332.20
+    council_tax_reduction_premiums: 6_806.80
+    # Add 95.55 * 52, then deduct 20% of (12,000 - 11,775.40) from 1,800.
+    council_tax_reduction_applicable_amount: 11_775.40
+    simulated_council_tax_reduction_benunit: 1_755.08
 
 - name: Case 10, AFIP meets Newham's condition but not Merton's or Westminster's.
   period: 2026
@@ -810,9 +803,8 @@
     council_tax_reduction_enhanced_disability_premium: [1_144, 0, 0, 0]
     # The legacy premium also counts enhanced PIP daily living and AFIP.
     enhanced_disability_premium: [1_144, 1_144, 0, 1_144]
-    # Every award here also gives the severe disability premium, 86.05 * 52 =
-    # 4,474.60, and the first adds 1,144.00: 5,618.60.
-    council_tax_reduction_premiums: [5_618.60, 4_474.60, 4_474.60, 4_474.60]
+    # Ordinary and severe premiums for all four, plus 22 * 52 for DLA.
+    council_tax_reduction_premiums: [7_950.80, 6_806.80, 6_806.80, 6_806.80]
 
 - name: Case 20, in Kingston upon Thames the model sets no age limit for an over-age partner.
   period: 2026
@@ -862,10 +854,10 @@
         local_authority: CITY_OF_EDINBURGH
   output:
     council_tax_reduction_devolved_working_age: true
-    # (22.00 + the severe disability premium 86.05) * 52 = 5,618.60.
-    council_tax_reduction_working_age_adult_premiums: 5_618.60
+    # (44.85 + 22 + 86.05) * 52.
+    council_tax_reduction_working_age_adult_premiums: 7_950.80
     # Plus the single allowance, 95.55 * 52 = 4,968.60.
-    council_tax_reduction_working_age_applicable_amount: 10_587.20
+    council_tax_reduction_working_age_applicable_amount: 12_919.40
 
 - name: Case 22, Scotland's working-age route pays the couple rate for an over-age partner.
   period: 2026
@@ -888,8 +880,8 @@
         local_authority: CITY_OF_EDINBURGH
   output:
     council_tax_reduction_devolved_working_age: true
-    # 31.40 * 52.
-    council_tax_reduction_working_age_adult_premiums: 1_632.80
+    # (64 + 31.40) * 52.
+    council_tax_reduction_working_age_adult_premiums: 4_960.80
 
 - name: Case 23, Wales's working-age route doesn't count attendance allowance for the premium.
   period: 2026
@@ -912,10 +904,10 @@
   output:
     council_tax_reduction_devolved_working_age: true
     meets_council_tax_reduction_enhanced_disability_premium_condition: false
-    # The severe disability premium alone, 86.05 * 52 = 4,474.60.
-    council_tax_reduction_working_age_adult_premiums: 4_474.60
+    # (44.85 + 86.05) * 52.
+    council_tax_reduction_working_age_adult_premiums: 6_806.80
     # Plus the single allowance, 101.85 * 52 = 5,296.20.
-    council_tax_reduction_working_age_applicable_amount: 9_770.80
+    council_tax_reduction_working_age_applicable_amount: 12_103.00
 
 - name: Case 24, Scotland's working-age route counts attendance allowance for a head who applies alone.
   period: 2026
@@ -952,8 +944,8 @@
   output:
     council_tax_reduction_head_applies_alone: true
     council_tax_reduction_devolved_working_age: true
-    # The head's own conditions: (22.00 + 86.05) * 52.
-    council_tax_reduction_working_age_adult_premiums: 5_618.60
+    # The head receives (44.85 + 22 + 86.05) * 52.
+    council_tax_reduction_working_age_adult_premiums: 7_950.80
 
 - name: Case 25, in Kingston upon Thames a supplied is_enhanced_disabled_for_benefits gives the premium.
   # Two applicants aged 40 with enhanced PIP daily living. The first carries
