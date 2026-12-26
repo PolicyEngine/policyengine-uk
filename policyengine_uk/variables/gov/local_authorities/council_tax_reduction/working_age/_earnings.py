@@ -97,6 +97,15 @@ def london_payroll_report(person, period, parameters):
         ),
         trade_profit=max_(0, profit - london_trade_deductions(person, period)),
     )
+    # Schedule 3 paras 12 and 18–24: the applicable amount omits ESA
+    # components and the enhanced premium. Credits alone do not establish
+    # the claim and assessment history. Keep both partners on the estimate.
+    member = person("is_council_tax_reduction_applicant_or_partner", period)
+    unresolved = (person("esa_contrib", period) > 0) | person(
+        "receives_limited_capability_for_work_credits", period
+    )
+    use_report = use_report & ~person.benunit.any(member & unresolved)
+
     # ESA regs 45(4) and 95(2)(b): annual payroll cannot separate work
     # weeks from leave. Keep the estimate for both partners in that case.
     leave = np.logical_or.reduce([person(name, period) > 0 for name in STATUTORY_PAY])

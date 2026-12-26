@@ -1000,12 +1000,9 @@
     council_tax_reduction_tax_deduction: 3_300
     council_tax_reduction_applicable_income: 31_320
 
-- name: Merton tests exempt work on pay after the PAYE withheld
-  # Sch 7 para 12 and ESA regs 45(4), 88 and 96(3). At 12 hours the
-  # employer deducted 2,000. (12,480 - 2,000) / 52 = 201.54 is below the
-  # limit of 203.50, so all 10,480 is disregarded. No tax falls on the ESA,
-  # 52 x (95.55 + 50.35) = 7,586.80, which is what remains. The 1,499.36
-  # calculated would give 211.17 a week.
+- name: Merton retains estimated tax above the exempt work limit with contributory ESA
+  # Until ESA components are included, deduct 1,499.36 as on main.
+  # 10,980.64 exceeds 10,582. Only 20 x 52 comes off pay plus ESA.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1019,11 +1016,11 @@
     region: LONDON
     local_authority: MERTON
   output:
-    council_tax_reduction_working_age_earned_income: 10_480
-    council_tax_reduction_working_age_earnings_disregard: 10_480
-    council_tax_reduction_applicable_income: 7_586.80
+    council_tax_reduction_working_age_earned_income: 10_980.64
+    council_tax_reduction_working_age_earnings_disregard: 1_040
+    council_tax_reduction_applicable_income: 17_527.44
 
-- name: Merton leaves statutory paternity pay out of the ESA exempt work test but counts it as earnings
+- name: Merton includes paternity pay in annual earnings and keeps estimated tax with ESA
   # Annual fallback: estimated tax is 20% x (18,286.80 - 12,570).
   # Net pay 10,700 - 1,143.36 is below 52 x 203.50. Only ESA remains.
   # The award is 2,146.76 - 20% x (7,586.80 - 4,968.60).
@@ -1453,9 +1450,9 @@
     council_tax_reduction_working_age_earnings_disregard: [9_543.84, 8_268]
     council_tax_reduction: [1_556.36, 2_080]
 
-- name: Full-year wages after withholding qualify in all three Schedule 7 councils
-  # 52 weeks at 220 less 20 withheld is below 203.50.
-  # No assessable income remains. Newham covers 70% of 2,080.
+- name: Credits alone keep estimated tax in all three Schedule 7 councils
+  # Component eligibility is unknown. Main counts 11,440 less 260.
+  # The excess of 6,211.40 costs 20%, or more than Newham's maximum at 25%.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1470,11 +1467,11 @@
     local_authority: [MERTON, KINGSTON_UPON_THAMES, NEWHAM]
     council_tax: [2_080, 2_080, 2_080]
   output:
-    council_tax_reduction_working_age_earnings_disregard: [10_400, 10_400, 10_400]
-    council_tax_reduction: [2_080, 2_080, 1_456]
+    council_tax_reduction_working_age_earnings_disregard: [260, 260, 260]
+    council_tax_reduction: [837.72, 837.72, 0]
 
-- name: Merton allows exactly the weekly limit after reported tax but not a penny more without leave
-  # 10,882 less 300 withheld equals 52 x 203.50. Above that only 52 x 5 applies.
+- name: Merton keeps the estimate either side of the reported limit with unresolved credits
+  # Component eligibility is unknown. All three gross wages exceed 10,582.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1487,7 +1484,7 @@
     region: [LONDON, LONDON, LONDON]
     local_authority: [MERTON, MERTON, MERTON]
   output:
-    council_tax_reduction_working_age_earnings_disregard: [10_581.99, 10_582, 260]
+    council_tax_reduction_working_age_earnings_disregard: [260, 260, 260]
 
 - name: A partner with sick pay and credits keeps estimated tax for both adults
   # Both below 12,570. Without sick pay the claimant's 500 would come off.
@@ -1541,3 +1538,23 @@
     local_authority: NEWHAM
   output:
     council_tax_reduction_working_age_earnings_disregard: 1_040
+
+- name: Single workers on contributory ESA retain the estimated deduction in three London schemes
+  # Main exempts net wages. Only 7,586.80 - 4,968.60 is tapered at 20%
+  # or at 25% in Newham, which covers 70% of the bill.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 40, 40, 40, 40]
+    weekly_hours: [12, 12, 12, 12, 12, 12]
+    employment_income: [10_600, 11_500, 10_600, 11_500, 10_600, 11_500]
+    employment_income_tax_paid: [0, 900, 0, 900, 0, 900]
+    esa_contrib_reported: [7_586.80, 7_586.80, 7_586.80, 7_586.80, 7_586.80, 7_586.80]
+    esa_includes_support_component: [true, true, true, true, true, true]
+    would_claim_uc: [false, false, false, false, false, false]
+    would_claim_council_tax_reduction: [true, true, true, true, true, true]
+    region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    local_authority: [MERTON, MERTON, KINGSTON_UPON_THAMES, KINGSTON_UPON_THAMES, NEWHAM, NEWHAM]
+    council_tax: [2_146.76, 2_146.76, 2_146.76, 2_146.76, 2_146.76, 2_146.76]
+  output:
+    council_tax_reduction: [1_623.12, 1_623.12, 1_623.12, 1_623.12, 848.18, 848.18]

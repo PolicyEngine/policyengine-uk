@@ -105,3 +105,87 @@ def test_pension_contributions_and_a_report_leave_other_income_alone(year):
         income, pension + earnings - disregard, atol=0.04, rtol=0
     )
     assert (income >= pension - 0.04).all()
+
+
+@pytest.mark.parametrize("council, award", [("MERTON", 2146.76), ("NEWHAM", 1502.73)])
+@pytest.mark.parametrize("child", [False, True])
+def test_support_component_couple_keeps_main_award(council, award, child):
+    # Main disregards the worker's net pay and ESA is below the couple rate.
+    people = {
+        "claimant": {"age": {2026: 40}},
+        "partner": {
+            "age": {2026: 40},
+            "employment_income": {2026: 10600},
+            "employment_income_tax_paid": {2026: 0},
+            "weekly_hours": {2026: 12},
+            "esa_contrib_reported": {2026: 7586.80},
+            "esa_includes_support_component": {2026: True},
+        },
+    }
+    if child:
+        people["child"] = {"age": {2026: 7}}
+    sim = Simulation(
+        situation={
+            "people": people,
+            "benunits": {
+                "family": {
+                    "members": list(people),
+                    "is_married": {2026: False},
+                    "would_claim_uc": {2026: False},
+                    "would_claim_council_tax_reduction": {2026: True},
+                }
+            },
+            "households": {
+                "home": {
+                    "members": list(people),
+                    "region": {2026: "LONDON"},
+                    "local_authority": {2026: council},
+                    "council_tax": {2026: 2146.76},
+                }
+            },
+        }
+    )
+    assert sim.calculate("council_tax_reduction", 2026)[0] == pytest.approx(
+        award, abs=0.01
+    )
+
+
+def test_esa_or_unresolved_credits_keep_estimate_for_both_partners_only():
+    # Below the personal allowance the estimate is zero. Only the other
+    # family's £1 ESA leaves the employee's £500 report in use.
+    people = {
+        "worker": {
+            "age": {2026: 40},
+            "employment_income": {2026: 8000},
+            "employment_income_tax_paid": {2026: 500},
+        },
+        "adult": {"age": {2026: 38}},
+    }
+    for status, value, separate, expected in [
+        ("esa_contrib", 0, False, 500),
+        ("esa_contrib", 1, False, 0),
+        ("receives_limited_capability_for_work_credits", True, False, 0),
+        ("esa_contrib", 1, True, 500),
+    ]:
+        for council in COUNCILS:
+            families = [["worker"], ["adult"]] if separate else [list(people)]
+            sim = Simulation(
+                situation={
+                    "people": {
+                        **people,
+                        "adult": {**people["adult"], status: {2026: value}},
+                    },
+                    "benunits": {
+                        str(i): {"members": members, "would_claim_uc": {2026: False}}
+                        for i, members in enumerate(families)
+                    },
+                    "households": {
+                        "home": {
+                            "members": list(people),
+                            "region": {2026: "LONDON"},
+                            "local_authority": {2026: str(council)},
+                        }
+                    },
+                }
+            )
+            assert sim.calculate(TAX, 2026)[0] == pytest.approx(expected, abs=0.01)
