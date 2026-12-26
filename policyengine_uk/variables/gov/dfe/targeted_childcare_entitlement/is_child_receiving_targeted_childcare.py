@@ -14,8 +14,8 @@ class is_child_receiving_targeted_childcare(Variable):
         "A positive targeted award in at least one native eligible term. "
         "A transition year can contain targeted and universal awards in "
         "different terms. The targeted age scale remains independently "
-        "reformable. Genuinely supplied legacy annual shares or amounts "
-        "retain the original snapshot-age receiving predicate."
+        "reformable. With a supplied term share or working parent total, it "
+        "takes the age in mid-year."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2014/2147/regulation/3",

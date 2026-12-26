@@ -19,8 +19,8 @@ class extended_childcare_entitlement_total_per_child(Variable):
         "terms the child is old enough for and not yet at school. Native "
         "awards intersect those terms and use the same qualifying-age "
         "funding proxy as base hours in each common term, with the hours in "
-        "force in that term and the annual funding-year schedule. Supplied legacy annual "
-        "shares or amounts retain their original annual calculation."
+        "force in that term and the annual funding-year schedule. A supplied "
+        "term share keeps the original annual calculation."
     )
     definition_period = YEAR
     unit = GBP
@@ -35,7 +35,7 @@ class extended_childcare_entitlement_total_per_child(Variable):
     def formula(person, period, parameters):
         if not uses_legacy_childcare_inputs(person, period):
             return childcare_term_value(person, period, parameters, "working")
-        # Opaque annual inputs retain the complete original valuation route.
+        # A supplied share names no terms, so it is valued by the year.
         p = parameters(period).gov.dfe
         age = person("age", period)
         qualifying_child = person(
