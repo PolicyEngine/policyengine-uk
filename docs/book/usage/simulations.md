@@ -229,7 +229,7 @@ and [Universal Credit rule](https://www.legislation.gov.uk/uksi/2013/376/schedul
 ## Spare bedrooms in social housing
 
 For a council or housing association tenancy, enter the whole dwelling's
-`num_bedrooms` on the household. Zero means unknown and leaves rent unchanged.
+`num_bedrooms` on the household. Zero means unknown and prevents a size reduction.
 One extra bedroom reduces the eligible social rent by 14%. Two or more
 reduce it by 25%. Gross rent stays on the household. Both benefits subtract
 non-dependant contributions after this calculation.
@@ -240,7 +240,9 @@ counts everyone living in the dwelling, including adult joint tenants in
 the same family. For each claim, it leaves out children and young people
 [placed with that claimant or partner](https://www.legislation.gov.uk/uksi/2006/213/regulation/21)
 for adoption or fostering. Other joint tenants count those children.
-Housing Benefit applies the percentage before dividing the rent.
+Housing Benefit applies the percentage before dividing the rent. A joint
+tenant outside the couple can qualify for a separate overnight care room
+even in the same benefit unit.
 [Universal Credit](https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/35)
 divides the unreduced rent when a person outside the listed family is liable.
 Where families enter separate `personal_rent` or `benunit_rent` amounts
@@ -258,7 +260,7 @@ It cannot distinguish all supported accommodation arrangements.
 
 For [Housing Benefit rent protection](https://www.legislation.gov.uk/uksi/2006/213/regulation/12BA),
 enter the family's annualised `housing_benefit_protected_social_rent` while
-protection applies, even if no bedroom is spare. This can preserve a higher
+protection applies, even if no bedroom is spare or the count is unknown. This can preserve a higher
 rent after a linked person's death for up to 12 months or at the start of a
 claim for up to 13 weeks.
 The model does not infer the protected period or split a year at its end.

@@ -52,21 +52,30 @@ def social_hb_bedrooms(benunit, period, parameters, tenants):
     )
     care = person("meets_lha_overnight_care_condition", period)
     liable_partner = partner & benunit.project(tenants)
+    other_tenant = ~partner & person("is_liable_for_household_rent", period)
     # Since April 2017, one room for the claimant's group and one for
     # the other joint tenants. Previously one per qualifying couple/unit.
     tenant_care = benunit.any(care & liable_partner)
     care_rooms = household_total_over_families(benunit, tenant_care, tenants)
     if parameters(period).gov.dwp.LHA.overnight_care_beyond_claimant:
-        care_rooms = (care_rooms > tenant_care).astype(int) + (
-            tenant_care | (total(care & ~liable_partner) > 0)
-        )
+        # B13(9)(c) includes a joint tenant in the claimant’s own unit.
+        other_care = (care_rooms > tenant_care) | (total(care & other_tenant) > 0)
+        family_care = tenant_care | (total(care & ~liable_partner & ~other_tenant) > 0)
+        care_rooms = other_care.astype(int) + family_care
     return adults + children + carers + care_rooms
 
 
 def rent_after_size_criteria(benunit, period, parameters, rent, social, *, uc):
     """Return UC rent in pounds or HB rent in pence, in the caller's units."""
     rooms = benunit.household("num_bedrooms", period)
-    affected = social & (rooms > 0) & (rent > 0)
+    affected = social & (rent > 0)
+    if uc:
+        affected &= rooms > 0
+    else:
+        protected = exact_pence(
+            benunit("housing_benefit_protected_social_rent", period)
+        )
+        affected &= (rooms > 0) | (protected > rent)
     if not affected.any():
         return rent
 
@@ -112,9 +121,6 @@ def rent_after_size_criteria(benunit, period, parameters, rent, social, *, uc):
     rate = np.where(spare == 1, p.one_spare, p.two_or_more_spare)
     reduced = np.where(spare > 0, rent * (1 - rate), rent)
     if not uc:
-        protected = exact_pence(
-            benunit("housing_benefit_protected_social_rent", period)
-        )
         reduced = np.maximum(reduced, protected)
     # Keep the original precision for the subsequent UC contribution,
     # including in batches containing unreported and private rents.

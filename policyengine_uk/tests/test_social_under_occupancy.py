@@ -326,3 +326,19 @@ def test_protected_rent_without_spare_room():
     data = home(1)
     data["benunits"]["family"]["housing_benefit_protected_social_rent"] = {2026: 12000}
     check(data, 9600, 12000)
+
+
+def test_protected_rent_without_reported_bedrooms():
+    data = home(0)
+    del data["households"]["home"]["num_bedrooms"]
+    data["benunits"]["family"]["housing_benefit_protected_social_rent"] = {2026: 12000}
+    check(data, 9600, 12000)
+
+
+def test_joint_tenants_in_family_both_need_overnight_care():
+    data = home(4, age=45)
+    add_person(data, "son", 25)
+    for member in data["people"].values():
+        member["is_liable_for_household_rent"] = {2026: True}
+        member["meets_lha_overnight_care_condition"] = {2026: True}
+    assert Simulation(situation=data).calculate(HB, 2026)[0] == 4800
