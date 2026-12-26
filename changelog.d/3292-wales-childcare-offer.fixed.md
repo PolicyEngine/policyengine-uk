@@ -1,1 +1,1 @@
-Childcare Offer for Wales: the £100,000 cap and minimum earnings test now count split income to the penny where storage preserves each penny, including calculated benefits and salary and bonus sacrifice at the cap. Large inputs of £131,072 or more in absolute value can still lose precision.
+Childcare Offer for Wales: the income tests now recover pennies lost when adding split income, including PIP, DLA, Child Benefit and salary and bonus sacrifice at the £100,000 cap. Large inputs of £131,072 or more in absolute value can still lose precision.

@@ -339,3 +339,26 @@ def test_supplied_fraction_in_a_normally_calculated_total(source):
     family = ([incomes, CHILD], benefits)
     offer = simulate(2024, [family]).calculate("wales_childcare_offer", 2024)
     assert offer[0] == 0
+
+
+@pytest.mark.parametrize(
+    "year, pay, award, pip, dla",
+    [
+        (2021, 92_088.20, 4_725, ("ENHANCED", "ENHANCED"), ("HIGHER", "HIGHER")),
+        (2025, 92_150.60, 6_720, ("STANDARD", "ENHANCED"), ("MIDDLE", "HIGHER")),
+        (2026, 92_465.20, 7_003.50, ("ENHANCED", "STANDARD"), ("HIGHER", "LOWER")),
+    ],
+)
+def test_calculated_disability_benefit_at_cap(year, pay, award, pip, dla):
+    # Both pairs of weekly rates give the same annual total, exactly
+    # £100,000 less pay. A penny more pay puts the parent over the cap.
+    families = [
+        parent({"employment_income": pay + extra, **categories})
+        for categories in (
+            {"pip_dl_category": pip[0], "pip_m_category": pip[1]},
+            {"dla_sc_category": dla[0], "dla_m_category": dla[1]},
+        )
+        for extra in (0, 0.01)
+    ]
+    offers = simulate(year, families).calculate("wales_childcare_offer", year)
+    np.testing.assert_array_equal(offers, [award, 0, award, 0])
