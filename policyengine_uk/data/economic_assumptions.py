@@ -250,13 +250,17 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # itself must delete them too, or use extend_single_year_dataset; otherwise the
 # copy keeps the earlier year's value. Unused annual allowance comes from a
 # moving window of three prior tax years (Finance Act 2004 s. 228A) (#2523).
+# Tax credits compare one year's income with the previous year's, so a later year
+# needs its own (#3464).
 # A Childcare Grant assessment applies to one academic year. Without a
 # fresh assessment the grant uses the household income proxy (#2604). A
 # payroll tax report is the tax on that year's wages, so a projected year, with
 # its own wages, uses the estimate too (#2108). A UC migration assessment
 # belongs to the year its first assessment period starts (#1912).
 # The Child Maintenance Service assesses the facts behind a maintenance rate for
-# one year, so a later year needs all of its own (#669).
+# one year, so a later year needs all of its own (#669). An award in the month to
+# 25 February 2023 is a fact about the 2023-24 Cost of Living Payment, so an
+# entry for another year says nothing about it (#3746).
 YEAR_SPECIFIC_INPUTS = frozenset(
     {
         "child_maintenance_service_assessed_gross_weekly_income",
@@ -266,6 +270,7 @@ YEAR_SPECIFIC_INPUTS = frozenset(
         "child_maintenance_service_relevant_other_children",
         "child_maintenance_service_shared_care_nights",
         "childcare_grant_assessed_dependants_income",
+        "cost_of_living_payment_february_2023_award",
         "employment_income_tax_paid",
         "uc_migration_claim",
         "uc_migration_first_assessment_start",
@@ -273,6 +278,7 @@ YEAR_SPECIFIC_INPUTS = frozenset(
         "uc_migration_indicative_amount",
         "uc_migration_maximum_amount",
         "uc_migration_total_legacy_amount",
+        "tax_credits_previous_year_income",
         "unused_pension_annual_allowance",
     }
 )
