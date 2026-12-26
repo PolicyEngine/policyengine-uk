@@ -114,7 +114,11 @@ def other_income_deductions(person, period, parameters):
     statutory = add(
         person,
         period,
-        ["statutory_sick_pay", "statutory_maternity_pay", "statutory_paternity_pay"],
+        [
+            "statutory_sick_pay",
+            "statutory_maternity_pay_received",
+            "statutory_paternity_pay_received",
+        ],
     )
     extra_ni = max_(0, add(person, period, ["ni_class_1_employee"]) - pay_ni)
     available_pay = max_(0, person("employment_income", period) - pay_tax - pay_ni)
@@ -154,8 +158,8 @@ def other_income(family, period, parameters, couple):
         "miscellaneous_income_before_trading_allowance",
         "spousal_maintenance_income",
         "statutory_sick_pay",
-        "statutory_maternity_pay",
-        "statutory_paternity_pay",
+        "statutory_maternity_pay_received",
+        "statutory_paternity_pay_received",
         "incapacity_benefit",
         "iidb",
         "sda",
