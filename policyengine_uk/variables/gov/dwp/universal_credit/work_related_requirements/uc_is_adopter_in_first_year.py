@@ -15,6 +15,8 @@ class uc_is_adopter_in_first_year(Variable):
         "requirements. An input: the model has no adoption data. "
         "It applies only to the year it is entered for. Enter it again for "
         "the next year if the 12 months run into it."
+        " Only 2020-21 and 2021-22 retain the previous behaviour of carrying "
+        "an earlier entry forward."
     )
     reference = "https://www.legislation.gov.uk/uksi/2013/376/regulation/89"
     definition_period = YEAR

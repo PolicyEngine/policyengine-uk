@@ -16,6 +16,8 @@ class uc_is_responsible_foster_parent_of_child_under_one(Variable):
         "child turns one, enter uc_is_foster_parent_or_new_friend_or_family_carer "
         "instead. This keeps the student exception while changing the work "
         "requirements. Set that input to false when it ceases to apply."
+        " Only 2020-21 and 2021-22 retain the previous behaviour of carrying "
+        "an earlier entry forward."
     )
     reference = "https://www.legislation.gov.uk/uksi/2013/376/regulation/89"
     definition_period = YEAR

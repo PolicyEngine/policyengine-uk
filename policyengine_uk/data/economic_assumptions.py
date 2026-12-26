@@ -258,7 +258,7 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # The Child Maintenance Service assesses the facts behind a maintenance rate for
 # one year, so a later year needs all of its own (#669). A pregnancy
 # and a Lifetime ISA withdrawal happen once. Projection drops these inputs.
-# Simulation._is_one_year_input keeps the earlier UC pregnancy behaviour
+# Simulation._is_one_year_input keeps the earlier UC exemption behaviour
 # for 2020-21 and 2021-22.
 ONE_YEAR_FACTS = frozenset(
     {

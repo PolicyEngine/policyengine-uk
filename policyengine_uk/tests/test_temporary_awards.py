@@ -32,6 +32,44 @@ def singles(year, people, regions, reform=None):
     )
 
 
+@pytest.mark.parametrize(
+    "fact",
+    [
+        "uc_is_in_startup_period",
+        "uc_is_adopter_in_first_year",
+        "uc_is_responsible_foster_parent_of_child_under_one",
+        "uc_is_in_pregnancy_or_post_confinement_period",
+    ],
+)
+def test_floor_exemption_during_suspension(fact):
+    regions = ["LONDON", "SCOTLAND", "WALES", "NORTHERN_IRELAND"]
+    person = trader(2019, 4_000, {})
+    del person["uc_is_in_startup_period"]
+    people = {region: {**person, fact: {2019: True}} for region in regions}
+    sim = singles(2019, people, regions)
+    # SI 2020/371 reg 2 and SR 2020/53. No floor in 2020-21.
+    assert sim.calculate("universal_credit", 2020).tolist() == pytest.approx(
+        [12 * 409.89 - 0.63 * 4_000] * 4, abs=0.01
+    )
+    assert sim.calculate(fact, 2021).all()
+    assert not sim.calculate(fact, 2022).any()
+
+    explicit = {
+        region: {**person, fact: {2019: True, 2020: False}} for region in regions
+    }
+    assert not singles(2019, explicit, regions).calculate(fact, 2020).any()
+
+
+@pytest.mark.parametrize("year, award", [(2026, 2_898.80), (2027, 3_047.45)])
+def test_october_entry_preserves_other_homes_two_year_exemption(year, award):
+    first = trader(2026, 4_000, {"year:2026:2": True})
+    del first["self_employment_income"][2027]  # Allow normal profit uprating.
+    people = {"first": first, "second": trader(2026, 4_000, {f"{year}-10": True})}
+    del people["second"]["self_employment_income"][2027]
+    sim = singles(2026, people, ["LONDON"] * 2)
+    assert sim.calculate("universal_credit", year)[0] == pytest.approx(award, abs=0.01)
+
+
 def test_first_payment_uses_the_award_before_the_floor_returns():
     people = {
         "ended": trader(2022, 1, {2022: True}),

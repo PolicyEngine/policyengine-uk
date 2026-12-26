@@ -11,7 +11,7 @@
 # drops it from the years projected from a dataset too, so don't use it for an
 # input whose holders in the data stand for each later year's holders.
 
-# In YEAR_SPECIFIC_INPUTS. The UC pregnancy flag still carries into
+# In YEAR_SPECIFIC_INPUTS. The four UC exemptions still carry into
 # 2020-21 and 2021-22 in household simulations.
 stops:
   - best_start_expected_babies
