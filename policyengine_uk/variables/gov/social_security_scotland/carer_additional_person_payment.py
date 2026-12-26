@@ -37,17 +37,17 @@ class carer_additional_person_payment(Variable):
         # Recover pennies before subtraction, especially near full overlap.
         # Compare annual amounts before division: £4,495.40 / 52 can
         # round just below £86.45 and turn one reported week into 52.
-        annual_net = np.round(rate * WEEKS_IN_YEAR, 2) - np.round(
-            overlap.astype(float), 2
-        )
+        annual_rate = np.round(rate * WEEKS_IN_YEAR, 2)
+        annual_net = annual_rate - np.round(overlap.astype(float), 2)
         net_rate = annual_net / WEEKS_IN_YEAR
         safe_rate = where(rate > 0, rate, 1)
         # Allow £1 for rounding when checking whether constant overlap fits.
         # Compare in the stored payment dtype so an exact £1 excess fits.
         limit = np.asarray(annual_net + 1, dtype=paid.dtype)
         pension = person("carer_support_payment_overlapping_state_pension", period)
+        # Compare annual amounts because £2,247.70 / 52 rounds below £43.225.
         # ESA and JSA stop payment in their weeks, and Maternity Allowance lasts at most 39 weeks.
-        steady = (overlap <= pension) | (net_rate >= rate / 2)
+        steady = (overlap <= pension) | (annual_net >= annual_rate / 2)
         constant = steady & (net_rate > 0) & (paid <= limit)
         estimated = paid / where(constant, net_rate, safe_rate)
         full_award = steady & (gross == full) & (paid == gross - overlap)
