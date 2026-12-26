@@ -11,13 +11,7 @@ class housing_benefit_reported_capital(Variable):
         "Zero counts as an entry. A negative value (default -1) leaves the "
         "usual assessment in place. Enter this total for each relevant year. "
         "It replaces only this family's assessment before the Savings Credit "
-        "and passport rules. It does not change anyone else's share. "
-        "Use housing_benefit_reported_capital when the household calculation "
-        "assumes sale expenses on shares sold for free or an ordinary early "
-        "Lifetime ISA charge despite terminal illness. Those assumptions "
-        "allow for dealing costs and the usual statutory charge. Either can "
-        "overpay another family by £6,139.20 a year in the worked examples "
-        "unless that family enters its own total here."
+        "and passport rules. It does not change anyone else's share."
     )
     definition_period = YEAR
     unit = GBP

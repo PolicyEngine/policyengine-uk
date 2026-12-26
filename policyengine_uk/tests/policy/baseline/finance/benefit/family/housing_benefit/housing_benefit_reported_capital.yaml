@@ -3,10 +3,10 @@
 # partner's own capital (SI 2006/213 regs 25 and 44, SI 2006/214 regs 23 and
 # 44; Northern Ireland: SR 2006/405 regs 22 and 41, SR 2006/406 regs 21 and
 # 42), so a record takes the place of the family's share of the home's
-# savings. The families without a record share the rest. Nobody here claims
+# savings. Other families keep their ordinary shares. Nobody here claims
 # Universal Credit, which would disregard the capital.
 
-- name: Three families, two with a record, and the third has the rest
+- name: Three families, two with a record, and the third keeps its half
   period: 2026
   absolute_error_margin: 0
   input:
@@ -36,10 +36,10 @@
         members: [first, second, third, partner]
         savings: 21_000
   output:
-    # 21,000 - 9,000. By adults it would be 5,250, 5,250 and 10,500.
-    housing_benefit_assessable_capital: [9_000, 0, 12_000]
+    # Two of the four adults belong to the third family.
+    housing_benefit_assessable_capital: [9_000, 0, 10_500]
 
-- name: Records above the home's savings leave nothing to share
+- name: Records above the home's savings leave other families' shares intact
   period: 2026
   absolute_error_margin: 0
   input:
@@ -61,7 +61,7 @@
         members: [first, second]
         savings: 5_000
   output:
-    housing_benefit_assessable_capital: [9_000, 0]
+    housing_benefit_assessable_capital: [9_000, 2_500]
 
 - name: Any negative record means no record
   period: 2026
@@ -87,7 +87,7 @@
   output:
     housing_benefit_assessable_capital: [5_000, 5_000]
 
-- name: A record leaves out land and property, which count beside it
+- name: Land and property keep both families on the ordinary calculation
   period: 2026
   absolute_error_margin: 0
   input:
@@ -119,8 +119,8 @@
         other_property_value: 10_000
   output:
     # Land and property: 6,000 + 9,000 + 9,000 + 9,000 + 9,000 = 42,000, a
-    # third to the first family. Savings: 2,000, and the 3,000 left.
-    housing_benefit_assessable_capital: [16_000, 31_000]
+    # third of that and £5,000 savings to the first family.
+    housing_benefit_assessable_capital: [15_666.67, 31_333.33]
 
 - name: A record covers the family's own ISA
   period: 2026
@@ -147,9 +147,9 @@
         members: [holder, other]
         savings: 10_000
   output:
-    # The other 6,000 of the savings, and the other family's own 1,000 ISA.
+    # Half the savings and the other family's own 1,000 ISA.
     # By adults it would be 8,000 and 6,000.
-    housing_benefit_assessable_capital: [7_000, 7_000]
+    housing_benefit_assessable_capital: [7_000, 6_000]
 
 - name: A record covers the family's Lifetime ISA
   period: 2026
@@ -189,7 +189,7 @@
         members: [parent, child, lodger]
         savings: 500
   output:
-    housing_benefit_assessable_capital: [0, 500]
+    housing_benefit_assessable_capital: [0, 250]
 
 - name: The head of family given for one home only leaves the other home's record in place
   period: 2026
@@ -222,7 +222,7 @@
         members: alone
         savings: 4_000
   output:
-    housing_benefit_assessable_capital: [9_000, 1_000, 4_000]
+    housing_benefit_assessable_capital: [9_000, 5_000, 4_000]
 
 - name: Guarantee Credit still disregards a record above the limit
   period: 2026

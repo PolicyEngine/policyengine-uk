@@ -1,8 +1,8 @@
 description: >
-  Land and property sources that Housing Benefit counts alongside a family's
-  own recorded savings and investments (`benunit_reported_capital`). That
-  record leaves out land and property, so it replaces the savings and
-  investment sources only. UK capital falls under regulations 47 and 45
+  Land and property sources that prevent a financial report alone from
+  replacing the ordinary Housing Benefit assessment. Use
+  `housing_benefit_reported_capital` for a complete assessment including
+  countable property. UK capital falls under regulations 47 and 45
   (Northern Ireland 44 and 43), overseas capital under 48 and 46 (Northern
   Ireland 45 and 44), working age and pension age respectively. For overseas
   property enter the local market or surrender value, or the price a willing
