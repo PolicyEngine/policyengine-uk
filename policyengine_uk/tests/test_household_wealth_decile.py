@@ -27,6 +27,9 @@ def ids_in_hash_order(count):
 
 
 class FakeHousehold:
+    # The formula asks its simulation whether it holds only some households.
+    simulation = None
+
     def __init__(self, wealth, weights, sizes, ids=None):
         self.values = {
             "total_wealth": np.array(wealth, dtype=float),
