@@ -430,7 +430,7 @@ programs:
     parameter_prefix: gov.dfc.pip_supplementary_payment
     verified_start_year: 2016
     verified_end_year: 2027
-    notes: Requires the former weekly DLA award and qualifying weeks. Covers lower PIP awards only, through 31 March 2028.
+    notes: Requires the former weekly DLA award, the original weekly PIP award at reassessment and qualifying weeks. Without the original PIP award the payment is zero. Covers lower PIP awards only, through 31 March 2028.
 
   - id: benefit_cap
     name: Benefit cap

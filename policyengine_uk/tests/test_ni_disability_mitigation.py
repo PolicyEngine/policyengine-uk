@@ -27,8 +27,17 @@ PAYMENT = "ni_pip_supplementary_payment"
 WEEKS = "ni_pip_supplementary_payment_weeks"
 
 
-def home(year=2025, dla=139.75, pip=82.30, weeks=52, region="NORTHERN_IRELAND"):
+def home(
+    year=2025,
+    dla=139.75,
+    pip=82.30,
+    weeks=52,
+    region="NORTHERN_IRELAND",
+    award_entered=True,
+):
     person = {"age": {year: 40}, "pip": {year: pip * 52}}
+    if award_entered:
+        person["pip_at_reassessment_weekly"] = {year: pip}
     if dla is not None:
         person["pre_transfer_dla_weekly"] = {year: dla}
     if weeks is not None:
@@ -199,6 +208,7 @@ def test_one_year_limit_across_april(previous, remaining):
     sim = home(weeks=30)
     sim.set_input("region", 2024, ["NORTHERN_IRELAND"])
     sim.set_input("pre_transfer_dla_weekly", 2024, [139.75])
+    sim.set_input("pip_at_reassessment_weekly", 2024, [82.30])
     sim.set_input("pip", 2024, [82.30 * 52])
     sim.set_input("ni_pip_supplementary_payment_weeks", 2024, [previous])
     assert sim.calculate(PAYMENT, 2025)[0] == pytest.approx(remaining * 43.08)
@@ -452,3 +462,59 @@ def test_a_one_year_export_keeps_its_own_weeks_and_names_the_earlier_ones(tmp_pa
         2026: [30],
         2027: [0],
     }
+
+
+@pytest.mark.parametrize("paired", [False, True])
+@pytest.mark.parametrize(
+    "dla,award,weeks,repeat_dla,expected",
+    [
+        (184.30, 28.70, 52, False, 6068.40),
+        (148.40, 137.25, 26, True, 217.36),
+        (148.40, 0, 26, True, 0),
+    ],
+)
+def test_staggered_awards(paired, dla, award, weeks, repeat_dla, expected):
+    first = {
+        "age": {2024: 40},
+        "pre_transfer_dla_weekly": {2024: dla},
+        "pip_at_reassessment_weekly": {2024: award},
+        "pip": {2025: 139.60 * 26},
+        WEEKS: {2024: 1, 2025: weeks},
+    }
+    if repeat_dla:
+        first["pre_transfer_dla_weekly"][2025] = dla
+    people = {"first": first}
+    if paired:
+        people["second"] = {
+            "age": {2025: 45},
+            "pre_transfer_dla_weekly": {2025: 100},
+            "pip_at_reassessment_weekly": {2025: 73.90},
+            WEEKS: {2025: 1},
+        }
+    sim = Simulation(
+        situation={
+            "people": people,
+            "benunits": {key: {"members": [key]} for key in people},
+            "households": {
+                key: {"members": [key], "region": {2025: "NORTHERN_IRELAND"}}
+                for key in people
+            },
+        }
+    )
+    assert sim.calculate(PAYMENT, 2025)[0] == pytest.approx(expected, abs=0.001)
+
+
+@pytest.mark.parametrize(
+    "dla,pip,entered,expected",
+    [
+        (150.95, 139.60, True, 221.26),
+        (150.95, 139.60, False, 0),
+        (73.90, 73.90, False, 0),
+    ],
+)
+def test_original_award_required(dla, pip, entered, expected):
+    sim = home(dla=dla, pip=pip, weeks=26, award_entered=False)
+    sim.set_input("pip", 2025, [pip * 26])
+    if entered:
+        sim.set_input("pip_at_reassessment_weekly", 2025, [pip])
+    assert sim.calculate(PAYMENT, 2025)[0] == pytest.approx(expected, abs=0.001)

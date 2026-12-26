@@ -10,9 +10,8 @@ class pip_at_reassessment_weekly(Variable):
     default_value = -1
     documentation = (
         "Enter the combined weekly daily living and mobility award in pounds "
-        "at reassessment in each tax year of the payment. If omitted (-1), "
-        "the calculation uses annual PIP divided by 52. This assumes a full "
-        "year at the original rate and can understate the payment after an "
-        "April increase or overstate it for part-year receipts."
+        "at reassessment. Without an entry the supplement is zero. Each person "
+        "keeps their last entry, including zero, when a later year is omitted "
+        "(-1). Annual PIP receipts cannot establish the original weekly award."
     )
     reference = "https://www.legislation.gov.uk/nisr/2016/250/regulation/8"

@@ -8,6 +8,17 @@ FIRST_YEAR = 2016
 WEEKLY_DATES_IN_ONE_YEAR = 53
 
 
+def latest_award(person, name, period, missing):
+    """Keep each person's last entry when another person transfers later."""
+    periods = person.get_holder(name).get_input_periods(person.simulation.branch_name)
+    award = person.empty_array()
+    for year in sorted(periods, key=lambda year: year.start):
+        if year.start <= period.start:
+            entered = person(name, year)
+            award = where(entered == missing, award, entered)
+    return award
+
+
 class ni_pip_supplementary_payment(Variable):
     value_type = float
     entity = Person
@@ -16,8 +27,8 @@ class ni_pip_supplementary_payment(Variable):
     unit = GBP
     documentation = (
         "Part 3 payment for a lower PIP award after transfer from DLA, including "
-        "after a successful appeal. Uses the PIP award at reassessment when "
-        "provided. Weeks count only in the tax years they are entered for. The "
+        "after a successful appeal. Requires the original weekly PIP "
+        "award at reassessment. Weeks count only in the tax years they are entered for. The "
         "payment lasts one year, so it covers at most 53 weekly award dates in "
         "two tax years in a row. The annual model cannot track regulation 12 "
         "revisions, including the protection against recalculation when PIP "
@@ -50,11 +61,10 @@ class ni_pip_supplementary_payment(Variable):
                 earlier = weeks_in(period.offset(-years_back, "year"))
                 weeks = where(earlier > 0, 0, weeks)
         # Recover whole weekly pennies before comparing or truncating the loss.
-        dla = np.rint(person("pre_transfer_dla_weekly", period) * 100)
-        award = person("pip_at_reassessment_weekly", period)
-        current_pence = person("pip", period) * 100 / WEEKS_IN_YEAR
-        pip = np.rint(where(award == -1, current_pence, award * 100))
-        loss = dla - pip
+        # DLA defaults to zero. For PIP, zero is an explicit nil award.
+        dla = latest_award(person, "pre_transfer_dla_weekly", period, missing=0)
+        pip = latest_award(person, "pip_at_reassessment_weekly", period, missing=-1)
+        loss = np.rint(dla * 100) - np.rint(pip * 100)
         eligible = in_ni & (pip > 0) & (loss >= p.minimum_loss * 100)
         weekly_pence = np.floor(loss * p.rate)
         return where(eligible, weekly_pence * weeks / 100, 0)
