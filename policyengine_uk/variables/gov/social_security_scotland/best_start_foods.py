@@ -4,6 +4,11 @@ from policyengine_uk.utils.dates import (
     grid_month,
     yyyymmdd_to_grid_months,
 )
+from policyengine_uk.utils.uc_award_periods import (
+    awarded_in_each_period,
+    in_each_part_of_the_year,
+    paid_after,
+)
 
 
 class best_start_foods(Variable):
@@ -14,7 +19,10 @@ class best_start_foods(Variable):
         "route for children in families without access to public funds. "
         "The model prorates age-based rates over the fiscal year using the "
         "child's birth date. It treats annual qualifying circumstances as "
-        "representative throughout and accepts paid pregnancy weeks. An "
+        "representative throughout, except in 2021-22, when Universal Credit "
+        "counts in the two months after each month with an award, and a benefit "
+        "that it opens or ends in its months and the next two, and accepts "
+        "paid pregnancy weeks. An "
         "estimated delivery date can extend the higher rate after a "
         "premature birth. The scheme began on 12 August 2019, and the model "
         "reads each year's rates and income limits on 30 April. It leaves out the "
@@ -69,21 +77,63 @@ class best_start_foods(Variable):
             young_parent_limit,
         )
         last_higher_rate_month = min_(first_anniversary, last_lower_rate_month)
-        first_eligible_month = max_(birth, start)
-        child_months = max_(min_(last_lower_rate_month, end) - first_eligible_month, 0)
-        higher_rate_months = max_(
-            min_(last_higher_rate_month, end) - first_eligible_month, 0
-        )
-        child_weeks = (
-            (child_months + higher_rate_months * (p.higher_rate_multiplier - 1))
-            * WEEKS_IN_YEAR
-            / MONTHS_IN_YEAR
-        )
+
+        def child_weeks_between(start, end):
+            """Weeks at the lower rate, a week at the higher rate as several."""
+            first_eligible_month = max_(birth, start)
+            child_months = max_(
+                min_(last_lower_rate_month, end) - first_eligible_month, 0
+            )
+            higher_rate_months = max_(
+                min_(last_higher_rate_month, end) - first_eligible_month, 0
+            )
+            return (
+                (child_months + higher_rate_months * (p.higher_rate_multiplier - 1))
+                * WEEKS_IN_YEAR
+                / MONTHS_IN_YEAR
+            )
+
+        child_weeks = child_weeks_between(start, end)
         pregnancy_weeks = clip(
             person("best_start_foods_pregnancy_paid_weeks", period), 0, WEEKS_IN_YEAR
         )
-        return (
+        amount = (
             scotland
             * p.basic_rate
             * (child_weeks * (regular | no_public_funds) + pregnancy_weeks * regular)
         )
+        # Universal Credit for some months of 2021-22: between the amount with an
+        # award and the amount without one, by the child's own months.
+        found = in_each_part_of_the_year(
+            person, period, parameters, "best_start_foods", lambda: amount > 0
+        )
+        if found is None:
+            return amount
+        people, parts = found
+        amounts = [values for _, _, values in parts]
+        without, with_award = np.minimum.reduce(amounts), np.maximum.reduce(amounts)
+        benunit = person.simulation.populations["benunit"]
+        # Reg. 6(4): another benefit counts on its own days and for eight weeks.
+        awarded = awarded_in_each_period(benunit, period, parameters)
+        qualifies = [
+            values > without for _, length, values in parts for _ in range(length)
+        ]
+        by_award = [q & benunit.project(on) for q, on in zip(qualifies, awarded)]
+        by_other = [q & ~on for q, on in zip(qualifies, by_award)]
+        paid = [
+            after_award | other | after_other
+            for after_award, other, after_other in zip(
+                paid_after(by_award), by_other, paid_after(by_other)
+            )
+        ]
+        weeks = sum(
+            on
+            * (
+                child_weeks_between(year_start + number, year_start + number + 1)
+                + pregnancy_weeks / MONTHS_IN_YEAR
+            )
+            for number, on in enumerate(paid)
+        )
+        year = child_weeks + pregnancy_weeks
+        share = where(year > 0, weeks / where(year > 0, year, 1), 0)
+        return where(people, without + (with_award - without) * share, amount)
