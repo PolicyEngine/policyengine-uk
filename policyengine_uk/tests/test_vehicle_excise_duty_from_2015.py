@@ -323,3 +323,19 @@ def test_drawn_cars_match_the_act(year):
             duty = standard - less
         expected.append(duty)
     assert cars(year, rows) == expected
+
+
+def test_zero_emission_renewals_use_the_applicable_figure():
+    diesel = "DIESEL_NON_RDE2"
+    rows = [car("2018-04-01", 0, diesel, price) for price in (40_000, 40_001)]
+    assert cars(2019, rows) == [0, 320]
+    assert cars(2020, rows) == [0, 0]
+    missing = {"car_first_registration_date": "2022-04-01"}
+    rows = [car("2022-04-01", 0, diesel, price) for price in (40_000, 40_001)]
+    assert cars(2023, [*rows, car("2022-04-01", 0), car("2022-04-01", 1), missing]) == [
+        0,
+        0,
+        0,
+        180,
+        180,
+    ]

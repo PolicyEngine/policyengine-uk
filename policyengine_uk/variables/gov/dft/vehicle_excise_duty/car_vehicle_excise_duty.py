@@ -14,13 +14,13 @@ class car_vehicle_excise_duty(Variable):
     def formula_2015(person, period, parameters):
         p = parameters(period).gov.dft.vehicle_excise_duty
         registration = person("car_first_registration_date", period)
-        emissions = max_(person("car_co2_emissions", period), 0)
+        reported = person("car_co2_emissions", period)
         engine = person("car_engine_size", period)
         price = person("car_list_price", period)
         fuel = person("car_fuel_type", period)
         fuel_types = fuel.possible_values
-        zero_emission = fuel == fuel_types.ELECTRIC
-        emissions = where(zero_emission, 0, emissions)
+        electric = fuel == fuel_types.ELECTRIC
+        emissions = where(electric, 0, max_(reported, 0))
         alternative = fuel == fuel_types.ALTERNATIVE_FUEL
 
         # One twelve-month licence per VED rate year (1 April to 31 March),
@@ -37,6 +37,8 @@ class car_vehicle_excise_duty(Variable):
         )
         modern = registration >= np.datetime64(date(*p.modern_registration_start))
         graduated = registration >= np.datetime64(date(*p.graduated_registration_start))
+        # The applicable CO2 figure exists only on the emissions schedules.
+        zero_emission = electric | (graduated & (reported == 0))
         first_year_rate = where(
             fuel == fuel_types.DIESEL_NON_RDE2,
             p.first_year_diesel_non_rde2.calc(emissions, right=True),
