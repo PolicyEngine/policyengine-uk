@@ -116,9 +116,10 @@
     # A £9,000 benefit (30% of £30,000) is in net income, but not in the
     # income repayments are due on: Self Assessment leaves out Chapter 6 car
     # benefits (SI 2009/470 reg. 29(4)(e)) and PAYE deducts repayments from
-    # Class 1 earnings (reg. 41). 9% of (£40,000 - £29,385) = £955.35.
+    # Class 1 earnings (reg. 41). 9% of (£40,000 - £29,385) = £955.35, taken as
+    # 12 months of £79 (reg. 44(3)).
     net_income: 49_000
-    student_loan_repayment: 955.35
+    student_loan_repayment: 948
 
 - name: Student loans leave out only the part of the benefit that deductions leave in income
   period: 2026
