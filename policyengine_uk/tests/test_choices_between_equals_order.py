@@ -133,6 +133,38 @@ def test_the_head_gets_the_payment_where_both_partners_report_the_benefit(
         assert result[payment]["second"] == 200
 
 
+@pytest.mark.parametrize(
+    "region, payment, couple, shared",
+    [
+        ("NORTH_WEST", "winter_fuel_payment", 300, 150),
+        ("WALES", "winter_fuel_payment", 300, 150),
+        ("NORTHERN_IRELAND", "winter_fuel_payment", 300, 150),
+        ("SCOTLAND", "pension_age_winter_heating_payment", 316.70, 158.35),
+    ],
+)
+@pytest.mark.parametrize("early, late", [(19460920, 19461001), (19460927, 19460928)])
+def test_third_resident_shares_with_payee_aged_80_by_qualifying_week(
+    region, payment, couple, shared, early, late
+):
+    # The qualifying week ends on 27 September. Both partners are 80
+    # on 6 October, but only the non-head reached 80 in time.
+    people = pensioners(80, 80)
+    people["first"]["date_of_birth"] = early
+    people["second"]["date_of_birth"] = late
+    people["resident"] = {
+        "age": 80,
+        "date_of_birth": 19460501,
+        "private_pension_income": 25_000,
+        "is_claimant_or_partner": True,
+        "is_benunit_head": True,
+    }
+    families = {"couple": ["first", "second"], "other": ["resident"]}
+    for result in in_every_order(people, [payment], region=region, families=families):
+        assert result[payment] == pytest.approx(
+            {"first": couple, "second": 0, "resident": shared}, abs=0.001
+        )
+
+
 def test_the_elder_still_gets_it_before_the_head():
     payment = "winter_fuel_payment"
     for result in in_every_order(pensioners(74, 73), [payment]):

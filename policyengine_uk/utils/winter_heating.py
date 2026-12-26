@@ -154,6 +154,13 @@ def reports_paid_relevant_benefit(person, period, eligibility):
     return reports | tax_credits
 
 
+def reached_higher_age(person, period, higher_age):
+    """Use the same qualifying-week cutoff for choosing and paying a claimant."""
+    return (person("age", period) >= higher_age) & ~attains_after_qualifying_week(
+        person, period, higher_age
+    )
+
+
 def is_excluded_relevant_benefit_partner(
     person, period, qualifies, on_relevant_benefit, eligibility
 ):
@@ -170,8 +177,9 @@ def is_excluded_relevant_benefit_partner(
     paid to both (a joint award), or to neither of those who qualify, the
     model takes the claimant to be the member who reports the award paid to
     them; failing that, the benefit-unit head; failing that, the elder. Where
-    both report it, the model takes the elder, or the head if they are the
-    same age. A report of an award that is not paid does not count. The choice matters
+    both report it, prefer a member who reached the higher age by the end
+    of the qualifying week, then the elder, then the head. A report of an
+    award that is not paid does not count. The choice matters
     beyond the couple: whether someone else in the household lives with an
     entitled person aged 80 or over depends on whom the couple's payment is
     made to (SI 2000/729 reg 2(2)(b); SI 2025/969 reg 3(5) and (6); SSI
@@ -197,6 +205,8 @@ def is_excluded_relevant_benefit_partner(
             period,
             couple_member,
             precedence,
+            (precedence == 0)
+            & ~reached_higher_age(person, period, eligibility.higher_age_requirement),
             -age,
             *stated_heads(person, period),
         )
@@ -219,9 +229,7 @@ def winter_heating_payment_amount(
     age receives ``higher_shared_with_80_or_over`` even if they also live with
     one who has not (SI 2025/969 reg 3(5) is subject to reg 3(6)).
     """
-    aged_80 = (person("age", period) >= higher_age) & ~attains_after_qualifying_week(
-        person, period, higher_age
-    )
+    aged_80 = reached_higher_age(person, period, higher_age)
     claimant_or_partner = person("is_claimant_or_partner", period)
     couple_aged_80 = claimant_or_partner & person.benunit.any(
         claimant_or_partner & aged_80
