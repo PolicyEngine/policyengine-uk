@@ -301,11 +301,14 @@ def deduction_for_each_person(benunit, awards, period, limits, pays_costs):
     # or 19 to be in advanced education. Until 5 December 2018 a student who
     # worked in the summer vacation could count, and (cc) let out every student
     # whose claimant was 65: the model never counts one.
+    name = "is_in_full_time_education"
+    attendance = person(name, period)
+    entered = is_supplied_input(person, name, period, attendance)
+    if entered:
+        entries = getattr(person.get_holder(name), "_attendance_entries", {})
+        entered = entries.get(period, True)
     student = (
-        (
-            is_full_time_student_non_dep(person, period)
-            | person("is_in_full_time_education", period)
-        )
+        where(entered, attendance, is_full_time_student_non_dep(person, period))
         & ~person("is_SP_age", period)
         & ~person("is_child_or_qualifying_young_person_for_child_benefit", period)
     )

@@ -117,6 +117,54 @@ def deductions_and_awards(sim, year):
     return (costs - addition) / 52, award / 52
 
 
+@pytest.mark.parametrize(
+    "course, full_time, weekly",
+    [
+        ("TERTIARY", False, 38),
+        ("POST_SECONDARY", False, 38),
+        ("TERTIARY", True, 78),
+        ("NOT_IN_EDUCATION", None, 38),
+        ("TERTIARY", None, 78),
+    ],
+)
+def test_student_attendance(course, full_time, weekly):
+    # At £600 a week the £119.85 deduction exhausts the £40 costs
+    # unless paragraph 14(7)(c) applies. The base award is £238 - £200.
+    son = dict(
+        age=39, employment_income=31_200, weekly_hours=35, current_education=course
+    )
+    if full_time is not None:
+        son["is_in_full_time_education"] = full_time
+    sim = simulate(
+        [claimant(40, {"age": 72}), family(son, would_claim_uc=False)],
+        2026,
+        region="LONDON",
+    )
+    assert sim.calculate("pension_credit", 2026)[0] == weekly * 52
+
+
+def test_student_attendance_is_individual():
+    son = dict(
+        age=39, employment_income=31_200, weekly_hours=35, current_education="TERTIARY"
+    )
+    sim = simulate(
+        [
+            claimant(150, {"age": 72}),
+            family({**son, "is_in_full_time_education": False}, would_claim_uc=False),
+            family(son, name="b", would_claim_uc=False),
+        ],
+        2026,
+        region="LONDON",
+    )
+    # Only the part-time son brings a deduction of £119.85.
+    assert sim.calculate("pension_credit", 2026)[0] == pytest.approx(
+        (38 + 150 - 119.85) * 52, abs=0.005
+    )
+    # A later whole-array entry replaces the omitted status too.
+    sim.set_input("is_in_full_time_education", 2026, np.array([False, False, False]))
+    assert sim.calculate("pension_credit", 2026)[0] == 38 * 52
+
+
 # name: (families, the owner's deduction, the owner's award)
 PARAGRAPH_1 = {
     # 1(5)(a) "a partner of the claimant"
