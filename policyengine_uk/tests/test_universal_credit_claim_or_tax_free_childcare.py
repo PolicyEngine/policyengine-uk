@@ -1,0 +1,425 @@
+"""What a family gives up when it takes Tax-Free Childcare instead of claiming
+Universal Credit.
+
+An award brings other money with it: Scottish Child Payment, the means-tested
+Cost of Living Payments of 2022-23 and 2023-24 (Social Security (Additional
+Payments) Acts 2022 and 2023, s. 1) and Scotland's Winter Heating Payment (SSI
+2023/16 regs 4 and 9). A declaration for Tax-Free Childcare takes away a
+student's Childcare Grant (SI 2011/1986 reg. 45(3B)). The family takes the
+top-up only if its household has more with it than with the claim.
+
+A child on a disability benefit brings Universal Credit's disabled child
+amount (SI 2013/376 reg. 24), so the award is weighed with it.
+"""
+
+import itertools
+
+import numpy as np
+import pytest
+
+from policyengine_uk import Simulation
+from policyengine_uk.utils.household_subset import (
+    TAKEN_FROM_WHOLE_POPULATION,
+    WHOLE_POPULATION,
+    WHOLE_POPULATION_VARIABLES,
+)
+
+CHOICE = "forgoes_universal_credit_for_tax_free_childcare"
+NET = "household_net_income"
+AWARD, TOP_UP = "universal_credit", "tax_free_childcare"
+
+
+def parent(pay, age=39, **inputs):
+    return dict(
+        age=age,
+        employment_income=pay,
+        hours_worked=1_900,
+        is_parent=True,
+        is_claimant_or_partner=True,
+        **inputs,
+    )
+
+
+def child(age, born, spending, **inputs):
+    return dict(
+        age=age,
+        date_of_birth=born,
+        childcare_expenses=spending,
+        is_parent=False,
+        is_claimant_or_partner=False,
+        **inputs,
+    )
+
+
+def simulate(year, homes, variables, choice=None):
+    """One simulation of many homes. Each is (region, families), and a family
+    is (people, inputs of the benefit unit). ``choice`` enters whether every
+    family forgoes the award. Returns each variable's total in each home."""
+    people, benunits, households = {}, {}, {}
+    for h, (region, families) in enumerate(homes):
+        members = []
+        for f, (family, inputs) in enumerate(families):
+            names = [f"p{h}_{f}_{i}" for i in range(len(family))]
+            for name, person in zip(names, family):
+                people[name] = {k: {year: v} for k, v in person.items()}
+            inputs = dict(inputs)
+            if choice is not None:
+                inputs[CHOICE] = choice
+            benunits[f"b{h}_{f}"] = {
+                "members": names,
+                **{k: {year: v} for k, v in inputs.items()},
+            }
+            members += names
+        households[f"h{h}"] = {"members": members, "region": {year: region}}
+    simulation = Simulation(
+        situation={"people": people, "benunits": benunits, "households": households}
+    )
+    return {
+        name: np.asarray(simulation.calculate(name, year, map_to="household"))
+        for name in variables
+    }
+
+
+def one(year, region, people, variables, **inputs):
+    result = simulate(year, [(region, [(people, inputs)])], variables)
+    return [float(result[name][0]) for name in variables]
+
+
+SCOTLAND_2022 = [
+    parent(60_000, childcare_grant_full_time_student=False),
+    child(11, 20110505, 20_000, dla_sc_category="MIDDLE"),
+    child(6, 20160901, 20_000),
+]
+SCOTLAND_2026 = [
+    parent(47_050, childcare_grant_full_time_student=False),
+    parent(14_000, age=37),
+    child(6, 20200901, 12_000, dla_m_category="LOWER"),
+]
+
+
+def test_a_cost_of_living_payment_is_weighed_with_the_award():
+    """Scotland, 2022-23. The claim brings 4,792.94 of Universal Credit, 1,000
+    of Scottish Child Payment and 650 of Cost of Living Payment: 6,442.94,
+    more than 6,000 of top-up."""
+    award, top_up, scottish, living, net = one(
+        2022,
+        "SCOTLAND",
+        SCOTLAND_2022,
+        [
+            AWARD,
+            TOP_UP,
+            "scottish_child_payment",
+            "cost_of_living_means_tested_payment",
+            NET,
+        ],
+    )
+    assert [award, scottish, living] == pytest.approx([4_792.94, 1_000, 650], abs=0.01)
+    assert top_up == 0
+    assert net == pytest.approx(51_306.81, abs=0.01)
+
+
+def test_the_winter_heating_payment_is_weighed_with_the_award():
+    """Scotland, 2026-27. The claim brings 925.05 of Universal Credit, 1,466.40
+    of Scottish Child Payment and 62 of Winter Heating Payment: 2,453.45, more
+    than 2,400 of top-up."""
+    award, top_up, scottish, heating, net = one(
+        2026,
+        "SCOTLAND",
+        SCOTLAND_2026,
+        [AWARD, TOP_UP, "scottish_child_payment", "winter_heating_payment", NET],
+    )
+    assert [award, scottish, heating] == pytest.approx([925.05, 1_466.40, 62], abs=0.01)
+    assert top_up == 0
+    assert net == pytest.approx(55_518.10, abs=0.01)
+
+
+@pytest.mark.parametrize("pay, takes_top_up", [(46_000, False), (49_000, True)])
+def test_either_side_of_the_limit_in_2022_23(pay, takes_top_up):
+    """A lone parent in London with 10,000 of childcare for a child of 13 on
+    middle rate care: a top-up of 2,000. The award has the lower disabled child
+    amount, 12 x 132.89 = 1,594.68. The most it can be is 4,018.92 + 3,480 +
+    7,756.20 + 1,594.68 = 16,849.80, and 55% of earnings after tax, National
+    Insurance and the work allowance comes off. On 46,000 that leaves 1,641.14,
+    which with a Cost of Living Payment of 650 beats the top-up. On 49,000 it
+    leaves 539.77."""
+    award = 16_849.80 - 0.55 * (
+        pay - 0.2 * (pay - 12_570) - 0.1325 * (pay - 9_880) - 6_876
+    )
+    people = [parent(pay), child(13, 20090505, 10_000, dla_sc_category="MIDDLE")]
+    result = one(
+        2022,
+        "LONDON",
+        people,
+        [AWARD, TOP_UP, "cost_of_living_means_tested_payment"],
+    )
+    expected = [0, 2_000, 0] if takes_top_up else [award, 0, 650]
+    assert result == pytest.approx(expected, abs=0.05)
+    assert (award + 650 < 2_000) == takes_top_up
+
+
+@pytest.mark.parametrize(
+    "year, pay, by_law, payments, takes_top_up",
+    [
+        (2022, 41_000, 1_653.39, 650, False),
+        (2022, 41_700, 1_394.40, 650, False),
+        (2022, 41_950, 1_301.90, 650, True),
+        (2022, 42_000, 1_283.40, 650, True),
+        (2022, 43_000, 913.41, 650, True),
+        (2023, 43_000, 1_822.09, 900, False),
+        (2023, 44_800, 1_143.94, 900, False),
+        (2023, 45_050, 1_049.75, 900, True),
+    ],
+)
+def test_a_close_call_when_national_insurance_was_cut(
+    year, pay, by_law, payments, takes_top_up
+):
+    """A lone parent in London with 10,000 of childcare for a child of 6 who is
+    not disabled, a top-up of 2,000. ``by_law`` is the award worked out month
+    by month with that month's National Insurance. The threshold rose in July
+    2022, and the rate fell in November 2022 and January 2024. The model charges
+    April's rates all year, so its award is up to 260 higher, but the choice is
+    the one that the law's award gives."""
+    award, top_up, living = one(
+        year,
+        "LONDON",
+        [parent(pay), child(6, (year - 6) * 10_000 + 505, 10_000)],
+        [AWARD, TOP_UP, "cost_of_living_means_tested_payment"],
+    )
+    assert (by_law + payments < 2_000) == takes_top_up
+    if takes_top_up:
+        assert [award, top_up, living] == pytest.approx([0, 2_000, 0], abs=0.01)
+    else:
+        assert by_law < award < by_law + 260
+        assert [top_up, living] == [0, payments]
+
+
+def lone_parent_of_a_child_on_the_highest_rate(pay, region="LONDON", age=13, **home):
+    """2026-27: the award, the top-up and the Warm Home Discount, with 10,000 of
+    childcare for a child on highest rate care, whose award has the higher
+    disabled child amount on main as well."""
+    people = [
+        parent(pay),
+        child(age, (2026 - age) * 10_000 + 505, 10_000, dla_sc_category="HIGHER"),
+    ]
+    return one(2026, region, people, [AWARD, TOP_UP, "warm_home_discount"], **home)
+
+
+@pytest.mark.parametrize(
+    "pay, award, takes_top_up",
+    [
+        (65_440, 2_001.91, False),
+        (65_455, 1_997.13, False),
+        (65_760, 1_899.83, False),
+        (65_900, 1_855.17, False),
+        (65_950, 1_839.22, True),
+        (66_100, 1_791.37, True),
+    ],
+)
+def test_the_warm_home_discount_goes_with_the_award(pay, award, takes_top_up):
+    """The top-up is 2,000, only because the benefit makes a child of 13
+    disabled. It beats the award from 65,447 of pay, but the family would lose
+    a discount of 150 with the claim, so it takes the top-up only from 65,917.
+
+    The award: 5,098.80 + 4,222.56 + 8,500 + 6,176.52 = 23,997.88, less 55% of
+    pay after 40% tax, 2% National Insurance and the work allowance."""
+    tax = 7_540 + 0.4 * (pay - 50_270)
+    insurance = 0.08 * (50_270 - 12_570) + 0.02 * (pay - 50_270)
+    by_law = 23_997.88 - 0.55 * (pay - tax - insurance - 8_520)
+    assert award == pytest.approx(by_law, abs=0.5)
+    assert (by_law + 150 < 2_000) == takes_top_up
+    result = lone_parent_of_a_child_on_the_highest_rate(pay)
+    expected = [0, 2_000, 0] if takes_top_up else [by_law, 0, 150]
+    assert result == pytest.approx(expected, abs=0.5)
+
+
+def test_where_the_warm_home_discount_does_not_hold_the_claim():
+    """A child of 6 has a top-up of 2,000 without the benefit too, so the choice
+    goes by household net income, as it does for a child without one."""
+    result = lone_parent_of_a_child_on_the_highest_rate(64_100, age=6)
+    assert result == pytest.approx([0, 2_000, 0], abs=0.01)
+    people = [parent(45_700), child(6, 20200505, 10_000)]
+    result = one(2026, "LONDON", people, [AWARD, TOP_UP, "warm_home_discount"])
+    assert result == pytest.approx([0, 2_000, 0], abs=0.01)
+
+
+def test_the_childcare_grant_is_weighed_with_the_top_up():
+    """2023-24, a full-time student on 21,500 with 20,000 of childcare who
+    claims Universal Credit without its childcare element. The award, 3,871.88
+    with the lower disabled child amount, is less than a top-up of 4,000. The
+    grant is not refused for the award itself, so the claim keeps both."""
+    student = parent(
+        21_500,
+        childcare_grant_full_time_student=True,
+        childcare_grant_student_finance_eligible=True,
+    )
+    people = [student, child(13, 20100505, 20_000, dla_sc_category="MIDDLE")]
+    award, top_up, grant = one(
+        2023,
+        "LONDON",
+        people,
+        [AWARD, TOP_UP, "childcare_grant"],
+        would_claim_uc_childcare=False,
+    )
+    assert award == pytest.approx(3_871.88, abs=0.05)
+    assert grant > 0
+    assert top_up == 0
+
+
+def test_a_family_that_does_not_claim_has_no_choice_to_make():
+    for inputs, takes_top_up in (
+        (dict(would_claim_uc=False), True),
+        (dict(would_claim_tfc=False), False),
+    ):
+        award, top_up, forgoes = one(
+            2022, "SCOTLAND", SCOTLAND_2022, [AWARD, TOP_UP, CHOICE], **inputs
+        )
+        assert (top_up > 0) == takes_top_up
+        assert (award > 0) != takes_top_up
+        assert forgoes == 0
+
+
+def grid():
+    """Lone parents, couples and two families in a home around the pay at
+    which the choice turns, in the two nations where most hangs on it."""
+    homes = []
+    for region, pay, spending, disability in itertools.product(
+        ("LONDON", "SCOTLAND"),
+        (12_000, 36_000, 42_000, 48_000, 60_000),
+        (5_000, 20_000),
+        ({}, dict(dla_sc_category="MIDDLE")),
+    ):
+        lone = ([parent(pay), child(6, 0, spending, **disability)], {})
+        couple = (
+            [
+                parent(pay * 0.7),
+                parent(pay * 0.6, age=37),
+                child(6, 0, spending, **disability),
+                child(2, 0, spending),
+            ],
+            {},
+        )
+        homes += [(region, [lone]), (region, [couple]), (region, [lone, couple])]
+    return homes
+
+
+@pytest.mark.parametrize("year", [2022, 2023, 2026])
+def test_no_choice_leaves_a_home_with_less_than_the_claim(year):
+    """The choice gives each home at least what it has when all its families
+    claim, and what the top-up brings where that is more. A lone family's
+    choice is the better of the two wherever its top-up beats its award."""
+    homes = [
+        (
+            region,
+            [
+                (
+                    [
+                        {
+                            **person,
+                            **(
+                                {"date_of_birth": (year - person["age"]) * 10_000 + 201}
+                                if "date_of_birth" in person
+                                else {}
+                            ),
+                        }
+                        for person in people
+                    ],
+                    inputs,
+                )
+                for people, inputs in families
+            ],
+        )
+        for region, families in grid()
+    ]
+    chosen = simulate(year, homes, [NET, CHOICE])
+    claims = simulate(year, homes, [NET], choice=False)[NET]
+    forgoes = simulate(year, homes, [NET], choice=True)[NET]
+    alone = np.array([len(families) == 1 for _, families in homes])
+    assert (chosen[NET] >= claims - 0.02).all()
+    takes_top_up = chosen[CHOICE] > 0
+    assert 0 < takes_top_up.sum() < len(homes)
+    assert (chosen[NET][takes_top_up] > claims[takes_top_up]).all()
+    assert chosen[NET][alone & takes_top_up] == pytest.approx(
+        forgoes[alone & takes_top_up], abs=0.02
+    )
+
+
+def test_two_families_in_a_home_choose_as_they_would_alone():
+    """The choice of one does not carry over to the other, whichever comes
+    first, or to another home in the same simulation."""
+    claims = (SCOTLAND_2022, {})
+    takes_top_up = (
+        [parent(75_000, age=40), child(6, 20160901, 10_000), child(3, 20190501, 9_000)],
+        {},
+    )
+    alone = simulate(
+        2022,
+        [("SCOTLAND", [claims]), ("SCOTLAND", [takes_top_up])],
+        [AWARD, TOP_UP],
+    )
+    together = simulate(
+        2022,
+        [
+            ("SCOTLAND", [claims, takes_top_up]),
+            ("SCOTLAND", [takes_top_up, claims]),
+        ],
+        [AWARD, TOP_UP],
+    )
+    assert alone[AWARD][0] > 0 and alone[TOP_UP][0] == 0
+    assert alone[TOP_UP][1] > 0
+    for name in (AWARD, TOP_UP):
+        assert together[name] == pytest.approx([alone[name].sum()] * 2, abs=0.01)
+
+
+def test_only_homes_with_a_choice_are_compared(monkeypatch):
+    """Each side of the comparison is worked out for the two homes whose
+    top-up beats an award, not for the other two, and reads nothing beyond
+    them: no weighted rank or total, which would come out different."""
+    sides, worked_out = [], set()
+    set_input, run_formula = Simulation.set_input, Simulation._run_formula
+
+    def recording(simulation, name, period, value):
+        if name == CHOICE:
+            sides.append(len(value))
+        return set_input(simulation, name, period, value)
+
+    def watching(simulation, variable, population, period):
+        if getattr(simulation, WHOLE_POPULATION, None) is not None:
+            worked_out.add(variable.name)
+        return run_formula(simulation, variable, population, period)
+
+    monkeypatch.setattr(Simulation, "set_input", recording)
+    monkeypatch.setattr(Simulation, "_run_formula", watching)
+    no_top_up = [parent(30_000), child(6, 20160901, 0)]
+    no_award = [parent(95_000), child(6, 20160901, 5_000)]
+    homes = [no_top_up, SCOTLAND_2022, no_award, SCOTLAND_2022]
+    result = simulate(2022, [("SCOTLAND", [(x, {})]) for x in homes], [CHOICE])
+    assert result[CHOICE].tolist() == [0, 0, 0, 0]
+    assert sides and set(sides) == {2}, sides
+    assert "cost_of_living_support_payment" in worked_out
+    assert not worked_out & (WHOLE_POPULATION_VARIABLES - TAKEN_FROM_WHOLE_POPULATION)
+
+
+def test_a_debt_does_not_move_the_choice():
+    """Deductions repay what the family owes whether or not it claims, so a
+    deduction from the award doesn't turn it to the top-up."""
+    result = simulate(
+        2022,
+        [
+            ("SCOTLAND", [(SCOTLAND_2022, inputs)])
+            for inputs in (
+                {},
+                dict(
+                    uc_deduction_random_draw=0.0,
+                    uc_latent_deduction_rate=0.15,
+                    uc_deduction_combination="ADVANCE_ONLY",
+                ),
+            )
+        ],
+        [CHOICE, "uc_deductions", AWARD],
+    )
+    assert result[CHOICE].tolist() == [0, 0]
+    assert result["uc_deductions"][0] == 0
+    assert result["uc_deductions"][1] > 6_442.94 - 6_000
+    assert result[AWARD].sum() == pytest.approx(
+        2 * 4_792.94 - result["uc_deductions"][1], abs=0.02
+    )
