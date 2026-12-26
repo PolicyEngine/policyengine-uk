@@ -576,3 +576,41 @@
     firm_fee_units__daera__residues_trout_northern_ireland: [100]
   output:
     firm_fee__daera__residues_trout_northern_ireland: [0]
+
+- name: daera.dangerous_wild_animals_licence, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__dangerous_wild_animals_licence: [2]
+  output:
+    # 2 x 80 = 160. SR 2006/497 art 2.
+    firm_fee__daera__dangerous_wild_animals_licence: [160]
+
+- name: daera.dangerous_wild_animals_licence, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__daera__dangerous_wild_animals_licence: [2]
+  output:
+    firm_fee__daera__dangerous_wild_animals_licence: [0]
+
+- name: daera.cattle_valuation_appeal, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__cattle_valuation_appeal: [3]
+  output:
+    # 3 x 100 = 300. SR 2004/365 art 2.
+    firm_fee__daera__cattle_valuation_appeal: [300]
+
+- name: daera.cattle_valuation_appeal, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__daera__cattle_valuation_appeal: [3]
+  output:
+    firm_fee__daera__cattle_valuation_appeal: [0]

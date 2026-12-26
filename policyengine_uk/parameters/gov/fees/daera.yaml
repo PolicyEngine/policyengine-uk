@@ -1,4 +1,4 @@
-description: "The carrier bag levy and its penalties, marine licence fees, plant health import fees and residues surveillance charges DAERA charges firms in Northern Ireland."
+description: "The carrier bag levy and its penalties, marine licence fees, plant health import fees, residues surveillance charges, and wild animal licence and cattle valuation appeal fees DAERA charges firms in Northern Ireland."
 metadata:
   label: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
 # Carrier bag levy from 1 April 2022; marine construction licence fees for 2026-27
@@ -1310,3 +1310,69 @@ residues_trout_northern_ireland:
     metadata:
       unit: currency-GBP
       label: "Residues surveillance charge, brown and rainbow trout, Northern Ireland"
+dangerous_wild_animals_licence:
+  description: "Fee to apply for a licence to keep a dangerous wild animal in Northern Ireland: £80 (SR 2006/497 art 2). The order names the Department of the Environment, whose functions passed to this department in 2016 (SR 2016/76 art 8). A title search of legislation.gov.uk on 26 December 2026 found no later order changing the fee. Carried forward, not a forecast."
+  metadata:
+    label: "Dangerous wild animals licence application fee, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Dangerous wild animals licence applications in Northern Ireland"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2006-12-28: true
+    metadata:
+      unit: bool
+      label: "Dangerous wild animals licence application fee, Northern Ireland in force"
+  amount:
+    description: "Dangerous wild animals licence application fee, Northern Ireland."
+    values:
+      2006-12-28:
+        value: 80
+        metadata:
+          reference:
+            - title: "Dangerous Wild Animals (Fees) (No.2) Order (Northern Ireland) 2006 (SR 2006/497) art 2, in operation 28 December 2006"
+              href: https://www.legislation.gov.uk/nisr/2006/497
+    metadata:
+      unit: currency-GBP
+      label: "Dangerous wild animals licence application fee, Northern Ireland"
+cattle_valuation_appeal:
+  description: "Fee for the owner of a bovine animal to appeal to a tribunal against its market value, as determined under the brucellosis or tuberculosis control orders in Northern Ireland: £100 (SR 2004/365 art 2). A title search of legislation.gov.uk on 26 December 2026 found no later order changing the fee. Carried forward, not a forecast."
+  metadata:
+    label: "Cattle valuation appeal fee, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Appeals by the firm against the market value of a bovine animal in Northern Ireland"
+          unit: appeal
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2004-10-01: true
+    metadata:
+      unit: bool
+      label: "Cattle valuation appeal fee, Northern Ireland in force"
+  amount:
+    description: "Cattle valuation appeal fee, Northern Ireland."
+    values:
+      2004-10-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Diseases of Animals (Valuation) (Fees) Order (Northern Ireland) 2004 (SR 2004/365) art 2, in operation 1 October 2004"
+              href: https://www.legislation.gov.uk/nisr/2004/365
+    metadata:
+      unit: currency-GBP
+      label: "Cattle valuation appeal fee, Northern Ireland"

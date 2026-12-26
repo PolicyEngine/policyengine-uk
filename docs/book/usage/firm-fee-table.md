@@ -3163,6 +3163,12 @@ reworded and the rows below were added. The ten are three Insurance Premium Tax 
 now say how to count a late return and a late payment for the same period, and five Welsh and
 two Scottish late return rows, which now say the penalty may be reduced for disclosure.
 
+The search led to five more rewordings. The £704 Northern Ireland county court liquor licence
+row no longer mentions renewals and transfers, which go to a magistrates' court and have their
+own rows. Two Welsh food hygiene rating rows now point to the separate rows for takeaway
+publicity, and two Northern Ireland tobacco rows now say which offences they cover, so that no
+notice is entered twice.
+
 | Row | Payee | Shape | Units | Nations | First in force | Source |
 |---|---|---|---|---|---|---|
 | `hmrc_penalties.tax_adviser_prohibited_interaction` | HM Revenue and Customs | flat | input: tax adviser prohibited interactions with HMRC penalised at £5,000 | UK | 2026-08-18 | Finance Act 2026 s.234(2)(a); SI 2026/807 reg 4, in force from 18 August 2026 for the first group of advisers |
@@ -3302,6 +3308,18 @@ two Scottish late return rows, which now say the penalty may be reduced for disc
 | `scottish_ministers.hazardous_substances_appeal_other` | Scottish Ministers | flat | input: appeals in Scotland on other hazardous substances applications | Scotland | 2025-06-09 | Town and Country Planning (Fees for Appeals) (Scotland) Regulations 2025 (SSI 2025/124) reg 10, in force 9 June 2025; Town and Country Planning (Hazardous Substances) (Scotland) Regulations 2015 (SSI 2015/181) reg 55A, as amended by SSI 2026/47 from 1 April 2026 |
 | `welsh_billing_authorities.rates_avoidance_penalty_fixed` | Welsh billing authorities | flat | input: business rates avoidance penalties imposed in Wales | Wales | 2026-04-01 | Non-Domestic Rating (Artificial Avoidance Arrangements) (Local Lists) (Wales) Regulations 2026 (WSI 2026/43) reg 4, in force 1 April 2026 |
 | `welsh_billing_authorities.rates_avoidance_penalty_rateable_value` | Welsh billing authorities | rate | input: rateable value of properties with a business rates avoidance penalty in Wales, in pounds | Wales | 2026-04-01 | Non-Domestic Rating (Artificial Avoidance Arrangements) (Local Lists) (Wales) Regulations 2026 (WSI 2026/43) reg 4, in force 1 April 2026 |
+| `revenue_scotland_penalties.reimbursement_not_repaid` | Revenue Scotland | rate | input: repayments due to Revenue Scotland and not made under reimbursement arrangements, in pounds | Scotland | 2015-04-01 | Revenue Scotland and Tax Powers Act (Reimbursement Arrangements) Regulations 2015 (SSI 2015/131) regs 4 to 7 and 9, in force 1 April 2015, read 26 December 2026 |
+| `revenue_scotland_penalties.reimbursement_records_notice` | Revenue Scotland | flat | input: notices to produce reimbursement records not complied with | Scotland | 2015-04-01 | Revenue Scotland and Tax Powers Act (Reimbursement Arrangements) Regulations 2015 (SSI 2015/131) regs 4 to 7 and 9, in force 1 April 2015, read 26 December 2026 |
+| `revenue_scotland_penalties.debtor_contact_details` | Revenue Scotland | flat | input: notices for a debtor's contact details not complied with | Scotland | 2015-04-01 | Revenue Scotland and Tax Powers Act 2014 (asp 16) s.231, revised text read 26 December 2026; in force 1 April 2015 (SSI 2015/110) |
+| `daera.dangerous_wild_animals_licence` | Department of Agriculture, Environment and Rural Affairs (Northern Ireland) | flat | input: dangerous wild animals licence applications in Northern Ireland | Northern Ireland | 2006-12-28 | Dangerous Wild Animals (Fees) (No.2) Order (Northern Ireland) 2006 (SR 2006/497) art 2, in operation 28 December 2006 |
+| `daera.cattle_valuation_appeal` | Department of Agriculture, Environment and Rural Affairs (Northern Ireland) | flat | input: appeals by the firm against the market value of a bovine animal in Northern Ireland | Northern Ireland | 2004-10-01 | Diseases of Animals (Valuation) (Fees) Order (Northern Ireland) 2004 (SR 2004/365) art 2, in operation 1 October 2004 |
+| `department_for_infrastructure.international_bus_waybill` | Department for Infrastructure (Northern Ireland) | flat | input: single waybills applied for in Northern Ireland | Northern Ireland | 2019-03-28 | Public Service Vehicles (International Passenger Services) Regulations (Northern Ireland) 2019 (SR 2019/27) reg 5(1), revised text read 26 December 2026 |
+| `department_for_infrastructure.international_bus_waybill_book` | Department for Infrastructure (Northern Ireland) | flat | input: books of 25 waybills applied for in Northern Ireland | Northern Ireland | 2019-03-28 | Public Service Vehicles (International Passenger Services) Regulations (Northern Ireland) 2019 (SR 2019/27) reg 5(1), revised text read 26 December 2026 |
+| `department_for_infrastructure.international_bus_authorisation_application` | Department for Infrastructure (Northern Ireland) | flat | input: applications in Northern Ireland to authorise an international bus service | Northern Ireland | 2019-03-28 | Public Service Vehicles (International Passenger Services) Regulations (Northern Ireland) 2019 (SR 2019/27) reg 5(2), revised text read 26 December 2026 |
+| `department_for_infrastructure.international_bus_authorisation_year` | Department for Infrastructure (Northern Ireland) | flat | input: years of validity of international bus service authorisations issued in Northern Ireland | Northern Ireland | 2019-03-28 | Public Service Vehicles (International Passenger Services) Regulations (Northern Ireland) 2019 (SR 2019/27) reg 5(3), revised text read 26 December 2026 |
+| `department_for_infrastructure.international_bus_authorisation_copy` | Department for Infrastructure (Northern Ireland) | flat | input: certified copies of international bus service authorisations requested in Northern Ireland | Northern Ireland | 2019-03-28 | Public Service Vehicles (International Passenger Services) Regulations (Northern Ireland) 2019 (SR 2019/27) reg 5(4), revised text read 26 December 2026 |
+| `registers_of_scotland.tenant_farmer_interest` | Registers of Scotland (Keeper of the Registers of Scotland) | flat | input: first registrations of a tenant's interest in acquiring farm land | Scotland | 2004-12-15 | Agricultural Holdings (Fees) (Scotland) Order 2004 (SSI 2004/496) art 2 and Schedule paras 1 and 2, in force 15 December 2004 |
+| `registers_of_scotland.tenant_farmer_interest_later` | Registers of Scotland (Keeper of the Registers of Scotland) | flat | input: later registrations of a tenant's interest in acquiring farm land | Scotland | 2004-12-15 | Agricultural Holdings (Fees) (Scotland) Order 2004 (SSI 2004/496) art 2 and Schedule paras 1 and 2, in force 15 December 2004 |
 
 **How appeal words and reductions are read.**
 
@@ -3321,6 +3339,9 @@ two Scottish late return rows, which now say the penalty may be reduced for disc
 - For the soft drinks industry levy, Finance Act 2017 Sch 9 para 2(1) refers to a requirement under section 53(2)(a), but the power to direct a person to keep records is in section 53(3)(a). The £200 a day row reads the paragraph as meaning that power.
 - The £60 covers sole traders and partnerships only. The law counts failures and does not say whether two dates missing from one return are one failure or two, so enter the penalties charged.
 - The daily share scheme penalty is a set £10, but HMRC chooses whether to charge it and for which days.
+- The two Scottish summary warrant rows are 10% of the unpaid amount. The law on business rates gives that percentage itself, and no instrument setting another one was found.
+- Many of the fees found in the search have only their present sum in the table. Where an earlier sum was seen but its start was not read, the row starts with the present sum and is 0 before it, and the description says so.
+- Several sums come from orders made between 2004 and 2010. The site shows some of these only as they were first made, so a search by title was used to look for later changes. A change made by an order with a different title could have been missed.
 
 **Not coded:**
 
@@ -3331,6 +3352,11 @@ two Scottish late return rows, which now say the penalty may be reduced for disc
 - The daily and inaccurate return penalties for a registered pension scheme return (Finance Act 2004 s.257(2) and (4)), which are maxima.
 - The Welsh penalties for a return still missing after 12 months where information is deliberately withheld (Tax Collection and Management (Wales) Act 2016 ss.120(2) and 120F(3)): £300 or a greater sum of up to 95% of the tax, so a range.
 - The Scottish penalties for a return still missing after 12 months where information is deliberately withheld (Revenue Scotland and Tax Powers Act 2014 ss.163(2) and 167(2)): the greater of 100% of the tax and £300, a higher share that depends on behaviour.
+- Ofsted fees for the person who manages a children's social care setting, which are separate from the provider's fee, and the £596 fee for a holiday scheme for disabled children, whose start date was not read.
+- Northern Ireland fees for a planning application deemed to be made in an enforcement appeal, which follow the planning fee scale.
+- The Revenue Scotland fee of 1.4% on tax paid by credit card (SSI 2015/36): whether card payment is still taken was not confirmed.
+- The £300 penalty for not providing an international controlled transactions report (SI 2026/1156 reg 19). It applies to accounting periods beginning on or after 1 January 2027, so no penalty can arise yet.
+- Other fees and penalties the search found are not built yet. The largest groups are Scottish and Northern Ireland civil court fees, Welsh plant health and animal gathering fees, and Northern Ireland vehicle approval tests.
 
 ### Changes made by 2026 instruments
 

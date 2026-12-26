@@ -968,3 +968,41 @@
     firm_ros_other_registration_fees_paid: [1000]
   output:
     firm_fee_body__registers_of_scotland: [1000]
+
+- name: registers_of_scotland.tenant_farmer_interest, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__tenant_farmer_interest: [2]
+  output:
+    # 2 x 40 = 80. SSI 2004/496 Sch para 1.
+    firm_fee__registers_of_scotland__tenant_farmer_interest: [80]
+
+- name: registers_of_scotland.tenant_farmer_interest, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__registers_of_scotland__tenant_farmer_interest: [2]
+  output:
+    firm_fee__registers_of_scotland__tenant_farmer_interest: [0]
+
+- name: registers_of_scotland.tenant_farmer_interest_later, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__tenant_farmer_interest_later: [3]
+  output:
+    # 3 x 25 = 75. SSI 2004/496 Sch para 2.
+    firm_fee__registers_of_scotland__tenant_farmer_interest_later: [75]
+
+- name: registers_of_scotland.tenant_farmer_interest_later, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__registers_of_scotland__tenant_farmer_interest_later: [3]
+  output:
+    firm_fee__registers_of_scotland__tenant_farmer_interest_later: [0]

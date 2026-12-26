@@ -633,3 +633,87 @@
     firm_fee_units__revenue_scotland_penalties__sat_late_return_12_months_minimum: [2]
   output:
     firm_fee__revenue_scotland_penalties__sat_late_return_12_months_minimum: [0]
+
+- name: revenue_scotland_penalties.reimbursement_not_repaid, 5000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__reimbursement_not_repaid: [5000]
+  output:
+    # 100% of 5,000 = 5,000. SSI 2015/131 reg 9(3).
+    firm_fee__revenue_scotland_penalties__reimbursement_not_repaid: [5000]
+
+- name: revenue_scotland_penalties.reimbursement_not_repaid, 5000 units in 2015.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__reimbursement_not_repaid: [5000]
+  output:
+    firm_fee__revenue_scotland_penalties__reimbursement_not_repaid: [5000]
+
+- name: revenue_scotland_penalties.reimbursement_not_repaid, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__revenue_scotland_penalties__reimbursement_not_repaid: [5000]
+  output:
+    firm_fee__revenue_scotland_penalties__reimbursement_not_repaid: [0]
+
+- name: revenue_scotland_penalties.reimbursement_records_notice, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__reimbursement_records_notice: [2]
+  output:
+    # 2 x 300 = 600. SSI 2015/131 reg 9(2).
+    firm_fee__revenue_scotland_penalties__reimbursement_records_notice: [600]
+
+- name: revenue_scotland_penalties.reimbursement_records_notice, 2 units in 2015.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__reimbursement_records_notice: [2]
+  output:
+    firm_fee__revenue_scotland_penalties__reimbursement_records_notice: [600]
+
+- name: revenue_scotland_penalties.reimbursement_records_notice, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__revenue_scotland_penalties__reimbursement_records_notice: [2]
+  output:
+    firm_fee__revenue_scotland_penalties__reimbursement_records_notice: [0]
+
+- name: revenue_scotland_penalties.debtor_contact_details, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__debtor_contact_details: [2]
+  output:
+    # 2 x 300 = 600. RSTPA 2014 s.231(2).
+    firm_fee__revenue_scotland_penalties__debtor_contact_details: [600]
+
+- name: revenue_scotland_penalties.debtor_contact_details, 2 units in 2015.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__debtor_contact_details: [2]
+  output:
+    firm_fee__revenue_scotland_penalties__debtor_contact_details: [600]
+
+- name: revenue_scotland_penalties.debtor_contact_details, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__revenue_scotland_penalties__debtor_contact_details: [2]
+  output:
+    firm_fee__revenue_scotland_penalties__debtor_contact_details: [0]
