@@ -5606,3 +5606,4560 @@ single_machine_permit:
     metadata:
       unit: currency-GBP
       label: "Gambling Commission application fee, single-machine supply and maintenance permit"
+application_fee_casino:
+  description: "The fee to apply for a non-remote casino (new or existing) operating licence, by the gross gambling yield the licence would authorise: £7,212 (A1) to £197,145 (B3), from 1 October 2026 (SI 2017/303 Schedule 2, as amended by SI 2026/828). Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Gambling Commission application fee, non-remote casino (new or existing) licence"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Gambling Commission"
+      nations: GB
+      units:
+        input:
+          label: "Applications for a non-remote casino (new or existing) operating licence charged in full"
+          unit: application
+      tiers:
+        measures:
+          size: firm_gc_casino_licence_yield
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Gambling Commission application fee, non-remote casino (new or existing) licence in force"
+  tier:
+    size:
+      description: "The application fee category by gross gambling yield: A1 below £3,000,000; A2 from £3,000,000; A3 from £36,750,000; B1 from £130,000,000; B2 from £455,000,000; B3 from £1,600,000,000."
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: "Gambling Commission application fee, non-remote casino (new or existing) licence tier"
+        reference:
+          - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+            href: https://www.legislation.gov.uk/uksi/2026/828/made
+      brackets:
+        - threshold:
+            2026-10-01: -.inf
+          amount:
+            2026-10-01: 1
+        - threshold:
+            2026-10-01: 3000000
+          amount:
+            2026-10-01: 2
+        - threshold:
+            2026-10-01: 36750000
+          amount:
+            2026-10-01: 3
+        - threshold:
+            2026-10-01: 130000000
+          amount:
+            2026-10-01: 4
+        - threshold:
+            2026-10-01: 455000000
+          amount:
+            2026-10-01: 5
+        - threshold:
+            2026-10-01: 1600000000
+          amount:
+            2026-10-01: 6
+  amount:
+    tier_1:
+      description: "Category A1."
+      values:
+        2026-10-01:
+          value: 7212
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote casino (new or existing) licence, category A1"
+    tier_2:
+      description: "Category A2."
+      values:
+        2026-10-01:
+          value: 21635
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote casino (new or existing) licence, category A2"
+    tier_3:
+      description: "Category A3."
+      values:
+        2026-10-01:
+          value: 64904
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote casino (new or existing) licence, category A3"
+    tier_4:
+      description: "Category B1."
+      values:
+        2026-10-01:
+          value: 97356
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote casino (new or existing) licence, category B1"
+    tier_5:
+      description: "Category B2."
+      values:
+        2026-10-01:
+          value: 146034
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote casino (new or existing) licence, category B2"
+    tier_6:
+      description: "Category B3."
+      values:
+        2026-10-01:
+          value: 197145
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote casino (new or existing) licence, category B3"
+application_fee_bingo:
+  description: "The fee to apply for a non-remote bingo operating licence, by the gross gambling yield the licence would authorise: £1,392 (A1) to £12,187 (E1), from 1 October 2026 (SI 2017/303 Schedule 2, as amended by SI 2026/828). Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Gambling Commission application fee, non-remote bingo licence"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Gambling Commission"
+      nations: GB
+      units:
+        input:
+          label: "Applications for a non-remote bingo operating licence charged in full"
+          unit: application
+      tiers:
+        measures:
+          size: firm_gc_bingo_licence_yield
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Gambling Commission application fee, non-remote bingo licence in force"
+  tier:
+    size:
+      description: "The application fee category by gross gambling yield: A1 below £250,000; A2 from £250,000; A3 from £875,000; B1 from £3,000,000; B2 from £10,500,000; B3 from £36,750,000; C1 from £130,000,000; D1 from £455,000,000; E1 from £655,000,000."
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: "Gambling Commission application fee, non-remote bingo licence tier"
+        reference:
+          - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+            href: https://www.legislation.gov.uk/uksi/2026/828/made
+      brackets:
+        - threshold:
+            2026-10-01: -.inf
+          amount:
+            2026-10-01: 1
+        - threshold:
+            2026-10-01: 250000
+          amount:
+            2026-10-01: 2
+        - threshold:
+            2026-10-01: 875000
+          amount:
+            2026-10-01: 3
+        - threshold:
+            2026-10-01: 3000000
+          amount:
+            2026-10-01: 4
+        - threshold:
+            2026-10-01: 10500000
+          amount:
+            2026-10-01: 5
+        - threshold:
+            2026-10-01: 36750000
+          amount:
+            2026-10-01: 6
+        - threshold:
+            2026-10-01: 130000000
+          amount:
+            2026-10-01: 7
+        - threshold:
+            2026-10-01: 455000000
+          amount:
+            2026-10-01: 8
+        - threshold:
+            2026-10-01: 655000000
+          amount:
+            2026-10-01: 9
+  amount:
+    tier_1:
+      description: "Category A1."
+      values:
+        2026-10-01:
+          value: 1392
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote bingo licence, category A1"
+    tier_2:
+      description: "Category A2."
+      values:
+        2026-10-01:
+          value: 1802
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote bingo licence, category A2"
+    tier_3:
+      description: "Category A3."
+      values:
+        2026-10-01:
+          value: 2335
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote bingo licence, category A3"
+    tier_4:
+      description: "Category B1."
+      values:
+        2026-10-01:
+          value: 3125
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote bingo licence, category B1"
+    tier_5:
+      description: "Category B2."
+      values:
+        2026-10-01:
+          value: 4183
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote bingo licence, category B2"
+    tier_6:
+      description: "Category B3."
+      values:
+        2026-10-01:
+          value: 5599
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote bingo licence, category B3"
+    tier_7:
+      description: "Category C1."
+      values:
+        2026-10-01:
+          value: 7494
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote bingo licence, category C1"
+    tier_8:
+      description: "Category D1."
+      values:
+        2026-10-01:
+          value: 9027
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote bingo licence, category D1"
+    tier_9:
+      description: "Category E1."
+      values:
+        2026-10-01:
+          value: 12187
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote bingo licence, category E1"
+application_fee_betting_limited:
+  description: "The fee to apply for a non-remote general betting (limited) operating licence, by the gross gambling yield the licence would authorise: £315 (A1) to £2,000 (E6), from 1 October 2026 (SI 2017/303 Schedule 2, as amended by SI 2026/828). Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Gambling Commission application fee, non-remote general betting (limited) licence"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Gambling Commission"
+      nations: GB
+      units:
+        input:
+          label: "Applications for a non-remote general betting (limited) operating licence charged in full"
+          unit: application
+      tiers:
+        measures:
+          size: firm_gc_betting_limited_licence_yield
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Gambling Commission application fee, non-remote general betting (limited) licence in force"
+  tier:
+    size:
+      description: "The application fee category by gross gambling yield: A1 below £100,000; A2 from £100,000; A3 from £200,000; B1 from £300,000; B2 from £400,000; B3 from £500,000; C1 from £600,000; D1 from £700,000; E1 from £800,000; E2 from £900,000; E3 from £1,000,000; E4 from £1,100,000; E5 from £1,200,000; E6 from £1,300,000."
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: "Gambling Commission application fee, non-remote general betting (limited) licence tier"
+        reference:
+          - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+            href: https://www.legislation.gov.uk/uksi/2026/828/made
+      brackets:
+        - threshold:
+            2026-10-01: -.inf
+          amount:
+            2026-10-01: 1
+        - threshold:
+            2026-10-01: 100000
+          amount:
+            2026-10-01: 2
+        - threshold:
+            2026-10-01: 200000
+          amount:
+            2026-10-01: 3
+        - threshold:
+            2026-10-01: 300000
+          amount:
+            2026-10-01: 4
+        - threshold:
+            2026-10-01: 400000
+          amount:
+            2026-10-01: 5
+        - threshold:
+            2026-10-01: 500000
+          amount:
+            2026-10-01: 6
+        - threshold:
+            2026-10-01: 600000
+          amount:
+            2026-10-01: 7
+        - threshold:
+            2026-10-01: 700000
+          amount:
+            2026-10-01: 8
+        - threshold:
+            2026-10-01: 800000
+          amount:
+            2026-10-01: 9
+        - threshold:
+            2026-10-01: 900000
+          amount:
+            2026-10-01: 10
+        - threshold:
+            2026-10-01: 1000000
+          amount:
+            2026-10-01: 11
+        - threshold:
+            2026-10-01: 1100000
+          amount:
+            2026-10-01: 12
+        - threshold:
+            2026-10-01: 1200000
+          amount:
+            2026-10-01: 13
+        - threshold:
+            2026-10-01: 1300000
+          amount:
+            2026-10-01: 14
+  amount:
+    tier_1:
+      description: "Category A1."
+      values:
+        2026-10-01:
+          value: 315
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (limited) licence, category A1"
+    tier_2:
+      description: "Category A2."
+      values:
+        2026-10-01:
+          value: 444
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (limited) licence, category A2"
+    tier_3:
+      description: "Category A3."
+      values:
+        2026-10-01:
+          value: 574
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (limited) licence, category A3"
+    tier_4:
+      description: "Category B1."
+      values:
+        2026-10-01:
+          value: 704
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (limited) licence, category B1"
+    tier_5:
+      description: "Category B2."
+      values:
+        2026-10-01:
+          value: 833
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (limited) licence, category B2"
+    tier_6:
+      description: "Category B3."
+      values:
+        2026-10-01:
+          value: 963
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (limited) licence, category B3"
+    tier_7:
+      description: "Category C1."
+      values:
+        2026-10-01:
+          value: 1093
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (limited) licence, category C1"
+    tier_8:
+      description: "Category D1."
+      values:
+        2026-10-01:
+          value: 1222
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (limited) licence, category D1"
+    tier_9:
+      description: "Category E1."
+      values:
+        2026-10-01:
+          value: 1352
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (limited) licence, category E1"
+    tier_10:
+      description: "Category E2."
+      values:
+        2026-10-01:
+          value: 1482
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (limited) licence, category E2"
+    tier_11:
+      description: "Category E3."
+      values:
+        2026-10-01:
+          value: 1611
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (limited) licence, category E3"
+    tier_12:
+      description: "Category E4."
+      values:
+        2026-10-01:
+          value: 1741
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (limited) licence, category E4"
+    tier_13:
+      description: "Category E5."
+      values:
+        2026-10-01:
+          value: 1870
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (limited) licence, category E5"
+    tier_14:
+      description: "Category E6."
+      values:
+        2026-10-01:
+          value: 2000
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (limited) licence, category E6"
+application_fee_betting_standard:
+  description: "The fee to apply for a non-remote general betting (standard), with gaming machines operating licence, by the gross gambling yield the licence would authorise: £2,178 (A1) to £100,073 (E6), from 1 October 2026 (SI 2017/303 Schedule 2, as amended by SI 2026/828). Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Gambling Commission application fee, non-remote general betting (standard), with gaming machines licence"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Gambling Commission"
+      nations: GB
+      units:
+        input:
+          label: "Applications for a non-remote general betting (standard), with gaming machines operating licence charged in full"
+          unit: application
+      tiers:
+        measures:
+          size: firm_gc_betting_standard_licence_yield
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Gambling Commission application fee, non-remote general betting (standard), with gaming machines licence in force"
+  tier:
+    size:
+      description: "The application fee category by gross gambling yield: A1 below £250,000; A2 from £250,000; A3 from £875,000; B1 from £3,000,000; B2 from £10,500,000; B3 from £36,750,000; C1 from £130,000,000; D1 from £455,000,000; E1 from £655,000,000; E2 from £855,000,000; E3 from £1,055,000,000; E4 from £1,255,000,000; E5 from £1,455,000,000; E6 from £1,655,000,000."
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: "Gambling Commission application fee, non-remote general betting (standard), with gaming machines licence tier"
+        reference:
+          - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+            href: https://www.legislation.gov.uk/uksi/2026/828/made
+      brackets:
+        - threshold:
+            2026-10-01: -.inf
+          amount:
+            2026-10-01: 1
+        - threshold:
+            2026-10-01: 250000
+          amount:
+            2026-10-01: 2
+        - threshold:
+            2026-10-01: 875000
+          amount:
+            2026-10-01: 3
+        - threshold:
+            2026-10-01: 3000000
+          amount:
+            2026-10-01: 4
+        - threshold:
+            2026-10-01: 10500000
+          amount:
+            2026-10-01: 5
+        - threshold:
+            2026-10-01: 36750000
+          amount:
+            2026-10-01: 6
+        - threshold:
+            2026-10-01: 130000000
+          amount:
+            2026-10-01: 7
+        - threshold:
+            2026-10-01: 455000000
+          amount:
+            2026-10-01: 8
+        - threshold:
+            2026-10-01: 655000000
+          amount:
+            2026-10-01: 9
+        - threshold:
+            2026-10-01: 855000000
+          amount:
+            2026-10-01: 10
+        - threshold:
+            2026-10-01: 1055000000
+          amount:
+            2026-10-01: 11
+        - threshold:
+            2026-10-01: 1255000000
+          amount:
+            2026-10-01: 12
+        - threshold:
+            2026-10-01: 1455000000
+          amount:
+            2026-10-01: 13
+        - threshold:
+            2026-10-01: 1655000000
+          amount:
+            2026-10-01: 14
+  amount:
+    tier_1:
+      description: "Category A1."
+      values:
+        2026-10-01:
+          value: 2178
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (standard), with gaming machines licence, category A1"
+    tier_2:
+      description: "Category A2."
+      values:
+        2026-10-01:
+          value: 3162
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (standard), with gaming machines licence, category A2"
+    tier_3:
+      description: "Category A3."
+      values:
+        2026-10-01:
+          value: 4590
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (standard), with gaming machines licence, category A3"
+    tier_4:
+      description: "Category B1."
+      values:
+        2026-10-01:
+          value: 6885
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (standard), with gaming machines licence, category B1"
+    tier_5:
+      description: "Category B2."
+      values:
+        2026-10-01:
+          value: 10328
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (standard), with gaming machines licence, category B2"
+    tier_6:
+      description: "Category B3."
+      values:
+        2026-10-01:
+          value: 15492
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (standard), with gaming machines licence, category B3"
+    tier_7:
+      description: "Category C1."
+      values:
+        2026-10-01:
+          value: 23238
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (standard), with gaming machines licence, category C1"
+    tier_8:
+      description: "Category D1."
+      values:
+        2026-10-01:
+          value: 31372
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (standard), with gaming machines licence, category D1"
+    tier_9:
+      description: "Category E1."
+      values:
+        2026-10-01:
+          value: 37871
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (standard), with gaming machines licence, category E1"
+    tier_10:
+      description: "Category E2."
+      values:
+        2026-10-01:
+          value: 45716
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (standard), with gaming machines licence, category E2"
+    tier_11:
+      description: "Category E3."
+      values:
+        2026-10-01:
+          value: 55187
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (standard), with gaming machines licence, category E3"
+    tier_12:
+      description: "Category E4."
+      values:
+        2026-10-01:
+          value: 64658
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (standard), with gaming machines licence, category E4"
+    tier_13:
+      description: "Category E5."
+      values:
+        2026-10-01:
+          value: 74128
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (standard), with gaming machines licence, category E5"
+    tier_14:
+      description: "Category E6."
+      values:
+        2026-10-01:
+          value: 100073
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (standard), with gaming machines licence, category E6"
+application_fee_betting_standard_no_machines:
+  description: "The fee to apply for a non-remote general betting (standard), without gaming machines operating licence, by the gross gambling yield the licence would authorise: £1,351 (A1) to £12,510 (E1), from 1 October 2026 (SI 2017/303 regulation 9, as amended by SI 2026/828). It applies where the holder makes no gaming machine available at its betting premises. Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Gambling Commission application fee, non-remote general betting (standard), without gaming machines licence"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Gambling Commission"
+      nations: GB
+      units:
+        input:
+          label: "Applications for a non-remote general betting (standard), without gaming machines operating licence charged in full"
+          unit: application
+      tiers:
+        measures:
+          size: firm_gc_betting_standard_no_machines_licence_yield
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Gambling Commission application fee, non-remote general betting (standard), without gaming machines licence in force"
+  tier:
+    size:
+      description: "The application fee category by gross gambling yield: A1 below £250,000; A2 from £250,000; A3 from £875,000; B1 from £3,000,000; B2 from £10,500,000; B3 from £36,750,000; C1 from £130,000,000; D1 from £455,000,000; E1 from £655,000,000."
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: "Gambling Commission application fee, non-remote general betting (standard), without gaming machines licence tier"
+        reference:
+          - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 regulation 9, as amended by SI 2026/828 from 1 October 2026"
+            href: https://www.legislation.gov.uk/uksi/2026/828/made
+      brackets:
+        - threshold:
+            2026-10-01: -.inf
+          amount:
+            2026-10-01: 1
+        - threshold:
+            2026-10-01: 250000
+          amount:
+            2026-10-01: 2
+        - threshold:
+            2026-10-01: 875000
+          amount:
+            2026-10-01: 3
+        - threshold:
+            2026-10-01: 3000000
+          amount:
+            2026-10-01: 4
+        - threshold:
+            2026-10-01: 10500000
+          amount:
+            2026-10-01: 5
+        - threshold:
+            2026-10-01: 36750000
+          amount:
+            2026-10-01: 6
+        - threshold:
+            2026-10-01: 130000000
+          amount:
+            2026-10-01: 7
+        - threshold:
+            2026-10-01: 455000000
+          amount:
+            2026-10-01: 8
+        - threshold:
+            2026-10-01: 655000000
+          amount:
+            2026-10-01: 9
+  amount:
+    tier_1:
+      description: "Category A1."
+      values:
+        2026-10-01:
+          value: 1351
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 regulation 9, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (standard), without gaming machines licence, category A1"
+    tier_2:
+      description: "Category A2."
+      values:
+        2026-10-01:
+          value: 1764
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 regulation 9, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (standard), without gaming machines licence, category A2"
+    tier_3:
+      description: "Category A3."
+      values:
+        2026-10-01:
+          value: 2303
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 regulation 9, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (standard), without gaming machines licence, category A3"
+    tier_4:
+      description: "Category B1."
+      values:
+        2026-10-01:
+          value: 3108
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 regulation 9, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (standard), without gaming machines licence, category B1"
+    tier_5:
+      description: "Category B2."
+      values:
+        2026-10-01:
+          value: 4193
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 regulation 9, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (standard), without gaming machines licence, category B2"
+    tier_6:
+      description: "Category B3."
+      values:
+        2026-10-01:
+          value: 5657
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 regulation 9, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (standard), without gaming machines licence, category B3"
+    tier_7:
+      description: "Category C1."
+      values:
+        2026-10-01:
+          value: 7631
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 regulation 9, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (standard), without gaming machines licence, category C1"
+    tier_8:
+      description: "Category D1."
+      values:
+        2026-10-01:
+          value: 9266
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 regulation 9, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (standard), without gaming machines licence, category D1"
+    tier_9:
+      description: "Category E1."
+      values:
+        2026-10-01:
+          value: 12510
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 regulation 9, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote general betting (standard), without gaming machines licence, category E1"
+application_fee_pool_betting:
+  description: "The fee to apply for a non-remote pool betting operating licence, by the gross gambling yield the licence would authorise: £1,457 (A1) to £7,869 (E1), from 1 October 2026 (SI 2017/303 Schedule 2, as amended by SI 2026/828). Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Gambling Commission application fee, non-remote pool betting licence"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Gambling Commission"
+      nations: GB
+      units:
+        input:
+          label: "Applications for a non-remote pool betting operating licence charged in full"
+          unit: application
+      tiers:
+        measures:
+          size: firm_gc_pool_betting_licence_yield
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Gambling Commission application fee, non-remote pool betting licence in force"
+  tier:
+    size:
+      description: "The application fee category by gross gambling yield: A1 below £250,000; A2 from £250,000; A3 from £875,000; B1 from £3,000,000; B2 from £10,500,000; B3 from £36,750,000; C1 from £130,000,000; D1 from £455,000,000; E1 from £655,000,000."
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: "Gambling Commission application fee, non-remote pool betting licence tier"
+        reference:
+          - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+            href: https://www.legislation.gov.uk/uksi/2026/828/made
+      brackets:
+        - threshold:
+            2026-10-01: -.inf
+          amount:
+            2026-10-01: 1
+        - threshold:
+            2026-10-01: 250000
+          amount:
+            2026-10-01: 2
+        - threshold:
+            2026-10-01: 875000
+          amount:
+            2026-10-01: 3
+        - threshold:
+            2026-10-01: 3000000
+          amount:
+            2026-10-01: 4
+        - threshold:
+            2026-10-01: 10500000
+          amount:
+            2026-10-01: 5
+        - threshold:
+            2026-10-01: 36750000
+          amount:
+            2026-10-01: 6
+        - threshold:
+            2026-10-01: 130000000
+          amount:
+            2026-10-01: 7
+        - threshold:
+            2026-10-01: 455000000
+          amount:
+            2026-10-01: 8
+        - threshold:
+            2026-10-01: 655000000
+          amount:
+            2026-10-01: 9
+  amount:
+    tier_1:
+      description: "Category A1."
+      values:
+        2026-10-01:
+          value: 1457
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote pool betting licence, category A1"
+    tier_2:
+      description: "Category A2."
+      values:
+        2026-10-01:
+          value: 1762
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote pool betting licence, category A2"
+    tier_3:
+      description: "Category A3."
+      values:
+        2026-10-01:
+          value: 2129
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote pool betting licence, category A3"
+    tier_4:
+      description: "Category B1."
+      values:
+        2026-10-01:
+          value: 2660
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote pool betting licence, category B1"
+    tier_5:
+      description: "Category B2."
+      values:
+        2026-10-01:
+          value: 3323
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote pool betting licence, category B2"
+    tier_6:
+      description: "Category B3."
+      values:
+        2026-10-01:
+          value: 4151
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote pool betting licence, category B3"
+    tier_7:
+      description: "Category C1."
+      values:
+        2026-10-01:
+          value: 5185
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote pool betting licence, category C1"
+    tier_8:
+      description: "Category D1."
+      values:
+        2026-10-01:
+          value: 5829
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote pool betting licence, category D1"
+    tier_9:
+      description: "Category E1."
+      values:
+        2026-10-01:
+          value: 7869
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote pool betting licence, category E1"
+application_fee_betting_intermediary:
+  description: "The fee to apply for a non-remote betting intermediary operating licence, by the gross gambling yield the licence would authorise: £2,592 (A1) to £17,941 (E1), from 1 October 2026 (SI 2017/303 Schedule 2, as amended by SI 2026/828). Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Gambling Commission application fee, non-remote betting intermediary licence"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Gambling Commission"
+      nations: GB
+      units:
+        input:
+          label: "Applications for a non-remote betting intermediary operating licence charged in full"
+          unit: application
+      tiers:
+        measures:
+          size: firm_gc_betting_intermediary_licence_yield
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Gambling Commission application fee, non-remote betting intermediary licence in force"
+  tier:
+    size:
+      description: "The application fee category by gross gambling yield: A1 below £250,000; A2 from £250,000; A3 from £875,000; B1 from £3,000,000; B2 from £10,500,000; B3 from £36,750,000; C1 from £130,000,000; D1 from £455,000,000; E1 from £655,000,000."
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: "Gambling Commission application fee, non-remote betting intermediary licence tier"
+        reference:
+          - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+            href: https://www.legislation.gov.uk/uksi/2026/828/made
+      brackets:
+        - threshold:
+            2026-10-01: -.inf
+          amount:
+            2026-10-01: 1
+        - threshold:
+            2026-10-01: 250000
+          amount:
+            2026-10-01: 2
+        - threshold:
+            2026-10-01: 875000
+          amount:
+            2026-10-01: 3
+        - threshold:
+            2026-10-01: 3000000
+          amount:
+            2026-10-01: 4
+        - threshold:
+            2026-10-01: 10500000
+          amount:
+            2026-10-01: 5
+        - threshold:
+            2026-10-01: 36750000
+          amount:
+            2026-10-01: 6
+        - threshold:
+            2026-10-01: 130000000
+          amount:
+            2026-10-01: 7
+        - threshold:
+            2026-10-01: 455000000
+          amount:
+            2026-10-01: 8
+        - threshold:
+            2026-10-01: 655000000
+          amount:
+            2026-10-01: 9
+  amount:
+    tier_1:
+      description: "Category A1."
+      values:
+        2026-10-01:
+          value: 2592
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote betting intermediary licence, category A1"
+    tier_2:
+      description: "Category A2."
+      values:
+        2026-10-01:
+          value: 3246
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote betting intermediary licence, category A2"
+    tier_3:
+      description: "Category A3."
+      values:
+        2026-10-01:
+          value: 4066
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote betting intermediary licence, category A3"
+    tier_4:
+      description: "Category B1."
+      values:
+        2026-10-01:
+          value: 5262
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote betting intermediary licence, category B1"
+    tier_5:
+      description: "Category B2."
+      values:
+        2026-10-01:
+          value: 6811
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote betting intermediary licence, category B2"
+    tier_6:
+      description: "Category B3."
+      values:
+        2026-10-01:
+          value: 8815
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote betting intermediary licence, category B3"
+    tier_7:
+      description: "Category C1."
+      values:
+        2026-10-01:
+          value: 11409
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote betting intermediary licence, category C1"
+    tier_8:
+      description: "Category D1."
+      values:
+        2026-10-01:
+          value: 13290
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote betting intermediary licence, category D1"
+    tier_9:
+      description: "Category E1."
+      values:
+        2026-10-01:
+          value: 17941
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote betting intermediary licence, category E1"
+application_fee_adult_gaming_centre:
+  description: "The fee to apply for a adult gaming centre operating licence, by the gross gambling yield the licence would authorise: £1,465 (A1) to £12,828 (E1), from 1 October 2026 (SI 2017/303 Schedule 2, as amended by SI 2026/828). Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Gambling Commission application fee, adult gaming centre licence"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Gambling Commission"
+      nations: GB
+      units:
+        input:
+          label: "Applications for a adult gaming centre operating licence charged in full"
+          unit: application
+      tiers:
+        measures:
+          size: firm_gc_adult_gaming_centre_licence_yield
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Gambling Commission application fee, adult gaming centre licence in force"
+  tier:
+    size:
+      description: "The application fee category by gross gambling yield: A1 below £250,000; A2 from £250,000; A3 from £875,000; B1 from £3,000,000; B2 from £10,500,000; B3 from £36,750,000; C1 from £130,000,000; D1 from £455,000,000; E1 from £655,000,000."
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: "Gambling Commission application fee, adult gaming centre licence tier"
+        reference:
+          - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+            href: https://www.legislation.gov.uk/uksi/2026/828/made
+      brackets:
+        - threshold:
+            2026-10-01: -.inf
+          amount:
+            2026-10-01: 1
+        - threshold:
+            2026-10-01: 250000
+          amount:
+            2026-10-01: 2
+        - threshold:
+            2026-10-01: 875000
+          amount:
+            2026-10-01: 3
+        - threshold:
+            2026-10-01: 3000000
+          amount:
+            2026-10-01: 4
+        - threshold:
+            2026-10-01: 10500000
+          amount:
+            2026-10-01: 5
+        - threshold:
+            2026-10-01: 36750000
+          amount:
+            2026-10-01: 6
+        - threshold:
+            2026-10-01: 130000000
+          amount:
+            2026-10-01: 7
+        - threshold:
+            2026-10-01: 455000000
+          amount:
+            2026-10-01: 8
+        - threshold:
+            2026-10-01: 655000000
+          amount:
+            2026-10-01: 9
+  amount:
+    tier_1:
+      description: "Category A1."
+      values:
+        2026-10-01:
+          value: 1465
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, adult gaming centre licence, category A1"
+    tier_2:
+      description: "Category A2."
+      values:
+        2026-10-01:
+          value: 1897
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, adult gaming centre licence, category A2"
+    tier_3:
+      description: "Category A3."
+      values:
+        2026-10-01:
+          value: 2458
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, adult gaming centre licence, category A3"
+    tier_4:
+      description: "Category B1."
+      values:
+        2026-10-01:
+          value: 3290
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, adult gaming centre licence, category B1"
+    tier_5:
+      description: "Category B2."
+      values:
+        2026-10-01:
+          value: 4403
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, adult gaming centre licence, category B2"
+    tier_6:
+      description: "Category B3."
+      values:
+        2026-10-01:
+          value: 5893
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, adult gaming centre licence, category B3"
+    tier_7:
+      description: "Category C1."
+      values:
+        2026-10-01:
+          value: 7888
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, adult gaming centre licence, category C1"
+    tier_8:
+      description: "Category D1."
+      values:
+        2026-10-01:
+          value: 9502
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, adult gaming centre licence, category D1"
+    tier_9:
+      description: "Category E1."
+      values:
+        2026-10-01:
+          value: 12828
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, adult gaming centre licence, category E1"
+application_fee_family_entertainment_centre:
+  description: "The fee to apply for a family entertainment centre operating licence, by the gross gambling yield the licence would authorise: £1,392 (A1) to £5,672 (E1), from 1 October 2026 (SI 2017/303 Schedule 2, as amended by SI 2026/828). Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Gambling Commission application fee, family entertainment centre licence"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Gambling Commission"
+      nations: GB
+      units:
+        input:
+          label: "Applications for a family entertainment centre operating licence charged in full"
+          unit: application
+      tiers:
+        measures:
+          size: firm_gc_family_entertainment_centre_licence_yield
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Gambling Commission application fee, family entertainment centre licence in force"
+  tier:
+    size:
+      description: "The application fee category by gross gambling yield: A1 below £250,000; A2 from £250,000; A3 from £875,000; B1 from £3,000,000; B2 from £10,500,000; B3 from £36,750,000; C1 from £130,000,000; D1 from £455,000,000; E1 from £655,000,000."
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: "Gambling Commission application fee, family entertainment centre licence tier"
+        reference:
+          - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+            href: https://www.legislation.gov.uk/uksi/2026/828/made
+      brackets:
+        - threshold:
+            2026-10-01: -.inf
+          amount:
+            2026-10-01: 1
+        - threshold:
+            2026-10-01: 250000
+          amount:
+            2026-10-01: 2
+        - threshold:
+            2026-10-01: 875000
+          amount:
+            2026-10-01: 3
+        - threshold:
+            2026-10-01: 3000000
+          amount:
+            2026-10-01: 4
+        - threshold:
+            2026-10-01: 10500000
+          amount:
+            2026-10-01: 5
+        - threshold:
+            2026-10-01: 36750000
+          amount:
+            2026-10-01: 6
+        - threshold:
+            2026-10-01: 130000000
+          amount:
+            2026-10-01: 7
+        - threshold:
+            2026-10-01: 455000000
+          amount:
+            2026-10-01: 8
+        - threshold:
+            2026-10-01: 655000000
+          amount:
+            2026-10-01: 9
+  amount:
+    tier_1:
+      description: "Category A1."
+      values:
+        2026-10-01:
+          value: 1392
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, family entertainment centre licence, category A1"
+    tier_2:
+      description: "Category A2."
+      values:
+        2026-10-01:
+          value: 1616
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, family entertainment centre licence, category A2"
+    tier_3:
+      description: "Category A3."
+      values:
+        2026-10-01:
+          value: 1876
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, family entertainment centre licence, category A3"
+    tier_4:
+      description: "Category B1."
+      values:
+        2026-10-01:
+          value: 2252
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, family entertainment centre licence, category B1"
+    tier_5:
+      description: "Category B2."
+      values:
+        2026-10-01:
+          value: 2702
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, family entertainment centre licence, category B2"
+    tier_6:
+      description: "Category B3."
+      values:
+        2026-10-01:
+          value: 3242
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, family entertainment centre licence, category B3"
+    tier_7:
+      description: "Category C1."
+      values:
+        2026-10-01:
+          value: 3890
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, family entertainment centre licence, category C1"
+    tier_8:
+      description: "Category D1."
+      values:
+        2026-10-01:
+          value: 4201
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, family entertainment centre licence, category D1"
+    tier_9:
+      description: "Category E1."
+      values:
+        2026-10-01:
+          value: 5672
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, family entertainment centre licence, category E1"
+application_fee_machine_technical_full:
+  description: "The fee to apply for a non-remote gaming machine technical (full) operating licence, by the value of gross annual sales the licence would authorise: £1,557 (A1) to £79,877 (B3), from 1 October 2026 (SI 2017/303 Schedule 2, as amended by SI 2026/828). Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Gambling Commission application fee, non-remote gaming machine technical (full) licence"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Gambling Commission"
+      nations: GB
+      units:
+        input:
+          label: "Applications for a non-remote gaming machine technical (full) operating licence charged in full"
+          unit: application
+      tiers:
+        measures:
+          size: firm_gc_machine_technical_full_licence_sales
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Gambling Commission application fee, non-remote gaming machine technical (full) licence in force"
+  tier:
+    size:
+      description: "The application fee category by value of gross annual sales: A1 below £875,000; A2 from £875,000; A3 from £3,000,000; B1 from £10,500,000; B2 from £36,750,000; B3 from £130,000,000."
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: "Gambling Commission application fee, non-remote gaming machine technical (full) licence tier"
+        reference:
+          - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+            href: https://www.legislation.gov.uk/uksi/2026/828/made
+      brackets:
+        - threshold:
+            2026-10-01: -.inf
+          amount:
+            2026-10-01: 1
+        - threshold:
+            2026-10-01: 875000
+          amount:
+            2026-10-01: 2
+        - threshold:
+            2026-10-01: 3000000
+          amount:
+            2026-10-01: 3
+        - threshold:
+            2026-10-01: 10500000
+          amount:
+            2026-10-01: 4
+        - threshold:
+            2026-10-01: 36750000
+          amount:
+            2026-10-01: 5
+        - threshold:
+            2026-10-01: 130000000
+          amount:
+            2026-10-01: 6
+  amount:
+    tier_1:
+      description: "Category A1."
+      values:
+        2026-10-01:
+          value: 1557
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote gaming machine technical (full) licence, category A1"
+    tier_2:
+      description: "Category A2."
+      values:
+        2026-10-01:
+          value: 4450
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote gaming machine technical (full) licence, category A2"
+    tier_3:
+      description: "Category A3."
+      values:
+        2026-10-01:
+          value: 13729
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote gaming machine technical (full) licence, category A3"
+    tier_4:
+      description: "Category B1."
+      values:
+        2026-10-01:
+          value: 39445
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote gaming machine technical (full) licence, category B1"
+    tier_5:
+      description: "Category B2."
+      values:
+        2026-10-01:
+          value: 59168
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote gaming machine technical (full) licence, category B2"
+    tier_6:
+      description: "Category B3."
+      values:
+        2026-10-01:
+          value: 79877
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote gaming machine technical (full) licence, category B3"
+application_fee_machine_technical_supplier:
+  description: "The fee to apply for a non-remote gaming machine technical (supplier) operating licence, by the value of gross annual sales the licence would authorise: £1,402 (A1) to £71,889 (B3), from 1 October 2026 (SI 2017/303 Schedule 2, as amended by SI 2026/828). Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Gambling Commission application fee, non-remote gaming machine technical (supplier) licence"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Gambling Commission"
+      nations: GB
+      units:
+        input:
+          label: "Applications for a non-remote gaming machine technical (supplier) operating licence charged in full"
+          unit: application
+      tiers:
+        measures:
+          size: firm_gc_machine_technical_supplier_licence_sales
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Gambling Commission application fee, non-remote gaming machine technical (supplier) licence in force"
+  tier:
+    size:
+      description: "The application fee category by value of gross annual sales: A1 below £875,000; A2 from £875,000; A3 from £3,000,000; B1 from £10,500,000; B2 from £36,750,000; B3 from £130,000,000."
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: "Gambling Commission application fee, non-remote gaming machine technical (supplier) licence tier"
+        reference:
+          - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+            href: https://www.legislation.gov.uk/uksi/2026/828/made
+      brackets:
+        - threshold:
+            2026-10-01: -.inf
+          amount:
+            2026-10-01: 1
+        - threshold:
+            2026-10-01: 875000
+          amount:
+            2026-10-01: 2
+        - threshold:
+            2026-10-01: 3000000
+          amount:
+            2026-10-01: 3
+        - threshold:
+            2026-10-01: 10500000
+          amount:
+            2026-10-01: 4
+        - threshold:
+            2026-10-01: 36750000
+          amount:
+            2026-10-01: 5
+        - threshold:
+            2026-10-01: 130000000
+          amount:
+            2026-10-01: 6
+  amount:
+    tier_1:
+      description: "Category A1."
+      values:
+        2026-10-01:
+          value: 1402
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote gaming machine technical (supplier) licence, category A1"
+    tier_2:
+      description: "Category A2."
+      values:
+        2026-10-01:
+          value: 4005
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote gaming machine technical (supplier) licence, category A2"
+    tier_3:
+      description: "Category A3."
+      values:
+        2026-10-01:
+          value: 12357
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote gaming machine technical (supplier) licence, category A3"
+    tier_4:
+      description: "Category B1."
+      values:
+        2026-10-01:
+          value: 35501
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote gaming machine technical (supplier) licence, category B1"
+    tier_5:
+      description: "Category B2."
+      values:
+        2026-10-01:
+          value: 53251
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote gaming machine technical (supplier) licence, category B2"
+    tier_6:
+      description: "Category B3."
+      values:
+        2026-10-01:
+          value: 71889
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote gaming machine technical (supplier) licence, category B3"
+application_fee_machine_technical_software:
+  description: "The fee to apply for a non-remote gaming machine technical (software) operating licence, by the value of gross annual sales the licence would authorise: £701 (A1) to £35,945 (B3), from 1 October 2026 (SI 2017/303 Schedule 2, as amended by SI 2026/828). Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Gambling Commission application fee, non-remote gaming machine technical (software) licence"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Gambling Commission"
+      nations: GB
+      units:
+        input:
+          label: "Applications for a non-remote gaming machine technical (software) operating licence charged in full"
+          unit: application
+      tiers:
+        measures:
+          size: firm_gc_machine_technical_software_licence_sales
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Gambling Commission application fee, non-remote gaming machine technical (software) licence in force"
+  tier:
+    size:
+      description: "The application fee category by value of gross annual sales: A1 below £875,000; A2 from £875,000; A3 from £3,000,000; B1 from £10,500,000; B2 from £36,750,000; B3 from £130,000,000."
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: "Gambling Commission application fee, non-remote gaming machine technical (software) licence tier"
+        reference:
+          - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+            href: https://www.legislation.gov.uk/uksi/2026/828/made
+      brackets:
+        - threshold:
+            2026-10-01: -.inf
+          amount:
+            2026-10-01: 1
+        - threshold:
+            2026-10-01: 875000
+          amount:
+            2026-10-01: 2
+        - threshold:
+            2026-10-01: 3000000
+          amount:
+            2026-10-01: 3
+        - threshold:
+            2026-10-01: 10500000
+          amount:
+            2026-10-01: 4
+        - threshold:
+            2026-10-01: 36750000
+          amount:
+            2026-10-01: 5
+        - threshold:
+            2026-10-01: 130000000
+          amount:
+            2026-10-01: 6
+  amount:
+    tier_1:
+      description: "Category A1."
+      values:
+        2026-10-01:
+          value: 701
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote gaming machine technical (software) licence, category A1"
+    tier_2:
+      description: "Category A2."
+      values:
+        2026-10-01:
+          value: 2002
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote gaming machine technical (software) licence, category A2"
+    tier_3:
+      description: "Category A3."
+      values:
+        2026-10-01:
+          value: 6178
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote gaming machine technical (software) licence, category A3"
+    tier_4:
+      description: "Category B1."
+      values:
+        2026-10-01:
+          value: 17750
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote gaming machine technical (software) licence, category B1"
+    tier_5:
+      description: "Category B2."
+      values:
+        2026-10-01:
+          value: 26626
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote gaming machine technical (software) licence, category B2"
+    tier_6:
+      description: "Category B3."
+      values:
+        2026-10-01:
+          value: 35945
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote gaming machine technical (software) licence, category B3"
+application_fee_gambling_software:
+  description: "The fee to apply for a non-remote gambling software operating licence, by the value of gross annual sales the licence would authorise: £1,265 (A1) to £43,031 (B3), from 1 October 2026 (SI 2017/303 Schedule 2, as amended by SI 2026/828). Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Gambling Commission application fee, non-remote gambling software licence"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Gambling Commission"
+      nations: GB
+      units:
+        input:
+          label: "Applications for a non-remote gambling software operating licence charged in full"
+          unit: application
+      tiers:
+        measures:
+          size: firm_gc_gambling_software_licence_sales
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Gambling Commission application fee, non-remote gambling software licence in force"
+  tier:
+    size:
+      description: "The application fee category by value of gross annual sales: A1 below £875,000; A2 from £875,000; A3 from £3,000,000; B1 from £10,500,000; B2 from £36,750,000; B3 from £130,000,000."
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: "Gambling Commission application fee, non-remote gambling software licence tier"
+        reference:
+          - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+            href: https://www.legislation.gov.uk/uksi/2026/828/made
+      brackets:
+        - threshold:
+            2026-10-01: -.inf
+          amount:
+            2026-10-01: 1
+        - threshold:
+            2026-10-01: 875000
+          amount:
+            2026-10-01: 2
+        - threshold:
+            2026-10-01: 3000000
+          amount:
+            2026-10-01: 3
+        - threshold:
+            2026-10-01: 10500000
+          amount:
+            2026-10-01: 4
+        - threshold:
+            2026-10-01: 36750000
+          amount:
+            2026-10-01: 5
+        - threshold:
+            2026-10-01: 130000000
+          amount:
+            2026-10-01: 6
+  amount:
+    tier_1:
+      description: "Category A1."
+      values:
+        2026-10-01:
+          value: 1265
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote gambling software licence, category A1"
+    tier_2:
+      description: "Category A2."
+      values:
+        2026-10-01:
+          value: 2910
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote gambling software licence, category A2"
+    tier_3:
+      description: "Category A3."
+      values:
+        2026-10-01:
+          value: 8189
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote gambling software licence, category A3"
+    tier_4:
+      description: "Category B1."
+      values:
+        2026-10-01:
+          value: 21250
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote gambling software licence, category B1"
+    tier_5:
+      description: "Category B2."
+      values:
+        2026-10-01:
+          value: 31875
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote gambling software licence, category B2"
+    tier_6:
+      description: "Category B3."
+      values:
+        2026-10-01:
+          value: 43031
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote gambling software licence, category B3"
+application_fee_external_lottery_manager:
+  description: "The fee to apply for a non-remote external lottery manager operating licence, by the annual proceeds the licence would authorise: £1,758 (A1) to £16,650 (E3), from 1 October 2026 (SI 2017/303 Schedule 2, as amended by SI 2026/828). Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Gambling Commission application fee, non-remote external lottery manager licence"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Gambling Commission"
+      nations: GB
+      units:
+        input:
+          label: "Applications for a non-remote external lottery manager operating licence charged in full"
+          unit: application
+      tiers:
+        measures:
+          size: firm_gc_external_lottery_manager_licence_proceeds
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Gambling Commission application fee, non-remote external lottery manager licence in force"
+  tier:
+    size:
+      description: "The application fee category by annual proceeds: A1 below £550,000; B1 from £550,000; C1 from £2,500,000; D1 from £5,500,000; E1 from £10,000,000; E2 from £17,500,000; E3 from £35,000,000."
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: "Gambling Commission application fee, non-remote external lottery manager licence tier"
+        reference:
+          - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+            href: https://www.legislation.gov.uk/uksi/2026/828/made
+      brackets:
+        - threshold:
+            2026-10-01: -.inf
+          amount:
+            2026-10-01: 1
+        - threshold:
+            2026-10-01: 550000
+          amount:
+            2026-10-01: 2
+        - threshold:
+            2026-10-01: 2500000
+          amount:
+            2026-10-01: 3
+        - threshold:
+            2026-10-01: 5500000
+          amount:
+            2026-10-01: 4
+        - threshold:
+            2026-10-01: 10000000
+          amount:
+            2026-10-01: 5
+        - threshold:
+            2026-10-01: 17500000
+          amount:
+            2026-10-01: 6
+        - threshold:
+            2026-10-01: 35000000
+          amount:
+            2026-10-01: 7
+  amount:
+    tier_1:
+      description: "Category A1."
+      values:
+        2026-10-01:
+          value: 1758
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote external lottery manager licence, category A1"
+    tier_2:
+      description: "Category B1."
+      values:
+        2026-10-01:
+          value: 2928
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote external lottery manager licence, category B1"
+    tier_3:
+      description: "Category C1."
+      values:
+        2026-10-01:
+          value: 3380
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote external lottery manager licence, category C1"
+    tier_4:
+      description: "Category D1."
+      values:
+        2026-10-01:
+          value: 4100
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote external lottery manager licence, category D1"
+    tier_5:
+      description: "Category E1."
+      values:
+        2026-10-01:
+          value: 4548
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote external lottery manager licence, category E1"
+    tier_6:
+      description: "Category E2."
+      values:
+        2026-10-01:
+          value: 8683
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote external lottery manager licence, category E2"
+    tier_7:
+      description: "Category E3."
+      values:
+        2026-10-01:
+          value: 16650
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, non-remote external lottery manager licence, category E3"
+application_fee_society_lottery:
+  description: "The fee to apply for a society lottery, remote or non-remote operating licence, by the annual proceeds the licence would authorise: £235 (A1) to £3,572 (E2), from 1 October 2026 (SI 2017/303 Schedule 2, as amended by SI 2026/828). Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Gambling Commission application fee, society lottery, remote or non-remote licence"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Gambling Commission"
+      nations: GB
+      units:
+        input:
+          label: "Applications for a society lottery, remote or non-remote operating licence charged in full"
+          unit: application
+      tiers:
+        measures:
+          size: firm_gc_society_lottery_licence_proceeds
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Gambling Commission application fee, society lottery, remote or non-remote licence in force"
+  tier:
+    size:
+      description: "The application fee category by annual proceeds: A1 below £100,000; B1 from £100,000; C1 from £500,000; D1 from £10,000,000; E1 from £20,000,000; E2 from £30,000,000."
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: "Gambling Commission application fee, society lottery, remote or non-remote licence tier"
+        reference:
+          - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+            href: https://www.legislation.gov.uk/uksi/2026/828/made
+      brackets:
+        - threshold:
+            2026-10-01: -.inf
+          amount:
+            2026-10-01: 1
+        - threshold:
+            2026-10-01: 100000
+          amount:
+            2026-10-01: 2
+        - threshold:
+            2026-10-01: 500000
+          amount:
+            2026-10-01: 3
+        - threshold:
+            2026-10-01: 10000000
+          amount:
+            2026-10-01: 4
+        - threshold:
+            2026-10-01: 20000000
+          amount:
+            2026-10-01: 5
+        - threshold:
+            2026-10-01: 30000000
+          amount:
+            2026-10-01: 6
+  amount:
+    tier_1:
+      description: "Category A1."
+      values:
+        2026-10-01:
+          value: 235
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, society lottery, remote or non-remote licence, category A1"
+    tier_2:
+      description: "Category B1."
+      values:
+        2026-10-01:
+          value: 352
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, society lottery, remote or non-remote licence, category B1"
+    tier_3:
+      description: "Category C1."
+      values:
+        2026-10-01:
+          value: 469
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, society lottery, remote or non-remote licence, category C1"
+    tier_4:
+      description: "Category D1."
+      values:
+        2026-10-01:
+          value: 1340
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, society lottery, remote or non-remote licence, category D1"
+    tier_5:
+      description: "Category E1."
+      values:
+        2026-10-01:
+          value: 2233
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, society lottery, remote or non-remote licence, category E1"
+    tier_6:
+      description: "Category E2."
+      values:
+        2026-10-01:
+          value: 3572
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 2, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, society lottery, remote or non-remote licence, category E2"
+application_fee_remote_casino_bingo_virtual_betting:
+  description: "The fee to apply for a remote casino, bingo or virtual event betting operating licence, by the gross gambling yield the licence would authorise: £8,185 (F1) to £165,069 (J1), from 1 October 2026 (SI 2017/303 Schedule 5, as amended by SI 2026/828). An application for a remote licence that combines two or more of these kinds, and no other kind, pays a different fee (regulation 21), which is not modelled. Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Gambling Commission application fee, remote casino, bingo or virtual event betting licence"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Gambling Commission"
+      nations: GB
+      units:
+        input:
+          label: "Applications for a remote casino, bingo or virtual event betting operating licence charged in full"
+          unit: application
+      tiers:
+        measures:
+          size: firm_gc_remote_casino_bingo_licence_ggy
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Gambling Commission application fee, remote casino, bingo or virtual event betting licence in force"
+  tier:
+    size:
+      description: "The application fee category by gross gambling yield: F1 below £250,000; F2 from £250,000; F3 from £875,000; G1 from £3,000,000; G2 from £10,500,000; H1 from £36,750,000; H2 from £130,000,000; I1 from £455,000,000; J1 from £1,600,000,000."
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: "Gambling Commission application fee, remote casino, bingo or virtual event betting licence tier"
+        reference:
+          - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+            href: https://www.legislation.gov.uk/uksi/2026/828/made
+      brackets:
+        - threshold:
+            2026-10-01: -.inf
+          amount:
+            2026-10-01: 1
+        - threshold:
+            2026-10-01: 250000
+          amount:
+            2026-10-01: 2
+        - threshold:
+            2026-10-01: 875000
+          amount:
+            2026-10-01: 3
+        - threshold:
+            2026-10-01: 3000000
+          amount:
+            2026-10-01: 4
+        - threshold:
+            2026-10-01: 10500000
+          amount:
+            2026-10-01: 5
+        - threshold:
+            2026-10-01: 36750000
+          amount:
+            2026-10-01: 6
+        - threshold:
+            2026-10-01: 130000000
+          amount:
+            2026-10-01: 7
+        - threshold:
+            2026-10-01: 455000000
+          amount:
+            2026-10-01: 8
+        - threshold:
+            2026-10-01: 1600000000
+          amount:
+            2026-10-01: 9
+  amount:
+    tier_1:
+      description: "Category F1."
+      values:
+        2026-10-01:
+          value: 8185
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote casino, bingo or virtual event betting licence, category F1"
+    tier_2:
+      description: "Category F2."
+      values:
+        2026-10-01:
+          value: 14483
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote casino, bingo or virtual event betting licence, category F2"
+    tier_3:
+      description: "Category F3."
+      values:
+        2026-10-01:
+          value: 25628
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote casino, bingo or virtual event betting licence, category F3"
+    tier_4:
+      description: "Category G1."
+      values:
+        2026-10-01:
+          value: 40475
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote casino, bingo or virtual event betting licence, category G1"
+    tier_5:
+      description: "Category G2."
+      values:
+        2026-10-01:
+          value: 55060
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote casino, bingo or virtual event betting licence, category G2"
+    tier_6:
+      description: "Category H1."
+      values:
+        2026-10-01:
+          value: 74902
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote casino, bingo or virtual event betting licence, category H1"
+    tier_7:
+      description: "Category H2."
+      values:
+        2026-10-01:
+          value: 101895
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote casino, bingo or virtual event betting licence, category H2"
+    tier_8:
+      description: "Category I1."
+      values:
+        2026-10-01:
+          value: 122274
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote casino, bingo or virtual event betting licence, category I1"
+    tier_9:
+      description: "Category J1."
+      values:
+        2026-10-01:
+          value: 165069
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote casino, bingo or virtual event betting licence, category J1"
+application_fee_remote_game_host:
+  description: "The fee to apply for a remote casino, bingo or virtual event betting (game host) operating licence, by the gross gambling yield the licence would authorise: £6,711 (F1) to £135,357 (J1), from 1 October 2026 (SI 2017/303 Schedule 5, as amended by SI 2026/828). An application for a remote licence that combines two or more of these kinds, and no other kind, pays a different fee (regulation 20), which is not modelled. Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Gambling Commission application fee, remote casino, bingo or virtual event betting (game host) licence"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Gambling Commission"
+      nations: GB
+      units:
+        input:
+          label: "Applications for a remote casino, bingo or virtual event betting (game host) operating licence charged in full"
+          unit: application
+      tiers:
+        measures:
+          size: firm_gc_remote_game_host_licence_yield
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Gambling Commission application fee, remote casino, bingo or virtual event betting (game host) licence in force"
+  tier:
+    size:
+      description: "The application fee category by gross gambling yield: F1 below £250,000; F2 from £250,000; F3 from £875,000; G1 from £3,000,000; G2 from £10,500,000; H1 from £36,750,000; H2 from £130,000,000; I1 from £455,000,000; J1 from £1,600,000,000."
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: "Gambling Commission application fee, remote casino, bingo or virtual event betting (game host) licence tier"
+        reference:
+          - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+            href: https://www.legislation.gov.uk/uksi/2026/828/made
+      brackets:
+        - threshold:
+            2026-10-01: -.inf
+          amount:
+            2026-10-01: 1
+        - threshold:
+            2026-10-01: 250000
+          amount:
+            2026-10-01: 2
+        - threshold:
+            2026-10-01: 875000
+          amount:
+            2026-10-01: 3
+        - threshold:
+            2026-10-01: 3000000
+          amount:
+            2026-10-01: 4
+        - threshold:
+            2026-10-01: 10500000
+          amount:
+            2026-10-01: 5
+        - threshold:
+            2026-10-01: 36750000
+          amount:
+            2026-10-01: 6
+        - threshold:
+            2026-10-01: 130000000
+          amount:
+            2026-10-01: 7
+        - threshold:
+            2026-10-01: 455000000
+          amount:
+            2026-10-01: 8
+        - threshold:
+            2026-10-01: 1600000000
+          amount:
+            2026-10-01: 9
+  amount:
+    tier_1:
+      description: "Category F1."
+      values:
+        2026-10-01:
+          value: 6711
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote casino, bingo or virtual event betting (game host) licence, category F1"
+    tier_2:
+      description: "Category F2."
+      values:
+        2026-10-01:
+          value: 11876
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote casino, bingo or virtual event betting (game host) licence, category F2"
+    tier_3:
+      description: "Category F3."
+      values:
+        2026-10-01:
+          value: 21015
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote casino, bingo or virtual event betting (game host) licence, category F3"
+    tier_4:
+      description: "Category G1."
+      values:
+        2026-10-01:
+          value: 33189
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote casino, bingo or virtual event betting (game host) licence, category G1"
+    tier_5:
+      description: "Category G2."
+      values:
+        2026-10-01:
+          value: 45149
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote casino, bingo or virtual event betting (game host) licence, category G2"
+    tier_6:
+      description: "Category H1."
+      values:
+        2026-10-01:
+          value: 61420
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote casino, bingo or virtual event betting (game host) licence, category H1"
+    tier_7:
+      description: "Category H2."
+      values:
+        2026-10-01:
+          value: 83554
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote casino, bingo or virtual event betting (game host) licence, category H2"
+    tier_8:
+      description: "Category I1."
+      values:
+        2026-10-01:
+          value: 100264
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote casino, bingo or virtual event betting (game host) licence, category I1"
+    tier_9:
+      description: "Category J1."
+      values:
+        2026-10-01:
+          value: 135357
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote casino, bingo or virtual event betting (game host) licence, category J1"
+application_fee_remote_betting_real_events:
+  description: "The fee to apply for a remote general betting (real events) operating licence, by the gross gambling yield the licence would authorise: £6,535 (F1) to £90,648 (J1), from 1 October 2026 (SI 2017/303 Schedule 5, as amended by SI 2026/828). Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Gambling Commission application fee, remote general betting (real events) licence"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Gambling Commission"
+      nations: GB
+      units:
+        input:
+          label: "Applications for a remote general betting (real events) operating licence charged in full"
+          unit: application
+      tiers:
+        measures:
+          size: firm_gc_remote_betting_real_events_licence_yield
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Gambling Commission application fee, remote general betting (real events) licence in force"
+  tier:
+    size:
+      description: "The application fee category by gross gambling yield: F1 below £250,000; F2 from £250,000; F3 from £875,000; G1 from £3,000,000; G2 from £10,500,000; H1 from £36,750,000; H2 from £130,000,000; I1 from £455,000,000; J1 from £1,600,000,000."
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: "Gambling Commission application fee, remote general betting (real events) licence tier"
+        reference:
+          - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+            href: https://www.legislation.gov.uk/uksi/2026/828/made
+      brackets:
+        - threshold:
+            2026-10-01: -.inf
+          amount:
+            2026-10-01: 1
+        - threshold:
+            2026-10-01: 250000
+          amount:
+            2026-10-01: 2
+        - threshold:
+            2026-10-01: 875000
+          amount:
+            2026-10-01: 3
+        - threshold:
+            2026-10-01: 3000000
+          amount:
+            2026-10-01: 4
+        - threshold:
+            2026-10-01: 10500000
+          amount:
+            2026-10-01: 5
+        - threshold:
+            2026-10-01: 36750000
+          amount:
+            2026-10-01: 6
+        - threshold:
+            2026-10-01: 130000000
+          amount:
+            2026-10-01: 7
+        - threshold:
+            2026-10-01: 455000000
+          amount:
+            2026-10-01: 8
+        - threshold:
+            2026-10-01: 1600000000
+          amount:
+            2026-10-01: 9
+  amount:
+    tier_1:
+      description: "Category F1."
+      values:
+        2026-10-01:
+          value: 6535
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote general betting (real events) licence, category F1"
+    tier_2:
+      description: "Category F2."
+      values:
+        2026-10-01:
+          value: 12649
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote general betting (real events) licence, category F2"
+    tier_3:
+      description: "Category F3."
+      values:
+        2026-10-01:
+          value: 24482
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote general betting (real events) licence, category F3"
+    tier_4:
+      description: "Category G1."
+      values:
+        2026-10-01:
+          value: 38368
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote general betting (real events) licence, category G1"
+    tier_5:
+      description: "Category G2."
+      values:
+        2026-10-01:
+          value: 45536
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote general betting (real events) licence, category G2"
+    tier_6:
+      description: "Category H1."
+      values:
+        2026-10-01:
+          value: 54043
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote general betting (real events) licence, category H1"
+    tier_7:
+      description: "Category H2."
+      values:
+        2026-10-01:
+          value: 64138
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote general betting (real events) licence, category H2"
+    tier_8:
+      description: "Category I1."
+      values:
+        2026-10-01:
+          value: 67147
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote general betting (real events) licence, category I1"
+    tier_9:
+      description: "Category J1."
+      values:
+        2026-10-01:
+          value: 90648
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote general betting (real events) licence, category J1"
+application_fee_remote_betting_host_real_events:
+  description: "The fee to apply for a remote general betting (host) (real events) operating licence, by the gross gambling yield the licence would authorise: £4,901 (F1) to £67,986 (J1), from 1 October 2026 (SI 2017/303 Schedule 5, as amended by SI 2026/828). Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Gambling Commission application fee, remote general betting (host) (real events) licence"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Gambling Commission"
+      nations: GB
+      units:
+        input:
+          label: "Applications for a remote general betting (host) (real events) operating licence charged in full"
+          unit: application
+      tiers:
+        measures:
+          size: firm_gc_remote_betting_host_real_events_licence_yield
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Gambling Commission application fee, remote general betting (host) (real events) licence in force"
+  tier:
+    size:
+      description: "The application fee category by gross gambling yield: F1 below £250,000; F2 from £250,000; F3 from £875,000; G1 from £3,000,000; G2 from £10,500,000; H1 from £36,750,000; H2 from £130,000,000; I1 from £455,000,000; J1 from £1,600,000,000."
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: "Gambling Commission application fee, remote general betting (host) (real events) licence tier"
+        reference:
+          - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+            href: https://www.legislation.gov.uk/uksi/2026/828/made
+      brackets:
+        - threshold:
+            2026-10-01: -.inf
+          amount:
+            2026-10-01: 1
+        - threshold:
+            2026-10-01: 250000
+          amount:
+            2026-10-01: 2
+        - threshold:
+            2026-10-01: 875000
+          amount:
+            2026-10-01: 3
+        - threshold:
+            2026-10-01: 3000000
+          amount:
+            2026-10-01: 4
+        - threshold:
+            2026-10-01: 10500000
+          amount:
+            2026-10-01: 5
+        - threshold:
+            2026-10-01: 36750000
+          amount:
+            2026-10-01: 6
+        - threshold:
+            2026-10-01: 130000000
+          amount:
+            2026-10-01: 7
+        - threshold:
+            2026-10-01: 455000000
+          amount:
+            2026-10-01: 8
+        - threshold:
+            2026-10-01: 1600000000
+          amount:
+            2026-10-01: 9
+  amount:
+    tier_1:
+      description: "Category F1."
+      values:
+        2026-10-01:
+          value: 4901
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote general betting (host) (real events) licence, category F1"
+    tier_2:
+      description: "Category F2."
+      values:
+        2026-10-01:
+          value: 9487
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote general betting (host) (real events) licence, category F2"
+    tier_3:
+      description: "Category F3."
+      values:
+        2026-10-01:
+          value: 18361
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote general betting (host) (real events) licence, category F3"
+    tier_4:
+      description: "Category G1."
+      values:
+        2026-10-01:
+          value: 28776
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote general betting (host) (real events) licence, category G1"
+    tier_5:
+      description: "Category G2."
+      values:
+        2026-10-01:
+          value: 34152
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote general betting (host) (real events) licence, category G2"
+    tier_6:
+      description: "Category H1."
+      values:
+        2026-10-01:
+          value: 40532
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote general betting (host) (real events) licence, category H1"
+    tier_7:
+      description: "Category H2."
+      values:
+        2026-10-01:
+          value: 48104
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote general betting (host) (real events) licence, category H2"
+    tier_8:
+      description: "Category I1."
+      values:
+        2026-10-01:
+          value: 50360
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote general betting (host) (real events) licence, category I1"
+    tier_9:
+      description: "Category J1."
+      values:
+        2026-10-01:
+          value: 67986
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote general betting (host) (real events) licence, category J1"
+application_fee_remote_pool_betting:
+  description: "The fee to apply for a remote pool betting operating licence, by the gross gambling yield the licence would authorise: £1,462 (F1) to £49,383 (J1), from 1 October 2026 (SI 2017/303 Schedule 5, as amended by SI 2026/828). Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Gambling Commission application fee, remote pool betting licence"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Gambling Commission"
+      nations: GB
+      units:
+        input:
+          label: "Applications for a remote pool betting operating licence charged in full"
+          unit: application
+      tiers:
+        measures:
+          size: firm_gc_remote_pool_betting_licence_yield
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Gambling Commission application fee, remote pool betting licence in force"
+  tier:
+    size:
+      description: "The application fee category by gross gambling yield: F1 below £250,000; F2 from £250,000; F3 from £875,000; G1 from £3,000,000; G2 from £10,500,000; H1 from £36,750,000; H2 from £130,000,000; I1 from £455,000,000; J1 from £1,600,000,000."
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: "Gambling Commission application fee, remote pool betting licence tier"
+        reference:
+          - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+            href: https://www.legislation.gov.uk/uksi/2026/828/made
+      brackets:
+        - threshold:
+            2026-10-01: -.inf
+          amount:
+            2026-10-01: 1
+        - threshold:
+            2026-10-01: 250000
+          amount:
+            2026-10-01: 2
+        - threshold:
+            2026-10-01: 875000
+          amount:
+            2026-10-01: 3
+        - threshold:
+            2026-10-01: 3000000
+          amount:
+            2026-10-01: 4
+        - threshold:
+            2026-10-01: 10500000
+          amount:
+            2026-10-01: 5
+        - threshold:
+            2026-10-01: 36750000
+          amount:
+            2026-10-01: 6
+        - threshold:
+            2026-10-01: 130000000
+          amount:
+            2026-10-01: 7
+        - threshold:
+            2026-10-01: 455000000
+          amount:
+            2026-10-01: 8
+        - threshold:
+            2026-10-01: 1600000000
+          amount:
+            2026-10-01: 9
+  amount:
+    tier_1:
+      description: "Category F1."
+      values:
+        2026-10-01:
+          value: 1462
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote pool betting licence, category F1"
+    tier_2:
+      description: "Category F2."
+      values:
+        2026-10-01:
+          value: 1782
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote pool betting licence, category F2"
+    tier_3:
+      description: "Category F3."
+      values:
+        2026-10-01:
+          value: 2173
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote pool betting licence, category F3"
+    tier_4:
+      description: "Category G1."
+      values:
+        2026-10-01:
+          value: 3400
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote pool betting licence, category G1"
+    tier_5:
+      description: "Category G2."
+      values:
+        2026-10-01:
+          value: 7696
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote pool betting licence, category G2"
+    tier_6:
+      description: "Category H1."
+      values:
+        2026-10-01:
+          value: 17419
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote pool betting licence, category H1"
+    tier_7:
+      description: "Category H2."
+      values:
+        2026-10-01:
+          value: 24386
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote pool betting licence, category H2"
+    tier_8:
+      description: "Category I1."
+      values:
+        2026-10-01:
+          value: 36580
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote pool betting licence, category I1"
+    tier_9:
+      description: "Category J1."
+      values:
+        2026-10-01:
+          value: 49383
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote pool betting licence, category J1"
+application_fee_remote_betting_intermediary:
+  description: "The fee to apply for a remote betting intermediary operating licence, by the gross gambling yield the licence would authorise: £6,479 (F1) to £88,970 (J1), from 1 October 2026 (SI 2017/303 Schedule 5, as amended by SI 2026/828). Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Gambling Commission application fee, remote betting intermediary licence"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Gambling Commission"
+      nations: GB
+      units:
+        input:
+          label: "Applications for a remote betting intermediary operating licence charged in full"
+          unit: application
+      tiers:
+        measures:
+          size: firm_gc_remote_betting_intermediary_licence_yield
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Gambling Commission application fee, remote betting intermediary licence in force"
+  tier:
+    size:
+      description: "The application fee category by gross gambling yield: F1 below £250,000; F2 from £250,000; F3 from £875,000; G1 from £3,000,000; G2 from £10,500,000; H1 from £36,750,000; H2 from £130,000,000; I1 from £455,000,000; J1 from £1,600,000,000."
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: "Gambling Commission application fee, remote betting intermediary licence tier"
+        reference:
+          - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+            href: https://www.legislation.gov.uk/uksi/2026/828/made
+      brackets:
+        - threshold:
+            2026-10-01: -.inf
+          amount:
+            2026-10-01: 1
+        - threshold:
+            2026-10-01: 250000
+          amount:
+            2026-10-01: 2
+        - threshold:
+            2026-10-01: 875000
+          amount:
+            2026-10-01: 3
+        - threshold:
+            2026-10-01: 3000000
+          amount:
+            2026-10-01: 4
+        - threshold:
+            2026-10-01: 10500000
+          amount:
+            2026-10-01: 5
+        - threshold:
+            2026-10-01: 36750000
+          amount:
+            2026-10-01: 6
+        - threshold:
+            2026-10-01: 130000000
+          amount:
+            2026-10-01: 7
+        - threshold:
+            2026-10-01: 455000000
+          amount:
+            2026-10-01: 8
+        - threshold:
+            2026-10-01: 1600000000
+          amount:
+            2026-10-01: 9
+  amount:
+    tier_1:
+      description: "Category F1."
+      values:
+        2026-10-01:
+          value: 6479
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote betting intermediary licence, category F1"
+    tier_2:
+      description: "Category F2."
+      values:
+        2026-10-01:
+          value: 13914
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote betting intermediary licence, category F2"
+    tier_3:
+      description: "Category F3."
+      values:
+        2026-10-01:
+          value: 29880
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote betting intermediary licence, category F3"
+    tier_4:
+      description: "Category G1."
+      values:
+        2026-10-01:
+          value: 37425
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote betting intermediary licence, category G1"
+    tier_5:
+      description: "Category G2."
+      values:
+        2026-10-01:
+          value: 42375
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote betting intermediary licence, category G2"
+    tier_6:
+      description: "Category H1."
+      values:
+        2026-10-01:
+          value: 47980
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote betting intermediary licence, category H1"
+    tier_7:
+      description: "Category H2."
+      values:
+        2026-10-01:
+          value: 54325
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote betting intermediary licence, category H2"
+    tier_8:
+      description: "Category I1."
+      values:
+        2026-10-01:
+          value: 65904
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote betting intermediary licence, category I1"
+    tier_9:
+      description: "Category J1."
+      values:
+        2026-10-01:
+          value: 88970
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote betting intermediary licence, category J1"
+application_fee_remote_trading_room:
+  description: "The fee to apply for a remote betting intermediary (trading room only) operating licence, by the gross gambling yield the licence would authorise: £3,693 (F1) to £50,713 (J1), from 1 October 2026 (SI 2017/303 Schedule 5, as amended by SI 2026/828). Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Gambling Commission application fee, remote betting intermediary (trading room only) licence"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Gambling Commission"
+      nations: GB
+      units:
+        input:
+          label: "Applications for a remote betting intermediary (trading room only) operating licence charged in full"
+          unit: application
+      tiers:
+        measures:
+          size: firm_gc_remote_trading_room_licence_yield
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Gambling Commission application fee, remote betting intermediary (trading room only) licence in force"
+  tier:
+    size:
+      description: "The application fee category by gross gambling yield: F1 below £250,000; F2 from £250,000; F3 from £875,000; G1 from £3,000,000; G2 from £10,500,000; H1 from £36,750,000; H2 from £130,000,000; I1 from £455,000,000; J1 from £1,600,000,000."
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: "Gambling Commission application fee, remote betting intermediary (trading room only) licence tier"
+        reference:
+          - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+            href: https://www.legislation.gov.uk/uksi/2026/828/made
+      brackets:
+        - threshold:
+            2026-10-01: -.inf
+          amount:
+            2026-10-01: 1
+        - threshold:
+            2026-10-01: 250000
+          amount:
+            2026-10-01: 2
+        - threshold:
+            2026-10-01: 875000
+          amount:
+            2026-10-01: 3
+        - threshold:
+            2026-10-01: 3000000
+          amount:
+            2026-10-01: 4
+        - threshold:
+            2026-10-01: 10500000
+          amount:
+            2026-10-01: 5
+        - threshold:
+            2026-10-01: 36750000
+          amount:
+            2026-10-01: 6
+        - threshold:
+            2026-10-01: 130000000
+          amount:
+            2026-10-01: 7
+        - threshold:
+            2026-10-01: 455000000
+          amount:
+            2026-10-01: 8
+        - threshold:
+            2026-10-01: 1600000000
+          amount:
+            2026-10-01: 9
+  amount:
+    tier_1:
+      description: "Category F1."
+      values:
+        2026-10-01:
+          value: 3693
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote betting intermediary (trading room only) licence, category F1"
+    tier_2:
+      description: "Category F2."
+      values:
+        2026-10-01:
+          value: 7931
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote betting intermediary (trading room only) licence, category F2"
+    tier_3:
+      description: "Category F3."
+      values:
+        2026-10-01:
+          value: 17032
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote betting intermediary (trading room only) licence, category F3"
+    tier_4:
+      description: "Category G1."
+      values:
+        2026-10-01:
+          value: 21332
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote betting intermediary (trading room only) licence, category G1"
+    tier_5:
+      description: "Category G2."
+      values:
+        2026-10-01:
+          value: 24154
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote betting intermediary (trading room only) licence, category G2"
+    tier_6:
+      description: "Category H1."
+      values:
+        2026-10-01:
+          value: 27348
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote betting intermediary (trading room only) licence, category H1"
+    tier_7:
+      description: "Category H2."
+      values:
+        2026-10-01:
+          value: 30965
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote betting intermediary (trading room only) licence, category H2"
+    tier_8:
+      description: "Category I1."
+      values:
+        2026-10-01:
+          value: 37565
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote betting intermediary (trading room only) licence, category I1"
+    tier_9:
+      description: "Category J1."
+      values:
+        2026-10-01:
+          value: 50713
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote betting intermediary (trading room only) licence, category J1"
+application_fee_remote_machine_technical_full:
+  description: "The fee to apply for a remote gaming machine technical (full) operating licence, by the value of gross annual sales the licence would authorise: £1,731 (F1) to £82,185 (H1), from 1 October 2026 (SI 2017/303 Schedule 5, as amended by SI 2026/828). Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Gambling Commission application fee, remote gaming machine technical (full) licence"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Gambling Commission"
+      nations: GB
+      units:
+        input:
+          label: "Applications for a remote gaming machine technical (full) operating licence charged in full"
+          unit: application
+      tiers:
+        measures:
+          size: firm_gc_remote_machine_technical_full_licence_sales
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Gambling Commission application fee, remote gaming machine technical (full) licence in force"
+  tier:
+    size:
+      description: "The application fee category by value of gross annual sales: F1 below £875,000; F2 from £875,000; F3 from £3,000,000; G1 from £10,500,000; G2 from £36,750,000; H1 from £130,000,000."
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: "Gambling Commission application fee, remote gaming machine technical (full) licence tier"
+        reference:
+          - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+            href: https://www.legislation.gov.uk/uksi/2026/828/made
+      brackets:
+        - threshold:
+            2026-10-01: -.inf
+          amount:
+            2026-10-01: 1
+        - threshold:
+            2026-10-01: 875000
+          amount:
+            2026-10-01: 2
+        - threshold:
+            2026-10-01: 3000000
+          amount:
+            2026-10-01: 3
+        - threshold:
+            2026-10-01: 10500000
+          amount:
+            2026-10-01: 4
+        - threshold:
+            2026-10-01: 36750000
+          amount:
+            2026-10-01: 5
+        - threshold:
+            2026-10-01: 130000000
+          amount:
+            2026-10-01: 6
+  amount:
+    tier_1:
+      description: "Category F1."
+      values:
+        2026-10-01:
+          value: 1731
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote gaming machine technical (full) licence, category F1"
+    tier_2:
+      description: "Category F2."
+      values:
+        2026-10-01:
+          value: 4944
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote gaming machine technical (full) licence, category F2"
+    tier_3:
+      description: "Category F3."
+      values:
+        2026-10-01:
+          value: 14126
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote gaming machine technical (full) licence, category F3"
+    tier_4:
+      description: "Category G1."
+      values:
+        2026-10-01:
+          value: 40585
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote gaming machine technical (full) licence, category G1"
+    tier_5:
+      description: "Category G2."
+      values:
+        2026-10-01:
+          value: 60877
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote gaming machine technical (full) licence, category G2"
+    tier_6:
+      description: "Category H1."
+      values:
+        2026-10-01:
+          value: 82185
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote gaming machine technical (full) licence, category H1"
+application_fee_remote_machine_technical_supplier:
+  description: "The fee to apply for a remote gaming machine technical (supplier) operating licence, by the value of gross annual sales the licence would authorise: £1,557 (F1) to £73,966 (H1), from 1 October 2026 (SI 2017/303 Schedule 5, as amended by SI 2026/828). Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Gambling Commission application fee, remote gaming machine technical (supplier) licence"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Gambling Commission"
+      nations: GB
+      units:
+        input:
+          label: "Applications for a remote gaming machine technical (supplier) operating licence charged in full"
+          unit: application
+      tiers:
+        measures:
+          size: firm_gc_remote_machine_technical_supplier_licence_sales
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Gambling Commission application fee, remote gaming machine technical (supplier) licence in force"
+  tier:
+    size:
+      description: "The application fee category by value of gross annual sales: F1 below £875,000; F2 from £875,000; F3 from £3,000,000; G1 from £10,500,000; G2 from £36,750,000; H1 from £130,000,000."
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: "Gambling Commission application fee, remote gaming machine technical (supplier) licence tier"
+        reference:
+          - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+            href: https://www.legislation.gov.uk/uksi/2026/828/made
+      brackets:
+        - threshold:
+            2026-10-01: -.inf
+          amount:
+            2026-10-01: 1
+        - threshold:
+            2026-10-01: 875000
+          amount:
+            2026-10-01: 2
+        - threshold:
+            2026-10-01: 3000000
+          amount:
+            2026-10-01: 3
+        - threshold:
+            2026-10-01: 10500000
+          amount:
+            2026-10-01: 4
+        - threshold:
+            2026-10-01: 36750000
+          amount:
+            2026-10-01: 5
+        - threshold:
+            2026-10-01: 130000000
+          amount:
+            2026-10-01: 6
+  amount:
+    tier_1:
+      description: "Category F1."
+      values:
+        2026-10-01:
+          value: 1557
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote gaming machine technical (supplier) licence, category F1"
+    tier_2:
+      description: "Category F2."
+      values:
+        2026-10-01:
+          value: 4450
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote gaming machine technical (supplier) licence, category F2"
+    tier_3:
+      description: "Category F3."
+      values:
+        2026-10-01:
+          value: 12713
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote gaming machine technical (supplier) licence, category F3"
+    tier_4:
+      description: "Category G1."
+      values:
+        2026-10-01:
+          value: 36526
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote gaming machine technical (supplier) licence, category G1"
+    tier_5:
+      description: "Category G2."
+      values:
+        2026-10-01:
+          value: 54790
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote gaming machine technical (supplier) licence, category G2"
+    tier_6:
+      description: "Category H1."
+      values:
+        2026-10-01:
+          value: 73966
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote gaming machine technical (supplier) licence, category H1"
+application_fee_remote_machine_technical_software:
+  description: "The fee to apply for a remote gaming machine technical (software) operating licence, by the value of gross annual sales the licence would authorise: £779 (F1) to £36,983 (H1), from 1 October 2026 (SI 2017/303 Schedule 5, as amended by SI 2026/828). Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Gambling Commission application fee, remote gaming machine technical (software) licence"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Gambling Commission"
+      nations: GB
+      units:
+        input:
+          label: "Applications for a remote gaming machine technical (software) operating licence charged in full"
+          unit: application
+      tiers:
+        measures:
+          size: firm_gc_remote_machine_technical_software_licence_sales
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Gambling Commission application fee, remote gaming machine technical (software) licence in force"
+  tier:
+    size:
+      description: "The application fee category by value of gross annual sales: F1 below £875,000; F2 from £875,000; F3 from £3,000,000; G1 from £10,500,000; G2 from £36,750,000; H1 from £130,000,000."
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: "Gambling Commission application fee, remote gaming machine technical (software) licence tier"
+        reference:
+          - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+            href: https://www.legislation.gov.uk/uksi/2026/828/made
+      brackets:
+        - threshold:
+            2026-10-01: -.inf
+          amount:
+            2026-10-01: 1
+        - threshold:
+            2026-10-01: 875000
+          amount:
+            2026-10-01: 2
+        - threshold:
+            2026-10-01: 3000000
+          amount:
+            2026-10-01: 3
+        - threshold:
+            2026-10-01: 10500000
+          amount:
+            2026-10-01: 4
+        - threshold:
+            2026-10-01: 36750000
+          amount:
+            2026-10-01: 5
+        - threshold:
+            2026-10-01: 130000000
+          amount:
+            2026-10-01: 6
+  amount:
+    tier_1:
+      description: "Category F1."
+      values:
+        2026-10-01:
+          value: 779
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote gaming machine technical (software) licence, category F1"
+    tier_2:
+      description: "Category F2."
+      values:
+        2026-10-01:
+          value: 2225
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote gaming machine technical (software) licence, category F2"
+    tier_3:
+      description: "Category F3."
+      values:
+        2026-10-01:
+          value: 6357
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote gaming machine technical (software) licence, category F3"
+    tier_4:
+      description: "Category G1."
+      values:
+        2026-10-01:
+          value: 18263
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote gaming machine technical (software) licence, category G1"
+    tier_5:
+      description: "Category G2."
+      values:
+        2026-10-01:
+          value: 27395
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote gaming machine technical (software) licence, category G2"
+    tier_6:
+      description: "Category H1."
+      values:
+        2026-10-01:
+          value: 36983
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote gaming machine technical (software) licence, category H1"
+application_fee_remote_gambling_software:
+  description: "The fee to apply for a remote gambling software operating licence, by the value of gross annual sales the licence would authorise: £7,212 (F1) to £99,446 (H1), from 1 October 2026 (SI 2017/303 Schedule 5, as amended by SI 2026/828). Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Gambling Commission application fee, remote gambling software licence"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Gambling Commission"
+      nations: GB
+      units:
+        input:
+          label: "Applications for a remote gambling software operating licence charged in full"
+          unit: application
+      tiers:
+        measures:
+          size: firm_gc_remote_gambling_software_licence_sales
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Gambling Commission application fee, remote gambling software licence in force"
+  tier:
+    size:
+      description: "The application fee category by value of gross annual sales: F1 below £875,000; F2 from £875,000; F3 from £3,000,000; G1 from £10,500,000; G2 from £36,750,000; H1 from £130,000,000."
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: "Gambling Commission application fee, remote gambling software licence tier"
+        reference:
+          - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+            href: https://www.legislation.gov.uk/uksi/2026/828/made
+      brackets:
+        - threshold:
+            2026-10-01: -.inf
+          amount:
+            2026-10-01: 1
+        - threshold:
+            2026-10-01: 875000
+          amount:
+            2026-10-01: 2
+        - threshold:
+            2026-10-01: 3000000
+          amount:
+            2026-10-01: 3
+        - threshold:
+            2026-10-01: 10500000
+          amount:
+            2026-10-01: 4
+        - threshold:
+            2026-10-01: 36750000
+          amount:
+            2026-10-01: 5
+        - threshold:
+            2026-10-01: 130000000
+          amount:
+            2026-10-01: 6
+  amount:
+    tier_1:
+      description: "Category F1."
+      values:
+        2026-10-01:
+          value: 7212
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote gambling software licence, category F1"
+    tier_2:
+      description: "Category F2."
+      values:
+        2026-10-01:
+          value: 13307
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote gambling software licence, category F2"
+    tier_3:
+      description: "Category F3."
+      values:
+        2026-10-01:
+          value: 24555
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote gambling software licence, category F3"
+    tier_4:
+      description: "Category G1."
+      values:
+        2026-10-01:
+          value: 44198
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote gambling software licence, category G1"
+    tier_5:
+      description: "Category G2."
+      values:
+        2026-10-01:
+          value: 66297
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote gambling software licence, category G2"
+    tier_6:
+      description: "Category H1."
+      values:
+        2026-10-01:
+          value: 99446
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote gambling software licence, category H1"
+application_fee_remote_external_lottery_manager:
+  description: "The fee to apply for a remote external lottery manager operating licence, by the annual proceeds the licence would authorise: £1,758 (F1) to £16,538 (L1), from 1 October 2026 (SI 2017/303 Schedule 5, as amended by SI 2026/828). Some applicants pay a share of this, such as one who holds or applies at the same time for another operating licence (regulations 19 and 25 to 28): enter only applications charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "Gambling Commission application fee, remote external lottery manager licence"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Gambling Commission"
+      nations: GB
+      units:
+        input:
+          label: "Applications for a remote external lottery manager operating licence charged in full"
+          unit: application
+      tiers:
+        measures:
+          size: firm_gc_remote_external_lottery_manager_licence_proceeds
+        combine: lowest
+        upper_inclusive: false
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Gambling Commission application fee, remote external lottery manager licence in force"
+  tier:
+    size:
+      description: "The application fee category by annual proceeds: F1 below £550,000; G1 from £550,000; H1 from £2,500,000; I1 from £5,500,000; J1 from £10,000,000; K1 from £17,500,000; L1 from £35,000,000."
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: "Gambling Commission application fee, remote external lottery manager licence tier"
+        reference:
+          - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+            href: https://www.legislation.gov.uk/uksi/2026/828/made
+      brackets:
+        - threshold:
+            2026-10-01: -.inf
+          amount:
+            2026-10-01: 1
+        - threshold:
+            2026-10-01: 550000
+          amount:
+            2026-10-01: 2
+        - threshold:
+            2026-10-01: 2500000
+          amount:
+            2026-10-01: 3
+        - threshold:
+            2026-10-01: 5500000
+          amount:
+            2026-10-01: 4
+        - threshold:
+            2026-10-01: 10000000
+          amount:
+            2026-10-01: 5
+        - threshold:
+            2026-10-01: 17500000
+          amount:
+            2026-10-01: 6
+        - threshold:
+            2026-10-01: 35000000
+          amount:
+            2026-10-01: 7
+  amount:
+    tier_1:
+      description: "Category F1."
+      values:
+        2026-10-01:
+          value: 1758
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote external lottery manager licence, category F1"
+    tier_2:
+      description: "Category G1."
+      values:
+        2026-10-01:
+          value: 2928
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote external lottery manager licence, category G1"
+    tier_3:
+      description: "Category H1."
+      values:
+        2026-10-01:
+          value: 3383
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote external lottery manager licence, category H1"
+    tier_4:
+      description: "Category I1."
+      values:
+        2026-10-01:
+          value: 4100
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote external lottery manager licence, category I1"
+    tier_5:
+      description: "Category J1."
+      values:
+        2026-10-01:
+          value: 4434
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote external lottery manager licence, category J1"
+    tier_6:
+      description: "Category K1."
+      values:
+        2026-10-01:
+          value: 8683
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote external lottery manager licence, category K1"
+    tier_7:
+      description: "Category L1."
+      values:
+        2026-10-01:
+          value: 16538
+          metadata:
+            reference:
+              - title: "Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 Schedule 5, as amended by SI 2026/828 from 1 October 2026"
+                href: https://www.legislation.gov.uk/uksi/2026/828/made
+      metadata:
+        unit: currency-GBP
+        label: "Gambling Commission application fee, remote external lottery manager licence, category L1"
