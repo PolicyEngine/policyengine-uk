@@ -393,28 +393,14 @@ def test_a_number_of_declaration_periods_shares_out_the_limit():
     assert result[TFC][1::2] == pytest.approx([500, 500, 450, 1_000], abs=0.01)
 
 
-@pytest.mark.parametrize(
-    "entered, top_up, award",
-    [
-        # A year of the top-up, 2,000, beats the award of 1,564.
-        (None, 2_000, 0),
-        ({2026: 4}, 2_000, 0),
-        # One quarter, 500, does not, so the family keeps its Universal Credit.
-        ({2026: 1}, 0, 1_564),
-        # A number for another year says nothing about this one.
-        ({2025: 1}, 2_000, 0),
-    ],
-)
-def test_only_the_quarters_entered_are_weighed_against_universal_credit(
-    entered, top_up, award
-):
-    """A child of 13 on Disability Living Allowance, 10,000 of childcare and a
-    lone parent on 48,000. Childcare Payments Act 2014 s. 11 bars Universal
-    Credit only while an entitlement period runs."""
+def lone_parent(pay, entered, **disability):
+    """The top-up and Universal Credit in 2026-27 of a lone parent in London
+    who claims Universal Credit, with 10,000 of childcare for a child of 13 and
+    the number of quarters entered for each year in ``entered``."""
     people = {
         "parent": {
             "age": {2026: 39},
-            "employment_income": {2026: 48_000},
+            "employment_income": {2026: pay},
             "hours_worked": {2026: 1_900},
             "is_parent": {2026: True},
             "is_claimant_or_partner": {2026: True},
@@ -422,7 +408,7 @@ def test_only_the_quarters_entered_are_weighed_against_universal_credit(
         "child": {
             name: {2026: value}
             for name, value in child(
-                date(2013, 5, 5), 2026, 10_000, dla_sc_category="MIDDLE"
+                date(2013, 5, 5), 2026, 10_000, **disability
             ).items()
         },
     }
@@ -438,6 +424,38 @@ def test_only_the_quarters_entered_are_weighed_against_universal_credit(
             },
         }
     )
-    assert simulation.calculate(TFC, 2026).sum() == pytest.approx(top_up, abs=0.01)
-    paid = simulation.calculate("universal_credit", 2026).sum()
-    assert paid == pytest.approx(award, abs=0.5)
+    return [simulation.calculate(x, 2026).sum() for x in (TFC, "universal_credit")]
+
+
+# Childcare Payments Act 2014 s. 11 is a condition for making a declaration: no
+# Universal Credit in an assessment period that contains the day of the
+# declaration or overlaps the entitlement period. So an award and a top-up can
+# follow each other within a year. The model gives the year to one of them.
+@pytest.mark.parametrize(
+    "entered, top_up, award",
+    [
+        # A year of the top-up, 2,000, beats the award of 1,564.
+        (None, 2_000, 0),
+        ({2026: 4}, 2_000, 0),
+        # One quarter, 500, does not, so the family keeps its Universal Credit.
+        ({2026: 1}, 0, 1_564),
+        # A number for another year says nothing about this one.
+        ({2025: 1}, 2_000, 0),
+    ],
+)
+def test_only_the_quarters_entered_are_weighed_against_universal_credit(
+    entered, top_up, award
+):
+    """A child on Disability Living Allowance and a lone parent on 48,000."""
+    result = lone_parent(48_000, entered, dla_sc_category="MIDDLE")
+    assert result == pytest.approx([top_up, award], abs=0.5)
+
+
+def test_one_quarter_entered_for_a_child_entered_as_disabled():
+    """On 54,000 the award is 1,452.27 with the child entered as disabled. A
+    whole year's top-up, 2,000, would beat it, but the family entered one
+    quarter: 500."""
+    result = lone_parent(
+        54_000, {2026: 1}, dla_sc_category="MIDDLE", is_disabled_for_benefits=True
+    )
+    assert result == pytest.approx([0, 1_452.27], abs=0.01)
