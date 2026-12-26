@@ -1,0 +1,24 @@
+description: >-
+  Weekly hours at the national living wage that set the Universal Credit
+  administrative earnings threshold for one claimant's own earnings. The
+  Secretary of State must not impose a work search requirement on a claimant
+  whose earnings reach it. Before 26 September 2022 the threshold was an
+  amount above a Jobseeker's Allowance personal allowance instead.
+values:
+  2022-09-26: 12
+  2023-01-30: 15
+  2024-05-13: 18
+metadata:
+  unit: hour
+  period: week
+  preserve_calendar_dates: true
+  label: Universal Credit administrative earnings threshold hours (single)
+  reference:
+    - title: The Universal Credit Regulations 2013 reg. 99(6)(a)
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/99
+    - title: The Universal Credit (Administrative Earnings Threshold) (Amendment) Regulations 2022 reg. 2
+      href: https://www.legislation.gov.uk/uksi/2022/886/made
+    - title: The Universal Credit (Administrative Earnings Threshold) (Amendment) Regulations 2023 reg. 2
+      href: https://www.legislation.gov.uk/uksi/2023/7/made
+    - title: The Universal Credit (Administrative Earnings Threshold) (Amendment) (No. 2) Regulations 2024 reg. 2
+      href: https://www.legislation.gov.uk/uksi/2024/536/made

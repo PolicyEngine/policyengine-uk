@@ -19,6 +19,9 @@ reform that states growth in or before the base year (2020, say) moves the
 start: the index is 1 in the reform's first year, as for a series without the
 setting. A reform that starts later, in the first growth year, doesn't.
 
+Private pension income grows from 2020 by the previous year’s RPI growth,
+capped at 5%. The final rise uses the last available RPI rate one year later.
+
 The two `uk_totals` series combine a column's growth with population growth,
 each as its own index has it: no growth up to the year in which that index
 is 1. `uk_totals.consumer_price_index` therefore starts with CPI, in 2009, and
