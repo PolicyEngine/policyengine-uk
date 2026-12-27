@@ -12,7 +12,11 @@ class winter_fuel_payment(Variable):
         "partner have reached 80), once per couple. Anyone else receives the "
         "full amount if no other person in their household is eligible, and "
         "a shared amount otherwise. This is the amount paid, before any "
-        "winter fuel payment charge (winter_fuel_payment_charge)."
+        "winter fuel payment charge (winter_fuel_payment_charge). In 2022-23 "
+        "and 2023-24 the model assumes age-qualified residents qualify, "
+        "subject to the couple rule. If a long hospital stay, prison or a "
+        "care home prevents payment, enter zero for that person and the "
+        "actual awards for everyone else."
     )
     definition_period = YEAR
     unit = GBP
