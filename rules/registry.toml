@@ -801,6 +801,62 @@ reason = "Core has no parameters.current_law(period) yet, so it reads the copy o
 until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
 
 [[include.exception]]
+rule = "core.formulas.dated-parameters"
+path = "policyengine_uk/utils/exact_parts.py"
+function = "_gift_aid_grossed_up"
+finding = "parameters.gov.hmrc.income_tax.rates.uk.rates[0]"
+reason = "It repeats the formula of gift_aid_grossed_up in 64 bits, with the same rate. The parameters it gets are those of the period."
+until = "The two formulas share one function that takes the year's parameters"
+
+[[include.exception]]
+rule = "core.formulas.dated-parameters"
+path = "policyengine_uk/utils/exact_parts.py"
+function = "_state_pension"
+finding = "contrib.abolish_state_pension"
+reason = "It repeats the formula of state_pension in 64 bits, with the same switch. The parameters it gets are those of the period."
+until = "The two formulas share one function that takes the year's parameters"
+
+[[include.exception]]
+rule = "core.formulas.dated-parameters"
+path = "policyengine_uk/utils/exact_parts.py"
+function = "_state_pension"
+finding = "contrib.cec.state_pension_increase"
+reason = "It repeats the formula of state_pension in 64 bits, with the same increase. The parameters it gets are those of the period."
+until = "The two formulas share one function that takes the year's parameters"
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/exact_parts.py"
+function = "_amount_and_size"
+finding = "population.simulation.tax_benefit_system.parameters(period)"
+reason = "It is called with a population, a name and a period, from formulas that differ in their arguments, so it takes the parameters from the simulation."
+until = "Core adds a variable's components without 32-bit rounding"
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/exact_parts.py"
+function = "_listed"
+finding = "system.parameters"
+reason = "A total can name a parameter that lists its parts. It reads that list from the simulation's own system."
+until = "Core adds a variable's components without 32-bit rounding"
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/exact_parts.py"
+function = "_is_part"
+finding = "system.variables.get(name)"
+reason = "It asks for the entity, type and period of each part, to add only parts that Core would add."
+until = "Core adds a variable's components without 32-bit rounding"
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/exact_parts.py"
+function = "_rule"
+finding = "system.get_variable(name)"
+reason = "It asks which variables a total is the sum of. A reform can change that list."
+until = "Core adds a variable's components without 32-bit rounding"
+
+[[include.exception]]
 rule = "core.formulas.current-law"
 path = "policyengine_uk/variables/gov/hmrc/baseline_private_school_vat.py"
 function = "baseline_private_school_vat.formula"
@@ -951,59 +1007,3 @@ function = "_restricted_branch"
 finding = "getattr(simulation, 'baseline', None)"
 reason = "The branch it makes needs a current-law simulation that holds the same households."
 until = "Core has a public branch that holds chosen households, and this read uses it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
-
-[[include.exception]]
-rule = "core.formulas.dated-parameters"
-path = "policyengine_uk/scenarios/uc_reform.py"
-function = "_protected_existing_health_element_monthly"
-finding = "parameter.values_list"
-reason = "It looks for the first year with a protected amount, to say so where an earlier year is asked for."
-until = "The protected amount for a later year is a parameter that Core projects"
-
-[[include.exception]]
-rule = "core.formulas.growth"
-path = "policyengine_uk/scenarios/uc_reform.py"
-function = "_protected_existing_health_element_monthly"
-finding = "previous * (index(f'{year}-{FISCAL_YEAR_SAMPLE_DATE}') / index(f'{year - 1}-{FISCAL_YEAR_SAMPLE_DATE}'))"
-reason = "From 2030-31 the protected amount grows from the year before with the index of the element."
-until = "The protected amount for a later year is a parameter that Core projects"
-
-[[include.exception]]
-rule = "core.formulas.parameters-argument"
-path = "policyengine_uk/scenarios/uc_reform.py"
-function = "_at_rebalancing_amounts"
-finding = "simulation.tax_benefit_system.parameters"
-reason = "It gets the simulation and not the parameters, because the protected amount depends on the simulation's reforms and on earlier years."
-until = "The protected amount for a later year is a parameter that Core projects"
-
-[[include.exception]]
-rule = "core.formulas.parameters-argument"
-path = "policyengine_uk/scenarios/uc_reform.py"
-function = "_protected_amount_parameter"
-finding = "sim.tax_benefit_system.parameters"
-reason = "It returns the dated parameter itself, whose earlier years the protected amount needs."
-until = "The protected amount for a later year is a parameter that Core projects"
-
-[[include.exception]]
-rule = "core.formulas.parameters-argument"
-path = "policyengine_uk/scenarios/uc_reform.py"
-function = "_protected_existing_health_element_monthly"
-finding = "sim.tax_benefit_system.parameters"
-reason = "It compares the index of one year with that of the year before."
-until = "The protected amount for a later year is a parameter that Core projects"
-
-[[include.exception]]
-rule = "core.formulas.parameters-argument"
-path = "policyengine_uk/scenarios/uc_reform.py"
-function = "_standard_allowances_monthly"
-finding = "sim.tax_benefit_system.parameters(str(year))"
-reason = "The floor of section 4 needs the standard allowances of two years."
-until = "The protected amount for a later year is a parameter that Core projects"
-
-[[include.exception]]
-rule = "core.formulas.parameters-argument"
-path = "policyengine_uk/variables/gov/dwp/council_tax_benefit.py"
-function = "_inputs_changed_since_built.drawn_at_another_share"
-finding = "each.tax_benefit_system.parameters(when)"
-reason = "It compares the share of new claimants in the simulation with the share under current law, for each year of an entry."
-until = "Core keeps a stored draw apart from an entry"
