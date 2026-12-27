@@ -76,6 +76,16 @@ def student_parent_in_family(person, period):
     return person("is_parent", period) & grandparents & (unit.min(age) <= age - 15)
 
 
+def may_be_student_child(person, period):
+    # A child at least 15 years younger can be the student's or a sibling.
+    # Without any is_parent entry the ages can't tell, so keep the old proxy.
+    entered = is_supplied_input(
+        person, "is_parent", period, person("is_parent", period)
+    )
+    age = person("age", period)
+    return (person.benunit.min(age) <= age - 15) & (not entered)
+
+
 class maintenance_loan_living_arrangement(Variable):
     value_type = Enum
     possible_values = MaintenanceLoanLivingArrangement
@@ -89,17 +99,18 @@ class maintenance_loan_living_arrangement(Variable):
         "dependent students listed as children in a parent's unit are assumed "
         "at home. Supply is_claimant_or_partner for everyone to distinguish a "
         "lone parent and adult child from partners. Enter is_parent for a student "
-        "caring for a child in the parents' unit. Otherwise the model can treat "
-        "the child as the student's sibling and the student as dependent. "
+        "caring for a child in the parents' unit. Until is_parent is entered for "
+        "somebody, a unit with a child at least 15 years younger than the student "
+        "keeps the older estimate, as the child can be the student's or a sibling. "
         "Enter maintenance_loan_self_supported for three years of prior "
         "self-support. If the family roles are unclear, enter residence "
         "and assessed household income as well. "
         "For students in their own unit, enter LIVING_WITH_PARENTS each year "
         "if the home is rented, the parents are over 35 years older, or the "
         "student has a partner or child. Otherwise the model estimates residence "
-        "from household composition and region. While student earnings count "
-        "towards assessed income, the previous residence proxy still applies "
-        "to earners unless assessed household income is supplied."
+        "from household composition and region. While a dependent student's earnings "
+        "count towards assessed income, the previous residence proxy still applies "
+        "to them unless assessed household income is supplied."
     )
     definition_period = YEAR
 
@@ -134,11 +145,23 @@ class maintenance_loan_living_arrangement(Variable):
         living_with_parents_proxy |= (
             in_higher_education
             & (person("age", period) < independent_age)
-            & (
-                (~is_parent & in_parents_unit(person, period))
-                | student_parent_in_family(person, period)
-            )
+            & ~is_parent
+            & in_parents_unit(person, period)
+            & ~may_be_student_child(person, period)
             & can_use_parent_evidence(person, period)
+        )
+        # Schedule 4 paragraph 2(1)(j) and (k): the parents' income doesn't
+        # count for these students, so neither age nor pay matters here.
+        living_with_parents_proxy |= (
+            in_higher_education
+            & person("maintenance_loan_in_england_system", period)
+            & (
+                student_parent_in_family(person, period)
+                | (
+                    person("maintenance_loan_self_supported", period)
+                    & in_parents_unit(person, period)
+                )
+            )
         )
         away_in_london = region == Region.LONDON
 
