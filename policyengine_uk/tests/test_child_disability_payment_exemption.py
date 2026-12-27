@@ -111,7 +111,9 @@ def test_benefits_by_scheme():
                 ("ENGLAND", "OXFORD", age, (ADP,)),
             ]
         )
-        for area in ("KINGSTON_UPON_THAMES", "NEWHAM", "WESTMINSTER"):
+        # Westminster's summary doesn't give its list, so main's result stays.
+        schemes.append(("ENGLAND", "WESTMINSTER", age, (ADP,)))
+        for area in ("KINGSTON_UPON_THAMES", "NEWHAM"):
             schemes.append(("ENGLAND", area, age, (ADP,) if age == 70 else ()))
     check_awards(2026, schemes)
 
@@ -125,3 +127,16 @@ def test_scottish_awards_by_scheme_year(year, additions):
         year,
         [("SCOTLAND", "CITY_OF_EDINBURGH", age, additions) for age in (40, 70)],
     )
+
+
+@pytest.mark.parametrize("year,additions", [(2021, ()), (2022, ()), (2023, (ADP,))])
+def test_english_pension_age_awards_by_scheme_year(year, additions):
+    # SI 2023/16 regs 1(3) and 6(2)(f): from schemes for 2023-24. The
+    # pension-age scheme applies in every council.
+    areas = ("LEEDS", "MERTON", "OXFORD", "WESTMINSTER", "NEWHAM")
+    check_awards(year, [("ENGLAND", area, 70, additions) for area in areas])
+
+
+@pytest.mark.parametrize("year", [2022, 2023, 2026])
+def test_welsh_awards_by_scheme_year(year):
+    check_awards(year, [("WALES", "CARDIFF", age, ()) for age in (40, 70)])
