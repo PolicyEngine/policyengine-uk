@@ -3,7 +3,34 @@ from policyengine_uk.model_api import *
 
 def has_spare_bedroom(benunit, period):
     # Only an explicit zero rules out a room. The default (-1) is unknown.
-    return benunit.household("housing_benefit_unused_bedrooms", period) != 0
+    spare = benunit.household("housing_benefit_unused_bedrooms", period) != 0
+    if spare.all():
+        return spare
+    # The model treats a looked-after 16- or 17-year-old whom the Leaving Care
+    # Act excludes from benefits as placed. By HB Regs 2006 reg 19(2)(c) they
+    # are not a "young person", so they occupy a bedroom of their own (reg
+    # 13D(3)(b)). The extra bedroom stands in for it.
+    person = benunit.members
+    leaver = benunit.any(
+        person("is_child_or_young_person_placed_with_family", period)
+        & person("is_excluded_from_benefits_under_leaving_care_act", period)
+    )
+    # The applicable amount leaves out the children's amounts (#2825), the
+    # support component, and the disability premium for PIP or DLA entered
+    # without the disability indicator (#3429). Where income is above it, the
+    # award is already too low, and losing the bedroom could take it further
+    # from the law.
+    claimant = person("is_claimant_or_partner", period)
+    awards = add(person, period, ["pip", "dla"]) > 0
+    understated = benunit.any(
+        person("is_child_or_young_person_for_housing_benefit", period)
+        | (claimant & person("esa_includes_support_component", period))
+        | (claimant & awards & ~person("is_disabled_for_benefits", period))
+    )
+    tapered = benunit("housing_benefit_applicable_income", period) > benunit(
+        "housing_benefit_applicable_amount", period
+    )
+    return spare | leaver | (understated & tapered)
 
 
 class housing_benefit_unused_bedrooms(Variable):

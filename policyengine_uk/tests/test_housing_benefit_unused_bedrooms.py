@@ -8,6 +8,7 @@ from policyengine_uk.data import UKSingleYearDataset
 from policyengine_uk.data.economic_assumptions import extend_single_year_dataset
 
 COUNT = "housing_benefit_unused_bedrooms"
+EXEMPTION = "has_other_housing_benefit_shared_rate_exemption"
 
 
 @pytest.mark.parametrize("entry", [None, 0, 1])
@@ -91,3 +92,50 @@ def test_projection_drops_the_previous_bedroom_assessment():
     simulation = Simulation(dataset=projected)
     assert simulation.calculate(COUNT, 2020)[0] == 0
     assert simulation.calculate(COUNT, 2021)[0] == -1
+
+
+@pytest.mark.parametrize("later", [None, False])
+def test_care_leavers_exemption_ends_with_its_year(later):
+    def both(value):
+        return {2024: value, 2025: value}
+
+    exemption = {2024: True}
+    if later is not None:
+        exemption[2025] = later
+    simulation = Simulation(
+        situation={
+            "people": {
+                "care_leaver": {
+                    "age": {2024: 24, 2025: 25},
+                    "is_household_head": both(True),
+                    "housing_benefit_reported": both(1),
+                }
+            },
+            "benunits": {
+                "family": {
+                    "members": ["care_leaver"],
+                    "claims_universal_credit": both(False),
+                    "housing_benefit_shares_accommodation": both(False),
+                    EXEMPTION: exemption,
+                }
+            },
+            "households": {
+                "home": {
+                    "members": ["care_leaver"],
+                    "region": both("SOUTH_EAST"),
+                    "brma": both("MAIDSTONE"),
+                    "tenure_type": both("RENT_PRIVATELY"),
+                    "rent": both(21000),
+                }
+            },
+        }
+    )
+    # The exception for care leavers ends at 25. Maidstone kept its weekly B
+    # and A rates, £172.60 and £102.37, in 2025–26.
+    assert simulation.calculate("housing_benefit", 2024)[0] == pytest.approx(
+        8975.20, abs=0.01
+    )
+    assert simulation.calculate("housing_benefit", 2025)[0] == pytest.approx(
+        5323.24, abs=0.01
+    )
+    assert not simulation.calculate(EXEMPTION, 2025)[0]
