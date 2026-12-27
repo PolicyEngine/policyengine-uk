@@ -20,7 +20,10 @@ class is_on_winter_fuel_payment_relevant_benefit(Variable):
         "qualifying week a member of a couple is "
         "also on one when the other member is (SI 2024/869 reg 2(5); "
         "partner_receipt_counts). A non-dependant's relevant benefit never "
-        "counts for anyone else in the household."
+        "counts for anyone else in the household. Annual receipt stands "
+        "for receipt in the qualifying week. If these differ, enter each "
+        "person's winter_fuel_payment to establish sharing for the "
+        "Pensioner Cost of Living Payment."
     )
     definition_period = YEAR
     reference = (
