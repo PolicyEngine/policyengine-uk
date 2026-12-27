@@ -1,0 +1,99 @@
+# Worked cases for the Health and Safety Executive for Northern Ireland rows of the fee table.
+
+- name: hseni.asbestos_licence_or_renewal, two units in 2027 at 3,236 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hseni__asbestos_licence_or_renewal: [2]
+  output:
+    firm_fee__hseni__asbestos_licence_or_renewal: [6472]
+
+- name: hseni.asbestos_licence_reassessment_or_condition_amendment, two units in 2027 at 741 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hseni__asbestos_licence_reassessment_or_condition_amendment: [2]
+  output:
+    firm_fee__hseni__asbestos_licence_reassessment_or_condition_amendment: [1482]
+
+- name: hseni.asbestos_licence_other_amendment, two units in 2027 at 80 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hseni__asbestos_licence_other_amendment: [2]
+  output:
+    firm_fee__hseni__asbestos_licence_other_amendment: [160]
+
+- name: hseni.explosives_store_up_to_2000kg_licence, two units in 2027 at 402 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hseni__explosives_store_up_to_2000kg_licence: [2]
+  output:
+    firm_fee__hseni__explosives_store_up_to_2000kg_licence: [804]
+
+- name: hseni.explosives_store_up_to_2000kg_renewal, two units in 2027 at 306 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hseni__explosives_store_up_to_2000kg_renewal: [2]
+  output:
+    firm_fee__hseni__explosives_store_up_to_2000kg_renewal: [612]
+
+- name: hseni.explosives_storage_registration, two units in 2027 at 225 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hseni__explosives_storage_registration: [2]
+  output:
+    firm_fee__hseni__explosives_storage_registration: [450]
+
+- name: hseni.explosives_storage_registration_renewal, two units in 2027 at 174 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hseni__explosives_storage_registration_renewal: [2]
+  output:
+    firm_fee__hseni__explosives_storage_registration_renewal: [348]
+
+- name: hseni.explosives_licence_transfer_or_replacement, two units in 2027 at 34 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hseni__explosives_licence_transfer_or_replacement: [2]
+  output:
+    firm_fee__hseni__explosives_licence_transfer_or_replacement: [68]
+
+- name: hseni, one of each industry-check row in force by 30 April 2026 in Northern Ireland goes into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hseni__explosives_store_up_to_2000kg_licence: [1]
+    firm_fee_units__hseni__explosives_store_up_to_2000kg_renewal: [1]
+    firm_fee_units__hseni__explosives_storage_registration: [1]
+    firm_fee_units__hseni__explosives_storage_registration_renewal: [1]
+    firm_fee_units__hseni__explosives_licence_transfer_or_replacement: [1]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1141]
+
+- name: hseni, the industry-check rows read 0 before their first verified amount (2026).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hseni__asbestos_licence_or_renewal: [1]
+    firm_fee_units__hseni__asbestos_licence_reassessment_or_condition_amendment: [1]
+    firm_fee_units__hseni__asbestos_licence_other_amendment: [1]
+  output:
+    firm_fee__hseni__asbestos_licence_or_renewal: [0]
+    firm_fee__hseni__asbestos_licence_reassessment_or_condition_amendment: [0]
+    firm_fee__hseni__asbestos_licence_other_amendment: [0]

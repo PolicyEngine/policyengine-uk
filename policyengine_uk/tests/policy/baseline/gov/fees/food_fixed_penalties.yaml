@@ -120,3 +120,53 @@
     firm_fee__food_fixed_penalties__wales_hygiene_rating_full: [0]
     firm_fee__food_fixed_penalties__wales_hygiene_rating_discounted: [0]
     firm_fee__food_fixed_penalties__northern_ireland_hygiene_rating: [0]
+
+- name: food_fixed_penalties.wales_promotion_full, two units in 2027 at 2,500 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__food_fixed_penalties__wales_promotion_full: [2]
+  output:
+    firm_fee__food_fixed_penalties__wales_promotion_full: [5000]
+
+- name: food_fixed_penalties.wales_promotion_discounted, two units in 2027 at 1,250 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__food_fixed_penalties__wales_promotion_discounted: [2]
+  output:
+    firm_fee__food_fixed_penalties__wales_promotion_discounted: [2500]
+
+- name: food_fixed_penalties.wales_promotion_late, two units in 2027 at 3,750 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__food_fixed_penalties__wales_promotion_late: [2]
+  output:
+    firm_fee__food_fixed_penalties__wales_promotion_late: [7500]
+
+- name: food_fixed_penalties, one of each industry-check row in force by 30 April 2026 in Wales goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__food_fixed_penalties__wales_promotion_full: [1]
+    firm_fee_units__food_fixed_penalties__wales_promotion_discounted: [1]
+    firm_fee_units__food_fixed_penalties__wales_promotion_late: [1]
+  output:
+    firm_penalties_and_awards: [7500]
+
+- name: food_fixed_penalties, the industry-check rows read 0 before their first verified amount (2025).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__food_fixed_penalties__wales_promotion_full: [1]
+    firm_fee_units__food_fixed_penalties__wales_promotion_discounted: [1]
+    firm_fee_units__food_fixed_penalties__wales_promotion_late: [1]
+  output:
+    firm_fee__food_fixed_penalties__wales_promotion_full: [0]
+    firm_fee__food_fixed_penalties__wales_promotion_discounted: [0]
+    firm_fee__food_fixed_penalties__wales_promotion_late: [0]

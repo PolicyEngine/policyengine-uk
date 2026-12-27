@@ -141,3 +141,245 @@
     firm_fee__environmental_fixed_penalties__scotland_fixed_penalty_high_late: [0]
     firm_fee__environmental_fixed_penalties__england_single_use_vapes_full: [0]
     firm_fee__environmental_fixed_penalties__england_single_use_vapes_early: [0]
+
+- name: environmental_fixed_penalties.wales_civil_sanction_full, two units in 2027 at 300 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_civil_sanction_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_civil_sanction_full: [600]
+
+- name: environmental_fixed_penalties.wales_civil_sanction_early, two units in 2027 at 150.0 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_civil_sanction_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_civil_sanction_early: [300.0]
+
+- name: environmental_fixed_penalties.wales_civil_sanction_late, two units in 2027 at 450.0 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_civil_sanction_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_civil_sanction_late: [900.0]
+
+- name: environmental_fixed_penalties.wales_marine_licensing_full, two units in 2027 at 300 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_marine_licensing_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_marine_licensing_full: [600]
+
+- name: environmental_fixed_penalties.wales_marine_licensing_early, two units in 2027 at 150.0 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_marine_licensing_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_marine_licensing_early: [300.0]
+
+- name: environmental_fixed_penalties.wales_marine_licensing_late, two units in 2027 at 450.0 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_marine_licensing_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_marine_licensing_late: [900.0]
+
+- name: environmental_fixed_penalties.wales_workplace_recycling_separation_full, two units in 2027 at 500 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_workplace_recycling_separation_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_workplace_recycling_separation_full: [1000]
+
+- name: environmental_fixed_penalties.wales_workplace_recycling_separation_early, two units in 2027 at 250.0 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_workplace_recycling_separation_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_workplace_recycling_separation_early: [500.0]
+
+- name: environmental_fixed_penalties.wales_workplace_recycling_separation_late, two units in 2027 at 750.0 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_workplace_recycling_separation_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_workplace_recycling_separation_late: [1500.0]
+
+- name: environmental_fixed_penalties.wales_workplace_recycling_other_full, two units in 2027 at 300 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_workplace_recycling_other_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_workplace_recycling_other_full: [600]
+
+- name: environmental_fixed_penalties.wales_workplace_recycling_other_early, two units in 2027 at 150.0 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_workplace_recycling_other_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_workplace_recycling_other_early: [300.0]
+
+- name: environmental_fixed_penalties.wales_workplace_recycling_other_late, two units in 2027 at 450.0 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_workplace_recycling_other_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_workplace_recycling_other_late: [900.0]
+
+- name: environmental_fixed_penalties.wales_food_waste_to_sewer_full, two units in 2027 at 300 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_food_waste_to_sewer_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_food_waste_to_sewer_full: [600]
+
+- name: environmental_fixed_penalties.wales_food_waste_to_sewer_early, two units in 2027 at 150.0 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_food_waste_to_sewer_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_food_waste_to_sewer_early: [300.0]
+
+- name: environmental_fixed_penalties.wales_food_waste_to_sewer_late, two units in 2027 at 450.0 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_food_waste_to_sewer_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_food_waste_to_sewer_late: [900.0]
+
+- name: environmental_fixed_penalties.wales_single_use_plastic_full, two units in 2027 at 200 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_single_use_plastic_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_single_use_plastic_full: [400]
+
+- name: environmental_fixed_penalties.wales_single_use_plastic_early, two units in 2027 at 100.0 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_single_use_plastic_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_single_use_plastic_early: [200.0]
+
+- name: environmental_fixed_penalties.wales_single_use_plastic_late, two units in 2027 at 300.0 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_single_use_plastic_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_single_use_plastic_late: [600.0]
+
+- name: environmental_fixed_penalties.wales_single_use_vapes_full, two units in 2027 at 200 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_single_use_vapes_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_single_use_vapes_full: [400]
+
+- name: environmental_fixed_penalties.wales_single_use_vapes_early, two units in 2027 at 100.0 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_single_use_vapes_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_single_use_vapes_early: [200.0]
+
+- name: environmental_fixed_penalties, one of each industry-check row in force by 30 April 2026 in Wales goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_civil_sanction_full: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_civil_sanction_early: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_civil_sanction_late: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_marine_licensing_full: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_marine_licensing_early: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_marine_licensing_late: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_workplace_recycling_separation_full: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_workplace_recycling_separation_early: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_workplace_recycling_separation_late: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_workplace_recycling_other_full: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_workplace_recycling_other_early: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_workplace_recycling_other_late: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_food_waste_to_sewer_full: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_food_waste_to_sewer_early: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_food_waste_to_sewer_late: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_single_use_plastic_full: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_single_use_plastic_early: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_single_use_plastic_late: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_single_use_vapes_full: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_single_use_vapes_early: [1]
+  output:
+    firm_penalties_and_awards: [6000.0]
+
+- name: environmental_fixed_penalties, the industry-check rows read 0 before their first verified amount (2023).
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__wales_workplace_recycling_separation_full: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_workplace_recycling_separation_early: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_workplace_recycling_separation_late: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_workplace_recycling_other_full: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_workplace_recycling_other_early: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_workplace_recycling_other_late: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_food_waste_to_sewer_full: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_food_waste_to_sewer_early: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_food_waste_to_sewer_late: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_single_use_plastic_full: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_single_use_plastic_early: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_single_use_plastic_late: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_single_use_vapes_full: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_single_use_vapes_early: [1]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_workplace_recycling_separation_full: [0]
+    firm_fee__environmental_fixed_penalties__wales_workplace_recycling_separation_early: [0]
+    firm_fee__environmental_fixed_penalties__wales_workplace_recycling_separation_late: [0]
+    firm_fee__environmental_fixed_penalties__wales_workplace_recycling_other_full: [0]
+    firm_fee__environmental_fixed_penalties__wales_workplace_recycling_other_early: [0]
+    firm_fee__environmental_fixed_penalties__wales_workplace_recycling_other_late: [0]
+    firm_fee__environmental_fixed_penalties__wales_food_waste_to_sewer_full: [0]
+    firm_fee__environmental_fixed_penalties__wales_food_waste_to_sewer_early: [0]
+    firm_fee__environmental_fixed_penalties__wales_food_waste_to_sewer_late: [0]
+    firm_fee__environmental_fixed_penalties__wales_single_use_plastic_full: [0]
+    firm_fee__environmental_fixed_penalties__wales_single_use_plastic_early: [0]
+    firm_fee__environmental_fixed_penalties__wales_single_use_plastic_late: [0]
+    firm_fee__environmental_fixed_penalties__wales_single_use_vapes_full: [0]
+    firm_fee__environmental_fixed_penalties__wales_single_use_vapes_early: [0]

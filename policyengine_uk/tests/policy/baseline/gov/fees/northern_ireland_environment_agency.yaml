@@ -128,3 +128,114 @@
     firm_niea_water_charges_paid: [1000]
   output:
     firm_fee_body__northern_ireland_environment_agency: [1000]
+
+- name: northern_ireland_environment_agency.uk_ets_permit_application_category_a, two units in 2027 at 1,958 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_environment_agency__uk_ets_permit_application_category_a: [2]
+  output:
+    firm_fee__northern_ireland_environment_agency__uk_ets_permit_application_category_a: [3916]
+
+- name: northern_ireland_environment_agency.uk_ets_permit_application_category_b, two units in 2027 at 3,671 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_environment_agency__uk_ets_permit_application_category_b: [2]
+  output:
+    firm_fee__northern_ireland_environment_agency__uk_ets_permit_application_category_b: [7342]
+
+- name: northern_ireland_environment_agency.uk_ets_permit_application_category_c, two units in 2027 at 8,769 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_environment_agency__uk_ets_permit_application_category_c: [2]
+  output:
+    firm_fee__northern_ireland_environment_agency__uk_ets_permit_application_category_c: [17538]
+
+- name: northern_ireland_environment_agency.uk_ets_subsistence_category_a, two units in 2027 at 3,737 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_environment_agency__uk_ets_subsistence_category_a: [2]
+  output:
+    firm_fee__northern_ireland_environment_agency__uk_ets_subsistence_category_a: [7474]
+
+- name: northern_ireland_environment_agency.uk_ets_subsistence_category_b, two units in 2027 at 4,869 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_environment_agency__uk_ets_subsistence_category_b: [2]
+  output:
+    firm_fee__northern_ireland_environment_agency__uk_ets_subsistence_category_b: [9738]
+
+- name: northern_ireland_environment_agency.uk_ets_subsistence_category_c, two units in 2027 at 5,986 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_environment_agency__uk_ets_subsistence_category_c: [2]
+  output:
+    firm_fee__northern_ireland_environment_agency__uk_ets_subsistence_category_c: [11972]
+
+- name: northern_ireland_environment_agency.uk_ets_permit_variation_or_transfer, two units in 2027 at 618 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_environment_agency__uk_ets_permit_variation_or_transfer: [2]
+  output:
+    firm_fee__northern_ireland_environment_agency__uk_ets_permit_variation_or_transfer: [1236]
+
+- name: northern_ireland_environment_agency.uk_ets_permit_surrender_or_revocation, two units in 2027 at 986 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_environment_agency__uk_ets_permit_surrender_or_revocation: [2]
+  output:
+    firm_fee__northern_ireland_environment_agency__uk_ets_permit_surrender_or_revocation: [1972]
+
+- name: northern_ireland_environment_agency, one of each industry-check row in force by 30 April 2026 in Northern Ireland goes into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_environment_agency__uk_ets_permit_application_category_a: [1]
+    firm_fee_units__northern_ireland_environment_agency__uk_ets_permit_application_category_b: [1]
+    firm_fee_units__northern_ireland_environment_agency__uk_ets_permit_application_category_c: [1]
+    firm_fee_units__northern_ireland_environment_agency__uk_ets_subsistence_category_a: [1]
+    firm_fee_units__northern_ireland_environment_agency__uk_ets_subsistence_category_b: [1]
+    firm_fee_units__northern_ireland_environment_agency__uk_ets_subsistence_category_c: [1]
+    firm_fee_units__northern_ireland_environment_agency__uk_ets_permit_variation_or_transfer: [1]
+    firm_fee_units__northern_ireland_environment_agency__uk_ets_permit_surrender_or_revocation: [1]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [30594]
+
+- name: northern_ireland_environment_agency, the industry-check rows read 0 before their first verified amount (2025).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__northern_ireland_environment_agency__uk_ets_permit_application_category_a: [1]
+    firm_fee_units__northern_ireland_environment_agency__uk_ets_permit_application_category_b: [1]
+    firm_fee_units__northern_ireland_environment_agency__uk_ets_permit_application_category_c: [1]
+    firm_fee_units__northern_ireland_environment_agency__uk_ets_subsistence_category_a: [1]
+    firm_fee_units__northern_ireland_environment_agency__uk_ets_subsistence_category_b: [1]
+    firm_fee_units__northern_ireland_environment_agency__uk_ets_subsistence_category_c: [1]
+    firm_fee_units__northern_ireland_environment_agency__uk_ets_permit_variation_or_transfer: [1]
+    firm_fee_units__northern_ireland_environment_agency__uk_ets_permit_surrender_or_revocation: [1]
+  output:
+    firm_fee__northern_ireland_environment_agency__uk_ets_permit_application_category_a: [0]
+    firm_fee__northern_ireland_environment_agency__uk_ets_permit_application_category_b: [0]
+    firm_fee__northern_ireland_environment_agency__uk_ets_permit_application_category_c: [0]
+    firm_fee__northern_ireland_environment_agency__uk_ets_subsistence_category_a: [0]
+    firm_fee__northern_ireland_environment_agency__uk_ets_subsistence_category_b: [0]
+    firm_fee__northern_ireland_environment_agency__uk_ets_subsistence_category_c: [0]
+    firm_fee__northern_ireland_environment_agency__uk_ets_permit_variation_or_transfer: [0]
+    firm_fee__northern_ireland_environment_agency__uk_ets_permit_surrender_or_revocation: [0]

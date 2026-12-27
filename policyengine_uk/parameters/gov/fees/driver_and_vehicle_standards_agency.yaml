@@ -2722,3 +2722,36 @@ msva_out_of_hours:
       reference:
         - title: "GOV.UK, vehicle test costs: motorcycles"
           href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-test-costs-motorcycles
+cbt_certificate_book:
+  description: "Book of 25 compulsory basic training certificates bought from DVSA by an approved training body: £200 a book (GOV.UK). The page cites no regulation and gives no date, so dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "CBT certificate book (25 certificates)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Books of 25 CBT certificates bought"
+          unit: book
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "CBT certificate book (25 certificates) in force"
+  amount:
+    description: "CBT certificate book (25 certificates)."
+    values:
+      2026-12-24:
+        value: 200
+        metadata:
+          reference:
+            - title: "GOV.UK, Order compulsory basic training (CBT) certificates, read 24 December 2026"
+              href: https://www.gov.uk/cbt-certificates
+    metadata:
+      unit: currency-GBP
+      label: "CBT certificate book (25 certificates)"

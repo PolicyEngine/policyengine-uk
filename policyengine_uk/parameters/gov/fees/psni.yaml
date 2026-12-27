@@ -1,0 +1,70 @@
+description: "Fees the Police Service of Northern Ireland charges firms."
+metadata:
+  label: "Police Service of Northern Ireland"
+# Firearms dealer's certificate fees (Firearms (NI) Order 2004 Sch 6), read 24 December 2026.
+firearms_dealer_certificate_grant:
+  description: "Grant of a firearms dealer's certificate, Northern Ireland: £300 (Firearms (NI) Order 2004 Sch 6 para 12). Carried forward, not a forecast."
+  metadata:
+    label: "Firearms dealer's certificate grant, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Firearms dealer's certificates granted"
+          unit: certificate
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-05-13: true
+    metadata:
+      unit: bool
+      label: "Firearms dealer's certificate grant, Northern Ireland in force"
+  amount:
+    description: "Firearms dealer's certificate grant, Northern Ireland."
+    values:
+      2016-05-13:
+        value: 300
+        metadata:
+          reference:
+            - title: "Firearms (Northern Ireland) Order 2004 (SI 2004/702 (NI 3)) Sch 6 paras 12 to 14, as substituted by the Justice Act (Northern Ireland) 2016 from 13 May 2016"
+              href: https://www.legislation.gov.uk/nisi/2004/702/schedule/6
+    metadata:
+      unit: currency-GBP
+      label: "Firearms dealer's certificate grant, Northern Ireland"
+firearms_dealer_certificate_duplicate_or_update:
+  description: "Duplicate or updated firearms dealer's certificate, Northern Ireland: £14 (Sch 6 paras 13 and 14). Carried forward, not a forecast."
+  metadata:
+    label: "Firearms dealer's certificate duplicate or update, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Duplicate or updated firearms dealer's certificates"
+          unit: certificate
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-05-13: true
+    metadata:
+      unit: bool
+      label: "Firearms dealer's certificate duplicate or update, Northern Ireland in force"
+  amount:
+    description: "Firearms dealer's certificate duplicate or update, Northern Ireland."
+    values:
+      2016-05-13:
+        value: 14
+        metadata:
+          reference:
+            - title: "Firearms (Northern Ireland) Order 2004 (SI 2004/702 (NI 3)) Sch 6 paras 12 to 14, as substituted by the Justice Act (Northern Ireland) 2016 from 13 May 2016"
+              href: https://www.legislation.gov.uk/nisi/2004/702/schedule/6
+    metadata:
+      unit: currency-GBP
+      label: "Firearms dealer's certificate duplicate or update, Northern Ireland"

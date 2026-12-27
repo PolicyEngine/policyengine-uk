@@ -1,0 +1,270 @@
+description: "Fees the Health and Safety Executive for Northern Ireland and the explosives licensing authority charge firms."
+metadata:
+  label: "Health and Safety Executive for Northern Ireland"
+# Asbestos licence fees (SR 2012/255 Sch 4) and explosives storage licence and registration
+# fees (SR 2006/425 Sch 4), read 24 December 2026. Not coded: manufacture and larger
+# storage licences, which add an hourly charge.
+asbestos_licence_or_renewal:
+  description: "HSENI licence for work with asbestos, or renewal: £3,236 (SR 2012/255 Sch 4). Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "HSENI licence for work with asbestos, or renewal"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive for Northern Ireland"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Asbestos licence applications and renewals"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "HSENI licence for work with asbestos, or renewal in force"
+  amount:
+    description: "HSENI licence for work with asbestos, or renewal."
+    values:
+      2026-12-24:
+        value: 3236
+        metadata:
+          reference:
+            - title: "Health and Safety (Fees) Regulations (Northern Ireland) 2012 (SR 2012/255) Sch 4, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2012/255/schedules
+    metadata:
+      unit: currency-GBP
+      label: "HSENI licence for work with asbestos, or renewal"
+asbestos_licence_reassessment_or_condition_amendment:
+  description: "HSENI asbestos licence re-assessment of an application, or amendment of a condition or duration: £741 (SR 2012/255 Sch 4). Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "HSENI asbestos licence re-assessment of an application, or amendment of a condition or duration"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive for Northern Ireland"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Asbestos licence re-assessments and amendments of a condition or duration"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "HSENI asbestos licence re-assessment of an application, or amendment of a condition or duration in force"
+  amount:
+    description: "HSENI asbestos licence re-assessment of an application, or amendment of a condition or duration."
+    values:
+      2026-12-24:
+        value: 741
+        metadata:
+          reference:
+            - title: "Health and Safety (Fees) Regulations (Northern Ireland) 2012 (SR 2012/255) Sch 4, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2012/255/schedules
+    metadata:
+      unit: currency-GBP
+      label: "HSENI asbestos licence re-assessment of an application, or amendment of a condition or duration"
+asbestos_licence_other_amendment:
+  description: "HSENI asbestos licence other amendment or replacement: £80 (SR 2012/255 Sch 4). Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "HSENI asbestos licence other amendment or replacement"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive for Northern Ireland"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Other asbestos licence amendments and replacements"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "HSENI asbestos licence other amendment or replacement in force"
+  amount:
+    description: "HSENI asbestos licence other amendment or replacement."
+    values:
+      2026-12-24:
+        value: 80
+        metadata:
+          reference:
+            - title: "Health and Safety (Fees) Regulations (Northern Ireland) 2012 (SR 2012/255) Sch 4, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2012/255/schedules
+    metadata:
+      unit: currency-GBP
+      label: "HSENI asbestos licence other amendment or replacement"
+explosives_store_up_to_2000kg_licence:
+  description: "Licence to store no more than 2,000 kg of explosives, Northern Ireland: £402 (SR 2006/425 Sch 4). Fees for a licence of under five years are pro-rated; that is not modelled. Not coded: manufacture and larger storage licences, which add £125 or £154 an hour worked. Carried forward, not a forecast."
+  metadata:
+    label: "Licence to store no more than 2,000 kg of explosives, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Secretary of State (the licensing authority SR 2006/425 names)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Licences to store up to 2,000 kg of explosives granted"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2009-08-07: true
+    metadata:
+      unit: bool
+      label: "Licence to store no more than 2,000 kg of explosives, Northern Ireland in force"
+  amount:
+    description: "Licence to store no more than 2,000 kg of explosives, Northern Ireland."
+    values:
+      2009-08-07:
+        value: 402
+        metadata:
+          reference:
+            - title: "Manufacture and Storage of Explosives Regulations (Northern Ireland) 2006 (SR 2006/425) Sch 4, as substituted by SR 2009/248 from 7 August 2009"
+              href: https://www.legislation.gov.uk/nisr/2006/425/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Licence to store no more than 2,000 kg of explosives, Northern Ireland"
+explosives_store_up_to_2000kg_renewal:
+  description: "Renewal of a licence to store no more than 2,000 kg of explosives, Northern Ireland: £306 (SR 2006/425 Sch 4). Fees for a licence of under five years are pro-rated; that is not modelled. Not coded: manufacture and larger storage licences, which add £125 or £154 an hour worked. Carried forward, not a forecast."
+  metadata:
+    label: "Renewal of a licence to store no more than 2,000 kg of explosives, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Secretary of State (the licensing authority SR 2006/425 names)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Renewals of licences to store up to 2,000 kg of explosives"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2009-08-07: true
+    metadata:
+      unit: bool
+      label: "Renewal of a licence to store no more than 2,000 kg of explosives, Northern Ireland in force"
+  amount:
+    description: "Renewal of a licence to store no more than 2,000 kg of explosives, Northern Ireland."
+    values:
+      2009-08-07:
+        value: 306
+        metadata:
+          reference:
+            - title: "Manufacture and Storage of Explosives Regulations (Northern Ireland) 2006 (SR 2006/425) Sch 4, as substituted by SR 2009/248 from 7 August 2009"
+              href: https://www.legislation.gov.uk/nisr/2006/425/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Renewal of a licence to store no more than 2,000 kg of explosives, Northern Ireland"
+explosives_storage_registration:
+  description: "Registration for the storage of explosives, Northern Ireland: £225 (SR 2006/425 Sch 4). Fees for a licence of under five years are pro-rated; that is not modelled. Not coded: manufacture and larger storage licences, which add £125 or £154 an hour worked. Carried forward, not a forecast."
+  metadata:
+    label: "Registration for the storage of explosives, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Secretary of State (the licensing authority SR 2006/425 names)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Explosives storage registrations"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2009-08-07: true
+    metadata:
+      unit: bool
+      label: "Registration for the storage of explosives, Northern Ireland in force"
+  amount:
+    description: "Registration for the storage of explosives, Northern Ireland."
+    values:
+      2009-08-07:
+        value: 225
+        metadata:
+          reference:
+            - title: "Manufacture and Storage of Explosives Regulations (Northern Ireland) 2006 (SR 2006/425) Sch 4, as substituted by SR 2009/248 from 7 August 2009"
+              href: https://www.legislation.gov.uk/nisr/2006/425/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Registration for the storage of explosives, Northern Ireland"
+explosives_storage_registration_renewal:
+  description: "Renewal of a registration for the storage of explosives, Northern Ireland: £174 (SR 2006/425 Sch 4). Fees for a licence of under five years are pro-rated; that is not modelled. Not coded: manufacture and larger storage licences, which add £125 or £154 an hour worked. Carried forward, not a forecast."
+  metadata:
+    label: "Renewal of a registration for the storage of explosives, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Secretary of State (the licensing authority SR 2006/425 names)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Explosives storage registration renewals"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2009-08-07: true
+    metadata:
+      unit: bool
+      label: "Renewal of a registration for the storage of explosives, Northern Ireland in force"
+  amount:
+    description: "Renewal of a registration for the storage of explosives, Northern Ireland."
+    values:
+      2009-08-07:
+        value: 174
+        metadata:
+          reference:
+            - title: "Manufacture and Storage of Explosives Regulations (Northern Ireland) 2006 (SR 2006/425) Sch 4, as substituted by SR 2009/248 from 7 August 2009"
+              href: https://www.legislation.gov.uk/nisr/2006/425/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Renewal of a registration for the storage of explosives, Northern Ireland"
+explosives_licence_transfer_or_replacement:
+  description: "Transfer of an explosives licence or registration, or replacement of a lost one, Northern Ireland: £34 (SR 2006/425 Sch 4). Fees for a licence of under five years are pro-rated; that is not modelled. Not coded: manufacture and larger storage licences, which add £125 or £154 an hour worked. Carried forward, not a forecast."
+  metadata:
+    label: "Transfer of an explosives licence or registration, or replacement of a lost one, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Secretary of State (the licensing authority SR 2006/425 names)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Explosives licence or registration transfers and replacements"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2009-08-07: true
+    metadata:
+      unit: bool
+      label: "Transfer of an explosives licence or registration, or replacement of a lost one, Northern Ireland in force"
+  amount:
+    description: "Transfer of an explosives licence or registration, or replacement of a lost one, Northern Ireland."
+    values:
+      2009-08-07:
+        value: 34
+        metadata:
+          reference:
+            - title: "Manufacture and Storage of Explosives Regulations (Northern Ireland) 2006 (SR 2006/425) Sch 4, as substituted by SR 2009/248 from 7 August 2009"
+              href: https://www.legislation.gov.uk/nisr/2006/425/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Transfer of an explosives licence or registration, or replacement of a lost one, Northern Ireland"

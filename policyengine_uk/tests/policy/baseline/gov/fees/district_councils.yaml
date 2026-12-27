@@ -556,3 +556,152 @@
     firm_ni_street_trading_licence_fees_paid: [5000]
   output:
     firm_fee_body__district_councils: [15_000]
+
+- name: district_councils.ni_petroleum_spirit_licence_up_to_2500l, two units in 2027 at 42 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__ni_petroleum_spirit_licence_up_to_2500l: [2]
+  output:
+    firm_fee__district_councils__ni_petroleum_spirit_licence_up_to_2500l: [84]
+
+- name: district_councils.ni_petroleum_spirit_licence_up_to_50000l, two units in 2027 at 58 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__ni_petroleum_spirit_licence_up_to_50000l: [2]
+  output:
+    firm_fee__district_councils__ni_petroleum_spirit_licence_up_to_50000l: [116]
+
+- name: district_councils.ni_petroleum_spirit_licence_over_50000l, two units in 2027 at 120 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__ni_petroleum_spirit_licence_over_50000l: [2]
+  output:
+    firm_fee__district_councils__ni_petroleum_spirit_licence_over_50000l: [240]
+
+- name: district_councils.ni_petroleum_spirit_licence_transfer, two units in 2027 at 8 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__ni_petroleum_spirit_licence_transfer: [2]
+  output:
+    firm_fee__district_councils__ni_petroleum_spirit_licence_transfer: [16]
+
+- name: district_councils.ni_dog_breeding_licence_up_to_10, two units in 2027 at 150 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__ni_dog_breeding_licence_up_to_10: [2]
+  output:
+    firm_fee__district_councils__ni_dog_breeding_licence_up_to_10: [300]
+
+- name: district_councils.ni_dog_breeding_licence_11_to_25, two units in 2027 at 200 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__ni_dog_breeding_licence_11_to_25: [2]
+  output:
+    firm_fee__district_councils__ni_dog_breeding_licence_11_to_25: [400]
+
+- name: district_councils.ni_dog_breeding_licence_26_to_50, two units in 2027 at 250 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__ni_dog_breeding_licence_26_to_50: [2]
+  output:
+    firm_fee__district_councils__ni_dog_breeding_licence_26_to_50: [500]
+
+- name: district_councils.ni_dog_breeding_licence_51_to_100, two units in 2027 at 300 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__ni_dog_breeding_licence_51_to_100: [2]
+  output:
+    firm_fee__district_councils__ni_dog_breeding_licence_51_to_100: [600]
+
+- name: district_councils.ni_dog_breeding_licence_101_to_200, two units in 2027 at 350 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__ni_dog_breeding_licence_101_to_200: [2]
+  output:
+    firm_fee__district_councils__ni_dog_breeding_licence_101_to_200: [700]
+
+- name: district_councils.ni_dog_breeding_licence_over_200_base, two units in 2027 at 350 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__ni_dog_breeding_licence_over_200_base: [2]
+  output:
+    firm_fee__district_councils__ni_dog_breeding_licence_over_200_base: [700]
+
+- name: district_councils.ni_dog_breeding_licence_over_200_per_100, two units in 2027 at 50 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__ni_dog_breeding_licence_over_200_per_100: [2]
+  output:
+    firm_fee__district_councils__ni_dog_breeding_licence_over_200_per_100: [100]
+
+- name: district_councils.ni_society_lottery_registration, two units in 2027 at 35 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__ni_society_lottery_registration: [2]
+  output:
+    firm_fee__district_councils__ni_society_lottery_registration: [70]
+
+- name: district_councils.ni_society_lottery_annual_fee, two units in 2027 at 17.5 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__ni_society_lottery_annual_fee: [2]
+  output:
+    firm_fee__district_councils__ni_society_lottery_annual_fee: [35.0]
+
+- name: district_councils, the industry-check rows read 0 before their first verified amount (2026).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__district_councils__ni_petroleum_spirit_licence_up_to_2500l: [1]
+    firm_fee_units__district_councils__ni_petroleum_spirit_licence_up_to_50000l: [1]
+    firm_fee_units__district_councils__ni_petroleum_spirit_licence_over_50000l: [1]
+    firm_fee_units__district_councils__ni_petroleum_spirit_licence_transfer: [1]
+    firm_fee_units__district_councils__ni_dog_breeding_licence_up_to_10: [1]
+    firm_fee_units__district_councils__ni_dog_breeding_licence_11_to_25: [1]
+    firm_fee_units__district_councils__ni_dog_breeding_licence_26_to_50: [1]
+    firm_fee_units__district_councils__ni_dog_breeding_licence_51_to_100: [1]
+    firm_fee_units__district_councils__ni_dog_breeding_licence_101_to_200: [1]
+    firm_fee_units__district_councils__ni_dog_breeding_licence_over_200_base: [1]
+    firm_fee_units__district_councils__ni_dog_breeding_licence_over_200_per_100: [1]
+    firm_fee_units__district_councils__ni_society_lottery_registration: [1]
+    firm_fee_units__district_councils__ni_society_lottery_annual_fee: [1]
+  output:
+    firm_fee__district_councils__ni_petroleum_spirit_licence_up_to_2500l: [0]
+    firm_fee__district_councils__ni_petroleum_spirit_licence_up_to_50000l: [0]
+    firm_fee__district_councils__ni_petroleum_spirit_licence_over_50000l: [0]
+    firm_fee__district_councils__ni_petroleum_spirit_licence_transfer: [0]
+    firm_fee__district_councils__ni_dog_breeding_licence_up_to_10: [0]
+    firm_fee__district_councils__ni_dog_breeding_licence_11_to_25: [0]
+    firm_fee__district_councils__ni_dog_breeding_licence_26_to_50: [0]
+    firm_fee__district_councils__ni_dog_breeding_licence_51_to_100: [0]
+    firm_fee__district_councils__ni_dog_breeding_licence_101_to_200: [0]
+    firm_fee__district_councils__ni_dog_breeding_licence_over_200_base: [0]
+    firm_fee__district_councils__ni_dog_breeding_licence_over_200_per_100: [0]
+    firm_fee__district_councils__ni_society_lottery_registration: [0]
+    firm_fee__district_councils__ni_society_lottery_annual_fee: [0]

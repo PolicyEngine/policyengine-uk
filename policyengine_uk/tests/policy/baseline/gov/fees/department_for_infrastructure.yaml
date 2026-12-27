@@ -60,3 +60,20 @@
     firm_fee__department_for_infrastructure__goods_vehicle_operator_licence_continuation: [0]
     firm_fee__department_for_infrastructure__goods_vehicle_operator_interim_licence: [0]
     firm_fee__department_for_infrastructure__bus_operator_licence_grant_per_vehicle: [0]
+
+- name: department_for_infrastructure.taxi_operator_licence_application, two units in 2027 at 140 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_infrastructure__taxi_operator_licence_application: [2]
+  output:
+    firm_fee__department_for_infrastructure__taxi_operator_licence_application: [280]
+
+- name: department_for_infrastructure, the industry-check rows read 0 before their first verified amount (2026).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__department_for_infrastructure__taxi_operator_licence_application: [1]
+  output:
+    firm_fee__department_for_infrastructure__taxi_operator_licence_application: [0]

@@ -650,3 +650,36 @@ plant_check_bark_extra:
           href: https://www.legislation.gov.uk/nisr/2019/73/schedule/1/made
         - title: "SR 2019/73, Schedule 3"
           href: https://www.legislation.gov.uk/nisr/2019/73/schedule/3/made
+fish_dealer_licence:
+  description: "DAERA fish dealer's licence (salmon, trout, eels, pike and pollan), for the calendar year: £50.50 (Fisheries Act (Northern Ireland) 1966 ss.113, 114; DAERA page). Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Fish dealer's licence, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Fish dealer's licences held"
+          unit: licence
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Fish dealer's licence, Northern Ireland in force"
+  amount:
+    description: "Fish dealer's licence, Northern Ireland."
+    values:
+      2026-12-24:
+        value: 50.5
+        metadata:
+          reference:
+            - title: "DAERA, Fish dealer's licence, read 24 December 2026"
+              href: https://www.daera-ni.gov.uk/articles/daera-fish-dealers-licence
+    metadata:
+      unit: currency-GBP
+      label: "Fish dealer's licence, Northern Ireland"

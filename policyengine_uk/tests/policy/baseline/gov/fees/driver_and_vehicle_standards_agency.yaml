@@ -1602,3 +1602,19 @@
     firm_fee_units__driver_and_vehicle_standards_agency__msva_out_of_hours: [3]
   output:
     firm_fee__driver_and_vehicle_standards_agency__msva_out_of_hours: [0]
+
+- name: driver_and_vehicle_standards_agency.cbt_certificate_book, two units in 2027 at 200 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__cbt_certificate_book: [2]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__cbt_certificate_book: [400]
+
+- name: driver_and_vehicle_standards_agency, the industry-check rows read 0 before their first verified amount (2026).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__cbt_certificate_book: [1]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__cbt_certificate_book: [0]

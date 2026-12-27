@@ -1,8 +1,9 @@
-description: "Fixed penalties under the waste duty of care."
+description: "Fixed penalties under the waste duty of care and for not producing waste carrier authority."
 metadata:
-  label: "Waste duty of care fixed penalties"
-# Environmental Protection Act 1990 s.34A (England and Wales). Scotland and Northern
-# Ireland are not coded.
+  label: "Waste duty of care and carrier fixed penalties"
+# Environmental Protection Act 1990 s.34A and Control of Pollution (Amendment) Act 1989
+# s.5B (England and Wales); Waste and Contaminated Land (NI) Order 1997 arts 5A and 42B
+# (Northern Ireland). Scotland is not coded.
 england_wales_duty_of_care:
   description: "Fixed penalty for not producing waste duty of care documents, England and Wales: £300 (Environmental Protection Act 1990 s.34A(9)). The enforcement authority may accept a lesser amount paid early (s.34A(11)); that local discount is not modelled. Dated from the day the revised text was read; earlier years read 0."
   metadata:
@@ -36,3 +37,102 @@ england_wales_duty_of_care:
     metadata:
       unit: currency-GBP
       label: "Waste duty of care fixed penalty, England and Wales"
+england_wales_carrier_authority:
+  description: "Fixed penalty for not producing authority to transport controlled waste (waste carrier registration), England and Wales: £300, entered only for notices given to the business; a notice given to an employed driver is the driver's (Control of Pollution (Amendment) Act 1989 s.5B(9)), fully in force from 15 March 2007. The authority may accept a lesser amount paid early (s.5B(11)); that is not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "Waste carrier authority fixed penalty, England and Wales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Waste collection authority or the regulator"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Fixed penalties for not producing waste carrier authority"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2007-03-15: true
+    metadata:
+      unit: bool
+      label: "Waste carrier authority fixed penalty, England and Wales in force"
+  amount:
+    description: "Waste carrier authority fixed penalty, England and Wales."
+    values:
+      2007-03-15:
+        value: 300
+        metadata:
+          reference:
+            - title: "Control of Pollution (Amendment) Act 1989 s.5B, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/1989/14/section/5B
+    metadata:
+      unit: currency-GBP
+      label: "Waste carrier authority fixed penalty, England and Wales"
+northern_ireland_duty_of_care:
+  description: "Fixed penalty for not producing waste duty of care documents, Northern Ireland: £300 (Waste and Contaminated Land (Northern Ireland) Order 1997 (SI 1997/2778 (NI 19)) art 5A(9)), from 11 March 2013; district councils became enforcing authorities on 2 January 2023 (Waste and Contaminated Land (Amendment) Act (NI) 2011 s.5). The enforcing authority may accept a lesser amount paid early (art 5A(11)); that is not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "Waste duty of care fixed penalty, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Department of Agriculture, Environment and Rural Affairs or district council (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Waste duty of care fixed penalty notices, Northern Ireland"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-03-11: true
+    metadata:
+      unit: bool
+      label: "Waste duty of care fixed penalty, Northern Ireland in force"
+  amount:
+    description: "Waste duty of care fixed penalty, Northern Ireland."
+    values:
+      2013-03-11:
+        value: 300
+        metadata:
+          reference:
+            - title: "Waste and Contaminated Land (Northern Ireland) Order 1997 (SI 1997/2778 (NI 19)) art 5A, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/nisi/1997/2778/article/5A
+    metadata:
+      unit: currency-GBP
+      label: "Waste duty of care fixed penalty, Northern Ireland"
+northern_ireland_carrier_authority:
+  description: "Fixed penalty for not producing authority to transport controlled waste, Northern Ireland: £300 payable to the Department, entered only for notices given to the business (Waste and Contaminated Land (Northern Ireland) Order 1997 (SI 1997/2778 (NI 19)) art 42B(9)), from 11 March 2013. A lesser early amount (art 42B(11)) is not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "Waste carrier authority fixed penalty, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Fixed penalties for not producing waste carrier authority, Northern Ireland"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-03-11: true
+    metadata:
+      unit: bool
+      label: "Waste carrier authority fixed penalty, Northern Ireland in force"
+  amount:
+    description: "Waste carrier authority fixed penalty, Northern Ireland."
+    values:
+      2013-03-11:
+        value: 300
+        metadata:
+          reference:
+            - title: "Waste and Contaminated Land (Northern Ireland) Order 1997 (SI 1997/2778 (NI 19)) art 42B, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/nisi/1997/2778/article/42B
+    metadata:
+      unit: currency-GBP
+      label: "Waste carrier authority fixed penalty, Northern Ireland"
