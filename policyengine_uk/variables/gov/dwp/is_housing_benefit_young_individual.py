@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit_unused_bedrooms import (
+    has_spare_bedroom,
+)
 
 
 class is_housing_benefit_young_individual(Variable):
@@ -11,9 +14,10 @@ class is_housing_benefit_young_individual(Variable):
         "need overnight care. Qualifying parents and carers are also "
         "exempt from 4 December 2013 in Great Britain and 20 February 2017 "
         "in Northern Ireland. These dates also apply when the user supplies "
-        "the carer's status. A care leaver (is_care_leaver) under 25, or "
-        "under 22 before 31 May 2021, is exempt too, with no minimum age. "
-        "The model does not apply the exceptions for "
+        "the carer's status. A care leaver under the age limit is exempt too "
+        "(housing_benefit_care_leaver_exception_applies). Use "
+        "has_other_housing_benefit_shared_rate_exemption "
+        "for separately assessed exceptions. The model does not infer them for "
         "a housing association landlord, former hostel "
         "residents, offenders under multi-agency management, and victims of "
         "domestic violence and modern slavery."
@@ -37,17 +41,6 @@ class is_housing_benefit_young_individual(Variable):
             person("is_claimant_or_partner", period)
             & person("meets_lha_overnight_care_condition", period)
         )
-        # Reg 2(1) "young individual" paras (b) to (f) and (i) (Northern
-        # Ireland: SR 2006/405 reg 2(1) paras (b) and (c)): a claimant "who has
-        # not attained the age of 25 years" and has left care by a listed route.
-        care_leaver = benunit.any(
-            person("is_claimant_or_partner", period)
-            & person("is_care_leaver", period)
-            & (
-                person("age", period)
-                < lha.care_leaver_exception.housing_benefit_age_limit
-            )
-        )
         # In Great Britain the exemption began after the extra bedroom.
         # Northern Ireland introduced both together.
         country = benunit.household("country", period)
@@ -60,7 +53,8 @@ class is_housing_benefit_young_individual(Variable):
         return (
             benunit("is_housing_benefit_single_claimant", period)
             & (benunit("eldest_claimant_or_partner_age", period) < threshold)
-            & ~care_leaver
+            & ~benunit("housing_benefit_care_leaver_exception_applies", period)
             & ~requires_overnight_care
-            & ~carer_exempt
+            & ~(carer_exempt & has_spare_bedroom(benunit, period))
+            & ~benunit("has_other_housing_benefit_shared_rate_exemption", period)
         )

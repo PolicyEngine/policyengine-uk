@@ -1,3 +1,64 @@
+## [3.26.3] - 2026-12-27
+
+### Fixed
+
+- Benefits no longer count an ISA or shares that a reform switches off through gov.abolitions. The switch sets the holding to nil. To model closing ISAs, move the balances into savings.
+
+
+## [3.26.2] - 2026-12-27
+
+### Fixed
+
+- Council Tax Reduction reads each scheme's own list of the benefits that end the deduction for other adults in the home. This affects only payments entered as amounts. An amount of Child Disability Payment care ends the deduction only in Scotland, from 2021-22. An amount of Adult Disability Payment daily living ends it in Scotland from 2022-23, under England's pension-age rules from 2023-24 and in the working-age schemes of Merton, Oxford and Westminster from 2022-23, but not in Wales, Kingston upon Thames or Newham. Council Tax Reduction also makes no deduction for another adult who is entered as disregarded for the council tax discount because of severe mental impairment or in a category such as resident carer, except in Westminster's working-age scheme.
+
+
+## [3.26.1] - 2026-12-27
+
+### Fixed
+
+- Childcare Offer for Wales: the income tests now recover pennies lost when adding split income, including PIP, DLA, Child Benefit and salary and bonus sacrifice at the £100,000 cap. Large inputs of £131,072 or more in absolute value can still lose precision.
+
+
+## [3.26.0] - 2026-12-27
+
+### Added
+
+- Added `has_ever_worked`, a person-level flag that is true when the person has a SOC 2020 major group for their main or last job, or is in work in the year.
+- Added `has_mains_gas`, a household variable that is true where the home spends on mains gas and that an input can override. Bottled gas does not count.
+
+### Changed
+
+- Calculate Universal Credit's health element for 2026 to 2032 when a year is read, instead of calculating all seven years whenever a simulation is built. An input, or a reform of the element's amounts, applied after a simulation is built now changes the element, a reform class that replaces the element's formula now applies from 2026 too, and a dataset exported from a simulation no longer holds the model's own element as an input.
+- Documented that Northern Ireland households' energy spending follows the UK energy price indices, with the reasons and the limits of that choice.
+
+### Fixed
+
+- Housing Benefit now uses the reported spare bedroom count before granting foster carers or adopters an extra bedroom, a shared-rate exemption or an overnight care room for a placed child. It assumes a spare bedroom if the count is omitted, even after a count was supplied for an earlier year. A count of zero changes nothing where income above the applicable amount or a non-dependant deduction reduces the award, in specified or temporary accommodation, or for a placed 16- or 17-year-old who is entered as excluded from benefits under the Leaving Care Act. You can report other shared-rate exemptions.
+- Qualifying working-age applicants in Merton, Newham and Kingston upon Thames can now receive one ESA component under their council’s Council Tax Reduction scheme.
+- A care leaver's maintenance loan in England no longer falls with income from 2026/27, including gains of up to £8,376 in London on special support. Enter maintenance_loan_care_leaver to exclude a separate sponsor family. Removing positive income can restore £3,545 of Adult Dependants’ Grant. Removing a loss can cut a 2025 loan by £5,629 and travel grant by £2,297.
+- Work out tax credits by the day, the week and the penny, so that awards at or just above the £26 minimum are paid.
+- Housing Benefit now counts the savings entered for a family (`benunit_reported_capital`) when the home has no land or property to share. A family can enter its whole countable capital, including land and property, in `housing_benefit_reported_capital`. Other families keep their ordinary shares.
+
+
+## [3.25.0] - 2026-12-27
+
+### Added
+
+- Added `rules/registry.toml`, which lists the source checks that pull requests must pass, and a check in the Lint job that fails when one of policyengine-core's shared formula rules has more findings than on the base branch.
+
+### Changed
+
+- policyengine-uk now requires policyengine-core 3.54.0 or later, in place of 3.49.44. It is the first release with both commands that the Lint job runs, `policyengine-core rules` and `policyengine-core check-formulas`.
+
+
+## [3.24.2] - 2026-12-27
+
+### Fixed
+
+- Student loan repayments count only pay that bears Class 1 National Insurance, in whole pounds a month, unless the borrower files a tax return; then the year's repayment is the larger of that and the same rate on total income less pension contributions that get tax relief. The model takes people to file for the reasons that HMRC publishes and the model can see, such as a trade, or rent, tips, savings, dividends or job expenses over HMRC's amounts, or the pension annual allowance charge, and the new input `files_tax_return` adds anyone else. The new input `student_loan_payroll_deductions` takes what the P60s show, for people with two jobs, pay by the week or uneven pay. Each counts for its own tax year only. No repayment is charged on a Plan 2 loan before 2016-17 or on a postgraduate loan before 2019-20, when none was due. Scottish (Plan 4) loans use the Plan 1 threshold before April 2021, as they did.
+- When a borrower answers no to in_plan_2_course_period, set the higher income threshold for Plan 2 student loan interest from each 6 April with its figure for every tax year since 2016-17 and charge RPI alone before 6 April 2016 from the tax year after the one in which a borrower completed or left the course. A yes applies RPI plus 3 points before caps at any income. An unanswered question keeps the previous rate.
+
+
 ## [3.24.1] - 2026-12-26
 
 ### Fixed

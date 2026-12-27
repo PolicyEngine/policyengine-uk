@@ -1,6 +1,7 @@
 # Great Britain and Northern Ireland have the same ages, changed on the same day,
 # so each value cites both. The model samples 30 April, so it reads 22 for 2021
-# and 25 from 2022.
+# and 25 from 2022. The 2021 change left out the Housing Benefit regulations for
+# people over the qualifying age for State Pension Credit, which still say 22.
 description: Ages at which a care leaver is excepted from the shared accommodation rate, in each scheme.
 universal_credit_minimum_age:
   description: Age from which Universal Credit excepts a renter who was a care leaver from the shared accommodation rate.
@@ -36,7 +37,7 @@ universal_credit_age_limit:
       - title: Housing Benefit and Universal Credit (Care Leavers and Homeless) Regulations (Northern Ireland) 2021 (SR 2021/118) regs 1(1) and 3(2)(a)
         href: https://www.legislation.gov.uk/nisr/2021/118/made
 housing_benefit_age_limit:
-  description: Age at which a care leaver stops being left out of Housing Benefit's definition of a young individual. The claimant must be younger than this. There is no minimum age.
+  description: Age at which a care leaver stops being excepted from the shared accommodation rate in working-age Housing Benefit. The claimant or partner must be younger than this. There is no minimum age.
   values:
     2006-03-06: 22
     2021-05-31: 25
@@ -46,6 +47,8 @@ housing_benefit_age_limit:
     reference:
       - title: Housing Benefit Regulations 2006 (SI 2006/213) reg 2(1) ("young individual", paras (b) to (f) and (i))
         href: https://www.legislation.gov.uk/uksi/2006/213/regulation/2
+      - title: Housing Benefit Regulations 2006 (SI 2006/213) reg 13D(2)(a)(ii)
+        href: https://www.legislation.gov.uk/uksi/2006/213/regulation/13D
       - title: Housing Benefit Regulations 2006 (SI 2006/213) reg 2(1) as made
         href: https://www.legislation.gov.uk/uksi/2006/213/regulation/2/made
       - title: Housing Benefit and Universal Credit (Care Leavers and Homeless) (Amendment) Regulations 2021 (SI 2021/546) regs 1 and 2(2)(a)
@@ -54,3 +57,15 @@ housing_benefit_age_limit:
         href: https://www.legislation.gov.uk/nisr/2006/405/regulation/2
       - title: Housing Benefit and Universal Credit (Care Leavers and Homeless) Regulations (Northern Ireland) 2021 (SR 2021/118) regs 1(1) and 2(2)(a)
         href: https://www.legislation.gov.uk/nisr/2021/118/made
+housing_benefit_pension_age_regulations_age_limit:
+  description: Age at which a care leaver stops being excepted from the shared accommodation rate under the pension-age Housing Benefit regulations. The partner must be younger than this. There is no minimum age.
+  values:
+    2008-04-07: 22
+  metadata:
+    label: Pension-age Housing Benefit care leaver exception age limit
+    unit: year
+    reference:
+      - title: Housing Benefit (Persons who have attained the qualifying age for state pension credit) Regulations 2006 (SI 2006/214) reg 13D(2)(a) and (12) ("care leaver")
+        href: https://www.legislation.gov.uk/uksi/2006/214/regulation/13D
+      - title: Housing Benefit (Persons who have attained the qualifying age for state pension credit) Regulations (Northern Ireland) 2006 (SR 2006/406) reg 14D(2)(a) ("care leaver")
+        href: https://www.legislation.gov.uk/nisr/2006/406/regulation/14D

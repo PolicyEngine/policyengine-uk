@@ -12,13 +12,17 @@
 # to 25 on 31 May 2021. The model reads parameters at 30 April, so 2021 uses 22
 # and 2022 onwards uses 25.
 #
+# Each scheme reads its own input: is_uc_care_leaver and
+# is_housing_benefit_care_leaver. The definitions differ.
+#
 # Category A is the shared accommodation rate and B is one bedroom.
 
 - name: A 17-year-old care leaver is below Universal Credit's minimum age but Housing Benefit has none
   period: 2025
   input:
     age: 17
-    is_care_leaver: true
+    is_uc_care_leaver: true
+    is_housing_benefit_care_leaver: true
   output:
     is_lha_shared_accommodation_rate_specified_renter: true
     LHA_category: A
@@ -29,7 +33,8 @@
   period: 2025
   input:
     age: 17
-    is_care_leaver: false
+    is_uc_care_leaver: false
+    is_housing_benefit_care_leaver: false
   output:
     is_lha_shared_accommodation_rate_specified_renter: true
     LHA_category: A
@@ -40,7 +45,8 @@
   period: 2025
   input:
     age: 18
-    is_care_leaver: true
+    is_uc_care_leaver: true
+    is_housing_benefit_care_leaver: true
   output:
     is_lha_shared_accommodation_rate_specified_renter: false
     LHA_category: B
@@ -51,7 +57,8 @@
   period: 2025
   input:
     age: 18
-    is_care_leaver: false
+    is_uc_care_leaver: false
+    is_housing_benefit_care_leaver: false
   output:
     is_lha_shared_accommodation_rate_specified_renter: true
     LHA_category: A
@@ -62,7 +69,8 @@
   period: 2025
   input:
     age: 24
-    is_care_leaver: true
+    is_uc_care_leaver: true
+    is_housing_benefit_care_leaver: true
   output:
     is_lha_shared_accommodation_rate_specified_renter: false
     LHA_category: B
@@ -73,7 +81,8 @@
   period: 2025
   input:
     age: 24
-    is_care_leaver: false
+    is_uc_care_leaver: false
+    is_housing_benefit_care_leaver: false
   output:
     is_lha_shared_accommodation_rate_specified_renter: true
     LHA_category: A
@@ -94,7 +103,8 @@
   period: 2025
   input:
     age: 25
-    is_care_leaver: true
+    is_uc_care_leaver: true
+    is_housing_benefit_care_leaver: true
   output:
     is_lha_shared_accommodation_rate_specified_renter: true
     LHA_category: A
@@ -105,7 +115,8 @@
   period: 2025
   input:
     age: 25
-    is_care_leaver: false
+    is_uc_care_leaver: false
+    is_housing_benefit_care_leaver: false
   output:
     is_lha_shared_accommodation_rate_specified_renter: true
     LHA_category: A
@@ -116,7 +127,8 @@
   period: 2025
   input:
     age: 35
-    is_care_leaver: true
+    is_uc_care_leaver: true
+    is_housing_benefit_care_leaver: true
   output:
     is_lha_shared_accommodation_rate_specified_renter: false
     LHA_category: B
@@ -127,7 +139,8 @@
   period: 2025
   input:
     age: 35
-    is_care_leaver: false
+    is_uc_care_leaver: false
+    is_housing_benefit_care_leaver: false
   output:
     is_lha_shared_accommodation_rate_specified_renter: false
     LHA_category: B
@@ -138,7 +151,8 @@
   period: 2021
   input:
     age: 21
-    is_care_leaver: true
+    is_uc_care_leaver: true
+    is_housing_benefit_care_leaver: true
   output:
     is_lha_shared_accommodation_rate_specified_renter: false
     LHA_category: B
@@ -149,7 +163,8 @@
   period: 2021
   input:
     age: 22
-    is_care_leaver: true
+    is_uc_care_leaver: true
+    is_housing_benefit_care_leaver: true
   output:
     is_lha_shared_accommodation_rate_specified_renter: true
     LHA_category: A
@@ -160,7 +175,8 @@
   period: 2021
   input:
     age: 24
-    is_care_leaver: true
+    is_uc_care_leaver: true
+    is_housing_benefit_care_leaver: true
   output:
     is_lha_shared_accommodation_rate_specified_renter: true
     LHA_category: A
@@ -171,7 +187,8 @@
   period: 2022
   input:
     age: 22
-    is_care_leaver: true
+    is_uc_care_leaver: true
+    is_housing_benefit_care_leaver: true
   output:
     is_lha_shared_accommodation_rate_specified_renter: false
     LHA_category: B
@@ -182,7 +199,8 @@
   period: 2022
   input:
     age: 24
-    is_care_leaver: true
+    is_uc_care_leaver: true
+    is_housing_benefit_care_leaver: true
   output:
     is_lha_shared_accommodation_rate_specified_renter: false
     LHA_category: B
@@ -193,7 +211,8 @@
   period: 2022
   input:
     age: 25
-    is_care_leaver: true
+    is_uc_care_leaver: true
+    is_housing_benefit_care_leaver: true
   output:
     is_lha_shared_accommodation_rate_specified_renter: true
     LHA_category: A
@@ -204,7 +223,8 @@
   period: 2025
   input:
     age: 17
-    is_care_leaver: true
+    is_uc_care_leaver: true
+    is_housing_benefit_care_leaver: true
     country: NORTHERN_IRELAND
   output:
     is_lha_shared_accommodation_rate_specified_renter: true
@@ -216,7 +236,8 @@
   period: 2025
   input:
     age: 18
-    is_care_leaver: true
+    is_uc_care_leaver: true
+    is_housing_benefit_care_leaver: true
     country: NORTHERN_IRELAND
   output:
     is_lha_shared_accommodation_rate_specified_renter: false
@@ -228,7 +249,8 @@
   period: 2025
   input:
     age: 24
-    is_care_leaver: true
+    is_uc_care_leaver: true
+    is_housing_benefit_care_leaver: true
     country: NORTHERN_IRELAND
   output:
     is_lha_shared_accommodation_rate_specified_renter: false
@@ -240,7 +262,8 @@
   period: 2025
   input:
     age: 24
-    is_care_leaver: false
+    is_uc_care_leaver: false
+    is_housing_benefit_care_leaver: false
     country: NORTHERN_IRELAND
   output:
     is_lha_shared_accommodation_rate_specified_renter: true
@@ -252,7 +275,8 @@
   period: 2025
   input:
     age: 25
-    is_care_leaver: true
+    is_uc_care_leaver: true
+    is_housing_benefit_care_leaver: true
     country: NORTHERN_IRELAND
   output:
     is_lha_shared_accommodation_rate_specified_renter: true
@@ -264,7 +288,8 @@
   period: 2021
   input:
     age: 21
-    is_care_leaver: true
+    is_uc_care_leaver: true
+    is_housing_benefit_care_leaver: true
     country: NORTHERN_IRELAND
   output:
     is_lha_shared_accommodation_rate_specified_renter: false
@@ -276,7 +301,8 @@
   period: 2021
   input:
     age: 22
-    is_care_leaver: true
+    is_uc_care_leaver: true
+    is_housing_benefit_care_leaver: true
     country: NORTHERN_IRELAND
   output:
     is_lha_shared_accommodation_rate_specified_renter: true
@@ -288,7 +314,8 @@
   period: 2022
   input:
     age: 22
-    is_care_leaver: true
+    is_uc_care_leaver: true
+    is_housing_benefit_care_leaver: true
     country: NORTHERN_IRELAND
   output:
     is_lha_shared_accommodation_rate_specified_renter: false
@@ -296,20 +323,339 @@
     is_housing_benefit_young_individual: false
     housing_benefit_LHA_category: B
 
-- name: Housing Benefit still pays the shared rate to a care leaver who shares their home
-  # HB Regs 2006 reg 13D(2)(a)(ii): the shared rate also goes to a claimant
-  # entitled to one bedroom without exclusive use of self-contained
-  # accommodation. Being left out of "young individual" doesn't change that.
-  # Universal Credit has no such rule.
+# Sharing a home. HB Regs 2006 reg 13D(2)(a)(ii) gives the shared rate to a
+# claimant entitled to one bedroom without exclusive use of self-contained
+# accommodation, but not where "the circumstances in any of paragraphs (b) to
+# (f) or (i) of the definition of young individual" apply to the claimant or
+# partner "(certain care leavers)". Reg 13D(2)(c) then gives one bedroom.
+# Northern Ireland: SR 2006/405 reg 14D(2)(a)(ii), paragraphs (b) and (c).
+# Universal Credit has no rule for shared homes.
+
+- name: Housing Benefit pays the one-bedroom rate to a care leaver who shares their home
   period: 2025
   input:
     age: 24
-    is_care_leaver: true
+    is_housing_benefit_care_leaver: true
+    is_uc_care_leaver: true
     is_shared_accommodation: true
   output:
+    is_housing_benefit_young_individual: false
     LHA_category: B
+    housing_benefit_LHA_category: B
+
+- name: Housing Benefit pays the shared rate to someone who shares and is not a care leaver
+  period: 2025
+  input:
+    age: 24
+    is_housing_benefit_care_leaver: false
+    is_shared_accommodation: true
+  output:
+    is_housing_benefit_young_individual: true
+    housing_benefit_LHA_category: A
+
+- name: A care leaver aged 25 who shares has reached the age limit
+  period: 2025
+  input:
+    age: 25
+    is_housing_benefit_care_leaver: true
+    is_shared_accommodation: true
+  output:
+    is_housing_benefit_young_individual: true
+    housing_benefit_LHA_category: A
+
+- name: A care leaver aged 35 who shares is not a young individual but has reached the care leaver limit
+  period: 2025
+  input:
+    age: 35
+    is_housing_benefit_care_leaver: true
+    is_shared_accommodation: true
+  output:
     is_housing_benefit_young_individual: false
     housing_benefit_LHA_category: A
+
+- name: A care leaver aged 21 who shares in 2021, when the model's limit is 22
+  period: 2021
+  input:
+    age: 21
+    is_housing_benefit_care_leaver: true
+    is_shared_accommodation: true
+  output:
+    is_housing_benefit_young_individual: false
+    housing_benefit_LHA_category: B
+
+- name: A care leaver aged 22 who shares in 2021, when the model's limit is 22
+  period: 2021
+  input:
+    age: 22
+    is_housing_benefit_care_leaver: true
+    is_shared_accommodation: true
+  output:
+    is_housing_benefit_young_individual: true
+    housing_benefit_LHA_category: A
+
+- name: Northern Ireland - a care leaver aged 24 who shares
+  period: 2025
+  input:
+    age: 24
+    is_housing_benefit_care_leaver: true
+    is_shared_accommodation: true
+    country: NORTHERN_IRELAND
+  output:
+    is_housing_benefit_young_individual: false
+    housing_benefit_LHA_category: B
+
+- name: Northern Ireland - a care leaver aged 25 who shares
+  period: 2025
+  input:
+    age: 25
+    is_housing_benefit_care_leaver: true
+    is_shared_accommodation: true
+    country: NORTHERN_IRELAND
+  output:
+    is_housing_benefit_young_individual: true
+    housing_benefit_LHA_category: A
+
+- name: A couple who share - the partner is a care leaver aged 24
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 40
+        is_claimant_or_partner: true
+        is_housing_benefit_care_leaver: false
+      partner:
+        age: 24
+        is_claimant_or_partner: true
+        is_housing_benefit_care_leaver: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        is_shared_accommodation: true
+  output:
+    housing_benefit_LHA_category: B
+
+- name: A couple who share - the claimant is a care leaver aged 24
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 24
+        is_claimant_or_partner: true
+        is_housing_benefit_care_leaver: true
+      partner:
+        age: 40
+        is_claimant_or_partner: true
+        is_housing_benefit_care_leaver: false
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        is_shared_accommodation: true
+  output:
+    housing_benefit_LHA_category: B
+
+- name: A couple who share - the partner is a care leaver aged 25
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 40
+        is_claimant_or_partner: true
+        is_housing_benefit_care_leaver: false
+      partner:
+        age: 25
+        is_claimant_or_partner: true
+        is_housing_benefit_care_leaver: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        is_shared_accommodation: true
+  output:
+    housing_benefit_LHA_category: A
+
+- name: A couple who share - neither is a care leaver
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 40
+        is_claimant_or_partner: true
+        is_housing_benefit_care_leaver: false
+      partner:
+        age: 24
+        is_claimant_or_partner: true
+        is_housing_benefit_care_leaver: false
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        is_shared_accommodation: true
+  output:
+    housing_benefit_LHA_category: A
+
+- name: A couple who share - the age limit is the care leaver's own
+  # The member who left care is 26. The other is under 25 but has no care history.
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 26
+        is_claimant_or_partner: true
+        is_housing_benefit_care_leaver: true
+      partner:
+        age: 24
+        is_claimant_or_partner: true
+        is_housing_benefit_care_leaver: false
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        is_shared_accommodation: true
+  output:
+    housing_benefit_LHA_category: A
+
+- name: Northern Ireland - a couple who share, the partner a care leaver aged 24
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 40
+        is_claimant_or_partner: true
+        is_housing_benefit_care_leaver: false
+      partner:
+        age: 24
+        is_claimant_or_partner: true
+        is_housing_benefit_care_leaver: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        is_shared_accommodation: true
+        country: NORTHERN_IRELAND
+  output:
+    housing_benefit_LHA_category: B
+
+- name: Pension-age regulations - a couple who share, the partner a care leaver aged 21
+  # SI 2006/214 reg 13D(2)(a)(ii) and (12): a care leaver "has not attained the
+  # age of 22". SI 2021/546 did not change this limit.
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 70
+        is_claimant_or_partner: true
+        is_housing_benefit_care_leaver: false
+      partner:
+        age: 21
+        is_claimant_or_partner: true
+        is_housing_benefit_care_leaver: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+        claims_universal_credit: false
+    households:
+      household:
+        members: [claimant, partner]
+        is_shared_accommodation: true
+  output:
+    housing_benefit_pension_age_regulations_apply: true
+    housing_benefit_LHA_category: B
+
+- name: Pension-age regulations - a couple who share, the partner a care leaver aged 22
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 70
+        is_claimant_or_partner: true
+        is_housing_benefit_care_leaver: false
+      partner:
+        age: 22
+        is_claimant_or_partner: true
+        is_housing_benefit_care_leaver: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+        claims_universal_credit: false
+    households:
+      household:
+        members: [claimant, partner]
+        is_shared_accommodation: true
+  output:
+    housing_benefit_pension_age_regulations_apply: true
+    housing_benefit_LHA_category: A
+
+# One input per scheme. The definitions differ, so an answer for one scheme
+# leaves the other alone.
+
+- name: A care leaver for Housing Benefit only
+  period: 2025
+  input:
+    age: 24
+    is_housing_benefit_care_leaver: true
+  output:
+    is_lha_shared_accommodation_rate_specified_renter: true
+    LHA_category: A
+    is_housing_benefit_young_individual: false
+    housing_benefit_LHA_category: B
+
+- name: A Housing Benefit answer for 2024 doesn't reach Universal Credit in 2025
+  # Core carries an input forward to later years.
+  period: 2025
+  input:
+    age: 24
+    is_housing_benefit_care_leaver:
+      2024: true
+  output:
+    is_housing_benefit_care_leaver: true
+    is_uc_care_leaver: false
+    LHA_category: A
+    housing_benefit_LHA_category: B
+
+- name: A care leaver for Universal Credit only
+  period: 2025
+  input:
+    age: 24
+    is_uc_care_leaver: true
+  output:
+    is_lha_shared_accommodation_rate_specified_renter: false
+    LHA_category: B
+    is_housing_benefit_young_individual: true
+    housing_benefit_LHA_category: A
+
+- name: In 2015 a renter of 20 who meets the birthday test is excepted from Universal Credit's shared rate
+  # Sch 4 para 29(2) before 26 May 2016: "at least 18 but under 22 years old"
+  # and living in section 20 accommodation "on E's 16th birthday".
+  period: 2015
+  input:
+    age: 20
+    is_uc_care_leaver: true
+  output:
+    is_lha_shared_accommodation_rate_specified_renter: false
+    LHA_category: B
+
+- name: In 2015 a renter of 20 who misses the birthday test is not excepted
+  period: 2015
+  input:
+    age: 20
+    is_uc_care_leaver: false
+  output:
+    is_lha_shared_accommodation_rate_specified_renter: true
+    LHA_category: A
 
 - name: A couple aged 24, care leavers, is outside both shared rate rules
   # UC Sch 4 para 28(2) and HB reg 2(1) cover single people only.
@@ -319,11 +665,13 @@
       claimant:
         age: 24
         is_claimant_or_partner: true
-        is_care_leaver: true
+        is_uc_care_leaver: true
+        is_housing_benefit_care_leaver: true
       partner:
         age: 24
         is_claimant_or_partner: true
-        is_care_leaver: true
+        is_uc_care_leaver: true
+        is_housing_benefit_care_leaver: true
     benunits:
       benunit:
         members: [claimant, partner]
@@ -344,11 +692,13 @@
       claimant:
         age: 24
         is_claimant_or_partner: true
-        is_care_leaver: false
+        is_uc_care_leaver: false
+        is_housing_benefit_care_leaver: false
       partner:
         age: 24
         is_claimant_or_partner: true
-        is_care_leaver: false
+        is_uc_care_leaver: false
+        is_housing_benefit_care_leaver: false
     benunits:
       benunit:
         members: [claimant, partner]
@@ -369,7 +719,8 @@
       parent:
         age: 24
         is_claimant_or_partner: true
-        is_care_leaver: true
+        is_uc_care_leaver: true
+        is_housing_benefit_care_leaver: true
       child:
         age: 3
         is_claimant_or_partner: false
@@ -393,7 +744,8 @@
       parent:
         age: 24
         is_claimant_or_partner: true
-        is_care_leaver: false
+        is_uc_care_leaver: false
+        is_housing_benefit_care_leaver: false
       child:
         age: 3
         is_claimant_or_partner: false
@@ -418,12 +770,14 @@
       claimant:
         age: 24
         is_claimant_or_partner: true
-        is_care_leaver: true
+        is_uc_care_leaver: true
+        is_housing_benefit_care_leaver: true
       partner:
         age: 24
         is_claimant_or_partner: true
         uc_is_ineligible_partner: true
-        is_care_leaver: false
+        is_uc_care_leaver: false
+        is_housing_benefit_care_leaver: false
     benunits:
       benunit:
         members: [claimant, partner]
@@ -444,12 +798,14 @@
       claimant:
         age: 24
         is_claimant_or_partner: true
-        is_care_leaver: false
+        is_uc_care_leaver: false
+        is_housing_benefit_care_leaver: false
       partner:
         age: 24
         is_claimant_or_partner: true
         uc_is_ineligible_partner: true
-        is_care_leaver: true
+        is_uc_care_leaver: true
+        is_housing_benefit_care_leaver: true
     benunits:
       benunit:
         members: [claimant, partner]
@@ -470,12 +826,14 @@
       claimant:
         age: 25
         is_claimant_or_partner: true
-        is_care_leaver: true
+        is_uc_care_leaver: true
+        is_housing_benefit_care_leaver: true
       partner:
         age: 24
         is_claimant_or_partner: true
         uc_is_ineligible_partner: true
-        is_care_leaver: true
+        is_uc_care_leaver: true
+        is_housing_benefit_care_leaver: true
     benunits:
       benunit:
         members: [claimant, partner]

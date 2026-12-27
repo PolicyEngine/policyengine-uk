@@ -14,7 +14,7 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
         "as a single person (reg. 3(3)), who is under the shared "
         "accommodation age threshold and not excepted as a care leaver aged 18 "
         "to 24, or to 21 before 31 May 2021 (para 29(2), read from "
-        "is_care_leaver), by a disability benefit "
+        "is_uc_care_leaver), by a disability benefit "
         "(para 29(5); armed forces independence payment counts as attendance "
         "allowance, reg. 2) or as a foster parent or adopter (para 29(9A)); "
         "not responsible for a child or qualifying young person; and with no "
@@ -53,11 +53,13 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
         # UC Sch 4 para 29(2) (Northern Ireland: SR 2016/216 Sch 4 para 28(2)):
         # "E is at least 18 but under 25 years old and was a care leaver
         # (within the meaning of regulation 8) before reaching the age of 18".
+        # Before 26 May 2016 the test was where E lived on their 16th birthday;
+        # the input's documentation asks for that fact in those years.
         care_leaver = p.care_leaver_exception
         age = person("age", period)
         excepted_care_leaver = benunit.any(
             renter
-            & person("is_care_leaver", period)
+            & person("is_uc_care_leaver", period)
             & (age >= care_leaver.universal_credit_minimum_age)
             & (age < care_leaver.universal_credit_age_limit)
         )

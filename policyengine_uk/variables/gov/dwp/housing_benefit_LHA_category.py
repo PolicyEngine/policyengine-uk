@@ -12,8 +12,11 @@ class housing_benefit_LHA_category(Variable):
         "with them (see housing_benefit_has_non_dependant), and to a "
         "claimant entitled to one bedroom who lacks exclusive use of "
         "self-contained accommodation, unless the severe disability premium "
-        "applies. Otherwise the category follows the number of bedrooms in "
-        "the Housing Benefit size criteria, up to four."
+        "applies. A claimant is spared both rules if they or their partner are "
+        "a care leaver under the age limit "
+        "(housing_benefit_care_leaver_exception_applies). Otherwise the "
+        "category follows the number of bedrooms in the Housing Benefit size "
+        "criteria, up to four."
     )
     definition_period = YEAR
     possible_values = LHACategory
@@ -21,6 +24,7 @@ class housing_benefit_LHA_category(Variable):
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/13D",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/13D",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/14D",
         "https://www.legislation.gov.uk/uksi/1997/1984/schedule/3B",
     )
 
@@ -37,11 +41,13 @@ class housing_benefit_LHA_category(Variable):
             & ~severe_disability
         )
         # Reg 13D(2)(a)(ii): entitled to one bedroom but neither condition in
-        # 13D(2)(b) is met.
+        # 13D(2)(b) is met. It spares a claimant who is, or whose partner is, a
+        # care leaver; reg 13D(2)(c) then gives the one-bedroom rate.
         one_bedroom_shared = (
             (rooms == 1)
             & benunit("housing_benefit_shares_accommodation", period)
             & ~severe_disability
+            & ~benunit("housing_benefit_care_leaver_exception_applies", period)
         )
         return select(
             [
