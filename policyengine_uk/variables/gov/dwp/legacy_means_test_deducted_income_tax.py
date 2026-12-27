@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 
 
 class legacy_means_test_deducted_income_tax(Variable):
@@ -14,7 +15,8 @@ class legacy_means_test_deducted_income_tax(Variable):
         "equals the person's income tax "
         "before the winter fuel payment charge, less the tax that the income "
         "the tests treat as capital (rent from property, interest and "
-        "dividends), and the other Step 7 charges, would bear if nobody had "
+        "dividends), the two supplements for carers in Scotland that the tests "
+        "don't count, and the other Step 7 charges, would bear if nobody had "
         "employed earnings or self-employment income "
         "(legacy_means_test_uncounted_income_tax_without_earnings). The tests "
         "disregard tax only on income they take into account (IS Regs 1987 "
@@ -25,8 +27,9 @@ class legacy_means_test_deducted_income_tax(Variable):
         "split one liability, so earnings carry the extra tax they cause, "
         "including what they add on savings, dividends and rent and any Step "
         "7 charge they bring in, as Pension Credit measures the tax on "
-        "earnings. With no earnings and calculated tax this equals "
-        "legacy_means_test_income_tax. With supplied tax the deduction "
+        "earnings. For a person without earnings, add tax on pensions "
+        "and taxable benefits exposed by Gift Aid allowance withdrawal "
+        "(ITA 2007 s. 423). With supplied tax the deduction "
         "keeps that amount less the calculated tax on excluded income. "
         "It is not floored: where one partner's earnings move a Step 7 "
         "charge or the marriage allowance off the other partner, that "
@@ -67,6 +70,24 @@ class legacy_means_test_deducted_income_tax(Variable):
     )
 
     def formula(person, period, parameters):
-        return person("income_tax_before_winter_fuel_payment_charge", period) - person(
+        # The second term below reads this too. Working it out here first keeps
+        # the calculation from nesting one level deeper.
+        person("legacy_means_test_uncounted_benefit_income_tax", period)
+        tax = person("income_tax_before_winter_fuel_payment_charge", period) - person(
             "legacy_means_test_uncounted_income_tax_without_earnings", period
         )
+        charge = person("gift_aid_charge", period)
+        if not (charge > 0).any():
+            return tax
+        earns = (person("employment_income", period) > 0) | (
+            person("self_employment_income", period) > 0
+        )
+        # The tests leave out the two supplements for carers, so not their tax.
+        counted = (
+            person("taxable_pension_income", period)
+            + person("taxable_social_security_income", period)
+        )
+        sheltered = min_(person("personal_allowance", period), max_(0, counted))
+        rate = parameters(period).gov.hmrc.income_tax.rates.uk.rates[0]
+        # SPC reg. 17(10)(a) disregards tax on the counted income only.
+        return tax + where(earns, 0, min_(charge, rate * sheltered))
