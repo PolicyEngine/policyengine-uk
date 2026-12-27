@@ -1,0 +1,69 @@
+# Civil parking penalties in Wales, Scotland and Northern Ireland: flat rows
+# per band and payment stage, in firm_penalties_and_awards.
+
+- name: Case 1, Wales band 2 at each stage.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__parking_wales__band_2_higher_full: [2]
+    firm_fee_units__parking_wales__band_2_lower_discounted: [4]
+    firm_fee_units__parking_wales__band_1_higher_after_charge_certificate: [1]
+  output:
+    # 2 x 70 + 4 x 25 + 1 x 90 = 330.
+    firm_fee_body__parking_wales: [330]
+    firm_penalties_and_awards: [330]
+
+- name: Case 2, Scotland tiers and pavement parking.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__parking_scotland__dpe_higher_tier_discounted: [10]
+    firm_fee_units__parking_scotland__dpe_lower_tier_after_charge_certificate: [1]
+    firm_fee_units__parking_scotland__pavement_full: [1]
+  output:
+    # 10 x 50 + 1 x 120 + 1 x 100 = 720.
+    firm_fee_body__parking_scotland: [720]
+
+- name: Case 3, Northern Ireland before and after the 2012 increase.
+  period: 2011
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__parking_ni__pcn_full: [3]
+    firm_fee_units__parking_ni__pcn_discounted: [2]
+  output:
+    # 3 x 60 + 2 x 30 = 240.
+    firm_fee_body__parking_ni: [240]
+
+- name: Case 4, Northern Ireland from 2012.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__parking_ni__pcn_full: [3]
+    firm_fee_units__parking_ni__pcn_after_charge_certificate: [1]
+  output:
+    # 3 x 90 + 1 x 135 = 405.
+    firm_fee_body__parking_ni: [405]
+    firm_tax: [0]
+
+- name: Case 5, pavement parking before 11 December 2023 gives 0.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__parking_scotland__pavement_full: [1]
+  output:
+    firm_fee_body__parking_scotland: [0]
+
+- name: Case 6, a firm based in England pays the notices it gets in Wales.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__parking_wales__band_2_higher_full: [5]
+  output:
+    # 5 x 70 = 350.
+    firm_fee_body__parking_wales: [350]

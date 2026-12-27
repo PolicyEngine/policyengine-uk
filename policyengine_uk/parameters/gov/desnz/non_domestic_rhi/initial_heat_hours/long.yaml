@@ -1,0 +1,21 @@
+description: The non-domestic Renewable Heat Incentive pays the tier 1 tariff on heat up to installation capacity times this many hours in each period, for solid biomass under 1 MWth with a tariff start date on or after 20 September 2017, and solid biomass of 1 MWth or more with a tariff start date on or after 14 December 2016.
+# Renewable Heat Incentive Scheme Regulations 2018 reg. 63(3)(b) and 63(4). Before 22 May 2018
+# the 2011 Regulations applied; their tiering has not been checked against a
+# source, so earlier years stay 0. The scheme closed to new applications on
+# 31 March 2021; accredited installations are paid for 20 years. No end date
+# is set in the Regulations, so the value continues.
+values:
+  0000-01-01: 0
+  2018-05-22:
+    value: 3066
+    metadata:
+      reference:
+        - title: Renewable Heat Incentive Scheme Regulations 2018 reg. 63
+          href: https://www.legislation.gov.uk/uksi/2018/611/regulation/63
+metadata:
+  unit: hour
+  period: year
+  label: RHI initial heat hours (long)
+  reference:
+    - title: Renewable Heat Incentive Scheme Regulations 2018 reg. 63
+      href: https://www.legislation.gov.uk/uksi/2018/611/regulation/63

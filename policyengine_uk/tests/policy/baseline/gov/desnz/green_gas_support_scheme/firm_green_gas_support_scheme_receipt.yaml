@@ -1,0 +1,82 @@
+# Green Gas Support Scheme: tiered tariff per kWh by tariff guarantee cohort.
+# Tiers: 0-60,000 MWh, 60,000-100,000 MWh, 100,000-250,000 MWh. £ = MWh x
+# 1,000 kWh x £ per kWh (equivalently MWh x 10 x pence per kWh).
+- name: Case 1, no inputs gives 0.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_ggss_biomethane_injected_mwh: [0]
+  output:
+    firm_green_gas_support_scheme_receipt: [0]
+
+- name: Case 2, 2025-26, October 2024 cohort, within tier 1.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_ggss_biomethane_injected_mwh: [50_000]
+    firm_ggss_tariff_guarantee_cohort: [FROM_OCTOBER_2024]
+  output:
+    # 50,000 x 10 x 6.86 = 3,430,000.
+    firm_green_gas_support_scheme_receipt: [3_430_000]
+
+- name: Case 3, 2025-26, October 2024 cohort, across all three tiers and above.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_ggss_biomethane_injected_mwh: [300_000]
+    firm_ggss_tariff_guarantee_cohort: [FROM_OCTOBER_2024]
+  output:
+    # Tier 1: 60,000 x 10 x 6.86 = 4,116,000.
+    # Tier 2: 40,000 x 10 x 4.26 = 1,704,000.
+    # Tier 3: 150,000 x 10 x 3.98 = 5,970,000.
+    # Above 250,000 MWh: nothing. Total 11,790,000.
+    firm_green_gas_support_scheme_receipt: [11_790_000]
+
+- name: Case 4, 2024-25, the boundary - October 2024 cohort reads 0, October 2023 cohort its base tariff.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_ggss_biomethane_injected_mwh: [80_000, 80_000]
+    firm_ggss_tariff_guarantee_cohort: [FROM_OCTOBER_2024, OCTOBER_2023_TO_SEPTEMBER_2024]
+  output:
+    # October 2024 cohort: tariffs start 1 October 2024, after 30 April: 0.
+    # October 2023 cohort: 60,000 x 10 x 6.09 + 20,000 x 10 x 3.90
+    # = 3,654,000 + 780,000 = 4,434,000.
+    firm_green_gas_support_scheme_receipt: [0, 4_434_000]
+
+- name: Case 5, 2026-27 carries the last published tariffs forward.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ggss_biomethane_injected_mwh: [50_000, 50_000]
+    firm_ggss_tariff_guarantee_cohort: [FROM_OCTOBER_2024, OCTOBER_2023_TO_SEPTEMBER_2024]
+  output:
+    # 50,000 x 10 x 6.86 = 3,430,000; 50,000 x 10 x 6.09 = 3,045,000.
+    firm_green_gas_support_scheme_receipt: [3_430_000, 3_045_000]
+
+- name: Case 6, cohorts with no coded tariff give 0.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_ggss_biomethane_injected_mwh: [50_000, 50_000]
+    firm_ggss_tariff_guarantee_cohort: [BEFORE_OCTOBER_2023, NONE]
+  output:
+    firm_green_gas_support_scheme_receipt: [0, 0]
+
+- name: Case 7, 2043-44, after payments end, gives 0.
+  period: 2043
+  absolute_error_margin: 0.01
+  input:
+    firm_ggss_biomethane_injected_mwh: [50_000]
+    firm_ggss_tariff_guarantee_cohort: [FROM_OCTOBER_2024]
+  output:
+    firm_green_gas_support_scheme_receipt: [0]
+
+- name: Case 8, negative injection counts as 0.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_ggss_biomethane_injected_mwh: [-1_000]
+    firm_ggss_tariff_guarantee_cohort: [FROM_OCTOBER_2024]
+  output:
+    firm_green_gas_support_scheme_receipt: [0]

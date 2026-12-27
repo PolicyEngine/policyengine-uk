@@ -1,0 +1,21 @@
+description: The Bus Service Operators Grant program raises the fuel grant by this share for fuel used by vehicles with operational smartcard systems.
+# The guidance gives no start date. It is dated from 1 April 2025, the
+# first year the check at source covers, so earlier years are 0 (not verified). No
+# end date is published, so it is carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2025-04-01:
+    value: 0.08
+    metadata:
+      reference:
+        - title: "Bus Service Operators Grant: guidance for commercial transport operators"
+          href: https://www.gov.uk/government/publications/bus-service-operators-grant-guidance-for-commercial-transport-operators/bus-service-operators-grant-guidance-for-commercial-transport-operators
+metadata:
+  unit: /1
+  period: year
+  label: BSOG smartcard uplift
+  reference:
+    - title: "Bus Service Operators Grant: guidance for commercial transport operators"
+      href: https://www.gov.uk/government/publications/bus-service-operators-grant-guidance-for-commercial-transport-operators/bus-service-operators-grant-guidance-for-commercial-transport-operators
+    - title: Transport Act 2000 s. 154
+      href: https://www.legislation.gov.uk/ukpga/2000/38/section/154

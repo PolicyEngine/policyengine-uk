@@ -1,0 +1,31 @@
+description: Transport Scotland reimburses bus operators this share of the adult single fare for each journey under the National Concessionary Travel Scheme for older and disabled persons program.
+# Rates are set each year. Only 2025-26 and 2026-27 are coded: earlier years
+# are 0 (outside the years this rule covers). No 2027-28 order exists yet
+# (none on legislation.gov.uk at 22 December 2026), so the 2026-27 rate is
+# carried forward, not a forecast.
+# The as-made article 12(2) of SSI 2006/107 says reimbursement "takes account
+# of the adult single fare"; the revised article is not on legislation.gov.uk,
+# so the share-of-fare base is read from the young persons order.
+values:
+  0000-01-01: 0
+  2025-04-01:
+    value: 0.529
+    metadata:
+      reference:
+        - title: National Bus Travel Concession Schemes (Miscellaneous Amendment) (Scotland) Order 2025 art. 2(3), inserting art. 12(2D)(m) of SSI 2006/107
+          href: https://www.legislation.gov.uk/ssi/2025/99/made
+  2026-04-01:
+    value: 0.53
+    metadata:
+      reference:
+        - title: National Bus Travel Concession Schemes (Miscellaneous Amendment) (Scotland) (No. 2) Order 2026 art. 2(3), inserting art. 12(2D)(n) of SSI 2006/107
+          href: https://www.legislation.gov.uk/ssi/2026/159/made
+metadata:
+  unit: /1
+  period: year
+  label: Scottish older and disabled concessionary reimbursement rate
+  reference:
+    - title: National Bus Travel Concession Schemes (Miscellaneous Amendment) (Scotland) Order 2025
+      href: https://www.legislation.gov.uk/ssi/2025/99/made
+    - title: National Bus Travel Concession Schemes (Miscellaneous Amendment) (Scotland) (No. 2) Order 2026
+      href: https://www.legislation.gov.uk/ssi/2026/159/made

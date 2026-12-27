@@ -1,0 +1,32 @@
+description: The Welsh Government pays the Sustainable Farming Scheme stability payment only to farm businesses with eligible land at or below this area.
+# The 2026 scheme description makes it a one-off for businesses joining in
+# 2026; the 27 November 2026 statement makes it available in 2027 to every
+# eligible Universal layer business of 100 ha or less.
+# Scheme years are calendar years, dated 1 January; balance payments start in
+# mid-December, so the 2026 year is paid in 2026-27. The scheme starts with
+# the 2026 scheme year, so earlier years are 0. The 27 November 2026
+# statement keeps the 2026 rates for 2027. No 2028 rates are published, so
+# the 2027 value is carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2026-01-01:
+    value: 100
+    metadata:
+      reference:
+        - title: "Welsh Government, Sustainable Farming Scheme 2026 scheme description"
+          href: https://www.gov.wales/sustainable-farming-scheme-2026-scheme-description-html
+  2027-01-01:
+    value: 100
+    metadata:
+      reference:
+        - title: "Welsh Government, Sustainable Farming Scheme key messages (November 2026), 2026 rates kept for 2027"
+          href: https://www.gov.wales/overview-sustainable-farming-scheme-universal-layer-2027
+metadata:
+  unit: ha
+  period: year
+  label: SFS stability payment hectare limit
+  reference:
+    - title: "Welsh Government, Sustainable Farming Scheme 2026 scheme description"
+      href: https://www.gov.wales/sustainable-farming-scheme-2026-scheme-description-html
+    - title: "Welsh Government, Sustainable Farming Scheme key messages (November 2026), 2026 rates kept for 2027"
+      href: https://www.gov.wales/overview-sustainable-farming-scheme-universal-layer-2027

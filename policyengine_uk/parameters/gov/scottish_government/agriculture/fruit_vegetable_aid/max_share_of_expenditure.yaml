@@ -1,0 +1,24 @@
+description: The Scottish Government limits Fruit and Vegetables Aid Scheme aid to this share of the operational programme expenditure actually incurred.
+# Regulation (EU) No 1308/2013 art. 34(1), Scotland version, as substituted by
+# S.S.I. 2026/41 from 30 January 2026: aid is limited to 50% of expenditure
+# actually incurred, and art. 34(3) (the 60% rate) is omitted. The Scottish
+# Government runs the scheme from the 2026 scheme year. The check at source
+# confirmed the value only from that date, so earlier years stay 0 (not
+# verified, not a finding that no aid was paid).
+values:
+  0000-01-01: 0
+  2026-01-30:
+    value: 0.5
+    metadata:
+      reference:
+        - title: Regulation (EU) No 1308/2013 art. 34(1) (Scotland version, as substituted by S.S.I. 2026/41)
+          href: https://www.legislation.gov.uk/eur/2013/1308/article/34
+metadata:
+  unit: /1
+  period: year
+  label: Fruit and Vegetables Aid Scheme (Scotland) maximum share of expenditure
+  reference:
+    - title: Regulation (EU) No 1308/2013 art. 34 (Scotland version)
+      href: https://www.legislation.gov.uk/eur/2013/1308/article/34
+    - title: Rural Payments and Services, Fruit and Vegetables Aid Scheme
+      href: https://www.ruralpayments.org/topics/all-schemes/fruit-and-vegetables-aid-scheme/

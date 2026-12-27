@@ -1,0 +1,26 @@
+description: Transport Scotland pays this further amount per live kilometre operated by an opted-in operator from April to June 2026 under the Network Support Grant program's fuel uplift.
+# A temporary fuel-cost uplift from 1 April 2026, "currently scheduled to run
+# until 30 June 2026"; no extension was found, so it is 0 from 1 July 2026.
+# Values are read at 30 April, so model year 2026 reads the rate and 2027
+# reads 0; the rule applies it only to live km run in the uplift period.
+values:
+  0000-01-01: 0
+  2026-04-01:
+    value: 0.022
+    metadata:
+      reference:
+        - title: Network Support Grant Uplift | Transport Scotland
+          href: https://www.transport.gov.scot/public-transport/buses/network-support-grant-uplift/
+  2026-07-01:
+    value: 0
+    metadata:
+      reference:
+        - title: Network Support Grant Uplift | Transport Scotland (scheduled to run until 30 June 2026)
+          href: https://www.transport.gov.scot/public-transport/buses/network-support-grant-uplift/
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Network Support Grant universal uplift per live kilometre
+  reference:
+    - title: Network Support Grant Uplift | Transport Scotland
+      href: https://www.transport.gov.scot/public-transport/buses/network-support-grant-uplift/

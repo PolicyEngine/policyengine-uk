@@ -1,0 +1,59 @@
+# Welsh organic maintenance 2026: £375 horticulture, £155 dairy grassland,
+# £76 rotational crops and temporary grass, £60 permanent crops and
+# grassland, £10 upland and specified land, per hectare. Full rate on the
+# first 200 ha, 50% on 200 to 400 ha, 10% above 400 ha, counting the highest
+# paying land first.
+- name: Case 1, no organic land gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_wales_organic_hectares_horticulture: [0]
+  output:
+    firm_wales_organic_maintenance_receipt: [0]
+
+- name: Case 2, under 200 hectares, every rate in full.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_wales_organic_hectares_horticulture: [10]
+    firm_wales_organic_hectares_dairy_grassland: [20]
+    firm_wales_organic_hectares_rotational_crops_and_temporary_grass: [30]
+    firm_wales_organic_hectares_permanent_crops_and_grassland: [40]
+    firm_wales_organic_hectares_upland_and_specified_land: [50]
+  output:
+    # 375 x 10 + 155 x 20 + 76 x 30 + 60 x 40 + 10 x 50
+    # = 3,750 + 3,100 + 2,280 + 2,400 + 500 = 12,030.
+    firm_wales_organic_maintenance_receipt: [12_030]
+
+- name: Case 3, the taper counts the highest paying land first.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_wales_organic_hectares_dairy_grassland: [150]
+    firm_wales_organic_hectares_permanent_crops_and_grassland: [300]
+    firm_wales_organic_hectares_upland_and_specified_land: [100]
+  output:
+    # Dairy grassland (155) first: 150 ha in full = 23,250.
+    # Permanent grassland (60) next, from 150 to 450 ha:
+    #   50 ha in full + 200 ha at 50% + 50 ha at 10% = 50 + 100 + 5 = 155 ha;
+    #   60 x 155 = 9,300.
+    # Upland (10) last, from 450 to 550 ha: 100 x 10% = 10 ha; 10 x 10 = 100.
+    # 23,250 + 9,300 + 100 = 32,650.
+    firm_wales_organic_maintenance_receipt: [32_650]
+
+- name: Case 4, 2027-28 carries the 2026 rates forward, not a forecast.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_wales_organic_hectares_horticulture: [10]
+  output:
+    # 375 x 10 = 3,750.
+    firm_wales_organic_maintenance_receipt: [3_750]
+
+- name: Case 5, 2025-26 has no verified published rates, so not modelled.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_wales_organic_hectares_horticulture: [10]
+  output:
+    firm_wales_organic_maintenance_receipt: [0]

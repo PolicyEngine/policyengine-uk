@@ -1,0 +1,42 @@
+# Air Discount Scheme: the state pays 50% of the core fare on eligible trips.
+- name: Case 1, no eligible fares gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_air_discount_scheme_core_fares: [0]
+  output:
+    firm_air_discount_scheme_income: [0]
+
+- name: Case 2, 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_air_discount_scheme_core_fares: [1_000_000]
+  output:
+    # 0.5 x 1,000,000 = 500,000.
+    firm_air_discount_scheme_income: [500_000]
+
+- name: Case 3, 2025-26, the first verified year.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_air_discount_scheme_core_fares: [1_000_000]
+  output:
+    firm_air_discount_scheme_income: [500_000]
+
+- name: Case 4, year boundary, 2024-25 is not verified.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_air_discount_scheme_core_fares: [1_000_000]
+  output:
+    firm_air_discount_scheme_income: [0]
+
+- name: Case 5, 2027-28 carries the rate forward.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_air_discount_scheme_core_fares: [1_000_000]
+  output:
+    # 0.5 x 1,000,000 = 500,000 (carried forward, not a forecast).
+    firm_air_discount_scheme_income: [500_000]

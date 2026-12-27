@@ -1,0 +1,55 @@
+# Scottish £2 fare cap, 2026-27: journeys x (average normal fare - £2) x
+# 90% (standard), 95% (Orkney and Western Isles) or 98% (Shetland council
+# services).
+- name: Case 1, no journeys gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_scotland_fare_cap_journeys_standard: [0]
+  output:
+    firm_scotland_bus_fare_cap_income: [0]
+
+- name: Case 2, all three groups in 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_scotland_fare_cap_journeys_standard: [10_000]
+    firm_scotland_fare_cap_average_fare_standard: [4.50]
+    firm_scotland_fare_cap_journeys_orkney_western_isles: [1_000]
+    firm_scotland_fare_cap_average_fare_orkney_western_isles: [6]
+    firm_scotland_fare_cap_journeys_shetland_council_services: [500]
+    firm_scotland_fare_cap_average_fare_shetland_council_services: [3]
+  output:
+    # Standard: 10,000 x (4.50 - 2) x 0.90 = 22,500.
+    # Orkney and Western Isles: 1,000 x (6 - 2) x 0.95 = 3,800.
+    # Shetland council: 500 x (3 - 2) x 0.98 = 490.
+    # 22,500 + 3,800 + 490 = 26,790.
+    firm_scotland_bus_fare_cap_income: [26_790]
+
+- name: Case 3, an average fare at or below the cap gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_scotland_fare_cap_journeys_standard: [10_000]
+    firm_scotland_fare_cap_average_fare_standard: [1.80]
+  output:
+    firm_scotland_bus_fare_cap_income: [0]
+
+- name: Case 4, year boundary, 2025-26 has no published rate.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_scotland_fare_cap_journeys_standard: [10_000]
+    firm_scotland_fare_cap_average_fare_standard: [4.50]
+  output:
+    firm_scotland_bus_fare_cap_income: [0]
+
+- name: Case 5, 2027-28 carries the 2026-27 rates forward.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_scotland_fare_cap_journeys_standard: [10_000]
+    firm_scotland_fare_cap_average_fare_standard: [4.50]
+  output:
+    # 10,000 x 2.50 x 0.90 = 22,500 (carried forward, not a forecast).
+    firm_scotland_bus_fare_cap_income: [22_500]

@@ -1,0 +1,39 @@
+# Small Woodland Grant Scheme: 2,925 x (0.8 x first-year ha + 0.2 x
+# fifth-year ha) + 469 x premium ha, rates from the round opened on
+# 23 November 2026 (model year 2027 on).
+- name: Case 1, no hectares gives 0.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_swgs_first_year_hectares: [0]
+  output:
+    firm_ni_small_woodland_grant_receipt: [0]
+
+- name: Case 2, 2027, a first-year planting on agricultural land.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_swgs_first_year_hectares: [5]
+    firm_ni_swgs_premium_hectares: [5]
+  output:
+    # 2,925 x 0.8 x 5 = 11,700; 469 x 5 = 2,345; total 14,045.
+    firm_ni_small_woodland_grant_receipt: [14_045]
+
+- name: Case 3, the fifth-year balance with premium.
+  period: 2031
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_swgs_fifth_year_hectares: [3]
+    firm_ni_swgs_premium_hectares: [3]
+  output:
+    # 2,925 x 0.2 x 3 = 1,755; 469 x 3 = 1,407; total 3,162.
+    firm_ni_small_woodland_grant_receipt: [3_162]
+
+- name: Case 4, 2026, before the round's rates are read.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_swgs_first_year_hectares: [5]
+    firm_ni_swgs_premium_hectares: [5]
+  output:
+    firm_ni_small_woodland_grant_receipt: [0]

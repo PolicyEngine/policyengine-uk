@@ -1,0 +1,35 @@
+description: The Department for Transport takes this amount off the price of an eligible new band 2 car bought by a business end customer under the Electric Car Grant program.
+# The grant opened on 16 July 2025. From 17 July 2026 the end customer must
+# be a named individual: "It is no longer permissible to record a
+# dealership, manufacturer, or business as the end user", so the business
+# grant is 0 from that date (the grant goes on for individuals, who are not
+# firms). The value is day-weighted over the year from 1 April, which
+# assumes the firm's purchases are spread evenly over the year: 2025-26 gets
+# 259/365 of the amount (16 July 2025 to 31 March 2026) and 2026-27 gets
+# 107/365 (1 April to 16 July 2026). Whether the band amounts were the same
+# throughout 2025-26 was not checked.
+values:
+  0000-01-01: 0
+  2025-07-16:
+    value: 1_500
+    metadata:
+      reference:
+        - title: "Zero emission vehicles eligible for a grant: Cars"
+          href: https://www.gov.uk/plug-in-vehicle-grants/cars
+  2026-07-17:
+    value: 0
+    metadata:
+      reference:
+        - title: Using the Electric Car Grant portal (business end users not permitted from 17 July 2026)
+          href: https://www.gov.uk/government/publications/plug-in-vehicle-grant-portal-guidance/using-the-electric-car-grant-portal
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Electric Car Grant for business buyers, band 2
+  fiscal_year_blend: true
+  fiscal_year_start: "04-01"
+  reference:
+    - title: "Zero emission vehicles eligible for a grant: Cars"
+      href: https://www.gov.uk/plug-in-vehicle-grants/cars
+    - title: Using the Electric Car Grant portal
+      href: https://www.gov.uk/government/publications/plug-in-vehicle-grant-portal-guidance/using-the-electric-car-grant-portal

@@ -1,0 +1,88 @@
+# SFS Universal layer: 70 x min(ha, 70) + 2 x max(ha - 70, 0) + 107 x ha
+# + 69 x habitat ha + 62 x woodland ha, less marginal capping (assumed
+# marginal), plus £1,000 if 0 < ha <= 100. 2026 and 2027 scheme years.
+- name: Case 1, no land gives 0 (no stability payment at 0 ha).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_sfs_universal_eligible_hectares: [0]
+  output:
+    firm_welsh_sfs_universal_receipt: [0]
+
+- name: Case 2, 2026, a 50 ha farm below the first capping band.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_sfs_universal_eligible_hectares: [50]
+    firm_sfs_universal_habitat_hectares: [5]
+    firm_sfs_universal_woodland_hectares: [2]
+  output:
+    # Gross: 70 x 50 + 107 x 50 + 69 x 5 + 62 x 2 = 3,500 + 5,350 + 345 + 124
+    # = 9,319. Below £25,000, no capping. Plus stability 1,000 = 10,319.
+    firm_welsh_sfs_universal_receipt: [10_319]
+
+- name: Case 3, 2026, a 200 ha farm in the second capping band, no stability payment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_sfs_universal_eligible_hectares: [200]
+    firm_sfs_universal_habitat_hectares: [20]
+    firm_sfs_universal_woodland_hectares: [10]
+  output:
+    # Whole farm: 70 x 70 + 2 x 130 = 4,900 + 260 = 5,160.
+    # Social value: 107 x 200 = 21,400. Habitat: 69 x 20 = 1,380.
+    # Woodland: 62 x 10 = 620. Gross = 28,560.
+    # Capping: 0.05 x (28,560 - 25,000) = 0.05 x 3,560 = 178.
+    # 28,560 - 178 = 28,382. 200 ha > 100, so no stability payment.
+    firm_welsh_sfs_universal_receipt: [28_382]
+
+- name: Case 4, 2027 at the same rates, a 1,500 ha farm across several bands.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_sfs_universal_eligible_hectares: [1_500]
+  output:
+    # Whole farm: 4,900 + 2 x 1,430 = 7,760. Social value: 107 x 1,500
+    # = 160,500. Gross = 168,260.
+    # Capping: 0.05 x 25,000 + 0.10 x 100,000 + 0.15 x 18,260
+    # = 1,250 + 10,000 + 2,739 = 13,989. 168,260 - 13,989 = 154,271.
+    firm_welsh_sfs_universal_receipt: [154_271]
+
+- name: Case 5, 2026, exactly 100 ha still gets the stability payment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_sfs_universal_eligible_hectares: [100]
+  output:
+    # Whole farm: 4,900 + 2 x 30 = 4,960. Social value: 10,700. Gross 15,660,
+    # no capping. Plus 1,000 = 16,660.
+    firm_welsh_sfs_universal_receipt: [16_660]
+
+- name: Case 6, a payment above £300,000 loses all of the excess.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_sfs_universal_eligible_hectares: [3_000]
+  output:
+    # Whole farm: 4,900 + 2 x 2,930 = 10,760. Social value: 321,000.
+    # Gross = 331,760. Capping: 1,250 + 10,000 + 0.15 x 50,000 (7,500)
+    # + 0.30 x 50,000 (15,000) + 0.55 x 50,000 (27,500) + 1.00 x 31,760
+    # = 93,010. 331,760 - 93,010 = 238,750.
+    firm_welsh_sfs_universal_receipt: [238_750]
+
+- name: Case 7, 2025, before the scheme starts.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_sfs_universal_eligible_hectares: [50]
+  output:
+    firm_welsh_sfs_universal_receipt: [0]
+
+- name: Case 8, 2028 has no published rates, so 2027's carry forward.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_sfs_universal_eligible_hectares: [50]
+  output:
+    # 70 x 50 + 107 x 50 = 3,500 + 5,350 = 8,850, plus 1,000 = 9,850.
+    firm_welsh_sfs_universal_receipt: [9_850]

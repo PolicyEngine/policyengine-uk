@@ -1,0 +1,22 @@
+description: The Office for Zero Emission Vehicles pays at most this amount per eligible new zero-emission van of 2,500kg to 4,250kg gross vehicle weight under the Plug-in Van Grant program.
+# Set from 15 December 2021 ("new rates of £2,500 for small vans and £5,000
+# for large vans", portal guidance update log). No end date or later rate is
+# published, so it is carried forward, not a forecast; 0 before (not in the
+# check at source).
+values:
+  0000-01-01: 0
+  2021-12-15:
+    value: 5000
+    metadata:
+      reference:
+        - title: "Zero emission vehicles eligible for a grant: Vans"
+          href: https://www.gov.uk/plug-in-vehicle-grants/vans
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Plug-in van grant cap, Large van
+  reference:
+    - title: "GOV.UK, Plug-in vehicle grant portal guidance, change history (dates of the 15 December 2021 and 6 January 2026 changes)"
+      href: https://www.gov.uk/government/publications/plug-in-vehicle-grant-portal-guidance
+    - title: "Zero emission vehicles eligible for a grant: Vans"
+      href: https://www.gov.uk/plug-in-vehicle-grants/vans

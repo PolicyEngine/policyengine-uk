@@ -1,0 +1,57 @@
+# Network Charging Compensation: 60% (2024-25, 2025-26) or 90% (from 2026-27)
+# of eligible network charges, for EII certificate holders only.
+- name: Case 1, no inputs gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_eii_certificate_holder: [false]
+  output:
+    firm_network_charging_compensation_receipt: [0]
+
+- name: Case 2, 2025-26 at 60%, with and without a certificate.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_eii_certificate_holder: [true, false]
+    firm_eii_eligible_network_charges: [100_000, 100_000]
+  output:
+    # 0.60 x 100,000 = 60,000; no certificate gives 0.
+    firm_network_charging_compensation_receipt: [60_000, 0]
+
+- name: Case 3, 2026-27 after the rate rises to 90%.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_eii_certificate_holder: [true]
+    firm_eii_eligible_network_charges: [100_000]
+  output:
+    # 0.90 x 100,000 = 90,000.
+    firm_network_charging_compensation_receipt: [90_000]
+
+- name: Case 4, 2024-25, the first scheme year, at 60%.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_eii_certificate_holder: [true]
+    firm_eii_eligible_network_charges: [50_000]
+  output:
+    # 0.60 x 50,000 = 30,000.
+    firm_network_charging_compensation_receipt: [30_000]
+
+- name: Case 5, 2023-24, before the scheme.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_eii_certificate_holder: [true]
+    firm_eii_eligible_network_charges: [50_000]
+  output:
+    firm_network_charging_compensation_receipt: [0]
+
+- name: Case 6, negative charges count as 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_eii_certificate_holder: [true]
+    firm_eii_eligible_network_charges: [-10_000]
+  output:
+    firm_network_charging_compensation_receipt: [0]

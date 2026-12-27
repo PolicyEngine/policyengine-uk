@@ -1,0 +1,30 @@
+description: DAERA pays this amount per hectare of protein crop under the Pilot Protein Crop Scheme.
+# "Currently £330 per hectare" on DAERA's page, which describes the 2026
+# scheme year (397 ha claimed in 2026). The pilot has run since 2021, but the
+# page does not say when the £330 rate started, so it is dated from the 2026
+# scheme year (1 January); earlier years stay 0, as no earlier rate was
+# verified. The pilot is extended to the end of the 2027 scheme year, so the
+# rate is 0 from 2028.
+# Not modelled: the scheme-wide maximum supported area of 1,300 ha; the page
+# does not say how it is applied, and 397 ha were claimed in 2026.
+values:
+  0000-01-01: 0
+  2026-01-01:
+    value: 330
+    metadata:
+      reference:
+        - title: DAERA, SAP Payment Schemes (Pilot Protein Crop Scheme)
+          href: https://www.daera-ni.gov.uk/articles/sap-payment-schemes
+  2028-01-01:
+    value: 0
+    metadata:
+      reference:
+        - title: DAERA, SAP Payment Schemes (pilot extended to the end of the 2027 scheme year)
+          href: https://www.daera-ni.gov.uk/articles/sap-payment-schemes
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Pilot Protein Crop Scheme payment per hectare
+  reference:
+    - title: DAERA, SAP Payment Schemes
+      href: https://www.daera-ni.gov.uk/articles/sap-payment-schemes

@@ -1,0 +1,62 @@
+# GB non-domestic RHI (SI 2018/611 reg. 63): heat up to capacity x 1,314 hours
+# (or 3,066 for newer and large biomass) at the tier 1 tariff, the rest at
+# tier 2. Tariffs are supplied by the firm.
+- name: Case 1, no inputs gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_rhi_eligible_heat_kwh: [0]
+  output:
+    firm_non_domestic_rhi_receipt: [0]
+
+- name: Case 2, 1,314 and 3,066 hours on a 100 kWth installation.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_rhi_eligible_heat_kwh: [400_000, 400_000]
+    firm_rhi_installation_capacity_kwth: [100, 100]
+    firm_rhi_tier_1_tariff: [0.05, 0.05]
+    firm_rhi_tier_2_tariff: [0.02, 0.02]
+    firm_rhi_long_initial_heat_hours: [false, true]
+  output:
+    # 1,314 hours: initial 131,400 kWh x 0.05 = 6,570; 268,600 x 0.02 = 5,372; 11,942.
+    # 3,066 hours: initial 306,600 x 0.05 = 15,330; 93,400 x 0.02 = 1,868; 17,198.
+    firm_non_domestic_rhi_receipt: [11_942, 17_198]
+    firm_exchequer_support_received: [11_942, 17_198]
+    firm_levy_funded_support_received: [0, 0]
+
+- name: Case 3, heat below the initial heat is all tier 1.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_rhi_eligible_heat_kwh: [100_000]
+    firm_rhi_installation_capacity_kwth: [100]
+    firm_rhi_tier_1_tariff: [0.05]
+    firm_rhi_tier_2_tariff: [0.02]
+  output:
+    # 100,000 < 131,400, so 100,000 x 0.05 = 5,000.
+    firm_non_domestic_rhi_receipt: [5_000]
+
+- name: Case 4, an untiered installation (tier 2 tariff 0) is paid all at tier 1.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_rhi_eligible_heat_kwh: [400_000]
+    firm_rhi_installation_capacity_kwth: [100]
+    firm_rhi_tier_1_tariff: [0.03]
+  output:
+    # 400,000 x 0.03 = 12,000.
+    firm_non_domestic_rhi_receipt: [12_000]
+
+- name: Case 5, a supplied amount replaces the computed one.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_rhi_eligible_heat_kwh: [400_000]
+    firm_rhi_installation_capacity_kwth: [100]
+    firm_rhi_tier_1_tariff: [0.05]
+    firm_rhi_tier_2_tariff: [0.02]
+    firm_non_domestic_rhi_receipt_supplied: [9_000]
+  output:
+    firm_non_domestic_rhi_receipt: [9_000]
+    firm_tax: [0]

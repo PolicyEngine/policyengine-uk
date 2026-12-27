@@ -1,0 +1,88 @@
+description: The Welsh Government pays the Sustainable Farming Scheme whole farm payment at these rates per eligible hectare, the first rate on the first band of hectares.
+# £70 per eligible hectare for the first 70 ha and £2 per hectare above
+# 70 ha, on eligible land including apportioned common land.
+# Scheme years are calendar years, dated 1 January; balance payments start in
+# mid-December, so the 2026 year is paid in 2026-27. The scheme starts with
+# the 2026 scheme year, so earlier years are 0. The 27 November 2026
+# statement keeps the 2026 rates for 2027. No 2028 rates are published, so
+# the 2027 value is carried forward, not a forecast.
+brackets:
+  - threshold:
+      metadata:
+        unit: ha
+      values:
+        0000-01-01: 0
+        2026-01-01:
+          value: 0
+          metadata:
+            reference:
+              - title: "Welsh Government, Sustainable Farming Scheme 2026 scheme description"
+                href: https://www.gov.wales/sustainable-farming-scheme-2026-scheme-description-html
+        2027-01-01:
+          value: 0
+          metadata:
+            reference:
+              - title: "Welsh Government, Sustainable Farming Scheme key messages (November 2026), 2026 rates kept for 2027"
+                href: https://www.gov.wales/overview-sustainable-farming-scheme-universal-layer-2027
+    rate:
+      metadata:
+        unit: currency-GBP
+      values:
+        0000-01-01: 0
+        2026-01-01:
+          value: 70
+          metadata:
+            reference:
+              - title: "Welsh Government, Sustainable Farming Scheme 2026 scheme description"
+                href: https://www.gov.wales/sustainable-farming-scheme-2026-scheme-description-html
+        2027-01-01:
+          value: 70
+          metadata:
+            reference:
+              - title: "Welsh Government, Sustainable Farming Scheme key messages (November 2026), 2026 rates kept for 2027"
+                href: https://www.gov.wales/overview-sustainable-farming-scheme-universal-layer-2027
+  - threshold:
+      metadata:
+        unit: ha
+      values:
+        0000-01-01: 0
+        2026-01-01:
+          value: 70
+          metadata:
+            reference:
+              - title: "Welsh Government, Sustainable Farming Scheme 2026 scheme description"
+                href: https://www.gov.wales/sustainable-farming-scheme-2026-scheme-description-html
+        2027-01-01:
+          value: 70
+          metadata:
+            reference:
+              - title: "Welsh Government, Sustainable Farming Scheme key messages (November 2026), 2026 rates kept for 2027"
+                href: https://www.gov.wales/overview-sustainable-farming-scheme-universal-layer-2027
+    rate:
+      metadata:
+        unit: currency-GBP
+      values:
+        0000-01-01: 0
+        2026-01-01:
+          value: 2
+          metadata:
+            reference:
+              - title: "Welsh Government, Sustainable Farming Scheme 2026 scheme description"
+                href: https://www.gov.wales/sustainable-farming-scheme-2026-scheme-description-html
+        2027-01-01:
+          value: 2
+          metadata:
+            reference:
+              - title: "Welsh Government, Sustainable Farming Scheme key messages (November 2026), 2026 rates kept for 2027"
+                href: https://www.gov.wales/overview-sustainable-farming-scheme-universal-layer-2027
+metadata:
+  type: marginal_rate
+  threshold_unit: ha
+  rate_unit: currency-GBP
+  period: year
+  label: SFS Universal layer whole farm payment per hectare
+  reference:
+    - title: "Welsh Government, Sustainable Farming Scheme 2026 scheme description"
+      href: https://www.gov.wales/sustainable-farming-scheme-2026-scheme-description-html
+    - title: "Welsh Government, Sustainable Farming Scheme key messages (November 2026), 2026 rates kept for 2027"
+      href: https://www.gov.wales/overview-sustainable-farming-scheme-universal-layer-2027

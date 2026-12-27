@@ -1,0 +1,47 @@
+# Woodland Creation Planning Grant: £1,500 at Stage 1, then £150 per hectare
+# less the £1,500 (at least £500) at Stage 2, capped at £30,500 a project,
+# for a woodland of at least 5 hectares.
+- name: Case 1, no woodland gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_woodland_creation_planning_grant_hectares: [0]
+  output:
+    firm_woodland_creation_planning_grant_receipt: [0]
+
+- name: Case 2, the Stage 2 minimum, a middle case and the cap.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_woodland_creation_planning_grant_hectares: [5, 40, 250]
+  output:
+    # 5 ha: Stage 2 = max(150 x 5 - 1,500, 500) = max(-750, 500) = 500;
+    #   1,500 + 500 = 2,000.
+    # 40 ha: Stage 2 = 150 x 40 - 1,500 = 4,500; 1,500 + 4,500 = 6,000.
+    # 250 ha: 1,500 + (37,500 - 1,500) = 37,500, capped at 30,500.
+    firm_woodland_creation_planning_grant_receipt: [2_000, 6_000, 30_500]
+
+- name: Case 3, below the 5 hectare minimum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_woodland_creation_planning_grant_hectares: [4.9]
+  output:
+    firm_woodland_creation_planning_grant_receipt: [0]
+
+- name: Case 4, 2024-25, the first year the December 2023 rates are read.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_woodland_creation_planning_grant_hectares: [40]
+  output:
+    # 1,500 + (150 x 40 - 1,500) = 6,000.
+    firm_woodland_creation_planning_grant_receipt: [6_000]
+
+- name: Case 5, 2023-24 has no published rates, so not modelled.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_woodland_creation_planning_grant_hectares: [40]
+  output:
+    firm_woodland_creation_planning_grant_receipt: [0]

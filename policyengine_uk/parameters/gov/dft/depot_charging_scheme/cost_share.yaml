@@ -1,0 +1,22 @@
+description: The Office for Zero Emission Vehicles pays this share of approved chargepoint and civil works costs at a depot under the Depot Charging Scheme program.
+# The window that opened on 11 November 2026 funds projects implemented in
+# 2027-28 at 60% of approved cost. Values are read at 30 April, so model year
+# 2026 reads 0 and 2027 (2027-28) reads 60%. Earlier windows have no verified
+# rate (a press release says "up to 70%" without naming a window, so it is
+# not coded), hence 0 before. Later windows' rates are not yet published, so
+# the 60% is carried forward, not a forecast; DfT expects rates to fall.
+values:
+  0000-01-01: 0
+  2026-11-11:
+    value: 0.6
+    metadata:
+      reference:
+        - title: Depot Charging Scheme - Find a grant
+          href: https://www.find-government-grants.service.gov.uk/grants/depot-charging-scheme-1
+metadata:
+  unit: /1
+  period: year
+  label: Depot Charging Scheme cost share
+  reference:
+    - title: Depot Charging Scheme - Find a grant
+      href: https://www.find-government-grants.service.gov.uk/grants/depot-charging-scheme-1

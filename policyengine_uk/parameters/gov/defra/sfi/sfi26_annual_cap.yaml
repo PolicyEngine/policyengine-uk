@@ -1,0 +1,21 @@
+description: The Rural Payments Agency caps the value of an SFI26 agreement at this amount per agreement year under the Sustainable Farming Incentive program.
+# £100,000 per agreement year, with one SFI26 agreement per single business
+# identifier; the application service refuses applications above it. SFI26
+# agreements start in 2026, so the cap is 0 before then, which keeps any
+# SFI26 value out of those years (SFI26 did not exist). The scheme rules give
+# no end date, so later years carry the 2026 cap forward, not a forecast.
+values:
+  0000-01-01: 0
+  2026-01-01:
+    value: 100_000
+    metadata:
+      reference:
+        - title: Defra and RPA, SFI26 scheme rules and guidance
+          href: https://www.gov.uk/government/publications/sustainable-farming-incentive-2026-sfi26/sfi26-scheme-rules-and-guidance
+metadata:
+  unit: currency-GBP
+  period: year
+  label: SFI26 cap per agreement year
+  reference:
+    - title: Defra and RPA, SFI26 scheme rules and guidance
+      href: https://www.gov.uk/government/publications/sustainable-farming-incentive-2026-sfi26/sfi26-scheme-rules-and-guidance

@@ -1,0 +1,62 @@
+# Delinked payments: the reference amount less 76% (2025) or 98% (2026, 2027)
+# of the part up to £30,000 and 100% of the part above it.
+- name: Case 1, no reference amount gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_delinked_payment_reference_amount: [0]
+  output:
+    firm_delinked_payment_receipt: [0]
+
+- name: Case 2, 2025-26 below and above the band threshold.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_delinked_payment_reference_amount: [20_000, 50_000]
+  output:
+    # 20,000 - 0.76 x 20,000 = 20,000 - 15,200 = 4,800.
+    # 50,000 - (0.76 x 30,000 + 1.00 x 20,000) = 50,000 - 42,800 = 7,200.
+    firm_delinked_payment_receipt: [4_800, 7_200]
+
+- name: Case 3, 2026-27 after the rate rises to 98%.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_delinked_payment_reference_amount: [20_000, 50_000]
+  output:
+    # 20,000 - 0.98 x 20,000 = 400.
+    # 50,000 - (0.98 x 30,000 + 1.00 x 20,000) = 50,000 - 49,400 = 600.
+    firm_delinked_payment_receipt: [400, 600]
+
+- name: Case 4, 2027-28, the last scheme year.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_delinked_payment_reference_amount: [30_000]
+  output:
+    # 30,000 - 0.98 x 30,000 = 600.
+    firm_delinked_payment_receipt: [600]
+
+- name: Case 5, 2028-29, after the scheme ends.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_delinked_payment_reference_amount: [30_000]
+  output:
+    firm_delinked_payment_receipt: [0]
+
+- name: Case 6, 2024-25 has no published reductions, so not modelled.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_delinked_payment_reference_amount: [30_000]
+  output:
+    firm_delinked_payment_receipt: [0]
+
+- name: Case 7, a negative reference amount counts as 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_delinked_payment_reference_amount: [-10_000]
+  output:
+    firm_delinked_payment_receipt: [0]

@@ -1,0 +1,60 @@
+# Workplace Charging Scheme: the lesser of 75% of cost and the cap per socket
+# (£350 to 2025-26, £500 in 2026-27) times sockets, within 40 sockets per
+# applicant for life. The scheme ends on 31 March 2027.
+- name: Case 1, no sockets gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_workplace_charging_cost: [0]
+  output:
+    firm_workplace_charging_scheme_receipt: [0]
+
+- name: Case 2, 2026-27, the socket cap binds.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_workplace_charging_sockets: [10]
+    firm_workplace_charging_cost: [20_000]
+  output:
+    # min(0.75 x 20,000 = 15,000, 500 x 10 = 5,000) = 5,000.
+    firm_workplace_charging_scheme_receipt: [5_000]
+
+- name: Case 3, 2026-27, the cost share binds.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_workplace_charging_sockets: [10]
+    firm_workplace_charging_cost: [4_000]
+  output:
+    # min(0.75 x 4,000 = 3,000, 5,000) = 3,000.
+    firm_workplace_charging_scheme_receipt: [3_000]
+
+- name: Case 4, year boundary, 2025-26 at £350 a socket.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_workplace_charging_sockets: [10]
+    firm_workplace_charging_cost: [20_000]
+  output:
+    # min(15,000, 350 x 10 = 3,500) = 3,500.
+    firm_workplace_charging_scheme_receipt: [3_500]
+
+- name: Case 5, the lifetime limit of 40 sockets.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_workplace_charging_sockets: [10]
+    firm_workplace_charging_cost: [20_000]
+    firm_workplace_charging_sockets_claimed_before: [36]
+  output:
+    # Sockets left: 40 - 36 = 4; min(15,000, 500 x 4 = 2,000) = 2,000.
+    firm_workplace_charging_scheme_receipt: [2_000]
+
+- name: Case 6, the scheme has ended in 2027-28.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_workplace_charging_sockets: [10]
+    firm_workplace_charging_cost: [20_000]
+  output:
+    firm_workplace_charging_scheme_receipt: [0]

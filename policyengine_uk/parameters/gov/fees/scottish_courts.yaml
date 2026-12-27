@@ -1,0 +1,203 @@
+description: The victim surcharge courts in Scotland impose on an offender who is fined, paid to the Scottish Ministers for the Victim Surcharge Fund.
+metadata:
+  label: Scottish courts (victim surcharge)
+# The rows cover a firm based anywhere in the UK: what matters is that a
+# Scottish court fined it, not where the firm is based.
+# Criminal Procedure (Scotland) Act 1995 ss.253F and 253G, and the Victim
+# Surcharge (Scotland) Regulations 2019 (SSI 2019/387), in force 25 November
+# 2019 for offences committed on or after that date. Only a fine is a
+# prescribed sentence (reg 3); several fines in the same proceedings are added
+# (reg 4(2)). No amendment to SSI 2019/387 is recorded on legislation.gov.uk
+# (checked 22 December 2026), so the amounts continue. One surcharge is
+# payable per proceedings, and none where the court makes a restitution order
+# in the same proceedings (s.253F(1)(b)); that order is not modelled.
+victim_surcharge_band:
+  description: The victim surcharge on a fine of up to £10,000, by band of the total fine in the proceedings (SSI 2019/387 Schedule). A company is covered because "person" in s.253F includes a body corporate (Interpretation Act 1978 Sch 1; Interpretation and Legislative Reform (Scotland) Act 2010 Sch 1); no page says so in terms and neither the Act nor the Regulations exclude companies.
+  metadata:
+    label: Scottish victim surcharge on a fine up to £10,000
+    fee:
+      shape: banded
+      total: firm_penalties_and_awards
+      payee: Scottish Ministers (Victim Surcharge Fund)
+      nations: UK
+      units: firm_scottish_court_fined
+      tiers:
+        measures:
+          fine: firm_scottish_court_fine
+        combine: lowest
+        upper_inclusive: true
+  in_force:
+    description: Whether the model has a verified amount for the Scottish victim surcharge.
+    values:
+      2000-01-01: false
+      2019-11-25: true
+    metadata:
+      unit: bool
+      label: Scottish victim surcharge (bands) in force
+  tier:
+    fine:
+      description: The victim surcharge band by the total fine in the proceedings. Band 1 is up to £200, then £500, £1,000, £2,500, £5,000 and £10,000; band 7 is above £10,000.
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: Scottish victim surcharge band by fine
+        reference:
+          - title: The Victim Surcharge (Scotland) Regulations 2019 (SSI 2019/387), Schedule
+            href: https://www.legislation.gov.uk/ssi/2019/387/schedule
+      brackets:
+        - threshold:
+            2019-11-25: -.inf
+          amount:
+            2019-11-25: 1
+        - threshold:
+            2019-11-25: 200
+          amount:
+            2019-11-25: 2
+        - threshold:
+            2019-11-25: 500
+          amount:
+            2019-11-25: 3
+        - threshold:
+            2019-11-25: 1_000
+          amount:
+            2019-11-25: 4
+        - threshold:
+            2019-11-25: 2_500
+          amount:
+            2019-11-25: 5
+        - threshold:
+            2019-11-25: 5_000
+          amount:
+            2019-11-25: 6
+        - threshold:
+            2019-11-25: 10_000
+          amount:
+            2019-11-25: 7
+  amount:
+    tier_1:
+      description: The victim surcharge where the fine is in band 1.
+      values:
+        2019-11-25:
+          value: 10
+          metadata:
+            reference:
+              - title: The Victim Surcharge (Scotland) Regulations 2019 (SSI 2019/387), reg 4 and Schedule
+                href: https://www.legislation.gov.uk/ssi/2019/387/schedule
+      metadata:
+        unit: currency-GBP
+        label: Scottish victim surcharge, band 1
+    tier_2:
+      description: The victim surcharge where the fine is in band 2.
+      values:
+        2019-11-25:
+          value: 20
+          metadata:
+            reference:
+              - title: The Victim Surcharge (Scotland) Regulations 2019 (SSI 2019/387), reg 4 and Schedule
+                href: https://www.legislation.gov.uk/ssi/2019/387/schedule
+      metadata:
+        unit: currency-GBP
+        label: Scottish victim surcharge, band 2
+    tier_3:
+      description: The victim surcharge where the fine is in band 3.
+      values:
+        2019-11-25:
+          value: 40
+          metadata:
+            reference:
+              - title: The Victim Surcharge (Scotland) Regulations 2019 (SSI 2019/387), reg 4 and Schedule
+                href: https://www.legislation.gov.uk/ssi/2019/387/schedule
+      metadata:
+        unit: currency-GBP
+        label: Scottish victim surcharge, band 3
+    tier_4:
+      description: The victim surcharge where the fine is in band 4.
+      values:
+        2019-11-25:
+          value: 75
+          metadata:
+            reference:
+              - title: The Victim Surcharge (Scotland) Regulations 2019 (SSI 2019/387), reg 4 and Schedule
+                href: https://www.legislation.gov.uk/ssi/2019/387/schedule
+      metadata:
+        unit: currency-GBP
+        label: Scottish victim surcharge, band 4
+    tier_5:
+      description: The victim surcharge where the fine is in band 5.
+      values:
+        2019-11-25:
+          value: 175
+          metadata:
+            reference:
+              - title: The Victim Surcharge (Scotland) Regulations 2019 (SSI 2019/387), reg 4 and Schedule
+                href: https://www.legislation.gov.uk/ssi/2019/387/schedule
+      metadata:
+        unit: currency-GBP
+        label: Scottish victim surcharge, band 5
+    tier_6:
+      description: The victim surcharge where the fine is in band 6.
+      values:
+        2019-11-25:
+          value: 350
+          metadata:
+            reference:
+              - title: The Victim Surcharge (Scotland) Regulations 2019 (SSI 2019/387), reg 4 and Schedule
+                href: https://www.legislation.gov.uk/ssi/2019/387/schedule
+      metadata:
+        unit: currency-GBP
+        label: Scottish victim surcharge, band 6
+    tier_7:
+      description: The victim surcharge where the fine is in band 7 (above £10,000; the 7.5% row applies instead).
+      values:
+        2019-11-25:
+          value: 0
+          metadata:
+            reference:
+              - title: The Victim Surcharge (Scotland) Regulations 2019 (SSI 2019/387), reg 4 and Schedule
+                href: https://www.legislation.gov.uk/ssi/2019/387/schedule
+      metadata:
+        unit: currency-GBP
+        label: Scottish victim surcharge, band 7
+victim_surcharge_rate:
+  description: The victim surcharge on a fine above £10,000, the prescribed sum (Criminal Procedure (Scotland) Act 1995 s.225(8)), at 7.5% of the total fine in the proceedings (SSI 2019/387 Schedule). A company is covered because "person" in s.253F includes a body corporate (Interpretation Act 1978 Sch 1; Interpretation and Legislative Reform (Scotland) Act 2010 Sch 1); no page says so in terms and neither the Act nor the Regulations exclude companies.
+  metadata:
+    label: Scottish victim surcharge on a fine above £10,000
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: Scottish Ministers (Victim Surcharge Fund)
+      nations: UK
+      units: firm_scottish_court_fine
+  in_force:
+    description: Whether the model has a verified rate for the Scottish victim surcharge on fines above £10,000.
+    values:
+      2000-01-01: false
+      2019-11-25: true
+    metadata:
+      unit: bool
+      label: Scottish victim surcharge (rate) in force
+  rate:
+    description: The victim surcharge as a share of a fine above £10,000.
+    values:
+      2019-11-25:
+        value: 0.075
+        metadata:
+          reference:
+            - title: The Victim Surcharge (Scotland) Regulations 2019 (SSI 2019/387), reg 4 and Schedule
+              href: https://www.legislation.gov.uk/ssi/2019/387/schedule
+    metadata:
+      unit: /1
+      label: Scottish victim surcharge rate
+  exempt_below:
+    description: The rate applies only to a fine above £10,000 (the prescribed sum); a fine of £10,000 or less is under the band row. Coded as £10,000.01 because the engine charges nothing below this amount.
+    values:
+      2019-11-25:
+        value: 10_000.01
+        metadata:
+          reference:
+            - title: Criminal Procedure (Scotland) Act 1995 s.225(8) (the prescribed sum, £10,000)
+              href: https://www.legislation.gov.uk/ukpga/1995/46/section/225
+    metadata:
+      unit: currency-GBP
+      label: Scottish victim surcharge rate threshold

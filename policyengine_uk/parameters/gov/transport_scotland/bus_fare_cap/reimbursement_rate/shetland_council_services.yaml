@@ -1,0 +1,21 @@
+description: Transport Scotland reimburses this share of the gap between the normal fare and the cap on capped journeys on council-run services in Shetland under the Scottish £2 Bus Fare Cap program.
+# Reimbursement rates are published for the 2026-27 financial year only.
+# The scheme ran as a pilot in the Highlands and Islands before then, at
+# rates not on the page, so years before 2026-27 are 0 (not verified). No
+# 2027-28 rate is published (North East Scotland joins from April 2027), so
+# the 2026-27 value is carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2026-04-01:
+    value: 0.98
+    metadata:
+      reference:
+        - title: £2 Bus Fare Cap | Transport Scotland (reimbursement rates for the 2026-27 financial year)
+          href: https://www.transport.gov.scot/public-transport/buses/2-bus-fare-cap/
+metadata:
+  unit: /1
+  period: year
+  label: Scottish bus fare cap reimbursement rate, Shetland council services
+  reference:
+    - title: £2 Bus Fare Cap | Transport Scotland
+      href: https://www.transport.gov.scot/public-transport/buses/2-bus-fare-cap/

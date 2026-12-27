@@ -1,0 +1,86 @@
+description: LFASS counts eligible hectares in each band at these shares before applying rates.
+# Eligible hectares (after the stocking-density restriction) count in full up
+# to 4,000 ha, at 90% from 4,000 to 10,000 ha and at 75% above 10,000 ha
+# (the 75% band from scheme year 2019).
+# The LFASS full guidance (published 4 February 2026) says rates are the same
+# as 2018 from 2021; rates are provisional and may be cut to fit the yearly
+# budget. Scheme years are calendar years, dated 1 January. Values are
+# verified from 2021, so earlier years stay 0 (not a finding that nothing was
+# paid). The same values apply to 2025 and 2026; nothing is published for
+# 2027, so they are carried forward, not a forecast.
+brackets:
+  - threshold:
+      metadata:
+        unit: ha
+      values:
+        0000-01-01: 0
+        2021-01-01:
+          value: 0
+          metadata:
+            reference:
+              - title: "Rural Payments and Services, Less Favoured Area Support Scheme full guidance"
+                href: https://www.ruralpayments.org/topics/all-schemes/lfass/less-favoured-area-support-scheme-full-guidance/
+    rate:
+      metadata:
+        unit: /1
+      values:
+        0000-01-01: 0
+        2021-01-01:
+          value: 1
+          metadata:
+            reference:
+              - title: "Rural Payments and Services, Less Favoured Area Support Scheme full guidance"
+                href: https://www.ruralpayments.org/topics/all-schemes/lfass/less-favoured-area-support-scheme-full-guidance/
+  - threshold:
+      metadata:
+        unit: ha
+      values:
+        0000-01-01: 0
+        2021-01-01:
+          value: 4000
+          metadata:
+            reference:
+              - title: "Rural Payments and Services, Less Favoured Area Support Scheme full guidance"
+                href: https://www.ruralpayments.org/topics/all-schemes/lfass/less-favoured-area-support-scheme-full-guidance/
+    rate:
+      metadata:
+        unit: /1
+      values:
+        0000-01-01: 0
+        2021-01-01:
+          value: 0.9
+          metadata:
+            reference:
+              - title: "Rural Payments and Services, Less Favoured Area Support Scheme full guidance"
+                href: https://www.ruralpayments.org/topics/all-schemes/lfass/less-favoured-area-support-scheme-full-guidance/
+  - threshold:
+      metadata:
+        unit: ha
+      values:
+        0000-01-01: 0
+        2021-01-01:
+          value: 10000
+          metadata:
+            reference:
+              - title: "Rural Payments and Services, Less Favoured Area Support Scheme full guidance"
+                href: https://www.ruralpayments.org/topics/all-schemes/lfass/less-favoured-area-support-scheme-full-guidance/
+    rate:
+      metadata:
+        unit: /1
+      values:
+        0000-01-01: 0
+        2021-01-01:
+          value: 0.75
+          metadata:
+            reference:
+              - title: "Rural Payments and Services, Less Favoured Area Support Scheme full guidance"
+                href: https://www.ruralpayments.org/topics/all-schemes/lfass/less-favoured-area-support-scheme-full-guidance/
+metadata:
+  type: marginal_rate
+  threshold_unit: ha
+  rate_unit: /1
+  period: year
+  label: LFASS degressivity (share of hectares counted)
+  reference:
+    - title: "Rural Payments and Services, Less Favoured Area Support Scheme full guidance"
+      href: https://www.ruralpayments.org/topics/all-schemes/lfass/less-favoured-area-support-scheme-full-guidance/

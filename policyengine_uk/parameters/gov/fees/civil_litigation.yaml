@@ -1,0 +1,42 @@
+description: Sums one party to civil proceedings in England and Wales must pay another under the Civil Procedure Rules.
+metadata:
+  label: Civil litigation (England and Wales)
+# Fixed recoverable costs: CPR Part 45 as substituted by the Civil Procedure
+# (Amendment No. 2) Rules 2023 (SI 2023/572) r 15 and Sch 3, in force for
+# claims issued from 1 October 2023 (r 2(1); r 2(2) keeps the old rules for
+# some personal injury and disease claims), with the amounts in Practice
+# Direction 45 Tables 1 to 15, 15A and 17 and a 12.5% London weighting
+# (r 45.3). The
+# tables are not coded: a claim needs its track, band, stage and damages, more
+# than six firm inputs, and the page gives no in-force
+# date for its 2024 figures. The firm supplies what it paid; what it received
+# is the memo firm_fixed_recoverable_costs_received, in no total. As a
+# variable row, the amount goes into the total as supplied: the in-force date
+# and nations below do not gate it. A firm based anywhere in the UK can be a
+# party to proceedings in England and Wales, so the row covers the UK.
+fixed_recoverable_costs:
+  description: Fixed recoverable costs the firm paid as the paying party in civil claims, supplied by the firm (firm_fixed_recoverable_costs_paid). This row puts them in firm_penalties_and_awards. Legal costs are not a penalty; their corporation tax deductibility is settled on its own, not taken from the penalties in this total.
+  metadata:
+    label: Fixed recoverable costs paid
+    fee:
+      shape: variable
+      variable: firm_fixed_recoverable_costs_paid
+      total: firm_penalties_and_awards
+      payee: The receiving party in civil proceedings
+      nations: UK
+  in_force:
+    description: Whether fixed recoverable costs under the 2023 Part 45 apply in the model year.
+    values:
+      2000-01-01: false
+      2023-10-01:
+        value: true
+        metadata:
+          reference:
+            - title: The Civil Procedure (Amendment No. 2) Rules 2023 (SI 2023/572), rule 1(1)
+              href: https://www.legislation.gov.uk/uksi/2023/572/rule/1/made
+    metadata:
+      unit: bool
+      label: Fixed recoverable costs in force
+      reference:
+        - title: The Civil Procedure (Amendment No. 2) Rules 2023 (SI 2023/572), Schedule 3 (Part 45)
+          href: https://www.legislation.gov.uk/uksi/2023/572/schedule/3/made

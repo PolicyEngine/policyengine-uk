@@ -1,0 +1,20 @@
+description: The Office for Zero Emission Vehicles pays at most this amount to one organisation, across all its sites, in a window of the Depot Charging Scheme program.
+# £1 million per organisation for the window that opened on 11 November 2026
+# (projects in 2027-28). No earlier window is verified, so 0 before. Later
+# windows are not yet published, so the cap is carried forward, not a
+# forecast.
+values:
+  0000-01-01: 0
+  2026-11-11:
+    value: 1_000_000
+    metadata:
+      reference:
+        - title: Depot Charging Scheme - Find a grant
+          href: https://www.find-government-grants.service.gov.uk/grants/depot-charging-scheme-1
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Depot Charging Scheme cap per organisation
+  reference:
+    - title: Depot Charging Scheme - Find a grant
+      href: https://www.find-government-grants.service.gov.uk/grants/depot-charging-scheme-1

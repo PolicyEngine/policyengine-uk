@@ -1,0 +1,65 @@
+# Feed-in Tariffs: kWh generated x the firm's generation tariff, plus kWh
+# exported x Ofgem's export tariff (standard 7.64p, legacy 5.43p in 2026-27).
+# A supplied amount above 0 replaces the computed one.
+- name: Case 1, no inputs gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fit_generation_kwh: [0]
+  output:
+    firm_feed_in_tariff_receipt: [0]
+
+- name: Case 2, 2026-27 generation and export, standard and legacy export rates.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fit_generation_kwh: [100_000, 100_000]
+    firm_fit_generation_tariff: [0.1500, 0.1500]
+    firm_fit_export_kwh: [50_000, 50_000]
+    firm_fit_legacy_export_rate: [false, true]
+  output:
+    # 100,000 x 0.15 = 15,000; 50,000 x 0.0764 = 3,820; total 18,820.
+    # Legacy: 50,000 x 0.0543 = 2,715; total 17,715.
+    firm_feed_in_tariff_receipt: [18_820, 17_715]
+    firm_levy_funded_support_received: [18_820, 17_715]
+    firm_support_received: [18_820, 17_715]
+    firm_exchequer_support_received: [0, 0]
+
+- name: Case 3, 2027-28 carries the 2026-27 export tariff forward.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fit_export_kwh: [10_000]
+  output:
+    # 10,000 x 0.0764 = 764 (carried forward, not a forecast).
+    firm_feed_in_tariff_receipt: [764]
+
+- name: Case 4, 2025-26 has no checked export tariff, so export pays 0.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fit_generation_kwh: [1_000]
+    firm_fit_generation_tariff: [0.20]
+    firm_fit_export_kwh: [10_000]
+  output:
+    # 1,000 x 0.20 = 200; export 0.
+    firm_feed_in_tariff_receipt: [200]
+
+- name: Case 5, a supplied amount replaces the computed one and is not added.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fit_generation_kwh: [100_000]
+    firm_fit_generation_tariff: [0.15]
+    firm_feed_in_tariff_receipt_supplied: [12_000]
+  output:
+    firm_feed_in_tariff_receipt: [12_000]
+
+- name: Case 6, support is not netted off tax.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_feed_in_tariff_receipt_supplied: [12_000]
+  output:
+    firm_tax: [0]
+    firm_borne_tax: [0]

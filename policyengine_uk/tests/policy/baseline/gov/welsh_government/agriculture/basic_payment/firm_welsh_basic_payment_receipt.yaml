@@ -1,0 +1,60 @@
+# Welsh BPS: the 2025 value times 100% (2025), 60% (2026), 40% (2027),
+# 20% (2028) and 0 from 2029.
+- name: Case 1, no 2025 value gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_welsh_bps_2025_value: [0]
+  output:
+    firm_welsh_basic_payment_receipt: [0]
+
+- name: Case 2, 2025, the full value.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_welsh_bps_2025_value: [30_000]
+  output:
+    firm_welsh_basic_payment_receipt: [30_000]
+
+- name: Case 3, 2026, 60%.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_welsh_bps_2025_value: [30_000]
+  output:
+    # 30,000 x 0.6 = 18,000.
+    firm_welsh_basic_payment_receipt: [18_000]
+
+- name: Case 4, 2027, 40%.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_welsh_bps_2025_value: [30_000]
+  output:
+    # 30,000 x 0.4 = 12,000.
+    firm_welsh_basic_payment_receipt: [12_000]
+
+- name: Case 5, 2028, 20%.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_welsh_bps_2025_value: [30_000]
+  output:
+    # 30,000 x 0.2 = 6,000.
+    firm_welsh_basic_payment_receipt: [6_000]
+
+- name: Case 6, 2029, after the scheme closes.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_welsh_bps_2025_value: [30_000]
+  output:
+    firm_welsh_basic_payment_receipt: [0]
+
+- name: Case 7, 2024, before the verified taper.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_welsh_bps_2025_value: [30_000]
+  output:
+    firm_welsh_basic_payment_receipt: [0]

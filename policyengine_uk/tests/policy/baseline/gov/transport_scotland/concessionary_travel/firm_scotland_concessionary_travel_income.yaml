@@ -1,0 +1,51 @@
+# Scottish concessionary travel reimbursement: a share of the adult single
+# fare per journey. Older and disabled 52.9% (2025-26), 53% (2026-27); age
+# 5 to 15 47.9%, 48.1%; age 16 to 21 72.4%, 72.5%.
+- name: Case 1, no journeys gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_scotland_concessionary_older_disabled_fares: [0]
+  output:
+    firm_scotland_concessionary_travel_income: [0]
+
+- name: Case 2, 2026-27, all three groups.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_scotland_concessionary_older_disabled_fares: [100_000]
+    firm_scotland_concessionary_young_5_to_15_fares: [10_000]
+    firm_scotland_concessionary_young_16_to_21_fares: [20_000]
+  output:
+    # 100,000 x 0.53 + 10,000 x 0.481 + 20,000 x 0.725
+    # = 53,000 + 4,810 + 14,500 = 72,310.
+    firm_scotland_concessionary_travel_income: [72_310]
+
+- name: Case 3, year boundary, 2025-26 rates.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_scotland_concessionary_older_disabled_fares: [100_000]
+    firm_scotland_concessionary_young_5_to_15_fares: [10_000]
+    firm_scotland_concessionary_young_16_to_21_fares: [20_000]
+  output:
+    # 100,000 x 0.529 + 10,000 x 0.479 + 20,000 x 0.724
+    # = 52,900 + 4,790 + 14,480 = 72,170.
+    firm_scotland_concessionary_travel_income: [72_170]
+
+- name: Case 4, 2027-28 carries the 2026-27 rates forward.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_scotland_concessionary_older_disabled_fares: [100_000]
+  output:
+    # 100,000 x 0.53 = 53,000 (carried forward, not a forecast).
+    firm_scotland_concessionary_travel_income: [53_000]
+
+- name: Case 5, 2024-25 is outside the coded years.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_scotland_concessionary_older_disabled_fares: [100_000]
+  output:
+    firm_scotland_concessionary_travel_income: [0]

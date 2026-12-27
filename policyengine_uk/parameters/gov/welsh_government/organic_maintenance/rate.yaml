@@ -1,0 +1,90 @@
+description: The Welsh Government pays these amounts per hectare of certified organic land, by land use, under the Organic Maintenance Payment program.
+# Rates for the 2026 scheme year, read by model year 2026 (2026-27). No rate
+# for 2027 is published, so later years carry the 2026 values forward, not a
+# forecast. Earlier years have no verified rate, so the model states 0
+# before 2026 (not modelled).
+horticulture:
+  description: The Welsh Government pays this amount per hectare of certified organic horticulture under the Organic Maintenance Payment program.
+  values:
+    0000-01-01: 0
+    2026-01-01:
+      value: 375
+      metadata:
+        reference:
+          - title: Welsh Government, Maintaining land under organic certification 2026
+            href: https://www.gov.wales/maintaining-land-under-organic-certification-2026-html
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Welsh organic maintenance rate, horticulture
+    reference:
+      - title: Welsh Government, Maintaining land under organic certification 2026
+        href: https://www.gov.wales/maintaining-land-under-organic-certification-2026-html
+dairy_grassland:
+  description: The Welsh Government pays this amount per hectare of certified organic dairy grassland under the Organic Maintenance Payment program.
+  values:
+    0000-01-01: 0
+    2026-01-01:
+      value: 155
+      metadata:
+        reference:
+          - title: Welsh Government, Maintaining land under organic certification 2026
+            href: https://www.gov.wales/maintaining-land-under-organic-certification-2026-html
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Welsh organic maintenance rate, dairy grassland
+    reference:
+      - title: Welsh Government, Maintaining land under organic certification 2026
+        href: https://www.gov.wales/maintaining-land-under-organic-certification-2026-html
+rotational_crops_and_temporary_grass:
+  description: The Welsh Government pays this amount per hectare of certified organic rotational crops and temporary grass under the Organic Maintenance Payment program.
+  values:
+    0000-01-01: 0
+    2026-01-01:
+      value: 76
+      metadata:
+        reference:
+          - title: Welsh Government, Maintaining land under organic certification 2026
+            href: https://www.gov.wales/maintaining-land-under-organic-certification-2026-html
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Welsh organic maintenance rate, rotational crops and temporary grass
+    reference:
+      - title: Welsh Government, Maintaining land under organic certification 2026
+        href: https://www.gov.wales/maintaining-land-under-organic-certification-2026-html
+permanent_crops_and_grassland:
+  description: The Welsh Government pays this amount per hectare of certified organic permanent crops and grassland under the Organic Maintenance Payment program.
+  values:
+    0000-01-01: 0
+    2026-01-01:
+      value: 60
+      metadata:
+        reference:
+          - title: Welsh Government, Maintaining land under organic certification 2026
+            href: https://www.gov.wales/maintaining-land-under-organic-certification-2026-html
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Welsh organic maintenance rate, permanent crops and grassland
+    reference:
+      - title: Welsh Government, Maintaining land under organic certification 2026
+        href: https://www.gov.wales/maintaining-land-under-organic-certification-2026-html
+upland_and_specified_land:
+  description: The Welsh Government pays this amount per hectare of certified organic upland and specified land under the Organic Maintenance Payment program.
+  values:
+    0000-01-01: 0
+    2026-01-01:
+      value: 10
+      metadata:
+        reference:
+          - title: Welsh Government, Maintaining land under organic certification 2026
+            href: https://www.gov.wales/maintaining-land-under-organic-certification-2026-html
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Welsh organic maintenance rate, upland and specified land
+    reference:
+      - title: Welsh Government, Maintaining land under organic certification 2026
+        href: https://www.gov.wales/maintaining-land-under-organic-certification-2026-html

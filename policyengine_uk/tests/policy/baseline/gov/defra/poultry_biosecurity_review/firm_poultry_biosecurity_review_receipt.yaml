@@ -1,0 +1,42 @@
+# Poultry Biosecurity Review: £430 per review, from 2026-27 to 2028-29.
+- name: Case 1, no reviews gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_poultry_biosecurity_reviews: [0]
+  output:
+    firm_poultry_biosecurity_review_receipt: [0]
+
+- name: Case 2, 2026-27, the year the scheme opened.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_poultry_biosecurity_reviews: [1, 3]
+  output:
+    # 1 x 430 = 430; 3 x 430 = 1,290.
+    firm_poultry_biosecurity_review_receipt: [430, 1_290]
+
+- name: Case 3, 2025-26, before the scheme opened.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_poultry_biosecurity_reviews: [1]
+  output:
+    firm_poultry_biosecurity_review_receipt: [0]
+
+- name: Case 4, 2028-29, the last year of reviews.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_poultry_biosecurity_reviews: [2]
+  output:
+    # 2 x 430 = 860.
+    firm_poultry_biosecurity_review_receipt: [860]
+
+- name: Case 5, 2029-30, after the scheme closes.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_poultry_biosecurity_reviews: [2]
+  output:
+    firm_poultry_biosecurity_review_receipt: [0]

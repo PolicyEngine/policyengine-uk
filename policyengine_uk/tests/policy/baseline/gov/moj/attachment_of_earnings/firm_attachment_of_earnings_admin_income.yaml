@@ -1,0 +1,20 @@
+# The employer's £1 per attachment of earnings deduction: a memo in no total.
+- name: Case 1, no deductions gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_attachment_of_earnings_deductions: [0]
+  output:
+    firm_attachment_of_earnings_admin_income: [0]
+
+- name: Case 2, 52 weekly deductions for each of 3 employees.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_attachment_of_earnings_deductions: [156]
+  output:
+    # 156 x £1 = 156; in no total.
+    firm_attachment_of_earnings_admin_income: [156]
+    firm_support_received: [0]
+    firm_public_service_income: [0]
+    firm_penalties_and_awards: [0]

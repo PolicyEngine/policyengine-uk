@@ -1,0 +1,3 @@
+description: Hours at installation capacity that define the initial heat paid at the tier 1 tariff in each 12-month period.
+metadata:
+  label: RHI initial heat hours

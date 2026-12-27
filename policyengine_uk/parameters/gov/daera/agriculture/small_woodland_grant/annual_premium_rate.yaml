@@ -1,0 +1,22 @@
+description: DAERA pays this annual premium per hectare for 10 years on woodland planted on agricultural land under the Small Woodland Grant Scheme.
+# £469 per hectare a year for 10 years, on land that was in agricultural use.
+# Rates for the round that opened on 23 November 2026 (applications to
+# 29 January 2027). A value dated after 30 April is first read in the next
+# model year, so these rates apply from model year 2027 (2027-28). Earlier
+# rounds' rates were not read, so earlier years stay 0 (not a finding that
+# nothing was paid). Later years carry the rates forward, not a forecast.
+values:
+  0000-01-01: 0
+  2026-11-23:
+    value: 469
+    metadata:
+      reference:
+        - title: "DAERA, Minister Muir announces reopening of Small Woodland Grant Scheme (23 November 2026)"
+          href: https://www.daera-ni.gov.uk/news/minister-muir-announces-reopening-small-woodland-grant-scheme
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Small Woodland Grant Scheme annual premium per hectare
+  reference:
+    - title: "DAERA, Minister Muir announces reopening of Small Woodland Grant Scheme (23 November 2026)"
+      href: https://www.daera-ni.gov.uk/news/minister-muir-announces-reopening-small-woodland-grant-scheme

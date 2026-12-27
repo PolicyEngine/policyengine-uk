@@ -1,0 +1,27 @@
+description: The Department for Energy Security and Net Zero pays this grant per air-to-air heat pump installed under the Boiler Upgrade Scheme program.
+# Grant values in force from 21 July 2026 (SI 2022/565 Sch. 1A, as amended by
+# SI 2026/390). The values in force before then were removed from GOV.UK and
+# are not confirmed, so the value is 0 before 21 July 2026. Values are read at
+# 30 April, so model year 2027 (2027-28) is the first to read this one; 2026-27
+# reads 0.
+# All air-to-air categories, off the gas grid included.
+# The notice sets no end date. Later years carry this value forward, not a
+# forecast.
+values:
+  0000-01-01: 0
+  2026-07-21:
+    value: 2_500
+    metadata:
+      reference:
+        - title: DESNZ, Notice of approved grant categories and values for the Boiler Upgrade Scheme (effective 21 July 2026)
+          href: https://www.gov.uk/government/publications/boiler-upgrade-scheme-regulations-approved-standards-grant-categories-and-grant-levels/notice-of-approved-grant-categories-and-values-for-the-boiler-upgrade-scheme
+
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Boiler Upgrade Scheme grant, air-to-air heat pump
+  reference:
+    - title: DESNZ, Notice of approved grant categories and values for the Boiler Upgrade Scheme (effective 21 July 2026)
+      href: https://www.gov.uk/government/publications/boiler-upgrade-scheme-regulations-approved-standards-grant-categories-and-grant-levels/notice-of-approved-grant-categories-and-values-for-the-boiler-upgrade-scheme
+    - title: Boiler Upgrade Scheme (England and Wales) Regulations 2022 reg. 13
+      href: https://www.legislation.gov.uk/uksi/2022/565

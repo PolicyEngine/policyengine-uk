@@ -1,0 +1,48 @@
+# Wheelchair accessible vehicle grant: per vehicle, the lesser of 35% of
+# price and £2,500, for vehicles priced below £50,000.
+- name: Case 1, no vehicles gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_wheelchair_accessible_vehicle_grant_vehicles: [0]
+  output:
+    firm_wheelchair_accessible_vehicle_grant_receipt: [0]
+
+- name: Case 2, cap and cost share.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_wheelchair_accessible_vehicle_grant_vehicles: [3, 2]
+    firm_wheelchair_accessible_vehicle_grant_price: [40_000, 6_000]
+  output:
+    # min(0.35 x 40,000 = 14,000, 2,500) x 3 = 7,500.
+    # min(0.35 x 6,000 = 2,100, 2,500) x 2 = 4,200.
+    firm_wheelchair_accessible_vehicle_grant_receipt: [7_500, 4_200]
+
+- name: Case 3, at or above the £50,000 price limit gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_wheelchair_accessible_vehicle_grant_vehicles: [1]
+    firm_wheelchair_accessible_vehicle_grant_price: [50_000]
+  output:
+    firm_wheelchair_accessible_vehicle_grant_receipt: [0]
+
+- name: Case 4, year boundary, 2025-26 has no verified rate.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_wheelchair_accessible_vehicle_grant_vehicles: [3]
+    firm_wheelchair_accessible_vehicle_grant_price: [40_000]
+  output:
+    firm_wheelchair_accessible_vehicle_grant_receipt: [0]
+
+- name: Case 5, 2027-28 carries the rates forward.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_wheelchair_accessible_vehicle_grant_vehicles: [3]
+    firm_wheelchair_accessible_vehicle_grant_price: [40_000]
+  output:
+    # 3 x 2,500 = 7,500.
+    firm_wheelchair_accessible_vehicle_grant_receipt: [7_500]

@@ -1,0 +1,29 @@
+description: Defra pays this amount for each poultry biosecurity review under the Poultry Biosecurity Review program.
+# The scheme's guidance was published on 2 June 2026; the model takes
+# that as the start, as the exact opening date was not read. The model reads
+# each parameter at 30 April of the model year, so the rate is dated 1
+# January 2026 for model year 2026 (2026-27), the year the scheme opened, to
+# read it. Reviews must be done by 31 December 2028 and the scheme closes on
+# 31 March 2029, so the rate is 0 from 1 April 2029 and model year 2028 is
+# the last to read it. Before 2026 the scheme did not exist, so 0.
+values:
+  0000-01-01: 0
+  2026-01-01:
+    value: 430
+    metadata:
+      reference:
+        - title: Defra, Poultry Biosecurity Review funding - guidance for poultry keepers and vets (published 2 June 2026)
+          href: https://www.gov.uk/guidance/poultry-biosecurity-review-funding-guidance-for-poultry-keepers-and-vets
+  2029-04-01:
+    value: 0
+    metadata:
+      reference:
+        - title: Defra, Poultry Biosecurity Review funding - guidance for poultry keepers and vets (scheme closes 31 March 2029)
+          href: https://www.gov.uk/guidance/poultry-biosecurity-review-funding-guidance-for-poultry-keepers-and-vets
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Poultry biosecurity review payment
+  reference:
+    - title: Defra, Poultry Biosecurity Review funding - guidance for poultry keepers and vets
+      href: https://www.gov.uk/guidance/poultry-biosecurity-review-funding-guidance-for-poultry-keepers-and-vets

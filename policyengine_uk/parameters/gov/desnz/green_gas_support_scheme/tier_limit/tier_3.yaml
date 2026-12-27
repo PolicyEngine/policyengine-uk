@@ -1,0 +1,20 @@
+description: The Department for Energy Security and Net Zero ends tariff tier 3 at this quantity of biomethane a year under the Green Gas Support Scheme program.
+# Tier 3 covers 100,000 to 250,000 MWh a year; nothing is paid above. The tiers are those of the GGSS Regulations 2021, so the value is dated
+# from the scheme's opening on 30 November 2021 and continues.
+values:
+  0000-01-01: 0
+  2021-11-30:
+    value: 250_000
+    metadata:
+      reference:
+        - title: "DESNZ, Green Gas Support Scheme (GGSS): Annual Tariff Review 2025"
+          href: https://www.gov.uk/government/publications/green-gas-support-scheme-ggss-annual-tariff-reviews-and-tariff-change-notices/green-gas-support-scheme-ggss-annual-tariff-review-2025
+metadata:
+  unit: MWh
+  period: year
+  label: Green Gas Support Scheme tier 3 upper limit
+  reference:
+    - title: "DESNZ, Green Gas Support Scheme (GGSS): Annual Tariff Review 2025"
+      href: https://www.gov.uk/government/publications/green-gas-support-scheme-ggss-annual-tariff-reviews-and-tariff-change-notices/green-gas-support-scheme-ggss-annual-tariff-review-2025
+    - title: Green Gas Support Scheme Regulations 2021
+      href: https://www.legislation.gov.uk/uksi/2021/1209/contents

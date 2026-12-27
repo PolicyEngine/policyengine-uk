@@ -1,0 +1,43 @@
+# Suckler Cow Scheme: £100 per eligible calving event, scheme years
+# 2025-26 to 2028-29.
+- name: Case 1, no calving events gives 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_suckler_cow_calving_events: [0]
+  output:
+    firm_ni_suckler_cow_receipt: [0]
+
+- name: Case 2, the 2025-26 scheme year.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_suckler_cow_calving_events: [45]
+  output:
+    # 45 x 100 = 4,500.
+    firm_ni_suckler_cow_receipt: [4_500]
+
+- name: Case 3, the 2028-29 scheme year, the last.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_suckler_cow_calving_events: [45]
+  output:
+    # 45 x 100 = 4,500.
+    firm_ni_suckler_cow_receipt: [4_500]
+
+- name: Case 4, 2029-30, after the scheme ends.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_suckler_cow_calving_events: [45]
+  output:
+    firm_ni_suckler_cow_receipt: [0]
+
+- name: Case 5, 2024-25, before the scheme starts.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_suckler_cow_calving_events: [45]
+  output:
+    firm_ni_suckler_cow_receipt: [0]

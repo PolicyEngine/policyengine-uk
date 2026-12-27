@@ -1,0 +1,23 @@
+description: Transport Scotland pays this amount per live kilometre operated on an eligible service under the Network Support Grant program.
+# "NSG is paid at 14.4p per kilometre operated by each eligible service". The
+# date 14.4p took effect is not on the page; the uplift page (April 2026)
+# says the "base NSG rate remains at 14.4 pence", so it is dated from
+# 1 April 2025 (2025-26) and years before are 0 (not verified). No later
+# rate is published, so it is carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2025-04-01:
+    value: 0.144
+    metadata:
+      reference:
+        - title: Network Support Grant | Transport Scotland
+          href: https://www.transport.gov.scot/public-transport/buses/network-support-grant/
+        - title: Network Support Grant Uplift | Transport Scotland
+          href: https://www.transport.gov.scot/public-transport/buses/network-support-grant-uplift/
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Network Support Grant base rate per live kilometre
+  reference:
+    - title: Network Support Grant | Transport Scotland
+      href: https://www.transport.gov.scot/public-transport/buses/network-support-grant/
