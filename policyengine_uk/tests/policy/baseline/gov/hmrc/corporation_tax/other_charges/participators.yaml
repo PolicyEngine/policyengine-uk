@@ -28,3 +28,18 @@
     # 35.75% x 100,000 = 35,750; 35.75% x 10,000 = 3,575.
     firm_loans_to_participators_charge: [35_750]
     firm_benefits_to_participators_charge: [3_575]
+
+- name: Case 3, a negative loan or relief counts as nil.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY, COMPANY]
+    firm_loans_to_participators: [-100_000, -100_000, 100_000]
+    firm_loans_to_participators_relief: [0, 5_000, -5_000]
+  output:
+    # 1. No new loan and no relief: 0.
+    # 2. No new loan; relief supplied as tax 5,000 is still repaid: -5,000.
+    # 3. 35.75% x 100,000 = 35,750, with no addition for the negative relief.
+    firm_loans_to_participators_charge: [0, -5_000, 35_750]
+    firm_tax: [0, -5_000, 35_750]
+    firm_only_tax: [0, -5_000, 35_750]

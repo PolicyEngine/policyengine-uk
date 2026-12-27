@@ -18,7 +18,8 @@ class firm_loans_to_participators_charge(Variable):
         "for loans charged earlier and repaid, released or written off "
         "after the tax fell due (firm_loans_to_participators_relief, an "
         "amount supplied), so the result can be negative in a year when "
-        "that relief exceeds the new charge. Not modelled: the section 456 "
+        "that relief exceeds the new charge. A negative loan or relief counts "
+        "as 0. Not modelled: the section 456 "
         "exceptions and the section 464A charge, which is "
         "firm_benefits_to_participators_charge. The tax is outside the "
         "profit computation and outside corporation_tax."
@@ -36,6 +37,6 @@ class firm_loans_to_participators_charge(Variable):
         dividend_upper_rate = parameters(
             period
         ).gov.hmrc.income_tax.rates.dividends.rates[1]
-        loans = firm("firm_loans_to_participators", period)
-        relief = firm("firm_loans_to_participators_relief", period)
+        loans = max_(firm("firm_loans_to_participators", period), 0)
+        relief = max_(firm("firm_loans_to_participators_relief", period), 0)
         return dividend_upper_rate * loans - relief
