@@ -382,7 +382,7 @@ paye_unpaid_12_months:
       unit: /1
       label: "PAYE unpaid after 12 months"
 ct_return_late_within_3_months:
-  description: "The flat penalty for a company tax return up to 3 months late (FA 1998 Sch 18 para 17). Doubled for returns filed from 1 April 2026 (FA 2026 s.265)."
+  description: "The flat penalty for a company tax return up to 3 months late (FA 1998 Sch 18 para 17). Doubled for returns filed from 1 April 2026 (FA 2026 s.265). HMRC may mitigate it under TMA 1970 s.102; the tribunal may not lower it below the amount the law sets (s.100B(2)(a))."
   metadata:
     label: "Company tax return late, up to 3 months late"
     fee:
@@ -421,7 +421,7 @@ ct_return_late_within_3_months:
       unit: currency-GBP
       label: "Company tax return late, up to 3 months late"
 ct_return_late_over_3_months:
-  description: "The flat penalty for a company tax return more than 3 months late (FA 1998 Sch 18 para 17). Doubled for returns filed from 1 April 2026 (FA 2026 s.265)."
+  description: "The flat penalty for a company tax return more than 3 months late (FA 1998 Sch 18 para 17). Doubled for returns filed from 1 April 2026 (FA 2026 s.265). HMRC may mitigate it under TMA 1970 s.102; the tribunal may not lower it below the amount the law sets (s.100B(2)(a))."
   metadata:
     label: "Company tax return late, more than 3 months late"
     fee:
@@ -460,7 +460,7 @@ ct_return_late_over_3_months:
       unit: currency-GBP
       label: "Company tax return late, more than 3 months late"
 ct_return_late_third_within_3_months:
-  description: "The flat penalty for a company tax return third successive failure, up to 3 months late (FA 1998 Sch 18 para 17). Doubled for returns filed from 1 April 2026 (FA 2026 s.265)."
+  description: "The flat penalty for a company tax return third successive failure, up to 3 months late (FA 1998 Sch 18 para 17). Doubled for returns filed from 1 April 2026 (FA 2026 s.265). HMRC may mitigate it under TMA 1970 s.102; the tribunal may not lower it below the amount the law sets (s.100B(2)(a))."
   metadata:
     label: "Company tax return late, third successive failure, up to 3 months late"
     fee:
@@ -499,7 +499,7 @@ ct_return_late_third_within_3_months:
       unit: currency-GBP
       label: "Company tax return late, third successive failure, up to 3 months late"
 ct_return_late_third_over_3_months:
-  description: "The flat penalty for a company tax return third successive failure, more than 3 months late (FA 1998 Sch 18 para 17). Doubled for returns filed from 1 April 2026 (FA 2026 s.265)."
+  description: "The flat penalty for a company tax return third successive failure, more than 3 months late (FA 1998 Sch 18 para 17). Doubled for returns filed from 1 April 2026 (FA 2026 s.265). HMRC may mitigate it under TMA 1970 s.102; the tribunal may not lower it below the amount the law sets (s.100B(2)(a))."
   metadata:
     label: "Company tax return late, third successive failure, more than 3 months late"
     fee:
@@ -538,7 +538,7 @@ ct_return_late_third_over_3_months:
       unit: currency-GBP
       label: "Company tax return late, third successive failure, more than 3 months late"
 ct_return_tax_geared:
-  description: "10% of the tax unpaid 18 months after the end of the period, for a return filed 18 months to 2 years after it (FA 1998 Sch 18 para 18)."
+  description: "10% of the tax unpaid 18 months after the end of the period, for a return filed 18 months to 2 years after it (FA 1998 Sch 18 para 18). HMRC may mitigate it under TMA 1970 s.102; the tribunal may not lower it below the amount the law sets (s.100B(2)(a))."
   metadata:
     label: "Company tax return late, tax-geared penalty"
     fee:
@@ -571,7 +571,7 @@ ct_return_tax_geared:
       unit: /1
       label: "Company tax return late, tax-geared penalty"
 ct_return_tax_geared_over_2_years:
-  description: "20% of the unpaid tax for a return filed more than 2 years after the end of the period (FA 1998 Sch 18 para 18)."
+  description: "20% of the unpaid tax for a return filed more than 2 years after the end of the period (FA 1998 Sch 18 para 18). HMRC may mitigate it under TMA 1970 s.102; the tribunal may not lower it below the amount the law sets (s.100B(2)(a))."
   metadata:
     label: "Company tax return late more than 2 years, tax-geared penalty"
     fee:
@@ -1044,72 +1044,6 @@ cis_late_return_2_months:
     metadata:
       unit: currency-GBP
       label: "Late CIS monthly return penalty, 2 months"
-sdlt_late_return_within_3_months:
-  description: "SDLT land transaction return delivered late, within three months after the filing date: £100 (FA 2003 Sch 10 para 3(2)). The tax-geared penalty after 12 months (para 4) is a maximum and is not coded. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
-  metadata:
-    label: "SDLT late return, within three months"
-    fee:
-      shape: flat
-      total: firm_penalties_and_awards
-      payee: "HM Revenue and Customs"
-      nations: [ENGLAND, NORTHERN_IRELAND]
-      units:
-        input:
-          label: "SDLT returns delivered late but within three months of the filing date"
-          unit: return
-  in_force:
-    description: Whether the model has a verified amount for this charge.
-    values:
-      2000-01-01: false
-      2026-12-24: true
-    metadata:
-      unit: bool
-      label: "SDLT late return, within three months in force"
-  amount:
-    description: "SDLT late return, within three months."
-    values:
-      2026-12-24:
-        value: 100
-        metadata:
-          reference:
-            - title: "Finance Act 2003 Sch 10 para 3(2), revised text read 24 December 2026"
-              href: https://www.legislation.gov.uk/ukpga/2003/14/schedule/10
-    metadata:
-      unit: currency-GBP
-      label: "SDLT late return, within three months"
-sdlt_late_return_later:
-  description: "SDLT land transaction return delivered late, more than three months after the filing date: £200 (FA 2003 Sch 10 para 3(2)). Dated from the day read; earlier years read 0. Carried forward, not a forecast."
-  metadata:
-    label: "SDLT late return, after three months"
-    fee:
-      shape: flat
-      total: firm_penalties_and_awards
-      payee: "HM Revenue and Customs"
-      nations: [ENGLAND, NORTHERN_IRELAND]
-      units:
-        input:
-          label: "SDLT returns delivered more than three months after the filing date"
-          unit: return
-  in_force:
-    description: Whether the model has a verified amount for this charge.
-    values:
-      2000-01-01: false
-      2026-12-24: true
-    metadata:
-      unit: bool
-      label: "SDLT late return, after three months in force"
-  amount:
-    description: "SDLT late return, after three months."
-    values:
-      2026-12-24:
-        value: 200
-        metadata:
-          reference:
-            - title: "Finance Act 2003 Sch 10 para 3(2), revised text read 24 December 2026"
-              href: https://www.legislation.gov.uk/ukpga/2003/14/schedule/10
-    metadata:
-      unit: currency-GBP
-      label: "SDLT late return, after three months"
 pillar_two_information_return_late_3_months:
   description: "Pillar Two top-up tax information return or overseas return notification late, submitted within three months after the submission date: £100 (F(No.2)A 2023 Sch 14 para 42(2)(a)). Not coded: the £60 a day after six months, and the £500 and £1,000 sums on a third successive failure. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
   metadata:
@@ -1474,7 +1408,7 @@ uncertain_tax_treatment_accounting:
       unit: currency-GBP
       label: "Uncertain tax treatment not notified penalty, accounting provision"
 excise_civil_penalty:
-  description: "The excise civil penalty for conduct that does not involve an amount of duty, such as breaching an excise rule: £250 (FA 1994 s.9(2)(b)). Where duty is involved the penalty is the greater of 5% of the duty and £250 (s.9(2)(a)), which is not coded. Vaping duty uses this section too. In force from 1 January 1995 (S.I. 1994/2679 art 3); the sum is unchanged since enactment."
+  description: "The excise civil penalty for conduct that does not involve an amount of duty, such as breaching an excise rule: £250 (FA 1994 s.9(2)(b)). Where duty is involved the penalty is the greater of 5% of the duty and £250 (s.9(2)(a)), in excise_civil_penalty_duty and excise_civil_penalty_duty_minimum. Vaping duty uses this section too. In force from 1 January 1995 (S.I. 1994/2679 art 3); the sum is unchanged since enactment."
   metadata:
     label: "Excise civil penalty"
     fee:
@@ -1506,6 +1440,72 @@ excise_civil_penalty:
     metadata:
       unit: currency-GBP
       label: "Excise civil penalty"
+excise_civil_penalty_duty:
+  description: "The excise civil penalty where the law calculates it from an amount of duty, such as duty not paid on time (FA 1994 s.9(2)(a) and (4)): 5% of the duty, where that is more than £250 (over £5,000). The law sets the greater of 5% and £250; the £250 cases are in excise_civil_penalty_duty_minimum, and each case goes in one of the two rows. A reasonable excuse removes it (s.10), and the Treasury may change the sum for inflation (s.9(7)). In force from 1 January 1995 (S.I. 1994/2679 art 3); the share and the sum are unchanged since enactment."
+  metadata:
+    label: "Excise civil penalty where duty is involved"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Excise duty in civil penalties calculated from the duty, in cases where 5% is more than £250 (over £5,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      1900-01-01: false
+      1995-01-01: true
+    metadata:
+      unit: bool
+      label: "Excise civil penalty where duty is involved in force"
+  rate:
+    description: "Excise civil penalty where duty is involved."
+    values:
+      1995-01-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 1994 s.9(2)(a), in force 1 January 1995 (S.I. 1994/2679 art 3)"
+              href: https://www.legislation.gov.uk/ukpga/1994/9/section/9
+    metadata:
+      unit: /1
+      label: "Excise civil penalty where duty is involved"
+excise_civil_penalty_duty_minimum:
+  description: "The excise civil penalty where the law calculates it from an amount of duty, such as duty not paid on time (FA 1994 s.9(2)(a) and (4)), where 5% of the duty is £250 or less (£5,000 or less): £250. The law sets the greater of 5% and £250; the 5% cases are in excise_civil_penalty_duty, and each case goes in one of the two rows. A reasonable excuse removes it (s.10), and the Treasury may change the sum for inflation (s.9(7)). In force from 1 January 1995 (S.I. 1994/2679 art 3); the share and the sum are unchanged since enactment."
+  metadata:
+    label: "Excise civil penalty where duty is involved, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Excise civil penalties calculated from an amount of duty, where 5% of the duty is £250 or less (£5,000 or less)"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      1900-01-01: false
+      1995-01-01: true
+    metadata:
+      unit: bool
+      label: "Excise civil penalty where duty is involved, minimum in force"
+  amount:
+    description: "Excise civil penalty where duty is involved, minimum."
+    values:
+      1995-01-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "Finance Act 1994 s.9(2)(a), in force 1 January 1995 (S.I. 1994/2679 art 3)"
+              href: https://www.legislation.gov.uk/ukpga/1994/9/section/9
+    metadata:
+      unit: currency-GBP
+      label: "Excise civil penalty where duty is involved, minimum"
 excise_civil_penalty_daily:
   description: "The daily excise civil penalty for each day after the first on which the conduct continues: £20 (FA 1994 s.9(3)(a)). In force from 1 January 1995 (S.I. 1994/2679 art 3); the sum is unchanged since enactment."
   metadata:
@@ -1605,8 +1605,140 @@ ipt_tax_representative:
     metadata:
       unit: currency-GBP
       label: "Insurance Premium Tax tax representative penalty"
+ipt_late_initial:
+  description: "The first penalty for paying Insurance Premium Tax or making the return late (FA 1994 Sch 7 para 15(2)): 5% of the tax due, where that is more than £250 (over £5,000). The law sets the greater of 5% and £250; the £250 cases are in ipt_late_initial_minimum, and each case goes in one of the two rows. The tax due is the tax the return shows or, with no return, the tax assessed (para 15(4)). Not settled: para 15 does not say whether a late return and a late payment for the same period are one penalty or two. A reasonable excuse removes it (para 15(5)), and the Treasury may change the sum for inflation (para 15(7)). Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for this paragraph; the share and the sum are unchanged since enactment."
+  metadata:
+    label: "Insurance Premium Tax late return or payment penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Insurance Premium Tax due for late returns or payments, in cases where 5% is more than £250 (over £5,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      1900-01-01: false
+      1994-10-01: true
+    metadata:
+      unit: bool
+      label: "Insurance Premium Tax late return or payment penalty in force"
+  rate:
+    description: "Insurance Premium Tax late return or payment penalty."
+    values:
+      1994-10-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 1994 Schedule 7 para 15(2); FA 1994 s.49, premiums received from 1 October 1994"
+              href: https://www.legislation.gov.uk/ukpga/1994/9/schedule/7/paragraph/15
+    metadata:
+      unit: /1
+      label: "Insurance Premium Tax late return or payment penalty"
+ipt_late_initial_minimum:
+  description: "The first penalty for paying Insurance Premium Tax or making the return late (FA 1994 Sch 7 para 15(2)), where 5% of the tax due is £250 or less (£5,000 or less): £250. The law sets the greater of 5% and £250; the 5% cases are in ipt_late_initial, and each case goes in one of the two rows. The tax due is the tax the return shows or, with no return, the tax assessed (para 15(4)). Not settled: para 15 does not say whether a late return and a late payment for the same period are one penalty or two. A reasonable excuse removes it (para 15(5)), and the Treasury may change the sum for inflation (para 15(7)). Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for this paragraph; the share and the sum are unchanged since enactment."
+  metadata:
+    label: "Insurance Premium Tax late return or payment penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Late Insurance Premium Tax returns or payments, where 5% of the tax due is £250 or less (£5,000 or less)"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      1900-01-01: false
+      1994-10-01: true
+    metadata:
+      unit: bool
+      label: "Insurance Premium Tax late return or payment penalty, minimum in force"
+  amount:
+    description: "Insurance Premium Tax late return or payment penalty, minimum."
+    values:
+      1994-10-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "Finance Act 1994 Schedule 7 para 15(2); FA 1994 s.49, premiums received from 1 October 1994"
+              href: https://www.legislation.gov.uk/ukpga/1994/9/schedule/7/paragraph/15
+    metadata:
+      unit: currency-GBP
+      label: "Insurance Premium Tax late return or payment penalty, minimum"
+ipt_liability_notice_late:
+  description: "The first penalty on an insured person who does not pay on time Insurance Premium Tax assessed under a liability notice (FA 1994 Sch 7 para 16(2)): 5% of the tax assessed, where that is more than £250 (over £5,000). The law sets the greater of 5% and £250; the £250 cases are in ipt_liability_notice_late_minimum, and each case goes in one of the two rows. Taking all reasonable steps to pay on time removes it (para 16(4)), and the Treasury may change the sum for inflation (para 16(6)). Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for this paragraph; the share and the sum are unchanged since enactment."
+  metadata:
+    label: "Insurance Premium Tax liability notice late payment penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Insurance Premium Tax assessed under liability notices and paid late, in cases where 5% is more than £250 (over £5,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      1900-01-01: false
+      1994-10-01: true
+    metadata:
+      unit: bool
+      label: "Insurance Premium Tax liability notice late payment penalty in force"
+  rate:
+    description: "Insurance Premium Tax liability notice late payment penalty."
+    values:
+      1994-10-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 1994 Schedule 7 para 16(2); FA 1994 s.49, premiums received from 1 October 1994"
+              href: https://www.legislation.gov.uk/ukpga/1994/9/schedule/7/paragraph/16
+    metadata:
+      unit: /1
+      label: "Insurance Premium Tax liability notice late payment penalty"
+ipt_liability_notice_late_minimum:
+  description: "The first penalty on an insured person who does not pay on time Insurance Premium Tax assessed under a liability notice (FA 1994 Sch 7 para 16(2)), where 5% of the tax assessed is £250 or less (£5,000 or less): £250. The law sets the greater of 5% and £250; the 5% cases are in ipt_liability_notice_late, and each case goes in one of the two rows. Taking all reasonable steps to pay on time removes it (para 16(4)), and the Treasury may change the sum for inflation (para 16(6)). Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for this paragraph; the share and the sum are unchanged since enactment."
+  metadata:
+    label: "Insurance Premium Tax liability notice late payment penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Liability notice amounts of Insurance Premium Tax paid late, where 5% of the tax assessed is £250 or less (£5,000 or less)"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      1900-01-01: false
+      1994-10-01: true
+    metadata:
+      unit: bool
+      label: "Insurance Premium Tax liability notice late payment penalty, minimum in force"
+  amount:
+    description: "Insurance Premium Tax liability notice late payment penalty, minimum."
+    values:
+      1994-10-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "Finance Act 1994 Schedule 7 para 16(2); FA 1994 s.49, premiums received from 1 October 1994"
+              href: https://www.legislation.gov.uk/ukpga/1994/9/schedule/7/paragraph/16
+    metadata:
+      unit: currency-GBP
+      label: "Insurance Premium Tax liability notice late payment penalty, minimum"
 ipt_late_daily:
-  description: "The daily Insurance Premium Tax penalty for each relevant day a return or payment stays late (para 15(3)(a)) or tax under a liability notice stays unpaid (para 16(3)(a)): £20 (FA 1994 Sch 7). The first penalty, the greater of 5% of the tax and £250 (paras 15(2) and 16(2)), is not coded. Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for these paragraphs."
+  description: "The daily Insurance Premium Tax penalty for each relevant day a return or payment stays late (para 15(3)(a)) or tax under a liability notice stays unpaid (para 16(3)(a)): £20 (FA 1994 Sch 7). The first penalty, the greater of 5% of the tax and £250 (paras 15(2) and 16(2)), is in separate rows. Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for these paragraphs."
   metadata:
     label: "Insurance Premium Tax late return or payment penalty, each day"
     fee:
@@ -1672,7 +1804,7 @@ cbc_report_failure:
       unit: currency-GBP
       label: "Country-by-country report failure penalty"
 ated_late_return_initial:
-  description: "The penalty for a late annual tax on enveloped dwellings return: £100 (FA 2009 Sch 55 paras 2(1)(a) and 3, Table item 11A and 11B, from 17 July 2013). On the person liable to make the return; HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties (paras 5 and 6, at least £300 or 5% of the tax) are not coded."
+  description: "The penalty for a late annual tax on enveloped dwellings return: £100 (FA 2009 Sch 55 paras 2(1)(a) and 3, Table item 11A and 11B, from 17 July 2013). On the person liable to make the return; HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties (paras 5 and 6) are separate rows."
   metadata:
     label: "Annual tax on enveloped dwellings late return penalty"
     fee:
@@ -1737,6 +1869,138 @@ ated_late_return_daily:
     metadata:
       unit: currency-GBP
       label: "Annual tax on enveloped dwellings late return daily penalty"
+ated_late_return_6_months:
+  description: "The further penalty for an annual tax on enveloped dwellings return still not made 6 months after the penalty date (FA 2009 Sch 55 para 5(2), Table items 11A and 11B, from 17 July 2013): 5% of the tax the return would have shown, where that is more than £300 (over £6,000). The law sets the greater of 5% and £300; the £300 cases are in ated_late_return_6_months_minimum, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied."
+  metadata:
+    label: "Annual tax on enveloped dwellings return 6 months late penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Annual tax on enveloped dwellings that returns still not made 6 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2013-07-17: true
+    metadata:
+      unit: bool
+      label: "Annual tax on enveloped dwellings return 6 months late penalty in force"
+  rate:
+    description: "Annual tax on enveloped dwellings return 6 months late penalty."
+    values:
+      2013-07-17:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 5(2), Table items 11A and 11B, in force for this tax from 17 July 2013"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/5
+    metadata:
+      unit: /1
+      label: "Annual tax on enveloped dwellings return 6 months late penalty"
+ated_late_return_6_months_minimum:
+  description: "The further penalty for an annual tax on enveloped dwellings return still not made 6 months after the penalty date (FA 2009 Sch 55 para 5(2), Table items 11A and 11B, from 17 July 2013), where 5% of the tax the return would have shown is £300 or less (£6,000 or less): £300. The law sets the greater of 5% and £300; the 5% cases are in ated_late_return_6_months, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied."
+  metadata:
+    label: "Annual tax on enveloped dwellings return 6 months late penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Annual tax on enveloped dwellings returns still not made 6 months after the penalty date, where 5% of the tax the return would have shown is £300 or less (£6,000 or less)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-07-17: true
+    metadata:
+      unit: bool
+      label: "Annual tax on enveloped dwellings return 6 months late penalty, minimum in force"
+  amount:
+    description: "Annual tax on enveloped dwellings return 6 months late penalty, minimum."
+    values:
+      2013-07-17:
+        value: 300
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 5(2), Table items 11A and 11B, in force for this tax from 17 July 2013"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/5
+    metadata:
+      unit: currency-GBP
+      label: "Annual tax on enveloped dwellings return 6 months late penalty, minimum"
+ated_late_return_12_months:
+  description: "The further penalty for an annual tax on enveloped dwellings return still not made 12 months after the penalty date (FA 2009 Sch 55 para 6(5), Table items 11A and 11B, from 17 July 2013): 5% of the tax the return would have shown, where that is more than £300 (over £6,000). The law sets the greater of 5% and £300; the £300 cases are in ated_late_return_12_months_minimum, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied. The higher penalties where information is deliberately withheld (para 6(3) and (4)) are not coded."
+  metadata:
+    label: "Annual tax on enveloped dwellings return 12 months late penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Annual tax on enveloped dwellings that returns still not made 12 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2013-07-17: true
+    metadata:
+      unit: bool
+      label: "Annual tax on enveloped dwellings return 12 months late penalty in force"
+  rate:
+    description: "Annual tax on enveloped dwellings return 12 months late penalty."
+    values:
+      2013-07-17:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 6(5), Table items 11A and 11B, in force for this tax from 17 July 2013"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/6
+    metadata:
+      unit: /1
+      label: "Annual tax on enveloped dwellings return 12 months late penalty"
+ated_late_return_12_months_minimum:
+  description: "The further penalty for an annual tax on enveloped dwellings return still not made 12 months after the penalty date (FA 2009 Sch 55 para 6(5), Table items 11A and 11B, from 17 July 2013), where 5% of the tax the return would have shown is £300 or less (£6,000 or less): £300. The law sets the greater of 5% and £300; the 5% cases are in ated_late_return_12_months, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied. The higher penalties where information is deliberately withheld (para 6(3) and (4)) are not coded."
+  metadata:
+    label: "Annual tax on enveloped dwellings return 12 months late penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Annual tax on enveloped dwellings returns still not made 12 months after the penalty date, where 5% of the tax the return would have shown is £300 or less (£6,000 or less)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-07-17: true
+    metadata:
+      unit: bool
+      label: "Annual tax on enveloped dwellings return 12 months late penalty, minimum in force"
+  amount:
+    description: "Annual tax on enveloped dwellings return 12 months late penalty, minimum."
+    values:
+      2013-07-17:
+        value: 300
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 6(5), Table items 11A and 11B, in force for this tax from 17 July 2013"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/6
+    metadata:
+      unit: currency-GBP
+      label: "Annual tax on enveloped dwellings return 12 months late penalty, minimum"
 ated_late_payment:
   description: "The late payment penalty on annual tax on enveloped dwellings unpaid on the penalty date: 5% of the unpaid tax (FA 2009 Sch 56 para 3(2), Table item 10A, from 17 July 2013). HMRC may reduce it only for special circumstances (para 9)."
   metadata:
@@ -2101,7 +2365,7 @@ information_notice_failure:
       unit: currency-GBP
       label: "Information notice failure penalty"
 vat_records_not_preserved:
-  description: "The VAT penalty for failing to preserve records as required by VATA 1994 Sch 11 para 6(3): £500 (VATA 1994 s.69(2)). Only a reasonable excuse (s.69(8)) removes it, and the Treasury may change the sum for inflation (s.69(7)). The daily breach-of-regulations penalty (s.69(1) and (3), £5 to £15 a day with a £50 minimum) is not coded. In force from 1 September 1994 (VATA 1994 s.101(1)); the sum is unchanged since."
+  description: "The VAT penalty for failing to preserve records as required by VATA 1994 Sch 11 para 6(3): £500 (VATA 1994 s.69(2)). Only a reasonable excuse (s.69(8)) removes it, and the Treasury may change the sum for inflation (s.69(7)). The daily penalty for other regulatory breaches (s.69(1) and (3), £5 to £15 a day with a £50 minimum) is in separate rows. In force from 1 September 1994 (VATA 1994 s.101(1)); the sum is unchanged since."
   metadata:
     label: "VAT records not preserved penalty"
     fee:
@@ -2133,6 +2397,138 @@ vat_records_not_preserved:
     metadata:
       unit: currency-GBP
       label: "VAT records not preserved penalty"
+vat_regulatory_breach_daily_first:
+  description: "The daily VAT penalty for failing to comply with a regulatory requirement, with no earlier failure to comply with it in the 2 years before: £5 a day, up to 100 days (VATA 1994 s.69(1) and (3)(a)). The penalty is at least £50, so enter here only failures of 10 days or more; shorter ones are in vat_regulatory_breach_minimum. It does not cover late VAT returns and payments, whose daily rate can be a share of the VAT due (s.69(5)) and which are not coded. For breaches under s.69(1)(c) to (f), which include VAT regulations, HMRC can assess it only after a written warning in the 2 years before (s.76(2)). A reasonable excuse removes it (s.69(8)), and the Treasury may change the sum for inflation (s.69(7)). In force from 1 September 1994 (VATA 1994 s.101(1)); the sum is unchanged since enactment."
+  metadata:
+    label: "VAT breach of regulatory requirement daily penalty, first failure"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Days (up to 100 a failure) of VAT regulatory failures lasting 10 days or more, no earlier failure in 2 years"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      1900-01-01: false
+      1994-09-01: true
+    metadata:
+      unit: bool
+      label: "VAT breach of regulatory requirement daily penalty, first failure in force"
+  amount:
+    description: "VAT breach of regulatory requirement daily penalty, first failure."
+    values:
+      1994-09-01:
+        value: 5
+        metadata:
+          reference:
+            - title: "Value Added Tax Act 1994 s.69(1) and (3)(a); s.101(1), in force 1 September 1994"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/section/69
+    metadata:
+      unit: currency-GBP
+      label: "VAT breach of regulatory requirement daily penalty, first failure"
+vat_regulatory_breach_daily_second:
+  description: "The daily VAT penalty for failing to comply with a regulatory requirement, with one earlier failure to comply with it in the 2 years before: £10 a day, up to 100 days (VATA 1994 s.69(1) and (3)(b)). The penalty is at least £50, so enter here only failures of 5 days or more; shorter ones are in vat_regulatory_breach_minimum. It does not cover late VAT returns and payments, whose daily rate can be a share of the VAT due (s.69(5)) and which are not coded. For breaches under s.69(1)(c) to (f), which include VAT regulations, HMRC can assess it only after a written warning in the 2 years before (s.76(2)). A reasonable excuse removes it (s.69(8)), and the Treasury may change the sum for inflation (s.69(7)). In force from 1 September 1994 (VATA 1994 s.101(1)); the sum is unchanged since enactment."
+  metadata:
+    label: "VAT breach of regulatory requirement daily penalty, second failure"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Days (up to 100 a failure) of VAT regulatory failures lasting 5 days or more, one earlier failure in 2 years"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      1900-01-01: false
+      1994-09-01: true
+    metadata:
+      unit: bool
+      label: "VAT breach of regulatory requirement daily penalty, second failure in force"
+  amount:
+    description: "VAT breach of regulatory requirement daily penalty, second failure."
+    values:
+      1994-09-01:
+        value: 10
+        metadata:
+          reference:
+            - title: "Value Added Tax Act 1994 s.69(1) and (3)(b); s.101(1), in force 1 September 1994"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/section/69
+    metadata:
+      unit: currency-GBP
+      label: "VAT breach of regulatory requirement daily penalty, second failure"
+vat_regulatory_breach_daily_third_or_later:
+  description: "The daily VAT penalty for failing to comply with a regulatory requirement, with two or more earlier failures to comply with it in the 2 years before: £15 a day, up to 100 days (VATA 1994 s.69(1) and (3)(c)). The penalty is at least £50, so enter here only failures of 4 days or more; shorter ones are in vat_regulatory_breach_minimum. It does not cover late VAT returns and payments, whose daily rate can be a share of the VAT due (s.69(5)) and which are not coded. For breaches under s.69(1)(c) to (f), which include VAT regulations, HMRC can assess it only after a written warning in the 2 years before (s.76(2)). A reasonable excuse removes it (s.69(8)), and the Treasury may change the sum for inflation (s.69(7)). In force from 1 September 1994 (VATA 1994 s.101(1)); the sum is unchanged since enactment."
+  metadata:
+    label: "VAT breach of regulatory requirement daily penalty, third or later failure"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Days (up to 100 a failure) of VAT regulatory failures lasting 4 days or more, two or more earlier failures in 2 years"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      1900-01-01: false
+      1994-09-01: true
+    metadata:
+      unit: bool
+      label: "VAT breach of regulatory requirement daily penalty, third or later failure in force"
+  amount:
+    description: "VAT breach of regulatory requirement daily penalty, third or later failure."
+    values:
+      1994-09-01:
+        value: 15
+        metadata:
+          reference:
+            - title: "Value Added Tax Act 1994 s.69(1) and (3)(c); s.101(1), in force 1 September 1994"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/section/69
+    metadata:
+      unit: currency-GBP
+      label: "VAT breach of regulatory requirement daily penalty, third or later failure"
+vat_regulatory_breach_minimum:
+  description: "The minimum VAT penalty for failing to comply with a regulatory requirement: £50, where the daily rate times the days is less than that (VATA 1994 s.69(1)). That is under 10 days at £5, under 5 days at £10 and under 4 days at £15; longer failures are in the daily rows. It does not cover late VAT returns and payments, whose daily rate can be a share of the VAT due (s.69(5)) and which are not coded. For breaches under s.69(1)(c) to (f), which include VAT regulations, HMRC can assess it only after a written warning in the 2 years before (s.76(2)). A reasonable excuse removes it (s.69(8)), and the Treasury may change the sum for inflation (s.69(7)). In force from 1 September 1994 (VATA 1994 s.101(1)); the sum is unchanged since enactment."
+  metadata:
+    label: "VAT breach of regulatory requirement penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "VAT regulatory failures whose daily sum is less than £50"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      1900-01-01: false
+      1994-09-01: true
+    metadata:
+      unit: bool
+      label: "VAT breach of regulatory requirement penalty, minimum in force"
+  amount:
+    description: "VAT breach of regulatory requirement penalty, minimum."
+    values:
+      1994-09-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "Value Added Tax Act 1994 s.69(1); s.101(1), in force 1 September 1994"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/section/69
+    metadata:
+      unit: currency-GBP
+      label: "VAT breach of regulatory requirement penalty, minimum"
 dst_return_late_within_3_months:
   description: "The penalty on a person who fails to file a Digital Services Tax return by the filing date, delivered within 3 months after the filing date: £100 (FA 2020 Sch 8 para 52(2)(a)). Only a reasonable excuse (para 54) removes it; HMRC may reduce it only for special circumstances (para 57). The tax-geared penalties (para 53) are not coded. The first DST accounting period begins with 1 April 2020 (FA 2020 s.61(2)(a))."
   metadata:
@@ -2332,7 +2728,7 @@ interest_restriction_return_late_later:
       unit: currency-GBP
       label: "Interest restriction return late penalty, later"
 sdil_late_return_initial:
-  description: "The penalty for a late soft drinks industry levy return for a period of less than 6 months but more than 2 months: £100 (FA 2009 Sch 55 paras 13A and 13B, Table item 13A, from 12 February 2019). It starts a penalty period ending 12 months after the filing date. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties (paras 13D and 13E, at least £300 or 5% of the tax) are not coded."
+  description: "The penalty for a late soft drinks industry levy return for a period of less than 6 months but more than 2 months: £100 (FA 2009 Sch 55 paras 13A and 13B, Table item 13A, from 12 February 2019). It starts a penalty period ending 12 months after the filing date. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties (paras 13D and 13E) are separate rows."
   metadata:
     label: "Soft drinks industry levy late return penalty"
     fee:
@@ -2463,8 +2859,140 @@ sdil_late_return_third_or_later_in_penalty_period:
     metadata:
       unit: currency-GBP
       label: "Soft drinks industry levy late return penalty, third or later failure in a penalty period"
+sdil_late_return_6_months:
+  description: "The further penalty for a soft drinks industry levy return for a period of less than 6 months but more than 2 months still not made 6 months after the penalty date (FA 2009 Sch 55 para 13D(2), Table item 13A, from 12 February 2019): 5% of the levy the return would have shown, where that is more than £300 (over £6,000). The law sets the greater of 5% and £300; the £300 cases are in sdil_late_return_6_months_minimum, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied."
+  metadata:
+    label: "Soft drinks industry levy return 6 months late penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Soft drinks industry levy that returns still not made 6 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2019-02-12: true
+    metadata:
+      unit: bool
+      label: "Soft drinks industry levy return 6 months late penalty in force"
+  rate:
+    description: "Soft drinks industry levy return 6 months late penalty."
+    values:
+      2019-02-12:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13D(2), Table item 13A, in force for this tax from 12 February 2019"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/13D
+    metadata:
+      unit: /1
+      label: "Soft drinks industry levy return 6 months late penalty"
+sdil_late_return_6_months_minimum:
+  description: "The further penalty for a soft drinks industry levy return for a period of less than 6 months but more than 2 months still not made 6 months after the penalty date (FA 2009 Sch 55 para 13D(2), Table item 13A, from 12 February 2019), where 5% of the levy the return would have shown is £300 or less (£6,000 or less): £300. The law sets the greater of 5% and £300; the 5% cases are in sdil_late_return_6_months, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied."
+  metadata:
+    label: "Soft drinks industry levy return 6 months late penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Soft drinks industry levy returns still not made 6 months after the penalty date, where 5% of the levy the return would have shown is £300 or less (£6,000 or less)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-02-12: true
+    metadata:
+      unit: bool
+      label: "Soft drinks industry levy return 6 months late penalty, minimum in force"
+  amount:
+    description: "Soft drinks industry levy return 6 months late penalty, minimum."
+    values:
+      2019-02-12:
+        value: 300
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13D(2), Table item 13A, in force for this tax from 12 February 2019"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/13D
+    metadata:
+      unit: currency-GBP
+      label: "Soft drinks industry levy return 6 months late penalty, minimum"
+sdil_late_return_12_months:
+  description: "The further penalty for a soft drinks industry levy return for a period of less than 6 months but more than 2 months still not made 12 months after the penalty date (FA 2009 Sch 55 para 13E(5), Table item 13A, from 12 February 2019): 5% of the levy the return would have shown, where that is more than £300 (over £6,000). The law sets the greater of 5% and £300; the £300 cases are in sdil_late_return_12_months_minimum, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied. The higher penalties where information is deliberately withheld (para 13E(3) and (4)) are not coded."
+  metadata:
+    label: "Soft drinks industry levy return 12 months late penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Soft drinks industry levy that returns still not made 12 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2019-02-12: true
+    metadata:
+      unit: bool
+      label: "Soft drinks industry levy return 12 months late penalty in force"
+  rate:
+    description: "Soft drinks industry levy return 12 months late penalty."
+    values:
+      2019-02-12:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13E(5), Table item 13A, in force for this tax from 12 February 2019"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/13E
+    metadata:
+      unit: /1
+      label: "Soft drinks industry levy return 12 months late penalty"
+sdil_late_return_12_months_minimum:
+  description: "The further penalty for a soft drinks industry levy return for a period of less than 6 months but more than 2 months still not made 12 months after the penalty date (FA 2009 Sch 55 para 13E(5), Table item 13A, from 12 February 2019), where 5% of the levy the return would have shown is £300 or less (£6,000 or less): £300. The law sets the greater of 5% and £300; the 5% cases are in sdil_late_return_12_months, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied. The higher penalties where information is deliberately withheld (para 13E(3) and (4)) are not coded."
+  metadata:
+    label: "Soft drinks industry levy return 12 months late penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Soft drinks industry levy returns still not made 12 months after the penalty date, where 5% of the levy the return would have shown is £300 or less (£6,000 or less)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-02-12: true
+    metadata:
+      unit: bool
+      label: "Soft drinks industry levy return 12 months late penalty, minimum in force"
+  amount:
+    description: "Soft drinks industry levy return 12 months late penalty, minimum."
+    values:
+      2019-02-12:
+        value: 300
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13E(5), Table item 13A, in force for this tax from 12 February 2019"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/13E
+    metadata:
+      unit: currency-GBP
+      label: "Soft drinks industry levy return 12 months late penalty, minimum"
 ppt_late_return_initial:
-  description: "The penalty for a late plastic packaging tax return for a period of less than 6 months but more than 2 months: £100 (FA 2009 Sch 55 paras 13A and 13B, Table item 13B, from 1 April 2022). It starts a penalty period ending 12 months after the filing date. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties (paras 13D and 13E, at least £300 or 5% of the tax) are not coded."
+  description: "The penalty for a late plastic packaging tax return for a period of less than 6 months but more than 2 months: £100 (FA 2009 Sch 55 paras 13A and 13B, Table item 13B, from 1 April 2022). It starts a penalty period ending 12 months after the filing date. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties (paras 13D and 13E) are separate rows."
   metadata:
     label: "Plastic packaging tax late return penalty"
     fee:
@@ -2595,6 +3123,138 @@ ppt_late_return_third_or_later_in_penalty_period:
     metadata:
       unit: currency-GBP
       label: "Plastic packaging tax late return penalty, third or later failure in a penalty period"
+ppt_late_return_6_months:
+  description: "The further penalty for a plastic packaging tax return for a period of less than 6 months but more than 2 months still not made 6 months after the penalty date (FA 2009 Sch 55 para 13D(2), Table item 13B, from 1 April 2022): 5% of the tax the return would have shown, where that is more than £300 (over £6,000). The law sets the greater of 5% and £300; the £300 cases are in ppt_late_return_6_months_minimum, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied."
+  metadata:
+    label: "Plastic packaging tax return 6 months late penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Plastic packaging tax that returns still not made 6 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Plastic packaging tax return 6 months late penalty in force"
+  rate:
+    description: "Plastic packaging tax return 6 months late penalty."
+    values:
+      2022-04-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13D(2), Table item 13B, in force for this tax from 1 April 2022"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/13D
+    metadata:
+      unit: /1
+      label: "Plastic packaging tax return 6 months late penalty"
+ppt_late_return_6_months_minimum:
+  description: "The further penalty for a plastic packaging tax return for a period of less than 6 months but more than 2 months still not made 6 months after the penalty date (FA 2009 Sch 55 para 13D(2), Table item 13B, from 1 April 2022), where 5% of the tax the return would have shown is £300 or less (£6,000 or less): £300. The law sets the greater of 5% and £300; the 5% cases are in ppt_late_return_6_months, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied."
+  metadata:
+    label: "Plastic packaging tax return 6 months late penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Plastic packaging tax returns still not made 6 months after the penalty date, where 5% of the tax the return would have shown is £300 or less (£6,000 or less)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Plastic packaging tax return 6 months late penalty, minimum in force"
+  amount:
+    description: "Plastic packaging tax return 6 months late penalty, minimum."
+    values:
+      2022-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13D(2), Table item 13B, in force for this tax from 1 April 2022"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/13D
+    metadata:
+      unit: currency-GBP
+      label: "Plastic packaging tax return 6 months late penalty, minimum"
+ppt_late_return_12_months:
+  description: "The further penalty for a plastic packaging tax return for a period of less than 6 months but more than 2 months still not made 12 months after the penalty date (FA 2009 Sch 55 para 13E(5), Table item 13B, from 1 April 2022): 5% of the tax the return would have shown, where that is more than £300 (over £6,000). The law sets the greater of 5% and £300; the £300 cases are in ppt_late_return_12_months_minimum, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied. The higher penalties where information is deliberately withheld (para 13E(3) and (4)) are not coded."
+  metadata:
+    label: "Plastic packaging tax return 12 months late penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Plastic packaging tax that returns still not made 12 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Plastic packaging tax return 12 months late penalty in force"
+  rate:
+    description: "Plastic packaging tax return 12 months late penalty."
+    values:
+      2022-04-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13E(5), Table item 13B, in force for this tax from 1 April 2022"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/13E
+    metadata:
+      unit: /1
+      label: "Plastic packaging tax return 12 months late penalty"
+ppt_late_return_12_months_minimum:
+  description: "The further penalty for a plastic packaging tax return for a period of less than 6 months but more than 2 months still not made 12 months after the penalty date (FA 2009 Sch 55 para 13E(5), Table item 13B, from 1 April 2022), where 5% of the tax the return would have shown is £300 or less (£6,000 or less): £300. The law sets the greater of 5% and £300; the 5% cases are in ppt_late_return_12_months, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied. The higher penalties where information is deliberately withheld (para 13E(3) and (4)) are not coded."
+  metadata:
+    label: "Plastic packaging tax return 12 months late penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Plastic packaging tax returns still not made 12 months after the penalty date, where 5% of the tax the return would have shown is £300 or less (£6,000 or less)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Plastic packaging tax return 12 months late penalty, minimum in force"
+  amount:
+    description: "Plastic packaging tax return 12 months late penalty, minimum."
+    values:
+      2022-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13E(5), Table item 13B, in force for this tax from 1 April 2022"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/13E
+    metadata:
+      unit: currency-GBP
+      label: "Plastic packaging tax return 12 months late penalty, minimum"
 ppt_late_payment:
   description: "The late payment penalty on plastic packaging tax unpaid on the penalty date: 5% of the unpaid tax (FA 2009 Sch 56 paras 3(1)(aza) and 3(2), Table items 11AA and 11AB), for accounting periods starting on or after 1 April 2023. HMRC may reduce it only for special circumstances (para 9)."
   metadata:
@@ -2926,7 +3586,7 @@ reserved_investor_fund_information_failure:
       unit: currency-GBP
       label: "Reserved Investor Fund information failure penalty"
 mgd_late_return_initial:
-  description: "The penalty for a late machine games duty return for a period of less than 6 months but more than 2 months: £100 (FA 2009 Sch 55 paras 13A and 13B, Table item 29). FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties are not coded."
+  description: "The penalty for a late machine games duty return for a period of less than 6 months but more than 2 months: £100 (FA 2009 Sch 55 paras 13A and 13B, Table item 29). FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties (paras 13D and 13E) are separate rows."
   metadata:
     label: "Machine games duty late return penalty"
     fee:
@@ -2961,7 +3621,7 @@ mgd_late_return_initial:
       unit: currency-GBP
       label: "Machine games duty late return penalty"
 mgd_late_return_first_in_penalty_period:
-  description: "The penalty for a late machine games duty return for a period of less than 6 months but more than 2 months: £200 (FA 2009 Sch 55 paras 13A and 13C(4), Table item 29). FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties are not coded."
+  description: "The penalty for a late machine games duty return for a period of less than 6 months but more than 2 months: £200 (FA 2009 Sch 55 paras 13A and 13C(4), Table item 29). FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties (paras 13D and 13E) are separate rows."
   metadata:
     label: "Machine games duty further late return penalty, first in the penalty period"
     fee:
@@ -2996,7 +3656,7 @@ mgd_late_return_first_in_penalty_period:
       unit: currency-GBP
       label: "Machine games duty further late return penalty, first in the penalty period"
 mgd_late_return_second_in_penalty_period:
-  description: "The penalty for a late machine games duty return for a period of less than 6 months but more than 2 months: £300 (FA 2009 Sch 55 paras 13A and 13C(5), Table item 29). FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties are not coded."
+  description: "The penalty for a late machine games duty return for a period of less than 6 months but more than 2 months: £300 (FA 2009 Sch 55 paras 13A and 13C(5), Table item 29). FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties (paras 13D and 13E) are separate rows."
   metadata:
     label: "Machine games duty further late return penalty, second in the penalty period"
     fee:
@@ -3031,7 +3691,7 @@ mgd_late_return_second_in_penalty_period:
       unit: currency-GBP
       label: "Machine games duty further late return penalty, second in the penalty period"
 mgd_late_return_third_or_later_in_penalty_period:
-  description: "The penalty for a late machine games duty return for a period of less than 6 months but more than 2 months: £400 (FA 2009 Sch 55 paras 13A and 13C(6), Table item 29). FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties are not coded."
+  description: "The penalty for a late machine games duty return for a period of less than 6 months but more than 2 months: £400 (FA 2009 Sch 55 paras 13A and 13C(6), Table item 29). FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties (paras 13D and 13E) are separate rows."
   metadata:
     label: "Machine games duty further late return penalty, third or later in the penalty period"
     fee:
@@ -3065,8 +3725,148 @@ mgd_late_return_third_or_later_in_penalty_period:
     metadata:
       unit: currency-GBP
       label: "Machine games duty further late return penalty, third or later in the penalty period"
+mgd_late_return_6_months:
+  description: "The further penalty for a machine games duty return for a period of less than 6 months but more than 2 months still not made 6 months after the penalty date (FA 2009 Sch 55 para 13D(2), Table item 29, from 1 February 2013): 5% of the duty the return would have shown, where that is more than £300 (over £6,000). The law sets the greater of 5% and £300; the £300 cases are in mgd_late_return_6_months_minimum, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied. FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013."
+  metadata:
+    label: "Machine games duty return 6 months late penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Machine games duty that returns still not made 6 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2013-02-01: true
+    metadata:
+      unit: bool
+      label: "Machine games duty return 6 months late penalty in force"
+  rate:
+    description: "Machine games duty return 6 months late penalty."
+    values:
+      2013-02-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13D(2), Table item 29"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/13D
+            - title: "Finance Act 2012 Schedule 24 paragraph 66(2)"
+              href: https://www.legislation.gov.uk/ukpga/2012/14/schedule/24/paragraph/66
+    metadata:
+      unit: /1
+      label: "Machine games duty return 6 months late penalty"
+mgd_late_return_6_months_minimum:
+  description: "The further penalty for a machine games duty return for a period of less than 6 months but more than 2 months still not made 6 months after the penalty date (FA 2009 Sch 55 para 13D(2), Table item 29, from 1 February 2013), where 5% of the duty the return would have shown is £300 or less (£6,000 or less): £300. The law sets the greater of 5% and £300; the 5% cases are in mgd_late_return_6_months, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied. FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013."
+  metadata:
+    label: "Machine games duty return 6 months late penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Machine games duty returns still not made 6 months after the penalty date, where 5% of the duty the return would have shown is £300 or less (£6,000 or less)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-02-01: true
+    metadata:
+      unit: bool
+      label: "Machine games duty return 6 months late penalty, minimum in force"
+  amount:
+    description: "Machine games duty return 6 months late penalty, minimum."
+    values:
+      2013-02-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13D(2), Table item 29"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/13D
+            - title: "Finance Act 2012 Schedule 24 paragraph 66(2)"
+              href: https://www.legislation.gov.uk/ukpga/2012/14/schedule/24/paragraph/66
+    metadata:
+      unit: currency-GBP
+      label: "Machine games duty return 6 months late penalty, minimum"
+mgd_late_return_12_months:
+  description: "The further penalty for a machine games duty return for a period of less than 6 months but more than 2 months still not made 12 months after the penalty date (FA 2009 Sch 55 para 13E(5), Table item 29, from 1 February 2013): 5% of the duty the return would have shown, where that is more than £300 (over £6,000). The law sets the greater of 5% and £300; the £300 cases are in mgd_late_return_12_months_minimum, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied. The higher penalties where information is deliberately withheld (para 13E(3) and (4)) are not coded. FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013."
+  metadata:
+    label: "Machine games duty return 12 months late penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Machine games duty that returns still not made 12 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2013-02-01: true
+    metadata:
+      unit: bool
+      label: "Machine games duty return 12 months late penalty in force"
+  rate:
+    description: "Machine games duty return 12 months late penalty."
+    values:
+      2013-02-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13E(5), Table item 29"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/13E
+            - title: "Finance Act 2012 Schedule 24 paragraph 66(2)"
+              href: https://www.legislation.gov.uk/ukpga/2012/14/schedule/24/paragraph/66
+    metadata:
+      unit: /1
+      label: "Machine games duty return 12 months late penalty"
+mgd_late_return_12_months_minimum:
+  description: "The further penalty for a machine games duty return for a period of less than 6 months but more than 2 months still not made 12 months after the penalty date (FA 2009 Sch 55 para 13E(5), Table item 29, from 1 February 2013), where 5% of the duty the return would have shown is £300 or less (£6,000 or less): £300. The law sets the greater of 5% and £300; the 5% cases are in mgd_late_return_12_months, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied. The higher penalties where information is deliberately withheld (para 13E(3) and (4)) are not coded. FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013."
+  metadata:
+    label: "Machine games duty return 12 months late penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Machine games duty returns still not made 12 months after the penalty date, where 5% of the duty the return would have shown is £300 or less (£6,000 or less)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-02-01: true
+    metadata:
+      unit: bool
+      label: "Machine games duty return 12 months late penalty, minimum in force"
+  amount:
+    description: "Machine games duty return 12 months late penalty, minimum."
+    values:
+      2013-02-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13E(5), Table item 29"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/13E
+            - title: "Finance Act 2012 Schedule 24 paragraph 66(2)"
+              href: https://www.legislation.gov.uk/ukpga/2012/14/schedule/24/paragraph/66
+    metadata:
+      unit: currency-GBP
+      label: "Machine games duty return 12 months late penalty, minimum"
 mgd_late_payment_first_default:
-  description: "The penalty for the first machine games duty payment default in a penalty period, for a period of less than 6 months but more than 2 months: 2% of the amount of the default (FA 2009 Sch 56 paras 8A and 8C(4), Table item 11N). The late payment that starts the penalty period has no such penalty. FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 9). The further 5% penalties for tax still unpaid later are not coded."
+  description: "The penalty for the first machine games duty payment default in a penalty period, for a period of less than 6 months but more than 2 months: 2% of the amount of the default (FA 2009 Sch 56 paras 8A and 8C(4), Table item 11N). The late payment that starts the penalty period has no such penalty. FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 9). The further 5% penalties for tax still unpaid 6 and 12 months after the penalty date (paras 8D and 8E) are separate rows."
   metadata:
     label: "Machine games duty late payment penalty, first default in the penalty period"
     fee:
@@ -3101,7 +3901,7 @@ mgd_late_payment_first_default:
       unit: /1
       label: "Machine games duty late payment penalty, first default in the penalty period"
 mgd_late_payment_second_default:
-  description: "The penalty for the second machine games duty payment default in a penalty period, for a period of less than 6 months but more than 2 months: 3% of the amount of the default (FA 2009 Sch 56 paras 8A and 8C(5), Table item 11N). The late payment that starts the penalty period has no such penalty. FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 9). The further 5% penalties for tax still unpaid later are not coded."
+  description: "The penalty for the second machine games duty payment default in a penalty period, for a period of less than 6 months but more than 2 months: 3% of the amount of the default (FA 2009 Sch 56 paras 8A and 8C(5), Table item 11N). The late payment that starts the penalty period has no such penalty. FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 9). The further 5% penalties for tax still unpaid 6 and 12 months after the penalty date (paras 8D and 8E) are separate rows."
   metadata:
     label: "Machine games duty late payment penalty, second default in the penalty period"
     fee:
@@ -3136,7 +3936,7 @@ mgd_late_payment_second_default:
       unit: /1
       label: "Machine games duty late payment penalty, second default in the penalty period"
 mgd_late_payment_third_or_later_default:
-  description: "The penalty for the third or later machine games duty payment default in a penalty period, for a period of less than 6 months but more than 2 months: 4% of the amount of the default (FA 2009 Sch 56 paras 8A and 8C(6), Table item 11N). The late payment that starts the penalty period has no such penalty. FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 9). The further 5% penalties for tax still unpaid later are not coded."
+  description: "The penalty for the third or later machine games duty payment default in a penalty period, for a period of less than 6 months but more than 2 months: 4% of the amount of the default (FA 2009 Sch 56 paras 8A and 8C(6), Table item 11N). The late payment that starts the penalty period has no such penalty. FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 9). The further 5% penalties for tax still unpaid 6 and 12 months after the penalty date (paras 8D and 8E) are separate rows."
   metadata:
     label: "Machine games duty late payment penalty, third or later default in the penalty period"
     fee:
@@ -3170,6 +3970,76 @@ mgd_late_payment_third_or_later_default:
     metadata:
       unit: /1
       label: "Machine games duty late payment penalty, third or later default in the penalty period"
+mgd_late_payment_6_months:
+  description: "The further penalty for machine games duty for a period of less than 6 months but more than 2 months that is still unpaid 6 months after the penalty date: 5% of the unpaid amount (FA 2009 Sch 56 paras 8A and 8D, Table item 11N). FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 9)."
+  metadata:
+    label: "Machine games duty unpaid 6 months after the penalty date"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Machine games duty still unpaid 6 months after the penalty date, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2013-02-01: true
+    metadata:
+      unit: bool
+      label: "Machine games duty unpaid 6 months after the penalty date in force"
+  rate:
+    description: "Machine games duty unpaid 6 months after the penalty date."
+    values:
+      2013-02-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 56 paragraphs 8A and 8D, Table item 11N"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56/paragraph/8D
+            - title: "Finance Act 2012 Schedule 24 paragraph 66(2)"
+              href: https://www.legislation.gov.uk/ukpga/2012/14/schedule/24/paragraph/66
+    metadata:
+      unit: /1
+      label: "Machine games duty unpaid 6 months after the penalty date"
+mgd_late_payment_12_months:
+  description: "The further penalty for machine games duty for a period of less than 6 months but more than 2 months that is still unpaid 12 months after the penalty date: 5% of the unpaid amount (FA 2009 Sch 56 paras 8A and 8E, Table item 11N). FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 9)."
+  metadata:
+    label: "Machine games duty unpaid 12 months after the penalty date"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Machine games duty still unpaid 12 months after the penalty date, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2013-02-01: true
+    metadata:
+      unit: bool
+      label: "Machine games duty unpaid 12 months after the penalty date in force"
+  rate:
+    description: "Machine games duty unpaid 12 months after the penalty date."
+    values:
+      2013-02-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 56 paragraphs 8A and 8E, Table item 11N"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56/paragraph/8E
+            - title: "Finance Act 2012 Schedule 24 paragraph 66(2)"
+              href: https://www.legislation.gov.uk/ukpga/2012/14/schedule/24/paragraph/66
+    metadata:
+      unit: /1
+      label: "Machine games duty unpaid 12 months after the penalty date"
 interest_restriction_return_not_appointed:
   description: "The penalty on a company that submits an interest restriction return for a worldwide group without being appointed for the period of account: £1,000 (TIOPA 2010 Sch 7A para 11A(2)), for periods of account ending on or after 31 March 2026 (FA 2026 s.61(21))."
   metadata:
@@ -3203,3 +4073,444 @@ interest_restriction_return_not_appointed:
     metadata:
       unit: currency-GBP
       label: "Interest restriction return by a company not appointed penalty"
+data_holder_notice_failure:
+  description: "The penalty on a data-holder that fails to comply with an HMRC data-holder notice: £300 (FA 2011 Sch 23 para 30(1)). Concealing, destroying or disposing of a material document counts as a failure (para 30(2)). The further daily penalties are maxima and are not coded. Schedule 23 came into force on 1 April 2012 (para 65(1))."
+  metadata:
+    label: "Data-holder notice penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Data-holder notices not complied with"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-01: true
+    metadata:
+      unit: bool
+      label: "Data-holder notice penalty in force"
+  amount:
+    description: "Data-holder notice penalty."
+    values:
+      2012-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Finance Act 2011 Schedule 23 paragraph 30(1); in force 1 April 2012 (paragraph 65(1))"
+              href: https://www.legislation.gov.uk/ukpga/2011/11/schedule/23/paragraph/30
+    metadata:
+      unit: currency-GBP
+      label: "Data-holder notice penalty"
+file_access_notice_failure:
+  description: "The penalty on a person who fails to comply with a file access notice: £300 (FA 2012 Sch 38 para 22(1)). HMRC may give the notice to the tax adviser or to any other person an officer believes may hold relevant documents (para 8(2)). Concealing, destroying or disposing of a required document counts as a failure (para 22(2)). The further daily penalties are maxima and are not coded. In force from 1 April 2013 (SI 2013/279 art 2)."
+  metadata:
+    label: "Tax adviser file access notice penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "File access notices not complied with"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-04-01: true
+    metadata:
+      unit: bool
+      label: "Tax adviser file access notice penalty in force"
+  amount:
+    description: "Tax adviser file access notice penalty."
+    values:
+      2013-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Finance Act 2012 Schedule 38 paragraph 22(1); in force 1 April 2013 (SI 2013/279 art 2)"
+              href: https://www.legislation.gov.uk/ukpga/2012/14/schedule/38/paragraph/22
+    metadata:
+      unit: currency-GBP
+      label: "Tax adviser file access notice penalty"
+information_notice_disclosed:
+  description: "The penalty on a person given a third party notice or financial institution notice who breaches a requirement in it not to disclose the notice, or anything relating to it: £1,000 (FA 2008 Sch 36 paras 51A and 51B(1)). The requirement can be made only where the tribunal has disapplied the duty to give a copy of the notice to the taxpayer (para 51A(1)(b)). HMRC may assess the penalty (para 51B(2)). Inserted on 10 June 2021 by FA 2021 Sch 34 para 2."
+  metadata:
+    label: "Disclosing a third party or financial institution notice penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Breaches of a requirement not to disclose an HMRC third party or financial institution notice"
+          unit: breach
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2021-06-10: true
+    metadata:
+      unit: bool
+      label: "Disclosing a third party or financial institution notice penalty in force"
+  amount:
+    description: "Disclosing a third party or financial institution notice penalty."
+    values:
+      2021-06-10:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Finance Act 2008 Schedule 36 paragraph 51B(1), inserted 10 June 2021 by Finance Act 2021 Schedule 34 paragraph 2"
+              href: https://www.legislation.gov.uk/ukpga/2008/9/schedule/36/paragraph/51B
+    metadata:
+      unit: currency-GBP
+      label: "Disclosing a third party or financial institution notice penalty"
+qahc_information_return_late:
+  description: "The penalty on a qualifying asset holding company (QAHC) that does not send HMRC its information return for an accounting period by the filing date of its company tax return: £300 (FA 2022 Sch 2 para 24(4) and (5)). The start is the first day a company could be a QAHC: the date in its entry notification may be no earlier than 1 April 2022 (para 14(3)(b))."
+  metadata:
+    label: "Qualifying asset holding company information return late penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Late QAHC information returns"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Qualifying asset holding company information return late penalty in force"
+  amount:
+    description: "Qualifying asset holding company information return late penalty."
+    values:
+      2022-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Finance Act 2022 Schedule 2 paragraphs 24(5) and 14(3)(b), entry no earlier than 1 April 2022"
+              href: https://www.legislation.gov.uk/ukpga/2022/3/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Qualifying asset holding company information return late penalty"
+tax_adviser_clients_not_notified:
+  description: "The penalty on a registered tax adviser that does not take reasonable steps to notify its clients that its registration is suspended, or that it has been issued with an ineligibility order: £5,000 for each client the failure relates to (Finance Act 2026 s.238(1) to (3), (5) and (6)). A person with a reasonable excuse is not liable (s.239). HMRC must assess the penalty (s.241(1)); on appeal the tribunal may confirm, vary or cancel the decision (Sch 21 para 8). The rules start by group of adviser (SI 2026/807 reg 4): 18 August 2026 for advisers in no later group, 18 November 2026 for some without an Agent Services Account, 18 February 2027 for some that do only payroll services, and 1 April 2027 for some that do regulated financial activities or serve a group that does. The row starts on the first date, so an adviser in a later group enters nothing before its own date."
+  metadata:
+    label: "Tax adviser not notifying clients of a suspension or ineligibility order penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Clients not notified of a tax adviser suspension or ineligibility order"
+          unit: client
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-08-18: true
+    metadata:
+      unit: bool
+      label: "Tax adviser not notifying clients of a suspension or ineligibility order penalty in force"
+  amount:
+    description: "Tax adviser not notifying clients of a suspension or ineligibility order penalty."
+    values:
+      2026-08-18:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Finance Act 2026 s.238(5) and (6)"
+              href: https://www.legislation.gov.uk/ukpga/2026/11/section/238
+            - title: "SI 2026/807 reg 4, in force from 18 August 2026 for the first group of advisers"
+              href: https://www.legislation.gov.uk/uksi/2026/807/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Tax adviser not notifying clients of a suspension or ineligibility order penalty"
+direct_recovery_deposit_taker:
+  description: "The penalty on a deposit-taker in HMRC's direct recovery of debts: £300 (F(No.2)A 2015 Sch 8 para 14(3)). It covers failing to comply with a notice or a related duty, and a disclosure likely to prejudice the recovery (para 14(1)). HMRC must assess it (para 15(1)). The further daily penalties are maxima and are not coded. The legislation page shows Part 1 of the Schedule extending to England, Wales and Northern Ireland only. The Schedule states no start date, so the row starts at Royal Assent, 18 November 2015."
+  metadata:
+    label: "Direct recovery of debts, deposit-taker penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: [ENGLAND, WALES, NORTHERN_IRELAND]
+      units:
+        input:
+          label: "Direct recovery of debts failures or disclosures by a deposit-taker"
+          unit: failure
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-11-18: true
+    metadata:
+      unit: bool
+      label: "Direct recovery of debts, deposit-taker penalty in force"
+  amount:
+    description: "Direct recovery of debts, deposit-taker penalty."
+    values:
+      2015-11-18:
+        value: 300
+        metadata:
+          reference:
+            - title: "Finance (No. 2) Act 2015 Schedule 8 paragraph 14(3), Royal Assent 18 November 2015"
+              href: https://www.legislation.gov.uk/ukpga/2015/33/schedule/8/paragraph/14
+    metadata:
+      unit: currency-GBP
+      label: "Direct recovery of debts, deposit-taker penalty"
+tax_certificate_not_sent:
+  description: "The penalty on a company, or a nominee passing the money on, that does not send a tax certificate within a reasonable period with a payment of dividend or interest that is a distribution: £60 for each offence (CTA 2010 ss.1104, 1105 and 1107(1)). The penalties on a person for offences connected with any one distribution may not be more than £600 in total (s.1107(2)). The model does not apply that limit: enter at most 10 offences for each distribution. HMRC may mitigate it under TMA 1970 s.102; the tribunal may not lower it below the amount the law sets (s.100B(2)(a)). In force from 1 April 2010 (s.1184(1))."
+  metadata:
+    label: "Dividend or interest tax certificate not sent penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Tax certificates not sent, counting at most 10 for each distribution"
+          unit: certificate
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2010-04-01: true
+    metadata:
+      unit: bool
+      label: "Dividend or interest tax certificate not sent penalty in force"
+  amount:
+    description: "Dividend or interest tax certificate not sent penalty."
+    values:
+      2010-04-01:
+        value: 60
+        metadata:
+          reference:
+            - title: "Corporation Tax Act 2010 s.1107(1) and (2); in force 1 April 2010 (s.1184(1))"
+              href: https://www.legislation.gov.uk/ukpga/2010/4/section/1107
+    metadata:
+      unit: currency-GBP
+      label: "Dividend or interest tax certificate not sent penalty"
+software_supplier_fraud_prevention_data:
+  description: "The penalty on a software supplier whose program does not collect and deliver to HMRC, with the tax information sent through it, the data HMRC has specified to show the delivery is authentic and secure: £3,000 (SI 2019/360 regs 3(2) and 4(1)). A supplier is liable to at most one penalty for each program in any 12 months (reg 4(2)). It applies only to data HMRC has defined by direction (reg 2(2)). GOV.UK shows a direction first published on 29 March 2019, for Making Tax Digital for VAT and Income Tax Self Assessment; its text was not read. In force from 19 March 2019 (reg 1(1))."
+  metadata:
+    label: "Software supplier fraud prevention data penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Programs penalised for missing fraud prevention data, at most one penalty a program in 12 months"
+          unit: program
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-03-19: true
+    metadata:
+      unit: bool
+      label: "Software supplier fraud prevention data penalty in force"
+  amount:
+    description: "Software supplier fraud prevention data penalty."
+    values:
+      2019-03-19:
+        value: 3000
+        metadata:
+          reference:
+            - title: "SI 2019/360 reg 4(1) and (2); in force 19 March 2019 (reg 1(1))"
+              href: https://www.legislation.gov.uk/uksi/2019/360/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Software supplier fraud prevention data penalty"
+ni_eu_sales_statement_inaccurate:
+  description: "The VAT penalty for a materially inaccurate statement of goods supplied from Northern Ireland to EU customers, after a written warning and then a notice about earlier inaccurate statements: £100 a statement (VATA 1994 s.65(1)). A reasonable excuse removes it (s.65(3)(a)). It covers the statements required of a taxable person identified for VAT in Northern Ireland who supplies goods to VAT-registered customers in EU member states (SI 1995/2518 reg 22). Sections 65 and 66 apply through VATA 1994 Sch 9ZA para 73(3) if reg 22 counts as regulations under para 73(1); no provision saying so was read. Section 55A statements themselves (reverse charge sales) ended on 1 July 2022 (SI 2022/548) and are not covered. The row starts with this wording on 31 December 2020; the earlier form of the penalty was not read, so earlier years read 0."
+  metadata:
+    label: "Northern Ireland EU sales statement, material inaccuracy penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Materially inaccurate Northern Ireland EU sales statements after a notice"
+          unit: statement
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-12-31: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland EU sales statement, material inaccuracy penalty in force"
+  amount:
+    description: "Northern Ireland EU sales statement, material inaccuracy penalty."
+    values:
+      2020-12-31:
+        value: 100
+        metadata:
+          reference:
+            - title: "Value Added Tax Act 1994 s.65(1)"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/section/65
+            - title: "Value Added Tax Act 1994 Schedule 9ZA paragraph 73, in force 31 December 2020"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/schedule/9ZA
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland EU sales statement, material inaccuracy penalty"
+ni_eu_sales_statement_late_daily_first:
+  description: "The daily VAT penalty for not submitting a statement of goods supplied from Northern Ireland to EU customers: £5 a day, up to 100 days, for the statement named in the default notice, from 14 days after the notice (s.66(5)(a)), or the first later statement in default while the notice is in force where the named one was not penalised (s.66(6)(a)). The penalty is at least £50 (s.66(5)), so enter here only defaults of 10 days or more; shorter ones are in ni_eu_sales_statement_late_minimum. It covers the statements required of a taxable person identified for VAT in Northern Ireland who supplies goods to VAT-registered customers in EU member states (SI 1995/2518 reg 22). Sections 65 and 66 apply through VATA 1994 Sch 9ZA para 73(3) if reg 22 counts as regulations under para 73(1); no provision saying so was read. Section 55A statements themselves (reverse charge sales) ended on 1 July 2022 (SI 2022/548) and are not covered. The row starts with this wording on 31 December 2020; the earlier form of the penalty was not read, so earlier years read 0."
+  metadata:
+    label: "Northern Ireland EU sales statement late, daily penalty, first late statement"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Days (up to 100 a statement) of default lasting 10 days or more, first late statement"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-12-31: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland EU sales statement late, daily penalty, first late statement in force"
+  amount:
+    description: "Northern Ireland EU sales statement late, daily penalty, first late statement."
+    values:
+      2020-12-31:
+        value: 5
+        metadata:
+          reference:
+            - title: "Value Added Tax Act 1994 s.66(5) and (6)"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/section/66
+            - title: "Value Added Tax Act 1994 Schedule 9ZA paragraph 73, in force 31 December 2020"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/schedule/9ZA
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland EU sales statement late, daily penalty, first late statement"
+ni_eu_sales_statement_late_daily_second:
+  description: "The daily VAT penalty for not submitting a statement of goods supplied from Northern Ireland to EU customers: £10 a day, up to 100 days, for the second statement penalised while a default notice is in force, counting the one the notice names if it was penalised (s.66(5)(b) and (6)(b)). The penalty is at least £50 (s.66(5)), so enter here only defaults of 5 days or more; shorter ones are in ni_eu_sales_statement_late_minimum. It covers the statements required of a taxable person identified for VAT in Northern Ireland who supplies goods to VAT-registered customers in EU member states (SI 1995/2518 reg 22). Sections 65 and 66 apply through VATA 1994 Sch 9ZA para 73(3) if reg 22 counts as regulations under para 73(1); no provision saying so was read. Section 55A statements themselves (reverse charge sales) ended on 1 July 2022 (SI 2022/548) and are not covered. The row starts with this wording on 31 December 2020; the earlier form of the penalty was not read, so earlier years read 0."
+  metadata:
+    label: "Northern Ireland EU sales statement late, daily penalty, second late statement"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Days (up to 100 a statement) of default lasting 5 days or more, second late statement"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-12-31: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland EU sales statement late, daily penalty, second late statement in force"
+  amount:
+    description: "Northern Ireland EU sales statement late, daily penalty, second late statement."
+    values:
+      2020-12-31:
+        value: 10
+        metadata:
+          reference:
+            - title: "Value Added Tax Act 1994 s.66(5) and (6)"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/section/66
+            - title: "Value Added Tax Act 1994 Schedule 9ZA paragraph 73, in force 31 December 2020"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/schedule/9ZA
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland EU sales statement late, daily penalty, second late statement"
+ni_eu_sales_statement_late_daily_later:
+  description: "The daily VAT penalty for not submitting a statement of goods supplied from Northern Ireland to EU customers: £15 a day, up to 100 days, for any later statement penalised while a default notice is in force (s.66(5)(b) and (6)(c)). The penalty is at least £50 (s.66(5)), so enter here only defaults of 4 days or more; shorter ones are in ni_eu_sales_statement_late_minimum. It covers the statements required of a taxable person identified for VAT in Northern Ireland who supplies goods to VAT-registered customers in EU member states (SI 1995/2518 reg 22). Sections 65 and 66 apply through VATA 1994 Sch 9ZA para 73(3) if reg 22 counts as regulations under para 73(1); no provision saying so was read. Section 55A statements themselves (reverse charge sales) ended on 1 July 2022 (SI 2022/548) and are not covered. The row starts with this wording on 31 December 2020; the earlier form of the penalty was not read, so earlier years read 0."
+  metadata:
+    label: "Northern Ireland EU sales statement late, daily penalty, later late statement"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Days (up to 100 a statement) of default lasting 4 days or more, later late statement"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-12-31: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland EU sales statement late, daily penalty, later late statement in force"
+  amount:
+    description: "Northern Ireland EU sales statement late, daily penalty, later late statement."
+    values:
+      2020-12-31:
+        value: 15
+        metadata:
+          reference:
+            - title: "Value Added Tax Act 1994 s.66(5) and (6)"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/section/66
+            - title: "Value Added Tax Act 1994 Schedule 9ZA paragraph 73, in force 31 December 2020"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/schedule/9ZA
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland EU sales statement late, daily penalty, later late statement"
+ni_eu_sales_statement_late_minimum:
+  description: "The minimum VAT penalty for not submitting a statement of goods supplied from Northern Ireland to EU customers: £50 (VATA 1994 s.66(5)), where the daily rate times the penalised days is less than that. That is under 10 days at £5, under 5 days at £10 and under 4 days at £15; longer defaults are in the daily rows. It covers the statements required of a taxable person identified for VAT in Northern Ireland who supplies goods to VAT-registered customers in EU member states (SI 1995/2518 reg 22). Sections 65 and 66 apply through VATA 1994 Sch 9ZA para 73(3) if reg 22 counts as regulations under para 73(1); no provision saying so was read. Section 55A statements themselves (reverse charge sales) ended on 1 July 2022 (SI 2022/548) and are not covered. The row starts with this wording on 31 December 2020; the earlier form of the penalty was not read, so earlier years read 0."
+  metadata:
+    label: "Northern Ireland EU sales statement late, minimum penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Late Northern Ireland EU sales statements whose daily sum is less than £50"
+          unit: statement
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-12-31: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland EU sales statement late, minimum penalty in force"
+  amount:
+    description: "Northern Ireland EU sales statement late, minimum penalty."
+    values:
+      2020-12-31:
+        value: 50
+        metadata:
+          reference:
+            - title: "Value Added Tax Act 1994 s.66(5)"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/section/66
+            - title: "Value Added Tax Act 1994 Schedule 9ZA paragraph 73, in force 31 December 2020"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/schedule/9ZA
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland EU sales statement late, minimum penalty"

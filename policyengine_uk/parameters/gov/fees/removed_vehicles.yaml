@@ -1338,8 +1338,7 @@ london_clamp_release:
 # Scotland: police and council removals under SSI 2019/230, from 10 October 2019, read 24
 # December 2026 (as made). Wales: council civil enforcement charges under WSI 2013/1969, from
 # 2 November 2013. Northern Ireland: Department for Infrastructure parking removals and
-# clamping under SR 2006/337 and SR 2006/339, from 30 October 2006. Not yet coded: the
-# Northern Ireland police, roadside prohibition and taxi seizure tables.
+# clamping under SR 2006/337 and SR 2006/339, from 30 October 2006.
 scotland_removal_two_wheeled:
   description: "The charge for removing a vehicle in Scotland, two-wheeled, any position or condition: £190 (SSI 2019/230 Sch 1 Part 1). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
   metadata:
@@ -2694,7 +2693,7 @@ ni_parking_storage_per_day:
       unit: currency-GBP
       label: "Northern Ireland parking vehicle storage per day"
 ni_parking_disposal:
-  description: "Northern Ireland parking enforcement vehicle disposal: £50 (SR 2006/337 reg 3(c)). Paid to the Department for Infrastructure by the vehicle's owner on recovering it, which can be a business. In force 30 October 2006; published only as made, no amending instrument found by title. Carried forward, not a forecast."
+  description: "Northern Ireland parking enforcement vehicle disposal: £50 (SR 2006/337 reg 3(c)). Not paid on recovery: it is taken out of the sale proceeds before any surplus is paid to the former owner, which can be a business. It is not part of the shortfall the owner can be pursued for. In force 30 October 2006; published only as made, no amending instrument found by title. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland parking vehicle disposal"
     fee:
@@ -3654,7 +3653,7 @@ ni_police_storage_per_day_over_18t:
       unit: currency-GBP
       label: "Northern Ireland police seizure storage per day, over 18 tonnes"
 ni_roadside_immobilisation_release:
-  description: "Northern Ireland roadside prohibition clamp release charge: £80 (SR 2012/19 reg 4(4)). For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition clamp release charge: £80 (SR 2012/19 reg 4(4)). For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). The vehicle is released only once the charge is paid (reg 4(3)(b) and (4)); whoever seeks release pays, which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition clamp release"
     fee:
@@ -3687,7 +3686,7 @@ ni_roadside_immobilisation_release:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition clamp release"
 ni_roadside_removal_on_road_upright_undamaged_or_two_wheeled_le_3_5t:
-  description: "Northern Ireland roadside prohibition removal charge, on road, upright and not substantially damaged, or any two-wheeled vehicle, up to 3.5 tonnes: £150. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition removal charge, on road, upright and not substantially damaged, or any two-wheeled vehicle, up to 3.5 tonnes: £150. SR 2012/19 reg 15(2) Table 1. For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, up to 3.5 tonnes"
     fee:
@@ -3720,7 +3719,7 @@ ni_roadside_removal_on_road_upright_undamaged_or_two_wheeled_le_3_5t:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, up to 3.5 tonnes"
 ni_roadside_removal_on_road_upright_undamaged_or_two_wheeled_3_5_to_7_5t:
-  description: "Northern Ireland roadside prohibition removal charge, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 3.5 to 7.5 tonnes: £200. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition removal charge, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 3.5 to 7.5 tonnes: £200. SR 2012/19 reg 15(2) Table 1. For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 3.5 to 7.5 tonnes"
     fee:
@@ -3753,7 +3752,7 @@ ni_roadside_removal_on_road_upright_undamaged_or_two_wheeled_3_5_to_7_5t:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 3.5 to 7.5 tonnes"
 ni_roadside_removal_on_road_upright_undamaged_or_two_wheeled_7_5_to_18t:
-  description: "Northern Ireland roadside prohibition removal charge, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 7.5 to 18 tonnes: £350. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition removal charge, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 7.5 to 18 tonnes: £350. SR 2012/19 reg 15(2) Table 1. For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 7.5 to 18 tonnes"
     fee:
@@ -3786,7 +3785,7 @@ ni_roadside_removal_on_road_upright_undamaged_or_two_wheeled_7_5_to_18t:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 7.5 to 18 tonnes"
 ni_roadside_removal_on_road_upright_undamaged_or_two_wheeled_over_18t:
-  description: "Northern Ireland roadside prohibition removal charge, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 18 tonnes: £350. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition removal charge, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 18 tonnes: £350. SR 2012/19 reg 15(2) Table 1. For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 18 tonnes"
     fee:
@@ -3819,7 +3818,7 @@ ni_roadside_removal_on_road_upright_undamaged_or_two_wheeled_over_18t:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 18 tonnes"
 ni_roadside_removal_on_road_overturned_or_damaged_le_3_5t:
-  description: "Northern Ireland roadside prohibition removal charge, on road, not upright or substantially damaged, up to 3.5 tonnes: £250. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition removal charge, on road, not upright or substantially damaged, up to 3.5 tonnes: £250. SR 2012/19 reg 15(2) Table 1. For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, up to 3.5 tonnes"
     fee:
@@ -3852,7 +3851,7 @@ ni_roadside_removal_on_road_overturned_or_damaged_le_3_5t:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, up to 3.5 tonnes"
 ni_roadside_removal_on_road_overturned_or_damaged_3_5_to_7_5t:
-  description: "Northern Ireland roadside prohibition removal charge, on road, not upright or substantially damaged, over 3.5 to 7.5 tonnes: £650. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition removal charge, on road, not upright or substantially damaged, over 3.5 to 7.5 tonnes: £650. SR 2012/19 reg 15(2) Table 1. For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 3.5 to 7.5 tonnes"
     fee:
@@ -3885,7 +3884,7 @@ ni_roadside_removal_on_road_overturned_or_damaged_3_5_to_7_5t:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 3.5 to 7.5 tonnes"
 ni_roadside_removal_on_road_overturned_or_damaged_7_5_to_18t_unladen:
-  description: "Northern Ireland roadside prohibition removal charge, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen: £2,000. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition removal charge, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen: £2,000. SR 2012/19 reg 15(2) Table 1. For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen"
     fee:
@@ -3918,7 +3917,7 @@ ni_roadside_removal_on_road_overturned_or_damaged_7_5_to_18t_unladen:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen"
 ni_roadside_removal_on_road_overturned_or_damaged_7_5_to_18t_laden:
-  description: "Northern Ireland roadside prohibition removal charge, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden: £3,000. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition removal charge, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden: £3,000. SR 2012/19 reg 15(2) Table 1. For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden"
     fee:
@@ -3951,7 +3950,7 @@ ni_roadside_removal_on_road_overturned_or_damaged_7_5_to_18t_laden:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden"
 ni_roadside_removal_on_road_overturned_or_damaged_over_18t_unladen:
-  description: "Northern Ireland roadside prohibition removal charge, on road, not upright or substantially damaged, over 18 tonnes, unladen: £3,000. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition removal charge, on road, not upright or substantially damaged, over 18 tonnes, unladen: £3,000. SR 2012/19 reg 15(2) Table 1. For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 18 tonnes, unladen"
     fee:
@@ -3984,7 +3983,7 @@ ni_roadside_removal_on_road_overturned_or_damaged_over_18t_unladen:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 18 tonnes, unladen"
 ni_roadside_removal_on_road_overturned_or_damaged_over_18t_laden:
-  description: "Northern Ireland roadside prohibition removal charge, on road, not upright or substantially damaged, over 18 tonnes, laden: £4,500. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition removal charge, on road, not upright or substantially damaged, over 18 tonnes, laden: £4,500. SR 2012/19 reg 15(2) Table 1. For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 18 tonnes, laden"
     fee:
@@ -4017,7 +4016,7 @@ ni_roadside_removal_on_road_overturned_or_damaged_over_18t_laden:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 18 tonnes, laden"
 ni_roadside_removal_off_road_upright_undamaged_le_3_5t:
-  description: "Northern Ireland roadside prohibition removal charge, off road, upright and not substantially damaged, up to 3.5 tonnes: £200. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition removal charge, off road, upright and not substantially damaged, up to 3.5 tonnes: £200. SR 2012/19 reg 15(2) Table 1. For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, up to 3.5 tonnes"
     fee:
@@ -4050,7 +4049,7 @@ ni_roadside_removal_off_road_upright_undamaged_le_3_5t:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, up to 3.5 tonnes"
 ni_roadside_removal_off_road_upright_undamaged_3_5_to_7_5t:
-  description: "Northern Ireland roadside prohibition removal charge, off road, upright and not substantially damaged, over 3.5 to 7.5 tonnes: £650. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition removal charge, off road, upright and not substantially damaged, over 3.5 to 7.5 tonnes: £650. SR 2012/19 reg 15(2) Table 1. For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 3.5 to 7.5 tonnes"
     fee:
@@ -4083,7 +4082,7 @@ ni_roadside_removal_off_road_upright_undamaged_3_5_to_7_5t:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 3.5 to 7.5 tonnes"
 ni_roadside_removal_off_road_upright_undamaged_7_5_to_18t_unladen:
-  description: "Northern Ireland roadside prohibition removal charge, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, unladen: £1,000. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition removal charge, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, unladen: £1,000. SR 2012/19 reg 15(2) Table 1. For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, unladen"
     fee:
@@ -4116,7 +4115,7 @@ ni_roadside_removal_off_road_upright_undamaged_7_5_to_18t_unladen:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, unladen"
 ni_roadside_removal_off_road_upright_undamaged_7_5_to_18t_laden:
-  description: "Northern Ireland roadside prohibition removal charge, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, laden: £1,500. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition removal charge, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, laden: £1,500. SR 2012/19 reg 15(2) Table 1. For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, laden"
     fee:
@@ -4149,7 +4148,7 @@ ni_roadside_removal_off_road_upright_undamaged_7_5_to_18t_laden:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, laden"
 ni_roadside_removal_off_road_upright_undamaged_over_18t_unladen:
-  description: "Northern Ireland roadside prohibition removal charge, off road, upright and not substantially damaged, over 18 tonnes, unladen: £1,500. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition removal charge, off road, upright and not substantially damaged, over 18 tonnes, unladen: £1,500. SR 2012/19 reg 15(2) Table 1. For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 18 tonnes, unladen"
     fee:
@@ -4182,7 +4181,7 @@ ni_roadside_removal_off_road_upright_undamaged_over_18t_unladen:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 18 tonnes, unladen"
 ni_roadside_removal_off_road_upright_undamaged_over_18t_laden:
-  description: "Northern Ireland roadside prohibition removal charge, off road, upright and not substantially damaged, over 18 tonnes, laden: £2,000. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition removal charge, off road, upright and not substantially damaged, over 18 tonnes, laden: £2,000. SR 2012/19 reg 15(2) Table 1. For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 18 tonnes, laden"
     fee:
@@ -4215,7 +4214,7 @@ ni_roadside_removal_off_road_upright_undamaged_over_18t_laden:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 18 tonnes, laden"
 ni_roadside_removal_off_road_overturned_or_damaged_le_3_5t:
-  description: "Northern Ireland roadside prohibition removal charge, off road, not upright or substantially damaged, up to 3.5 tonnes: £300. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition removal charge, off road, not upright or substantially damaged, up to 3.5 tonnes: £300. SR 2012/19 reg 15(2) Table 1. For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, up to 3.5 tonnes"
     fee:
@@ -4248,7 +4247,7 @@ ni_roadside_removal_off_road_overturned_or_damaged_le_3_5t:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, up to 3.5 tonnes"
 ni_roadside_removal_off_road_overturned_or_damaged_3_5_to_7_5t:
-  description: "Northern Ireland roadside prohibition removal charge, off road, not upright or substantially damaged, over 3.5 to 7.5 tonnes: £850. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition removal charge, off road, not upright or substantially damaged, over 3.5 to 7.5 tonnes: £850. SR 2012/19 reg 15(2) Table 1. For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 3.5 to 7.5 tonnes"
     fee:
@@ -4281,7 +4280,7 @@ ni_roadside_removal_off_road_overturned_or_damaged_3_5_to_7_5t:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 3.5 to 7.5 tonnes"
 ni_roadside_removal_off_road_overturned_or_damaged_7_5_to_18t_unladen:
-  description: "Northern Ireland roadside prohibition removal charge, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen: £3,000. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition removal charge, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen: £3,000. SR 2012/19 reg 15(2) Table 1. For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen"
     fee:
@@ -4314,7 +4313,7 @@ ni_roadside_removal_off_road_overturned_or_damaged_7_5_to_18t_unladen:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen"
 ni_roadside_removal_off_road_overturned_or_damaged_7_5_to_18t_laden:
-  description: "Northern Ireland roadside prohibition removal charge, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden: £4,500. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition removal charge, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden: £4,500. SR 2012/19 reg 15(2) Table 1. For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden"
     fee:
@@ -4347,7 +4346,7 @@ ni_roadside_removal_off_road_overturned_or_damaged_7_5_to_18t_laden:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden"
 ni_roadside_removal_off_road_overturned_or_damaged_over_18t_unladen:
-  description: "Northern Ireland roadside prohibition removal charge, off road, not upright or substantially damaged, over 18 tonnes, unladen: £4,500. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition removal charge, off road, not upright or substantially damaged, over 18 tonnes, unladen: £4,500. SR 2012/19 reg 15(2) Table 1. For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 18 tonnes, unladen"
     fee:
@@ -4380,7 +4379,7 @@ ni_roadside_removal_off_road_overturned_or_damaged_over_18t_unladen:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 18 tonnes, unladen"
 ni_roadside_removal_off_road_overturned_or_damaged_over_18t_laden:
-  description: "Northern Ireland roadside prohibition removal charge, off road, not upright or substantially damaged, over 18 tonnes, laden: £6,000. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition removal charge, off road, not upright or substantially damaged, over 18 tonnes, laden: £6,000. SR 2012/19 reg 15(2) Table 1. For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 18 tonnes, laden"
     fee:
@@ -4413,7 +4412,7 @@ ni_roadside_removal_off_road_overturned_or_damaged_over_18t_laden:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 18 tonnes, laden"
 ni_roadside_storage_per_day_two_wheeled:
-  description: "Northern Ireland roadside prohibition storage per day, two-wheeled: £10. For each 24 hours or part (SR 2012/19 reg 15(3) Table 2). For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition storage per day, two-wheeled: £10. For each 24 hours or part (SR 2012/19 reg 15(3) Table 2). For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition storage per day, two-wheeled"
     fee:
@@ -4446,7 +4445,7 @@ ni_roadside_storage_per_day_two_wheeled:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition storage per day, two-wheeled"
 ni_roadside_storage_per_day_le_3_5t:
-  description: "Northern Ireland roadside prohibition storage per day, up to 3.5 tonnes: £20. For each 24 hours or part (SR 2012/19 reg 15(3) Table 2). For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition storage per day, up to 3.5 tonnes: £20. For each 24 hours or part (SR 2012/19 reg 15(3) Table 2). For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition storage per day, up to 3.5 tonnes"
     fee:
@@ -4479,7 +4478,7 @@ ni_roadside_storage_per_day_le_3_5t:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition storage per day, up to 3.5 tonnes"
 ni_roadside_storage_per_day_3_5_to_7_5t:
-  description: "Northern Ireland roadside prohibition storage per day, over 3.5 to 7.5 tonnes: £25. For each 24 hours or part (SR 2012/19 reg 15(3) Table 2). For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition storage per day, over 3.5 to 7.5 tonnes: £25. For each 24 hours or part (SR 2012/19 reg 15(3) Table 2). For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition storage per day, over 3.5 to 7.5 tonnes"
     fee:
@@ -4512,7 +4511,7 @@ ni_roadside_storage_per_day_3_5_to_7_5t:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition storage per day, over 3.5 to 7.5 tonnes"
 ni_roadside_storage_per_day_7_5_to_18t:
-  description: "Northern Ireland roadside prohibition storage per day, over 7.5 to 18 tonnes: £30. For each 24 hours or part (SR 2012/19 reg 15(3) Table 2). For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition storage per day, over 7.5 to 18 tonnes: £30. For each 24 hours or part (SR 2012/19 reg 15(3) Table 2). For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition storage per day, over 7.5 to 18 tonnes"
     fee:
@@ -4545,7 +4544,7 @@ ni_roadside_storage_per_day_7_5_to_18t:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition storage per day, over 7.5 to 18 tonnes"
 ni_roadside_storage_per_day_over_18t:
-  description: "Northern Ireland roadside prohibition storage per day, over 18 tonnes: £35. For each 24 hours or part (SR 2012/19 reg 15(3) Table 2). For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition storage per day, over 18 tonnes: £35. For each 24 hours or part (SR 2012/19 reg 15(3) Table 2). For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition storage per day, over 18 tonnes"
     fee:
@@ -4578,7 +4577,7 @@ ni_roadside_storage_per_day_over_18t:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition storage per day, over 18 tonnes"
 ni_roadside_disposal_two_wheeled:
-  description: "Northern Ireland roadside prohibition disposal, two-wheeled: £50. SR 2012/19 reg 16. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition disposal, two-wheeled: £50. SR 2012/19 reg 16. For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition disposal, two-wheeled"
     fee:
@@ -4611,7 +4610,7 @@ ni_roadside_disposal_two_wheeled:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition disposal, two-wheeled"
 ni_roadside_disposal_le_3_5t:
-  description: "Northern Ireland roadside prohibition disposal, up to 3.5 tonnes: £75. SR 2012/19 reg 16. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition disposal, up to 3.5 tonnes: £75. SR 2012/19 reg 16. For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition disposal, up to 3.5 tonnes"
     fee:
@@ -4644,7 +4643,7 @@ ni_roadside_disposal_le_3_5t:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition disposal, up to 3.5 tonnes"
 ni_roadside_disposal_3_5_to_7_5t:
-  description: "Northern Ireland roadside prohibition disposal, over 3.5 to 7.5 tonnes: £100. SR 2012/19 reg 16. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition disposal, over 3.5 to 7.5 tonnes: £100. SR 2012/19 reg 16. For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition disposal, over 3.5 to 7.5 tonnes"
     fee:
@@ -4677,7 +4676,7 @@ ni_roadside_disposal_3_5_to_7_5t:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition disposal, over 3.5 to 7.5 tonnes"
 ni_roadside_disposal_7_5_to_18t:
-  description: "Northern Ireland roadside prohibition disposal, over 7.5 to 18 tonnes: £125. SR 2012/19 reg 16. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition disposal, over 7.5 to 18 tonnes: £125. SR 2012/19 reg 16. For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition disposal, over 7.5 to 18 tonnes"
     fee:
@@ -4710,7 +4709,7 @@ ni_roadside_disposal_7_5_to_18t:
       unit: currency-GBP
       label: "Northern Ireland roadside prohibition disposal, over 7.5 to 18 tonnes"
 ni_roadside_disposal_over_18t:
-  description: "Northern Ireland roadside prohibition disposal, over 18 tonnes: £150. SR 2012/19 reg 16. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  description: "Northern Ireland roadside prohibition disposal, over 18 tonnes: £150. SR 2012/19 reg 16. For vehicles whose driving has been prohibited as a foreign vehicle (1981 Order art 84), as unfit or overloaded (1995 Order arts 77 and 79), or for an unpaid financial penalty deposit (1996 Order art 91E). Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
   metadata:
     label: "Northern Ireland roadside prohibition disposal, over 18 tonnes"
     fee:

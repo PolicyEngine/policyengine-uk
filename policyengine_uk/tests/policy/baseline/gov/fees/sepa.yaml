@@ -831,3 +831,77 @@
     firm_sepa_charges_other_paid: [1000]
   output:
     firm_fee_body__sepa: [1000]
+
+- name: sepa.reservoir_non_compliance_high_risk, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__reservoir_non_compliance_high_risk: [3]
+  output:
+    # 3 x 1,000 = 3,000.
+    firm_fee__sepa__reservoir_non_compliance_high_risk: [3000]
+
+- name: sepa.reservoir_non_compliance_high_risk, nothing in 2015, before it starts on 2016-04-01.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__reservoir_non_compliance_high_risk: [3]
+  output:
+    firm_fee__sepa__reservoir_non_compliance_high_risk: [0]
+
+- name: sepa.reservoir_non_compliance_high_risk, 3 units in 2016, the first model year.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__reservoir_non_compliance_high_risk: [3]
+  output:
+    firm_fee__sepa__reservoir_non_compliance_high_risk: [3000]
+
+- name: sepa.reservoir_non_compliance_high_risk, nothing for a firm in England (London).
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__sepa__reservoir_non_compliance_high_risk: [3]
+  output:
+    firm_fee__sepa__reservoir_non_compliance_high_risk: [0]
+
+- name: sepa.reservoir_non_compliance_other, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__reservoir_non_compliance_other: [3]
+  output:
+    # 3 x 600 = 1,800.
+    firm_fee__sepa__reservoir_non_compliance_other: [1800]
+
+- name: sepa.reservoir_non_compliance_other, nothing in 2015, before it starts on 2016-04-01.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__reservoir_non_compliance_other: [3]
+  output:
+    firm_fee__sepa__reservoir_non_compliance_other: [0]
+
+- name: sepa.reservoir_non_compliance_other, 3 units in 2016, the first model year.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__reservoir_non_compliance_other: [3]
+  output:
+    firm_fee__sepa__reservoir_non_compliance_other: [1800]
+
+- name: sepa.reservoir_non_compliance_other, nothing for a firm in England (London).
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__sepa__reservoir_non_compliance_other: [3]
+  output:
+    firm_fee__sepa__reservoir_non_compliance_other: [0]

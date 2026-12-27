@@ -14,7 +14,12 @@ class firm_unfair_dismissal_basic_award(Variable):
         "week's pay limit for the firm's region "
         "(gov.dbt.employment_rights.redundancy.week_pay_limit or the Northern "
         "Ireland one); plus firm_unfair_dismissals_protected_reason times "
-        "the minimum basic award. The model caps one average week's pay for "
+        "the minimum basic award. In Northern Ireland, "
+        "firm_unfair_dismissal_ni_procedure_floor_shortfall_weeks times the "
+        "same capped week's pay is added: the four-week floor for a "
+        "dismissal made without the statutory procedure (art 154(1A)). It "
+        "is an input because the floor works employee by employee. Great "
+        "Britain has no such floor. The model caps one average week's pay for "
         "the firm, not each employee's, and assumes the minimum binds for "
         "protected-reason dismissals. Not modelled: reductions for conduct "
         "or for a redundancy payment already made. Paid to the employee, a "
@@ -26,6 +31,7 @@ class firm_unfair_dismissal_basic_award(Variable):
     reference = (
         "https://www.legislation.gov.uk/ukpga/1996/18/section/119",
         "https://www.legislation.gov.uk/nisi/1996/1919/article/153",
+        "https://www.legislation.gov.uk/nisi/1996/1919/article/154",
     )
 
     def formula(firm, period, parameters):
@@ -56,4 +62,10 @@ class firm_unfair_dismissal_basic_award(Variable):
             p.minimum_protected_reason,
         )
         protected = max_(firm("firm_unfair_dismissals_protected_reason", period), 0)
-        return weeks_of_pay * weekly_pay + protected * minimum
+        # Northern Ireland's four-week floor, ER(NI)O 1996 art 154(1A).
+        shortfall = max_(
+            firm("firm_unfair_dismissal_ni_procedure_floor_shortfall_weeks", period),
+            0,
+        )
+        floor_weeks = where(in_ni, shortfall, 0)
+        return (weeks_of_pay + floor_weeks) * weekly_pay + protected * minimum

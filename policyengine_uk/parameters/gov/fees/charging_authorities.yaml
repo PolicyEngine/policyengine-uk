@@ -50,7 +50,7 @@ building_safety_levy:
         - title: "The Building Safety Levy (England) Regulations 2025 (SI 2025/1236), regulation 1"
           href: https://www.legislation.gov.uk/uksi/2025/1236/regulation/1
 cil_surcharge_no_assumption_of_liability:
-  description: "Community Infrastructure Levy surcharge when nobody assumed liability before development commenced: £50 on each person liable (SI 2010/948 reg 80). The authority may impose it; regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. The surcharges set as the lower of a share and a cap (regs 82 to 84 and 86) or the greater of 5% and £200 (reg 85) need the levy amount and are not coded. Carried forward, not a forecast."
+  description: "Community Infrastructure Levy surcharge when nobody assumed liability before development commenced: £50 on each person liable (SI 2010/948 reg 80). The authority may impose it; regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. The surcharges set as the lower of a share and a cap (regs 82 to 84 and 86) and the late payment surcharges (reg 85) are separate rows. Carried forward, not a forecast."
   metadata:
     label: "CIL surcharge, liability not assumed"
     fee:
@@ -83,7 +83,7 @@ cil_surcharge_no_assumption_of_liability:
       unit: currency-GBP
       label: "CIL surcharge, liability not assumed"
 cil_surcharge_apportionment:
-  description: "Community Infrastructure Levy surcharge when the authority has to apportion liability between material interests: £500 for each interest, paid by its owner (SI 2010/948 reg 81). The authority may impose it; regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. The surcharges set as the lower of a share and a cap (regs 82 to 84 and 86) or the greater of 5% and £200 (reg 85) need the levy amount and are not coded. Carried forward, not a forecast."
+  description: "Community Infrastructure Levy surcharge when the authority has to apportion liability between material interests: £500 for each interest, paid by its owner (SI 2010/948 reg 81). It is not payable where the authority has to apportion a surcharge (reg 81(3)), so do not enter it where a reg 82, 83 or 84 surcharge is apportioned. The authority may impose it; regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. The surcharges set as the lower of a share and a cap (regs 82 to 84 and 86) and the late payment surcharges (reg 85) are separate rows. Carried forward, not a forecast."
   metadata:
     label: "CIL surcharge, apportionment of liability"
     fee:
@@ -115,3 +115,531 @@ cil_surcharge_apportionment:
     metadata:
       unit: currency-GBP
       label: "CIL surcharge, apportionment of liability"
+cil_surcharge_no_notice_of_chargeable_development:
+  description: "Community Infrastructure Levy surcharge when development permitted by a general consent starts before the authority has a notice of chargeable development (SI 2010/948 reg 82(1)): 20% of the chargeable amount, where that is less than £2,500 (under £12,500). The law sets the lower of 20% and £2,500; the £2,500 cases are in cil_surcharge_no_notice_of_chargeable_development_maximum, and each case goes in one of the two rows. Where the surcharge is apportioned between owners, pick the row by the chargeable amount of the whole development and enter only the firm's apportioned part of the chargeable amount. The authority may impose it; regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. Carried forward, not a forecast."
+  metadata:
+    label: "CIL surcharge, no notice of chargeable development"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Collecting authority (Community Infrastructure Levy)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "CIL payable on developments started without a notice of chargeable development, in cases where 20% is less than £2,500 (under £12,500), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2010-04-06: true
+    metadata:
+      unit: bool
+      label: "CIL surcharge, no notice of chargeable development in force"
+  rate:
+    description: "CIL surcharge, no notice of chargeable development."
+    values:
+      2010-04-06:
+        value: 0.2
+        metadata:
+          reference:
+            - title: "Community Infrastructure Levy Regulations 2010 (SI 2010/948) reg 82(1), in force 6 April 2010"
+              href: https://www.legislation.gov.uk/uksi/2010/948/regulation/82
+    metadata:
+      unit: /1
+      label: "CIL surcharge, no notice of chargeable development"
+cil_surcharge_no_notice_of_chargeable_development_maximum:
+  description: "Community Infrastructure Levy surcharge when development permitted by a general consent starts before the authority has a notice of chargeable development (SI 2010/948 reg 82(1)), where 20% of the chargeable amount is £2,500 or more (£12,500 or more): £2,500. The law sets the lower of 20% and £2,500; the 20% cases are in cil_surcharge_no_notice_of_chargeable_development, and each case goes in one of the two rows. Where the surcharge is apportioned between owners, pick the row by the chargeable amount of the whole development and enter the firm's apportioned share as a fraction of one surcharge. The authority may impose it; regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. Carried forward, not a forecast."
+  metadata:
+    label: "CIL surcharge, no notice of chargeable development, maximum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Collecting authority (Community Infrastructure Levy)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "CIL surcharges for developments started without a notice of chargeable development, where 20% of the chargeable amount is £2,500 or more (£12,500 or more)"
+          unit: surcharge
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2010-04-06: true
+    metadata:
+      unit: bool
+      label: "CIL surcharge, no notice of chargeable development, maximum in force"
+  amount:
+    description: "CIL surcharge, no notice of chargeable development, maximum."
+    values:
+      2010-04-06:
+        value: 2500
+        metadata:
+          reference:
+            - title: "Community Infrastructure Levy Regulations 2010 (SI 2010/948) reg 82(1), in force 6 April 2010"
+              href: https://www.legislation.gov.uk/uksi/2010/948/regulation/82
+    metadata:
+      unit: currency-GBP
+      label: "CIL surcharge, no notice of chargeable development, maximum"
+cil_surcharge_no_commencement_notice:
+  description: "Community Infrastructure Levy surcharge when development starts before the authority has a valid commencement notice (SI 2010/948 reg 83(1)): 20% of the chargeable amount, where that is less than £2,500 (under £12,500). The law sets the lower of 20% and £2,500; the £2,500 cases are in cil_surcharge_no_commencement_notice_maximum, and each case goes in one of the two rows. Where the surcharge is apportioned between owners, pick the row by the chargeable amount of the whole development and enter only the firm's apportioned part of the chargeable amount. The authority may impose it. In England, where the liability notice was issued on or after 1 September 2019 and the development has a residential annexe or self-build exemption, charitable relief or social housing relief, the authority must instead impose the lower of 20% of the levy payable without the relief and £2,500; it need not where it is satisfied the surcharge is less than its reasonable administrative costs for it (reg 83(1A), (1B) and (5); SI 2019/1103 regs 1(4) and 6(8)). Regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. Carried forward, not a forecast."
+  metadata:
+    label: "CIL surcharge, no commencement notice"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Collecting authority (Community Infrastructure Levy)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "CIL payable on developments started without a valid commencement notice (for a development with a relief or exemption in England, the CIL payable had it not been granted), in cases where 20% is less than £2,500 (under £12,500), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2010-04-06: true
+    metadata:
+      unit: bool
+      label: "CIL surcharge, no commencement notice in force"
+  rate:
+    description: "CIL surcharge, no commencement notice."
+    values:
+      2010-04-06:
+        value: 0.2
+        metadata:
+          reference:
+            - title: "Community Infrastructure Levy Regulations 2010 (SI 2010/948) reg 83(1), in force 6 April 2010"
+              href: https://www.legislation.gov.uk/uksi/2010/948/regulation/83
+    metadata:
+      unit: /1
+      label: "CIL surcharge, no commencement notice"
+cil_surcharge_no_commencement_notice_maximum:
+  description: "Community Infrastructure Levy surcharge when development starts before the authority has a valid commencement notice (SI 2010/948 reg 83(1)), where 20% of the chargeable amount is £2,500 or more (£12,500 or more): £2,500. The law sets the lower of 20% and £2,500; the 20% cases are in cil_surcharge_no_commencement_notice, and each case goes in one of the two rows. Where the surcharge is apportioned between owners, pick the row by the chargeable amount of the whole development and enter the firm's apportioned share as a fraction of one surcharge. The authority may impose it. In England, where the liability notice was issued on or after 1 September 2019 and the development has a residential annexe or self-build exemption, charitable relief or social housing relief, the authority must instead impose the lower of 20% of the levy payable without the relief and £2,500; it need not where it is satisfied the surcharge is less than its reasonable administrative costs for it (reg 83(1A), (1B) and (5); SI 2019/1103 regs 1(4) and 6(8)). Regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. Carried forward, not a forecast."
+  metadata:
+    label: "CIL surcharge, no commencement notice, maximum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Collecting authority (Community Infrastructure Levy)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "CIL surcharges for developments started without a valid commencement notice, where 20% of the chargeable amount (for a development with a relief or exemption in England, the CIL payable had it not been granted) is £2,500 or more (£12,500 or more)"
+          unit: surcharge
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2010-04-06: true
+    metadata:
+      unit: bool
+      label: "CIL surcharge, no commencement notice, maximum in force"
+  amount:
+    description: "CIL surcharge, no commencement notice, maximum."
+    values:
+      2010-04-06:
+        value: 2500
+        metadata:
+          reference:
+            - title: "Community Infrastructure Levy Regulations 2010 (SI 2010/948) reg 83(1), in force 6 April 2010"
+              href: https://www.legislation.gov.uk/uksi/2010/948/regulation/83
+    metadata:
+      unit: currency-GBP
+      label: "CIL surcharge, no commencement notice, maximum"
+cil_surcharge_disqualifying_event:
+  description: "Community Infrastructure Levy surcharge for not notifying the authority within 14 days of an event that disqualifies a development from relief or exemption (SI 2010/948 reg 84(2)): 20% of the chargeable amount, where that is less than £2,500 (under £12,500). The law sets the lower of 20% and £2,500; the £2,500 cases are in cil_surcharge_disqualifying_event_maximum, and each case goes in one of the two rows. The surcharge is apportioned between owners only for charitable relief and exceptional circumstances relief (reg 84(6), (7) and (10)). There, pick the row by the chargeable amount of the whole development and enter only the firm's apportioned part of the chargeable amount. For exceptional circumstances relief the charging authority imposes it (reg 84(12)). The authority may impose it; regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. Carried forward, not a forecast."
+  metadata:
+    label: "CIL surcharge, disqualifying event not notified"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Collecting authority (Community Infrastructure Levy)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "CIL payable on developments with a disqualifying event not notified, in cases where 20% is less than £2,500 (under £12,500), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2010-04-06: true
+    metadata:
+      unit: bool
+      label: "CIL surcharge, disqualifying event not notified in force"
+  rate:
+    description: "CIL surcharge, disqualifying event not notified."
+    values:
+      2010-04-06:
+        value: 0.2
+        metadata:
+          reference:
+            - title: "Community Infrastructure Levy Regulations 2010 (SI 2010/948) reg 84(2), in force 6 April 2010"
+              href: https://www.legislation.gov.uk/uksi/2010/948/regulation/84
+    metadata:
+      unit: /1
+      label: "CIL surcharge, disqualifying event not notified"
+cil_surcharge_disqualifying_event_maximum:
+  description: "Community Infrastructure Levy surcharge for not notifying the authority within 14 days of an event that disqualifies a development from relief or exemption (SI 2010/948 reg 84(2)), where 20% of the chargeable amount is £2,500 or more (£12,500 or more): £2,500. The law sets the lower of 20% and £2,500; the 20% cases are in cil_surcharge_disqualifying_event, and each case goes in one of the two rows. The surcharge is apportioned between owners only for charitable relief and exceptional circumstances relief (reg 84(6), (7) and (10)). There, pick the row by the chargeable amount of the whole development and enter the firm's apportioned share as a fraction of one surcharge. For exceptional circumstances relief the charging authority imposes it (reg 84(12)). The authority may impose it; regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. Carried forward, not a forecast."
+  metadata:
+    label: "CIL surcharge, disqualifying event not notified, maximum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Collecting authority (Community Infrastructure Levy)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "CIL surcharges for developments with a disqualifying event not notified, where 20% of the chargeable amount is £2,500 or more (£12,500 or more)"
+          unit: surcharge
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2010-04-06: true
+    metadata:
+      unit: bool
+      label: "CIL surcharge, disqualifying event not notified, maximum in force"
+  amount:
+    description: "CIL surcharge, disqualifying event not notified, maximum."
+    values:
+      2010-04-06:
+        value: 2500
+        metadata:
+          reference:
+            - title: "Community Infrastructure Levy Regulations 2010 (SI 2010/948) reg 84(2), in force 6 April 2010"
+              href: https://www.legislation.gov.uk/uksi/2010/948/regulation/84
+    metadata:
+      unit: currency-GBP
+      label: "CIL surcharge, disqualifying event not notified, maximum"
+cil_surcharge_late_payment_30_days:
+  description: "Community Infrastructure Levy surcharge for an amount due that is not received in full after 30 days, counted from the day payment is due (SI 2010/948 reg 85(1)): 5% of the amount due, where that is more than £200 (over £4,000). The law sets the greater of 5% and £200; the £200 cases are in cil_surcharge_late_payment_30_days_minimum, and each case goes in one of the two rows. The authority may impose it; regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. Carried forward, not a forecast."
+  metadata:
+    label: "CIL surcharge, payment 30 days late"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Collecting authority (Community Infrastructure Levy)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "CIL amounts due and not received in full after 30 days, in cases where 5% is more than £200 (over £4,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2010-04-06: true
+    metadata:
+      unit: bool
+      label: "CIL surcharge, payment 30 days late in force"
+  rate:
+    description: "CIL surcharge, payment 30 days late."
+    values:
+      2010-04-06:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Community Infrastructure Levy Regulations 2010 (SI 2010/948) reg 85(1), in force 6 April 2010"
+              href: https://www.legislation.gov.uk/uksi/2010/948/regulation/85
+    metadata:
+      unit: /1
+      label: "CIL surcharge, payment 30 days late"
+cil_surcharge_late_payment_30_days_minimum:
+  description: "Community Infrastructure Levy surcharge for an amount due that is not received in full after 30 days, counted from the day payment is due (SI 2010/948 reg 85(1)), where 5% of the amount due is £200 or less (£4,000 or less): £200. The law sets the greater of 5% and £200; the 5% cases are in cil_surcharge_late_payment_30_days, and each case goes in one of the two rows. The authority may impose it; regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. Carried forward, not a forecast."
+  metadata:
+    label: "CIL surcharge, payment 30 days late, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Collecting authority (Community Infrastructure Levy)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "CIL late payment surcharges after 30 days, where 5% of the amount due is £200 or less (£4,000 or less)"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2010-04-06: true
+    metadata:
+      unit: bool
+      label: "CIL surcharge, payment 30 days late, minimum in force"
+  amount:
+    description: "CIL surcharge, payment 30 days late, minimum."
+    values:
+      2010-04-06:
+        value: 200
+        metadata:
+          reference:
+            - title: "Community Infrastructure Levy Regulations 2010 (SI 2010/948) reg 85(1), in force 6 April 2010"
+              href: https://www.legislation.gov.uk/uksi/2010/948/regulation/85
+    metadata:
+      unit: currency-GBP
+      label: "CIL surcharge, payment 30 days late, minimum"
+cil_surcharge_late_payment_6_months:
+  description: "Community Infrastructure Levy surcharge for an amount due that is not received in full after 6 months, counted from the day payment is due (SI 2010/948 reg 85(2)): 5% of the amount still unpaid, where that is more than £200 (over £4,000). The law sets the greater of 5% and £200; the £200 cases are in cil_surcharge_late_payment_6_months_minimum, and each case goes in one of the two rows. The authority may impose it; regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. Carried forward, not a forecast."
+  metadata:
+    label: "CIL surcharge, payment 6 months late"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Collecting authority (Community Infrastructure Levy)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "CIL amounts still unpaid after 6 months, in cases where 5% is more than £200 (over £4,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2010-04-06: true
+    metadata:
+      unit: bool
+      label: "CIL surcharge, payment 6 months late in force"
+  rate:
+    description: "CIL surcharge, payment 6 months late."
+    values:
+      2010-04-06:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Community Infrastructure Levy Regulations 2010 (SI 2010/948) reg 85(2), in force 6 April 2010"
+              href: https://www.legislation.gov.uk/uksi/2010/948/regulation/85
+    metadata:
+      unit: /1
+      label: "CIL surcharge, payment 6 months late"
+cil_surcharge_late_payment_6_months_minimum:
+  description: "Community Infrastructure Levy surcharge for an amount due that is not received in full after 6 months, counted from the day payment is due (SI 2010/948 reg 85(2)), where 5% of the amount still unpaid is £200 or less (£4,000 or less): £200. The law sets the greater of 5% and £200; the 5% cases are in cil_surcharge_late_payment_6_months, and each case goes in one of the two rows. The authority may impose it; regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. Carried forward, not a forecast."
+  metadata:
+    label: "CIL surcharge, payment 6 months late, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Collecting authority (Community Infrastructure Levy)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "CIL late payment surcharges after 6 months, where 5% of the amount still unpaid is £200 or less (£4,000 or less)"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2010-04-06: true
+    metadata:
+      unit: bool
+      label: "CIL surcharge, payment 6 months late, minimum in force"
+  amount:
+    description: "CIL surcharge, payment 6 months late, minimum."
+    values:
+      2010-04-06:
+        value: 200
+        metadata:
+          reference:
+            - title: "Community Infrastructure Levy Regulations 2010 (SI 2010/948) reg 85(2), in force 6 April 2010"
+              href: https://www.legislation.gov.uk/uksi/2010/948/regulation/85
+    metadata:
+      unit: currency-GBP
+      label: "CIL surcharge, payment 6 months late, minimum"
+cil_surcharge_late_payment_12_months:
+  description: "Community Infrastructure Levy surcharge for an amount due that is not received in full after 12 months, counted from the day payment is due (SI 2010/948 reg 85(3)): 5% of the amount still unpaid, where that is more than £200 (over £4,000). The law sets the greater of 5% and £200; the £200 cases are in cil_surcharge_late_payment_12_months_minimum, and each case goes in one of the two rows. The authority may impose it; regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. Carried forward, not a forecast."
+  metadata:
+    label: "CIL surcharge, payment 12 months late"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Collecting authority (Community Infrastructure Levy)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "CIL amounts still unpaid after 12 months, in cases where 5% is more than £200 (over £4,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2010-04-06: true
+    metadata:
+      unit: bool
+      label: "CIL surcharge, payment 12 months late in force"
+  rate:
+    description: "CIL surcharge, payment 12 months late."
+    values:
+      2010-04-06:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Community Infrastructure Levy Regulations 2010 (SI 2010/948) reg 85(3), in force 6 April 2010"
+              href: https://www.legislation.gov.uk/uksi/2010/948/regulation/85
+    metadata:
+      unit: /1
+      label: "CIL surcharge, payment 12 months late"
+cil_surcharge_late_payment_12_months_minimum:
+  description: "Community Infrastructure Levy surcharge for an amount due that is not received in full after 12 months, counted from the day payment is due (SI 2010/948 reg 85(3)), where 5% of the amount still unpaid is £200 or less (£4,000 or less): £200. The law sets the greater of 5% and £200; the 5% cases are in cil_surcharge_late_payment_12_months, and each case goes in one of the two rows. The authority may impose it; regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. Carried forward, not a forecast."
+  metadata:
+    label: "CIL surcharge, payment 12 months late, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Collecting authority (Community Infrastructure Levy)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "CIL late payment surcharges after 12 months, where 5% of the amount still unpaid is £200 or less (£4,000 or less)"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2010-04-06: true
+    metadata:
+      unit: bool
+      label: "CIL surcharge, payment 12 months late, minimum in force"
+  amount:
+    description: "CIL surcharge, payment 12 months late, minimum."
+    values:
+      2010-04-06:
+        value: 200
+        metadata:
+          reference:
+            - title: "Community Infrastructure Levy Regulations 2010 (SI 2010/948) reg 85(3), in force 6 April 2010"
+              href: https://www.legislation.gov.uk/uksi/2010/948/regulation/85
+    metadata:
+      unit: currency-GBP
+      label: "CIL surcharge, payment 12 months late, minimum"
+cil_surcharge_information_notice:
+  description: "Community Infrastructure Levy surcharge for not complying with an information notice within 14 days of service (SI 2010/948 reg 86(2)): 20% of the levy the person is liable to pay on the development, where that is less than £1,000 (under £5,000). The law sets the lower of 20% and £1,000; the £1,000 cases are in cil_surcharge_information_notice_maximum, and each case goes in one of the two rows. The authority may impose it; regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. Carried forward, not a forecast."
+  metadata:
+    label: "CIL surcharge, information notice not met"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Collecting authority (Community Infrastructure Levy)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "CIL the person is liable to pay on developments with an information notice not met, in cases where 20% is less than £1,000 (under £5,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2010-04-06: true
+    metadata:
+      unit: bool
+      label: "CIL surcharge, information notice not met in force"
+  rate:
+    description: "CIL surcharge, information notice not met."
+    values:
+      2010-04-06:
+        value: 0.2
+        metadata:
+          reference:
+            - title: "Community Infrastructure Levy Regulations 2010 (SI 2010/948) reg 86(2), in force 6 April 2010"
+              href: https://www.legislation.gov.uk/uksi/2010/948/regulation/86
+    metadata:
+      unit: /1
+      label: "CIL surcharge, information notice not met"
+cil_surcharge_information_notice_maximum:
+  description: "Community Infrastructure Levy surcharge for not complying with an information notice within 14 days of service (SI 2010/948 reg 86(2)), where 20% of the levy the person is liable to pay on the development is £1,000 or more (£5,000 or more): £1,000. The law sets the lower of 20% and £1,000; the 20% cases are in cil_surcharge_information_notice, and each case goes in one of the two rows. The authority may impose it; regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. Carried forward, not a forecast."
+  metadata:
+    label: "CIL surcharge, information notice not met, maximum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Collecting authority (Community Infrastructure Levy)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "CIL surcharges for developments with an information notice not met, where 20% of the levy the person is liable to pay on the development is £1,000 or more (£5,000 or more)"
+          unit: surcharge
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2010-04-06: true
+    metadata:
+      unit: bool
+      label: "CIL surcharge, information notice not met, maximum in force"
+  amount:
+    description: "CIL surcharge, information notice not met, maximum."
+    values:
+      2010-04-06:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Community Infrastructure Levy Regulations 2010 (SI 2010/948) reg 86(2), in force 6 April 2010"
+              href: https://www.legislation.gov.uk/uksi/2010/948/regulation/86
+    metadata:
+      unit: currency-GBP
+      label: "CIL surcharge, information notice not met, maximum"
+cil_surcharge_works_not_notified:
+  description: "Community Infrastructure Levy surcharge on a person whose demand notice was suspended by a declaration, and who did not tell the authority before chargeable works started on their land, when the authority serves a new demand notice (SI 2010/948 reg 69A(8)): 20% of the chargeable amount payable by the person, where that is less than £2,500 (under £12,500). The law sets the lower of 20% and £2,500; the £2,500 cases are in cil_surcharge_works_not_notified_maximum, and each case goes in one of the two rows. It is separate from the surcharge for no commencement notice (reg 83): that is about the reg 67 notice given before the development starts, and this is about the later notice under reg 69A(5) of works on the person's own land. The charging authority may impose it; reg 69A gives no power to set a lower sum. Carried forward, not a forecast."
+  metadata:
+    label: "CIL surcharge, works on own land not notified after a suspended demand notice"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Charging authority (Community Infrastructure Levy)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "CIL payable by persons served a new demand notice after works on their land were not notified, in cases where 20% is less than £2,500 (under £12,500), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2011-04-06: true
+    metadata:
+      unit: bool
+      label: "CIL surcharge, works on own land not notified after a suspended demand notice in force"
+  rate:
+    description: "CIL surcharge, works on own land not notified after a suspended demand notice."
+    values:
+      2011-04-06:
+        value: 0.2
+        metadata:
+          reference:
+            - title: "Community Infrastructure Levy Regulations 2010 (SI 2010/948) reg 69A(8), inserted from 6 April 2011 by SI 2011/987 reg 9(10)"
+              href: https://www.legislation.gov.uk/uksi/2010/948/regulation/69A
+    metadata:
+      unit: /1
+      label: "CIL surcharge, works on own land not notified after a suspended demand notice"
+cil_surcharge_works_not_notified_maximum:
+  description: "Community Infrastructure Levy surcharge on a person whose demand notice was suspended by a declaration, and who did not tell the authority before chargeable works started on their land, when the authority serves a new demand notice (SI 2010/948 reg 69A(8)), where 20% of the chargeable amount payable by the person is £2,500 or more (£12,500 or more): £2,500. The law sets the lower of 20% and £2,500; the 20% cases are in cil_surcharge_works_not_notified, and each case goes in one of the two rows. It is separate from the surcharge for no commencement notice (reg 83): that is about the reg 67 notice given before the development starts, and this is about the later notice under reg 69A(5) of works on the person's own land. The charging authority may impose it; reg 69A gives no power to set a lower sum. Carried forward, not a forecast."
+  metadata:
+    label: "CIL surcharge, works on own land not notified after a suspended demand notice, maximum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Charging authority (Community Infrastructure Levy)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "CIL surcharges for a new demand notice after works on own land were not notified, where 20% of the chargeable amount payable by the person is £2,500 or more (£12,500 or more)"
+          unit: surcharge
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-04-06: true
+    metadata:
+      unit: bool
+      label: "CIL surcharge, works on own land not notified after a suspended demand notice, maximum in force"
+  amount:
+    description: "CIL surcharge, works on own land not notified after a suspended demand notice, maximum."
+    values:
+      2011-04-06:
+        value: 2500
+        metadata:
+          reference:
+            - title: "Community Infrastructure Levy Regulations 2010 (SI 2010/948) reg 69A(8), inserted from 6 April 2011 by SI 2011/987 reg 9(10)"
+              href: https://www.legislation.gov.uk/uksi/2010/948/regulation/69A
+    metadata:
+      unit: currency-GBP
+      label: "CIL surcharge, works on own land not notified after a suspended demand notice, maximum"
