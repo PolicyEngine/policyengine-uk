@@ -1118,12 +1118,15 @@
     oxford_council_tax_reduction_universal_credit_income: 24_991.14
     oxford_council_tax_reduction: 1_350
 
-- name: Oxford counts 13 weeks of Carer Additional Person Payment after a move from Scotland
+- name: Oxford support stays the same with 13 weeks of Carer Additional Person Payment
   # One additional person brings 13 x 10.40 = 135.20. With 10,000 housing,
-  # UC is 24,905.44 - 1,123.85 = 23,781.59. Appendix 3 counts other income
-  # of 2,337.40 + 1,123.85 + 152.10 + 135.20 = 3,748.55. Assessable income
-  # is 23,781.59 - 2,503.80 + 3,748.55 = 25,026.34 (481.28 a week).
-  # Band 2 gives 75% of 1,800. Omitting 135.20 gives band 1 (478.68).
+  # UC is 24,905.44 - 1,123.85 = 23,781.59. The model counts other income
+  # of 2,337.40 + 1,123.85 + 152.10 = 3,613.35. Assessable income
+  # is 23,781.59 - 2,503.80 + 3,613.35 = 24,891.14 (478.68 a week), band 1.
+  # Appendix 3 counts other income by the week. In the 13 weeks income is
+  # 475.75 + 11.70 + 10.40 = 497.85, band 2 (75%). In the other 39 it is 475.75,
+  # band 1. That gives 1,800 x 39/52 + 1,350 x 13/52 = 1,687.50. Spreading the
+  # 135.20 over 52 weeks would give 1,350, much further off than 1,800.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1157,11 +1160,11 @@
   output:
     carer_additional_person_payment: [135.20, 0, 0]
     universal_credit: 23_781.59
-    oxford_council_tax_reduction: 1_350
-    oxford_council_tax_reduction_universal_credit_other_income: 3_748.55
-    oxford_council_tax_reduction_universal_credit_income: 25_026.34
-    # 27,314.94 + 135.20 - 450 lost council support.
-    household_net_income: 27_000.14
+    oxford_council_tax_reduction: 1_800
+    oxford_council_tax_reduction_universal_credit_other_income: 3_613.35
+    oxford_council_tax_reduction_universal_credit_income: 24_891.14
+    # 27,314.94 without the payment, plus 135.20.
+    household_net_income: 27_450.14
 
 - name: Oxford gives full council support to the same carer without the additional payment
   # UC 23,781.59 + other income 3,613.35 + energy payment 100
