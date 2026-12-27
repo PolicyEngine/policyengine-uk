@@ -12,7 +12,11 @@ class uc_is_in_pregnancy_or_post_confinement_period(Variable):
         "subject to no work-related requirements. An input: the model has no "
         "pregnancy data. "
         "Enter it for each year it applies. Only 2020-21 and 2021-22 "
-        "retain the previous behaviour of carrying an earlier entry forward."
+        "retain the previous behaviour of carrying an earlier entry forward. "
+        "In any other year left blank she is not exempt on this ground. The "
+        "minimum income floor doesn't apply to the responsible carer of a "
+        "child under 3 either: enter the child, and for a couple enter who is "
+        "nominated in `uc_is_responsible_carer`."
     )
     reference = "https://www.legislation.gov.uk/uksi/2013/376/regulation/89"
     definition_period = YEAR

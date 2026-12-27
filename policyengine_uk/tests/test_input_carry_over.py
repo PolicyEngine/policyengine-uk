@@ -592,3 +592,91 @@ def test_a_projected_dataset_leaves_the_stopped_inputs_in_their_year():
 def test_the_stopped_inputs_stay_plain_inputs(name):
     # The web app offers only plain inputs when a user adds a household fact.
     assert system.variables[name].is_input_variable()
+
+
+@pytest.mark.parametrize(
+    "second, charged",
+    [({}, 0), ({2026: 0}, 0), ({2026: 20_000}, 5_000)],
+    ids=["left-blank", "no-second", "second-entered"],
+)
+def test_a_second_years_withdrawal_must_be_entered(second, charged):
+    # One saver withdraws £20,000 in 2025-26 only, another in both years. With
+    # 2026-27 left blank they look alike, and the input's text says that blank
+    # means none. Entered, the second withdrawal is charged 25% = £5,000.
+    case = situation(
+        {
+            "age": {2025: 35},
+            "employment_income": {2025: 24_000},
+            WITHDRAWN: {2025: 20_000, **second},
+        },
+        region="WALES",
+    )
+    charges = values(Simulation(situation=case), CHARGE, (2025, 2026, 2027))
+    assert charges == {2025: [5_000, 0], 2026: [charged, 0], 2027: [0, 0]}
+
+
+@pytest.mark.parametrize(
+    "nominated, award",
+    [(None, 8_771.88), ("partner", 8_771.88), ("trader", 12_284.20)],
+)
+@pytest.mark.parametrize("pregnant", [{}, {2025: True}], ids=["never", "in-2025"])
+def test_after_a_pregnancy_the_nomination_decides_the_floor(nominated, award, pregnant):
+    """A trader who had a baby in 2025-26, and a partner with fewer hours.
+
+    The responsible carer of a child under one has no work-related requirements
+    (Welfare Reform Act 2012 s. 19(2)(c)), so no floor. The couple choose the
+    carer. Without a nomination the model takes the partner with fewer hours.
+
+    2026-27: allowance 12 x £666.97 and two children at 12 x £303.94 make
+    £15,298.20. Pay is £10,000 and the work allowance £8,520.
+    - Trader nominated: 55% of (£4,000 + £10,000 - £8,520) is £3,014.
+    - Partner nominated: the trader's floor is £23,132.20 less £2,112.44 tax and
+      £633.73 National Insurance, £20,386.03. The partner has no threshold, so
+      the couple's is the same (reg. 62(3)) and they count as earning it
+      between them. 55% of (£20,386.03 - £8,520) is £6,526.32.
+    """
+    years = (2025, 2026)
+
+    def person(**facts):
+        return {name: dict.fromkeys(years, value) for name, value in facts.items()}
+
+    people = {
+        "trader": {
+            **person(
+                age=30,
+                self_employment_income=4_000,
+                hours_worked=1_900,
+                employment_status="FT_SELF_EMPLOYED",
+            ),
+            CONFINED: pregnant,
+        },
+        "partner": person(age=30, employment_income=10_000, hours_worked=1_000),
+        "child": person(age=8),
+        "baby": person(age=0),
+    }
+    if nominated:
+        for name in ("trader", "partner"):
+            people[name]["uc_is_responsible_carer"] = {2026: name == nominated}
+    members = list(people)
+    sim = Simulation(
+        situation={
+            "people": people,
+            "benunits": {"one": {"members": members, **person(would_claim_uc=True)}},
+            "households": {
+                "home": {
+                    "members": members,
+                    **person(region="NORTH_WEST", rent=0, council_tax=0),
+                }
+            },
+        }
+    )
+    assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(award, abs=0.01)
+
+
+@pytest.mark.parametrize("second, paid", [({}, 0), ({2026: 20}, 112)])
+def test_food_weeks_are_entered_for_each_year_of_one_pregnancy(second, paid):
+    # A pregnancy that runs over 5 April: 10 eligible weeks in 2025-26 and 20 in
+    # 2026-27, which pay 20 x £5.60 = £112. Blank means no weeks.
+    simulation = Simulation(situation=situation({FOOD_WEEKS: {2025: 10, **second}}))
+    paid_by_year = values(simulation, "best_start_foods", (2026, 2027))
+    assert paid_by_year == {2026: [paid, 0], 2027: [0, 0]}
