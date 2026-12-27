@@ -60,14 +60,14 @@ FISCAL_YEAR_STARTS = {"04-06": (4, 6), "04-01": (4, 1)}
 
 def fiscal_year_start(metadata) -> Tuple[int, int]:
     """The (month, day) a blended parameter's year starts on."""
-    key = (metadata or {}).get("fiscal_year_start", "04-06")
-    try:
-        return FISCAL_YEAR_STARTS[key]
-    except (KeyError, TypeError):
+    key = str((metadata or {}).get("fiscal_year_start", "04-06"))
+    start = FISCAL_YEAR_STARTS.get(key)
+    if start is None:
         raise ValueError(
             f"fiscal_year_start must be one of {sorted(FISCAL_YEAR_STARTS)} "
-            f"(quoted), not {key!r}"
-        ) from None
+            f"(quoted), not {key}"
+        )
+    return start
 
 
 def fiscal_year_average(param, year: int):
