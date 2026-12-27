@@ -32,6 +32,12 @@ FIRM_REFORM = {
     },
 }
 
+# Another firm-only reform: raise England's standard business rates
+# multiplier, which the manufacturer's £60,000 property pays.
+RATES_REFORM = {
+    "gov.hmrc.business_rates.multipliers.standard": {"2020-01-01.2035-12-31": 0.6},
+}
+
 FIRMS = {
     "manufacturer": {
         "firm_employees": 20,
@@ -244,6 +250,94 @@ def test_firm_only_reform_leaves_household_results_unchanged(name, year):
         np.asarray(reformed.calculate("firm_tax", year)).sum()
         > np.asarray(baseline.calculate("firm_tax", year)).sum()
     )
+    variables = HOUSEHOLD_VARIABLES + tuple(GOV_TAX_VARIABLES)
+    expected = _values(baseline, variables, year)
+    actual = _values(reformed, variables, year)
+    mismatches = {
+        variable: (expected[variable], actual[variable])
+        for variable in variables
+        if not np.array_equal(expected[variable], actual[variable])
+    }
+    assert not mismatches, mismatches
+
+
+def _gate_dataset(year: int):
+    """Three households with varied incomes, weighted, and the gate's two
+    firms, as a dataset."""
+    import pandas as pd
+
+    from policyengine_uk.data import UKSingleYearDataset
+
+    return UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [1, 2, 3, 4],
+                "person_benunit_id": [1, 2, 2, 3],
+                "person_household_id": [1, 2, 2, 3],
+                "age": [35, 41, 39, 72],
+                "employment_income": [32_000.0, 55_000.0, 14_000.0, 0.0],
+                "self_employment_income": [0.0, 0.0, 6_000.0, 0.0],
+                "state_pension": [0.0, 0.0, 0.0, 11_500.0],
+                "dividend_income": [0.0, 4_000.0, 0.0, 1_200.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1, 2, 3]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1, 2, 3],
+                "household_weight": [1_000.0, 2_000.0, 1_500.0],
+                "region": ["NORTH_WEST", "LONDON", "WALES"],
+                "tenure_type": [
+                    "RENT_PRIVATELY",
+                    "OWNED_WITH_MORTGAGE",
+                    "OWNED_OUTRIGHT",
+                ],
+                "rent": [9_600.0, 0.0, 0.0],
+                "council_tax": [1_500.0, 2_100.0, 1_800.0],
+                "corporate_sector_wealth": [0.0, 150_000.0, 60_000.0],
+            }
+        ),
+        firm=pd.DataFrame(
+            {
+                "firm_id": [1, 2],
+                "firm_weight": [50.0, 400.0],
+                "firm_legal_form": ["COMPANY", "SOLE_TRADER"],
+                **{
+                    name: [
+                        float(FIRMS["manufacturer"].get(name, 0)),
+                        float(FIRMS["shop"].get(name, 0)),
+                    ]
+                    for name in (
+                        "firm_employees",
+                        "firm_paybill",
+                        "firm_taxable_trading_profit",
+                        "firm_rateable_value",
+                        "firm_standard_rated_supplies",
+                        "firm_input_vat",
+                    )
+                },
+            }
+        ),
+        fiscal_year=year,
+    )
+
+
+@pytest.mark.parametrize("year", YEARS)
+@pytest.mark.parametrize(
+    "reform", [FIRM_REFORM, RATES_REFORM], ids=["corporation_tax", "business_rates"]
+)
+def test_firm_only_reform_leaves_household_results_unchanged_on_data(reform, year):
+    """On a dataset, where firm_tax_change_total and firm_tax_incidence are
+    not 0, a firm-only reform still leaves every household and government
+    total exactly as it was."""
+    from policyengine_uk import Microsimulation
+    from policyengine_uk.variables.gov.gov_tax import GOV_TAX_VARIABLES
+
+    reformed = Microsimulation(dataset=_gate_dataset(year), reform=reform)
+    baseline = Microsimulation(dataset=_gate_dataset(year))
+    # The reform must move the change total, or the test proves nothing.
+    change = np.asarray(reformed.calculate("firm_tax_change_total", year))
+    assert np.all(change > 0)
     variables = HOUSEHOLD_VARIABLES + tuple(GOV_TAX_VARIABLES)
     expected = _values(baseline, variables, year)
     actual = _values(reformed, variables, year)
