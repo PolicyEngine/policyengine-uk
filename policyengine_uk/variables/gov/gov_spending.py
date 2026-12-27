@@ -30,8 +30,8 @@ GOV_SPENDING_VARIABLES = [
     "state_pension",
     "maternity_allowance",
     "statutory_sick_pay",
-    "statutory_maternity_pay",
-    "statutory_paternity_pay",
+    "statutory_maternity_pay_received",
+    "statutory_paternity_pay_received",
     "ssmg",
     "basic_income",
     "epg_subsidy",
@@ -60,6 +60,7 @@ GOV_SPENDING_VARIABLES = [
     "two_child_limit_payment",
     "scottish_child_payment",
     "carer_support_payment",
+    "carers_allowance_supplement",
     "scottish_carer_supplement",
     "disability_basic_income",
     "adult_disability_payment",
@@ -74,6 +75,7 @@ GOV_SPENDING_VARIABLES = [
     "education_maintenance_allowance",
     "armed_forces_independence_payment",
     "northern_ireland_energy_payment",
+    "ni_pip_supplementary_payment",
     "northern_ireland_benefit_cap_payment",
 ]
 
