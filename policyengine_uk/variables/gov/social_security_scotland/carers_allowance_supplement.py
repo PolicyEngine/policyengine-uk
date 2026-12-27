@@ -19,7 +19,7 @@ class carers_allowance_supplement(Variable):
         "with the weekly Scottish Carer Supplement instead "
         "(scottish_carer_supplement). Only people who still get Carer's "
         "Allowance itself, under a saving for people aged 65 or over in 2002, "
-        "keep this payment, so from 2026-27 the model pays it on an amount of "
+        "keep this payment, so from 2026-27 the model pays it only on "
         "carers_allowance in Scotland with no Carer Support Payment. A few "
         "people whose Carer Support Payment was running on after a death or a "
         "move on 14 March 2026 also keep it. For these saved awards in 2026-27, "
@@ -28,9 +28,9 @@ class carers_allowance_supplement(Variable):
         "model would otherwise calculate from Carer Support Payment. "
         "The model has annual amounts and no dates. An award for the whole "
         "year counts as receipt on both qualifying dates: one that the model "
-        "works out, or an entered one within 1% (or £1) of 52 weeks at the "
-        "weekly rate less any overlapping benefit. The dates are 26 weeks "
-        "apart, so before 2026-27 an entered award worth more than 26 full "
+        "works out, or an entered one within 1% (or a halfpenny a week) of 52 "
+        "weeks at the weekly rate less any overlapping benefit. The dates are 26 weeks "
+        "apart, so an entered award worth more than 26 full "
         "weeks but less than the year brings October's payment alone, and a "
         "smaller one brings none. Where the award covered only part of the "
         "year or had a break, enter carers_allowance_supplement: the payment "
@@ -53,31 +53,34 @@ class carers_allowance_supplement(Variable):
         # Section 81(2) of the 2018 Act, before and after SSI 2025/340.
         allowance = person("carers_allowance", period)
         support = person("carer_support_payment", period)
-        if year < 2026:
-            rate = parameters(period).gov.dwp.carers_allowance.rate
-            full_rate = WEEKS_IN_YEAR * rate
+        rate = parameters(period).gov.dwp.carers_allowance.rate
+        full_rate = WEEKS_IN_YEAR * rate
 
-            def is_whole_year(paid, benefit):
-                overlapping = person(f"{benefit}_overlapping_benefits", period)
-                left = full_rate - overlapping
-                return (paid > 0) & (np.abs(paid - left) <= max_(1, 0.01 * left))
+        def is_whole_year(paid, benefit):
+            overlapping = person(f"{benefit}_overlapping_benefits", period)
+            left = full_rate - overlapping
+            # Weekly amounts are whole pence. The margin stays below what is left
+            # after an overlapping benefit, however little that is.
+            margin = max_(WEEKS_IN_YEAR * HALF_PENNY, 0.01 * left)
+            return (paid > 0) & (np.abs(paid - left) <= margin)
 
-            # An award that the model works out is always a whole year's.
-            april = is_whole_year(allowance, "carers_allowance")
-            paid = allowance
-            if year >= 2024:
-                paid = allowance + support
-                april |= is_whole_year(support, "carer_support_payment")
-                # One benefit and then the other.
-                april |= is_whole_year(paid, "carer_support_payment")
-            april |= paid > 0.99 * full_rate
-            # The dates are 26 weeks apart. An unbroken award of more than 26
-            # weeks covers October's, but it can start after April's.
-            october = april | (paid - 26 * rate > HALF_PENNY)
-        else:
+        # An award that the model works out is always a whole year's.
+        april = is_whole_year(allowance, "carers_allowance")
+        paid = allowance
+        if year in (2024, 2025):
+            paid = allowance + support
+            april |= is_whole_year(support, "carer_support_payment")
+            # One benefit and then the other.
+            april |= is_whole_year(paid, "carer_support_payment")
+        april |= paid > 0.99 * full_rate
+        # The dates are 26 weeks apart. An unbroken award of more than 26
+        # weeks covers October's, but it can start after April's.
+        october = april | (paid - 26 * rate > HALF_PENNY)
+        if year >= 2026:
             # The two benefits aren't paid together, so someone with Carer
             # Support Payment isn't one of the people kept on the other.
-            april = october = (allowance > 0) & ~(support > 0)
+            kept = ~(support > 0)
+            april, october = april & kept, october & kept
 
         def amount(month):
             return parameters(
