@@ -42,7 +42,7 @@ STEP_ONE_INCOME = [
 SOCIAL_SECURITY_INCOME = [
     "incapacity_benefit",
     "jsa_contrib",
-    "esa_contrib_reported",
+    "esa_contrib_reported_or_calculated",
     "carers_allowance",
     "carer_support_payment",
     # SSI 2023/302 reg 14A: a component of support under the same s.28 rules.
@@ -59,7 +59,8 @@ class tax_credits_current_year_income(Variable):
         "The claimant's, or joint claimants', income for the tax year "
         "(TCA 2002 s.7(4); SI 2002/2006 reg 3), before TCA 2002 s.7(2) lifts "
         "the income test for a claimant on a prescribed benefit. The model "
-        "takes it as the relevant income (s.7(3)). Employment income includes "
+        "uses reported contributory ESA for the taper unless relevant income "
+        "is supplied (s.7(3)). Employment income includes "
         "statutory sick pay, and statutory maternity and paternity pay above "
         "£100 a week (reg 4(1)(g), (h)), and is net of qualifying Payroll "
         "Giving donations (reg. 4(5)). The income test "
