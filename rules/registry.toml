@@ -873,6 +873,14 @@ reason = "It reads the taper rate on the day a month starts. The parameters argu
 until = "The function reads the dated values from its parameters argument (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
 
 [[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/income_tax.py"
+function = "starting_rate_limit_used_by_relief_at_source"
+finding = "person.simulation.tax_benefit_system.parameters(str(period))"
+reason = "It is called with a person and a period, from formulas that differ in their arguments, so it takes the parameters from the simulation."
+until = "Every formula that calls it passes its parameters"
+
+[[include.exception]]
 rule = "core.formulas.current-law"
 path = "policyengine_uk/variables/gov/dwp/universal_credit/transitional_element/_transitional_protection.py"
 function = "_national_living_wage"
