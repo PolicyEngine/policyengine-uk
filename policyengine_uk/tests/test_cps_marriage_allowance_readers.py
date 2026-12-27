@@ -510,6 +510,10 @@ REVIEWED_READERS = {
         # spouses, capped at the allowance.
         "makes_marriage_allowance_election.py": 3,
         "marriage_tax_reforms.py": 1,
+        # Whether a State Pension needed a tax return in 2015-16: the pensioner's
+        # own allowance, after any Marriage Allowance they give up. The CPS
+        # transfer doesn't change it.
+        "student_loan_repaid_through_tax_return.py": 1,
         "supplied_inputs.py": 1,
         "unused_personal_allowance.py": 1,
     },
