@@ -53,8 +53,12 @@ carries:
     - car_engine_size
     - car_first_registration_date
     - car_fuel_type
+    - car_has_no_emissions_certificate
+    - car_is_motor_caravan
+    - car_is_qualifying_taxi
     - car_is_ved_exempt
     - car_list_price
+    - car_ved_reduction
     - care_hours
     - carer_benefit_for_caring_for_this_person
     - cares_for_severely_disabled_person

@@ -13,13 +13,13 @@ data, machine-premises and VAT work.
 
 ## Coverage and periods
 
-Car duty calculations cover 2024/25 to 2026/27, and tobacco duty 2015/16 to
+Car duty calculations cover 2015/16 to 2026/27, and tobacco duty 2015/16 to
 2026/27. Alcohol duty covers
 2015/16 to 2026/27, under two Acts: the Alcoholic Liquor Duties Act 1979 to
 31 July 2023 and Finance (No. 2) Act 2023 from 1 August 2023. The model year 2023
 weights the two by days. Rates from 1 February 2027 are announced, and then
 projected (see "Alcohol inputs"). The car formulas return their default zero before
-2024; that is an unmodelled period, not a statutory exemption.
+2015. Earlier periods are unmodelled.
 Gas duty covers 2022/23 onwards. SI 2026/555 removed the September 2026 step
 that Budget 2025 announced and moved the December 2026 step to 1 January 2027.
 Budget 2026 then kept the proportionate cut to 1 July 2027, when the gas rates
@@ -144,14 +144,91 @@ and [ONS cigarette price series CZMP](https://www.ons.gov.uk/economy/inflationan
 Supply one car for each person who keeps a car:
 
 - `car_first_registration_date`, formatted `YYYY-MM-DD`.
-- `car_co2_emissions`, in g/km.
+- `car_co2_emissions`, in g/km. An explicit zero on the CO2 schedules counts
+  for the zero-emission exemption and supplement rules regardless of fuel.
+  A missing value uses the lowest band without establishing zero emissions.
 - `car_fuel_type`: `PETROL`, `DIESEL_RDE2`, `DIESEL_NON_RDE2`,
   `ALTERNATIVE_FUEL` (including hybrids and LPG), or `ELECTRIC` (including other
-  zero-emission cars).
-- `car_list_price`, the original list price before discounts.
-- `car_engine_size`, in cc, for cars first registered before 1 March 2001.
+  zero-emission cars). Omission assumes an ordinary petrol car. This is a
+  modelling default. Petrol alone does not establish the rate. For example,
+  Schedule 1 paragraph 1C includes qualifying vehicles designed for a blend
+  of at least 85% bioethanol with unleaded petrol. Use `ALTERNATIVE_FUEL`
+  for qualifying vehicles.
+- `car_list_price`, the statutory price before discounts under Schedule 1
+  paragraph 1GF. Include qualifying non-standard accessories fitted at first
+  registration and use the notional price where required. A £40,000 petrol car
+  with £1,000 of qualifying accessories is entered as £41,000. For an April
+  2022 registration this raises the 2023/24 renewal from £180 to £570.
+- `car_has_no_emissions_certificate` defaults to false. The model assumes a
+  certified figure for cars registered from March 2001. Enter true if the car
+  never received an official figure. Schedule 1 paragraphs 1, 1A and 1GA then
+  put both first licences and renewals on the general rate regardless of price.
+  A zero-emission car is the exception from April 2025. [Finance Act 2025
+  section 71](https://www.legislation.gov.uk/ukpga/2025/8/section/71) counts its
+  missing figure as zero, so it pays by the emissions schedules like an electric
+  car with a certified zero. Enter `ELECTRIC` in `car_fuel_type` for such a car.
+  Until March 2025 an electric car without a figure was exempt at any price. If
+  the certificate gives a figure of zero, leave this input false and enter zero
+  in `car_co2_emissions`.
+- `car_is_motor_caravan` defaults to false. Enter true if the approval
+  certificate identifies the vehicle as a motor caravan, with or without a
+  figure. Schedule 1 paragraph 1GA(1A) and (2A) puts one first registered in the
+  UK or abroad on or after 12 March 2020 on the general rate, so supply its
+  engine size. An electric one pays the lower general rate from April 2025 (£230
+  in 2026/27). One registered earlier is charged like any other car.
+- `car_engine_size`, in cc, for cars first registered before 1 March 2001,
+  cars without a certified figure and motor caravans. In 2023/24 the general
+  rate was £200 through 1,549 cc and £325 above it.
 - `car_is_ved_exempt`, for an applicable exemption, including an eligible
-  historic or disabled person's vehicle.
+  historic or disabled person's vehicle. The default is false.
+  Under [Schedule 2 paragraph 1A](https://www.legislation.gov.uk/ukpga/1994/22/schedule/2/paragraph/1A),
+  registration before 1 January of the rate year minus 40 years proves the
+  car is old enough. For 2023/24 this means before 1 January 1983. Enter true
+  if it was built before the cutoff but registered on or after it.
+  Enter this separately even if enhanced PIP mobility is recorded.
+- `car_ved_reduction` under [Schedule 1 paragraph 1ZA](https://www.legislation.gov.uk/ukpga/1994/22/schedule/1/paragraph/1ZA).
+  Enter `YES` to halve duty on the one eligible car used or kept for a
+  standard mobility PIP or Adult Disability Payment recipient. Registration
+  must be in their name or a permitted representative's name. Another car
+  with the specified disability relief can disqualify it. Enter `NO` for
+  full duty. Full exemptions still take priority.
+  If omitted (`UNKNOWN`), full duty applies unless anyone in the household
+  has, or may have, standard mobility. For that household each unanswered car
+  keeps the previous calculation. This gives zero before 2024/25 and thereafter
+  ignores the new certificate, motor caravan, taxi, automatic historic and
+  certified-zero rules and uses the ordinary first band for non-RDE2 diesel at
+  zero emissions. The table below says which award entries lead to it.
+  The answer covers the whole year. Enter actual duty directly for changes
+  during the year.
+- `car_is_qualifying_taxi`, for a taxi meeting the [2019 regulations](https://www.legislation.gov.uk/uksi/2019/1071).
+  The default is false. From April 2019 qualification removes only the higher
+  rate. The ordinary charge remains.
+
+An unanswered `car_ved_reduction` gets full duty or the previous calculation
+according to the award entries of everyone in the household. PIP and Adult
+Disability Payment are judged separately, on the amounts for the year. The
+mobility amount is the benefit's total less its daily living part. The last two
+columns give the charge in 2026/27 on a 1,550 cc petrol car first registered in
+May 2022 without a certified figure. The law gives £375, or £187.50 for the one
+car that qualifies for the half rate.
+
+| Award entry for the year | Unanswered car | Charge |
+|---|---|---:|
+| None | Full duty | £375 |
+| `STANDARD` mobility category, at any amount | Previous calculation | £200 |
+| Mobility amount without a category, standard or enhanced | Previous calculation | £200 |
+| Total without its daily living part, even if it is all daily living | Previous calculation | £200 |
+| Daily living only, entered as such | Full duty | £375 |
+| Mobility amount or total of zero | Full duty | £375 |
+| `ENHANCED` category, no amount entered | Full duty | £375 |
+| `ENHANCED` category, mobility amount within a tenth of the enhanced rate | Full duty | £375 |
+| `ENHANCED` category, any other mobility amount above zero | Previous calculation | £200 |
+| Total above zero but below its daily living part | Previous calculation | £200 |
+
+The `ENHANCED` category can be that of either benefit, since a PIP category stays
+after a transfer to Adult Disability Payment. A category also carries forward
+from earlier years. This is why the amounts for the year decide whether an
+`ENHANCED` category still holds.
 
 Without a registration date the result is zero. `num_vehicles` and
 `owns_vehicle` do not create a taxable car, since they cannot identify its
@@ -163,7 +240,7 @@ The calculation assumes one twelve-month licence in each VED rate year
 registration. It charges the full first licence in the registration year and
 then the annual renewal; it does not spread that first licence across tax
 years. It excludes partial-year ownership, refunds, instalment surcharges,
-changes of tax class and the 50% disability reduction. A person with more than
+and changes of tax class. A person with more than
 one car can supply their combined `car_vehicle_excise_duty` directly.
 
 The schedules cover engine size before March 2001; CO2 bands from March 2001
@@ -171,11 +248,26 @@ to March 2017, including the pre-23 March 2006 band-K cap; and first-year and
 standard rates from April 2017. The expensive-car supplement applies during
 the next five annual licences. Its zero-emission threshold rises to £50,000
 from 2026/27, including cars registered in 2025/26; zero-emission cars registered
-before April 2025 remain exempt from the supplement. The 2024/25 zero-emission
-exemption and alternative-fuel discount are also represented. Vans, motorcycles
+before April 2025 remain exempt from the supplement. The zero-emission exemption
+and alternative-fuel discount that ended in March 2025 are also represented.
+From 2017/18 to 2019/20 a zero-emission car priced over £40,000 paid a rate of
+its own from the second licence (£310, then £320 in 2019/20). A qualifying electric
+taxi above that threshold paid the £145 standard rate on renewal in 2019/20.
+In 2015/16 and
+2016/17 a new car paid the first-licence table for cars registered before April
+2017, free up to 130 g/km. Diesels that do not meet RDE2 moved up a band on the
+first licence from April 2018. The rates for 2016/17 and 2017/18 come from
+Finance Acts passed later in the year that reach back to 1 April. Vans, motorcycles
 and the proposed electric-vehicle mileage charge are outside this implementation.
 
-Sources: [DVLA vehicle tax rate tables](https://www.gov.uk/vehicle-tax-rate-tables),
+For 2019/20 the model uses the statutory higher rates of £450 and £440
+(£305 supplement). Finance Act 2019 section 58(6) changed paragraph 1GE(4)
+only. Finance Act 2020 section 83 replaced £450 with £475. The [DVLA annual
+report, page 78](https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/901077/dvla-ara-2019-to-2020.pdf#page=78)
+shows £465 and £455, £15 more in each case.
+
+Sources: [Vehicle Excise and Registration Act 1994, Schedule 1](https://www.legislation.gov.uk/ukpga/1994/22/schedule/1),
+[DVLA vehicle tax rate tables](https://www.gov.uk/vehicle-tax-rate-tables),
 [Budget 2025 rate tables](https://www.gov.uk/government/publications/budget-2025-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances),
 and [zero-emission vehicle guidance](https://www.gov.uk/guidance/vehicle-tax-for-electric-and-low-emissions-vehicles).
 
