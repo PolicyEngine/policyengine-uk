@@ -44,6 +44,7 @@ class hbai_benefits(Variable):
         "ssmg",
         "cost_of_living_support_payment",
         "northern_ireland_energy_payment",
+        "ni_pip_supplementary_payment",
         "winter_fuel_allowance",
         "pawhp",
         "tax_free_childcare",
