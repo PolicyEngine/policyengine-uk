@@ -12,7 +12,14 @@ class firm_losses_used(Variable):
         "deductions allowance plus 50% of profits above it. Losses are treated "
         "as one pool against total profits; the separate trading and "
         "non-trading caps are not distinguished. Profits are taken after "
-        "Part 5 group relief (firm_group_relief), which comes first."
+        "qualifying charitable donations (firm_charitable_donations_relief) "
+        "and Part 5 group relief (firm_group_relief), which both reduce the "
+        "profits the restriction is measured on (s.269ZF(3) step 2). The "
+        "company is taken to claim losses only against what those leave, a "
+        "claim for part of the loss under s.45A, or s.45(4A) for a loss from "
+        "before April 2017. Before 1 April 2017 the law set losses first; the "
+        "model's order then moves the split with donations, not taxable "
+        "profits."
     )
     definition_period = YEAR
     unit = GBP

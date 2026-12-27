@@ -1,0 +1,1 @@
+Fixed the date firm statutory adoption, paternity, shared parental, parental bereavement and neonatal care pay rise in 2026: 6 April, a day after maternity pay. They now read `gov.hmrc.statutory_payments.family.prescribed_rate_other`; `prescribed_rate` is maternity pay alone, so a reform of all six payments must change both.

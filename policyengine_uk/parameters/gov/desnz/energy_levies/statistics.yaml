@@ -2,7 +2,8 @@ description: Energy bill levy statistics.
 metadata:
   economy: false
   propagate_metadata_to_children: true
-# Outturn only, read by no rule. Each figure is what the whole scheme raised
+# Read by no rule. All outturn except obr_environmental_levies, which is outturn
+# for 2025-26 and the OBR's forecast for 2026-27 to 2031-32. Each figure is what the whole scheme raised
 # or cost, from households and firms together, so summed firm levies can at
 # most reach it: a ceiling, not a target. Dates are the first calendar year of
 # each fiscal year (2024-01-01 = 2024-25), except under `ons_national_tax_list`, where 2024-01-01 is calendar 2024; Feed-in Tariffs scheme years run

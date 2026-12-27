@@ -41,3 +41,14 @@
     # Large on the supplied amounts despite 0 turnover and 10 household
     # tonnes; not large on supplied turnover of 1,000,000.
     firm_is_large_packaging_producer: [true, false]
+
+- name: Case 4, turnover at the threshold pays no fee and £1 above it pays the whole fee.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_packaging_threshold_turnover: [2_000_000, 2_000_001]
+    firm_packaging_household_tonnes_plastic: [100, 100]
+  output:
+    # 100 tonnes of unrated plastic at the red fee of £606: 60,600.
+    firm_is_large_packaging_producer: [false, true]
+    firm_packaging_epr_fee: [0, 60_600]
