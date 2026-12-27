@@ -2,11 +2,11 @@ description: The Secretary of State sets this number of Renewables Obligation Ce
 # The obligation period runs from 1 April to 31 March (Renewables Obligation
 # Order 2015 art. 2), and the level is read at 30 April, so each model year
 # takes the level for the period that starts on 1 April. The obligation is
-# older, but the model starts in 2019-20, the first period under the standing
-# rule that takes energy-intensive industries' excluded electricity out of the
-# base (art. 7(5)(a)(i)); 2017-18 and 2018-19 had revised levels for part of
-# the period whose months are in a PDF that was not read, so the model states
-# a zero before 2019-20. 2024-25 is the level revised for the 100% exemption
+# older, but the model starts in 2015-16 and states a zero before then. The
+# levels for 2015-16 to 2018-19 are from Ofgem's table, which gives one level
+# for England, Wales and Scotland. The 2018-19 level is the one revised to
+# take out energy-intensive industries' excluded electricity, for the whole
+# period (art. 13B(8)(a)). 2024-25 is the level revised for the 100% exemption
 # with effect from 1 April 2024 (the first note gave 0.487). 2027-28 is the
 # level published on 25 September 2026; a revised level of 0.394, which also
 # takes out BICS excluded electricity, applies only if the Secretary of State
@@ -14,6 +14,15 @@ description: The Secretary of State sets this number of Renewables Obligation Ce
 # 2027-28 level forward; that is not a forecast.
 values:
   0000-01-01: 0
+  2015-04-01: 0.290
+  2016-04-01: 0.348
+  2017-04-01: 0.409
+  2018-04-01:
+    value: 0.468
+    metadata:
+      reference:
+        - title: Ofgem, Renewables Obligation total obligation for 2018/19
+          href: https://www.ofgem.gov.uk/guidance/renewables-obligation-total-obligation-201819
   2019-04-01:
     value: 0.484
     metadata:
