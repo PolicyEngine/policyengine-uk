@@ -9,8 +9,8 @@ class uc_young_adult_housing_costs_excluded(Variable):
     definition_period = YEAR
     label = "Universal Credit young adult housing costs exclusion applies"
     documentation = (
-        "Enter a separate answer for each tax year. An omitted answer means "
-        "false. In 2016–17 the model weights the five days from 1 April 2017 "
+        "Enter a separate answer for each tax year, by year and not by month. An "
+        "omitted answer means false. In 2016–17 the model weights the five days from 1 April 2017 "
         "in Great Britain. "
         "Set only if the exclusion under Schedule 4 paragraphs 4A to 4C applies "
         "in every assessment period covered by the rule in that tax year "
