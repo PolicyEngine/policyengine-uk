@@ -54,9 +54,12 @@ def tax_without_relief_at_source(person, period, income_tax, at_source, people):
                 **held,
             }.items():
                 branch.set_input(variable, period, donors.take(values))
-            return donors.expand(
-                section_425_tax(branch.populations["person"], period, income_tax)
-            )
+            donor = branch.populations["person"]
+            # Removing contributions can change Carer's Allowance. Resolve
+            # income here so its NI calculation does not sit under the tax
+            # reductions and band calculations inside an election.
+            donor("net_income", period)
+            return donors.expand(section_425_tax(donor, period, income_tax))
         finally:
             del source.branches[name]
 
