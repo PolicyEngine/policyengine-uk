@@ -82,12 +82,7 @@ def eligible_payees(person, period, members, reported, entered):
     partner_works &= members
     other_works = person.benunit.sum(partner_works) > partner_works
     eligible = members & ~barred & ~other_works
-    if not esa:
-        return eligible & entered
-    # With no report, a contributory award is evidence of who holds
-    # the top-up, never a bar to the other member's claim.
-    holder = eligible & (person("esa_contrib", period) > 0)
-    return where(entered & person.benunit.any(holder), holder, eligible)
+    return eligible if esa else eligible & entered
 
 
 def own_report_is_paid(person, period, award, barred, capital_limit):
