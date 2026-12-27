@@ -17,15 +17,19 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from policyengine_core.reforms import Reform
+from policyengine_core.variables import Variable
+
 from policyengine_uk import Simulation
 from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+from policyengine_uk.entities import Person
 
 ENTERED = "files_tax_return"
 FILES = "student_loan_repaid_through_tax_return"
 REGIONS = ("LONDON", "SCOTLAND", "WALES", "NORTHERN_IRELAND")
 
 
-def simulate(homes, year, region="LONDON"):
+def simulate(homes, year, region="LONDON", reform=None):
     """Each home is one family: a list of people, borrowers unless they have an age
     under 18. All homes are in one simulation."""
     people, families, households = {}, {}, {}
@@ -39,7 +43,7 @@ def simulate(homes, year, region="LONDON"):
         families[f"family {h}"] = {"members": names}
         households[f"home {h}"] = {"members": names, "region": {year: region}}
     situation = {"people": people, "benunits": families, "households": households}
-    return Simulation(situation=situation)
+    return Simulation(situation=situation, reform=reform)
 
 
 def alone(borrowers, year, variable="student_loan_repayment", **options):
@@ -894,6 +898,33 @@ def test_pay_in_two_parts_counts_to_the_penny():
     }
     under = {**person, "private_pension_income": 15_999.98}
     assert alone([person, under], 2023) == pytest.approx([4_923.45, 3_564], abs=0.01)
+
+
+def test_a_reforms_own_sum_counts_to_the_penny():
+    """A reform that makes taxable earnings a plain sum of pay and statutory pay. £66,000.01 of pay and £1,000.05 of
+    sick pay are stored together as £67,000.0546875. 9% x (£150,000.01 - £27,295)."""
+
+    class plain_sum(Reform):
+        def apply(self):
+            class taxable_employment_income(Variable):
+                value_type = float
+                entity = Person
+                label = "Net taxable earnings"
+                definition_period = "year"
+                adds = ["employment_income", "employment_benefits"]
+
+            self.replace_variable(taxable_employment_income)
+
+    person = {
+        "student_loan_plan": "PLAN_2",
+        "employment_income": 66_000.01,
+        "statutory_sick_pay": 1_000.05,
+        "private_pension_income": 82_999.95,
+    }
+    under = {**person, "private_pension_income": 82_999.94}
+    for reform in (None, plain_sum):
+        due = alone([person, under], 2023, reform=reform)
+        assert due == pytest.approx([11_043.45, 3_564], abs=0.01)
 
 
 def test_equal_weekly_pay():

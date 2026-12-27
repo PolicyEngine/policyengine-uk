@@ -67,8 +67,6 @@ SOURCES = {
     ),
     taxable_dividend_income: (["dividend_income"], ["deficiency_relief"]),
 }
-# The parts of total income that only add up others.
-PLAIN_SUMS = ("taxable_pension_income", "taxable_social_security_income")
 
 
 def income_parts_before_losses(person, period, parameters):
@@ -125,8 +123,8 @@ def separate_amounts(names, person, period):
         is_sum = (
             isinstance(variable.adds, list)
             and all(
-                part in variables and variables[part].entity.key == variable.entity.key
-                for part in variable.adds
+                part in variables and variables[part].entity.key == person.entity.key
+                for part in (name, *variable.adds)
             )
             and not variable.subtracts
             and not variable.is_neutralized
@@ -184,13 +182,17 @@ def total_income_before_job_expenses_exceeds(limit, person, period, parameters):
     32-bit sum of £150,000.01 is £150,000. Where a number stands for two amounts a
     penny apart, the higher counts, and the lower of an amount taken off. An
     amount entered for a total, or a formula of a reform's own, takes the place of
-    its parts.
+    its parts. A reform's own plain sum is followed like the model's.
     """
-    expenses = highest_pence(person("employment_expenses", period))
+
+    def highest(name):
+        return highest_sum([name], [], person, period)
+
+    expenses = highest("employment_expenses")
     if is_replaced(total_income, person, period) or is_replaced(
         total_income_charged_to_tax, person, period
     ):
-        total = highest_pence(person("total_income", period))
+        total = highest("total_income")
         return total + expenses > whole_pence(limit)
 
     # Mirror total_income_charged_to_tax: losses brought forward go back in, so
@@ -205,20 +207,17 @@ def total_income_before_job_expenses_exceeds(limit, person, period, parameters):
     ]
     total = max_(
         0,
-        highest_pence(person("self_employment_income", period))
-        - sum(map(lowest_pence, deductions)),
+        highest("self_employment_income") - sum(map(lowest_pence, deductions)),
     )
     if is_replaced(taxable_employment_income, person, period):
-        pay = highest_pence(person("taxable_employment_income", period))
+        pay = highest("taxable_employment_income")
     else:
         pay = max_(0, highest_sum(*SOURCES[taxable_employment_income], person, period))
     total = total - lowest_net_pay_relief(pay, person, period)
     profits = "taxable_self_employment_income"
 
     if is_replaced(net_income_before_trade_loss_relief, person, period):
-        total = total + highest_pence(
-            person("net_income_before_trade_loss_relief", period)
-        )
+        total = total + highest("net_income_before_trade_loss_relief")
         total = total - lowest_pence(person(profits, period))
         return total + expenses > whole_pence(limit)
 
@@ -235,8 +234,8 @@ def total_income_before_job_expenses_exceeds(limit, person, period, parameters):
     for component in components:
         if component in sources:
             total = total + max_(0, highest_sum(*sources[component], person, period))
-        elif component in PLAIN_SUMS:
-            total = total + highest_sum([component], [], person, period)
+        elif list(separate_amounts([component], person, period)) != [component]:
+            total = total + highest(component)
         else:
             total = total + highest_pence(
                 add_with_statutory_marriage_allowance(
