@@ -1,0 +1,46 @@
+description: The UK sets this amount per kilogram of liquefied petroleum gas as the main rate under the Climate Change Levy program.
+# The levy starts on 1 April 2001, so the model states a zero before then.
+# Rates change on 1 April. From model year 2015 they are read at 30 April, so
+# the rate from 1 April applies to the whole year; earlier years keep their
+# raw dates and read the rate in force on 1 January.
+values:
+  0000-01-01: 0
+  2001-04-01: 0.0096
+  2007-04-01: 0.00985
+  2008-04-01: 0.01018
+  2009-04-01: 0.0105
+  2011-04-01: 0.01083
+  2012-04-01: 0.01137
+  2013-04-01: 0.01172
+  2014-04-01: 0.0121
+  2015-04-01: 0.0124
+  2016-04-01: 0.01251
+  2017-04-01: 0.01272
+  2018-04-01: 0.01304
+  2019-04-01:
+    value: 0.02175
+    metadata:
+      reference:
+        - title: Finance Act 2000 Sch. 6 para. 42(1) Table, as in force on 1 April 2019
+          href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/42/2019-04-01
+  # Announced freeze: the enacted rate continues from 1 April 2028; no
+  # legislation is needed.
+  2028-04-01:
+    value: 0.02175
+    metadata:
+      reference:
+        - title: HMRC, Climate Change Levy changes to rates from 1 April 2028 (28 October 2026), Main rates
+          href: https://www.gov.uk/government/publications/climate-change-levy-rates-from-1-april-2028/climate-change-levy-changes-to-rates-from-1-april-2028#main-rates
+        - title: HMRC, Climate Change Levy rates, Main rates, rate from 1 April 2028
+          href: https://www.gov.uk/guidance/climate-change-levy-rates
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Climate change levy main rate per kilogram for LPG
+  reference:
+    - title: Finance Act 2000 Sch. 6 para. 42(1)(a) and Table
+      href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/42
+    - title: HMRC, Environmental Taxes Bulletin historical rates, Table 1 Main Climate Change Levy rates
+      href: https://www.gov.uk/government/statistics/environmental-taxes-bulletin/environmental-taxes-bulletin-historical-rates#table-1-main-climate-change-levy-rates
+    - title: HMRC, Climate Change Levy rates, Main rates
+      href: https://www.gov.uk/guidance/climate-change-levy-rates#main-rates

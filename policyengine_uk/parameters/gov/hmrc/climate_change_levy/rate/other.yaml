@@ -1,0 +1,88 @@
+description: The UK sets this amount per kilogram of any other taxable commodity as the main rate under the Climate Change Levy program.
+# The levy starts on 1 April 2001, so the model states a zero before then.
+# Rates change on 1 April. From model year 2015 they are read at 30 April, so
+# the rate from 1 April applies to the whole year; earlier years keep their
+# raw dates and read the rate in force on 1 January.
+values:
+  0000-01-01: 0
+  2001-04-01: 0.0117
+  2007-04-01: 0.01201
+  2008-04-01: 0.01242
+  2009-04-01: 0.01281
+  2011-04-01: 0.01321
+  2012-04-01: 0.01387
+  2013-04-01: 0.01429
+  2014-04-01: 0.01476
+  2015-04-01: 0.01512
+  2016-04-01: 0.01526
+  2017-04-01: 0.01551
+  2018-04-01: 0.01591
+  2019-04-01:
+    value: 0.02653
+    metadata:
+      reference:
+        - title: Finance Act 2000 Sch. 6 para. 42(1) Table, as in force on 1 April 2019
+          href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/42/2019-04-01
+  2020-04-01:
+    value: 0.03174
+    metadata:
+      reference:
+        - title: Finance Act 2000 Sch. 6 para. 42(1) Table, as in force on 1 April 2020
+          href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/42/2020-04-01
+  2021-04-01:
+    value: 0.0364
+    metadata:
+      reference:
+        - title: Finance Act 2000 Sch. 6 para. 42(1) Table, as in force on 1 April 2021
+          href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/42/2021-04-01
+  2022-04-01:
+    value: 0.04449
+    metadata:
+      reference:
+        - title: Finance Act 2000 Sch. 6 para. 42(1) Table, as in force on 1 April 2022
+          href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/42/2022-04-01
+  2023-04-01:
+    value: 0.05258
+    metadata:
+      reference:
+        - title: Finance Act 2000 Sch. 6 para. 42(1) Table, as in force on 1 April 2023
+          href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/42/2023-04-01
+  2024-04-01:
+    value: 0.06064
+    metadata:
+      reference:
+        - title: Finance (No. 2) Act 2023 s.328(2), (5)
+          href: https://www.legislation.gov.uk/ukpga/2023/30/section/328
+  2026-04-01:
+    value: 0.06264
+    metadata:
+      reference:
+        - title: Finance Act 2025 s.75
+          href: https://www.legislation.gov.uk/ukpga/2025/8/section/75
+  2027-04-01:
+    value: 0.06468
+    metadata:
+      reference:
+        - title: Finance Act 2026 s.100
+          href: https://www.legislation.gov.uk/ukpga/2026/11/section/100
+  # Announced, not yet law: Finance Bill 2026-27 sets this rate from
+  # 1 April 2028.
+  2028-04-01:
+    value: 0.06669
+    metadata:
+      reference:
+        - title: HMRC, Climate Change Levy changes to rates from 1 April 2028 (28 October 2026), Main rates (not yet law)
+          href: https://www.gov.uk/government/publications/climate-change-levy-rates-from-1-april-2028/climate-change-levy-changes-to-rates-from-1-april-2028#main-rates
+        - title: HMRC, Climate Change Levy rates, Main rates, rate from 1 April 2028 (not yet law)
+          href: https://www.gov.uk/guidance/climate-change-levy-rates
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Climate change levy main rate per kilogram for other taxable commodities
+  reference:
+    - title: Finance Act 2000 Sch. 6 para. 42(1)(a) and Table
+      href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/42
+    - title: HMRC, Environmental Taxes Bulletin historical rates, Table 1 Main Climate Change Levy rates
+      href: https://www.gov.uk/government/statistics/environmental-taxes-bulletin/environmental-taxes-bulletin-historical-rates#table-1-main-climate-change-levy-rates
+    - title: HMRC, Climate Change Levy rates, Main rates
+      href: https://www.gov.uk/guidance/climate-change-levy-rates#main-rates
