@@ -21,7 +21,10 @@ class non_savings_income_after_allowances(Variable):
         "taxable_property_income_after_allowances, earned_taxable_income and, "
         "for Scottish taxpayers, tax_band read it, and "
         "non_savings_taxable_income reads it through "
-        "taxable_property_income_after_allowances and earned_taxable_income."
+        "taxable_property_income_after_allowances and earned_taxable_income. "
+        "If you override this amount for anyone, enter it for everyone for that year. "
+        "An omitted entry or an explicit zero gives no low earner’s pension "
+        "payment when any income is left after the contributions."
     )
     definition_period = YEAR
     reference = [
