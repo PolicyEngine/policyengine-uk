@@ -50,9 +50,10 @@ def secondary_class_1_bands(person, period, class_1, *, current_law=False):
     the under-21 one, so the higher threshold applies. Earnings above it bear
     the secondary percentage (s.9A(9)-(10), s.9B(7)).
 
-    A veteran's or special tax site employee's elected limit (National Insurance
-    Contributions Act 2022 ss.1 and 6) holds for the whole year. It takes the
-    place of a lower threshold on each payday.
+    An election for a veteran or a special tax site employee applies instead of
+    the zero rates by age (National Insurance Contributions Act 2022 ss.1(1)(c)
+    and 6(1)(d)). A claim covers the year's pay, so ``secondary_class_1_threshold``
+    gives one limit for all its paydays from the sixteenth birthday on.
 
     There is one pair for each combination of the zero rates: the share
     of paydays (weighted by rate in split years), and the annual earnings
@@ -157,25 +158,31 @@ def secondary_class_1_bands(person, period, class_1, *, current_law=False):
                 np.float32(weekly * WEEKS_IN_YEAR),
             )
         )
-    for claimed, limit in elected_limits(person, period, thresholds):
-        if not claimed.any():
-            continue
-        with_election = []
-        for share, threshold in bands:
-            if limit <= threshold:
-                with_election.append((share, threshold))
-            else:
-                with_election.append((where(claimed, 0, share), threshold))
-                with_election.append((where(claimed, share, 0), np.float32(limit)))
-        bands = with_election
+    claimed = np.any(
+        [claim for claim, _ in elected_limits(person, period, thresholds)], axis=0
+    )
+    if claimed.any():
+        # Once Class 1 is due it stays due, so April's payday settles a full year.
+        due_in_april = where(supplied, over_16, turns_16 <= dates[0])
+        due = where(due_in_april, 1, sum(share for share, _ in bands))
+        limit = secondary_class_1_threshold(person, period, class_1)
+        bands = [(where(claimed, 0, share), start) for share, start in bands]
+        bands += [
+            (
+                np.asarray(where(claimed & (limit == start), due, 0), np.float32),
+                np.float32(start),
+            )
+            for start in np.unique(limit[claimed])
+        ]
     return bands
 
 
 def elected_limits(person, period, thresholds):
     """Who has an elected zero rate, and its limit.
 
-    NIC Act 2022 ss.1 and 6 allow alternative elections. The highest available
-    limit applies. Both elected limits are already annual (s.8).
+    NIC Act 2022 ss.1 and 6 allow alternative elections. The model assumes that an
+    employer who claims takes the highest limit open to it for the whole year.
+    Both elected limits are already annual (s.8).
     """
     return [
         (

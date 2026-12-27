@@ -413,11 +413,12 @@ def test_birthday_by_first_payday_keeps_april_rate():
 @pytest.mark.parametrize("apprentice", [False, True])
 @pytest.mark.parametrize("veteran,site", [(True, False), (False, True), (True, True)])
 def test_elected_relief_beside_a_birthday(veteran, site, apprentice):
-    """The highest limit applies on each payday (NIC Act 2022 ss.1, 6 and 8).
+    """A claim covers the year's pay, instead of the zero rate by age (NIC Act
+    2022 ss.1, 6 and 8), so a 21st or 25th birthday doesn't split the year.
 
-    Turning 21 on 6 October 2025 leaves six paydays below 21. Turning 16 then
-    leaves six paydays without a charge. The upper limit is £966.73 x 52 =
-    £50,269.96 by age, £50,270 for a veteran and £25,000 at a special tax site.
+    Turning 16 on 6 October 2025 leaves six paydays without a charge. The upper
+    limit is £966.73 x 52 = £50,269.96 by age, £50,270 for a veteran and £25,000
+    at a special tax site. The highest at the year's age applies.
     """
     pay = 60_000
     births = [datetime.date(2025 - age, 10, 6) for age in (16, 21, 25, 40)]
@@ -428,8 +429,8 @@ def test_elected_relief_beside_a_birthday(veteran, site, apprentice):
     # (paydays, limit) for each person, from April to March.
     expected = [
         [(6, young)],
-        [(6, young), (6, young if apprentice else elected)],
-        [(6, young if apprentice else elected), (6, elected)],
+        [(12, young if apprentice else elected)],
+        [(12, elected)],
         [(12, elected)],
     ]
     due = [
@@ -449,6 +450,45 @@ def test_elected_relief_beside_a_birthday(veteran, site, apprentice):
     np.testing.assert_allclose(cost, pay + np.array(due), atol=0.01)
 
 
+@pytest.mark.parametrize(
+    "birth,pay,apprentice,charge",
+    [
+        # 12 x 15% x (£60,000 - £25,000) / 12, and so on. By monthly limits of
+        # £2,083 the law has £5,250.60, £1,650.60 and £3,790.80.
+        (D(2004, 10, 6), 60_000, False, 5_250.00),
+        (D(2000, 10, 6), 36_000, True, 1_650.00),
+        (D(2004, 10, 6), 50_268, False, 3_790.20),
+    ],
+)
+def test_a_claim_for_the_year_beats_the_zero_rate_by_age(
+    birth, pay, apprentice, charge
+):
+    """A site claim on every payment (s.1(1)(c)), and the same person without."""
+    claims = {"claims_special_tax_site_employer_ni_relief": True}
+    people = [(birth, pay, apprentice)]
+    claimed = simulate(2025, people, inputs=claims)
+    assert values(claimed, "ni_class_1_employer", 2025) == pytest.approx(
+        [charge], abs=0.01
+    )
+    # Without a claim, six paydays have the limit by age and six £5,000.
+    without = 0.15 / 2 * (max(pay - 966.73 * 52, 0) + pay - 5_000)
+    assert values(simulate(2025, people), "ni_class_1_employer", 2025) == (
+        pytest.approx([without], abs=0.01)
+    )
+
+
+def test_a_claim_leaves_other_people_alone():
+    births = [D(2004, 10, 6), D(2009, 10, 6), D(1985, 1, 1)]
+    people = [(birth, 60_000, False) for birth in births]
+    alone = values(simulate(2025, people), "ni_class_1_employer", 2025)
+    site = "claims_special_tax_site_employer_ni_relief"
+    beside = simulate(2025, [(births[0], 60_000, False), *people])
+    beside.set_input(site, 2025, np.array([True, False, False, False]))
+    charges = values(beside, "ni_class_1_employer", 2025)
+    np.testing.assert_array_equal(charges[1:], alone)
+    assert charges[0] == pytest.approx(5_250, abs=0.01)
+
+
 def test_elected_relief_beside_a_birthday_at_a_fixed_cost():
     """A 16% rate from 2026 keeps the employer's cost: pay falls instead."""
     birth = datetime.date(2005, 10, 6)
@@ -456,10 +496,9 @@ def test_elected_relief_beside_a_birthday_at_a_fixed_cost():
     simulation = simulate(
         2026, [(birth, 60_000, False)], {RATE: {"2026": 0.16}}, inputs=claims
     )
-    # Turning 21 on 6 October 2026: six paydays at each limit.
-    limits = [966.73 * 52, 25_000]
-    cost = 60_000 + sum(0.15 / 2 * (60_000 - limit) for limit in limits)
-    pay = (cost + 0.16 / 2 * sum(limits)) / 1.16
+    # The claim holds all year, beside a 21st birthday on 6 October 2026 too.
+    cost = 60_000 + 0.15 * (60_000 - 25_000)
+    pay = (cost + 0.16 * 25_000) / 1.16
     for variable, expected in {
         "baseline_employer_cost": cost,
         "adjusted_employer_cost": cost,

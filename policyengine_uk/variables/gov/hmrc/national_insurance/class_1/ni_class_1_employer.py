@@ -18,7 +18,9 @@ class ni_class_1_employer(Variable):
         "over month ends from April to March and applies the earner's age on "
         "each, so a 16th, 21st or 25th birthday changes the charge from then on. "
         "Employers can also elect a zero rate for qualifying veterans or "
-        "Freeport and Investment Zone employees. Only the highest limit applies."
+        "Freeport and Investment Zone employees, instead of the zero rate by age. "
+        "A claim covers the year's pay: the model then applies one limit to all of "
+        "it, the highest open to the employer at the year's age."
     )
     definition_period = YEAR
     unit = GBP
