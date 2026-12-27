@@ -32,29 +32,6 @@ notional tax and contributions on self-employment profits, and half the
 individual's pension contributions. Partner and cared-for-person earnings do
 not enter the carer's test. Employer pension contributions are not deducted.
 
-For both benefits, an entered employee Class 1 total takes precedence. Otherwise
-each entered component is used and only missing amounts are estimated.
-The estimate assumes one job with twelve equal monthly payments in category A.
-Anything else, two jobs included, needs the contributions actually paid in
-`ni_class_1_employee`, and that may be 0.
-From 2015–16 through 2026–27, the model assumes payment at each month end
-from April to March. It uses the [monthly thresholds](https://www.legislation.gov.uk/uksi/2001/1004/regulation/11)
-and rates in force on that payday, including the July and November 2022
-changes and the January 2024 rate cut. The [rounding rule](https://www.legislation.gov.uk/uksi/2001/1004/regulation/12)
-drops exact halfpennies when rounding to the nearest penny. Full-year
-category A directors in one employment have an [annual earnings period](https://www.legislation.gov.uk/uksi/2001/1004/regulation/8).
-Set `is_full_year_category_a_director` for the whole year to round the
-combined annual contribution once, including at [11.5% in 2023–24](https://www.legislation.gov.uk/ukpga/2023/57/schedule)
-on the main band. For weekly pay, uneven pay or a part-year directorship,
-enter actual `ni_class_1_employee` contributions.
-If a reform changes the employee scale's main rate or either threshold, or
-replaces the Class 1 calculation, the test deducts modelled employee NI.
-The same applies to an override of NI income or liability status.
-Before 2015–16 and from 2027–28 onwards the model uses employee NI as
-calculated for the year because the monthly amounts are unverified. These
-earnings tests do not change the NI charged. Northern Ireland retains the
-modelled employee NI deduction throughout.
-
 Annual net earnings are spread evenly over 52 weeks. Constant-through-year
 inputs match the weekly comparison; varying earnings may not. Originally,
 regulation 14 assessed that award week's earnings. From 16 November 2025 it
