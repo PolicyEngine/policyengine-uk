@@ -1071,10 +1071,6 @@ spending_heads:
     totals: [gov_spending, household_benefits]
     sign: nonnegative
     zero_at_baseline: expected
-    reads:
-      - head: pip
-        route: ni_pip_supplementary_payment -> pip
-        why: PIP determines the loss from DLA. Only the supplement enters this head.
   - id: dla
     label: Disability Living Allowance
     variable: dla

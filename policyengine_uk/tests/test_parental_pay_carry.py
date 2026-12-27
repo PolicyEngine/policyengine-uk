@@ -30,6 +30,9 @@ def test_neighbours_earnings_do_not_erase_carried_pay(
         pay + suffix: weeks,
         pay + "_qualifying_year": 2026,
     }
+    if pay == SMP:
+        # Maternity pay is worked out once both numbers of weeks are entered.
+        prior[SMP + "_earnings_related_weeks"] = 0
     people = [
         {**prior, employed: True},
         {**prior, earnings: 500},
