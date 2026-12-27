@@ -99,6 +99,26 @@ def disregarded_for_child_benefit(person, period):
     )
 
 
+def disregarded_for_council_tax_discount_by_non_dep_rule(person, period):
+    """Whether the rule for persons disregarded for the council tax discount
+    ends this non-dependant's deduction: SI 2012/2885 Sch 1 para 8(8)(b), WSI
+    2013/3029 Sch 1 para 3(8)(b) and Sch 6 para 5(8)(b), SSI 2012/319 reg
+    48(8)(b) and SSI 2021/249 reg 90(8)(b).
+
+    The rule leaves out "a student to whom paragraph 4 of that Schedule
+    refers", whom the full-time student exemption covers instead. STUDENTS_ETC
+    and is_relevant_person_for_council_tax_exemption put those students with
+    other people, so neither they nor is_disregarded_for_council_tax_discount
+    are read here. A foreign language assistant, for example, is such a student
+    (SI 1992/548 art 4) without being a full-time student."""
+    category = person("council_tax_liability_disregard_category", period)
+    return (
+        disregarded_for_child_benefit(person, period)
+        | (category == category.possible_values.SEVERELY_MENTALLY_IMPAIRED)
+        | person("has_other_council_tax_discount_disregard", period)
+    )
+
+
 def council_tax_reduction_joint_liability_non_dep_deductions(
     benunit, period, family_amount, other_only, own_in_unit=0
 ):
@@ -372,7 +392,7 @@ def normal_gross_income_non_dep_deduction(
     exempt_income_based_benefits=True,
     exempt_uc_no_earned_income=True,
     additional_gross_income=0,
-    exempt_for_child_benefit=True,
+    exempt_if_disregarded_for_discount=True,
     use_either_partners_work=False,
 ):
     """The deduction a non-dependant brings under one council's scheme.
@@ -456,7 +476,10 @@ def normal_gross_income_non_dep_deduction(
     # covers "a person disregarded for the purposes of council tax discount".
     exempt = (
         full_time_student
-        | (exempt_for_child_benefit & disregarded_for_child_benefit(person, period))
+        | (
+            exempt_if_disregarded_for_discount
+            & disregarded_for_council_tax_discount_by_non_dep_rule(person, period)
+        )
         | (exempt_income_based_benefits & income_based_benefit)
         | (exempt_uc_no_earned_income & universal_credit_without_earned_income)
     )
