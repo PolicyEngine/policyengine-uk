@@ -104,17 +104,17 @@ def test_charges_stop_at_half_of_net_earnings():
 
 def test_the_cap_uses_earnings_after_tax_and_national_insurance():
     # £21,000 of pay: tax (21,000 - 12,570) x 20% = £1,686 and National
-    # Insurance (21,000 - 12,570) x 8% = £674.40, so net £18,639.60, or
-    # £358.45 a week. Half is £179.23, below the limit of £196.
+    # Insurance (£1,750 - £1,048) x 8% x 12 = £673.92, so net £18,640.08, or
+    # £358.46 a week. Half is £179.23, below the limit of £196.
     homes = [
         ("ENGLAND", [[carer(0, 400, employment_income=21_000)]]),
-        # £24,000: tax £2,286, National Insurance £914.40, net £20,799.60, or
-        # £399.99 a week. Half is £199.99, above the limit.
+        # £24,000: tax £2,286, National Insurance £913.92, net £20,800.08, or
+        # £400.00 a week. Half is £200.00, above the limit.
         ("ENGLAND", [[carer(0, 400, employment_income=24_000)]]),
     ]
     simulation = simulate(2025, homes)
     earnings = simulation.calculate("carers_allowance_earnings", 2025)
-    assert earnings.tolist() == pytest.approx([9_319.80, 10_399.80], abs=0.01)
+    assert earnings.tolist() == pytest.approx([9_320.04, 10_400.04], abs=0.01)
     assert allowance(simulation, 2025) == pytest.approx([4_331.60, 0], abs=0.01)
 
 
