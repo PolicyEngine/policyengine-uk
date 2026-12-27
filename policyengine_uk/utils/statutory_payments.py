@@ -1,8 +1,10 @@
 """Firm-level statutory family pay from weeks and average earnings.
 
 The six family payments (maternity, adoption, paternity, shared parental,
-parental bereavement and neonatal care pay) share one prescribed rate and one
-earnings-related rate, so their formulas share these.
+parental bereavement and neonatal care pay) are worked out the same way from
+a prescribed rate and an earnings-related rate, so their formulas share these.
+Maternity pay takes ``family.prescribed_rate`` and the other five
+``family.prescribed_rate_other``, whose 2026 change is a day later.
 """
 
 import numpy as np
@@ -45,12 +47,12 @@ def earnings_related_rate(family, normal_weekly_earnings):
     return family.earnings_rate * max_(normal_weekly_earnings, 0)
 
 
-def lower_rate_pay(family, weeks, normal_weekly_earnings):
-    """Pay for ``weeks`` at the lower of the prescribed rate and the
+def lower_rate_pay(family, prescribed_rate, weeks, normal_weekly_earnings):
+    """Pay for ``weeks`` at the lower of ``prescribed_rate`` and the
     earnings-related rate, applied to the group's average earnings. Negative
     weeks count as 0."""
     rate = min_(
-        family.prescribed_rate,
+        prescribed_rate,
         earnings_related_rate(family, normal_weekly_earnings),
     )
     return max_(weeks, 0) * rate
@@ -58,16 +60,17 @@ def lower_rate_pay(family, weeks, normal_weekly_earnings):
 
 def two_phase_pay(
     family,
+    prescribed_rate,
     weeks_at_earnings_related_rate,
     weeks_at_prescribed_rate,
     normal_weekly_earnings,
 ):
     """Maternity or adoption pay: weeks at the earnings-related rate alone,
-    plus weeks at the lower of the prescribed and earnings-related rates.
+    plus weeks at the lower of ``prescribed_rate`` and the earnings-related rate.
     Negative weeks count as 0."""
     earnings_related = max_(weeks_at_earnings_related_rate, 0) * earnings_related_rate(
         family, normal_weekly_earnings
     )
     return earnings_related + lower_rate_pay(
-        family, weeks_at_prescribed_rate, normal_weekly_earnings
+        family, prescribed_rate, weeks_at_prescribed_rate, normal_weekly_earnings
     )

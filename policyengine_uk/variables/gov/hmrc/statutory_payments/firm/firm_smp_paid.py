@@ -49,4 +49,4 @@ class firm_smp_paid(Variable):
         }
         for name, value in weeks.items():
             require_earnings(value, earnings, name, "firm_smp_normal_weekly_earnings")
-        return two_phase_pay(family, *weeks.values(), earnings)
+        return two_phase_pay(family, family.prescribed_rate, *weeks.values(), earnings)

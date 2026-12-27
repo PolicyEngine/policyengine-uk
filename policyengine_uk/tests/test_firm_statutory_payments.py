@@ -12,13 +12,14 @@ formulas; these cover the guards, the estimate's years and the switches.
 import numpy as np
 import pytest
 
-from policyengine_uk import Simulation
+from policyengine_uk import CountryTaxBenefitSystem, Simulation
 
 YEAR = 2026
 ALWAYS = "2020-01-01.2035-12-31"
 WAITING_DAYS = "gov.hmrc.statutory_payments.ssp.waiting_days_apply"
 SMALL = "firm_is_small_employer_for_statutory_pay"
 CONTRIBUTIONS = "firm_prior_year_class_1_contributions"
+EARNINGS = "normal_weekly_earnings"
 SECONDARY = "firm_prior_year_secondary_class_1_liabilities"
 
 # Every new input, at its default.
@@ -294,6 +295,48 @@ def test_sick_pay_is_not_recovered():
     )
 
 
+# The 2026 rise: maternity pay on 5 April, the other five on 6 April
+
+
+def test_only_maternity_pay_rises_on_5_april_2026():
+    """SI 2026/148 art 1(3)(c) and (e). 200 weeks in 2025-26 at 500 a week:
+    maternity pay has one day at 194.32, 200 x (364 x 187.18 + 194.32) / 365 =
+    37,439.91; the other five are 200 x 187.18 = 37,436. A large employer
+    bears 8% of the paternity pay, 2,994.88."""
+    firms = {
+        pay: {f"firm_{pay}_weeks{suffix}": 200, f"firm_{pay}_{EARNINGS}": 500}
+        for pay, suffix in {
+            "smp": "_at_prescribed_rate",
+            "sap": "_at_prescribed_rate",
+            "spp": "",
+            "shpp": "",
+            "spbp": "",
+            "sncp": "",
+        }.items()
+    }
+    simulation = firm_simulation(firms, year=2025)
+    paid = {
+        pay: values(simulation, f"firm_{pay}_paid", 2025)[i]
+        for i, pay in enumerate(firms)
+    }
+    assert paid.pop("smp") == pytest.approx(37_439.91, abs=0.01)
+    assert list(paid.values()) == pytest.approx([37_436] * 5, abs=0.01)
+    net = values(simulation, "firm_statutory_payments_net_cost", 2025)
+    assert net[list(firms).index("spp")] == pytest.approx(2_994.88, abs=0.01)
+
+
+def test_the_two_prescribed_rates_differ_only_on_5_april_2026():
+    """Every year's up-rating order gave the six payments one amount."""
+    parameters = CountryTaxBenefitSystem().parameters
+    family = parameters.gov.hmrc.statutory_payments.family
+    for year in [y for y in range(2015, 2030) if y != 2025]:
+        for day in ("01-01", "04-30"):
+            instant = f"{year}-{day}"
+            assert family.prescribed_rate(instant) == pytest.approx(
+                family.prescribed_rate_other(instant)
+            )
+
+
 # Weeks without earnings
 
 FAMILY_WEEKS = (
@@ -395,6 +438,8 @@ def test_neonatal_weeks_before_it_starts_do_not_raise():
         ("ssp.weekly_rate", 2027, 127.55),
         ("ssp.weekly_rate", 2028, 131.89),
         ("family.prescribed_rate", 2027, 201.11),
+        ("family.prescribed_rate_other", 2027, 201.11),
+        ("family.prescribed_rate_other", 2028, 207.95),
         ("family.prescribed_rate", 2028, 207.95),
     ],
 )
