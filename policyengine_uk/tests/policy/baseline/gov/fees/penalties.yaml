@@ -226,3 +226,84 @@
     firm_fee__hmrc_penalties__pillar_two_information_return_late_6_months: [0]
     firm_fee__hmrc_penalties__pillar_two_self_assessment_return_late_3_months: [0]
     firm_fee__hmrc_penalties__pillar_two_self_assessment_return_late_6_months: [0]
+
+- name: tobacco_vape_penalties.smoke_free_sign_england_full, two units at 200 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__smoke_free_sign_england_full: [2]
+  output:
+    firm_fee__tobacco_vape_penalties__smoke_free_sign_england_full: [400]
+
+- name: tobacco_vape_penalties.smoke_free_sign_england_discounted, two units at 150 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__smoke_free_sign_england_discounted: [2]
+  output:
+    firm_fee__tobacco_vape_penalties__smoke_free_sign_england_discounted: [300]
+
+- name: tobacco_vape_penalties.smoke_free_sign_wales_full, two units at 200 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__tobacco_vape_penalties__smoke_free_sign_wales_full: [2]
+  output:
+    firm_fee__tobacco_vape_penalties__smoke_free_sign_wales_full: [400]
+
+- name: tobacco_vape_penalties.smoke_free_sign_wales_discounted, two units at 150 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__tobacco_vape_penalties__smoke_free_sign_wales_discounted: [2]
+  output:
+    firm_fee__tobacco_vape_penalties__smoke_free_sign_wales_discounted: [300]
+
+- name: tobacco_vape_penalties.smoke_free_sign_northern_ireland_full, two units at 200 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__tobacco_vape_penalties__smoke_free_sign_northern_ireland_full: [2]
+  output:
+    firm_fee__tobacco_vape_penalties__smoke_free_sign_northern_ireland_full: [400]
+
+- name: tobacco_vape_penalties.smoke_free_sign_northern_ireland_discounted, two units at 150 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__tobacco_vape_penalties__smoke_free_sign_northern_ireland_discounted: [2]
+  output:
+    firm_fee__tobacco_vape_penalties__smoke_free_sign_northern_ireland_discounted: [300]
+
+- name: tobacco_vape_penalties, one of each industry-check row in force by 30 April 2026 goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__smoke_free_sign_england_full: [1]
+    firm_fee_units__tobacco_vape_penalties__smoke_free_sign_england_discounted: [1]
+  output:
+    firm_penalties_and_awards: [350]
+
+- name: tobacco_vape_penalties, one of each industry-check row in force by 30 April 2026 in Wales goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__tobacco_vape_penalties__smoke_free_sign_wales_full: [1]
+    firm_fee_units__tobacco_vape_penalties__smoke_free_sign_wales_discounted: [1]
+  output:
+    firm_penalties_and_awards: [350]
+
+- name: tobacco_vape_penalties, one of each industry-check row in force by 30 April 2026 in Northern Ireland goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__tobacco_vape_penalties__smoke_free_sign_northern_ireland_full: [1]
+    firm_fee_units__tobacco_vape_penalties__smoke_free_sign_northern_ireland_discounted: [1]
+  output:
+    firm_penalties_and_awards: [350]

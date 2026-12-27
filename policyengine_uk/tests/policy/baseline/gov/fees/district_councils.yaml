@@ -705,3 +705,105 @@
     firm_fee__district_councils__ni_dog_breeding_licence_over_200_per_100: [0]
     firm_fee__district_councils__ni_society_lottery_registration: [0]
     firm_fee__district_councils__ni_society_lottery_annual_fee: [0]
+
+- name: district_councils.ni_planning_enforcement_notice_fixed_penalty, two units at 2,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__ni_planning_enforcement_notice_fixed_penalty: [2]
+  output:
+    firm_fee__district_councils__ni_planning_enforcement_notice_fixed_penalty: [4000]
+
+- name: district_councils.ni_planning_enforcement_notice_fixed_penalty_early, two units at 1,500 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__ni_planning_enforcement_notice_fixed_penalty_early: [2]
+  output:
+    firm_fee__district_councils__ni_planning_enforcement_notice_fixed_penalty_early: [3000]
+
+- name: district_councils.ni_planning_breach_of_condition_fixed_penalty, two units at 300 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__ni_planning_breach_of_condition_fixed_penalty: [2]
+  output:
+    firm_fee__district_councils__ni_planning_breach_of_condition_fixed_penalty: [600]
+
+- name: district_councils.ni_planning_breach_of_condition_fixed_penalty_early, two units at 225 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__ni_planning_breach_of_condition_fixed_penalty_early: [2]
+  output:
+    firm_fee__district_councils__ni_planning_breach_of_condition_fixed_penalty_early: [450]
+
+- name: district_councils.ni_sunbed_fixed_penalty, two units at 250 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__ni_sunbed_fixed_penalty: [2]
+  output:
+    firm_fee__district_councils__ni_sunbed_fixed_penalty: [500]
+
+- name: district_councils.ni_sunbed_health_material_fixed_penalty, two units at 50 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__ni_sunbed_health_material_fixed_penalty: [2]
+  output:
+    firm_fee__district_councils__ni_sunbed_health_material_fixed_penalty: [100]
+
+- name: district_councils.ni_vehicles_on_road_fixed_penalty, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__ni_vehicles_on_road_fixed_penalty: [2]
+  output:
+    firm_fee__district_councils__ni_vehicles_on_road_fixed_penalty: [200]
+
+- name: district_councils.ni_abandoned_vehicle_fixed_penalty, two units at 200 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__ni_abandoned_vehicle_fixed_penalty: [2]
+  output:
+    firm_fee__district_councils__ni_abandoned_vehicle_fixed_penalty: [400]
+
+- name: district_councils, one of each industry-check row in force by 30 April 2026 in Northern Ireland goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__ni_planning_enforcement_notice_fixed_penalty: [1]
+    firm_fee_units__district_councils__ni_planning_enforcement_notice_fixed_penalty_early: [1]
+    firm_fee_units__district_councils__ni_planning_breach_of_condition_fixed_penalty: [1]
+    firm_fee_units__district_councils__ni_planning_breach_of_condition_fixed_penalty_early: [1]
+    firm_fee_units__district_councils__ni_sunbed_fixed_penalty: [1]
+    firm_fee_units__district_councils__ni_sunbed_health_material_fixed_penalty: [1]
+    firm_fee_units__district_councils__ni_vehicles_on_road_fixed_penalty: [1]
+    firm_fee_units__district_councils__ni_abandoned_vehicle_fixed_penalty: [1]
+  output:
+    firm_penalties_and_awards: [4625]
+
+- name: district_councils, the industry-check rows read 0 before their first verified amount (2015).
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__district_councils__ni_planning_enforcement_notice_fixed_penalty: [1]
+    firm_fee_units__district_councils__ni_planning_enforcement_notice_fixed_penalty_early: [1]
+    firm_fee_units__district_councils__ni_planning_breach_of_condition_fixed_penalty: [1]
+    firm_fee_units__district_councils__ni_planning_breach_of_condition_fixed_penalty_early: [1]
+  output:
+    firm_fee__district_councils__ni_planning_enforcement_notice_fixed_penalty: [0]
+    firm_fee__district_councils__ni_planning_enforcement_notice_fixed_penalty_early: [0]
+    firm_fee__district_councils__ni_planning_breach_of_condition_fixed_penalty: [0]
+    firm_fee__district_councils__ni_planning_breach_of_condition_fixed_penalty_early: [0]

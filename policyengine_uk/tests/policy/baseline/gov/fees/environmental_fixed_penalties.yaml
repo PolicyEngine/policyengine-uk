@@ -383,3 +383,288 @@
     firm_fee__environmental_fixed_penalties__wales_single_use_plastic_late: [0]
     firm_fee__environmental_fixed_penalties__wales_single_use_vapes_full: [0]
     firm_fee__environmental_fixed_penalties__wales_single_use_vapes_early: [0]
+
+- name: environmental_fixed_penalties.england_single_use_plastic_items_full, two units at 200 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__england_single_use_plastic_items_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__england_single_use_plastic_items_full: [400]
+
+- name: environmental_fixed_penalties.england_single_use_plastic_items_early, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__england_single_use_plastic_items_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__england_single_use_plastic_items_early: [200]
+
+- name: environmental_fixed_penalties.england_plastic_straws_stirrers_buds_full, two units at 200 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__england_plastic_straws_stirrers_buds_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__england_plastic_straws_stirrers_buds_full: [400]
+
+- name: environmental_fixed_penalties.england_plastic_straws_stirrers_buds_early, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__england_plastic_straws_stirrers_buds_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__england_plastic_straws_stirrers_buds_early: [200]
+
+- name: environmental_fixed_penalties.scotland_fly_tipping, two units at 500 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__environmental_fixed_penalties__scotland_fly_tipping: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__scotland_fly_tipping: [1000]
+
+- name: environmental_fixed_penalties.england_carrier_bag_not_charging_full, two units at 200 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__england_carrier_bag_not_charging_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__england_carrier_bag_not_charging_full: [400]
+
+- name: environmental_fixed_penalties.england_carrier_bag_not_charging_early, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__england_carrier_bag_not_charging_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__england_carrier_bag_not_charging_early: [200]
+
+- name: environmental_fixed_penalties.england_carrier_bag_not_charging_late, two units at 300 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__england_carrier_bag_not_charging_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__england_carrier_bag_not_charging_late: [600]
+
+- name: environmental_fixed_penalties.england_carrier_bag_records_full, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__england_carrier_bag_records_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__england_carrier_bag_records_full: [200]
+
+- name: environmental_fixed_penalties.england_carrier_bag_records_early, two units at 50 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__england_carrier_bag_records_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__england_carrier_bag_records_early: [100]
+
+- name: environmental_fixed_penalties.england_carrier_bag_records_late, two units at 150 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__england_carrier_bag_records_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__england_carrier_bag_records_late: [300]
+
+- name: environmental_fixed_penalties.ni_marine_licensing_full, two units at 300 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environmental_fixed_penalties__ni_marine_licensing_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__ni_marine_licensing_full: [600]
+
+- name: environmental_fixed_penalties.ni_marine_licensing_early, two units at 150.0 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environmental_fixed_penalties__ni_marine_licensing_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__ni_marine_licensing_early: [300.0]
+
+- name: environmental_fixed_penalties.ni_marine_licensing_late, two units at 450.0 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environmental_fixed_penalties__ni_marine_licensing_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__ni_marine_licensing_late: [900.0]
+
+- name: environmental_fixed_penalties.ni_marine_conservation_full, two units at 200 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environmental_fixed_penalties__ni_marine_conservation_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__ni_marine_conservation_full: [400]
+
+- name: environmental_fixed_penalties.ni_marine_conservation_early, two units at 100.0 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environmental_fixed_penalties__ni_marine_conservation_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__ni_marine_conservation_early: [200.0]
+
+- name: environmental_fixed_penalties.ni_marine_conservation_late, two units at 300.0 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environmental_fixed_penalties__ni_marine_conservation_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__ni_marine_conservation_late: [600.0]
+
+- name: environmental_fixed_penalties.wales_carrier_bag_not_charging_full, two units at 200 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_carrier_bag_not_charging_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_carrier_bag_not_charging_full: [400]
+
+- name: environmental_fixed_penalties.wales_carrier_bag_not_charging_early, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_carrier_bag_not_charging_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_carrier_bag_not_charging_early: [200]
+
+- name: environmental_fixed_penalties.wales_carrier_bag_not_charging_late, two units at 300 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_carrier_bag_not_charging_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_carrier_bag_not_charging_late: [600]
+
+- name: environmental_fixed_penalties.wales_carrier_bag_records_full, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_carrier_bag_records_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_carrier_bag_records_full: [200]
+
+- name: environmental_fixed_penalties.wales_carrier_bag_records_early, two units at 50 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_carrier_bag_records_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_carrier_bag_records_early: [100]
+
+- name: environmental_fixed_penalties.wales_carrier_bag_records_late, two units at 150 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_carrier_bag_records_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_carrier_bag_records_late: [300]
+
+- name: environmental_fixed_penalties, one of each industry-check row in force by 30 April 2026 goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__england_single_use_plastic_items_full: [1]
+    firm_fee_units__environmental_fixed_penalties__england_single_use_plastic_items_early: [1]
+    firm_fee_units__environmental_fixed_penalties__england_plastic_straws_stirrers_buds_full: [1]
+    firm_fee_units__environmental_fixed_penalties__england_plastic_straws_stirrers_buds_early: [1]
+    firm_fee_units__environmental_fixed_penalties__england_carrier_bag_not_charging_full: [1]
+    firm_fee_units__environmental_fixed_penalties__england_carrier_bag_not_charging_early: [1]
+    firm_fee_units__environmental_fixed_penalties__england_carrier_bag_not_charging_late: [1]
+    firm_fee_units__environmental_fixed_penalties__england_carrier_bag_records_full: [1]
+    firm_fee_units__environmental_fixed_penalties__england_carrier_bag_records_early: [1]
+    firm_fee_units__environmental_fixed_penalties__england_carrier_bag_records_late: [1]
+  output:
+    firm_penalties_and_awards: [1500]
+
+- name: environmental_fixed_penalties, one of each industry-check row in force by 30 April 2026 in Scotland goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__environmental_fixed_penalties__scotland_fly_tipping: [1]
+  output:
+    firm_penalties_and_awards: [500]
+
+- name: environmental_fixed_penalties, one of each industry-check row in force by 30 April 2026 in Northern Ireland goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environmental_fixed_penalties__ni_marine_licensing_full: [1]
+    firm_fee_units__environmental_fixed_penalties__ni_marine_licensing_early: [1]
+    firm_fee_units__environmental_fixed_penalties__ni_marine_licensing_late: [1]
+    firm_fee_units__environmental_fixed_penalties__ni_marine_conservation_full: [1]
+    firm_fee_units__environmental_fixed_penalties__ni_marine_conservation_early: [1]
+    firm_fee_units__environmental_fixed_penalties__ni_marine_conservation_late: [1]
+  output:
+    firm_penalties_and_awards: [1500.0]
+
+- name: environmental_fixed_penalties, one of each industry-check row in force by 30 April 2026 in Wales goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_carrier_bag_not_charging_full: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_carrier_bag_not_charging_early: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_carrier_bag_not_charging_late: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_carrier_bag_records_full: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_carrier_bag_records_early: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_carrier_bag_records_late: [1]
+  output:
+    firm_penalties_and_awards: [900]
+
+- name: environmental_fixed_penalties, the industry-check rows read 0 before their first verified amount (2015).
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__england_single_use_plastic_items_full: [1]
+    firm_fee_units__environmental_fixed_penalties__england_single_use_plastic_items_early: [1]
+    firm_fee_units__environmental_fixed_penalties__england_plastic_straws_stirrers_buds_full: [1]
+    firm_fee_units__environmental_fixed_penalties__england_plastic_straws_stirrers_buds_early: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_fly_tipping: [1]
+    firm_fee_units__environmental_fixed_penalties__england_carrier_bag_not_charging_full: [1]
+    firm_fee_units__environmental_fixed_penalties__england_carrier_bag_not_charging_early: [1]
+    firm_fee_units__environmental_fixed_penalties__england_carrier_bag_not_charging_late: [1]
+    firm_fee_units__environmental_fixed_penalties__england_carrier_bag_records_full: [1]
+    firm_fee_units__environmental_fixed_penalties__england_carrier_bag_records_early: [1]
+    firm_fee_units__environmental_fixed_penalties__england_carrier_bag_records_late: [1]
+    firm_fee_units__environmental_fixed_penalties__ni_marine_conservation_full: [1]
+    firm_fee_units__environmental_fixed_penalties__ni_marine_conservation_early: [1]
+    firm_fee_units__environmental_fixed_penalties__ni_marine_conservation_late: [1]
+  output:
+    firm_fee__environmental_fixed_penalties__england_single_use_plastic_items_full: [0]
+    firm_fee__environmental_fixed_penalties__england_single_use_plastic_items_early: [0]
+    firm_fee__environmental_fixed_penalties__england_plastic_straws_stirrers_buds_full: [0]
+    firm_fee__environmental_fixed_penalties__england_plastic_straws_stirrers_buds_early: [0]
+    firm_fee__environmental_fixed_penalties__scotland_fly_tipping: [0]
+    firm_fee__environmental_fixed_penalties__england_carrier_bag_not_charging_full: [0]
+    firm_fee__environmental_fixed_penalties__england_carrier_bag_not_charging_early: [0]
+    firm_fee__environmental_fixed_penalties__england_carrier_bag_not_charging_late: [0]
+    firm_fee__environmental_fixed_penalties__england_carrier_bag_records_full: [0]
+    firm_fee__environmental_fixed_penalties__england_carrier_bag_records_early: [0]
+    firm_fee__environmental_fixed_penalties__england_carrier_bag_records_late: [0]
+    firm_fee__environmental_fixed_penalties__ni_marine_conservation_full: [0]
+    firm_fee__environmental_fixed_penalties__ni_marine_conservation_early: [0]
+    firm_fee__environmental_fixed_penalties__ni_marine_conservation_late: [0]

@@ -815,3 +815,65 @@
     firm_fee_units__intellectual_property_office__design_renewal_4: [3]
   output:
     firm_fee__intellectual_property_office__design_renewal_4: [0]
+
+- name: intellectual_property_office.company_names_application, two units at 400 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__company_names_application: [2]
+  output:
+    firm_fee__intellectual_property_office__company_names_application: [800]
+
+- name: intellectual_property_office.company_names_counter_statement, two units at 150 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__company_names_counter_statement: [2]
+  output:
+    firm_fee__intellectual_property_office__company_names_counter_statement: [300]
+
+- name: intellectual_property_office.company_names_evidence, two units at 150 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__company_names_evidence: [2]
+  output:
+    firm_fee__intellectual_property_office__company_names_evidence: [300]
+
+- name: intellectual_property_office.company_names_hearing_request, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__company_names_hearing_request: [2]
+  output:
+    firm_fee__intellectual_property_office__company_names_hearing_request: [200]
+
+- name: intellectual_property_office.company_names_extension_request, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__company_names_extension_request: [2]
+  output:
+    firm_fee__intellectual_property_office__company_names_extension_request: [200]
+
+- name: intellectual_property_office.company_names_security_for_costs, two units at 150 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__company_names_security_for_costs: [2]
+  output:
+    firm_fee__intellectual_property_office__company_names_security_for_costs: [300]
+
+- name: intellectual_property_office, one of each industry-check row in force by 30 April 2026 goes into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__company_names_application: [1]
+    firm_fee_units__intellectual_property_office__company_names_counter_statement: [1]
+    firm_fee_units__intellectual_property_office__company_names_evidence: [1]
+    firm_fee_units__intellectual_property_office__company_names_hearing_request: [1]
+    firm_fee_units__intellectual_property_office__company_names_extension_request: [1]
+    firm_fee_units__intellectual_property_office__company_names_security_for_costs: [1]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1050]

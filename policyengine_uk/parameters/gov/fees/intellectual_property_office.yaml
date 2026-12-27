@@ -1,4 +1,4 @@
-description: "Patent, trade mark and registered design fees firms pay the Intellectual Property Office."
+description: "Patent, trade mark, registered design and Company Names Adjudicator fees firms pay the Intellectual Property Office."
 metadata:
   label: "Intellectual Property Office"
 # Fees from 1 April 2026 (SI 2026/183), read in GOV.UK's HTML previews of the IPO
@@ -2165,3 +2165,201 @@ design_renewal_4:
           href: https://www.legislation.gov.uk/uksi/2026/183/made
         - title: "GOV.UK, registered designs: list of current and new fees"
           href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+company_names_application:
+  description: "Company Names Adjudicator, application objecting to a company name under Companies Act 2006 s.69(2): £400 (SI 2008/1738 Sch, form under rule 3(1)). Unamended since 1 October 2008. Carried forward, not a forecast."
+  metadata:
+    label: "Company Names Adjudicator, application objecting to a company name under Companies Act 2006 s.69(2)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Company Names Adjudicator (Intellectual Property Office)"
+      nations: UK
+      units:
+        input:
+          label: "Company names objection applications filed"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-10-01: true
+    metadata:
+      unit: bool
+      label: "Company Names Adjudicator, application objecting to a company name under Companies Act 2006 s.69(2) in force"
+  amount:
+    description: "Company Names Adjudicator, application objecting to a company name under Companies Act 2006 s.69(2)."
+    values:
+      2008-10-01:
+        value: 400
+        metadata:
+          reference:
+            - title: "Company Names Adjudicator Rules 2008 (SI 2008/1738) Schedule, in force 1 October 2008, no known outstanding effects"
+              href: https://www.legislation.gov.uk/uksi/2008/1738/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Company Names Adjudicator, application objecting to a company name under Companies Act 2006 s.69(2)"
+company_names_counter_statement:
+  description: "Company Names Adjudicator, counter-statement by the company whose name is objected to: £150 (SI 2008/1738 Sch, form under rule 3(4)). Unamended since 1 October 2008. Carried forward, not a forecast."
+  metadata:
+    label: "Company Names Adjudicator, counter-statement by the company whose name is objected to"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Company Names Adjudicator (Intellectual Property Office)"
+      nations: UK
+      units:
+        input:
+          label: "Company names counter-statements filed"
+          unit: form
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-10-01: true
+    metadata:
+      unit: bool
+      label: "Company Names Adjudicator, counter-statement by the company whose name is objected to in force"
+  amount:
+    description: "Company Names Adjudicator, counter-statement by the company whose name is objected to."
+    values:
+      2008-10-01:
+        value: 150
+        metadata:
+          reference:
+            - title: "Company Names Adjudicator Rules 2008 (SI 2008/1738) Schedule, in force 1 October 2008, no known outstanding effects"
+              href: https://www.legislation.gov.uk/uksi/2008/1738/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Company Names Adjudicator, counter-statement by the company whose name is objected to"
+company_names_evidence:
+  description: "Company Names Adjudicator, form filed with evidence: £150 (SI 2008/1738 Sch, form under rule 4(2)). Unamended since 1 October 2008. Carried forward, not a forecast."
+  metadata:
+    label: "Company Names Adjudicator, form filed with evidence"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Company Names Adjudicator (Intellectual Property Office)"
+      nations: UK
+      units:
+        input:
+          label: "Company names evidence forms filed"
+          unit: form
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-10-01: true
+    metadata:
+      unit: bool
+      label: "Company Names Adjudicator, form filed with evidence in force"
+  amount:
+    description: "Company Names Adjudicator, form filed with evidence."
+    values:
+      2008-10-01:
+        value: 150
+        metadata:
+          reference:
+            - title: "Company Names Adjudicator Rules 2008 (SI 2008/1738) Schedule, in force 1 October 2008, no known outstanding effects"
+              href: https://www.legislation.gov.uk/uksi/2008/1738/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Company Names Adjudicator, form filed with evidence"
+company_names_hearing_request:
+  description: "Company Names Adjudicator, request to be heard in person: £100 (SI 2008/1738 Sch, form under rule 5(3)). Unamended since 1 October 2008. Carried forward, not a forecast."
+  metadata:
+    label: "Company Names Adjudicator, request to be heard in person"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Company Names Adjudicator (Intellectual Property Office)"
+      nations: UK
+      units:
+        input:
+          label: "Company names hearing requests"
+          unit: form
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-10-01: true
+    metadata:
+      unit: bool
+      label: "Company Names Adjudicator, request to be heard in person in force"
+  amount:
+    description: "Company Names Adjudicator, request to be heard in person."
+    values:
+      2008-10-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Company Names Adjudicator Rules 2008 (SI 2008/1738) Schedule, in force 1 October 2008, no known outstanding effects"
+              href: https://www.legislation.gov.uk/uksi/2008/1738/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Company Names Adjudicator, request to be heard in person"
+company_names_extension_request:
+  description: "Company Names Adjudicator, request for an extension of time: £100 (SI 2008/1738 Sch, form under rule 7(4)). Unamended since 1 October 2008. Carried forward, not a forecast."
+  metadata:
+    label: "Company Names Adjudicator, request for an extension of time"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Company Names Adjudicator (Intellectual Property Office)"
+      nations: UK
+      units:
+        input:
+          label: "Company names extension of time requests"
+          unit: form
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-10-01: true
+    metadata:
+      unit: bool
+      label: "Company Names Adjudicator, request for an extension of time in force"
+  amount:
+    description: "Company Names Adjudicator, request for an extension of time."
+    values:
+      2008-10-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Company Names Adjudicator Rules 2008 (SI 2008/1738) Schedule, in force 1 October 2008, no known outstanding effects"
+              href: https://www.legislation.gov.uk/uksi/2008/1738/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Company Names Adjudicator, request for an extension of time"
+company_names_security_for_costs:
+  description: "Company Names Adjudicator, application for security for costs: £150 (SI 2008/1738 Sch, form under rule 12). Unamended since 1 October 2008. Carried forward, not a forecast."
+  metadata:
+    label: "Company Names Adjudicator, application for security for costs"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Company Names Adjudicator (Intellectual Property Office)"
+      nations: UK
+      units:
+        input:
+          label: "Company names security for costs applications"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-10-01: true
+    metadata:
+      unit: bool
+      label: "Company Names Adjudicator, application for security for costs in force"
+  amount:
+    description: "Company Names Adjudicator, application for security for costs."
+    values:
+      2008-10-01:
+        value: 150
+        metadata:
+          reference:
+            - title: "Company Names Adjudicator Rules 2008 (SI 2008/1738) Schedule, in force 1 October 2008, no known outstanding effects"
+              href: https://www.legislation.gov.uk/uksi/2008/1738/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Company Names Adjudicator, application for security for costs"

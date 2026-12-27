@@ -1,0 +1,141 @@
+# Worked cases for the Non-domestic rates information penalties rows of the fee table.
+
+- name: rates_information_penalties.wales_change_of_circumstances, two units at 500 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__rates_information_penalties__wales_change_of_circumstances: [2]
+  output:
+    firm_fee__rates_information_penalties__wales_change_of_circumstances: [1000]
+
+- name: rates_information_penalties.england_wales_information_notice, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__rates_information_penalties__england_wales_information_notice: [2]
+  output:
+    firm_fee__rates_information_penalties__england_wales_information_notice: [200]
+
+- name: rates_information_penalties.england_wales_information_notice_further, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__rates_information_penalties__england_wales_information_notice_further: [2]
+  output:
+    firm_fee__rates_information_penalties__england_wales_information_notice_further: [200]
+
+- name: rates_information_penalties.england_wales_information_notice_daily, two units at 20 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__rates_information_penalties__england_wales_information_notice_daily: [2]
+  output:
+    firm_fee__rates_information_penalties__england_wales_information_notice_daily: [40]
+
+- name: rates_information_penalties.scotland_assessor_notice_not_on_roll, two units at 1,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__rates_information_penalties__scotland_assessor_notice_not_on_roll: [2]
+  output:
+    firm_fee__rates_information_penalties__scotland_assessor_notice_not_on_roll: [2000]
+
+- name: rates_information_penalties.scotland_assessor_notice_not_on_roll_42_days, two units at 10,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__rates_information_penalties__scotland_assessor_notice_not_on_roll_42_days: [2]
+  output:
+    firm_fee__rates_information_penalties__scotland_assessor_notice_not_on_roll_42_days: [20000]
+
+- name: rates_information_penalties.scotland_assessor_notice_not_on_roll_56_days, two units at 50,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__rates_information_penalties__scotland_assessor_notice_not_on_roll_56_days: [2]
+  output:
+    firm_fee__rates_information_penalties__scotland_assessor_notice_not_on_roll_56_days: [100000]
+
+- name: rates_information_penalties.scotland_council_notice_s27_1, two units at 95 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__rates_information_penalties__scotland_council_notice_s27_1: [2]
+  output:
+    firm_fee__rates_information_penalties__scotland_council_notice_s27_1: [190]
+
+- name: rates_information_penalties.scotland_council_notice_s27_3, two units at 370 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__rates_information_penalties__scotland_council_notice_s27_3: [2]
+  output:
+    firm_fee__rates_information_penalties__scotland_council_notice_s27_3: [740]
+
+- name: rates_information_penalties.scotland_change_of_circumstances, two units at 370 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__rates_information_penalties__scotland_change_of_circumstances: [2]
+  output:
+    firm_fee__rates_information_penalties__scotland_change_of_circumstances: [740]
+
+- name: rates_information_penalties, one of each industry-check row in force by 30 April 2026 in Wales goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__rates_information_penalties__wales_change_of_circumstances: [1]
+  output:
+    firm_penalties_and_awards: [500]
+
+- name: rates_information_penalties, one of each industry-check row in force by 30 April 2026 goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__rates_information_penalties__england_wales_information_notice: [1]
+    firm_fee_units__rates_information_penalties__england_wales_information_notice_further: [1]
+    firm_fee_units__rates_information_penalties__england_wales_information_notice_daily: [1]
+  output:
+    firm_penalties_and_awards: [220]
+
+- name: rates_information_penalties, one of each industry-check row in force by 30 April 2026 in Scotland goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__rates_information_penalties__scotland_assessor_notice_not_on_roll: [1]
+    firm_fee_units__rates_information_penalties__scotland_assessor_notice_not_on_roll_42_days: [1]
+    firm_fee_units__rates_information_penalties__scotland_assessor_notice_not_on_roll_56_days: [1]
+    firm_fee_units__rates_information_penalties__scotland_council_notice_s27_1: [1]
+    firm_fee_units__rates_information_penalties__scotland_council_notice_s27_3: [1]
+    firm_fee_units__rates_information_penalties__scotland_change_of_circumstances: [1]
+  output:
+    firm_penalties_and_awards: [61835]
+
+- name: rates_information_penalties, the industry-check rows read 0 before their first verified amount (2019).
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__rates_information_penalties__wales_change_of_circumstances: [1]
+    firm_fee_units__rates_information_penalties__scotland_assessor_notice_not_on_roll: [1]
+    firm_fee_units__rates_information_penalties__scotland_assessor_notice_not_on_roll_42_days: [1]
+    firm_fee_units__rates_information_penalties__scotland_assessor_notice_not_on_roll_56_days: [1]
+    firm_fee_units__rates_information_penalties__scotland_council_notice_s27_1: [1]
+    firm_fee_units__rates_information_penalties__scotland_council_notice_s27_3: [1]
+    firm_fee_units__rates_information_penalties__scotland_change_of_circumstances: [1]
+  output:
+    firm_fee__rates_information_penalties__wales_change_of_circumstances: [0]
+    firm_fee__rates_information_penalties__scotland_assessor_notice_not_on_roll: [0]
+    firm_fee__rates_information_penalties__scotland_assessor_notice_not_on_roll_42_days: [0]
+    firm_fee__rates_information_penalties__scotland_assessor_notice_not_on_roll_56_days: [0]
+    firm_fee__rates_information_penalties__scotland_council_notice_s27_1: [0]
+    firm_fee__rates_information_penalties__scotland_council_notice_s27_3: [0]
+    firm_fee__rates_information_penalties__scotland_change_of_circumstances: [0]
