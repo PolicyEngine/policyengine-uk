@@ -1,0 +1,13 @@
+description: Qualifying taxis are exempt from the higher rates of vehicle excise duty when this rule applies.
+values:
+  '2015-04-01': false
+  '2019-04-01': true
+metadata:
+  unit: bool
+  period: year
+  label: Vehicle excise duty higher rate exemption for qualifying taxis
+  reference:
+  - title: Vehicle Excise and Registration Act 1994, Schedule 1, paragraph 1GE(5)
+    href: https://www.legislation.gov.uk/ukpga/1994/22/schedule/1/2019-04-01
+  - title: The Vehicle Excise Duty (Taxi Capable of Zero Emissions) Regulations 2019
+    href: https://www.legislation.gov.uk/uksi/2019/1071
