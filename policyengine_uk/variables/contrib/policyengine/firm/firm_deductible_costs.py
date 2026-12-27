@@ -19,7 +19,8 @@ class firm_deductible_costs(Variable):
         "profits tax and its successor, top-up taxes, the economic crime levy "
         "(Finance Act 2022 s.54(4)), the annual tax on enveloped dwellings, "
         "land transaction and stamp taxes (capital), VAT, protective awards "
-        "and penalties. Leaves out the alcohol, tobacco and gambling duties, "
+        "and penalties, firm_corporation_tax_other_charges and "
+        "firm_other_hmrc_charges. Leaves out the alcohol, tobacco and gambling duties, "
         "which the household side passes wholly to consumers. A memo used by "
         "the corporation tax feedback (firm_deductible_cost_change)."
     )

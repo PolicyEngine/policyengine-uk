@@ -1,0 +1,15 @@
+description: Cap on a company's qualifying land remediation loss, as a share of the qualifying land remediation expenditure on which the additional deduction was based, under section 1152(2) of the Corporation Tax Act 2009.
+values:
+  2009-04-01:
+    value: 1.5
+    metadata:
+      reference:
+        - title: Corporation Tax Act 2009 s 1152(2) (the lower of the unrelieved loss and 150% of the qualifying land remediation expenditure)
+          href: https://www.legislation.gov.uk/ukpga/2009/4/section/1152
+metadata:
+  unit: /1
+  period: year
+  label: Land remediation loss cap rate
+  reference:
+    - title: Corporation Tax Act 2009 s 1152
+      href: https://www.legislation.gov.uk/ukpga/2009/4/section/1152

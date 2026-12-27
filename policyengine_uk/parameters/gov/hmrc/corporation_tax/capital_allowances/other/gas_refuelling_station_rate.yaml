@@ -1,0 +1,23 @@
+description: First-year allowance on new and unused plant and machinery for a gas refuelling station (natural gas, biogas or hydrogen), as a share of the expenditure, under sections 45E and 52(3) of the Capital Allowances Act 2001. The expenditure must be incurred from 17 April 2002 to 31 March 2025.
+values:
+  2002-04-17:
+    value: 1
+    metadata:
+      reference:
+        - title: Capital Allowances Act 2001 s 45E(1)(a) (period beginning with 17 April 2002), s 52(3) Table (100%)
+          href: https://www.legislation.gov.uk/ukpga/2001/2/section/45E
+  2025-04-01:
+    value: 0
+    metadata:
+      reference:
+        - title: Capital Allowances Act 2001 s 45E(1)(a) (period ending with 31 March 2025), as amended by SI 2021/120
+          href: https://www.legislation.gov.uk/ukpga/2001/2/section/45E
+metadata:
+  unit: /1
+  period: year
+  label: Gas refuelling station first-year allowance rate
+  reference:
+    - title: Capital Allowances Act 2001 s 45E
+      href: https://www.legislation.gov.uk/ukpga/2001/2/section/45E
+    - title: Capital Allowances Act 2001 s 52(3)
+      href: https://www.legislation.gov.uk/ukpga/2001/2/section/52

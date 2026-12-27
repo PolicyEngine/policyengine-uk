@@ -1,0 +1,40 @@
+# CTA 2010 s.543 (profit to financing cost ratio) and ss.551-552 (holders of
+# excessive rights).
+- name: Case 1, excess financing cost charge.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY, COMPANY, COMPANY, COMPANY]
+    firm_reit_property_profits: [1_000_000, 1_000_000, 1_000_000, -100_000, 1_000_000]
+    firm_reit_property_financing_costs: [900_000, 1_500_000, 800_000, 500_000, 0]
+  output:
+    # Costs at a 1.25 ratio: 1,000,000 / 1.25 = 800,000; cap 20% = 200,000.
+    # 900,000: excess 100,000 (IFM22205 scaled), 25% = 25,000.
+    # 1,500,000: excess 700,000 capped at 200,000, 25% = 50,000.
+    # 800,000: ratio exactly 1.25 is not below it: 0.
+    # Negative property profits: ratio negative, section does not apply: 0.
+    # No financing costs: 0.
+    firm_reit_financing_cost_charge: [25_000, 50_000, 0, 0, 0]
+
+- name: Case 2, distribution to a holder of excessive rights (IFM22123 example).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY]
+    # DO x SO = 10,000 x 8% = 800.
+    firm_reit_excessive_rights_distributions: [800]
+  output:
+    # Section 552 amount 800 x 20% / 25% = 640; tax 640 x 25% = 160.
+    firm_reit_excessive_rights_charge: [160]
+
+- name: Case 3, property basic rate from 2027-28 follows the model parameter.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY]
+    firm_reit_excessive_rights_distributions: [800]
+  output:
+    # Finance Act 2026 s.7 enacts 22% for 2027-28; the model's property basic
+    # rate parameter holds 24% (Budget 2026's further 2 points, not yet
+    # enacted): 800 x 24% / 25% = 768; x 25% = 192.
+    firm_reit_excessive_rights_charge: [192]

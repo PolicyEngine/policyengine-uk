@@ -1,0 +1,19 @@
+# Community investment tax relief (CTA 2010 Part 7).
+- name: Case 1, 5% of the invested amount, up to the corporation tax.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY, COMPANY]
+    firm_n_associated_companies: [0, 0, 0]
+    firm_taxable_trading_profit: [100_000, 20_000, 100_000]
+    firm_capital_allowances: [0, 0, 0]
+    firm_rd_additional_deduction: [0, 0, 0]
+    firm_rd_expenditure_credit: [0, 0, 0]
+    firm_community_investment: [200_000, 200_000, 0]
+  output:
+    # 1. Tax: 25,000 - 3/200 x 150,000 = 22,750. Relief 5% x 200,000 =
+    #    10,000, under the tax.
+    # 2. Tax: 19% x 20,000 = 3,800. Relief 10,000 capped at 3,800.
+    # 3. Nothing invested: 0.
+    corporation_tax_before_credits: [22_750, 3_800, 22_750]
+    firm_community_investment_tax_relief: [10_000, 3_800, 0]

@@ -1,0 +1,21 @@
+description: Rate of the authorised surplus payments charge on a surplus a registered pension scheme pays to a sponsoring employer. The scheme administrator is liable and deducts it before paying the employer.
+values:
+  2006-04-06:
+    value: 0.35
+    metadata:
+      reference:
+        - title: Authorised Surplus Payments Charge (Variation of Rate) Order 2024 art. 2 (replaces 35% in Finance Act 2004 s. 207(4))
+          href: https://www.legislation.gov.uk/uksi/2024/335/article/2/made
+  2024-04-06:
+    value: 0.25
+    metadata:
+      reference:
+        - title: Finance Act 2004 s. 207(4) (25%, substituted from 6 April 2024 by S.I. 2024/335)
+          href: https://www.legislation.gov.uk/ukpga/2004/12/section/207
+metadata:
+  unit: /1
+  period: year
+  label: Authorised surplus payments charge rate
+  reference:
+    - title: Finance Act 2004 s. 207
+      href: https://www.legislation.gov.uk/ukpga/2004/12/section/207

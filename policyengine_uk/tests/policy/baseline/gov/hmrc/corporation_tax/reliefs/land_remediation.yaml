@@ -1,0 +1,50 @@
+# Land remediation relief (CTA 2009 Part 14). firm_profits_before_losses is
+# set as an input, so these cases hold whether or not the additional
+# deduction is yet wired into it; it is taken to include that deduction.
+- name: Case 1, profitable company gets the 50% additional deduction and no credit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, SOLE_TRADER]
+    firm_land_remediation_expenditure: [100_000, 100_000]
+    firm_profits_before_losses: [200_000, 0]
+  output:
+    # Company: 50% x 100,000 = 50,000; no loss, so no credit.
+    # A sole trader is not liable to corporation tax: nil.
+    firm_land_remediation_additional_deduction: [50_000, 0]
+    firm_land_remediation_loss: [0, 0]
+    firm_land_remediation_tax_credit: [0, 0]
+
+- name: Case 2, loss below and above 150% of the qualifying expenditure.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY, COMPANY]
+    firm_land_remediation_expenditure: [100_000, 100_000, 0]
+    firm_profits_before_losses: [-120_000, -400_000, -400_000]
+  output:
+    # Loss 120,000 is under the cap 150% x 100,000 = 150,000:
+    #   credit 16% x 120,000 = 19,200.
+    # Loss 400,000 is capped at 150,000: credit 16% x 150,000 = 24,000.
+    # No remediation spend: cap 0, so no credit.
+    firm_land_remediation_loss: [120_000, 150_000, 0]
+    firm_land_remediation_tax_credit: [19_200, 24_000, 0]
+
+- name: Case 3, loss carried back and surrendered as group relief is not unrelieved.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: COMPANY
+    firm_n_associated_companies: 0
+    firm_land_remediation_expenditure: 100_000
+    firm_profits_before_losses: -120_000
+    firm_trading_loss_surrendered: 30_000
+    firm_carry_back_profits_available: 50_000
+  output:
+    # Loss after group surrender: 120,000 - 30,000 = 90,000; carried back
+    # min(90,000, 50,000) = 50,000.
+    # Unrelieved: 120,000 - 50,000 - 30,000 = 40,000 (under the 150,000 cap).
+    # Credit: 16% x 40,000 = 6,400.
+    firm_trading_loss_carried_back: 50_000
+    firm_land_remediation_loss: 40_000
+    firm_land_remediation_tax_credit: 6_400

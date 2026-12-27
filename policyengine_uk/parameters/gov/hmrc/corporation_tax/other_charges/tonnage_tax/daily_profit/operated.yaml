@@ -1,0 +1,40 @@
+description: Daily tonnage tax profit for each 100 tons of net tonnage of a qualifying ship the company operates, by net tonnage band. The bands are marginal, so a ship of 30,000 net tons earns the first band's amount on its first 1,000 tons, the second band's on the next 9,000 tons, and so on.
+metadata:
+  label: Tonnage tax daily profit, operated ships
+  reference:
+    - title: Finance Act 2000 Sch. 22 para. 4(2) Step One (daily profit per 100 tons)
+      href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/22/paragraph/4
+    - title: HMRC Tonnage Tax Manual TTM01010 (worked example, 30,000 net tons, £36,135 for 365 days)
+      href: https://www.gov.uk/hmrc-internal-manuals/tonnage-tax-manual/ttm01010
+band_1:
+  description: Daily tonnage tax profit for each 100 tons up to 1,000 tons of an operated ship's net tonnage.
+  metadata:
+    unit: currency-GBP
+    period: day
+    label: Tonnage tax daily profit, operated ships, up to 1,000 tons
+  values:
+    2000-01-01: 0.6
+band_2:
+  description: Daily tonnage tax profit for each 100 tons between 1,000 and 10,000 tons of an operated ship's net tonnage.
+  metadata:
+    unit: currency-GBP
+    period: day
+    label: Tonnage tax daily profit, operated ships, 1,000 to 10,000 tons
+  values:
+    2000-01-01: 0.45
+band_3:
+  description: Daily tonnage tax profit for each 100 tons between 10,000 and 25,000 tons of an operated ship's net tonnage.
+  metadata:
+    unit: currency-GBP
+    period: day
+    label: Tonnage tax daily profit, operated ships, 10,000 to 25,000 tons
+  values:
+    2000-01-01: 0.3
+band_4:
+  description: Daily tonnage tax profit for each 100 tons above 25,000 tons of an operated ship's net tonnage.
+  metadata:
+    unit: currency-GBP
+    period: day
+    label: Tonnage tax daily profit, operated ships, above 25,000 tons
+  values:
+    2000-01-01: 0.15

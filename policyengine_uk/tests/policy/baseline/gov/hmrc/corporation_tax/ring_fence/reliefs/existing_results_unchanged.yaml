@@ -1,0 +1,126 @@
+# Cases from ../ring_fence.yaml with every new ring fence relief input set to
+# 0: the results are those of that file, and the new totals are 0.
+- name: Ring fence profits only, both sides of each limit from April 2023, new inputs at 0.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_ring_fence_profits: [50_000, 50_001, 150_000, 250_000, 250_001]
+    firm_ring_fence_decommissioning_expenditure: [0, 0, 0, 0, 0]
+    firm_ring_fence_decommissioning_carry_back_repayment: [0, 0, 0, 0, 0]
+    firm_ring_fence_plant_expenditure: [0, 0, 0, 0, 0]
+    firm_ring_fence_onshore_expenditure: [0, 0, 0, 0, 0]
+    firm_ring_fence_onshore_relevant_income: [0, 0, 0, 0, 0]
+    firm_ring_fence_onshore_unactivated_allowance_brought_forward: [0, 0, 0, 0, 0]
+    firm_ring_fence_cluster_area_expenditure: [0, 0, 0, 0, 0]
+    firm_ring_fence_cluster_area_relevant_income: [0, 0, 0, 0, 0]
+    firm_ring_fence_cluster_area_unactivated_allowance_brought_forward: [0, 0, 0, 0, 0]
+    firm_epl_decarbonisation_expenditure: [0, 0, 0, 0, 0]
+  output:
+    # 19% x 50,000; 30% x 50,001 - 11/400 x 199,999; 45,000 - 2,750;
+    # 30% above.
+    firm_ring_fence_corporation_tax: [9_500, 9_500.33, 42_250, 75_000, 75_000.3]
+    corporation_tax: [9_500, 9_500.33, 42_250, 75_000, 75_000.3]
+    supplementary_charge: [5_000, 5_000.1, 15_000, 25_000, 25_000.1]
+    firm_ring_fence_reliefs: [0, 0, 0, 0, 0]
+    firm_ring_fence_profits_after_reliefs: [50_000, 50_001, 150_000, 250_000, 250_001]
+    firm_ring_fence_onshore_and_cluster_area_allowances: [0, 0, 0, 0, 0]
+    firm_ring_fence_decommissioning_repayment: [0, 0, 0, 0, 0]
+    firm_epl_decarbonisation_allowance: [0, 0, 0, 0, 0]
+
+- name: Ring fence profits only before April 2023, new inputs at 0.
+  period: 2022
+  absolute_error_margin: 0.1
+  input:
+    firm_ring_fence_profits: [300_000, 300_001, 1_500_000, 1_500_001]
+    firm_ring_fence_decommissioning_expenditure: [0, 0, 0, 0]
+    firm_ring_fence_plant_expenditure: [0, 0, 0, 0]
+    firm_ring_fence_onshore_expenditure: [0, 0, 0, 0]
+    firm_ring_fence_cluster_area_expenditure: [0, 0, 0, 0]
+    firm_epl_decarbonisation_expenditure: [0, 0, 0, 0]
+  output:
+    # 19% x 300,000; 30% x 300,001 - 11/400 x 1,199,999; 30% above.
+    corporation_tax: [57_000, 57_000.33, 450_000, 450_000.3]
+    firm_ring_fence_reliefs: [0, 0, 0, 0]
+    firm_ring_fence_onshore_and_cluster_area_allowances: [0, 0, 0, 0]
+    firm_epl_decarbonisation_allowance: [0, 0, 0, 0]
+
+- name: Supplementary charge with financing costs and investment allowance, new inputs at 0.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_ring_fence_profits: [1_000_000, 1_000_000, 1_000_000, 1_000_000, -100_000]
+    firm_ring_fence_financing_costs: [200_000, 0, 0, 0, 300_000]
+    firm_ring_fence_activated_allowance_brought_forward: [0, 300_000, 0, 2_000_000, 0]
+    firm_ring_fence_unactivated_allowance_brought_forward: [0, 0, 300_000, 0, 0]
+    firm_ring_fence_relevant_income: [0, 0, 200_000, 0, 0]
+    firm_ring_fence_decommissioning_expenditure: [0, 0, 0, 0, 0]
+    firm_ring_fence_plant_expenditure: [0, 0, 0, 0, 0]
+    firm_ring_fence_onshore_expenditure: [0, 0, 0, 0, 0]
+    firm_ring_fence_onshore_relevant_income: [0, 0, 0, 0, 0]
+    firm_ring_fence_cluster_area_expenditure: [0, 0, 0, 0, 0]
+    firm_ring_fence_cluster_area_relevant_income: [0, 0, 0, 0, 0]
+  output:
+    # 10% of 1,200,000; of 1,000,000 - 300,000; of 1,000,000 - 200,000; of
+    # nil; of -100,000 + 300,000.
+    firm_adjusted_ring_fence_profits: [1_200_000, 1_000_000, 1_000_000, 1_000_000, 200_000]
+    firm_ring_fence_activated_allowance: [0, 300_000, 200_000, 2_000_000, 0]
+    supplementary_charge: [120_000, 70_000, 80_000, 0, 20_000]
+    corporation_tax: [300_000, 300_000, 300_000, 300_000, 0]
+    firm_ring_fence_onshore_and_cluster_area_allowances: [0, 0, 0, 0, 0]
+    firm_ring_fence_profits_after_reliefs: [1_000_000, 1_000_000, 1_000_000, 1_000_000, -100_000]
+
+- name: Supplementary charge of 20% to 31 December 2015 and 10% after, new inputs at 0.
+  period: 2015
+  absolute_error_margin: 1
+  input:
+    firm_ring_fence_profits: 1_000_000
+    firm_ring_fence_decommissioning_expenditure: 0
+    firm_ring_fence_plant_expenditure: 0
+    firm_ring_fence_onshore_expenditure: 0
+    firm_ring_fence_cluster_area_expenditure: 0
+  output:
+    # (275 x 20% + 91 x 10%) / 366 = 17.5137%. Corporation tax 300,000 -
+    # 11/400 x 500,000.
+    supplementary_charge: 175_137
+    corporation_tax: 286_250
+    firm_ring_fence_reliefs: 0
+    firm_ring_fence_onshore_and_cluster_area_allowances: 0
+
+- name: Ring fence R&D credit in a loss year, new inputs at 0.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_rd_in_ring_fence_trade: true
+    firm_qualifying_rd_expenditure: 1_000_000
+    firm_ring_fence_profits: -1_000_000
+    firm_ring_fence_financing_costs: 700_000
+    firm_ring_fence_decommissioning_expenditure: 0
+    firm_ring_fence_plant_expenditure: 0
+  output:
+    # The loss is 510,000 after the credit. The charge is on -1,000,000 +
+    # 490,000 + 700,000 = 190,000. Payable 490,000 x 71%.
+    corporation_tax: 0
+    supplementary_charge: 19_000
+    firm_rdec_excess_payable: 347_900
+    firm_ring_fence_profits_after_reliefs: -1_000_000
+
+- name: Only companies pay, and the charge and levy count once in each firm tax total, new inputs at 0.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: [SOLE_TRADER, COMPANY]
+    firm_ring_fence_profits: [1_000_000, 1_000_000]
+    firm_epl_profits: [1_000_000, 1_000_000]
+    firm_ring_fence_decommissioning_expenditure: [0, 0]
+    firm_ring_fence_decommissioning_carry_back_repayment: [0, 0]
+    firm_ring_fence_plant_expenditure: [0, 0]
+    firm_ring_fence_onshore_expenditure: [0, 0]
+    firm_ring_fence_cluster_area_expenditure: [0, 0]
+    firm_epl_decarbonisation_expenditure: [0, 0]
+  output:
+    # Company: 30% and 10% of 1,000,000, and 38% of 1,000,000 of levy profits.
+    corporation_tax: [0, 300_000]
+    supplementary_charge: [0, 100_000]
+    energy_profits_levy: [0, 380_000]
+    firm_only_tax: [0, 780_000]
+    firm_tax: [0, 780_000]

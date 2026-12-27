@@ -1,0 +1,37 @@
+# Finance Act 2004 ss.207-209, 240 and 242. These are income tax charges, so
+# they apply to any firm, not only companies.
+- name: Case 1, pension charges in 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, PARTNERSHIP]
+    firm_authorised_surplus_payments: [100_000, 0]
+    firm_unauthorised_payments_received: [100_000, 100_000]
+    firm_surchargeable_unauthorised_payments_received: [100_000, 0]
+    firm_scheme_chargeable_payments: [100_000, 100_000]
+    firm_scheme_chargeable_tax_paid_payments: [60_000, 60_000]
+    firm_scheme_chargeable_payments_s208_tax_paid: [24_000, 10_000]
+    firm_deregistered_pension_scheme_assets: [1_000_000, 0]
+  output:
+    # 25% x 100,000 = 25,000.
+    firm_authorised_surplus_payments_charge: [25_000, 0]
+    # 40% x 100,000 = 40,000 for each employer.
+    firm_unauthorised_payments_charge: [40_000, 40_000]
+    # 15% x 100,000 = 15,000.
+    firm_unauthorised_payments_surcharge: [15_000, 0]
+    # 40% x 100,000 = 40,000, less the lesser of 25% x 60,000 = 15,000 and
+    #   the section 208 tax paid: 40,000 - 15,000 = 25,000;
+    #   40,000 - 10,000 = 30,000.
+    firm_scheme_sanction_charge: [25_000, 30_000]
+    # 40% x 1,000,000 = 400,000.
+    firm_pension_scheme_deregistration_charge: [400_000, 0]
+
+- name: Case 2, authorised surplus payments charge at 35% before April 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY]
+    firm_authorised_surplus_payments: [100_000]
+  output:
+    # 35% x 100,000 = 35,000.
+    firm_authorised_surplus_payments_charge: [35_000]

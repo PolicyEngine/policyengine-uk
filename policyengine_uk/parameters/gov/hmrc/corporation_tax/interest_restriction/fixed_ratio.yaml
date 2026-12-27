@@ -1,0 +1,15 @@
+description: Share of a worldwide group's aggregate tax-EBITDA that gives its basic interest allowance under the fixed ratio method, before the fixed ratio debt cap, under section 397(1)(a) of the Taxation (International and Other Provisions) Act 2010.
+values:
+  2017-04-01:
+    value: 0.3
+    metadata:
+      reference:
+        - title: Taxation (International and Other Provisions) Act 2010 s 397(1)(a) (30% of the aggregate tax-EBITDA), inserted by Finance (No. 2) Act 2017 Sch 5 para 1
+          href: https://www.legislation.gov.uk/ukpga/2010/8/section/397
+metadata:
+  unit: /1
+  period: year
+  label: Corporate interest restriction fixed ratio
+  reference:
+    - title: Taxation (International and Other Provisions) Act 2010 s 397
+      href: https://www.legislation.gov.uk/ukpga/2010/8/section/397

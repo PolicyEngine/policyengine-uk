@@ -1,0 +1,1 @@
+Fixed the limit on group relief for a company with a ring fence loss: the year's loss now comes off its other profits first, whether or not it is claimed against them, as section 137(6) of the Corporation Tax Act 2010 assumes. Corporation tax rises for a company with a ring fence loss, other profits and more group relief than the loss leaves room for; no other result changes.

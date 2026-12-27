@@ -8,7 +8,11 @@ class firm_corporation_tax_upper_limit(Variable):
     label = "Firm corporation tax upper limit"
     documentation = (
         "The upper limit divided by one plus the number of associated "
-        "companies. Short accounting periods are not modelled."
+        "companies. Short accounting periods are not modelled. From 2015 to "
+        "2022 there was no small profits rate and no limit in law "
+        "(gov.hmrc.corporation_tax.small_profits_rate_applies is false): the "
+        "figure is then the financial year 2014 limit, which still stands in "
+        "the parameter, and no tax formula reads it."
     )
     definition_period = YEAR
     unit = GBP

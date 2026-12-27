@@ -1,0 +1,23 @@
+description: Whether the corporate interest restriction in Part 10 of the Taxation (International and Other Provisions) Act 2010 applies, for periods of account beginning on or after 1 April 2017.
+values:
+  2015-04-01:
+    value: false
+    metadata:
+      reference:
+        - title: HMRC Corporate Finance Manual CFM95110 (the rules apply to periods of account starting on or after 1 April 2017)
+          href: https://www.gov.uk/hmrc-internal-manuals/corporate-finance-manual/cfm95110
+  2017-04-01:
+    value: true
+    metadata:
+      reference:
+        - title: Taxation (International and Other Provisions) Act 2010 Part 10, inserted by Finance (No. 2) Act 2017 Sch 5 para 1; HMRC Corporate Finance Manual CFM95110
+          href: https://www.gov.uk/hmrc-internal-manuals/corporate-finance-manual/cfm95110
+metadata:
+  unit: bool
+  period: year
+  label: Corporate interest restriction in effect
+  reference:
+    - title: Taxation (International and Other Provisions) Act 2010 s 373
+      href: https://www.legislation.gov.uk/ukpga/2010/8/section/373
+    - title: HMRC Corporate Finance Manual CFM95110
+      href: https://www.gov.uk/hmrc-internal-manuals/corporate-finance-manual/cfm95110
