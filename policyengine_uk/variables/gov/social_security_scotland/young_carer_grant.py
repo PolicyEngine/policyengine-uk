@@ -10,9 +10,18 @@ class young_carer_grant(Variable):
         "voluntary work and disallowed contractual care. Care is assumed "
         "regular unless young_carer_grant_care_weeks is supplied. Annual "
         "carer benefits proxy the exclusion unless timing is supplied in "
-        "young_carer_grant_carer_benefit_bar. For a shared recipient the "
-        "older eligible partner wins, then the first listed. Other competing "
-        "applications, spacing and lifetime limits are outside the model. "
+        "young_carer_grant_carer_benefit_bar. A home gets one grant, for the "
+        "oldest eligible carer and then the first listed, because the entries "
+        "don't say whom each carer looks after. Partners who care for "
+        "different people each get one where "
+        "partners_care_for_same_severely_disabled_person is false. For other "
+        "carers in one home who look after different people, enter "
+        "young_carer_grant for everyone. Applications from outside the home, "
+        "spacing and lifetime limits are outside the model. "
+        "A carer whose last grant was in the previous tax year can apply "
+        "again a year after that application. If they reach the upper age "
+        "first, enter young_carer_grant as 0 for the year, and enter it for "
+        "everyone in the simulation. "
         "For UC, if gross savings include a grant received in the last 52 "
         "weeks, enter the unit's complete capital excluding the retained "
         "grant in uc_reported_capital. No saving is assumed automatically."
@@ -69,9 +78,11 @@ class young_carer_grant(Variable):
             & cares
             & ~has_carer_benefit
         )
-        # Regulations 7 and 10. Without application order, prefer the older
-        # eligible partner, breaking ties by member order.
+        # Regulations 7(4), 7(5) and 10: one grant for each person cared for. The
+        # entries don't say whom each carer looks after, so a home gets one grant,
+        # for the oldest eligible carer and then the first listed. Partners who
+        # care for different people each get theirs.
         partner = person("is_claimant_or_partner", period)
         same = person.benunit("partners_care_for_same_severely_disabled_person", period)
-        rank = person.get_rank(person.benunit, -age, condition=eligible & partner)
-        return (eligible & (~partner | ~same | (rank == 0))) * p.amount
+        rank = person.get_rank(person.household, -age, condition=eligible)
+        return (eligible & ((rank == 0) | (partner & ~same))) * p.amount

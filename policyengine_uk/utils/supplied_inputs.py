@@ -170,6 +170,8 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "uc_carer_element",
         "uc_childcare_element",
         "uc_expected_hours",
+        "uc_is_in_pregnancy_or_post_confinement_period",
+        "uc_is_responsible_carer",
         "uc_LCWRA_element",
         "uc_maximum_childcare_element_amount",
         "universal_childcare_entitlement",
