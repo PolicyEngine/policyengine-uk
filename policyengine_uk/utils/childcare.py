@@ -25,7 +25,11 @@ import numpy as np
 from policyengine_core.model_api import MONTHS_IN_YEAR
 
 from policyengine_uk.utils.dates import add_months_to_yyyymmdd, birth_day, term_starts
-from policyengine_uk.utils.single_precision import upper_bound, whole_pence
+from policyengine_uk.utils.single_precision import (
+    lower_bound,
+    upper_bound,
+    whole_pence,
+)
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
 
 
@@ -34,6 +38,13 @@ def _stored_pence(value):
     nearest = whole_pence(value)
     high = np.floor(upper_bound(value) * 100)
     return np.where((high / 100).astype(np.float32) == value, high, nearest)
+
+
+def _lowest_stored_pence(value):
+    """The lowest whole penny with the same float32 as the one counted above."""
+    low = np.ceil(lower_bound(value) * 100)
+    low += (low / 100).astype(np.float32) != value
+    return np.minimum(low, _stored_pence(value))
 
 
 # Reuse the tax model's arithmetic for these subtotals. Stop at individual
@@ -70,17 +81,27 @@ class _FosterIncome:
 
     Use the ordinary person for all other calculations. The selected tax
     formulas expect pounds, so give them float64 pounds from whole pennies
-    and round each result before it enters another sum.
+    and round each result before it enters another sum. ``open_pennies`` names
+    the amounts that stand for several pennies, and ``lowest`` the one of them
+    to read at its lowest penny.
     """
 
-    def __init__(self, person, parameters):
+    def __init__(self, person, parameters, lowest=None):
         self.person = person
         self.entity = person.entity
         self.simulation = person.simulation
         self.parameters = parameters
+        self.lowest = lowest
+        self.open_pennies = set()
 
     def __call__(self, name, period, options=None):
         return self.pence(name, period) / 100
+
+    def stored(self, name, value):
+        highest, lowest = _stored_pence(value), _lowest_stored_pence(value)
+        if np.any(lowest < highest):
+            self.open_pennies.add(name)
+        return lowest if name == self.lowest else highest
 
     def pence(self, name, period):
         value = self.person(name, period)
@@ -91,7 +112,7 @@ class _FosterIncome:
             or variable.is_neutralized
             or is_supplied_input(self.person, name, period, value)
         ):
-            return _stored_pence(value)
+            return self.stored(name, value)
         if name == "net_income":
             # Ignore the reverse calculation from a different family's
             # supplied ANI when reconstructing default zero rows (#3350).
@@ -107,29 +128,48 @@ class _FosterIncome:
             return sum(self.pence(part, period) for part in names)
         formula = variable.get_formula(period)
         if formula is None:
-            return _stored_pence(value)
+            return self.stored(name, value)
         return whole_pence(formula(self, period, self.parameters))
 
 
-def foster_income_pence(person, period, parameters):
-    """Undo projected employer costs unless expected ANI was supplied."""
-    amounts = _FosterIncome(person, parameters)
-    income = supplied_input(person, "adjusted_net_income", period)
-    ani = person.simulation.tax_benefit_system.get_variable("adjusted_net_income")
-    if ani.baseline_variable is not None or ani.is_neutralized:
-        return _stored_pence(person("adjusted_net_income", period))
-    if income is None:
-        total = amounts.pence("adjusted_net_income", period)
-    else:
-        total = (
+def _expected_income_pence(amounts, period, supplied):
+    """Undo projected employer costs in the income worked out from its parts."""
+    if supplied:
+        income = (
             amounts.pence("net_income", period)
             - amounts.pence("gift_aid_grossed_up", period)
             - amounts.pence("pension_contributions_relief", period)
         )
-    expected = total - amounts.pence("salary_sacrifice_broad_base_haircut", period)
-    if income is None:
-        return expected
-    return np.where(income != 0, _stored_pence(income), expected)
+    else:
+        income = amounts.pence("adjusted_net_income", period)
+    return income - amounts.pence("salary_sacrifice_broad_base_haircut", period)
+
+
+def foster_income_pence(person, period, parameters):
+    """The lowest and the highest expected adjusted net income, in pence, that
+    the stored amounts allow. They differ only where an amount above £131,072
+    stands for several pennies. A supplied non-zero total is used as it is.
+    """
+    supplied = supplied_input(person, "adjusted_net_income", period)
+    ani = person.simulation.tax_benefit_system.get_variable("adjusted_net_income")
+    if ani.baseline_variable is not None or ani.is_neutralized:
+        income = _stored_pence(person("adjusted_net_income", period))
+        return income, income
+    has_supplied = supplied is not None
+    amounts = _FosterIncome(person, parameters)
+    counted = _expected_income_pence(amounts, period, has_supplied)
+    lowest, highest = counted, counted
+    for name in sorted(amounts.open_pennies):
+        # A lower penny of pay lowers the income, and one of a relief raises it.
+        lower = _FosterIncome(person, parameters, lowest=name)
+        change = _expected_income_pence(lower, period, has_supplied) - counted
+        lowest = lowest + np.minimum(0, change)
+        highest = highest + np.maximum(0, change)
+    if has_supplied:
+        given = _stored_pence(supplied)
+        lowest = np.where(supplied != 0, given, lowest)
+        highest = np.where(supplied != 0, given, highest)
+    return lowest, highest
 
 
 LEGACY_CHILDCARE_INPUTS = (

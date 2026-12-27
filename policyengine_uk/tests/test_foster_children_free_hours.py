@@ -226,6 +226,7 @@ def test_partner_with_limited_capability(year, expected):
     assert calculate("extended_childcare_entitlement")[0] == pytest.approx(expected)
 
 
+ANSWER = "foster_parent_work_agreed_for_free_hours"
 FOSTER_PARENT = {"is_foster_parent": True}
 ON_LEAVE = {"tax_free_childcare_qualifying_temporary_absence": True}
 UNABLE = {"uc_limited_capability_for_WRA": True}
@@ -606,6 +607,51 @@ def test_foster_limit_for_partner_and_overridden_totals():
     assert [row[-1] for row in results] == pytest.approx([3767.70, 0], abs=0.01)
 
 
+@pytest.mark.parametrize("pay,gift", [(270_000, 136_000), (600_000, 400_000)])
+@pytest.mark.parametrize("fosters", [True, False])
+def test_own_child_at_limit_where_pennies_share_a_stored_number(pay, gift, fosters):
+    # £136,000 of Gift Aid is £170,000 before tax: £270,000 less that is the
+    # limit. £270,000.01 is stored as £270,000, so the penny is not known.
+    # The foster child then needs the highest penny to be within the limit,
+    # and the own child keeps the test of every other working parent.
+    children = [three(2026, FOSTERED), three(2026)]
+    families = []
+    for change in (-1, 0, 1):
+        earner = adult(pay + change, {"gift_aid": gift})
+        if fosters:
+            families.append([{**earner, **FOSTER_PARENT}, *children])
+        else:
+            families.append([adult(30_000, FOSTER_PARENT), earner, *children])
+    results = [row[-2:] for row in award(2026, *families)]
+    assert results[0] == pytest.approx([3767.70, 3767.70], abs=0.01)
+    assert results[1] == pytest.approx([0, 3767.70], abs=0.01)
+    assert results[2] == [0, 0]
+
+
+def test_higher_penny_of_a_relief_does_not_admit_a_foster_child():
+    # £150,000.01 and £150,000.02 of expenses are stored as one number. With
+    # £20,000.02 of interest the income is £100,000.01 or £100,000.00.
+    children = [three(2026, FOSTERED), three(2026)]
+    families = [
+        [
+            adult(
+                130_000,
+                FOSTER_PARENT,
+                {
+                    "company_car_benefit": 100_000,
+                    "employment_expenses": 150_000.01,
+                    "savings_interest_income": interest,
+                },
+            ),
+            *children,
+        ]
+        for interest in (20_000, 20_000.01, 20_000.02, 20_000.03)
+    ]
+    results = award(2026, *families)
+    assert [row[1] > 0 for row in results] == [True, True, False, False]
+    assert results[0][2] > 0 and results[3][2] == 0
+
+
 def test_projected_pay_does_not_lower_expected_income():
     child = three(2031, FOSTERED)
     carer = adult(30_000, FOSTER_PARENT)
@@ -629,7 +675,8 @@ def test_projected_pay_limit_without_income_override(pay, eligible):
 @pytest.mark.parametrize(
     "carer,partner,child,full",
     [
-        (adult(0, FOSTER_PARENT, {"hours_worked": 100}), None, 20300615, 15564.35),
+        # Hours without pay are voluntary work.
+        (adult(0, FOSTER_PARENT, {"hours_worked": 100}), None, 20300615, 0),
         (adult(1000, FOSTER_PARENT), None, 20300615, 15564.35),
         (adult(30000, FOSTER_PARENT), adult(30000), 20301115, 10376.23),
     ],
@@ -647,6 +694,63 @@ def test_current_paid_work_for_foster_hours(carer, partner, child, full):
     ]
     families.append([*adults, foster])
     assert [row[-1] for row in award(2031, *families)] == [0, full, full]
+
+
+@pytest.mark.parametrize("answer", [None, True, False])
+def test_voluntary_hours_are_not_paid_work(answer):
+    # Regs 16(1) and 17(1) are for employees and the self-employed.
+    said = {} if answer is None else {ANSWER: answer}
+    carer = adult(0, FOSTER_PARENT, {"hours_worked": 100}, said)
+    child = {"age": 1, "date_of_birth": 20250615, **FOSTERED}
+    results = award(
+        2026,
+        [carer, three(2026, FOSTERED), three(2026)],
+        [carer, child, child],
+        [carer, adult(30_000), three(2026, FOSTERED), three(2026)],
+        [{**carer, "employment_income": 1}, three(2026, FOSTERED), three(2026)],
+    )
+    assert results[:3] == [[0, 0, 0], [0, 0, 0], [0, 0, 0, 0]]
+    # A pound of pay is paid work, unless it had ended.
+    paid = 0 if answer is False else 3767.70
+    assert results[3] == pytest.approx([0, paid, paid], abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "year,age,born,partner,expected",
+    [
+        (2023, 3, 20200115, None, 3351.60),
+        (2026, 3, 20230115, None, 3767.70),
+        (2026, 1, 20250615, adult(30_000), 13725.60),
+        (2031, 3, 20280115, None, 4272.44),
+    ],
+)
+def test_ended_job_leaves_own_child_as_it_was(year, age, born, partner, expected):
+    # Fostering is itself self-employment without a minimum (regs 17(3)(a) and
+    # 16(3)(a)(i)). The foster child needs work outside it (reg 14(3)(d)).
+    own = {"age": age, "date_of_birth": born}
+    others = [partner] if partner else []
+    ended = adult(30_000, FOSTER_PARENT, {ANSWER: False})
+    continuing = adult(30_000, FOSTER_PARENT, {ANSWER: True})
+    results = award(
+        year,
+        [ended, *others, three(year, FOSTERED), own],
+        [continuing, *others, three(year, FOSTERED), own],
+        # The ended job of someone who doesn't foster counts for no child.
+        [adult(30_000, FOSTER_PARENT), {**ended, "is_foster_parent": False}]
+        + [three(year, FOSTERED), own],
+    )
+    foster = 4272.44 if year == 2031 else THREE_AWARD[year]
+    assert results[0][-2:] == pytest.approx([0, expected], abs=0.01)
+    assert results[1][-2:] == pytest.approx([foster, expected], abs=0.01)
+    assert results[2] == [0, 0, 0, 0]
+
+
+def test_no_answer_in_one_family_leaves_another_family_alone():
+    # Here the partner's leave is for the own baby, so it waives nothing.
+    carer = adult(0, FOSTER_PARENT, UNABLE)
+    first = [carer, adult(0, ON_LEAVE, UNABLE), three(2026, FOSTERED), baby()]
+    second = [adult(0, FOSTER_PARENT, {ANSWER: False}), three(2026, FOSTERED)]
+    assert award(2026, first)[0] == award(2026, first, second)[0]
 
 
 ONLY_FOSTERING = {
