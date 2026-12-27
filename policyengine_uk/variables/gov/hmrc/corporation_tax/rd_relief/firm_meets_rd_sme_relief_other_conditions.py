@@ -11,7 +11,8 @@ class firm_meets_rd_sme_relief_other_conditions(Variable):
         "and, from April 2024, makes a trading loss before the additional "
         "deduction: the conditions for relief under Chapter 2 of Part 13 of "
         "the Corporation Tax Act 2009 apart from R&D intensity. The trading "
-        "loss is trading profit less capital allowances, or supplied ring "
+        "loss is trading profit less capital allowances, plus any "
+        "Audio-Visual or Video Games Expenditure Credit, or supplied ring "
         "fence profits (firm_rd_trade_profit)."
     )
     definition_period = YEAR

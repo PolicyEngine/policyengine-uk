@@ -1,0 +1,12 @@
+description: Whether the film studios relief ceiling is worked out on the gross bill with the Transitional Relief Supplement added (paragraph 12(b), for 2026-27 only) rather than the gross bill alone (paragraph 12(a)).
+values:
+  2000-01-01: false
+  2026-04-01: true
+  2027-04-01: false
+metadata:
+  label: Film studios rates relief ceiling includes the supplement
+  unit: bool
+  period: year
+  reference:
+    - title: MHCLG, Business rates film studio relief, local authority guidance (paragraph 12)
+      href: https://www.gov.uk/guidance/business-rates-film-studio-relief-local-authority-guidance

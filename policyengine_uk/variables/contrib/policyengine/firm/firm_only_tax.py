@@ -11,8 +11,8 @@ class firm_only_tax(Variable):
         "profits, the apprenticeship levy, business rates, "
         "Class 1A on termination awards, Class 1B, the soft drinks industry "
         "levy, the plastic packaging tax, the residential property developer "
-        "tax, the digital services tax and the energy profits levy, less R&D tax credits paid out "
-        "to the firm. Class 1A on termination awards and Class 1B have no "
+        "tax, the digital services tax and the energy profits levy, less R&D and creative "
+        "industry tax credits paid out to the firm. Class 1A on termination awards and Class 1B have no "
         "household-side counterpart, so they belong here. Off-payroll "
         "secondary Class 1 and Class 1A on benefits in kind are left out "
         "with the rest of employer National Insurance. Household ni_employer "
@@ -46,4 +46,9 @@ class firm_only_tax(Variable):
         "digital_services_tax",
         "energy_profits_levy",
     ]
-    subtracts = ["firm_rdec_excess_payable", "firm_rd_payable_credit"]
+    subtracts = [
+        "firm_rdec_excess_payable",
+        "firm_rd_payable_credit",
+        "firm_creative_expenditure_credit_payable",
+        "firm_cultural_payable_credit",
+    ]

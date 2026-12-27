@@ -1,0 +1,88 @@
+description: "Most a company can be paid in museums and galleries exhibition tax credit for one exhibition. The law caps it over the life of the exhibition trade; the model applies it to the year, with one exhibition. Other kinds have no cap."
+NONE:
+  description: "No creative relief."
+  values:
+    0000-01-01: .inf
+  metadata:
+    label: "Cultural payable credit cap, no creative relief"
+    unit: currency-GBP
+    period: year
+FILM_OR_HIGH_END_TV:
+  description: "A film or high-end television programme."
+  values:
+    0000-01-01: .inf
+  metadata:
+    label: "Cultural payable credit cap, a film or high-end television programme"
+    unit: currency-GBP
+    period: year
+ANIMATION_OR_CHILDRENS_TV:
+  description: "An animated film or an animated or children's television programme."
+  values:
+    0000-01-01: .inf
+  metadata:
+    label: "Cultural payable credit cap, an animated film or an animated or children's television programme"
+    unit: currency-GBP
+    period: year
+INDEPENDENT_FILM:
+  description: "A certified low-budget (independent) film."
+  values:
+    0000-01-01: .inf
+  metadata:
+    label: "Cultural payable credit cap, a certified low-budget (independent) film"
+    unit: currency-GBP
+    period: year
+VIDEO_GAME:
+  description: "A video game."
+  values:
+    0000-01-01: .inf
+  metadata:
+    label: "Cultural payable credit cap, a video game"
+    unit: currency-GBP
+    period: year
+THEATRE_TOURING:
+  description: "A touring theatrical production."
+  values:
+    0000-01-01: .inf
+  metadata:
+    label: "Cultural payable credit cap, a touring theatrical production"
+    unit: currency-GBP
+    period: year
+THEATRE_NON_TOURING:
+  description: "A non-touring theatrical production."
+  values:
+    0000-01-01: .inf
+  metadata:
+    label: "Cultural payable credit cap, a non-touring theatrical production"
+    unit: currency-GBP
+    period: year
+ORCHESTRA:
+  description: "An orchestral concert or concert series."
+  values:
+    0000-01-01: .inf
+  metadata:
+    label: "Cultural payable credit cap, an orchestral concert or concert series"
+    unit: currency-GBP
+    period: year
+MUSEUM_TOURING:
+  description: "A touring museum or gallery exhibition."
+  values:
+    0000-01-01: 100_000
+  metadata:
+    label: "Cultural payable credit cap, a touring museum or gallery exhibition"
+    unit: currency-GBP
+    period: year
+MUSEUM_NON_TOURING:
+  description: "A non-touring museum or gallery exhibition."
+  values:
+    0000-01-01: 80_000
+  metadata:
+    label: "Cultural payable credit cap, a non-touring museum or gallery exhibition"
+    unit: currency-GBP
+    period: year
+metadata:
+  label: "Cultural payable credit cap"
+  reference:
+    - title: "Corporation Tax Act 2009 s.1218ZCK (caps on credits under s.1218ZCJ)"
+      href: https://www.legislation.gov.uk/ukpga/2009/4/section/1218ZCK
+    - title: "Corporation Tax Act 2009 s.1218ZCJ"
+      href: https://www.legislation.gov.uk/ukpga/2009/4/section/1218ZCJ

@@ -15,7 +15,10 @@ class firm_tax(Variable):
         "profits levy, less R&D tax credits paid out to the firm "
         "(R&D expenditure credit above its corporation tax, and the payable "
         "credit for loss-making SMEs: every SME claiming the SME scheme "
-        "before April 2024, and R&D-intensive SMEs from then). This is liability, not "
+        "before April 2024, and R&D-intensive SMEs from then), and the "
+        "creative industry credits paid out (Audio-Visual and Video Games "
+        "Expenditure Credits above corporation tax, and theatre, orchestra "
+        "and museums tax credits). This is liability, not "
         "incidence: summed "
         "over firms with firm_weight it is a receipts measure that must not "
         "be added to gov_tax, whose household terms already include employer "
@@ -43,4 +46,9 @@ class firm_tax(Variable):
         "energy_profits_levy",
         "firm_vat",
     ]
-    subtracts = ["firm_rdec_excess_payable", "firm_rd_payable_credit"]
+    subtracts = [
+        "firm_rdec_excess_payable",
+        "firm_rd_payable_credit",
+        "firm_creative_expenditure_credit_payable",
+        "firm_cultural_payable_credit",
+    ]

@@ -1,0 +1,1 @@
+Creative industry reliefs for firms: the Audio-Visual and Video Games Expenditure Credits from 2027-28, including the visual effects credit; the theatre, orchestra and museums and galleries exhibition reliefs from 2025-26; and film studios business rates relief in England. New inputs default to no relief, so results do not change without them.
