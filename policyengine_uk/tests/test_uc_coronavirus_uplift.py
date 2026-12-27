@@ -70,9 +70,10 @@ def test_the_allowance_for_each_family_in_each_nation(year):
 
 def test_household_in_the_issue():
     simulation = simulate([[40]], 2021)
-    # £411.51 x 6 + £324.84 x 6.
+    # £411.51 x 6 + £324.84 x 6, less £1.62: the first assessment period began
+    # before the rates of 12 April 2021 (SI 2021/162 art 1(3)(p)).
     award = simulation.calculate("universal_credit", 2021)
-    assert list(award) == pytest.approx([4_418.10], abs=0.01)
+    assert list(award) == pytest.approx([4_416.48], abs=0.01)
 
 
 def test_the_whole_year_uplift_of_2020_21_stays():
@@ -81,11 +82,12 @@ def test_the_whole_year_uplift_of_2020_21_stays():
 
 
 def test_an_award_the_shorter_uplift_no_longer_covers_ends():
-    # Unearned income of £4,418 leaves 10p; £4,600 leaves nothing, though the
-    # full-year uplift would have left £338.12. The model takes a year's income
-    # from a year's allowance. Month by month, £4,600 would leave £28.18 in each
-    # of the six months with the increase.
-    for income, left in [(4_418, 0.10), (4_600, 0)]:
+    # In 2021-22 the model takes each month's income, to the penny, from that
+    # month's allowance. £4,600 a year, or £383.33 a month, leaves £26.56 in the
+    # first and £28.18 in the next five, with the increase, and nothing in the rest,
+    # though the full-year uplift would have left £338.12. £4,938.12 a year uses
+    # up the higher allowance too.
+    for income, left in [(4_418, 258.42), (4_600, 167.46), (4_938.12, 0)]:
         simulation = simulate([[40]], 2021, facts={"maternity_allowance": income})
         award = simulation.calculate("universal_credit", 2021)
         assert list(award) == pytest.approx([left], abs=0.01)
