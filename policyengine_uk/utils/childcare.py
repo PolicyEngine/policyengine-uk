@@ -76,6 +76,11 @@ _INCOME_TOTALS = {
 }
 
 
+# Parents expect their pay before this projected cut. An entered total never
+# had it, so it is left out where pay is added up, not taken off the total.
+_PROJECTED_EMPLOYER_COST = "salary_sacrifice_broad_base_haircut"
+
+
 class _FosterIncome:
     """Read the monetary parts of ITA 2007 ss.23 and 58 in whole pence.
 
@@ -125,7 +130,11 @@ class _FosterIncome:
             names = variable.adds
             if name == "pension_contributions":
                 names = self.parameters(period).gov.hmrc.pensions.pensions_programs
-            return sum(self.pence(part, period) for part in names)
+            return sum(
+                self.pence(part, period)
+                for part in names
+                if part != _PROJECTED_EMPLOYER_COST
+            )
         formula = variable.get_formula(period)
         if formula is None:
             return self.stored(name, value)
@@ -133,16 +142,14 @@ class _FosterIncome:
 
 
 def _expected_income_pence(amounts, period, supplied):
-    """Undo projected employer costs in the income worked out from its parts."""
-    if supplied:
-        income = (
-            amounts.pence("net_income", period)
-            - amounts.pence("gift_aid_grossed_up", period)
-            - amounts.pence("pension_contributions_relief", period)
-        )
-    else:
-        income = amounts.pence("adjusted_net_income", period)
-    return income - amounts.pence("salary_sacrifice_broad_base_haircut", period)
+    """Adjusted net income, worked out from its parts beside an entered one."""
+    if not supplied:
+        return amounts.pence("adjusted_net_income", period)
+    return (
+        amounts.pence("net_income", period)
+        - amounts.pence("gift_aid_grossed_up", period)
+        - amounts.pence("pension_contributions_relief", period)
+    )
 
 
 def foster_income_pence(person, period, parameters):
