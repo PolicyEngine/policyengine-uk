@@ -51,7 +51,9 @@ class TransitionalBills:
     (England, Scotland), ``small_business_relief`` the Supporting Small
     Business and Small Business Transitional reliefs, which come off after the
     small business reliefs, and ``wales_relief`` the Welsh reduction, which
-    comes off last.
+    comes off last. Every field is float32, as firm variables are stored,
+    whether or not the firm gives an earlier rateable value: an input that
+    changes no rule then changes no bit of any result.
     """
 
     gross: ArrayLike
@@ -1017,7 +1019,15 @@ def transitional_bills(firm, period, parameters) -> TransitionalBills:
         result.wales_relief = where(
             facts.wales & given_2026, relief, result.wales_relief
         )
-    return result
+    # The schemes work in float64; give their results in float32, as the early
+    # return above does, so that giving a March value where no scheme runs
+    # changes no later sum.
+    return TransitionalBills(
+        *(
+            np.asarray(getattr(result, name), dtype=np.float32)
+            for name in TransitionalBills.__dataclass_fields__
+        )
+    )
 
 
 def bills_before_other_reliefs(firm, period, parameters) -> ArrayLike:

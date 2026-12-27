@@ -534,6 +534,18 @@ programs:
     verified_start_year: 2021
     notes: Firm-level cost of allowances surrendered for supplied emissions less free allocation, at the UK ETS Authority's carbon price for civil penalties, a lagged average of futures prices, not the price paid; a term of firm_borne_tax. Years after 2027 carry the 2027 price forward. Not in household_tax or gov_tax.
 
+  - id: domestic_top_up_tax
+    name: Domestic top-up tax
+    full_name: Domestic Top-up Tax (Pillar Two)
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: firm_domestic_top_up_tax
+    parameter_prefix: gov.hmrc.pillar_two
+    verified_start_year: 2024
+    notes: Firm-level top-up to the 15% minimum rate on supplied UK excess profit (after the substance based income exclusion), for supplied qualifying entities, from accounting periods beginning on or after 31 December 2023. The effective tax rate is supplied too, and defaults to the minimum rate. The multinational top-up tax, including the undertaxed profits rule, the safe harbours and the side-by-side package are not modelled. Not in household_tax or gov_tax.
+
   - id: firm_minimum_wage_cost
     name: Minimum wage floor (firms)
     full_name: Firm cost of meeting the National Minimum Wage

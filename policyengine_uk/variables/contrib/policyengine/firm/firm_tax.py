@@ -13,10 +13,11 @@ class firm_tax(Variable):
         "drinks industry levy, the plastic packaging tax, the residential "
         "property developer tax, the digital services tax, the energy "
         "profits levy, the bank levy, the electricity generator levy, landfill "
-        "tax, the aggregates levy, carbon price support and the land "
+        "tax, the aggregates levy, carbon price support, the land "
         "transaction taxes on "
         "non-residential land (Stamp Duty Land Tax, Land and Buildings "
-        "Transaction Tax and Land Transaction Tax), less R&D tax credits "
+        "Transaction Tax and Land Transaction Tax) and the domestic top-up "
+        "tax, less R&D tax credits "
         "paid out to the firm "
         "(R&D expenditure credit above its corporation tax, and the payable "
         "credit for loss-making SMEs: every SME claiming the SME scheme "
@@ -61,6 +62,7 @@ class firm_tax(Variable):
         "landfill_tax",
         "aggregates_levy",
         "carbon_price_support",
+        "firm_domestic_top_up_tax",
     ]
     subtracts = [
         "firm_rdec_excess_payable",

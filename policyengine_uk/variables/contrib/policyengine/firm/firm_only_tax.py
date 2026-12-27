@@ -13,8 +13,8 @@ class firm_only_tax(Variable):
         "levy, the plastic packaging tax, the residential property developer "
         "tax, the digital services tax, the energy profits levy, the bank "
         "levy, the electricity generator levy, landfill tax, the aggregates "
-        "levy, carbon price support and the land transaction taxes on "
-        "non-residential land, less "
+        "levy, carbon price support, the land transaction taxes on "
+        "non-residential land and the domestic top-up tax, less "
         "R&D and creative "
         "industry tax credits paid out to the firm. Class 1A on termination awards and Class 1B have no "
         "household-side counterpart, so they belong here. Off-payroll "
@@ -55,6 +55,7 @@ class firm_only_tax(Variable):
         "aggregates_levy",
         "carbon_price_support",
         "firm_property_transaction_tax",
+        "firm_domestic_top_up_tax",
     ]
     subtracts = [
         "firm_rdec_excess_payable",
