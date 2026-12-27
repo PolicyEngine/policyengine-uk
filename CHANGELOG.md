@@ -1,3 +1,29 @@
+## [3.25.0] - 2026-12-27
+
+### Added
+
+- Added `rules/registry.toml`, which lists the source checks that pull requests must pass, and a check in the Lint job that fails when one of policyengine-core's shared formula rules has more findings than on the base branch.
+
+### Changed
+
+- policyengine-uk now requires policyengine-core 3.54.0 or later, in place of 3.49.44. It is the first release with both commands that the Lint job runs, `policyengine-core rules` and `policyengine-core check-formulas`.
+
+
+## [3.24.2] - 2026-12-27
+
+### Fixed
+
+- Student loan repayments count only pay that bears Class 1 National Insurance, in whole pounds a month, unless the borrower files a tax return; then the year's repayment is the larger of that and the same rate on total income less pension contributions that get tax relief. The model takes people to file for the reasons that HMRC publishes and the model can see, such as a trade, or rent, tips, savings, dividends or job expenses over HMRC's amounts, or the pension annual allowance charge, and the new input `files_tax_return` adds anyone else. The new input `student_loan_payroll_deductions` takes what the P60s show, for people with two jobs, pay by the week or uneven pay. Each counts for its own tax year only. No repayment is charged on a Plan 2 loan before 2016-17 or on a postgraduate loan before 2019-20, when none was due. Scottish (Plan 4) loans use the Plan 1 threshold before April 2021, as they did.
+- When a borrower answers no to in_plan_2_course_period, set the higher income threshold for Plan 2 student loan interest from each 6 April with its figure for every tax year since 2016-17 and charge RPI alone before 6 April 2016 from the tax year after the one in which a borrower completed or left the course. A yes applies RPI plus 3 points before caps at any income. An unanswered question keeps the previous rate.
+
+
+## [3.24.1] - 2026-12-26
+
+### Fixed
+
+- A removed parameter stays empty when walked at a date and gives replacement directions when used in a calculation, indexed or inverted.
+
+
 ## [3.24.0] - 2026-12-26
 
 ### Added
