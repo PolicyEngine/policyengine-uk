@@ -118,8 +118,10 @@ def test_entry_for_only_one_student():
         dict(second=person(21, in_HE=True)),
         tenure="RENT_PRIVATELY",
     )
-    assert sim.calculate(INCOME, 2024).tolist()[1:] == [45_000, 0]
-    assert sim.calculate("maintenance_loan", 2024).tolist()[1:] == [5_716, 10_227]
+    # The other student is the parent's child without income: 45,000 - 1,130.
+    # 8,610 - floor(18,870 / 6.91)
+    assert sim.calculate(INCOME, 2024).tolist()[1:] == [43_870, 0]
+    assert sim.calculate("maintenance_loan", 2024).tolist()[1:] == [5_880, 10_227]
 
 
 @pytest.mark.parametrize(
