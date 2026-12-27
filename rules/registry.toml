@@ -777,6 +777,14 @@ reason = "Shared helper. It compares the two systems' rules, to skip a measureme
 # Reads that end as each row says. The pull request that ends one deletes its row.
 
 [[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/welsh_government/childcare_offer/wales_childcare_offer_parent_condition.py"
+function = "wales_childcare_offer_parent_condition.formula"
+finding = "person.entity.get_variable(pay)"
+reason = "It asks which payments make up statutory pay, so that it can add them to the penny. A reform can change that list."
+until = "Core adds a variable's components without 32-bit rounding"
+
+[[include.exception]]
 rule = "core.formulas.current-law"
 path = "policyengine_uk/variables/contrib/policyengine/employer_ni/baseline_employer_cost.py"
 function = "baseline_employer_cost.formula"
