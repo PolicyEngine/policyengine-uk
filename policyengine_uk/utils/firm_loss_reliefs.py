@@ -32,8 +32,8 @@ def reliefs_against_total_profits(firm, period, parameters, profits):
     They are set against ``profits`` less qualifying charitable donations, in
     that order (CTA 2010 s.137(4)-(5)). Donations are relievable against total
     profits, so they reduce the profits the loss restriction is measured on
-    (s.269ZF(3) step 2 and s.269ZFA). The function reads only inputs and
-    parameters, so ``profits`` can be taken before the Patent Box deduction
+    (s.269ZF(3) step 2 and s.269ZFA). The function reads no variable that
+    depends on the Patent Box deduction, so ``profits`` can be taken before it
     without a cycle. Returns the three amounts.
     """
     p = parameters(period).gov.hmrc.corporation_tax.losses
