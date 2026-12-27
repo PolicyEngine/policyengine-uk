@@ -491,6 +491,9 @@ def test_exports_samples_and_copies_keep_each_familys_drawn_status():
         "household_weight": np.ones(families),
         "age": np.full(families, 40),
         "region": np.full(families, "LONDON"),
+        "tenure_type": np.full(families, "OWNED_OUTRIGHT"),
+        "rent": np.zeros(families),
+        "council_tax": np.zeros(families),
     }
     data = pd.DataFrame({f"{name}__2026": values for name, values in people.items()})
     simulation = Simulation(dataset=data, reform=reform_of_the_share(0.5))
