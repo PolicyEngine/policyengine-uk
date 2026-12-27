@@ -347,9 +347,10 @@ def test_a_reformed_health_element_is_not_an_input():
     assert reform.calculate(AWARD, 2026) == before
 
 
-def drawn_couple(draw):
+def drawn_couple(draw, entered=None):
     """A dataset of one couple, 70 and 60, whose younger member has limited
-    capability, with this draw for who is a new claimant of the element."""
+    capability, with this draw for who is a new claimant of the element, and
+    whether they are one where that is entered."""
     people = {
         "person_id": [1, 2],
         "person_benunit_id": [1, 1],
@@ -366,18 +367,35 @@ def drawn_couple(draw):
         "council_tax_benefit_reported": [300.0, 0.0],
         "uc_new_claimant_health_element_draw": [draw, draw],
     }
+    if entered is not None:
+        people[NEW_CLAIMANT] = [entered, entered]
     return pd.DataFrame({f"{name}__2026": values for name, values in people.items()})
 
 
-def test_a_new_claimant_drawn_at_the_reforms_share_is_not_an_input():
+def reform_of_the_share(share):
+    path = "gov.dwp.universal_credit.rebalancing.new_claimant_share"
+    return {path: {"2026-01-01.2026-12-31": share}}
+
+
+@pytest.mark.parametrize(
+    "view",
+    [
+        lambda reform: reform,
+        lambda reform: reform.clone(),
+        lambda reform: reform.get_branch("view"),
+        lambda reform: reform.subsample(1),
+    ],
+    ids=["itself", "clone", "branch", "subsample"],
+)
+def test_a_new_claimant_drawn_at_the_reforms_share_is_not_an_input(view):
     # The model draws who is a new claimant when it builds each simulation. With
     # a share of nil the couple get the protected element, and so Universal
     # Credit, which ends the pension-age claim. Its reduction stays.
-    share = "gov.dwp.universal_credit.rebalancing.new_claimant_share"
-    reform = Simulation(
-        dataset=drawn_couple(0.0), reform={share: {"2026-01-01.2026-12-31": 0.0}}
+    built_reform = Simulation(
+        dataset=drawn_couple(0.0), reform=reform_of_the_share(0.0)
     )
-    baseline = reform.baseline
+    baseline = built_reform.baseline
+    reform = view(built_reform)
     assert baseline.calculate(NEW_CLAIMANT, 2026).tolist() == [True]
     assert reform.calculate(NEW_CLAIMANT, 2026).tolist() == [False]
     assert baseline.calculate(SUPPORTED, 2026).tolist() == [True]
@@ -407,6 +425,36 @@ def test_a_new_claimant_entered_later_is_an_input(draw, entered):
     plain, reform = (each.calculate(AWARD, 2026).tolist() for each in simulations)
     assert (plain[0] > 300) == entered
     assert reform == plain
+
+
+@pytest.mark.parametrize(
+    "draw, entered",
+    [(0.0, False), (0.9, True), (0.3, True), (0.3, False)],
+    ids=["not the draw", "not the draw, new", "the reform's draw", "current law's"],
+)
+@pytest.mark.parametrize("branch", [False, True], ids=["itself", "branch"])
+def test_a_new_claimant_entered_later_counts_where_a_reform_changes_the_share(
+    draw, entered, branch
+):
+    # The share is 11% under current law and 50% here, so the model draws 0.3 as
+    # a new claimant only under the reform. Entered later, the status gives what
+    # it gives at the start, also where it is the one drawn (#3784).
+    at_the_start, later = (
+        Simulation(dataset=dataset, reform=reform_of_the_share(0.5))
+        for dataset in (drawn_couple(draw, entered), drawn_couple(draw))
+    )
+    if branch:
+        later = later.get_branch("entered")
+    later.set_input(NEW_CLAIMANT, 2026, [entered])
+    for name in (NEW_CLAIMANT, *OUTPUTS):
+        assert later.calculate(name, 2026) == at_the_start.calculate(name, 2026), name
+    assert (later.calculate(AWARD, 2026)[0] > 300) == entered
+
+
+def test_the_drawn_new_claimants_are_exported():
+    simulation = Simulation(dataset=drawn_couple(0.0))
+    column = f"{NEW_CLAIMANT}__2026"
+    assert simulation.to_input_dataframe()[column].tolist() == [True, True]
 
 
 @pytest.mark.parametrize("read_first", [True, False])
