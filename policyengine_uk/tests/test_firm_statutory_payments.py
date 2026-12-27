@@ -3,9 +3,8 @@
 ``firm_statutory_payments_net_cost`` is statutory sick pay plus the six family
 payments, less the family pay recovered from HMRC. Recovery depends on the
 small employer test, which reads the previous year's Class 1 contributions
-and so the previous year's parameters. Those are backdated to 2015 only, so
-``firm_statutory_payments_recovered`` must not read the test when no firm has
-family pay. The YAML tests under
+and so the previous year's parameters. Those start in 2015, so in 2015 the
+test rests on supplied contributions alone. The YAML tests under
 ``tests/policy/baseline/gov/hmrc/statutory_payments/firm`` cover the
 formulas; these cover the guards, the estimate's years and the switches.
 """
@@ -13,13 +12,14 @@ formulas; these cover the guards, the estimate's years and the switches.
 import numpy as np
 import pytest
 
-from policyengine_uk import Simulation
+from policyengine_uk import CountryTaxBenefitSystem, Simulation
 
 YEAR = 2026
 ALWAYS = "2020-01-01.2035-12-31"
 WAITING_DAYS = "gov.hmrc.statutory_payments.ssp.waiting_days_apply"
 SMALL = "firm_is_small_employer_for_statutory_pay"
 CONTRIBUTIONS = "firm_prior_year_class_1_contributions"
+EARNINGS = "normal_weekly_earnings"
 SECONDARY = "firm_prior_year_secondary_class_1_liabilities"
 
 # Every new input, at its default.
@@ -43,6 +43,7 @@ STATUTORY_PAY_INPUTS = (
     "firm_spbp_normal_weekly_earnings",
     "firm_sncp_weeks",
     "firm_sncp_normal_weekly_earnings",
+    "firm_sncp_employees_work_in_great_britain",
 )
 
 
@@ -91,15 +92,94 @@ def test_2015_with_no_inputs_never_reads_the_previous_year():
 
 def test_2015_sick_pay_alone_never_reads_the_previous_year():
     """Sick pay is not recovered, so it does not trigger the small employer
-    test: 10 weeks less 2 waiting weeks at the first rate, 95.85, extended
-    back from 2020."""
+    test: 10 weeks less 2 waiting weeks at the 2015-16 rate of 88.45,
+    707.60."""
     simulation = firm_simulation(
         {"firm": {"firm_ssp_weeks": 10, "firm_ssp_waiting_weeks": 2}}, year=2015
     )
     assert values(
         simulation, "firm_statutory_payments_net_cost", 2015
-    ) == pytest.approx([8 * 95.85], abs=0.01)
+    ) == pytest.approx([707.60], abs=0.01)
     assert not computed(simulation, SMALL, 2015)
+
+
+def test_2015_family_pay_falls_back_to_ordinary_recovery():
+    """2014's rules are not in the model, so contributions cannot be
+    estimated for 2015. A firm with no payroll, and one whose payroll would
+    make it small if they could, both recover 92%. A firm that supplies
+    contributions of 45,000 or less is small and recovers 103%. (None:
+    not supplied. Left out, a firm beside one that supplies it would count
+    as supplying the default.)"""
+    pay = {"firm_spp_weeks": 2, "firm_spp_normal_weekly_earnings": 500}
+    payroll = {"firm_paybill": 100_000, "firm_employees": 5}
+    simulation = firm_simulation(
+        {
+            "no_payroll": {
+                **pay,
+                "firm_paybill": None,
+                "firm_employees": None,
+                CONTRIBUTIONS: None,
+            },
+            "payroll": {**pay, **payroll, CONTRIBUTIONS: None},
+            "supplied": {**pay, **payroll, CONTRIBUTIONS: 30_000},
+        },
+        year=2015,
+    )
+    paid = values(simulation, "firm_spp_paid", 2015)
+    assert (paid > 0).all()
+    assert values(simulation, SMALL, 2015).tolist() == [0, 0, 1]
+    recovered = values(simulation, "firm_statutory_payments_recovered", 2015)
+    assert recovered / paid == pytest.approx([0.92, 0.92, 1.03], abs=1e-6)
+    # 2 x 139.58 = 279.16 paid, 0.92 x 279.16 = 256.83 recovered, 22.33 net.
+    net = values(simulation, "firm_statutory_payments_net_cost", 2015)
+    assert paid[0] == pytest.approx(279.16, abs=0.01)
+    assert net[0] == pytest.approx(22.33, abs=0.01)
+    assert values(simulation, "firm_statutory_cost", 2015)[0] == pytest.approx(
+        22.33, abs=0.01
+    )
+
+
+@pytest.mark.parametrize(
+    "year, sick, family",
+    [
+        (2015, 88.45, 139.58),
+        # 6 April 2016 to 1 April 2017 at 139.58, then 4 days at 140.98:
+        # (361 x 139.58 + 4 x 140.98) / 365.
+        (2016, 88.45, 139.5953),
+        # 360 days at 140.98 and 5 (from 1 April 2018) at 145.18.
+        (2017, 89.35, 141.0375),
+        (2018, 92.05, 145.18),
+        # One day at 145.18, 364 at 148.68 and one (5 April 2020) at 151.20.
+        (2019, 94.25, 148.6773),
+    ],
+)
+def test_one_week_in_the_years_before_2020(year, sick, family):
+    """The weekly rates of SI 2015/30, 2017/260, 2018/281 and 2019/480; there
+    was no change for 2016-17. The family rate is day-weighted."""
+    simulation = firm_simulation(
+        {
+            "a": {
+                "firm_ssp_weeks": 1,
+                "firm_smp_weeks_at_prescribed_rate": 1,
+                "firm_smp_normal_weekly_earnings": 500,
+            }
+        },
+        year=year,
+    )
+    assert values(simulation, "firm_ssp_paid", year) == pytest.approx([sick], abs=1e-3)
+    assert values(simulation, "firm_smp_paid", year) == pytest.approx(
+        [family], abs=1e-3
+    )
+
+
+def test_2015_family_pay_with_nothing_supplied_makes_no_estimate():
+    """With no contributions and no payroll the small employer test is
+    False without calculating the contributions."""
+    firms = {"a": {"firm_spp_weeks": 2, "firm_spp_normal_weekly_earnings": 500}}
+    for year in (2015, 2016):
+        simulation = firm_simulation(firms, year=year)
+        assert values(simulation, SMALL, year).tolist() == [0]
+        assert not computed(simulation, CONTRIBUTIONS, year)
 
 
 def test_family_pay_in_one_firm_reads_the_test_for_all():
@@ -216,6 +296,48 @@ def test_sick_pay_is_not_recovered():
     )
 
 
+# The 2026 rise: maternity pay on 5 April, the other five on 6 April
+
+
+def test_only_maternity_pay_rises_on_5_april_2026():
+    """SI 2026/148 art 1(3)(c) and (e). 200 weeks in 2025-26 at 500 a week:
+    maternity pay has one day at 194.32, 200 x (364 x 187.18 + 194.32) / 365 =
+    37,439.91; the other five are 200 x 187.18 = 37,436. A large employer
+    bears 8% of the paternity pay, 2,994.88."""
+    firms = {
+        pay: {f"firm_{pay}_weeks{suffix}": 200, f"firm_{pay}_{EARNINGS}": 500}
+        for pay, suffix in {
+            "smp": "_at_prescribed_rate",
+            "sap": "_at_prescribed_rate",
+            "spp": "",
+            "shpp": "",
+            "spbp": "",
+            "sncp": "",
+        }.items()
+    }
+    simulation = firm_simulation(firms, year=2025)
+    paid = {
+        pay: values(simulation, f"firm_{pay}_paid", 2025)[i]
+        for i, pay in enumerate(firms)
+    }
+    assert paid.pop("smp") == pytest.approx(37_439.91, abs=0.01)
+    assert list(paid.values()) == pytest.approx([37_436] * 5, abs=0.01)
+    net = values(simulation, "firm_statutory_payments_net_cost", 2025)
+    assert net[list(firms).index("spp")] == pytest.approx(2_994.88, abs=0.01)
+
+
+def test_the_two_prescribed_rates_differ_only_on_5_april_2026():
+    """Every year's up-rating order gave the six payments one amount."""
+    parameters = CountryTaxBenefitSystem().parameters
+    family = parameters.gov.hmrc.statutory_payments.family
+    for year in [y for y in range(2015, 2030) if y != 2025]:
+        for day in ("01-01", "04-30"):
+            instant = f"{year}-{day}"
+            assert family.prescribed_rate(instant) == pytest.approx(
+                family.prescribed_rate_other(instant)
+            )
+
+
 # Weeks without earnings
 
 FAMILY_WEEKS = (
@@ -311,12 +433,51 @@ def test_neonatal_weeks_before_it_starts_do_not_raise():
     assert values(simulation, "firm_sncp_paid", 2020) == pytest.approx([0])
 
 
+def test_neonatal_pay_in_northern_ireland():
+    """12 weeks at 500 a week in 2025-26: 12 x 187.18 = 2,246.16, 92%
+    recovered (2,066.47), 179.69 net. A Northern Ireland firm has none of it
+    unless its weeks are for employees in Great Britain, or a reform starts
+    the payment there; its weeks then need no earnings either."""
+    pay = {"firm_sncp_weeks": 12, "firm_sncp_normal_weekly_earnings": 500}
+    ni = {**pay, "firm_region": "NORTHERN_IRELAND"}
+    override = "firm_sncp_employees_work_in_great_britain"
+    firms = {
+        "great_britain": {**pay, "firm_region": "SCOTLAND"},
+        "northern_ireland": ni,
+        "cross_border": {**ni, override: True},
+        "no_earnings": {**ni, "firm_sncp_normal_weekly_earnings": 0},
+    }
+    simulation = firm_simulation(firms, year=2025)
+    for variable, amount in (
+        ("firm_sncp_paid", 2_246.16),
+        ("firm_statutory_payments_recovered", 2_066.47),
+        ("firm_statutory_payments_net_cost", 179.69),
+    ):
+        assert values(simulation, variable, 2025) == pytest.approx(
+            [amount, 0, amount, 0], abs=0.01
+        )
+    reformed = firm_simulation(
+        {"a": ni},
+        year=2025,
+        reform={
+            "gov.hmrc.statutory_payments.family.in_force.sncp_northern_ireland": {
+                ALWAYS: True
+            }
+        },
+    )
+    assert values(reformed, "firm_sncp_paid", 2025) == pytest.approx(
+        [2_246.16], abs=0.01
+    )
+
+
 @pytest.mark.parametrize(
     "parameter, year, rate",
     [
         ("ssp.weekly_rate", 2027, 127.55),
         ("ssp.weekly_rate", 2028, 131.89),
         ("family.prescribed_rate", 2027, 201.11),
+        ("family.prescribed_rate_other", 2027, 201.11),
+        ("family.prescribed_rate_other", 2028, 207.95),
         ("family.prescribed_rate", 2028, 207.95),
     ],
 )

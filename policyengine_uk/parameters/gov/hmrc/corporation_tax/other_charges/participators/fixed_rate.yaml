@@ -1,0 +1,14 @@
+description: Rate of the tax on a close company's loans to participators, and on benefits conferred on them under avoidance arrangements, made before 6 April 2016. It is read only while follows_dividend_upper_rate is false.
+values:
+  2015-04-01: 0.25
+metadata:
+  unit: /1
+  period: year
+  label: Fixed rate of tax on loans and benefits to participators
+  reference:
+    - title: Corporation Tax Act 2010 s. 455(2) as enacted (25% of the amount of the loan or advance)
+      href: https://www.legislation.gov.uk/ukpga/2010/4/section/455/enacted
+    - title: Finance Act 2013 Sch. 30 para. 5, inserting Corporation Tax Act 2010 s. 464A(3) (25% of the value of the benefit)
+      href: https://www.legislation.gov.uk/ukpga/2013/29/schedule/30/enacted
+    - title: HMRC, Company Taxation Manual, CTM61505
+      href: https://www.gov.uk/hmrc-internal-manuals/company-taxation-manual/ctm61505

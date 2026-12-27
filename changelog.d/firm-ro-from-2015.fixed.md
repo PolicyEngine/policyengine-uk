@@ -1,0 +1,1 @@
+Added the Renewables Obligation buy-out price and obligation levels for 2015-16 to 2018-19, and dated the energy-intensive industries exemption from it at 1 April 2018. A firm that supplies its electricity use now bears the levy in those years instead of £0.

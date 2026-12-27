@@ -40,3 +40,14 @@
     firm_electricity_kwh: [200_000]
   output:
     firm_energy_levies_borne: [6_664.75]
+
+- name: Case 4, a firm with default inputs bears no levies in 2015-16, the first modelled year.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+  output:
+    firm_energy_levies_borne: [0]
+    firm_borne_tax: [0]
+    firm_tax: [0]
+    firm_only_tax: [0]

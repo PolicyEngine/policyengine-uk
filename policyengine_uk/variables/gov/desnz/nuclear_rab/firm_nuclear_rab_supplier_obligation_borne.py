@@ -15,7 +15,9 @@ class firm_nuclear_rab_supplier_obligation_borne(Variable):
         "megawatt hour). The supplier is liable and the firm bears it through "
         "its bill. No rate is published on an official page, so this is an "
         "amount supplied by the firm, not a rate the model computes: it is 0 "
-        "unless the rate is supplied. Great Britain only: 0 in Northern "
+        "unless the rate is supplied. The supplied rate is charged in any year: "
+        "the first charging year was not verified, so nothing stops a rate "
+        "supplied for a year before the charge began. Great Britain only: 0 in Northern "
         "Ireland."
     )
     definition_period = YEAR

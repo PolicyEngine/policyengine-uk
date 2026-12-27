@@ -1,6 +1,9 @@
 from policyengine_uk.entities import Firm
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.firm_loss_reliefs import reliefs_against_total_profits
+from policyengine_uk.utils.firm_loss_reliefs import (
+    donations_relief,
+    reliefs_against_total_profits,
+)
 
 
 class firm_patent_box_applicable_rate(Variable):
@@ -12,7 +15,8 @@ class firm_patent_box_applicable_rate(Variable):
         "2023 (MR), and from then the small profits rate where the company "
         "is charged at it and the main rate otherwise (AR, F(No.2)A 2023 "
         "s.11). The small profits test reads augmented profits: taxable "
-        "total profits, after Part 5 group relief, carried-forward losses "
+        "total profits, after charitable donations, Part 5 group relief, "
+        "carried-forward losses "
         "and Part 5A group relief (CTA 2010 s.4(2), s.18A and s.18L), plus "
         "exempt distributions and ring fence profits. The model follows HMRC's manual (CIRD201020) "
         "and takes those profits before the Patent Box deduction, with the "
@@ -45,7 +49,8 @@ class firm_patent_box_applicable_rate(Variable):
         group_relief, losses_used, part_5a = reliefs_against_total_profits(
             firm, period, parameters, profits
         )
-        taxable = max_(profits - group_relief - losses_used - part_5a, 0)
+        donations = donations_relief(firm, period, profits)
+        taxable = max_(profits - donations - group_relief - losses_used - part_5a, 0)
         augmented = (
             taxable
             + firm("firm_exempt_distributions", period)

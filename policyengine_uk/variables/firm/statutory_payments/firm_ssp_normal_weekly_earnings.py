@@ -9,8 +9,8 @@ class firm_ssp_normal_weekly_earnings(Variable):
         "Average normal weekly earnings of the employees counted in "
         "firm_ssp_weeks, weighted by their weeks. From 6 April 2026 "
         "statutory sick pay is the lower of the weekly rate and 80% of "
-        "these earnings, so it is 0 unless they are supplied. Negative "
-        "values count as 0. Defaults to 0."
+        "these earnings. They must then be above 0 where the weeks are: the "
+        "formula raises an error otherwise. Defaults to 0."
     )
     definition_period = YEAR
     hidden_input = True
