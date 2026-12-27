@@ -50,6 +50,54 @@ Statutory Maternity Pay were added to relevant earnings by
 20 October 2026, applied the same relief-at-source-only rule to the pension
 uplift in adjusted total income.
 
+A net pay arrangement gives little or no relief to someone with little or no
+tax to save. From 2024-25 HMRC pays them the difference from relief at source
+(`low_earners_pension_payment`;
+[Finance Act 2004 s. 193A](https://www.legislation.gov.uk/ukpga/2004/12/section/193A)):
+on wages of £12,000 and £600 paid in, £600 × 20% = £120. In England in
+2025-26, wages of £13,000 instead save £86 of tax, leaving £34 to pay.
+The model assumes full take-up in the contribution year. HMRC pays later.
+The payment leaves taxable income, National Insurance and means tests unchanged.
+
+The comparison uses the larger tax saving with and without married couple's
+allowance and community investment tax relief. Include the latter in
+`other_tax_credits` and identify its share in `community_investment_tax_relief`.
+Both calculations include the claimant's or partner's Child Benefit charge,
+the winter fuel payment charge and the annual allowance charge. The pension
+excess stays fixed but its tax rate can change. Step 3 includes the saving
+on that charge when section 192(4) increases the rate limits. The model
+applies this step to England and Northern Ireland only.
+Both sides of Step 3 use the Personal Allowance after deducting the gross
+contribution from adjusted net income as if relief were given at source
+([ITA 2007 s. 58](https://www.legislation.gov.uk/ukpga/2007/3/section/58)).
+
+When a contributor also pays into a personal pension, the test for raising
+their rate limits allows the Personal Allowance to cover interest or
+dividends first where that saves more tax, in the tax with net pay relief only. From 2027-28, wages take priority
+([ITA 2007 s. 25](https://www.legislation.gov.uk/ukpga/2007/3/section/25)).
+Step 3 does not model that earlier choice for the hypothetical contribution.
+
+If you override an income or tax total for anyone, enter it for everyone
+for that year. Missing entries read as zero. For adjusted net income, net
+income before or after trade loss relief, non-savings income after allowances,
+earned taxable income, earned income tax and income tax before charges,
+a supplied zero prevents a payment when any income remains after net pay
+contributions. A calculated zero does not trigger this restriction.
+The payment calculation recomputes tax and the allocation of allowances
+with and without net pay relief. For example, entering the actual tax
+before charges leaves that bill in place for the household, while the
+comparison works out how much tax the contribution saved.
+If an entered result changes a couple's Marriage Allowance election or a
+landlord's property allowance, or states other allowances than the model's,
+nothing is paid in that household.
+
+The original section 193A limited eligibility to income at or below the
+Personal Allowance and treated the payment as earnings.
+[SI 2026/671](https://www.legislation.gov.uk/uksi/2026/671/made) replaced
+that rule on 14 July 2026 without specifying which tax years it covers.
+The model follows [HMRC guidance](https://www.gov.uk/government/publications/low-earners-pension-payment/low-earners-pension-payment-what-you-need-to-know)
+and applies the untaxed payment from 2024-25.
+
 The annual allowance does not limit the relief. `pension_annual_allowance`
 is the standard annual allowance (£60,000 from 6 April 2023). From 2016-17 it
 is tapered only when both the statutory adjusted income
