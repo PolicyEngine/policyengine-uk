@@ -13,7 +13,10 @@ class carer_additional_person_payment(Variable):
         "payable after overlap. Supply carer_additional_person_weeks for "
         "known award weeks. Otherwise we use a part-year pre-overlap award "
         "or divide paid CSP by its reduced weekly rate for steady overlap "
-        "and by the unreduced rate otherwise. Annual amounts cover 52 weeks. "
+        "and by the unreduced rate otherwise. We also divide paid CSP by the "
+        "unreduced rate when a part-year award loses more than half to "
+        "overlapping benefits other than State Pension. "
+        "Annual amounts cover 52 weeks. "
         "The annual snapshot first includes the payment in "
         "2026-27 and misses the March 2026 start."
     )
@@ -51,9 +54,13 @@ class carer_additional_person_payment(Variable):
         constant = steady & (net_rate > 0) & (paid <= limit)
         estimated = paid / where(constant, net_rate, safe_rate)
         full_award = steady & (gross == full) & (paid == gross - overlap)
+        # ESA at the rate from age 25 stops payment in its weeks, so the paid
+        # amount shows how many weeks are left of a part-year award.
+        whole_award = (overlap <= pension) | (overlap <= gross / 2)
+        part_year = where(whole_award, gross, min_(paid, gross)) / safe_rate
         estimated = where(
             (gross > 0) & (gross < full),
-            gross / safe_rate,
+            part_year,
             where(full_award, WEEKS_IN_YEAR, estimated),
         )
         supplied = person("carer_additional_person_weeks", period)
