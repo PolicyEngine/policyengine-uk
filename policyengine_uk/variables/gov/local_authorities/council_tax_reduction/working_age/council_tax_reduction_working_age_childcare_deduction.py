@@ -4,7 +4,10 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.capital_valuation import exact_amount, round_to_penny
 from policyengine_uk.utils.dates import birth_day
 from policyengine_uk.utils.supplied_inputs import replaces_definition
-from policyengine_uk.utils.uc_childcare_charges import uc_childcare_charges
+from policyengine_uk.utils.uc_childcare_charges import (
+    possible_partner,
+    uc_childcare_charges,
+)
 from policyengine_uk.variables.gov.dwp.universal_credit.childcare_element.uc_childcare_element import (
     uc_childcare_element,
     uc_childcare_element_by_assessment_period,
@@ -218,7 +221,8 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
         )
         in_work = person("weekly_hours", period) >= benunit.project(hours_threshold)
         all_claimants_in_work = benunit.sum(claimant_or_partner & ~in_work) == 0
-        charges = benunit.sum(expenses * (claimant_or_partner | legacy_child))
+        payer = claimant_or_partner | possible_partner(person, period)
+        charges = benunit.sum(expenses * (payer | legacy_child))
         legacy_two_or_more = benunit.sum(legacy_child & (expenses > 0)) >= 2
         weekly_cap = where(
             scotland,
