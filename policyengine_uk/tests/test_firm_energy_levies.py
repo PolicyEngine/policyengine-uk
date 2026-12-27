@@ -3,8 +3,10 @@
 ``firm_energy_levies_borne`` is a term of ``firm_borne_tax``, outside
 ``firm_tax`` and ``firm_only_tax``. The ``firm_supplier_obligation_*``
 variables are memo lines: a licensed supplier's legal obligation, which
-customers bear, so no total may add them. Every new input defaults to 0, so
-with the inputs unset nothing may move, even under a reform to a levy rate.
+customers bear, so no total may add them. Every new input defaults to 0 except
+``firm_electricity_kwh``, which defaults to ``firm_ccl_electricity_kwh``. So with
+the new inputs and the climate change levy input unset nothing may move, even
+under a reform to a levy rate.
 """
 
 import inspect
@@ -181,12 +183,24 @@ def test_a_levy_rise_reaches_the_change_total(reform, change):
 
 
 def test_a_levy_reform_with_the_consumer_lump_sum_raises():
+    """The double-count guard acts only where consumers bear a share."""
     simulation = Microsimulation(
         dataset=dataset(ENERGY),
         reform={**RO_REFORM, **CONSUMER_LUMP_SUM, **CONSUMER_HALF},
     )
     with pytest.raises(ValueError, match="consumer_incident_tax_change"):
         simulation.calculate("firm_tax_incidence", YEAR)
+
+
+def test_the_consumer_guard_needs_a_positive_consumer_share():
+    """At the default incidence (capital 1, consumer 0) the levy change falls on
+    shareholders, so the consumer lump sum counts nothing twice."""
+    simulation = Microsimulation(
+        dataset=dataset(ENERGY), reform={**RO_REFORM, **CONSUMER_LUMP_SUM}
+    )
+    # The household weighted total is the change of 2,360.
+    incidence = simulation.calculate("firm_tax_incidence", YEAR)
+    assert incidence.sum() == pytest.approx(2_360, abs=0.1)
 
 
 def test_electricity_defaults_to_the_climate_change_levy_input():
@@ -289,7 +303,7 @@ def test_energy_levies_are_a_borne_tax_term():
         ("fit_payments", 2025, 2_080_000_000),
     ],
 )
-def test_levy_statistics_are_outturn_outside_the_economy(path, year, amount):
+def test_levy_statistics_are_outside_the_economy(path, year, amount):
     parameter = CountryTaxBenefitSystem().parameters.get_child(
         f"{DESNZ}.energy_levies.statistics.{path}"
     )
