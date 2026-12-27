@@ -12,9 +12,11 @@ class firm_tax(Variable):
         "termination awards, and Class 1B), business rates, VAT, the soft "
         "drinks industry levy, the plastic packaging tax, the residential "
         "property developer tax, the digital services tax, the energy "
-        "profits levy and the land transaction taxes on non-residential land "
-        "(Stamp Duty Land Tax, Land and Buildings Transaction Tax and Land "
-        "Transaction Tax), less R&D tax credits paid out to the firm "
+        "profits levy, the bank levy, the electricity generator levy, landfill "
+        "tax, the aggregates levy and the land transaction taxes on "
+        "non-residential land (Stamp Duty Land Tax, Land and Buildings "
+        "Transaction Tax and Land Transaction Tax), less R&D tax credits "
+        "paid out to the firm "
         "(R&D expenditure credit above its corporation tax, and the payable "
         "credit for loss-making SMEs: every SME claiming the SME scheme "
         "before April 2024, and R&D-intensive SMEs from then), and the "
@@ -53,6 +55,10 @@ class firm_tax(Variable):
         "energy_profits_levy",
         "firm_property_transaction_tax",
         "firm_vat",
+        "bank_levy",
+        "electricity_generator_levy",
+        "landfill_tax",
+        "aggregates_levy",
     ]
     subtracts = [
         "firm_rdec_excess_payable",

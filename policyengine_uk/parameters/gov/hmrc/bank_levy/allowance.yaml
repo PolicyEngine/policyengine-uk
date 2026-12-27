@@ -1,0 +1,12 @@
+description: Bank levy allowance. The levy is nil where chargeable equity and liabilities are not more than this amount; above it, this amount is deducted pro rata from the long-term and short-term amounts.
+values:
+  2011-01-01: 20_000_000_000
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Bank levy allowance
+  reference:
+    - title: Finance Act 2011 Sch 19 para 6(2) Steps 2 and 5
+      href: https://www.legislation.gov.uk/ukpga/2011/11/schedule/19/paragraph/6
+    - title: Finance Act 2011 Sch 19 para 6, as enacted
+      href: https://www.legislation.gov.uk/ukpga/2011/11/schedule/19/paragraph/6/enacted

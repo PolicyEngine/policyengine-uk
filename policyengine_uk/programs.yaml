@@ -450,6 +450,54 @@ programs:
     verified_start_year: 2022
     notes: Firm-level levy on supplied levy profits (after the investment and decarbonisation allowances), day-weighted 25%, 35% and 38% rates to 31 March 2030. The price floor is not modelled. Not in household_tax or gov_tax.
 
+  - id: bank_levy
+    name: Bank levy
+    full_name: Bank Levy
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: bank_levy
+    parameter_prefix: gov.hmrc.bank_levy
+    verified_start_year: 2016
+    notes: Firm-level levy for banks on supplied short-term liabilities and long-term equity and liabilities, nil up to the £20 billion allowance and with the allowance deducted pro rata above it; 0.1% and 0.05% from 1 January 2021 (0.14% and 0.07% in 2020), read for calendar-year chargeable periods. Not in household_tax or gov_tax.
+
+  - id: electricity_generator_levy
+    name: Electricity generator levy
+    full_name: Electricity Generator Levy
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: electricity_generator_levy
+    parameter_prefix: gov.hmrc.electricity_generator_levy
+    verified_start_year: 2022
+    notes: Firm-level levy on supplied receipts after the benchmark amount and allowable costs, less the £10 million allowance; 45% from 1 January 2023 and 55% from 1 July 2026, day-weighted from 1 April, to 31 March 2028. The announced extension is not law and not modelled. Not in household_tax or gov_tax.
+
+  - id: landfill_tax
+    name: Landfill tax
+    full_name: Landfill Tax
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: England and Northern Ireland
+    variable: landfill_tax
+    parameter_prefix: gov.hmrc.landfill_tax
+    verified_start_year: 2015
+    notes: Firm-level tax on supplied tonnes at the standard and lower rates per tonne, for the site operator. Not charged in Scotland from 1 April 2015 or Wales from 1 April 2018; Scottish landfill tax and Welsh landfill disposals tax are not modelled. The 1 April 2027 rates are announced, not yet law. Not in household_tax or gov_tax.
+
+  - id: aggregates_levy
+    name: Aggregates levy
+    full_name: Aggregates Levy
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: England, Wales and Northern Ireland
+    variable: aggregates_levy
+    parameter_prefix: gov.hmrc.aggregates_levy
+    verified_start_year: 2015
+    notes: Firm-level levy on supplied tonnes of taxable aggregate at the rate per tonne. Also charged in Scotland until 31 March 2026; from 1 April 2026 the Scottish aggregates tax (not modelled) replaces it. The 1 April 2027 rate is announced, not yet law. Not in household_tax or gov_tax.
+
   - id: firm_minimum_wage_cost
     name: Minimum wage floor (firms)
     full_name: Firm cost of meeting the National Minimum Wage

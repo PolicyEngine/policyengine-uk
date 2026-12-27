@@ -1,0 +1,45 @@
+description: Electricity generator levy rate charged on a generating undertaking's exceptional generation receipts, 0 before 1 January 2023 and from 1 April 2028. Dates are the legal start dates; each year label is the day-weighted average over the financial year from 1 April to 31 March, which approximates the time apportionment of a qualifying period that straddles a change.
+# The zero starts at 2015-04-01, not 0000-01-01: fiscal_year_blend needs
+# parseable dates, as for the energy profits levy rate.
+values:
+  2015-04-01: 0
+  2023-01-01:
+    value: 0.45
+    metadata:
+      reference:
+        - title: Finance (No. 2) Act 2023 s.279(1), as enacted
+          href: https://www.legislation.gov.uk/ukpga/2023/30/section/279/enacted
+        - title: Finance (No. 2) Act 2023 s.280(2) (first qualifying period from 1 January 2023)
+          href: https://www.legislation.gov.uk/ukpga/2023/30/section/280
+  2026-07-01:
+    value: 0.55
+    metadata:
+      reference:
+        - title: Taxation (Energy and Vehicles) Act 2026 s.1 (55% from 1 July 2026; straddling periods split on a time basis)
+          href: https://www.legislation.gov.uk/ukpga/2026/26/section/1
+        - title: HMRC policy paper, Amended rate of the Electricity Generator Levy 2026 to 2027 (17 June 2026)
+          href: https://www.gov.uk/government/publications/increase-in-the-rate-of-the-electricity-generator-levy/amended-rate-of-the-electricity-generator-levy-2026-to-2027
+  # The levy ends with qualifying periods ending on or before 31 March 2028.
+  # The government has announced an extension, to be legislated "in due
+  # course"; it is not law and has no dated rate, so it is not modelled.
+  2028-04-01:
+    value: 0
+    metadata:
+      reference:
+        - title: Finance (No. 2) Act 2023 s.280(2) (qualifying periods end on or before 31 March 2028)
+          href: https://www.legislation.gov.uk/ukpga/2023/30/section/280
+metadata:
+  unit: /1
+  period: year
+  label: Electricity generator levy rate
+  # Qualifying periods are accounting periods (s.280(3)), which the model
+  # takes to run from April to March, so the window is the financial year
+  # from 1 April and the 31 March 2028 end falls between two labels. 2026-27
+  # is (91 x 45% + 274 x 55%) / 365.
+  fiscal_year_blend: true
+  fiscal_year_start: "04-01"
+  reference:
+    - title: Finance (No. 2) Act 2023 Part 5
+      href: https://www.legislation.gov.uk/ukpga/2023/30/part/5
+    - title: Budget 2026 OOTLAR Annex A, Electricity Generator Levy
+      href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances

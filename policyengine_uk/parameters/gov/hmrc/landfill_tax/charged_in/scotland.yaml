@@ -1,0 +1,13 @@
+description: UK landfill tax is charged on taxable disposals in Scotland if this is true; Scottish landfill tax replaces it from 1 April 2015.
+values:
+  0000-01-01: true
+  2015-04-01: false
+metadata:
+  unit: bool
+  period: year
+  label: Landfill tax charged in Scotland
+  reference:
+    - title: Finance Act 1996 s.40(1) as amended by Scotland Act 2012 s.31
+      href: https://www.legislation.gov.uk/ukpga/1996/8/section/40
+    - title: The Scotland Act 2012, Section 31 (Disapplication of UK Landfill Tax) (Appointed Day) Order 2015 art.2
+      href: https://www.legislation.gov.uk/uksi/2015/638/article/2/made

@@ -1,0 +1,19 @@
+description: Bank levy statistics.
+metadata:
+  economy: false
+  propagate_metadata_to_children: true
+# Outturn only, read by no rule: a reconciliation target for bank_levy summed
+# over firms with firm_weight. Dates are the first calendar year of each
+# fiscal year (2025-01-01 = 2025-26).
+receipts:
+  description: Bank levy receipts.
+  values:
+    2025-01-01: 1_400_000_000
+  metadata:
+    unit: currency-GBP
+    label: Bank levy receipts
+    reference:
+      - title: HMRC, PAYE, Corporation Tax, Bank Payroll Tax, Bank Levy and Bank Surcharge receipts (2026), "Bank Levy receipts were £1.4 billion in financial year 2025 to 2026"
+        href: https://www.gov.uk/government/statistics/paye-and-corporate-tax-receipts-from-the-banking-sector-2026/paye-corporation-tax-bank-payroll-tax-bank-levy-and-bank-surcharge-receipts-2026
+      - title: HMRC, Corporation Tax statistics commentary 2026
+        href: https://www.gov.uk/government/statistics/corporation-tax-statistics-2026/corporation-tax-statistics-commentary-2026

@@ -1,0 +1,56 @@
+# Electricity generator levy on 110m of receipts before the £10m revenue
+# allowance. The rate is day-weighted over the financial year from 1 April to
+# 31 March: 45% from 1 January 2023, 55% from 1 July 2026, 0 from 1 April 2028.
+- name: Case 1, before the levy, 2021-22.
+  period: 2021
+  absolute_error_margin: 1
+  input:
+    firm_egl_receipts_before_allowance: [110_000_000]
+  output:
+    electricity_generator_levy: [0]
+
+- name: Case 2, 2022-23, 90 days at 45%.
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_egl_receipts_before_allowance: [110_000_000]
+  output:
+    # 90 x 0.45 / 365 = 0.1109589; x (110m - 10m) = 11,095,890.
+    electricity_generator_levy: [11_095_890]
+
+- name: Case 3, 2025-26 at 45%, with the allowance and a half share.
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_egl_receipts_before_allowance: [110_000_000, 110_000_000, 8_000_000]
+    firm_egl_allowance_share: [1, 0.5, 1]
+  output:
+    # 45% x (110m - 10m) = 45m; 45% x (110m - 5m) = 47.25m; 8m is within
+    # the allowance.
+    electricity_generator_levy: [45_000_000, 47_250_000, 0]
+
+- name: Case 4, 2026-27, 45% then 55% from 1 July 2026.
+  period: 2026
+  # Values are float32: near 52m one step is 4, so allow it.
+  absolute_error_margin: 4
+  input:
+    firm_egl_receipts_before_allowance: [110_000_000]
+  output:
+    # (91 x 0.45 + 274 x 0.55) / 365 = 0.5250685; x 100m = 52,506,849.
+    electricity_generator_levy: [52_506_849]
+
+- name: Case 5, 2027-28 at 55%.
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_egl_receipts_before_allowance: [110_000_000]
+  output:
+    electricity_generator_levy: [55_000_000]
+
+- name: Case 6, the levy ends on 31 March 2028.
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_egl_receipts_before_allowance: [110_000_000]
+  output:
+    electricity_generator_levy: [0]

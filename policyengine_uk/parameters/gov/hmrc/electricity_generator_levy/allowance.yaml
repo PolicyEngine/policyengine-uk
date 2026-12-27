@@ -1,0 +1,10 @@
+description: Electricity generator levy revenue allowance for a year, subtracted from a generating undertaking's receipts before the levy is charged.
+values:
+  2023-01-01: 10_000_000
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Electricity generator levy revenue allowance
+  reference:
+    - title: Finance (No. 2) Act 2023 s.279(5) Step 5 and s.279(6)
+      href: https://www.legislation.gov.uk/ukpga/2023/30/section/279

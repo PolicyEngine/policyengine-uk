@@ -1,0 +1,28 @@
+description: Bank levy rate charged on a bank's short-term chargeable liabilities above its share of the allowance.
+# Bank levy chargeable periods are a bank's periods of account, which the
+# model takes to be the calendar year: each rate is dated 1 January, the start
+# of its rate period in FA 2011 Sch 19 para 7, and annual parameters are read
+# at 30 April, so model year 2020 gets the 2020 rate and 2021 the rate from 1
+# January 2021. The series starts in 2016; earlier years read the 2016 rate,
+# so the levy is not modelled before 2016.
+values:
+  2016-01-01: 0.0018
+  2017-01-01: 0.0017
+  2018-01-01: 0.0016
+  2019-01-01: 0.0015
+  2020-01-01: 0.0014
+  2021-01-01:
+    value: 0.001
+    metadata:
+      reference:
+        - title: Finance Act 2011 Sch 19 para 6(2) Step 7
+          href: https://www.legislation.gov.uk/ukpga/2011/11/schedule/19/paragraph/6
+metadata:
+  unit: /1
+  period: year
+  label: Bank levy short-term rate
+  reference:
+    - title: Finance Act 2011 Sch 19 para 7 (rates for periods before 1 January 2021)
+      href: https://www.legislation.gov.uk/ukpga/2011/11/schedule/19/paragraph/7
+    - title: Finance Act 2011 Sch 19 para 6(2) Step 7
+      href: https://www.legislation.gov.uk/ukpga/2011/11/schedule/19/paragraph/6

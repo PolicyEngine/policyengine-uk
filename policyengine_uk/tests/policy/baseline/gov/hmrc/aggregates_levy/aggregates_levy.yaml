@@ -1,0 +1,52 @@
+# Aggregates levy on 1,000 tonnes of taxable aggregate. From 1 April 2026 the
+# UK levy is not charged in Scotland.
+- name: Case 1, 2024-25 at 2.03 per tonne.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_aggregates_levy_tonnes: [1_000]
+  output:
+    aggregates_levy: [2_030]
+
+- name: Case 2, 2025-26 at 2.08, Scotland still charged.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, SCOTLAND]
+    firm_aggregates_levy_tonnes: [1_000, 1_000]
+  output:
+    aggregates_levy: [2_080, 2_080]
+
+- name: Case 3, 2026-27 at 2.16, not charged in Scotland.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, WALES, NORTHERN_IRELAND, SCOTLAND]
+    firm_aggregates_levy_tonnes: [1_000, 1_000, 1_000, 1_000]
+  output:
+    aggregates_levy: [2_160, 2_160, 2_160, 0]
+
+- name: Case 4, 2027-28 announced rate of 2.26.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_aggregates_levy_tonnes: [1_000]
+  output:
+    aggregates_levy: [2_260]
+
+- name: Case 5, no tonnes.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+  output:
+    aggregates_levy: [0]
+
+- name: Case 6, 2015-16 at 2.00 per tonne, Scotland charged.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, SCOTLAND]
+    firm_aggregates_levy_tonnes: [1_000, 1_000]
+  output:
+    aggregates_levy: [2_000, 2_000]

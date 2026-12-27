@@ -1,0 +1,63 @@
+# Landfill tax on 1,000 tonnes at the standard rate and 100 at the lower rate.
+# UK landfill tax is charged in England and Northern Ireland; it stopped in
+# Scotland from 1 April 2015 and in Wales from 1 April 2018.
+- name: Case 1, 2026-27 by nation.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, NORTHERN_IRELAND, SCOTLAND, WALES]
+    firm_landfill_tonnes_standard_rate: [1_000, 1_000, 1_000, 1_000]
+    firm_landfill_tonnes_lower_rate: [100, 100, 100, 100]
+  output:
+    # 1,000 x 130.75 + 100 x 8.65 = 130,750 + 865 = 131,615.
+    landfill_tax: [131_615, 131_615, 0, 0]
+
+- name: Case 2, 2025-26 rates.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_landfill_tonnes_standard_rate: [1_000]
+    firm_landfill_tonnes_lower_rate: [100]
+  output:
+    # 1,000 x 126.15 + 100 x 4.05 = 126,150 + 405 = 126,555.
+    landfill_tax: [126_555]
+
+- name: Case 3, 2027-28 announced rates.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_landfill_tonnes_standard_rate: [1_000]
+    firm_landfill_tonnes_lower_rate: [100]
+  output:
+    # 1,000 x 136.70 + 100 x 14.60 = 136,700 + 1,460 = 138,160.
+    landfill_tax: [138_160]
+
+- name: Case 4, 2015-16, Scotland no longer charged, Wales still charged.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, WALES]
+    firm_landfill_tonnes_standard_rate: [1_000, 1_000]
+    firm_landfill_tonnes_lower_rate: [100, 100]
+  output:
+    # 1,000 x 82.60 + 100 x 2.60 = 82,600 + 260 = 82,860.
+    landfill_tax: [0, 82_860]
+
+- name: Case 5, 2018-19, Wales no longer charged.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, NORTHERN_IRELAND]
+    firm_landfill_tonnes_standard_rate: [1_000, 1_000]
+    firm_landfill_tonnes_lower_rate: [100, 100]
+  output:
+    # 1,000 x 88.95 + 100 x 2.80 = 88,950 + 280 = 89,230.
+    landfill_tax: [0, 89_230]
+
+- name: Case 6, no tonnes.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+  output:
+    landfill_tax: [0]

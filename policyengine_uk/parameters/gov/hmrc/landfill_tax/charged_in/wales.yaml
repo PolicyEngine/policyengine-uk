@@ -1,0 +1,13 @@
+description: UK landfill tax is charged on taxable disposals in Wales if this is true; landfill disposals tax replaces it from 1 April 2018.
+values:
+  0000-01-01: true
+  2018-04-01: false
+metadata:
+  unit: bool
+  period: year
+  label: Landfill tax charged in Wales
+  reference:
+    - title: Wales Act 2014 s.19
+      href: https://www.legislation.gov.uk/ukpga/2014/29/section/19
+    - title: The Wales Act 2014, Sections 16 and 19 (Appointed Date) Order 2018 art.2(b)
+      href: https://www.legislation.gov.uk/uksi/2018/214/article/2/made
