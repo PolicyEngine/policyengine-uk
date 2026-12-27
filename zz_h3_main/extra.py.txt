@@ -1,0 +1,43 @@
+import sys
+import numpy as np
+import policyengine_uk as _p
+from policyengine_uk import Simulation
+side = sys.argv[1]; assert f"/h3/{side}/" in _p.__file__
+AD, FO, CO, NOM, ST, PL = "uc_is_adopter_in_first_year", "uc_is_responsible_foster_parent_of_child_under_one", "uc_is_foster_parent_or_new_friend_or_family_carer", "uc_is_responsible_carer", "child_left_care_status", "is_placed_for_adoption"
+T = {"self_employment_income": 6000}
+def sim(fams, year=2026, region="NORTH_WEST", ben={}, reform=None, later=None):
+    P, B, K = {}, {}, {}; Y = str(year)
+    for n, (ads, kids) in enumerate(fams):
+        m = []
+        for i, x in enumerate(ads):
+            P[f"a{n}{i}"] = {k: {Y: v} for k, v in {"age": 35, "is_claimant_or_partner": True, "is_parent": True, **x}.items()}; m.append(f"a{n}{i}")
+        for i, c in enumerate(kids):
+            c = {"is_claimant_or_partner": False, **c}
+            if side == "main": c.pop(ST, None)
+            P[f"c{n}{i}"] = {k: {Y: v} for k, v in c.items()}; m.append(f"c{n}{i}")
+        B[f"b{n}"] = {"members": m, **{k: {Y: v} for k, v in ben.items()}}; K[f"h{n}"] = {"members": m, "region": {Y: region}}
+    s = Simulation(situation={"people": P, "benunits": B, "households": K}, **({"reform": reform} if reform else {}))
+    y = later or year
+    f = lambda v: [round(float(x), 2) for x in np.asarray(s.calculate(v, y, map_to="household"))]
+    return f("universal_credit"), f("targeted_childcare_entitlement"), f("household_net_income")
+A = {**T, AD: True}; C = {**T, CO: True}; F = {**T, FO: True}; k = {"age": 2}
+cases = {
+ "#3350 A combined no entry, B plain": lambda: sim([([C, T], [{"age": 1}]), ([T, T], [{"age": 1}])]),
+ "#3350 A combined partner entered, B plain": lambda: sim([([{**C, NOM: False}, {**T, NOM: True}], [{"age": 1}]), ([T, T], [{"age": 1}])]),
+ "NI 2016 issue household": lambda: sim([([{"self_employment_income": 1, "private_pension_income": 1800, CO: True}, {"self_employment_income": 1}], [{"age": 1}])], 2016, "NORTHERN_IRELAND", {"uc_reported_capital": 6250}),
+ "NI 2016 no flag": lambda: sim([([T, T], [{"age": 1}])], 2016, "NORTHERN_IRELAND"),
+ "reform taper 60%, adopter child 2": lambda: sim([([A, T], [k])], reform={"gov.dwp.universal_credit.means_test.reduction_rate": {"2026": 0.6}}),
+ "adopter, baby placed, own child 2": lambda: sim([([A, T], [{"age": 0, PL: True}, k])]),
+ "adopter, baby placed, own child 2 NO": lambda: sim([([A, T], [{"age": 0, PL: True}, {**k, ST: "NO"}])]),
+ "adopter paid 45,000, 6-year-old placed, own child 2": lambda: sim([([{AD: True, "employment_income": 45000}, {}], [{"age": 6, PL: True}, k])]),
+ "adopter, child 2 placed": lambda: sim([([A, T], [{**k, PL: True}])]),
+ "adopter, child 2 placed, NO": lambda: sim([([A, T], [{**k, PL: True, ST: "NO"}])]),
+ "adopter, child 2 placed, YES": lambda: sim([([A, T], [{**k, PL: True, ST: "YES"}])]),
+ "foster, own 2, partner nominated": lambda: sim([([{**F, NOM: False}, {**T, NOM: True}], [k])]),
+ "foster, own 2": lambda: sim([([F, T], [k])]),
+ "special guardian, combined nominated, child 2, nothing": lambda: sim([([{**C, NOM: True}, {**T, NOM: False}], [k])]),
+ "special guardian, combined nominated, child 2, YES": lambda: sim([([{**C, NOM: True}, {**T, NOM: False}], [{**k, ST: "YES"}])]),
+ "entered 2026, YES, read 2027": lambda: sim([([A, T], [{"age": 1, ST: "YES"}])], later=2027),
+ "Wales adopter child 2": lambda: sim([([A, T], [k])], region="WALES"),
+}
+for n, f in cases.items(): print(f"{n}: {f()}")
