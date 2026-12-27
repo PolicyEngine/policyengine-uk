@@ -7,8 +7,9 @@ class targeted_childcare_eligible_child(Variable):
     entity = Person
     label = "Targeted childcare eligibility before the birthday term test"
     documentation = (
-        "Family means-tested eligibility or the individual route for a child "
-        "who left care through a qualifying order. The award applies age, "
+        "Family means-tested eligibility, or a route of the child's own: "
+        "Disability Living Allowance, an education, health and care plan, or "
+        "being or having been looked after by a local authority. The award applies age, "
         "term and participation rules separately."
     )
     definition_period = YEAR
@@ -21,14 +22,22 @@ class targeted_childcare_eligible_child(Variable):
         adopter = claimants(person, period) & person(
             "uc_is_adopter_in_first_year", period
         )
-        # Where a child is marked as placed for adoption, that is the adopted one.
+        # A child whom a local authority places for adoption stays looked after
+        # until the order (Adoption and Children Act 2002 s. 18(3)). Where no child
+        # is marked as placed, a first-year adopter's young children are assumed
+        # to have been in care.
         placed = person("is_placed_for_adoption", period)
-        assumed = (
-            (person("age", period) < 4)
-            & person.benunit.any(adopter)
-            & (placed | ~person.benunit.any(placed))
+        assumed = (person("age", period) < 4) & (
+            placed | (person.benunit.any(adopter) & ~person.benunit.any(placed))
         )
-        left_care = (status == status.possible_values.YES) | (
-            (status == status.possible_values.UNKNOWN) & assumed
+        care = (
+            (status == status.possible_values.YES)
+            | ((status == status.possible_values.UNKNOWN) & assumed)
+            | person("is_looked_after_child", period)
         )
-        return family | ((country == country.possible_values.ENGLAND) & left_care)
+        own_route = (
+            care
+            | (person("dla", period) > 0)
+            | person("has_education_health_and_care_plan", period)
+        )
+        return family | ((country == country.possible_values.ENGLAND) & own_route)
