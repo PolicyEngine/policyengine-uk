@@ -87,6 +87,9 @@ The payment calculation recomputes tax and the allocation of allowances
 with and without net pay relief. For example, entering the actual tax
 before charges leaves that bill in place for the household, while the
 comparison works out how much tax the contribution saved.
+If an entered result changes a couple's Marriage Allowance election or a
+landlord's property allowance, or states other allowances than the model's,
+nothing is paid in that household.
 
 The original section 193A limited eligibility to income at or below the
 Personal Allowance and treated the payment as earnings.
