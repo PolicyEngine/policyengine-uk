@@ -4,6 +4,7 @@ from policyengine_uk.utils.compared_choices import (
     COUNTERFACTUAL,
     keep_compared_choice,
 )
+from policyengine_uk.utils.household_subset import release_branch
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
 
 DECISION = (
@@ -172,6 +173,7 @@ def person_variable_with_inputs(simulation, period, inputs, output, *, recalcula
         return people(output, period)
     finally:
         del simulation.branches[name]
+        release_branch(branch)
 
 
 class pension_credit_income_tax_without_employment_income(Variable):
