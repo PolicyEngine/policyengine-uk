@@ -12,6 +12,7 @@ import pandas as pd
 import pytest
 
 from policyengine_uk import Scenario, Simulation
+from policyengine_uk.data import UKSingleYearDataset
 
 ALLOWANCE = "gov.dwp.universal_credit.standard_allowance.amount"
 AWARD = "council_tax_benefit"
@@ -19,6 +20,13 @@ SUPPORTED = "council_tax_reduction_scheme_supported"
 NET_INCOME = "household_net_income"
 NEW_CLAIMANT = "uc_receives_new_claimant_health_element"
 OUTPUTS = (AWARD, SUPPORTED, "universal_credit", NET_INCOME)
+ID_COLUMNS = (
+    "person_id",
+    "person_benunit_id",
+    "person_household_id",
+    "benunit_id",
+    "household_id",
+)
 
 
 def couple(pay=5_500, partner_age=55, bill=3_000, **place):
@@ -427,22 +435,24 @@ def test_a_new_claimant_entered_later_is_an_input(draw, entered):
     assert reform == plain
 
 
-@pytest.mark.parametrize(
-    "draw, entered",
-    [(0.0, False), (0.9, True), (0.3, True), (0.3, False)],
-    ids=["not the draw", "not the draw, new", "the reform's draw", "current law's"],
-)
-@pytest.mark.parametrize("branch", [False, True], ids=["itself", "branch"])
-def test_a_new_claimant_entered_later_counts_where_a_reform_changes_the_share(
-    draw, entered, branch
-):
-    # The share is 11% under current law and 50% here, so the model draws 0.3 as
-    # a new claimant only under the reform. Entered later, the status gives what
-    # it gives at the start, also where it is the one drawn (#3784).
-    at_the_start, later = (
+def entered_at_the_start_and_later(draw, entered):
+    """The couple under a reform that sets the share of new claimants to 50%,
+    with a status given at the start, and with it entered once built."""
+    return [
         Simulation(dataset=dataset, reform=reform_of_the_share(0.5))
         for dataset in (drawn_couple(draw, entered), drawn_couple(draw))
-    )
+    ]
+
+
+@pytest.mark.parametrize("branch", [False, True], ids=["itself", "branch"])
+@pytest.mark.parametrize("draw, entered", [(0.0, False), (0.9, True), (0.3, False)])
+def test_a_status_entered_later_counts_when_a_reform_changes_the_share(
+    draw, entered, branch
+):
+    # Neither the reform's 50% nor, for a draw of 0.0 or 0.9, current law's 11%
+    # draws the status entered (#3784).
+    at_the_start, later = entered_at_the_start_and_later(draw, entered)
+    assert later.calculate(NEW_CLAIMANT, 2026).tolist() == [not entered]
     if branch:
         later = later.get_branch("entered")
     later.set_input(NEW_CLAIMANT, 2026, [entered])
@@ -451,10 +461,62 @@ def test_a_new_claimant_entered_later_counts_where_a_reform_changes_the_share(
     assert (later.calculate(AWARD, 2026)[0] > 300) == entered
 
 
-def test_the_drawn_new_claimants_are_exported():
-    simulation = Simulation(dataset=drawn_couple(0.0))
-    column = f"{NEW_CLAIMANT}__2026"
-    assert simulation.to_input_dataframe()[column].tolist() == [True, True]
+def test_an_entry_equal_to_the_draw_counts_when_a_reform_changes_the_share():
+    # A draw of 0.3 makes the couple new claimants at 50%, not at 11%.
+    at_the_start, later = entered_at_the_start_and_later(0.3, True)
+    drawn = later.clone()
+    later.set_input(NEW_CLAIMANT, 2026, drawn.calculate(NEW_CLAIMANT, 2026))
+    for name in (NEW_CLAIMANT, *OUTPUTS):
+        assert later.calculate(name, 2026) == at_the_start.calculate(name, 2026), name
+    assert later.calculate(AWARD, 2026)[0] > 300
+    assert drawn.calculate(AWARD, 2026).tolist() == [300]
+
+
+@pytest.mark.parametrize("given", [False, True])
+def test_a_status_given_at_the_start_counts_when_a_reform_changes_the_share(given):
+    simulation = Simulation(
+        dataset=drawn_couple(0.3, given), reform=reform_of_the_share(0.5)
+    )
+    for each in (simulation, simulation.baseline):
+        assert each.calculate(NEW_CLAIMANT, 2026).tolist() == [given]
+        assert (each.calculate(AWARD, 2026)[0] > 300) == given
+
+
+def test_exports_samples_and_copies_keep_each_familys_drawn_status():
+    # Data without a stored draw takes a seeded one in the order of its rows, so
+    # drawing again from fewer rows, or at another share, would change it.
+    families = 60
+    people = {name: np.arange(1, families + 1) for name in ID_COLUMNS}
+    people |= {
+        "household_weight": np.ones(families),
+        "age": np.full(families, 40),
+        "region": np.full(families, "LONDON"),
+    }
+    data = pd.DataFrame({f"{name}__2026": values for name, values in people.items()})
+    simulation = Simulation(dataset=data, reform=reform_of_the_share(0.5))
+
+    def statuses(each):
+        return dict(
+            zip(
+                each.calculate("benunit_id", 2026).tolist(),
+                each.calculate(NEW_CLAIMANT, 2026).tolist(),
+            )
+        )
+
+    drawn = statuses(simulation)
+    assert 0 < sum(drawn.values()) < families
+    exported = simulation.to_input_dataframe()
+    kept = {
+        "copy": simulation.clone(),
+        "sample": simulation.clone().subsample(20),
+        "dataset": Simulation(
+            dataset=UKSingleYearDataset.from_simulation(simulation.clone(), 2026)
+        ),
+        "last rows of the export": Simulation(dataset=exported.tail(20)),
+    }
+    for name, each in kept.items():
+        found = statuses(each)
+        assert found == {family: drawn[family] for family in found}, name
 
 
 @pytest.mark.parametrize("read_first", [True, False])
