@@ -43,3 +43,28 @@
     firm_loans_to_participators_charge: [0, -5_000, 35_750]
     firm_tax: [0, -5_000, 35_750]
     firm_only_tax: [0, -5_000, 35_750]
+
+- name: Case 4, the rate was a fixed 25% before 6 April 2016.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY]
+    firm_loans_to_participators: [100_000]
+    firm_benefits_to_participators: [100_000]
+  output:
+    # 25% x 100,000 = 25,000 each (CTA 2010 ss.455(2) and 464A(3) before
+    # Finance Act 2016 s.50).
+    firm_loans_to_participators_charge: [25_000]
+    firm_benefits_to_participators_charge: [25_000]
+
+- name: Case 5, the dividend upper rate of 32.5% from 2016-17.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY]
+    firm_loans_to_participators: [100_000]
+    firm_benefits_to_participators: [100_000]
+  output:
+    # 32.5% x 100,000 = 32,500 each.
+    firm_loans_to_participators_charge: [32_500]
+    firm_benefits_to_participators_charge: [32_500]
