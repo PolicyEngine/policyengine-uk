@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import exact_pence, exact_weekly_pence
 
 
 def has_spare_bedroom(benunit, period):
@@ -15,46 +16,26 @@ def has_spare_bedroom(benunit, period):
         person("is_child_or_young_person_placed_with_family", period)
         & person("is_excluded_from_benefits_under_leaving_care_act", period)
     )
-    # The applicable amount leaves out the children's amounts (#2825), the
-    # components for limited capability for work, and the disability premium
-    # for a benefit or blindness entered without the disability indicator
-    # (#3429). The earnings disregard leaves out a carer's £20 a week. Where
-    # income is above the applicable amount, the award may already be too low,
-    # and losing the bedroom could take it further from the law.
-    benefits = [
-        "pip",
-        "dla",
-        "armed_forces_independence_payment",
-        "sda",
-        "incapacity_benefit",
-    ]
-    no_premium = (
-        person("is_blind", period) | (add(person, period, benefits) > 0)
-    ) & ~person("is_disabled_for_benefits", period)
-    understated = benunit.any(
-        person("is_child_or_young_person_for_housing_benefit", period)
-        | (
-            person("is_claimant_or_partner", period)
-            & (
-                no_premium
-                | person("esa_includes_support_component", period)
-                | person("has_own_esa_award", period)
-                | person("is_entitled_to_carer_benefit", period)
-            )
-        )
-    ) | benunit("housing_benefit_claimant_has_limited_capability_for_work", period)
+    # Zero takes the room away only where the model pays the whole rent limit.
+    # Once income or a non-dependant reduces the award, an allowance, disregard
+    # or exemption that the model leaves out may have made it too low already,
+    # and losing the room could take it further from the law.
     # The disregard for specified or temporary accommodation starts in October
     # 2026. Add it back, because the taper can still apply before then.
-    income = add(
-        benunit,
-        period,
-        [
-            "housing_benefit_applicable_income",
-            "housing_benefit_specified_or_temporary_accommodation_disregard",
-        ],
+    income = exact_pence(
+        benunit("housing_benefit_applicable_income", period)
+    ) + exact_pence(
+        benunit(
+            "housing_benefit_specified_or_temporary_accommodation_disregard", period
+        )
     )
-    tapered = income > benunit("housing_benefit_applicable_amount", period)
-    return spare | leaver | (understated & tapered)
+    applicable_amount = exact_weekly_pence(
+        benunit("housing_benefit_applicable_amount", period)
+    )
+    reduced = (income > applicable_amount) | (
+        benunit("housing_benefit_non_dep_deductions", period) > 0
+    )
+    return spare | leaver | reduced
 
 
 class housing_benefit_unused_bedrooms(Variable):
@@ -73,7 +54,8 @@ class housing_benefit_unused_bedrooms(Variable):
         "of the year. In any year without an entry (-1), the model assumes "
         "a spare bedroom. A count of zero leaves the extra bedroom in place "
         "for a placed 16- or 17-year-old whom the Leaving Care Act excludes "
-        "from benefits, and where the model may already understate the award."
+        "from benefits, and wherever income above the applicable amount or a "
+        "non-dependant deduction reduces the award."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
