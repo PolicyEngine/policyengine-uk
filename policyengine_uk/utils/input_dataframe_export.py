@@ -2,11 +2,10 @@
 
 import pandas as pd
 
-from policyengine_uk.utils.supplied_inputs import _is_model_value
-
-# Values the model stored itself that an export holds: a simulation built from
-# it then keeps the draw, also where its rows are a subset of the first one's.
-EXPORTED_MODEL_VALUES = frozenset({"uc_receives_new_claimant_health_element"})
+from policyengine_uk.utils.supplied_inputs import (
+    EXPORTED_MODEL_VALUES,
+    _is_model_value,
+)
 
 
 def _recorded_array(simulation, variable, period, branch_names, input_keys):

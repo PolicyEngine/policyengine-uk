@@ -370,7 +370,8 @@ class UKSingleYearDataset:
         supplied since for ``fiscal_year`` itself (with ``set_input``, or by
         adopting another simulation's populations). An input deleted again, one
         for a variable a reform neutralized, and a value the model stored itself
-        (``set_model_value``) add no column. Nor does an input supplied since
+        (``set_model_value``) add no column, except the new claimants it draws
+        (``EXPORTED_MODEL_VALUES``). Nor does an input supplied since
         only for an earlier year, or by month: an ``InputLeftOutWarning`` names
         each, as it can change the results after a reload.
 
