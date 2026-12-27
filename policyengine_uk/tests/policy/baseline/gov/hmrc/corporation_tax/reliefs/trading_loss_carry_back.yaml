@@ -89,3 +89,22 @@
     firm_trading_loss_carry_back_repayment: 0
     firm_tax: 0
     firm_only_tax: 0
+
+- name: Case 7, a non-trading deficit is not a trading loss.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY, COMPANY]
+    firm_n_associated_companies: [0, 0, 0]
+    firm_taxable_trading_profit: [0, -100_000, -100_000]
+    firm_non_trading_profits: [-100_000, 30_000, -50_000]
+    firm_carry_back_profits_available: [100_000, 200_000, 200_000]
+  output:
+    # 1. No loss in the trade: nothing is carried back (CTA 2010 s.37).
+    # 2. The 30,000 of other profits absorbs the loss first: 70,000.
+    # 3. The trading loss alone: 100,000, not 150,000.
+    firm_trading_loss_carried_back: [0, 70_000, 100_000]
+    # 2. Tax on 200,000: 50,000 - 3/200 x 50,000 = 49,250. On 130,000:
+    #    32,500 - 3/200 x 120,000 = 30,700. Repaid 18,550.
+    # 3. On 100,000: 25,000 - 3/200 x 150,000 = 22,750. Repaid 26,500.
+    firm_trading_loss_carry_back_repayment: [0, 18_550, 26_500]
