@@ -15,13 +15,18 @@ class has_other_housing_benefit_shared_rate_exemption(Variable):
         "Enter it for each tax year it applies to. It does not establish "
         "exclusive use of accommodation. For a care leaver, also enter "
         "housing_benefit_shares_accommodation as false, because regulation "
-        "13D(2)(a)(ii) spares them that rule."
+        "13D(2)(a)(ii) spares them that rule. Most working-age awards end on "
+        "1 July 2026 (1 October 2026 in Northern Ireland). The model goes on "
+        "with awards that are entered, so from then the result is an estimate "
+        "for an award that continues."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
         "https://www.legislation.gov.uk/uksi/2022/942/made",
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/2",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/13D",
+        "https://www.legislation.gov.uk/uksi/2025/1148/article/7",
+        "https://www.legislation.gov.uk/nisr/2025/176",
     )
 
     def formula(benunit, period, parameters):
