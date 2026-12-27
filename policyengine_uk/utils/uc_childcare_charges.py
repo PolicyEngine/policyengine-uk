@@ -1,12 +1,30 @@
 """The childcare charges that Universal Credit's childcare element covers."""
 
+import numpy as np
 from policyengine_core.model_api import max_
 
 from policyengine_uk.utils.capital_valuation import exact_amount
 from policyengine_uk.utils.state_pension import SEPTEMBER_STATUS, split_amount_rows
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.variables.household.demographic.is_before_first_september_following_16th_birthday import (
     is_before_first_september_following_16th_birthday,
 )
+
+
+def possible_partner(person, period):
+    """Members too old to be anybody's dependant whom the model presumes to be a
+    grown child, only because they are much younger than the claimant.
+
+    Nobody that old belongs to a family unit except as claimant or partner. So
+    unless is_claimant_or_partner says otherwise, their childcare costs stay in.
+    """
+    role = person("is_claimant_or_partner", period)
+    if is_supplied_input(person, "is_claimant_or_partner", period, role):
+        return np.zeros(person.count, dtype=bool)
+    presumed = person.simulation.tax_benefit_system.parameters(
+        period
+    ).household.demographic.benefit_unit.presumed_child
+    return ~role & (person("age", period) >= presumed.age_limit)
 
 
 def uc_childcare_charges(benunit, period, *, reconstruct_pennies=False):
@@ -17,7 +35,8 @@ def uc_childcare_charges(benunit, period, *, reconstruct_pennies=False):
     birthday, "for whom the claimant is responsible". The looked-after
     input must reflect the exceptions in reg. 4A. The annual model counts
     the whole tax year in which that September falls. Claimant and partner
-    costs count only if the family has an eligible child.
+    costs count only if the family has an eligible child, and so do those
+    of a possible partner.
     """
     person = benunit.members
     # Preserve UC arithmetic at exact exhaustion. Only the Scottish weekly
@@ -48,5 +67,6 @@ def uc_childcare_charges(benunit, period, *, reconstruct_pennies=False):
         benunit("uc_childcare_element_eligible_children", period) > 0
     )
     has_child = benunit.any(child) | count_only
-    parent_costs = claimant & benunit.project(has_child)
+    adult = claimant | possible_partner(person, period)
+    parent_costs = adult & benunit.project(has_child)
     return benunit.sum(charges * (parent_costs | child))
