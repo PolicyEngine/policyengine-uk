@@ -24,6 +24,39 @@
     # 30,000 x 0.535 = 16,050.
     firm_business_rates: 16_050
 
+- name: Wales multiplier in 2016-17
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WALES
+    firm_rateable_value: 30_000
+  output:
+    # 30,000 x 0.486 = 14,580; above £12,000 so no SBRR.
+    firm_business_rates_multiplier: 0.486
+    firm_business_rates: 14_580
+
+- name: Wales multiplier in 2019-20, also above £100,000 and for a shop
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, WALES, WALES]
+    firm_rateable_value: [30_000, 200_000, 30_000]
+    firm_is_wales_retail_property: [false, false, true]
+  output:
+    # One multiplier: 30,000 x 0.526 = 15,780; 200,000 x 0.526 = 105,200.
+    firm_business_rates_multiplier: [0.526, 0.526, 0.526]
+    firm_business_rates: [15_780, 105_200, 15_780]
+
+- name: Wales multiplier in 2022-23
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: WALES
+    firm_rateable_value: 30_000
+  output:
+    # 0.535 for the third year running: 30,000 x 0.535 = 16,050.
+    firm_business_rates: 16_050
+
 - name: Wales multiplier in 2024-25
   period: 2024
   absolute_error_margin: 0.01
