@@ -17,7 +17,9 @@ class student_loan_repayment(Variable):
         "6 April 2016, on a postgraduate loan before 6 April 2019 (SI 2009/470 "
         "reg. 15(2C) as it stood in 2015 and 2018) or on a Plan 5 loan before "
         "6 April 2026 (reg. 15(2BA) and (2BB)), so the formula charges nil for "
-        "the years before. "
+        "the years before. Nor is anything due on a Plan 2 loan in a tax year for "
+        "which in_plan_2_course_period is answered yes (reg. 15(2)): only "
+        "deductions that are entered count then. "
         "A borrower who doesn't file a tax return repays through payroll: on "
         "Class 1 earnings alone, in twelve equal months, with each month's "
         "deduction cut to a whole pound (regs. 41 and 44). Pensions, savings, "
@@ -81,8 +83,17 @@ class student_loan_repayment(Variable):
         chapter = person("owned_company_intermediary_earnings_chapter", period)
         has_deemed_employer = chapter == chapter.possible_values.CHAPTER_10
         on_p60 = person("student_loan_payroll_deductions", period)
+        # SI 2009/470 reg. 15(2): nothing is due before the 6 April after the
+        # borrower completes or leaves the course.
+        on_course = (plan == StudentLoanPlan.PLAN_2) & (
+            person("in_plan_2_course_period", period) == 1
+        )
         through_payroll = select(
-            [plan == StudentLoanPlan.NONE, on_p60 >= 0, has_deemed_employer],
+            [
+                plan == StudentLoanPlan.NONE,
+                on_p60 >= 0,
+                has_deemed_employer | on_course,
+            ],
             [0, on_p60, 0],
             default=payroll_repayment(
                 rate, person("ni_class_1_income", period), threshold
@@ -93,7 +104,7 @@ class student_loan_repayment(Variable):
         # back only where the year's earnings are within the threshold (reg.
         # 20(4)), and equal months take nothing from those.
         uncapped_repayment = where(
-            person("student_loan_repaid_through_tax_return", period),
+            person("student_loan_repaid_through_tax_return", period) & ~on_course,
             max_(rate * max_(0, income - threshold), through_payroll),
             through_payroll,
         )

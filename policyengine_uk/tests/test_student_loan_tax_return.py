@@ -679,10 +679,8 @@ def at_the_limit(limit, expenses, step):
 @pytest.mark.parametrize("expenses", [0, 500, 500.02])
 @pytest.mark.parametrize("year, limit", LIMITS)
 def test_whole_pounds_at_the_limit_on_total_income(year, limit, expenses):
-    """HMRC wants a return over the limit, not at it. Job expenses with pence make
-    the test a few pence more careful, so there a borrower a pound under is meant."""
-    under = 0 if expenses == int(expenses) else 1
-    people = [at_the_limit(limit - under, expenses, step) for step in range(60)]
+    """HMRC wants a return over the limit, not at it."""
+    people = [at_the_limit(limit, expenses, step) for step in range(60)]
     assert not alone(people, year, FILES).any()
     people = [at_the_limit(limit + 1, expenses, step) for step in range(60)]
     assert alone(people, year, FILES).all()
@@ -717,6 +715,9 @@ def test_a_penny_over_the_limit_on_total_income(year, limit, pay_share, expenses
         (2022, "LONDON", 70_000.12, 29_999.89, 500.02, 6_498.45),
         (2023, "LONDON", 120_000.12, 29_999.89, 500.02, 10_998.45),
         (2023, "WALES", 132_000.24, 17_999.77, 0, 11_043.45),
+        # At the limit and a penny under it: twelve deductions from pay.
+        (2022, "LONDON", 70_000.12, 29_999.88, 500.02, 3_840),
+        (2023, "LONDON", 120_000.12, 29_999.87, 500.02, 8_340),
         # £132,000.23 is stored as the same number as £132,000.24. This borrower is
         # at the limit and owes £9,420, but keeps the result of filing.
         (2023, "WALES", 132_000.23, 17_999.77, 0, 11_043.45),
@@ -741,6 +742,93 @@ def test_the_borrower_a_penny_over_150_000():
         "student_loan_plan": "PLAN_2",
     }
     assert alone([person], 2023)[0] == pytest.approx(11_043.45, abs=0.01)
+
+
+@pytest.mark.parametrize("benefit", ["company_car_benefit", "car_fuel_benefit"])
+@pytest.mark.parametrize("pension, due", [(14_999, 9_693.37), (14_998.99, 8_340)])
+def test_a_benefit_in_kind_beside_pay_with_pence(benefit, pension, due):
+    """Pay and the benefit come to £135,001.01, which is stored as £135,001. A penny
+    over £150,000 the return has 9% x (£120,000.12 + £14,999 - £27,295), without
+    the benefit (reg. 29(4)(e))."""
+    person = {
+        "employment_income": 120_000.12,
+        benefit: 15_000.89,
+        "private_pension_income": pension,
+        "student_loan_plan": "PLAN_2",
+    }
+    assert alone([person], 2023)[0] == pytest.approx(due, abs=0.015)
+
+
+@pytest.mark.parametrize("over", [0, 0.01])
+@pytest.mark.parametrize("year, limit", LIMITS)
+def test_every_part_of_total_income_counts_to_the_penny(year, limit, over):
+    """Amounts under £131,072 are known to the penny, whatever the split."""
+    rng = np.random.default_rng(year)
+    people = []
+    for _ in range(150):
+        cents = {
+            "company_car_benefit": rng.integers(0, 1_500_000),
+            "employment_expenses": rng.integers(0, 200_000),
+            "other_investment_income": rng.integers(0, 150_000),
+            "savings_interest_income": rng.integers(0, 400_000),
+            "dividend_income": rng.integers(0, 400_000),
+            "private_pension_income": rng.integers(2_000_000, 5_000_000),
+        }
+        counted = sum(cents.values()) - cents["employment_expenses"]
+        cents["employment_income"] = limit * 100 + round(over * 100) - counted
+        people.append(
+            {name: int(amount) / 100 for name, amount in cents.items()}
+            | {"student_loan_plan": "PLAN_2"}
+        )
+    assert (alone(people, year, FILES) == (over > 0)).all()
+
+
+@pytest.mark.parametrize(
+    "pension, expenses, due", [(15_999.90, 0, 5_808), (16_000, 500.02, 5_808)]
+)
+def test_a_scottish_borrower_under_100_000_in_2020(pension, expenses, due):
+    """12 x 9% x (£7,000 - £19,390 / 12), in whole pounds: neither has to file."""
+    person = {
+        "employment_income": 84_000,
+        "private_pension_income": pension,
+        "employment_expenses": expenses,
+        "student_loan_plan": "PLAN_4",
+    }
+    assert alone([person], 2020, region="SCOTLAND")[0] == due
+
+
+@pytest.mark.parametrize(
+    "person",
+    [
+        {"employment_income": 40_000, "trade_loss": True},
+        {"employment_income": 30_000, "employment_expenses": 2_000},
+        {"employment_income": 40_000, "employment_expenses": 2_000},
+        {"employment_income": 41_000, "self_employment_income": 6_000},
+        {"self_employment_income": 60_000},
+    ],
+)
+def test_nothing_is_due_while_on_the_course(person):
+    """SI 2009/470 reg. 15(2): repayments start on the 6 April after the course.
+    Only an answer of yes says so, and only for a Plan 2 loan."""
+    person = dict(person)
+    if person.pop("trade_loss", False):
+        person["self_employment_income"] = -12_000
+    person["student_loan_plan"] = "PLAN_2"
+    course = "in_plan_2_course_period"
+    people = [
+        {**person, course: True},
+        {**person, course: False},
+        person,
+        {**person, course: True, "student_loan_payroll_deductions": 250},
+        {**person, course: True, "student_loan_plan": "PLAN_1"},
+        {**person, "student_loan_plan": "PLAN_1"},
+    ]
+    due = alone(people, 2025)
+    assert due[0] == 0
+    assert due[1] == due[2] > 0
+    # What employers took and didn't pay back.
+    assert due[3] == 250
+    assert due[4] == due[5] > 0
 
 
 def test_equal_weekly_pay():
