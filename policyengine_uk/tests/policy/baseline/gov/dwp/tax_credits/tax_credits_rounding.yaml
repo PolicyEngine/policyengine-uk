@@ -438,6 +438,51 @@
   output:
     WTC_childcare_element: [3_640.00, 3_676.40, 3_676.40]
 
+- name: Childcare of £5,300 in the year, £100 paid 53 times or charges that change
+  # The law looks at whether the weekly charge is fixed (SI 2002/2005 reg.
+  # 15(1A)). The entry is the year's total, so it can't tell the two apart.
+  # Family a pays £100 every week, and 53 of those days fall in the year. A
+  # fixed charge is the average of the last four weeks, 100: 100 x 52 = 5,200,
+  # x 70% = 3,640.00 by law. The model gives 3,712.80, which is 72.80 more.
+  # Entering 52 weeks of the charge, £5,200, gives 3,640.00, as in the test
+  # above.
+  # Family b's charges change and come to 5,300 over 52 weeks. They are added up
+  # and divided by 52: 5,300 / 52 = 101.92, up to 102. 102 x 52 = 5,304, x 70% =
+  # 3,712.80, by law and here.
+  # Both are under the limit for the year, 25 x 365 = 9,125.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a:
+        age: 35
+        weekly_hours: 16
+        working_tax_credit_reported: 1_000
+      child_a:
+        age: 5
+        childcare_expenses: 5_300
+      parent_b:
+        age: 35
+        weekly_hours: 16
+        working_tax_credit_reported: 1_000
+      child_b:
+        age: 5
+        childcare_expenses: 5_300
+    benunits:
+      family_a:
+        would_claim_uc: false
+        members: [parent_a, child_a]
+      family_b:
+        would_claim_uc: false
+        members: [parent_b, child_b]
+    households:
+      household_a:
+        members: [parent_a, child_a]
+      household_b:
+        members: [parent_b, child_b]
+  output:
+    WTC_childcare_element: [3_712.80, 3_712.80]
+
 - name: Childcare for two children, the total is rounded and not each charge
   # 2,600.10 + 2,599.90 = 5,200, or 100 a week: 3,640. Rounding each child's
   # charge would give 51 + 50 = 101.
