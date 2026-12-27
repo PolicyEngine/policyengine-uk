@@ -272,5 +272,6 @@
     firm_rateable_value: [9_000]
     firm_is_wales_post_office: [true]
   output:
-    # Only the rateable value taper: E = 6,000 / 3,000 = 2, relief 50%.
-    firm_business_rates_main_reliefs: [2_407.5]
+    # Only the rateable value taper: E = 6,000 / 3,000 = 2, relief 50%:
+    # 9,000 x 0.499 (the 2017-18 multiplier) x 50% = 2,245.5.
+    firm_business_rates_main_reliefs: [2_245.5]
