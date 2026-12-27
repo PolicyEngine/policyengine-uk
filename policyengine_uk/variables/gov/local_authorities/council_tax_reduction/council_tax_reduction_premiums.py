@@ -13,7 +13,10 @@ class council_tax_reduction_premiums(Variable):
         "qualifying child or young person in the family), anyone else the "
         "working-age schedule. Where the applicant is the benefit unit's "
         "claimant, these are the benefit unit's premiums: for a pensioner, "
-        "pension_age_benefits_premiums plus "
+        "pension_age_benefits_premiums, with the pensioner schemes' own severe "
+        "disability premium "
+        "(council_tax_reduction_pensioner_severe_disability_premium) in place "
+        "of the shared one, plus "
         "council_tax_reduction_pensioner_child_disability_premiums; otherwise "
         "working_age_benefits_premiums, with Council Tax Reduction's own "
         "severe disability, enhanced disability and carer premiums in place "
@@ -67,8 +70,16 @@ class council_tax_reduction_premiums(Variable):
             # A pensioner's premiums include the disabled child and enhanced
             # disability premiums for the family's children and young persons
             # (SI 2012/2885 Sch 1 para 6(1)(d); WSI 2013/3029 Sch 1 para
-            # 1(1)(d); SSI 2012/319 reg 20(d)).
+            # 1(1)(d); SSI 2012/319 reg 20(d)). The severe disability premium
+            # follows the pensioner schemes' hospital rules
+            # (council_tax_reduction_pensioner_severe_disability_premium).
             benunit("pension_age_benefits_premiums", period)
+            + (
+                benunit(
+                    "council_tax_reduction_pensioner_severe_disability_premium", period
+                )
+                - benunit("pension_age_severe_disability_premium", period)
+            )
             + benunit(
                 "council_tax_reduction_pensioner_child_disability_premiums", period
             ),
