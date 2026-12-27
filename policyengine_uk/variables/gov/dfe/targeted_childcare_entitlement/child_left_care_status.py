@@ -3,8 +3,14 @@ from policyengine_uk.model_api import *
 
 class ChildLeftCareStatus(Enum):
     UNKNOWN = "Not supplied"
-    YES = "Looked after now, or left care through a qualifying order"
-    NO = "Neither looked after now nor left care through a qualifying order"
+    YES = (
+        "Looked after by an authority in England or Wales now, "
+        "or left its care through a qualifying order"
+    )
+    NO = (
+        "Neither looked after by an authority in England or Wales now "
+        "nor left its care through a qualifying order"
+    )
 
 
 class child_left_care_status(Variable):
@@ -12,7 +18,7 @@ class child_left_care_status(Variable):
     possible_values = ChildLeftCareStatus
     default_value = ChildLeftCareStatus.UNKNOWN
     entity = Person
-    label = "Child is or was looked after by a local authority"
+    label = "Child is or was looked after by a local authority in England or Wales"
     documentation = (
         "For targeted childcare in England. Enter YES if a local authority in "
         "England or Wales looks after the child now, which includes a child it "
