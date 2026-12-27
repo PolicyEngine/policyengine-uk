@@ -1,0 +1,10 @@
+description: Yearly increase in the bill after reliefs that the 2026 Supporting Small Business scheme in England always allows; the transitional relief cap applies instead where it is larger.
+values:
+  2026-04-01: 800
+metadata:
+  label: England 2026 Supporting Small Business cash cap
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: MHCLG, 2026 Supporting Small Business Relief, local authority guidance, para 10
+      href: https://www.gov.uk/government/publications/business-rates-relief-2026-supporting-small-business-relief-local-authority-guidance/business-rates-relief-2026-supporting-small-business-relief-local-authority-guidance

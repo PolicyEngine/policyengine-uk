@@ -1,0 +1,18 @@
+description: Share of the bill increase at the 2026 revaluation that is taken off the bill in Wales.
+values:
+  2026-04-01:
+    value: 0.67
+    metadata:
+      reference:
+        - title: The Non-Domestic Rating (Chargeable Amounts) (Wales) Regulations 2025 (WSI 2025/1371), reg 10
+          href: https://www.legislation.gov.uk/wsi/2025/1371/regulation/10/made
+  2027-04-01:
+    value: 0.34
+    metadata:
+      reference:
+        - title: The Non-Domestic Rating (Chargeable Amounts) (Wales) Regulations 2025 (WSI 2025/1371), reg 11
+          href: https://www.legislation.gov.uk/wsi/2025/1371/regulation/11/made
+metadata:
+  label: Wales 2026 transitional relief share
+  unit: /1
+  period: year

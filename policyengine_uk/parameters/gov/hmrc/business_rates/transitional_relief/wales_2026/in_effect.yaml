@@ -1,0 +1,14 @@
+description: Whether the Wales transitional relief scheme for the 2026 revaluation is in effect.
+values:
+  0000-01-01: false
+  2026-04-01: true
+  2028-04-01: false
+metadata:
+  label: Wales 2026 transitional relief in effect
+  unit: bool
+  period: year
+  reference:
+    - title: The Non-Domestic Rating (Chargeable Amounts) (Wales) Regulations 2025 (WSI 2025/1371), reg 1
+      href: https://www.legislation.gov.uk/wsi/2025/1371/regulation/1/made
+    - title: The Non-Domestic Rating (Chargeable Amounts) (Wales) Regulations 2025 (WSI 2025/1371), reg 12
+      href: https://www.legislation.gov.uk/wsi/2025/1371/regulation/12/made

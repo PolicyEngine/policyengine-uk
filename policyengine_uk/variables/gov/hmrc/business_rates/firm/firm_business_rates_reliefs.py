@@ -1,5 +1,13 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.entities import Firm
+from policyengine_uk.utils.firm_business_rates import (
+    bills_before_other_reliefs,
+    characteristics,
+    property_values,
+    scotland_small_business_share,
+    total_over_properties,
+    wales_small_business_share,
+)
 
 
 class firm_business_rates_reliefs(Variable):
@@ -7,20 +15,24 @@ class firm_business_rates_reliefs(Variable):
     entity = Firm
     label = "Business rates reliefs of the firm"
     documentation = (
-        "Total business rates reliefs and exemptions of the firm. "
+        "Total business rates reliefs and exemptions of the firm, with "
+        "transitional relief (firm_transitional_relief) and the small "
+        "business schemes that go with it "
+        "(firm_supporting_small_business_relief) where an earlier rateable "
+        "value is given. "
         "England: empty property, charitable, small business, retail "
         "hospitality and leisure, and pubs and live music venues reliefs; "
-        "transitional relief, Supporting Small Business relief, rural rate "
-        "relief, improvement relief and local discretionary reliefs are not "
+        "rural rate relief, improvement relief and local discretionary reliefs are not "
         "modelled. "
         "Wales: mandatory charitable relief (80%) and small business rates "
         "relief, 100% at or below £6,000 tapering to 0% at £12,000, for an "
-        "occupied property of a firm with at most two properties. The limit "
-        "is per local authority, and the law relieves two of the ratepayer's "
-        "properties there at their own rateable values (WSI 2017/1229 arts "
-        "11 and 12). The firm has one aggregate rateable value, so relief "
-        "can be understated for a firm with two properties, and one with "
-        "three or more gets none. Where both apply "
+        "occupied property. The law relieves at most two of the ratepayer's "
+        "properties in each local authority, each at its own rateable value, "
+        "those with the highest notional value (WSI 2017/1229 arts 11 and "
+        "12). This needs firm_largest_property_rateable_value and "
+        "firm_n_local_authorities. Without them the firm's total is treated "
+        "as one property, so relief can be understated for a firm with two "
+        "properties, and one with three or more gets none. Where both apply "
         "the charity calculation is used (LGFA 1988 Schedule 4ZA para 9; "
         "s.43(8B) before April 2024), so a charity gets 80% even where SBRR "
         "would give more. Not modelled in Wales: the childcare and post "
@@ -28,20 +40,22 @@ class firm_business_rates_reliefs(Variable):
         "parking, sewage works, electronic communications apparatus, cash "
         "machines, beach huts, council, police or Crown property and that "
         "of not-for-profit bodies and clubs), which get relief here, the independent school exclusion from charitable "
-        "relief, discretionary top-ups, empty property relief, retail and "
-        "hospitality reliefs and transitional relief. "
+        "relief, discretionary top-ups, empty property relief, and retail "
+        "and hospitality reliefs. "
         "Scotland: mandatory charitable relief (80%) and Small Business Bonus "
-        "Scheme single-entry relief, 100% at or below £12,000, tapering to "
-        "25% at £15,000 and to 0% at £20,000, for an occupied property of a "
-        "firm with one property. SBBS is reduced by any charitable relief, "
+        "Scheme relief. For a firm with one property, 100% at or below £12,000, tapering to "
+        "25% at £15,000 and to 0% at £20,000, for an occupied property. For "
+        "several properties, 100% if they total £12,000 or less, and up to a "
+        "total of £35,000, 25% on each property up to £15,000, tapering to "
+        "0% at £20,000; this needs firm_largest_property_rateable_value, and "
+        "without it there is none. SBBS is reduced by any charitable relief, "
         "but not below nil (levying regulations, regulation 3(4)), so a "
-        "charity gets the larger of the two. Not modelled in Scotland: SBBS "
-        "for several properties (cumulative rateable value up to £35,000), "
-        "its excluded uses (advertising, betting, parking, payday lending "
+        "charity gets the larger of the two. Not modelled in Scotland: the "
+        "excluded uses of SBBS (advertising, betting, parking, payday lending "
         "and, from 2026-27, unlicensed short-term lets and most deer forests "
         "and shootings), the independent school exclusion from "
-        "charitable relief, discretionary top-ups, empty property, retail "
-        "hospitality and leisure, and transitional reliefs. "
+        "charitable relief, discretionary top-ups, and empty property and "
+        "retail, hospitality and leisure reliefs. "
         "Northern Ireland, from 2023-24: a charity's occupied property is "
         "exempt (Rates (NI) Order 1977 Art 41); small business rate relief "
         "is 50% at a net annual value up to £2,000, 25% up to £5,000 and "
@@ -50,7 +64,9 @@ class firm_business_rates_reliefs(Variable):
         "2010/4 reg 3; SR 2026/45); and unoccupied property is charged half "
         "the bill after its first three months empty, and nothing below "
         "£2,000 or for industrial property (Sch 8A; SR 2011/36). The bands "
-        "are applied to the firm's aggregate value. Not modelled in "
+        "are applied to each property where "
+        "firm_largest_property_rateable_value is given, and to the firm's "
+        "total otherwise. Not modelled in "
         "Northern Ireland: industrial and freight derating, sport and "
         "recreation relief, the post office bands and other exclusions "
         "from small business relief, hardship relief, Back in Business, "
@@ -75,11 +91,13 @@ class firm_business_rates_reliefs(Variable):
     ]
 
     def formula(firm, period, parameters):
-        br = parameters(period).gov.hmrc.business_rates
-        region = firm("firm_region", period)
-        regions = region.possible_values
-        is_wales = region == regions.WALES
-        is_scotland = region == regions.SCOTLAND
+        rates = parameters(period).gov.hmrc.business_rates
+        facts = characteristics(firm, period)
+        values = property_values(firm, period, facts)
+        bills = bills_before_other_reliefs(firm, period, parameters)
+        transitional = firm("firm_transitional_relief", period)
+        supporting = firm("firm_supporting_small_business_relief", period)
+        charitable = firm("firm_charitable_rate_relief", period)
 
         england = add(
             firm,
@@ -93,82 +111,63 @@ class firm_business_rates_reliefs(Variable):
             ],
         )
 
-        gross = firm("firm_gross_business_rates", period)
-        rateable_value = firm("firm_rateable_value", period)
-        n_properties = firm("firm_n_properties", period)
-        occupied = firm("firm_property_occupied", period)
+        # Where charitable relief and SBRR both apply in Wales, the chargeable
+        # amount follows the charity calculation (Sch 4ZA para 9; s.43(8B)).
+        wales_sbrr = total_over_properties(
+            facts, bills * wales_small_business_share(rates, facts, values)
+        )
+        wales = where(facts.charity, charitable, wales_sbrr)
 
-        # Wales small business rates relief
-        w = br.wales.small_business
-        wales_share = clip(
-            (w.taper_end_threshold - rateable_value)
-            / (w.taper_end_threshold - w.full_relief_threshold),
-            0,
-            1,
-        )
-        wales_eligible = occupied & (n_properties <= w.max_properties)
-        wales_sbrr = where(wales_eligible, gross * wales_share, 0)
-        # Where charitable relief and SBRR both apply, the chargeable amount
-        # follows the charity calculation (Sch 4ZA para 9; s.43(8B)).
-        charitable = firm("firm_charitable_rate_relief", period)
-        is_charity = firm("firm_is_charity", period)
-        wales = where(is_charity, charitable, wales_sbrr)
-
-        # Scotland Small Business Bonus Scheme, single entry
-        s = br.scotland.small_business_bonus
-        upper_share = s.middle_relief_rate + (1 - s.middle_relief_rate) * clip(
-            (s.middle_threshold - rateable_value)
-            / (s.middle_threshold - s.full_relief_threshold),
-            0,
-            1,
-        )
-        lower_share = s.middle_relief_rate * clip(
-            (s.taper_end_threshold - rateable_value)
-            / (s.taper_end_threshold - s.middle_threshold),
-            0,
-            1,
-        )
-        scotland_share = where(
-            rateable_value <= s.middle_threshold, upper_share, lower_share
-        )
-        scotland_eligible = occupied & (n_properties == 1)
-        scotland_sbbs = where(scotland_eligible, gross * scotland_share, 0)
         # SBBS is reduced by charitable relief but not below nil, so the
-        # total is the larger of the two (levying regulations reg 3(4)).
-        scotland = max_(scotland_sbbs, charitable)
+        # total is the larger of the two (levying regulations reg 3(4)), on
+        # each property.
+        scotland_sbbs = bills * scotland_small_business_share(
+            rates, facts, values, firm("firm_rateable_value", period)
+        )
+        scotland_charitable = where(
+            facts.charity & facts.occupied, bills * rates.reliefs.charity.rate, 0
+        )
+        scotland = where(
+            facts.by_property,
+            total_over_properties(facts, max_(scotland_sbbs, scotland_charitable)),
+            max_(scotland_sbbs[0], charitable),
+        )
 
         # Northern Ireland
-        ni = parameters(period).gov.hmrc.business_rates.northern_ireland
-        is_ni = firm("firm_rates_in_northern_ireland", period)
+        ni = rates.northern_ireland
         if ni.modelled:
-            industrial = firm("firm_is_industrial_property", period)
             sb = ni.small_business
-            sbrr_rate = sb.relief_rate.calc(rateable_value, right=True)
+            sbrr_rate = sb.relief_rate.calc(values.flatten(), right=True).reshape(
+                values.shape
+            )
             sbrr_eligible = (
                 sb.in_effect
-                & occupied
-                & ~industrial
-                & (n_properties <= sb.max_properties)
+                & facts.occupied
+                & ~facts.industrial
+                & (facts.n_properties <= sb.max_properties)
             )
-            sbrr = where(sbrr_eligible, gross * sbrr_rate, 0)
-            occupied_relief = where(is_charity, gross, sbrr)
+            sbrr = where(sbrr_eligible, bills * sbrr_rate, 0)
+            occupied_relief = where(facts.charity, bills, sbrr)
             u = ni.unoccupied
             free_months_this_year = clip(
                 u.free_months - firm("firm_months_empty", period), 0, MONTHS_IN_YEAR
             )
             charged = (
-                gross
+                bills
                 * u.rate
                 * (MONTHS_IN_YEAR - free_months_this_year)
                 / MONTHS_IN_YEAR
             )
-            exempt = industrial | (rateable_value < u.exempt_nav_threshold)
-            unoccupied_relief = where(exempt, gross, gross - charged)
-            northern_ireland = where(occupied, occupied_relief, unoccupied_relief)
+            exempt = facts.industrial | (values < u.exempt_nav_threshold)
+            unoccupied_relief = where(exempt, bills, bills - charged)
+            northern_ireland = total_over_properties(
+                facts, where(facts.occupied, occupied_relief, unoccupied_relief)
+            )
         else:
             northern_ireland = 0
-        return select(
-            [is_wales, is_scotland, is_ni],
+        other_reliefs = select(
+            [facts.wales, facts.scotland, facts.northern_ireland],
             [wales, scotland, northern_ireland],
             default=england,
         )
+        return other_reliefs + transitional + supporting

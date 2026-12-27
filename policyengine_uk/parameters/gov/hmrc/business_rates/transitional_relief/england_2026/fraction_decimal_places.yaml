@@ -1,0 +1,15 @@
+description: Decimal places to which the inflation fractions of the England 2026 scheme are worked out.
+# The regulations say "calculated to three decimal places only", without
+# saying round or truncate. The model rounds to nearest, as it does for small
+# business rate relief.
+values:
+  2026-04-01: 3
+metadata:
+  label: England 2026 transitional relief fraction decimal places
+  unit: int
+  period: year
+  reference:
+    - title: The Non-Domestic Rating (Chargeable Amounts) (England) Regulations 2026 (SI 2026/81), reg 10
+      href: https://www.legislation.gov.uk/uksi/2026/81/regulation/10
+    - title: The Non-Domestic Rating (Chargeable Amounts) (England) Regulations 2026 (SI 2026/81), reg 7
+      href: https://www.legislation.gov.uk/uksi/2026/81/regulation/7

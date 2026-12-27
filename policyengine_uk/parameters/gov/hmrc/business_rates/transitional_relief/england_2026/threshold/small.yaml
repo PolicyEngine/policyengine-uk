@@ -1,0 +1,10 @@
+description: Properties outside London with a rateable value on 1 April 2026 at or below this amount are small for the England 2026 scheme.
+values:
+  2026-04-01: 20_000
+metadata:
+  label: England 2026 transitional relief small property threshold
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: The Non-Domestic Rating (Chargeable Amounts) (England) Regulations 2026 (SI 2026/81), reg 10
+      href: https://www.legislation.gov.uk/uksi/2026/81/regulation/10

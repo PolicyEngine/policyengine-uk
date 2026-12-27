@@ -7,7 +7,7 @@ class firm_charitable_rate_relief(Variable):
     entity = Firm
     label = "Mandatory charitable rate relief of the firm"
     documentation = (
-        "80% of gross business rates for an occupied property of a charity in "
+        "80% of business rates, after any transitional cap, for an occupied property of a charity in "
         "England, Wales or Scotland: the ratepayer pays one fifth of the bill "
         "(LGFA 1988 Schedule 4ZA para 2 in England and Wales, s.43(5)-(6) "
         "before April 2024; Local Government (Financial Provisions etc.) "
@@ -29,10 +29,10 @@ class firm_charitable_rate_relief(Variable):
 
     def formula(firm, period, parameters):
         p = parameters(period).gov.hmrc.business_rates.reliefs.charity
-        gross = firm("firm_gross_business_rates", period)
+        bill = firm("firm_business_rates_before_other_reliefs", period)
         is_charity = firm("firm_is_charity", period)
         region = firm("firm_region", period)
         regions = region.possible_values
         in_england = firm("firm_rates_in_england", period)
         modelled = in_england | (region == regions.WALES) | (region == regions.SCOTLAND)
-        return where(is_charity & modelled, gross * p.rate, 0)
+        return where(is_charity & modelled, bill * p.rate, 0)

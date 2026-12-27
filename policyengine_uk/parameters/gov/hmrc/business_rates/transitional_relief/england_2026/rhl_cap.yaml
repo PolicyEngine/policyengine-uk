@@ -1,0 +1,18 @@
+description: Upper limit on the yearly increase cap, before inflation, for occupied retail, hospitality and leisure property under the England 2026 scheme.
+values:
+  2026-04-01:
+    value: .inf
+    metadata:
+      reference:
+        - title: The Non-Domestic Rating (Chargeable Amounts) (England) Regulations 2026 (SI 2026/81), reg 10
+          href: https://www.legislation.gov.uk/uksi/2026/81/regulation/10
+  2027-04-01:
+    value: 0
+    metadata:
+      reference:
+        - title: MHCLG, Business Rates Information Letter 8/2026, annex para 3(c) (announced, not yet law)
+          href: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+metadata:
+  label: England 2026 transitional relief retail, hospitality and leisure cap
+  unit: /1
+  period: year

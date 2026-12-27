@@ -1,0 +1,12 @@
+description: Largest yearly increase, before inflation, in the bill before other reliefs of small properties (rateable value up to £20,000, or £28,000 in London) under the England 2023 scheme.
+values:
+  2023-04-01: 0.05
+  2024-04-01: 0.1
+  2025-04-01: 0.25
+metadata:
+  label: England 2023 transitional relief cap, small properties
+  unit: /1
+  period: year
+  reference:
+    - title: The Non-Domestic Rating (Chargeable Amounts) (England) Regulations 2022 (SI 2022/1403), reg 10
+      href: https://www.legislation.gov.uk/uksi/2022/1403/regulation/10
