@@ -49,7 +49,8 @@ def splits(pence, count=40):
         yield first, second, pence - first - second
 
 
-INCOMES = ("employment_income", "private_pension_income", "savings_interest_income")
+# A student's own pay doesn't count (Sch. 4 para. 4(1)(a)).
+INCOMES = ("private_pension_income", "savings_interest_income")
 STUDENT = {"age": 65, "maintenance_loan_in_higher_education": True}
 
 
@@ -111,7 +112,7 @@ def test_incomes_that_add_up_to_a_step():
     for pence, loan in ((4_385_727, 50), (4_385_728, 0)):
         for first, second, third in splits(pence):
             amounts = [first / 100, second / 100, third / 100]
-            student = {**STUDENT, **dict(zip(INCOMES, amounts[:2]))}
+            student = {**STUDENT, **dict(zip(INCOMES, amounts))}
             partner = {"age": 62, "private_pension_income": amounts[2]}
             families.append(([student, partner], {}, {}))
             expected.append(loan)
@@ -123,8 +124,12 @@ def test_incomes_that_add_up_to_a_step():
 def test_a_loss_the_nations_and_age():
     pension = {"private_pension_income": 40_000}
     families = [
-        # Pay of £45,000 less a £5,000 loss is £40,000.
-        ([{**STUDENT, "employment_income": 45_000, "trading_loss": 5_000}], {}, {}),
+        # A pension of £45,000 less a £5,000 loss is £40,000.
+        (
+            [{**STUDENT, "private_pension_income": 45_000, "trading_loss": 5_000}],
+            {},
+            {},
+        ),
         ([{**STUDENT, **pension}], {}, {"region": "WALES"}),
         ([{**STUDENT, **pension}], {}, {"region": "SCOTLAND"}),
         ([{**STUDENT, **pension}], {}, {"region": "NORTHERN_IRELAND"}),
