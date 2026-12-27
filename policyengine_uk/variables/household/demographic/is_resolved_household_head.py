@@ -1,4 +1,14 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
+
+
+def stated_household_head(person, period):
+    """The household head where the input flags one, and nobody where the head
+    is only the eldest member."""
+    flagged = person("is_household_head", period)
+    if not is_supplied_input(person, "is_household_head", period, flagged):
+        return np.zeros(person.count, dtype=bool)
+    return flagged & person("is_resolved_household_head", period)
 
 
 class is_resolved_household_head(Variable):
