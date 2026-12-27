@@ -10,6 +10,7 @@ class firm_output_vat(Variable):
     )
     entity = Firm
     definition_period = YEAR
+    current_law_read = True
     value_type = float
     unit = GBP
     reference = "https://www.legislation.gov.uk/ukpga/1994/23/section/2"

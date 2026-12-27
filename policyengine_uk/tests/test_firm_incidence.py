@@ -599,6 +599,8 @@ VAT_THRESHOLD_REFORM = {
 def test_vat_at_baseline_rates_matches_firm_vat_without_a_reform():
     """With no reform, each firm's VAT under reform rules at baseline rates
     is its firm_vat exactly."""
+    from policyengine_core.periods import period
+
     from policyengine_uk.variables.contrib.policyengine.firm.firm_tax_change_total import (
         _vat_under_reform_rules_at_baseline_rates,
     )
@@ -608,7 +610,9 @@ def test_vat_at_baseline_rates_matches_firm_vat_without_a_reform():
         [300_000, 14_000, 17_280], abs=0.01
     )
     firms = simulation.populations["firm"]
-    per_firm = _vat_under_reform_rules_at_baseline_rates(firms, firms, YEAR)
+    per_firm = _vat_under_reform_rules_at_baseline_rates(
+        firms, period(YEAR), simulation.tax_benefit_system.parameters
+    )
     assert per_firm.tolist() == firms("firm_vat", YEAR).tolist()
     assert (per_firm * FIRM_WEIGHTS).sum() == pytest.approx(1_788_080, abs=0.1)
 

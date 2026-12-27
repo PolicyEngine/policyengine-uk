@@ -802,6 +802,14 @@ until = "The function reads parameters.current_law(period), once core has it (ht
 
 [[include.exception]]
 rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/contrib/policyengine/firm/firm_tax_incidence.py"
+function = "_check_one_lever"
+finding = "simulation.current_law_system.parameters(period)"
+reason = "Core has no parameters.current_law(period) yet."
+until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
 path = "policyengine_uk/variables/gov/hmrc/baseline_vat.py"
 function = "baseline_vat.formula"
 finding = "parameters(period).baseline"

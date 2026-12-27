@@ -19,6 +19,7 @@ class soft_drinks_industry_levy(Variable):
         "dilution."
     )
     definition_period = YEAR
+    current_law_read = True
     unit = GBP
     reference = [
         dict(

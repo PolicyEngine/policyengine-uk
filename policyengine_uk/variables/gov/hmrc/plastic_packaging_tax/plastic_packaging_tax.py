@@ -19,6 +19,7 @@ class plastic_packaging_tax(Variable):
         "converted packaging, and the mass balance approach."
     )
     definition_period = YEAR
+    current_law_read = True
     unit = GBP
     reference = [
         dict(

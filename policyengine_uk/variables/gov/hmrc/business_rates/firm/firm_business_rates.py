@@ -15,6 +15,7 @@ class firm_business_rates(Variable):
         "is set, and gives 0 otherwise."
     )
     definition_period = YEAR
+    current_law_read = True
     unit = GBP
     reference = "https://www.legislation.gov.uk/ukpga/1988/41/schedule/4ZA"
 

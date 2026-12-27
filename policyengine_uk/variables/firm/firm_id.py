@@ -7,4 +7,5 @@ class firm_id(Variable):
     label = "Firm ID"
     documentation = "Identifier of the firm. Unique within a dataset or situation."
     definition_period = YEAR
+    current_law_read = True
     hidden_input = True

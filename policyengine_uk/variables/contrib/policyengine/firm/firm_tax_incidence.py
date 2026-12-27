@@ -43,22 +43,16 @@ def _firm_total_changed(simulation, variables, period) -> bool:
     firms = _firms(simulation)
     if firms is None:
         return False
-    baseline_firms = _firms(simulation.baseline)
-    return any(
-        _weighted_change(firms, baseline_firms, variable, period) != 0
-        for variable in variables
-    )
+    return any(_weighted_change(firms, variable, period) != 0 for variable in variables)
 
 
-def _consumer_terms_changed(simulation, period) -> bool:
+def _consumer_terms_changed(simulation, period, parameters) -> bool:
     """Whether the reform changes a firm-side tax that is passed to
     consumers: VAT through its rules (registration, the flat rate scheme,
     partial exemption) at baseline rates, as firm_tax_change_total counts
     it, or the soft drinks industry levy or plastic packaging tax."""
     firms = _firms(simulation)
-    if firms is not None and _vat_rule_change(
-        firms, _firms(simulation.baseline), period
-    ):
+    if firms is not None and _vat_rule_change(firms, period, parameters):
         return True
     return _firm_total_changed(
         simulation,
@@ -67,14 +61,14 @@ def _consumer_terms_changed(simulation, period) -> bool:
     )
 
 
-def _check_one_lever(simulation, p, period) -> None:
+def _check_one_lever(simulation, period, parameters) -> None:
     """Raise if a reform moves a firm-side tax through both its firm rules
     and the household lever that shares the same allocation key, which
     would count the change twice once firm_tax_incidence is a term of
     household tax."""
-    baseline = simulation.baseline
-    reform_p = simulation.tax_benefit_system.get_parameters_at_instant(period)
-    baseline_p = baseline.tax_benefit_system.get_parameters_at_instant(period)
+    reform_p = parameters(period)
+    baseline_p = simulation.current_law_system.parameters(period)
+    p = reform_p.gov.contrib.policyengine.firm_incidence
     budget = reform_p.gov.contrib.policyengine.budget
     baseline_budget = baseline_p.gov.contrib.policyengine.budget
     if (
@@ -95,7 +89,7 @@ def _check_one_lever(simulation, p, period) -> None:
         p.consumer > 0
         and budget.consumer_incident_tax_change
         != baseline_budget.consumer_incident_tax_change
-        and _consumer_terms_changed(simulation, period)
+        and _consumer_terms_changed(simulation, period, parameters)
     ):
         raise ValueError(
             "The reform sets gov.contrib.policyengine.budget."
@@ -153,7 +147,7 @@ class firm_tax_incidence(Variable):
         total = household("firm_tax_change_total", period)
         if not np.any(total):
             return np.zeros(household.count)
-        _check_one_lever(household.simulation, p, period)
+        _check_one_lever(household.simulation, period, parameters)
         capital = household("shareholding", period)
         consumer = household("consumption_shareholding", period)
         employment_income = household.sum(

@@ -12,14 +12,12 @@ def _firms(simulation):
     return firms
 
 
-def _baseline_rows(firms, baseline_firms) -> np.ndarray:
-    """For each of the reform's firms, the row that holds the same firm in
-    the baseline, matched by firm id. The two simulations may give their
+def _baseline_rows(firms, period) -> np.ndarray:
+    """For each of the reform's firms, the row that holds the same firm under
+    current law, matched by firm id. The two simulations may give their
     firms in different orders, but must give the same firms, each once."""
-    ids = pd.Index(np.asarray(firms.ids))
-    baseline_ids = pd.Index(
-        [] if baseline_firms is None else np.asarray(baseline_firms.ids)
-    )
+    ids = pd.Index(np.asarray(firms("firm_id", period)))
+    baseline_ids = pd.Index(np.asarray(firms.current_law("firm_id", period)))
     if len(ids) != len(baseline_ids):
         raise ValueError(
             "The baseline holds a different number of firms from the "
@@ -41,28 +39,31 @@ def _baseline_rows(firms, baseline_firms) -> np.ndarray:
     return rows
 
 
-def _weighted(firms, values, period) -> np.ndarray:
-    """``values`` times each firm's weight in double precision: model values
-    are single precision, in which a national total of billions of pounds
-    loses changes of thousands."""
-    return np.asarray(values).astype(float) * np.asarray(
-        firms("firm_weight", period)
-    ).astype(float)
+def _weighted_difference(firms, values, baseline_values, period) -> float:
+    """The weighted total of ``values`` less that of ``baseline_values``, the
+    same firms' values under current law, in that simulation's order. In
+    double precision: model values are single precision, in which a national
+    total of billions of pounds loses changes of thousands. Each firm is
+    differenced before summing, so firms that do not change contribute
+    exactly 0."""
+
+    def weighted(amounts, weights):
+        return np.asarray(amounts).astype(float) * np.asarray(weights).astype(float)
+
+    reform = weighted(values, firms("firm_weight", period))
+    baseline = weighted(baseline_values, firms.current_law("firm_weight", period))
+    return float((reform - baseline[_baseline_rows(firms, period)]).sum())
 
 
-def _weighted_change(firms, baseline_firms, variable: str, period) -> float:
+def _weighted_change(firms, variable: str, period) -> float:
     """The change in the weighted total of ``variable``, reform less
-    baseline. Each firm is differenced before summing, so firms that do not
-    change contribute exactly 0."""
-    rows = _baseline_rows(firms, baseline_firms)
-    reform = _weighted(firms, firms(variable, period), period)
-    baseline = _weighted(baseline_firms, baseline_firms(variable, period), period)
-    return float((reform - baseline[rows]).sum())
+    baseline."""
+    return _weighted_difference(
+        firms, firms(variable, period), firms.current_law(variable, period), period
+    )
 
 
-def _vat_under_reform_rules_at_baseline_rates(
-    firms, baseline_firms, period
-) -> np.ndarray:
+def _vat_under_reform_rules_at_baseline_rates(firms, period, parameters) -> np.ndarray:
     """Each firm's VAT under the reform's rules (registration, the flat rate
     scheme and partial exemption) with the VAT rates held at baseline, in the
     reform's order of firms. Only firm_output_vat reads the rates, and
@@ -71,29 +72,27 @@ def _vat_under_reform_rules_at_baseline_rates(
     flat rate scheme's leaving limit is tested on that turnover too. This
     repeats the two top-level choices in firm_vat and
     firm_vat_liability_if_registered; keep them in step."""
-    rows = _baseline_rows(firms, baseline_firms)
+    rows = _baseline_rows(firms, period)
     registered = firms("firm_vat_registered", period)
-    flat_rate_turnover = baseline_firms("firm_flat_rate_turnover", period)[rows]
+    flat_rate_turnover = firms.current_law("firm_flat_rate_turnover", period)[rows]
     uses_flat_rate = firms(
         "firm_uses_flat_rate_scheme", period
-    ) & flat_rate_scheme_eligible_at(firms, period, flat_rate_turnover)
+    ) & flat_rate_scheme_eligible_at(firms, period, parameters, flat_rate_turnover)
     flat_rate = firms("firm_flat_rate_percentage", period) * flat_rate_turnover
-    normal = baseline_firms("firm_output_vat", period)[rows] - firms(
+    normal = firms.current_law("firm_output_vat", period)[rows] - firms(
         "firm_recoverable_input_vat", period
     )
     return where(registered, where(uses_flat_rate, flat_rate, normal), 0)
 
 
-def _vat_rule_change(firms, baseline_firms, period) -> float:
+def _vat_rule_change(firms, period, parameters) -> float:
     """The change in weighted firm VAT from VAT rules other than the rates."""
-    rows = _baseline_rows(firms, baseline_firms)
-    reform = _weighted(
+    return _weighted_difference(
         firms,
-        _vat_under_reform_rules_at_baseline_rates(firms, baseline_firms, period),
+        _vat_under_reform_rules_at_baseline_rates(firms, period, parameters),
+        firms.current_law("firm_vat", period),
         period,
     )
-    baseline = _weighted(baseline_firms, baseline_firms("firm_vat", period), period)
-    return float((reform - baseline[rows]).sum())
 
 
 class firm_tax_change_total(Variable):
@@ -134,16 +133,14 @@ class firm_tax_change_total(Variable):
     def formula(household, period, parameters):
         simulation = household.simulation
         zero = np.zeros(household.count)
-        baseline = simulation.baseline
-        if baseline is None or not built_from_data(simulation):
+        if not simulation.compares_with_current_law or not built_from_data(simulation):
             return zero
         firms = _firms(simulation)
         if firms is None:
             return zero
-        baseline_firms = _firms(baseline)
         change = (
-            _weighted_change(firms, baseline_firms, "firm_only_tax", period)
-            - _weighted_change(firms, baseline_firms, "employment_allowance", period)
-            + _vat_rule_change(firms, baseline_firms, period)
+            _weighted_change(firms, "firm_only_tax", period)
+            - _weighted_change(firms, "employment_allowance", period)
+            + _vat_rule_change(firms, period, parameters)
         )
         return zero + change

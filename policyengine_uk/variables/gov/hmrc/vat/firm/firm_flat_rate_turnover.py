@@ -11,6 +11,7 @@ class firm_flat_rate_turnover(Variable):
     )
     entity = Firm
     definition_period = YEAR
+    current_law_read = True
     value_type = float
     unit = GBP
     reference = "https://www.gov.uk/guidance/flat-rate-scheme-for-small-businesses-vat-notice-733--2"

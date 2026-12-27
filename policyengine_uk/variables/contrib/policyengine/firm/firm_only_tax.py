@@ -29,6 +29,7 @@ class firm_only_tax(Variable):
     )
     entity = Firm
     definition_period = YEAR
+    current_law_read = True
     value_type = float
     unit = GBP
     adds = [

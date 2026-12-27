@@ -11,6 +11,7 @@ class employment_allowance(Variable):
         "Class 1 liabilities."
     )
     definition_period = YEAR
+    current_law_read = True
     unit = GBP
     defined_for = "employment_allowance_eligible"
     reference = [
