@@ -73,20 +73,17 @@ def received(person, payment, period):
     if np.any(entered != 0) and not is_supplied_input(person, payment, period, entered):
         from policyengine_uk.utils.state_pension import split_amount_rows
 
-        observed = np.zeros(person.count, dtype=bool)
+        # Every kind of week has to be entered. One alone doesn't say how many of
+        # the other are due, so the earlier amount stays until both are there.
+        all_entered = np.ones(person.count, dtype=bool)
         positive_weeks = np.zeros(person.count, dtype=bool)
         for name in WEEKS[payment]:
             weeks = person(name, period)
             if is_supplied_input(person, name, period, weeks):
-                entered_weeks = split_amount_rows(person, name, period, weeks)
+                all_entered &= split_amount_rows(person, name, period, weeks)
             else:
-                entered_weeks = weeks != 0
-            observed |= entered_weeks
+                all_entered &= weeks != 0
             positive_weeks |= weeks > 0
-        # The last kind of week ends the leave. A zero for the first six weeks
-        # alone doesn't say how many later weeks there are, so the earlier
-        # amount stays.
-        no_leave = entered_weeks & ~positive_weeks
 
         # Complete facts can establish zero pay below the earnings limit.
         complete = (
@@ -97,8 +94,7 @@ def received(person, payment, period):
         )
         if payment == "statutory_maternity_pay":
             complete &= person("maternity_allowance", period) <= 0
-        gives_way = no_leave | (observed & positive_weeks & complete)
-        entered = np.where(gives_way, 0, entered)
+        entered = np.where(all_entered & (~positive_weeks | complete), 0, entered)
     return np.where(entered != 0, entered, calculated)
 
 
