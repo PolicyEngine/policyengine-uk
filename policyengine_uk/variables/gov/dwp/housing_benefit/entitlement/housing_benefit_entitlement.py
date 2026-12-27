@@ -5,6 +5,7 @@ from policyengine_uk.utils.single_precision import (
     exact_weekly_pence,
 )
 from policyengine_uk.utils.social_rent import rent_after_size_criteria
+from policyengine_uk.utils.supplied_inputs import stored_as_input
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing_benefit_applicable_income import (
     hb_income_before_deductions,
     housing_benefit_applicable_income,
@@ -22,6 +23,47 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_eligible_
 )
 
 
+def _applicable_amount_too_low(benunit, period):
+    """Whether the applicable amount leaves out something the law gives this
+    family (SI 2006/213 Sch 3): the children's amounts (para 2, #2825), an ESA
+    component (paras 23 and 24, #3742), or the disability premium for an award or
+    blindness entered without the disability indicator (para 13, #3429)."""
+    person = benunit.members
+    claimant = person("is_claimant_or_partner", period)
+    has_premium = benunit("disability_premium", period) > 0
+    # Para 13(9): no disability premium with limited capability for work.
+    limited_capability = benunit(
+        "housing_benefit_claimant_has_limited_capability_for_work", period
+    )
+    too_low = benunit.any(
+        person("is_child_or_young_person_for_housing_benefit", period)
+    ) | benunit.any(claimant & person("esa_includes_support_component", period))
+    # Claims from before 3 April 2017 have the work-related activity component,
+    # and contributory ESA in that group lasts a year. The component is smaller
+    # than a disability premium that the model gives in its place.
+    if period.start.year <= 2017:
+        too_low = too_low | (
+            benunit.any(claimant & person("has_own_esa_award", period))
+            & ~(has_premium & limited_capability)
+        )
+    awards = [
+        "pip",
+        "dla",
+        "armed_forces_independence_payment",
+        "sda",
+        "incapacity_benefit",
+    ]
+    qualifies = (add(person, period, awards) > 0) | person("is_blind", period)
+    too_low = too_low | (
+        benunit.any(claimant & qualifies) & ~has_premium & ~limited_capability
+    )
+    # An amount entered for the family is taken as complete.
+    name = "housing_benefit_applicable_amount"
+    if stored_as_input(benunit, name, period):
+        too_low = too_low & ~(benunit(name, period) > 0)
+    return too_low
+
+
 def _payable_award(pence, minimum):
     """The annual award, or nothing where the weekly award, to the nearest
     penny, is below the minimum (regs 75 and 80(8))."""
@@ -36,8 +78,11 @@ class housing_benefit_entitlement(Variable):
         "The appropriate maximum Housing Benefit (the eligible rent less "
         "non-dependant deductions), with social rent reduced for spare "
         "bedrooms before deductions, less 65% of the excess of applicable "
-        "income over the applicable amount. Where the Local Housing Allowance "
-        "applies, the eligible rent is the maximum rent (LHA), which is the "
+        "income over the applicable amount. Social rent stays unreduced above "
+        "an applicable amount that omits children's amounts, an ESA component "
+        "or a disability premium the family should have. Where the Local "
+        "Housing Allowance applies, the eligible rent is the maximum rent "
+        "(LHA), which is the "
         "lower of the LHA rate and the rent, so the cap applies before the "
         "taper. When accommodation earnings disregards change within the "
         "fiscal year, calculate income floors, the Working Tax Credit "
@@ -123,13 +168,23 @@ class housing_benefit_entitlement(Variable):
         non_lha_rent = rent_after_size_criteria(
             benunit, period, parameters, rent_less_meals, social, uc=False
         )
-        eligible_rent = where(benunit("LHA_eligible", period), lha_cap, non_lha_rent)
+        lha_eligible = benunit("LHA_eligible", period)
+        eligible_rent = where(lha_eligible, lha_cap, non_lha_rent)
+        rent_before_reduction = where(
+            lha_eligible, lha_cap, max_(non_lha_rent, rent_less_meals)
+        )
         # The appropriate maximum Housing Benefit is the eligible rent less
         # non-dependant deductions (SI 2006/213 reg 70, SI 2006/214 reg 50;
         # NI regs 68 and 48).
-        maximum_housing_benefit = eligible_rent - exact_weekly_pence(
+        deductions = exact_weekly_pence(
             benunit("housing_benefit_non_dep_deductions", period)
         )
+        # Above an applicable amount that is too low, the taper already takes
+        # too much, and the spare bedroom reduction would take the award
+        # further from the law. Keep the whole rent there until the children's
+        # amounts (#2825), ESA components (#3742) and premium (#3429) are
+        # added, then delete this and _applicable_amount_too_low.
+        keeps_whole_rent = _applicable_amount_too_low(benunit, period)
         # 65% of the excess of income over the applicable amount is deducted
         # from the maximum (SSCBA 1992 s.130(3)(b), SI 2006/213 reg 71,
         # SI 2006/214 reg 51; NI: SSCB(NI)A 1992 s.129(3)(b), regs 69(b) and
@@ -142,8 +197,13 @@ class housing_benefit_entitlement(Variable):
 
         def payable_award(assessed_income):
             excess = max_(0, assessed_income - applicable_amount)
+            # Rounding to a millionth of a penny removes only 64-bit noise.
+            tapered = np.round(excess, 6) > 0
+            rent = where(
+                keeps_whole_rent & tapered, rent_before_reduction, eligible_rent
+            )
             return _payable_award(
-                maximum_housing_benefit - excess * hb.means_test.withdrawal_rate,
+                rent - deductions - excess * hb.means_test.withdrawal_rate,
                 hb.minimum_weekly_amount,
             )
 
