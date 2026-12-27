@@ -56,6 +56,12 @@ values:
       reference:
         - title: "DWP: Review of the automatic enrolment earnings trigger and qualifying earnings band for 2026/27"
           href: https://www.gov.uk/government/publications/review-of-the-automatic-enrolment-earnings-trigger-and-qualifying-earnings-band-for-202627/review-of-the-automatic-enrolment-earnings-trigger-and-qualifying-earnings-band-for-202627
+  2027-04-06:
+    value: 6_240
+    metadata:
+      reference:
+        - title: "DWP: Review of the automatic enrolment earnings trigger and qualifying earnings band for 2027 to 2028 (3 November 2026; unchanged)"
+          href: https://www.gov.uk/government/publications/review-of-the-automatic-enrolment-earnings-trigger-and-qualifying-earnings-band-for-2027-to-2028/review-of-the-automatic-enrolment-earnings-trigger-and-qualifying-earnings-band-for-2027-to-2028
 metadata:
   unit: currency-GBP
   period: year
