@@ -98,6 +98,26 @@ def test_explicit_zero_or_negative_weeks(payment, suffix):
     assert zero == negative == 0
 
 
+def test_no_first_weeks_alone_does_not_end_the_leave():
+    # £2,700 was paid last year. Zero of the first six weeks this year leaves open
+    # how many of the 33 later weeks are due, so the earlier amount stays until
+    # they are entered: 0, or 33 x £194.32.
+    prior = mother(500, first={2026: 0}, later={}, **{SMP: 2_700})
+    prior[SMP + "_qualifying_year"] = {2026: 2025}
+    people = [
+        prior,
+        {**prior, SMP + "_later_weeks": {2026: 0}},
+        {**prior, SMP + "_later_weeks": {2026: 33}},
+        {"age": 32, SMP: 2_700},
+    ]
+    blank, none, all_later, neighbour = values(
+        simulate(2025, alone(people)), SMP + "_received", 2026
+    )
+    assert blank == neighbour > 2_700
+    assert none == 0
+    assert all_later == pytest.approx(6_412.56, abs=0.01)
+
+
 class Leave(Dataset):
     def __init__(self):
         self.file_path = None

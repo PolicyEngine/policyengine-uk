@@ -78,10 +78,15 @@ def received(person, payment, period):
         for name in WEEKS[payment]:
             weeks = person(name, period)
             if is_supplied_input(person, name, period, weeks):
-                observed |= split_amount_rows(person, name, period, weeks)
+                entered_weeks = split_amount_rows(person, name, period, weeks)
             else:
-                observed |= weeks != 0
+                entered_weeks = weeks != 0
+            observed |= entered_weeks
             positive_weeks |= weeks > 0
+        # The last kind of week ends the leave. A zero for the first six weeks
+        # alone doesn't say how many later weeks there are, so the earlier
+        # amount stays.
+        no_leave = entered_weeks & ~positive_weeks
 
         # Complete facts can establish zero pay below the earnings limit.
         complete = (
@@ -92,7 +97,8 @@ def received(person, payment, period):
         )
         if payment == "statutory_maternity_pay":
             complete &= person("maternity_allowance", period) <= 0
-        entered = np.where(observed & (~positive_weeks | complete), 0, entered)
+        gives_way = no_leave | (observed & positive_weeks & complete)
+        entered = np.where(gives_way, 0, entered)
     return np.where(entered != 0, entered, calculated)
 
 
