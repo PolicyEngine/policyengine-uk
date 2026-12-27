@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.income_tax import supplied_tax_input
+from policyengine_uk.utils.income_tax import (
+    gifts_wait_for_dividend_rates,
+    supplied_tax_input,
+)
 from policyengine_uk.utils.rank_members import rank_members
 from policyengine_uk.variables.household.demographic.is_claimant_or_partner import (
     is_claimant_or_partner,
@@ -45,7 +48,9 @@ class CB_HITC(Variable):
             income, hitc.phase_out_start, hitc.phase_out_end
         )
         liable = person("is_higher_earner", period)
-        giving = person.benunit.any(person("relievable_investment_gifts", period) > 0)
+        giving = person.benunit.any(
+            person("relievable_investment_gifts", period) > 0
+        ) & ~gifts_wait_for_dividend_rates(person, period)
         if (
             np.any(giving)
             and supplied_tax_input(person, "is_higher_earner", period) is None
@@ -66,30 +71,10 @@ class CB_HITC(Variable):
                         candidates,
                     )
             if np.any(infer & giving):
-                # Age alone can hide a partner. Without a couple flag, keep
-                # the highest earner before investment relief (after Gift Aid).
-                before = (
-                    person("net_income", period)
-                    - person("gift_aid_grossed_up", period)
-                    - person("pension_contributions_relief", period)
-                )
-                top = (
-                    rank_members(
-                        person,
-                        period,
-                        np.ones(person.count, dtype=bool),
-                        -np.rint(before.astype(np.float64) * 100),
-                        person("child_benefit_reported", period) <= 0,
-                        -person("age", period),
-                    )
-                    == 0
-                )
-                couple = person.benunit("is_married", period) | person.benunit(
-                    "is_couple", period
-                )
+                # Age alone can hide a partner, so every adult for whom no Child
+                # Benefit is payable takes part.
                 candidates = candidates | (
                     infer
-                    & (top | couple)
                     & person("is_hbai_adult", period)
                     & ~person("is_child_benefit_payable_for_person", period)
                 )

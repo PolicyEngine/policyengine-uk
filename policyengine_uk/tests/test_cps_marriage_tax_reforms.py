@@ -1979,6 +1979,27 @@ def test_split_deducts_investment_gift_once_before_taper():
     assert simulation.calculate("income_tax", year)[1] == pytest.approx(33_432)
 
 
+def test_split_deducts_investment_gift_beside_dividends_in_2015():
+    """Each gets (£120,000 + £40,000 + £8,000 − £5,000) / 2."""
+    year = 2015
+    simulation = Simulation(
+        situation=couple(
+            year,
+            120_000,
+            {
+                "employment_income": 40_000,
+                "dividend_income": 8_000,
+                "charitable_investment_gifts": 5_000,
+            },
+        ),
+        reform=changes(NEUTRAL),
+    )
+    assert simulation.calculate("adjusted_net_income", year)[:2].tolist() == [
+        81_500,
+        81_500,
+    ]
+
+
 def test_neutral_tax_tapers_the_own_allowance_on_the_pooled_income():
     year = 2026
     simulation = Simulation(

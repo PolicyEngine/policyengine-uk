@@ -6,6 +6,7 @@ from policyengine_uk.utils.income_tax import (
     cps_income_split_choice,
     effective_income_tax_allowances,
     employee_pension_relief,
+    gifts_wait_for_dividend_rates,
     has_supplied_income_base,
     non_pension_reliefs_at_step_3,
     personal_allowance_before_election,
@@ -410,6 +411,10 @@ def create_marriage_neutral_income_tax_reform(
             # The standard formula already removes pension relief and the
             # investment gift restored by pool. Only these add-backs remain.
             remaining = add(person, period, ["other_deductions", "covenanted_payments"])
+            # The formula leaves the gift in for families with dividends in 2015-16.
+            remaining += person(
+                "relievable_investment_gifts", period
+            ) * gifts_wait_for_dividend_rates(person, period)
             return where(elects, income - remaining, income)
 
     class cps_split_allowance_adjustment(Variable):

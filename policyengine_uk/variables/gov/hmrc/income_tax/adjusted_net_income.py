@@ -4,22 +4,7 @@ from policyengine_uk.utils.income_tax import (
     investment_gift_relief,
     supplied_tax_input,
 )
-
-
-def _pence(amount, *, deduction=False):
-    """Highest income or lowest deduction in pence held as this float32."""
-    held = np.asarray(amount, dtype=np.float32)
-    value = held.astype(np.float64)
-    nearest = np.rint(value * 100)
-    # The rounding interval ends halfway to the adjacent float. Check the
-    # endpoint itself because an exact tie can round to either neighbour.
-    direction = np.float32(-np.inf if deduction else np.inf)
-    adjacent = np.nextafter(held, direction).astype(np.float64)
-    edge = (value + adjacent) * 50
-    outer = np.ceil(edge) if deduction else np.floor(edge)
-    outside = (outer / 100).astype(np.float32) != held
-    outer += outside * (1 if deduction else -1)
-    return np.minimum(nearest, outer) if deduction else np.maximum(nearest, outer)
+from policyengine_uk.utils.single_precision import outer_pence
 
 
 class adjusted_net_income(Variable):
@@ -52,7 +37,7 @@ class adjusted_net_income(Variable):
 
         # Respect supplied totals and the CPS reform's pooled income. Otherwise
         # sum the components before the engine rounds their total to float32.
-        total = _pence(income)
+        total = outer_pence(income)
         if (
             CPS_SPLIT_ELECTION not in person.simulation.tax_benefit_system.variables
             and supplied_tax_input(person, "net_income", period) is None
@@ -63,20 +48,19 @@ class adjusted_net_income(Variable):
         ):
             p = parameters(period).gov
             names = p.hmrc.income_tax.adjusted_net_income_components
-            total = sum(_pence(person(name, period)) for name in names)
+            total = sum(outer_pence(person(name, period)) for name in names)
             if p.contrib.ubi_center.basic_income.interactions.include_in_taxable_income:
-                total += _pence(person("basic_income", period))
+                total += outer_pence(person("basic_income", period))
             total = max_(
                 0,
                 total
-                - _pence(person("trade_loss_relief_against_general_income", period)),
+                - outer_pence(
+                    person("trade_loss_relief_against_general_income", period)
+                ),
             )
-        if period.start.year == 2015:
-            # ITTOIA ss.397-398. Remove once #3598 includes this in dividends.
-            total += np.rint(_pence(person("taxable_dividend_income", period)) / 9)
         adjusted = (
-            max_(0, total - _pence(relief, deduction=True))
-            - _pence(aid, deduction=True)
-            - _pence(pension, deduction=True)
+            max_(0, total - outer_pence(relief, deduction=True))
+            - outer_pence(aid, deduction=True)
+            - outer_pence(pension, deduction=True)
         )
         return where(relief > 0, adjusted / 100, ordinary)
