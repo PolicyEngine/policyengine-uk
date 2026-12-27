@@ -1,0 +1,57 @@
+from policyengine_uk.model_api import *
+
+
+def has_spare_bedroom(benunit, period):
+    # Only an explicit zero rules out a room. The default (-1) is unknown.
+    spare = benunit.household("housing_benefit_unused_bedrooms", period) != 0
+    if spare.all():
+        return spare
+    # The model treats a placed 16- or 17-year-old whom the Leaving Care Act
+    # excludes as placed. By reg 19(2)(c) they occupy a bedroom of their own.
+    person = benunit.members
+    leaver = benunit.any(
+        person("is_child_or_young_person_placed_with_family", period)
+        & person("is_excluded_from_benefits_under_leaving_care_act", period)
+    )
+    # The applicable amount leaves out the children's amounts (#2825), the
+    # support component and the premium for an award entered without the
+    # disability indicator (#3429). While income is tapered, those gaps can
+    # exceed the bedroom.
+    claimant = person("is_claimant_or_partner", period)
+    awards = add(person, period, ["pip", "dla"]) > 0
+    understated = benunit.any(
+        person("is_child_or_young_person_for_housing_benefit", period)
+        | (claimant & person("esa_includes_support_component", period))
+        | (claimant & awards & ~person("is_disabled_for_benefits", period))
+    )
+    tapered = benunit("housing_benefit_applicable_income", period) > benunit(
+        "housing_benefit_applicable_amount", period
+    )
+    return spare | leaver | (understated & tapered)
+
+
+class housing_benefit_unused_bedrooms(Variable):
+    value_type = int
+    entity = Household
+    definition_period = YEAR
+    default_value = -1
+    label = "Bedrooms unused by Housing Benefit occupiers"
+    documentation = (
+        "Number of bedrooms unused by the people who occupy the dwelling "
+        "for Housing Benefit foster carers and adopters. Count a room "
+        "used only by a child excluded "
+        "from occupation under the placement rules. Zero means none. "
+        "Each entry applies for the whole tax year supplied. If use changes "
+        "during the year, model each arrangement separately for its share "
+        "of the year. In any year without an entry (-1), the model assumes "
+        "a spare bedroom."
+    )
+    reference = (
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/2",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/2",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/2",
+    )
+
+    def formula(household, period, parameters):
+        return -1
