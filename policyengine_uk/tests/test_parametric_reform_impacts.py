@@ -74,7 +74,7 @@ class TestReformImpacts:
         """Changing the NI employee rate should affect national insurance."""
         assert _reform_changes_variable(
             {
-                "gov.hmrc.national_insurance.class_1.rates.employee.main": {
+                "gov.hmrc.national_insurance.class_1.employee_scale[1].rate": {
                     str(YEAR): 0.20
                 }
             },
