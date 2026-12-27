@@ -7,7 +7,7 @@ class firm_capital_allowances(Variable):
     label = "Firm capital allowances"
     documentation = (
         "Capital allowances claimed in the year, net of balancing charges: "
-        "first-year allowances, the annual investment allowance, writing-down "
+        "first-year allowances (including the special tax site allowance), the annual investment allowance, writing-down "
         "allowances and the structures and buildings allowance, less the main "
         "pool balancing charge and the balancing charge on disposals of fully "
         "expensed plant. Negative where the balancing charges exceed the "
@@ -19,6 +19,7 @@ class firm_capital_allowances(Variable):
     adds = [
         "firm_full_expensing_allowance",
         "firm_special_rate_first_year_allowance",
+        "firm_special_tax_site_first_year_allowance",
         "firm_main_rate_first_year_allowance",
         "firm_annual_investment_allowance",
         "firm_main_pool_writing_down_allowance",

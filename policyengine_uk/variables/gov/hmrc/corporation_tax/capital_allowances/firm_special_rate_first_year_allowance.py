@@ -23,7 +23,7 @@ class firm_special_rate_first_year_allowance(Variable):
             period
         ).gov.hmrc.corporation_tax.capital_allowances.first_year_allowances.special_rate
         available = firm("firm_special_rate_first_year_allowance_available", period)
-        remaining = firm("firm_capex_special_rate_new", period) - firm(
-            "firm_aia_special_rate_new", period
-        )
+        remaining = firm(
+            "firm_special_rate_new_expenditure_outside_special_tax_site", period
+        ) - firm("firm_aia_special_rate_new", period)
         return where(available, rate * remaining, 0)

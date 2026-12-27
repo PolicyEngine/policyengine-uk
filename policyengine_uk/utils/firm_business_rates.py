@@ -307,6 +307,33 @@ def scotland_small_business_share(
     return where(facts.scotland & facts.occupied, share, 0)
 
 
+def scotland_mandatory_reliefs(firm, period, parameters) -> ArrayLike:
+    """Small Business Bonus Scheme or charitable relief of one property in each
+    group on Scottish rules, the larger of the two (levying regulations, reg
+    3(4)).
+
+    For a firm treated as one property, the first row is the firm's own
+    total.
+    """
+    rates = parameters(period).gov.hmrc.business_rates
+    facts = characteristics(firm, period)
+    values = property_values(firm, period, facts)
+    bills = bills_before_other_reliefs(firm, period, parameters)
+    sbbs = bills * scotland_small_business_share(
+        rates, facts, values, firm("firm_rateable_value", period)
+    )
+    charitable = where(
+        facts.charity & facts.occupied, bills * rates.reliefs.charity.rate, 0
+    )
+    reliefs = max_(sbbs, charitable)
+    reliefs[0] = where(
+        facts.by_property,
+        reliefs[0],
+        max_(sbbs[0], firm("firm_charitable_rate_relief", period)),
+    )
+    return reliefs
+
+
 def scotland_base_year_multiplier(base_year, value: ArrayLike) -> ArrayLike:
     """Scottish poundage in 2022-23, the base year of the 2023 scheme."""
     return base_year.basic + select(

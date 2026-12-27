@@ -1,0 +1,12 @@
+description: Business rates relief on a special tax site, as a share of the bill after the other reliefs. England's guidance gives 100%; Scotland and Wales allow up to 100%.
+values:
+  0000-01-01: 1
+metadata:
+  label: Special tax site rates relief rate
+  unit: /1
+  period: year
+  reference:
+    - title: MHCLG, Freeports business rates relief, local authority guidance
+      href: https://www.gov.uk/government/publications/freeports-business-rates-relief-local-authority-guidance/freeports-business-rates-relief-local-authority-guidance
+    - title: Welsh Government, Freeports non-domestic rates relief
+      href: https://www.gov.wales/freeports-non-domestic-rates-relief-html

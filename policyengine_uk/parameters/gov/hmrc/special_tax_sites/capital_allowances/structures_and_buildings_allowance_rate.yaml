@@ -1,0 +1,15 @@
+description: Structures and buildings allowance rate on special tax site qualifying expenditure, a year, for 10 years.
+# Dated from the start of 2021-22 for the same reason as the first-year
+# allowance rate. Not day-weighted.
+values:
+  2000-01-01: 0
+  2021-04-01: 0.1
+metadata:
+  label: Special tax site structures and buildings allowance rate
+  unit: /1
+  period: year
+  reference:
+    - title: Capital Allowances Act 2001 s.270AA(2A) and (5)
+      href: https://www.legislation.gov.uk/ukpga/2001/2/section/270AA
+    - title: Capital Allowances Act 2001 ss.270BNA to 270BNC (special tax site qualifying expenditure)
+      href: https://www.legislation.gov.uk/ukpga/2001/2/part/2A/chapter/2A

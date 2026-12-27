@@ -11,7 +11,7 @@ class firm_rates_in_england(Variable):
         "firm_in_england is true and firm_region is not Wales, Scotland or "
         "Northern Ireland. The English reliefs apply only where this is true; "
         "Wales and Scotland have their own reliefs in "
-        "firm_business_rates_reliefs."
+        "firm_business_rates_reliefs_before_special_tax_site."
     )
     definition_period = YEAR
 

@@ -13,7 +13,7 @@ class firm_charitable_rate_relief(Variable):
         "before April 2024; Local Government (Financial Provisions etc.) "
         "(Scotland) Act 1962 s.4(2) in Scotland). How it combines with the "
         "Welsh and Scottish small business reliefs is set in "
-        "firm_business_rates_reliefs. Not modelled: the private and "
+        "firm_business_rates_reliefs_before_special_tax_site. Not modelled: the private and "
         "independent school exclusions (England from April 2025, Wales from "
         "April 2025, Scotland from April 2022) and the zero rating of empty "
         "charity property."

@@ -20,9 +20,9 @@ class firm_special_rate_pool_carried_forward(Variable):
         written_down = firm("firm_special_rate_pool_balance", period) - firm(
             "firm_special_rate_pool_writing_down_allowance", period
         )
-        fya_spend = firm("firm_capex_special_rate_new", period) - firm(
-            "firm_aia_special_rate_new", period
-        )
+        fya_spend = firm(
+            "firm_special_rate_new_expenditure_outside_special_tax_site", period
+        ) - firm("firm_aia_special_rate_new", period)
         fya_balance = where(
             available,
             fya_spend - firm("firm_special_rate_first_year_allowance", period),

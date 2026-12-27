@@ -32,7 +32,7 @@ class firm_aia_main_pool_used(Variable):
         special_new_spend = where(
             firm("firm_special_rate_first_year_allowance_available", period),
             0,
-            firm("firm_capex_special_rate_new", period),
+            firm("firm_special_rate_new_expenditure_outside_special_tax_site", period),
         )
         special_new_first = allowance_on_spend(
             special_new_spend, special_used_spend, after_special_used, restriction
