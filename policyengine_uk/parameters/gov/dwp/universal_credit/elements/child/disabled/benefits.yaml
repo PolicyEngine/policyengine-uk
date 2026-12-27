@@ -1,0 +1,16 @@
+description: Universal Credit includes the lower disabled child amount for a child or qualifying young person entitled to any of these benefits, unless the higher amount applies. A benefit counts if it is paid for the whole year. An award category (such as dla_sc_category) stands for the whole year; an amount entered without a category counts from 52 weeks at the highest rate. Child Disability Payment and Adult Disability Payment also qualify, at any amount. The formula reads them separately.
+metadata:
+  unit: list
+  period: year
+  label: Universal Credit disabled child benefits
+  reference:
+    - title: The Universal Credit Regulations 2013 - Regulation 24(2)(a)
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/24
+    - title: The Universal Credit Regulations (Northern Ireland) 2016 - Regulation 25(2)(a)
+      href: https://www.legislation.gov.uk/nisr/2016/216/regulation/25
+values:
+  # Armed Forces Independence Payment is on the Tax-Free Childcare list
+  # (gov.hmrc.tax_free_childcare.disabled_child_benefits) but not on this one.
+  2013-04-29:
+    - dla
+    - pip
