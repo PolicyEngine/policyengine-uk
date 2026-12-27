@@ -7,8 +7,15 @@ import numpy as np
 import pytest
 
 from policyengine_core import periods
+from policyengine_core.reforms import Reform
 from policyengine_core.simulations import SimulationBuilder
 from policyengine_uk import Simulation
+from policyengine_uk.model_api import Person, Variable
+from policyengine_uk.model_api import YEAR as ANNUAL
+from policyengine_uk.tests.test_marriage_allowance_election_reforms import (
+    RELINQUISHING_LANDLORD,
+    couple,
+)
 from policyengine_uk.tests.test_uc_non_dep_pension_credit import YEAR, mixed_families
 from policyengine_uk.utils.measurement_branches import drop_calculated_years
 from policyengine_uk.utils.scenario import Scenario
@@ -363,6 +370,55 @@ def test_a_supplied_tax_is_not_shared_with_a_calculation_that_replaces_it(
     unsupplied = Simulation(situation=means_tested_claims())
     np.testing.assert_array_equal(
         calculated, income_tax_with_inputs_zeroed(unsupplied, period, ALL_EARNINGS)
+    )
+
+
+def charge_on_letting(tax_first):
+    """A charge on anyone with pay: half their rent above their net income
+    without it. It works out their tax without pay too, before or after."""
+
+    class income_tax_charges(Variable):
+        value_type = float
+        entity = Person
+        definition_period = ANNUAL
+
+        def formula(person, period, parameters):
+            simulation = person.simulation
+            pay = ["employment_income"]
+            earns = person("employment_income", period) > 0
+            if not earns.any():
+                return np.zeros(person.count)
+            if tax_first:
+                income_tax_with_inputs_zeroed(simulation, period, pay)
+            net = person_variable_with_inputs_zeroed(
+                simulation, period, pay, "net_income"
+            )
+            if not tax_first:
+                income_tax_with_inputs_zeroed(simulation, period, pay)
+            rent = person("property_rental_income", period)
+            return 0.5 * np.maximum(0, rent - net)
+
+    class ChargeOnLetting(Reform):
+        def apply(self):
+            self.update_variable(income_tax_charges)
+
+    return ChargeOnLetting
+
+
+@pytest.mark.parametrize("tax_first", [True, False])
+def test_a_choice_being_compared_is_kept_only_for_the_callers_that_keep_it(tax_first):
+    """While the couple's options are compared, tax without pay keeps the
+    property allowance choice being compared. Net income without pay makes its
+    own, so the two need calculations of their own."""
+    sim = couple(RELINQUISHING_LANDLORD, charge_on_letting(tax_first))
+    # The first spouse gives up 1,260 of allowance: (11,000 + 2,000 - 1,000 -
+    # 11,310) * 20% = 138, and half of 2,000 of rent less 1,700 of net income
+    # is 150. The second pays (30,000 - 12,570) * 20% - 252 = 3,234.
+    np.testing.assert_allclose(
+        sim.calculate("income_tax", 2026), [288, 3_234], atol=0.01, rtol=0
+    )
+    np.testing.assert_array_equal(
+        sim.calculate("makes_marriage_allowance_election", 2026), [True, False]
     )
 
 
