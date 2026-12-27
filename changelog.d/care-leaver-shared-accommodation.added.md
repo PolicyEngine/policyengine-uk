@@ -1,0 +1,1 @@
+Added is_care_leaver, an input that excepts a care leaver under 25 (under 22 before 2022) from the shared accommodation rate in Universal Credit, from age 18, and in Housing Benefit. It is false by default, and the certified datasets do not record it.
