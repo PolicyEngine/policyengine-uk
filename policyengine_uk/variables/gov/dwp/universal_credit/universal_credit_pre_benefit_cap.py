@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_award_periods import split_year
 
 
 class universal_credit_pre_benefit_cap(Variable):
@@ -8,7 +9,9 @@ class universal_credit_pre_benefit_cap(Variable):
     documentation = (
         "Total entitlement to Universal Credit: the maximum amount less the "
         "income reduction, or nothing for a family that takes Tax-Free "
-        "Childcare instead (forgoes_universal_credit_for_tax_free_childcare)."
+        "Childcare instead (forgoes_universal_credit_for_tax_free_childcare). "
+        "A family that does so for one half of 2021-22 gets the other half's "
+        "award (uc_half_year_forgone)."
     )
     definition_period = YEAR
     unit = GBP
@@ -21,4 +24,9 @@ class universal_credit_pre_benefit_cap(Variable):
             "uc_income_reduction", period
         )
         forgoes = benunit("forgoes_universal_credit_for_tax_free_childcare", period)
+        one_half = benunit("uc_half_year_forgone", period) > 0
+        if one_half.any():
+            periods = split_year(benunit, period, parameters)
+            claimed = sum(amount for _, amount in periods) / 100
+            award = where(one_half, claimed, award)
         return where(forgoes, 0, award)
