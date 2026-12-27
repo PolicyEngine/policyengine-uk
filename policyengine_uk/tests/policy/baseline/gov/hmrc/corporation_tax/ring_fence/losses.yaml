@@ -92,7 +92,7 @@
     corporation_tax: [375_000, 1_000_000, 950_000]
     supplementary_charge: [0, 0, 0]
 
-- name: Group relief for carried-forward losses gets the room that is left, and none while claimed ring fence losses are unused.
+- name: Group relief for carried-forward losses gets only the room that ring fence losses leave in the maximum.
   period: 2025
   absolute_error_margin: 1
   input:
@@ -102,7 +102,8 @@
     firm_losses_brought_forward: [4_000_000, 4_000_000]
     firm_group_relief_for_carried_forward_losses_claimed: [10_000_000, 10_000_000]
   output:
-    # Second: 6,500,000 - 4,200,000. Both then leave 1,500,000 at 25%.
+    # First: the claim fills the 6,500,000, so no room is left. Second:
+    # 6,500,000 - 4,200,000. Both then leave 1,500,000 at 25%.
     firm_ring_fence_losses_brought_forward_used_against_other_profits: [2_500_000, 200_000]
     firm_group_relief_for_carried_forward_losses: [0, 2_300_000]
     corporation_tax: [375_000, 375_000]
@@ -211,3 +212,31 @@
     corporation_tax: 0
     firm_rd_surrenderable_loss: 1_260_000
     firm_ring_fence_expenditure_supplement: 0
+
+- name: Group relief has the same limit with and without a claim for this year's ring fence loss (s. 137(6)).
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_ring_fence_profits: [-600_000, -600_000]
+    firm_taxable_trading_profit: [1_000_000, 1_000_000]
+    firm_group_relief_claimed: [1_000_000, 1_000_000]
+    firm_claims_ring_fence_loss_against_other_profits: [false, true]
+    firm_claims_ring_fence_expenditure_supplement: [true, true]
+  output:
+    # 1,000,000 - 600,000 in both. Without the claim 600,000 is taxed at 25%
+    # and the loss goes forward, with a supplement of 10%.
+    firm_group_relief: [400_000, 400_000]
+    corporation_tax: [150_000, 0]
+    firm_ring_fence_expenditure_supplement: [60_000, 0]
+
+- name: The supplementary charge keeps losses of its own where financing costs were income in earlier years.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_ring_fence_profits: 1_000_000
+    firm_ring_fence_losses_brought_forward: 0
+    firm_ring_fence_losses_brought_forward_financing_costs: -300_000
+  output:
+    # 30% of 1,000,000 and 10% of 700,000.
+    corporation_tax: 300_000
+    supplementary_charge: 70_000

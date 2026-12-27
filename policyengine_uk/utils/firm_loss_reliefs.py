@@ -89,7 +89,7 @@ def reliefs_against_total_profits(firm, period, parameters, profits):
     ring_fence_used = min_(ring_fence_available, room)
     if not p.group_relief_for_carried_forward_losses_applies:
         return group_relief, losses_used, np.zeros(firm.count), ring_fence_used
-    own_fully_used = (losses <= losses_used) & (ring_fence_available <= ring_fence_used)
+    own_fully_used = losses <= losses_used
     room = max_(room - ring_fence_used, 0)
     claimed_5a = max_(
         firm("firm_group_relief_for_carried_forward_losses_claimed", period), 0
