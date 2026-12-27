@@ -825,6 +825,14 @@ reason = "Core has no parameters.current_law(period) yet, so it reads the copy o
 until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
 
 [[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/overlapping_benefits.py"
+function = "total_above_nil"
+finding = "person.entity.get_variable(benefit, check_existence=True)"
+reason = "It asks which entity each listed benefit belongs to, so that a member of a family has the family's benefit."
+until = "Core gives a listed variable for each person, whatever its entity"
+
+[[include.exception]]
 rule = "core.formulas.current-law"
 path = "policyengine_uk/variables/gov/hmrc/fuel_duty_vat_change.py"
 function = "fuel_duty_vat_change.formula_2015"
