@@ -8,7 +8,9 @@ class taxable_rent_a_room_income(Variable):
     documentation = (
         "Rent-a-room receipts above the individual's limit, brought into "
         "account as profits of a UK property business. They are not "
-        "relievable receipts for the property allowance."
+        "relievable receipts for the property allowance. "
+        "If you override this amount for anyone, enter it for everyone for that year. "
+        "Omitted entries count as zero."
     )
     definition_period = YEAR
     unit = GBP
