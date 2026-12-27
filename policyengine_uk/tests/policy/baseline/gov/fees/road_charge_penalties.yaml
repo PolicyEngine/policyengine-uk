@@ -419,3 +419,151 @@
     firm_fee__road_charge_penalties__london_river_crossing_tunnels_full: [0]
     firm_fee__road_charge_penalties__london_river_crossing_tunnels_discounted: [0]
     firm_fee__road_charge_penalties__london_river_crossing_tunnels_increased: [0]
+
+- name: road_charge_penalties.hgv_road_user_levy_fixed_penalty, two units at 300 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__hgv_road_user_levy_fixed_penalty: [2]
+  output:
+    firm_fee__road_charge_penalties__hgv_road_user_levy_fixed_penalty: [600]
+
+- name: road_charge_penalties, one of each industry-check row in force by 30 April 2026 goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__hgv_road_user_levy_fixed_penalty: [1]
+  output:
+    firm_penalties_and_awards: [300]
+
+- name: road_charge_penalties.psv_operator_licence_fixed_penalty, 2 units at 300 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__psv_operator_licence_fixed_penalty: [2]
+  output:
+    firm_fee__road_charge_penalties__psv_operator_licence_fixed_penalty: [600]
+
+- name: road_charge_penalties.goods_operator_licence_fixed_penalty, 2 units at 300 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__goods_operator_licence_fixed_penalty: [2]
+  output:
+    firm_fee__road_charge_penalties__goods_operator_licence_fixed_penalty: [600]
+
+- name: road_charge_penalties.haulage_permit_fixed_penalty, 2 units at 300 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__haulage_permit_fixed_penalty: [2]
+  output:
+    firm_fee__road_charge_penalties__haulage_permit_fixed_penalty: [600]
+
+- name: road_charge_penalties.ni_bus_service_licence_fixed_penalty, 2 units at 200 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__road_charge_penalties__ni_bus_service_licence_fixed_penalty: [2]
+  output:
+    firm_fee__road_charge_penalties__ni_bus_service_licence_fixed_penalty: [400]
+
+- name: road_charge_penalties.ni_taxi_operator_licence_fixed_penalty, 2 units at 200 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__road_charge_penalties__ni_taxi_operator_licence_fixed_penalty: [2]
+  output:
+    firm_fee__road_charge_penalties__ni_taxi_operator_licence_fixed_penalty: [400]
+
+- name: road_charge_penalties.ni_taxi_operator_conditions_fixed_penalty, 2 units at 200 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__road_charge_penalties__ni_taxi_operator_conditions_fixed_penalty: [2]
+  output:
+    firm_fee__road_charge_penalties__ni_taxi_operator_conditions_fixed_penalty: [400]
+
+- name: road_charge_penalties.ni_goods_operator_licence_fixed_penalty, 2 units at 200 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__road_charge_penalties__ni_goods_operator_licence_fixed_penalty: [2]
+  output:
+    firm_fee__road_charge_penalties__ni_goods_operator_licence_fixed_penalty: [400]
+
+- name: road_charge_penalties.ni_taxi_separate_fares_fixed_penalty, 2 units at 90 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__road_charge_penalties__ni_taxi_separate_fares_fixed_penalty: [2]
+  output:
+    firm_fee__road_charge_penalties__ni_taxi_separate_fares_fixed_penalty: [180]
+
+- name: road_charge_penalties.ni_hgv_road_user_levy_fixed_penalty, 2 units at 300 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__road_charge_penalties__ni_hgv_road_user_levy_fixed_penalty: [2]
+  output:
+    firm_fee__road_charge_penalties__ni_hgv_road_user_levy_fixed_penalty: [600]
+
+- name: road_charge_penalties.ni_bus_service_licence_fixed_penalty, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__road_charge_penalties__ni_bus_service_licence_fixed_penalty: [2]
+  output:
+    firm_fee__road_charge_penalties__ni_bus_service_licence_fixed_penalty: [0]
+
+- name: road_charge_penalties.ni_taxi_operator_licence_fixed_penalty, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__road_charge_penalties__ni_taxi_operator_licence_fixed_penalty: [2]
+  output:
+    firm_fee__road_charge_penalties__ni_taxi_operator_licence_fixed_penalty: [0]
+
+- name: road_charge_penalties.ni_taxi_operator_conditions_fixed_penalty, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__road_charge_penalties__ni_taxi_operator_conditions_fixed_penalty: [2]
+  output:
+    firm_fee__road_charge_penalties__ni_taxi_operator_conditions_fixed_penalty: [0]
+
+- name: road_charge_penalties.ni_goods_operator_licence_fixed_penalty, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__road_charge_penalties__ni_goods_operator_licence_fixed_penalty: [2]
+  output:
+    firm_fee__road_charge_penalties__ni_goods_operator_licence_fixed_penalty: [0]
+
+- name: road_charge_penalties.ni_taxi_separate_fares_fixed_penalty, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__road_charge_penalties__ni_taxi_separate_fares_fixed_penalty: [2]
+  output:
+    firm_fee__road_charge_penalties__ni_taxi_separate_fares_fixed_penalty: [0]
+
+- name: road_charge_penalties.ni_hgv_road_user_levy_fixed_penalty, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__road_charge_penalties__ni_hgv_road_user_levy_fixed_penalty: [2]
+  output:
+    firm_fee__road_charge_penalties__ni_hgv_road_user_levy_fixed_penalty: [0]

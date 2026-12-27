@@ -15,3 +15,21 @@
     firm_england_council_tax_premium_paid: [1000]
   output:
     firm_fee_body__billing_authorities: [1000]
+
+- name: billing_authorities.council_tax_information_penalty, 2 units at 70 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__billing_authorities__council_tax_information_penalty: [2]
+  output:
+    firm_fee__billing_authorities__council_tax_information_penalty: [140]
+
+- name: billing_authorities.council_tax_information_penalty_repeat, 2 units at 280 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__billing_authorities__council_tax_information_penalty_repeat: [2]
+  output:
+    firm_fee__billing_authorities__council_tax_information_penalty_repeat: [560]

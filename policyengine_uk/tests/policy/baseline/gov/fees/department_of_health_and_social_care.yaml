@@ -131,3 +131,137 @@
     firm_statutory_medicines_scheme_payment: [2000]
   output:
     firm_fee_body__department_of_health_and_social_care: [3000]
+
+- name: department_of_health_and_social_care.medicines_information_single_penalty, two units at 1,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__department_of_health_and_social_care__medicines_information_single_penalty: [2]
+  output:
+    firm_fee__department_of_health_and_social_care__medicines_information_single_penalty: [2000]
+
+- name: department_of_health_and_social_care.medicines_information_daily_small_producer_first_14_days, two units at 250 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_small_producer_first_14_days: [2]
+  output:
+    firm_fee__department_of_health_and_social_care__medicines_information_daily_small_producer_first_14_days: [500]
+
+- name: department_of_health_and_social_care.medicines_information_daily_small_producer_from_day_15, two units at 500 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_small_producer_from_day_15: [2]
+  output:
+    firm_fee__department_of_health_and_social_care__medicines_information_daily_small_producer_from_day_15: [1000]
+
+- name: department_of_health_and_social_care.medicines_information_daily_band_5m_to_20m_first_14_days, two units at 500 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_band_5m_to_20m_first_14_days: [2]
+  output:
+    firm_fee__department_of_health_and_social_care__medicines_information_daily_band_5m_to_20m_first_14_days: [1000]
+
+- name: department_of_health_and_social_care.medicines_information_daily_band_5m_to_20m_from_day_15, two units at 1,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_band_5m_to_20m_from_day_15: [2]
+  output:
+    firm_fee__department_of_health_and_social_care__medicines_information_daily_band_5m_to_20m_from_day_15: [2000]
+
+- name: department_of_health_and_social_care.medicines_information_daily_band_20m_to_50m_first_14_days, two units at 1,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_band_20m_to_50m_first_14_days: [2]
+  output:
+    firm_fee__department_of_health_and_social_care__medicines_information_daily_band_20m_to_50m_first_14_days: [2000]
+
+- name: department_of_health_and_social_care.medicines_information_daily_band_20m_to_50m_from_day_15, two units at 2,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_band_20m_to_50m_from_day_15: [2]
+  output:
+    firm_fee__department_of_health_and_social_care__medicines_information_daily_band_20m_to_50m_from_day_15: [4000]
+
+- name: department_of_health_and_social_care.medicines_information_daily_band_50m_to_100m_first_14_days, two units at 2,500 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_band_50m_to_100m_first_14_days: [2]
+  output:
+    firm_fee__department_of_health_and_social_care__medicines_information_daily_band_50m_to_100m_first_14_days: [5000]
+
+- name: department_of_health_and_social_care.medicines_information_daily_band_50m_to_100m_from_day_15, two units at 5,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_band_50m_to_100m_from_day_15: [2]
+  output:
+    firm_fee__department_of_health_and_social_care__medicines_information_daily_band_50m_to_100m_from_day_15: [10000]
+
+- name: department_of_health_and_social_care.medicines_information_daily_band_100m_plus_first_14_days, two units at 5,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_band_100m_plus_first_14_days: [2]
+  output:
+    firm_fee__department_of_health_and_social_care__medicines_information_daily_band_100m_plus_first_14_days: [10000]
+
+- name: department_of_health_and_social_care.medicines_information_daily_band_100m_plus_from_day_15, two units at 10,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_band_100m_plus_from_day_15: [2]
+  output:
+    firm_fee__department_of_health_and_social_care__medicines_information_daily_band_100m_plus_from_day_15: [20000]
+
+- name: department_of_health_and_social_care, one of each industry-check row in force by 30 April 2026 goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__department_of_health_and_social_care__medicines_information_single_penalty: [1]
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_small_producer_first_14_days: [1]
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_small_producer_from_day_15: [1]
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_band_5m_to_20m_first_14_days: [1]
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_band_5m_to_20m_from_day_15: [1]
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_band_20m_to_50m_first_14_days: [1]
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_band_20m_to_50m_from_day_15: [1]
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_band_50m_to_100m_first_14_days: [1]
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_band_50m_to_100m_from_day_15: [1]
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_band_100m_plus_first_14_days: [1]
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_band_100m_plus_from_day_15: [1]
+  output:
+    firm_penalties_and_awards: [28750]
+
+- name: department_of_health_and_social_care, the industry-check rows read 0 before their first verified amount (2018).
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__department_of_health_and_social_care__medicines_information_single_penalty: [1]
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_small_producer_first_14_days: [1]
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_small_producer_from_day_15: [1]
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_band_5m_to_20m_first_14_days: [1]
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_band_5m_to_20m_from_day_15: [1]
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_band_20m_to_50m_first_14_days: [1]
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_band_20m_to_50m_from_day_15: [1]
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_band_50m_to_100m_first_14_days: [1]
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_band_50m_to_100m_from_day_15: [1]
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_band_100m_plus_first_14_days: [1]
+    firm_fee_units__department_of_health_and_social_care__medicines_information_daily_band_100m_plus_from_day_15: [1]
+  output:
+    firm_fee__department_of_health_and_social_care__medicines_information_single_penalty: [0]
+    firm_fee__department_of_health_and_social_care__medicines_information_daily_small_producer_first_14_days: [0]
+    firm_fee__department_of_health_and_social_care__medicines_information_daily_small_producer_from_day_15: [0]
+    firm_fee__department_of_health_and_social_care__medicines_information_daily_band_5m_to_20m_first_14_days: [0]
+    firm_fee__department_of_health_and_social_care__medicines_information_daily_band_5m_to_20m_from_day_15: [0]
+    firm_fee__department_of_health_and_social_care__medicines_information_daily_band_20m_to_50m_first_14_days: [0]
+    firm_fee__department_of_health_and_social_care__medicines_information_daily_band_20m_to_50m_from_day_15: [0]
+    firm_fee__department_of_health_and_social_care__medicines_information_daily_band_50m_to_100m_first_14_days: [0]
+    firm_fee__department_of_health_and_social_care__medicines_information_daily_band_50m_to_100m_from_day_15: [0]
+    firm_fee__department_of_health_and_social_care__medicines_information_daily_band_100m_plus_first_14_days: [0]
+    firm_fee__department_of_health_and_social_care__medicines_information_daily_band_100m_plus_from_day_15: [0]

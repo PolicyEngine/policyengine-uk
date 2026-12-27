@@ -25,3 +25,36 @@ mobile_spectrum_annual_licence_fees:
           href: https://www.legislation.gov.uk/uksi/2025/967/made
         - title: "SI 2025/1053, reg 3"
           href: https://www.legislation.gov.uk/uksi/2025/1053/regulation/3/made
+wireless_telegraphy_fixed_penalty:
+  description: "Fixed penalty for a summary offence under the Wireless Telegraphy Act 2006 (other than Part 4), such as using radio equipment without a licence: £100 (SI 2011/2084 reg 3; Act Sch 4). Ofcom may withdraw a notice only if wrongly issued; no early discount. Paid to the court officer named in the notice. Only the original text is published. Carried forward, not a forecast."
+  metadata:
+    label: "Wireless telegraphy fixed penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Magistrates' court officer (fixed penalty)"
+      nations: UK
+      units:
+        input:
+          label: "Wireless telegraphy fixed penalties"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-10-01: true
+    metadata:
+      unit: bool
+      label: "Wireless telegraphy fixed penalty in force"
+  amount:
+    description: "Wireless telegraphy fixed penalty."
+    values:
+      2011-10-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Wireless Telegraphy (Fixed Penalty) Regulations 2011 (SI 2011/2084) reg 3, as made, in force 1 October 2011"
+              href: https://www.legislation.gov.uk/uksi/2011/2084/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "Wireless telegraphy fixed penalty"

@@ -427,3 +427,22 @@
     firm_fee_units__highway_authorities__wales_permit_scheme_condition_breach_discounted: [1]
   output:
     firm_penalties_and_awards: [1200]
+
+- name: highway_authorities.scotland_road_works_inspection, two units at 36 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__highway_authorities__scotland_road_works_inspection: [2]
+  output:
+    firm_fee__highway_authorities__scotland_road_works_inspection: [72]
+
+- name: highway_authorities, one of each industry-check row in force by 30 April 2026 in Scotland goes into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__highway_authorities__scotland_road_works_inspection: [1]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [36]

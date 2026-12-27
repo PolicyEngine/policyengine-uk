@@ -23,3 +23,176 @@ building_control_charges:
       reference:
         - title: "GOV.UK, circular 05/2026: the Building (Local Authority Charges and Amendments Relating to Charging) (England) Regulations 2026"
           href: https://www.gov.uk/government/publications/the-building-local-authority-charges-and-amendments-relating-to-charging-england-regulations-2026-circular-052026/the-building-local-authority-charges-and-amendments-relating-to-charging-england-regulations-2026-circular-052026-letter
+estate_agent_redress_scheme_penalty:
+  description: "Penalty charge on an estate agent not in an approved redress scheme: £1,000 (Estate Agents (Redress Scheme) (Penalty Charge) Regulations 2008, SI 2008/1713 reg 2, under Estate Agents Act 1979 s.23B and Sch 4 para 2). Unamended since 1 October 2008. The authority may withdraw a notice only if it ought not to have been given, or on review. Carried forward, not a forecast."
+  metadata:
+    label: "Estate agent redress scheme penalty charge"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local weights and measures authority"
+      nations: UK
+      units:
+        input:
+          label: "Estate agent redress scheme penalty charges"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-10-01: true
+    metadata:
+      unit: bool
+      label: "Estate agent redress scheme penalty charge in force"
+  amount:
+    description: "Estate agent redress scheme penalty charge."
+    values:
+      2008-10-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Estate Agents (Redress Scheme) (Penalty Charge) Regulations 2008 (SI 2008/1713) reg 2, in force 1 October 2008"
+              href: https://www.legislation.gov.uk/uksi/2008/1713/regulation/2
+    metadata:
+      unit: currency-GBP
+      label: "Estate agent redress scheme penalty charge"
+england_vehicles_on_road_fixed_penalty:
+  description: "Fixed penalty for exposing vehicles for sale on a road, or repairing vehicles on a road, in the course of a business, England: £100 (Clean Neighbourhoods and Environment Act 2005 s.6(8)), from 6 April 2006. Only an order can change the sum; a council may accept a lesser amount paid early (s.6(10)), which is not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "Vehicles for sale or repair on a road fixed penalty, England"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Fixed penalty notices for selling or repairing vehicles on a road, England"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2006-04-06: true
+    metadata:
+      unit: bool
+      label: "Vehicles for sale or repair on a road fixed penalty, England in force"
+  amount:
+    description: "Vehicles for sale or repair on a road fixed penalty, England."
+    values:
+      2006-04-06:
+        value: 100
+        metadata:
+          reference:
+            - title: "Clean Neighbourhoods and Environment Act 2005 s.6(8)"
+              href: https://www.legislation.gov.uk/ukpga/2005/16/section/6
+            - title: "SI 2006/795 Sch 2, in force 6 April 2006"
+              href: https://www.legislation.gov.uk/uksi/2006/795/made
+    metadata:
+      unit: currency-GBP
+      label: "Vehicles for sale or repair on a road fixed penalty, England"
+england_abandoned_vehicle_fixed_penalty:
+  description: "Fixed penalty for abandoning a vehicle, England: £200 (Refuse Disposal (Amenity) Act 1978 s.2A(8), inserted by the Clean Neighbourhoods and Environment Act 2005 s.10), from 6 April 2006. A firm that abandons a vehicle can be given the notice. Only an order can change the sum; a council may accept a lesser amount paid early (s.2A(10)), which is not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "Abandoned vehicle fixed penalty, England"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Abandoned vehicle fixed penalty notices, England"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2006-04-06: true
+    metadata:
+      unit: bool
+      label: "Abandoned vehicle fixed penalty, England in force"
+  amount:
+    description: "Abandoned vehicle fixed penalty, England."
+    values:
+      2006-04-06:
+        value: 200
+        metadata:
+          reference:
+            - title: "Refuse Disposal (Amenity) Act 1978 s.2A(8)"
+              href: https://www.legislation.gov.uk/ukpga/1978/3/section/2A
+            - title: "SI 2006/795 Sch 2, in force 6 April 2006"
+              href: https://www.legislation.gov.uk/uksi/2006/795/made
+    metadata:
+      unit: currency-GBP
+      label: "Abandoned vehicle fixed penalty, England"
+wales_vehicles_on_road_fixed_penalty:
+  description: "Fixed penalty for exposing vehicles for sale on a road, or repairing vehicles on a road, in the course of a business, Wales: £100 (Clean Neighbourhoods and Environment Act 2005 s.6(8)), from 15 March 2007. Only an order can change the sum; a council may accept a lesser amount paid early (s.6(10)), which is not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "Vehicles for sale or repair on a road fixed penalty, Wales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: WALES
+      units:
+        input:
+          label: "Fixed penalty notices for selling or repairing vehicles on a road, Wales"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2007-03-15: true
+    metadata:
+      unit: bool
+      label: "Vehicles for sale or repair on a road fixed penalty, Wales in force"
+  amount:
+    description: "Vehicles for sale or repair on a road fixed penalty, Wales."
+    values:
+      2007-03-15:
+        value: 100
+        metadata:
+          reference:
+            - title: "Clean Neighbourhoods and Environment Act 2005 s.6(8)"
+              href: https://www.legislation.gov.uk/ukpga/2005/16/section/6
+            - title: "SI 2006/2797 art 4 with SI 2007/739, in force 15 March 2007"
+              href: https://www.legislation.gov.uk/wsi/2006/2797/made
+    metadata:
+      unit: currency-GBP
+      label: "Vehicles for sale or repair on a road fixed penalty, Wales"
+wales_abandoned_vehicle_fixed_penalty:
+  description: "Fixed penalty for abandoning a vehicle, Wales: £200 (Refuse Disposal (Amenity) Act 1978 s.2A(8), inserted by the Clean Neighbourhoods and Environment Act 2005 s.10), from 15 March 2007. A firm that abandons a vehicle can be given the notice. Only an order can change the sum; a council may accept a lesser amount paid early (s.2A(10)), which is not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "Abandoned vehicle fixed penalty, Wales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: WALES
+      units:
+        input:
+          label: "Abandoned vehicle fixed penalty notices, Wales"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2007-03-15: true
+    metadata:
+      unit: bool
+      label: "Abandoned vehicle fixed penalty, Wales in force"
+  amount:
+    description: "Abandoned vehicle fixed penalty, Wales."
+    values:
+      2007-03-15:
+        value: 200
+        metadata:
+          reference:
+            - title: "Refuse Disposal (Amenity) Act 1978 s.2A(8)"
+              href: https://www.legislation.gov.uk/ukpga/1978/3/section/2A
+            - title: "SI 2006/2797 art 4 with SI 2007/739, in force 15 March 2007"
+              href: https://www.legislation.gov.uk/wsi/2006/2797/made
+    metadata:
+      unit: currency-GBP
+      label: "Abandoned vehicle fixed penalty, Wales"

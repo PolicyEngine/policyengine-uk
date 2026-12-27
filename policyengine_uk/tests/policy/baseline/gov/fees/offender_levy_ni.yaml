@@ -1,0 +1,10 @@
+# Worked cases for the offender_levy_ni rows of the fee table.
+
+- name: offender_levy_ni.fine, 2 units at 15 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__offender_levy_ni__fine: [2]
+  output:
+    firm_fee__offender_levy_ni__fine: [30]

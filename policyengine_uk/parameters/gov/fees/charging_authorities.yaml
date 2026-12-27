@@ -49,3 +49,69 @@ building_safety_levy:
           href: https://www.legislation.gov.uk/ukpga/2022/30/section/58
         - title: "The Building Safety Levy (England) Regulations 2025 (SI 2025/1236), regulation 1"
           href: https://www.legislation.gov.uk/uksi/2025/1236/regulation/1
+cil_surcharge_no_assumption_of_liability:
+  description: "Community Infrastructure Levy surcharge when nobody assumed liability before development commenced: £50 on each person liable (SI 2010/948 reg 80). The authority may impose it; regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. The surcharges set as the lower of a share and a cap (regs 82 to 84 and 86) or the greater of 5% and £200 (reg 85) need the levy amount and are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "CIL surcharge, liability not assumed"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Collecting authority (Community Infrastructure Levy)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Persons surcharged because nobody assumed CIL liability"
+          unit: person
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2010-04-06: true
+    metadata:
+      unit: bool
+      label: "CIL surcharge, liability not assumed in force"
+  amount:
+    description: "CIL surcharge, liability not assumed."
+    values:
+      2010-04-06:
+        value: 50
+        metadata:
+          reference:
+            - title: "Community Infrastructure Levy Regulations 2010 (SI 2010/948) reg 80, in force 6 April 2010"
+              href: https://www.legislation.gov.uk/uksi/2010/948/regulation/80
+    metadata:
+      unit: currency-GBP
+      label: "CIL surcharge, liability not assumed"
+cil_surcharge_apportionment:
+  description: "Community Infrastructure Levy surcharge when the authority has to apportion liability between material interests: £500 for each interest, paid by its owner (SI 2010/948 reg 81). The authority may impose it; regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. The surcharges set as the lower of a share and a cap (regs 82 to 84 and 86) or the greater of 5% and £200 (reg 85) need the levy amount and are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "CIL surcharge, apportionment of liability"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Collecting authority (Community Infrastructure Levy)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Material interests surcharged on apportionment"
+          unit: interest
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2010-04-06: true
+    metadata:
+      unit: bool
+      label: "CIL surcharge, apportionment of liability in force"
+  amount:
+    description: "CIL surcharge, apportionment of liability."
+    values:
+      2010-04-06:
+        value: 500
+        metadata:
+          reference:
+            - title: "Community Infrastructure Levy Regulations 2010 (SI 2010/948) reg 81, in force 6 April 2010"
+              href: https://www.legislation.gov.uk/uksi/2010/948/regulation/81
+    metadata:
+      unit: currency-GBP
+      label: "CIL surcharge, apportionment of liability"

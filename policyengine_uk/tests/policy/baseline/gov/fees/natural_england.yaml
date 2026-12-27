@@ -576,3 +576,27 @@
     firm_natural_england_licence_charges_other_paid: [1000]
   output:
     firm_fee_body__natural_england: [1000]
+
+- name: natural_england.biodiversity_gain_register_false_information, two units at 5,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__natural_england__biodiversity_gain_register_false_information: [2]
+  output:
+    firm_fee__natural_england__biodiversity_gain_register_false_information: [10000]
+
+- name: natural_england, one of each industry-check row in force by 30 April 2026 goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__natural_england__biodiversity_gain_register_false_information: [1]
+  output:
+    firm_penalties_and_awards: [5000]
+
+- name: natural_england, the industry-check rows read 0 before their first verified amount (2023).
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__natural_england__biodiversity_gain_register_false_information: [1]
+  output:
+    firm_fee__natural_england__biodiversity_gain_register_false_information: [0]

@@ -949,3 +949,36 @@ licence_charges_other:
           href: https://www.legislation.gov.uk/uksi/2025/236/schedule/made
         - title: "SI 2025/236, article 3"
           href: https://www.legislation.gov.uk/uksi/2025/236/article/3/made
+biodiversity_gain_register_false_information:
+  description: "Penalty for giving false or misleading information to the biodiversity gain site register: £5,000 (SI 2024/46 regs 3 and 6(4)(a)), from 12 February 2024. The register operator may withdraw a notice but has no power to set a lower sum. Carried forward, not a forecast."
+  metadata:
+    label: "Biodiversity gain site register false information penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Natural England (register operator)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Biodiversity gain register false information penalties"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-02-12: true
+    metadata:
+      unit: bool
+      label: "Biodiversity gain site register false information penalty in force"
+  amount:
+    description: "Biodiversity gain site register false information penalty."
+    values:
+      2024-02-12:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Biodiversity Gain Site Register (Financial Penalties and Fees) Regulations 2024 (SI 2024/46) regs 3 and 6, in force 12 February 2024"
+              href: https://www.legislation.gov.uk/uksi/2024/46/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "Biodiversity gain site register false information penalty"

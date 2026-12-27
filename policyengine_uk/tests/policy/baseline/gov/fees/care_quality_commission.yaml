@@ -576,3 +576,109 @@
     firm_cqc_fees_other_paid: [1000]
   output:
     firm_fee_body__care_quality_commission: [1000]
+
+- name: care_quality_commission.penalty_notice_fundamental_standards, two units at 4,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__care_quality_commission__penalty_notice_fundamental_standards: [2]
+  output:
+    firm_fee__care_quality_commission__penalty_notice_fundamental_standards: [8000]
+
+- name: care_quality_commission.penalty_notice_unregistered_activity, two units at 4,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__care_quality_commission__penalty_notice_unregistered_activity: [2]
+  output:
+    firm_fee__care_quality_commission__penalty_notice_unregistered_activity: [8000]
+
+- name: care_quality_commission.penalty_notice_registration_conditions, two units at 4,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__care_quality_commission__penalty_notice_registration_conditions: [2]
+  output:
+    firm_fee__care_quality_commission__penalty_notice_registration_conditions: [8000]
+
+- name: care_quality_commission.penalty_notice_activity_while_suspended, two units at 4,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__care_quality_commission__penalty_notice_activity_while_suspended: [2]
+  output:
+    firm_fee__care_quality_commission__penalty_notice_activity_while_suspended: [8000]
+
+- name: care_quality_commission.penalty_notice_registration_regulations, two units at 1,250 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__care_quality_commission__penalty_notice_registration_regulations: [2]
+  output:
+    firm_fee__care_quality_commission__penalty_notice_registration_regulations: [2500]
+
+- name: care_quality_commission.penalty_notice_duty_of_candour, two units at 1,250 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__care_quality_commission__penalty_notice_duty_of_candour: [2]
+  output:
+    firm_fee__care_quality_commission__penalty_notice_duty_of_candour: [2500]
+
+- name: care_quality_commission.penalty_notice_complaints_governance, two units at 300 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__care_quality_commission__penalty_notice_complaints_governance: [2]
+  output:
+    firm_fee__care_quality_commission__penalty_notice_complaints_governance: [600]
+
+- name: care_quality_commission.penalty_notice_obstructing_inspection, two units at 300 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__care_quality_commission__penalty_notice_obstructing_inspection: [2]
+  output:
+    firm_fee__care_quality_commission__penalty_notice_obstructing_inspection: [600]
+
+- name: care_quality_commission.penalty_notice_documents, two units at 300 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__care_quality_commission__penalty_notice_documents: [2]
+  output:
+    firm_fee__care_quality_commission__penalty_notice_documents: [600]
+
+- name: care_quality_commission.penalty_notice_explanation, two units at 300 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__care_quality_commission__penalty_notice_explanation: [2]
+  output:
+    firm_fee__care_quality_commission__penalty_notice_explanation: [600]
+
+- name: care_quality_commission.penalty_notice_rating_display, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__care_quality_commission__penalty_notice_rating_display: [2]
+  output:
+    firm_fee__care_quality_commission__penalty_notice_rating_display: [200]
+
+- name: care_quality_commission, one of each industry-check row in force by 30 April 2026 goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__care_quality_commission__penalty_notice_fundamental_standards: [1]
+    firm_fee_units__care_quality_commission__penalty_notice_unregistered_activity: [1]
+    firm_fee_units__care_quality_commission__penalty_notice_registration_conditions: [1]
+    firm_fee_units__care_quality_commission__penalty_notice_activity_while_suspended: [1]
+    firm_fee_units__care_quality_commission__penalty_notice_registration_regulations: [1]
+    firm_fee_units__care_quality_commission__penalty_notice_duty_of_candour: [1]
+    firm_fee_units__care_quality_commission__penalty_notice_complaints_governance: [1]
+    firm_fee_units__care_quality_commission__penalty_notice_obstructing_inspection: [1]
+    firm_fee_units__care_quality_commission__penalty_notice_documents: [1]
+    firm_fee_units__care_quality_commission__penalty_notice_explanation: [1]
+    firm_fee_units__care_quality_commission__penalty_notice_rating_display: [1]
+  output:
+    firm_penalties_and_awards: [19800]

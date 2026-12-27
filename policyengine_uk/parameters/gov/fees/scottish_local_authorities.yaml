@@ -730,3 +730,137 @@ landlord_late_fee:
           href: https://landlordregistrationscotland.gov.uk/fees-information
         - title: "The Private Landlord Registration (Fees) (Scotland) Regulations 2019 (SSI 2019/160), regulation 3"
           href: https://www.legislation.gov.uk/ssi/2019/160/regulation/3
+# Late building warrants and completion certificates with no warrant (SSI 2026/7), read 24
+# December 2026. They replace the normal warrant fee, so the firm enters such warrants here only.
+warrant_after_work_started:
+  description: "A building warrant sought after the work has started costs 200% of the normal fee (Part 1 para 7(a)). The applicant pays, which can be a builder, developer or owner. Enter the normal fee for those warrants here instead of in the warrant fee rows. Carried forward, not a forecast."
+  metadata:
+    label: "Building warrant sought after work started"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Scottish councils (building standards)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Building warrant fees, as worked out under Part 1 para 1, for warrants sought after work started, in pounds (do not also enter them in the normal warrant rows)"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Building warrant sought after work started in force"
+  rate:
+    description: "Building warrant sought after work started."
+    values:
+      2026-04-01:
+        value: 2
+        metadata:
+          reference:
+            - title: "Building (Fees) (Scotland) Regulations 2004 (SSI 2004/508) Sch as amended by SSI 2026/7; in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/7
+    metadata:
+      unit: /1
+      label: "Building warrant sought after work started"
+warrant_after_work_started_demolition:
+  description: "A building warrant for demolition only, sought after the work has started: £350 (Part 1 para 7(b)). Carried forward, not a forecast."
+  metadata:
+    label: "Building warrant for demolition only sought after work started"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Scottish councils (building standards)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Demolition-only building warrants sought after work started"
+          unit: warrant
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Building warrant for demolition only sought after work started in force"
+  amount:
+    description: "Building warrant for demolition only sought after work started."
+    values:
+      2026-04-01:
+        value: 350
+        metadata:
+          reference:
+            - title: "Building (Fees) (Scotland) Regulations 2004 (SSI 2004/508) Sch as amended by SSI 2026/7; in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/7
+    metadata:
+      unit: currency-GBP
+      label: "Building warrant for demolition only sought after work started"
+completion_certificate_without_warrant:
+  description: "A completion certificate submitted where no building warrant was obtained costs 300% of the normal warrant fee (Part 2 para 8(a)). The person submitting it pays, which can be a builder, developer or owner. Carried forward, not a forecast."
+  metadata:
+    label: "Completion certificate where no warrant was obtained"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Scottish councils (building standards)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Building warrant fees, as worked out under Part 1 para 1, for completion certificates submitted where no warrant was obtained, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Completion certificate where no warrant was obtained in force"
+  rate:
+    description: "Completion certificate where no warrant was obtained."
+    values:
+      2026-04-01:
+        value: 3
+        metadata:
+          reference:
+            - title: "Building (Fees) (Scotland) Regulations 2004 (SSI 2004/508) Sch as amended by SSI 2026/7; in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/7
+    metadata:
+      unit: /1
+      label: "Completion certificate where no warrant was obtained"
+completion_certificate_without_warrant_demolition_or_conversion:
+  description: "A completion certificate where no warrant was obtained, for demolition only or conversion only: £600 (Part 2 para 8(b) and (c)). Carried forward, not a forecast."
+  metadata:
+    label: "Completion certificate with no warrant, demolition or conversion only"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Scottish councils (building standards)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Completion certificates with no warrant for demolition only or conversion only"
+          unit: certificate
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Completion certificate with no warrant, demolition or conversion only in force"
+  amount:
+    description: "Completion certificate with no warrant, demolition or conversion only."
+    values:
+      2026-04-01:
+        value: 600
+        metadata:
+          reference:
+            - title: "Building (Fees) (Scotland) Regulations 2004 (SSI 2004/508) Sch as amended by SSI 2026/7; in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/7
+    metadata:
+      unit: currency-GBP
+      label: "Completion certificate with no warrant, demolition or conversion only"

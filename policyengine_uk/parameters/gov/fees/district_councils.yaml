@@ -1664,3 +1664,69 @@ ni_abandoned_vehicle_fixed_penalty:
     metadata:
       unit: currency-GBP
       label: "Abandoned vehicle fixed penalty, Northern Ireland"
+dilapidation_fixed_penalty:
+  description: "Fixed penalty for breaching a maintenance notice (s.3(2)) or not giving information (s.16(4)): £500 for each (Dilapidation Act (Northern Ireland) 2026 s.19(4)), payable within 28 days. Given by a district council to the owner or occupier served, which can be a business. The 25% reduction within 14 days applies only where the notice so provides (Sch 1 para 4(2)), so it is not coded. Made but not yet in force: from 24 February 2027 (SR 2026/217 art 3(1)). Carried forward, not a forecast."
+  metadata:
+    label: "Dilapidation fixed penalty, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "District councils (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Dilapidation fixed penalty notices in Northern Ireland (maintenance notice or information offences)"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-02-24: true
+    metadata:
+      unit: bool
+      label: "Dilapidation fixed penalty, Northern Ireland in force"
+  amount:
+    description: "Dilapidation fixed penalty, Northern Ireland."
+    values:
+      2027-02-24:
+        value: 500
+        metadata:
+          reference:
+            - title: "Dilapidation Act (Northern Ireland) 2026 s.19(4), prospective; commencement SR 2026/217 art 3(1), 24 February 2027"
+              href: https://www.legislation.gov.uk/nia/2026/11/section/19
+    metadata:
+      unit: currency-GBP
+      label: "Dilapidation fixed penalty, Northern Ireland"
+street_trading_fixed_penalty:
+  description: "Fixed penalty for breaking a street trading licence condition or failing to show the licence: £50, or 5% of level 3 on the standard scale if greater (Street Trading Act (Northern Ireland) 2001 Sch 1 para 4(1)); level 3 is £1,000 (Fines and Penalties (NI) Order 1984 art 5), so £50. Payable within 14 days to the clerk of petty sessions and treated as a fine (Sch 1 para 3). The licence holder is liable, a business. The Act came into operation on 1 October 2001 (SR 2001/164 art 2). Carried forward, not a forecast."
+  metadata:
+    label: "Street trading licence fixed penalty, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Clerk of petty sessions (Northern Ireland courts)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Street trading fixed penalty notices in Northern Ireland (licence condition or failing to show the licence)"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2001-10-01: true
+    metadata:
+      unit: bool
+      label: "Street trading licence fixed penalty, Northern Ireland in force"
+  amount:
+    description: "Street trading licence fixed penalty, Northern Ireland."
+    values:
+      2001-10-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "Street Trading Act (Northern Ireland) 2001 Sch 1 para 4, revised text read 24 December 2026; in operation 1 October 2001 (SR 2001/164); Fines and Penalties (Northern Ireland) Order 1984 art 5"
+              href: https://www.legislation.gov.uk/nia/2001/8/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Street trading licence fixed penalty, Northern Ireland"

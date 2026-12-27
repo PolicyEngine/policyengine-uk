@@ -979,3 +979,36 @@ wales_permit_scheme_condition_breach_discounted:
     metadata:
       unit: currency-GBP
       label: "Street works permit scheme fixed penalty, Wales, permit condition breach, paid within 29 days"
+scotland_road_works_inspection:
+  description: "Road works inspection fee, Scotland, paid by the undertaker for each chargeable inspection: £36.00 (SSI 2003/415 reg 3(1), as amended by SSI 2014/56 reg 2 from 1 April 2014). The site shows reg 3 only as made (£20.00); SSI 2014/56 is the last change to the sum, and SSI 2023/33 changes only reg 3(4). Earlier sums (£33.00 and before) are not coded and read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland road works inspection fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Road works authority (Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Chargeable road works inspections, Scotland"
+          unit: inspection
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2014-04-01: true
+    metadata:
+      unit: bool
+      label: "Scotland road works inspection fee in force"
+  amount:
+    description: "Scotland road works inspection fee."
+    values:
+      2014-04-01:
+        value: 36
+        metadata:
+          reference:
+            - title: "Road Works (Inspection Fees) (Scotland) Amendment Regulations 2014 (SSI 2014/56) reg 2, amending SSI 2003/415 reg 3(1), in force 1 April 2014"
+              href: https://www.legislation.gov.uk/ssi/2014/56/made
+    metadata:
+      unit: currency-GBP
+      label: "Scotland road works inspection fee"
