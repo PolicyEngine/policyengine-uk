@@ -301,6 +301,7 @@ def test_household_benefit_variables_equal_main():
         # Issue #3442.
         "young_carer_grant",
         "northern_ireland_benefit_cap_payment",
+        "carers_allowance_supplement",
     ]
     assert budget_variables("benefit") == MAIN_HOUSEHOLD_BENEFIT_VARIABLES + [
         "armed_forces_independence_payment",
@@ -308,6 +309,7 @@ def test_household_benefit_variables_equal_main():
         # Issue #3442.
         "young_carer_grant",
         "northern_ireland_benefit_cap_payment",
+        "carers_allowance_supplement",
     ]
 
 
