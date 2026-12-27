@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.exact_parts import exact_from_parts
 
 # Step one of SI 2002/2006 reg 3(1): pension income (reg 5), investment income
 # (reg 10), property income (reg 11), foreign income (reg 12) and notional
@@ -8,8 +9,11 @@ from policyengine_uk.model_api import *
 # the £300 disregard.
 # private_pension_income is pension income (reg 5(1)(b), (d): ITEPA ss.569,
 # 579A) or, for a foreign pension, foreign income (reg 12), which is also step
-# one. savings_interest_income and dividend_income are investment income (reg
-# 10(1)(a), (d)), and property_income_after_finance_costs retains the
+# one. savings_interest_income, other_investment_income and dividend_income
+# are investment income (reg 10(1)(a) to (d)). Exempt interest, such as from
+# National Savings Certificates, does not count (reg 10(2)), so it belongs in
+# tax_free_savings_income, which is not read here.
+# property_income_after_finance_costs retains the
 # model's deduction of property finance costs. Property income disregards
 # profits sheltered by rent-a-room relief (reg 11(2)), so of rent from
 # boarders, lodgers and sub-tenants in the home only taxable_rent_a_room_income
@@ -19,6 +23,7 @@ STEP_ONE_INCOME = [
     "widowed_parents_allowance",
     "private_pension_income",
     "savings_interest_income",
+    "other_investment_income",
     "dividend_income",
     "property_income_after_finance_costs",
     "taxable_rent_a_room_income",
@@ -62,9 +67,12 @@ class tax_credits_current_year_income(Variable):
         "income (s.7(3)). Employment income includes "
         "statutory sick pay, and statutory maternity and paternity pay above "
         "£100 a week (reg 4(1)(g), (h)), and is net of qualifying Payroll "
-        "Giving donations (reg. 4(5)). The model calculates this amount "
-        "before grossed-up Gift Aid and gross member pension contributions. "
-        "If entering it directly, enter income after both deductions. "
+        "Giving donations (reg. 4(5)). "
+        "Registered member pension contributions and gross Gift Aid are "
+        "deducted under SI 2002/2006 reg. 3(7). The model already records "
+        "personal pension contributions gross of relief at source and "
+        "employee contributions as net-pay member payments. If entering it "
+        "directly, enter income after both deductions. "
         "The comparison uses an entered amount as it stands."
     )
     definition_period = YEAR
@@ -75,6 +83,7 @@ class tax_credits_current_year_income(Variable):
         "https://www.legislation.gov.uk/uksi/2002/2006/regulation/4",
         "https://www.legislation.gov.uk/uksi/2002/2006/regulation/5",
         "https://www.legislation.gov.uk/uksi/2002/2006/regulation/7",
+        "https://www.legislation.gov.uk/uksi/2002/2006/regulation/10",
         "https://www.legislation.gov.uk/ukpga/2003/1/section/577",
     )
 
@@ -86,9 +95,17 @@ class tax_credits_current_year_income(Variable):
         person = benunit.members
         members = person("is_claimant_or_partner", period)
         TC = parameters(period).gov.dwp.tax_credits
-        # Recover pennies before summing. A float32 total can fall just
-        # below the penny that decides whether the minimum award is paid.
-        income = add_for_members(benunit, period, STEP_ONE_INCOME, members, exact=True)
+
+        def total(variables):
+            # Add the pennies of every part, such as employee and personal
+            # pension contributions, before anything comes off. The result is
+            # compared with exact limits.
+            return sum(
+                benunit.sum(exact_from_parts(person, name, period) * members)
+                for name in variables
+            )
+
+        income = total(STEP_ONE_INCOME)
         # "If the result of this step is £300 or less, it is treated as nil. If
         # the result of this step is more than £300, only the excess is taken
         # into account in the following steps." The £300 is per claim, not per
@@ -99,9 +116,8 @@ class tax_credits_current_year_income(Variable):
         # adds it to the same total.
         STEP_2_COMPONENTS = [
             "employment_income",
-            # Reg 4(1)(g) and (h): statutory sick pay in full, and maternity
-            # and paternity pay above £100 a week, are employment income.
-            "statutory_sick_pay",
+            # Reg 4(1)(h): maternity and paternity pay above £100 a week are
+            # employment income.
             "tax_credits_statutory_parental_pay",
             "self_employment_income",
             *SOCIAL_SECURITY_INCOME,
@@ -111,14 +127,16 @@ class tax_credits_current_year_income(Variable):
         if bi.interactions.include_in_means_tests:
             STEP_2_COMPONENTS.append("basic_income")
         # Reg. 4(5) allows the ITEPA s. 713 deduction from employment income.
-        income += add_for_members(
-            benunit, period, STEP_2_COMPONENTS, members, exact=True
-        ) - add_for_members(benunit, period, ["payroll_giving"], members, exact=True)
+        income += total(STEP_2_COMPONENTS) - total(["payroll_giving"])
+        # Reg 4(1)(g): statutory sick pay in full. It is a payment, so a
+        # negative entry doesn't lower the income.
+        sick_pay = max_(exact_from_parts(person, "statutory_sick_pay", period), 0)
+        income += benunit.sum(sick_pay * members)
         # SI 2002/2006 reg 3(1) Step Four: only the claimants' losses
-        # reduce their joint income; a child's loss is not theirs.
-        claimants = person("is_claimant_or_partner", period)
+        # reduce their joint income; a child's loss is not theirs. Reg 3(7)(b)
+        # and (c): their gross Gift Aid and pension contributions come off too.
         return max_(
             0,
             income
-            - add_for_members(benunit, period, ["trading_loss"], claimants, exact=True),
+            - total(["trading_loss", "pension_contributions", "gift_aid_grossed_up"]),
         )
