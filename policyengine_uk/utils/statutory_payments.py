@@ -8,6 +8,15 @@ earnings-related rate, so their formulas share these.
 import numpy as np
 from policyengine_core.model_api import max_, min_
 
+# The model's parameters start in 2015-16, so a formula that needs the
+# previous year's rules cannot be calculated for 2015.
+FIRST_PARAMETER_YEAR = 2015
+
+
+def previous_year_has_parameters(period):
+    """Whether the parameters reach back to the year before ``period``."""
+    return period.last_year.start.year >= FIRST_PARAMETER_YEAR
+
 
 def require_earnings(weeks, earnings, weeks_name, earnings_name, applies=True):
     """Raise where weeks are above 0 but the normal weekly earnings the pay

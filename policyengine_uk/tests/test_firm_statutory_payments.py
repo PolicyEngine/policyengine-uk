@@ -3,9 +3,8 @@
 ``firm_statutory_payments_net_cost`` is statutory sick pay plus the six family
 payments, less the family pay recovered from HMRC. Recovery depends on the
 small employer test, which reads the previous year's Class 1 contributions
-and so the previous year's parameters. Those are backdated to 2015 only, so
-``firm_statutory_payments_recovered`` must not read the test when no firm has
-family pay. The YAML tests under
+and so the previous year's parameters. Those start in 2015, so in 2015 the
+test rests on supplied contributions alone. The YAML tests under
 ``tests/policy/baseline/gov/hmrc/statutory_payments/firm`` cover the
 formulas; these cover the guards, the estimate's years and the switches.
 """
@@ -100,6 +99,46 @@ def test_2015_sick_pay_alone_never_reads_the_previous_year():
         simulation, "firm_statutory_payments_net_cost", 2015
     ) == pytest.approx([8 * 95.85], abs=0.01)
     assert not computed(simulation, SMALL, 2015)
+
+
+def test_2015_family_pay_falls_back_to_ordinary_recovery():
+    """2014's rules are not in the model, so contributions cannot be
+    estimated for 2015. A firm with no payroll, and one whose payroll would
+    make it small if they could, both recover 92%. A firm that supplies
+    contributions of 45,000 or less is small and recovers 103%. (None:
+    not supplied. Left out, a firm beside one that supplies it would count
+    as supplying the default.)"""
+    pay = {"firm_spp_weeks": 2, "firm_spp_normal_weekly_earnings": 500}
+    payroll = {"firm_paybill": 100_000, "firm_employees": 5}
+    simulation = firm_simulation(
+        {
+            "no_payroll": {
+                **pay,
+                "firm_paybill": None,
+                "firm_employees": None,
+                CONTRIBUTIONS: None,
+            },
+            "payroll": {**pay, **payroll, CONTRIBUTIONS: None},
+            "supplied": {**pay, **payroll, CONTRIBUTIONS: 30_000},
+        },
+        year=2015,
+    )
+    paid = values(simulation, "firm_spp_paid", 2015)
+    assert (paid > 0).all()
+    assert values(simulation, SMALL, 2015).tolist() == [0, 0, 1]
+    recovered = values(simulation, "firm_statutory_payments_recovered", 2015)
+    assert recovered / paid == pytest.approx([0.92, 0.92, 1.03], abs=1e-6)
+    values(simulation, "firm_statutory_cost", 2015)
+
+
+def test_2015_family_pay_with_nothing_supplied_makes_no_estimate():
+    """With no contributions and no payroll the small employer test is
+    False without calculating the contributions."""
+    firms = {"a": {"firm_spp_weeks": 2, "firm_spp_normal_weekly_earnings": 500}}
+    for year in (2015, 2016):
+        simulation = firm_simulation(firms, year=year)
+        assert values(simulation, SMALL, year).tolist() == [0]
+        assert not computed(simulation, CONTRIBUTIONS, year)
 
 
 def test_family_pay_in_one_firm_reads_the_test_for_all():
