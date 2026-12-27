@@ -17,8 +17,8 @@ from policyengine_uk.variables.household.demographic.country import Country
 
 HB_STATUTORY_PAY = [
     "statutory_sick_pay",
-    "statutory_maternity_pay",
-    "statutory_paternity_pay",
+    "statutory_maternity_pay_received",
+    "statutory_paternity_pay_received",
 ]
 
 # Taxable income other than earnings that the legacy means tests count. A test
