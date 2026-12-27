@@ -9,6 +9,7 @@ from policyengine_uk.variables.gov.dfe.maintenance_loans.maintenance_loan_living
     can_use_parent_evidence,
     in_parents_unit,
     inferred_parent_ages,
+    may_be_student_child,
     student_parent_in_family,
 )
 import numpy as np
@@ -103,11 +104,13 @@ class maintenance_loan_household_income(Variable):
         "add the student's income after their own qualifying pension payments, "
         "floored at zero. Enter reference-year pay. "
         "Deduct £1,130 per other dependent child, counting HBAI dependants and "
-        "under-20s in non-advanced education. A dependent child in the student's "
+        "under-20s in non-advanced education. Older children without income of "
+        "their own and other students in the home count as far as that keeps "
+        "the result between the previous estimate and the one without them. "
+        "A dependent child in the student's "
         "own unit rules out the separate-unit route. Enter is_claimant_or_partner "
         "for everyone if ages leave parent roles unclear. Supply assessed income "
-        "for a supported sibling aged 20 or over in non-advanced education "
-        "or if family ties differ. Enter maintenance_loan_self_supported for "
+        "if a sibling's support or family ties differ. Enter maintenance_loan_self_supported for "
         "three years of self-support before the course. "
         "A student pension deduction also triggers reassessment of an "
         "identifiable sponsor before general loss relief. Otherwise the "
@@ -140,13 +143,17 @@ class maintenance_loan_household_income(Variable):
         entered = supplied_input(person, "maintenance_loan_living_arrangement", period)
         claimant = person("is_claimant_or_partner", period)
         net = person("net_income", period)
+        age = person("age", period)
+        # Paragraph 3(3) has no age limit: a son or daughter without income of
+        # their own counts as mainly dependent on the parents.
+        # They may support themselves, so their £1,130 only moves the result
+        # as far as the previous total, see `assessed` below.
         child = ~claimant & (
             person("is_hbai_dependent_child", period)
-            | (
-                (person("age", period) < 20)
-                & person("is_in_non_advanced_education", period)
-            )
+            | ((age < 20) & person("is_in_non_advanced_education", period))
         )
+        parent_age = person.benunit.min(where(claimant, age, np.inf))
+        other_child = ~claimant & ~child & (parent_age >= age + 15) & (net == 0)
         # Schedule 4 paras 3(2)-(3) and 5(2)(a). The student does not
         # attract the deduction even if recorded as a dependent child.
         allowance = p.household_income.dependent_child_deduction
@@ -157,15 +164,28 @@ class maintenance_loan_household_income(Variable):
         )
         unit_income = person.benunit.sum(claimant * parental_income - child * allowance)
         same_unit = in_parents_unit(person, period)
+        self_supported = person("maintenance_loan_self_supported", period)
+        # Another student in a unit of their own is the parents' child too.
+        student_sibling = (
+            in_higher_education
+            & under_independent_age
+            & (person.benunit.nb_persons() == 1)
+            & ~is_parent
+            & ~self_supported
+            & (net == 0)
+        )
+        siblings = person.household.sum(student_sibling) - student_sibling
         income = unit_income + child * allowance
         # Paragraph 4(1)(b). Net income is before pension relief, including
         # when rebuilt from adjusted net income. Never offset a parent's pay.
         student = in_higher_education & person(
             "maintenance_loan_in_england_system", period
         )
+        # Before loss relief, as for the parents (paragraph 1(o)).
+        own_total = max_(parental_taxable_income(person, period, net), 0)
         relief = where(
             student,
-            min_(max_(net, 0), person("pension_contributions_relief", period)),
+            min_(own_total, person("pension_contributions_relief", period)),
             0,
         )
         # On the older sponsor route, deducting the student's pension from
@@ -183,19 +203,43 @@ class maintenance_loan_household_income(Variable):
             candidate &= same_unit | separate
         else:
             candidate &= same_unit
+        siblings = siblings + person.household.sum(other_child) - other_child
+        candidate &= separate | ~may_be_student_child(person, period)
         candidate |= reassess & separate
         income = where(separate, other_income, income)
-        residual = net - relief
-        previous = previous - relief
+        residual = own_total - relief
+        # The old total can leave out parents or hold income that doesn't
+        # count, so taking the pension off can add to its error. Only a student
+        # of 25 or over alone in the home is sure to come nearer.
+        alone = (
+            ~under_independent_age
+            & (person.household.nb_persons() == 1)
+            & (own_total == net)
+        )
+        previous = previous - where(alone, relief, 0)
         parent_student = student_parent_in_family(person, period)
-        self_supported = person("maintenance_loan_self_supported", period)
-        independent = student & (parent_student | self_supported)
+        # In a unit of their own, the home must be settled too: without an
+        # entry the away rate can stand for a student at the parents' home.
+        arrangement = person("maintenance_loan_living_arrangement", period)
+        settled = (entered is not None) | (
+            arrangement == MaintenanceLoanLivingArrangement.LIVING_WITH_PARENTS
+        )
+        own_unit = person.benunit.max(age) < age + 15
+        independent = student & (
+            parent_student | (self_supported & (same_unit | (own_unit & settled)))
+        )
         # Disregard the parents' unit, but keep a partner's income in the
         # student's own unit. A dependent child of the student also qualifies.
-        own = where(same_unit | parent_student, residual, benunit_income - relief)
+        # Paragraph 4(1)(a) leaves out pay for work during the course.
+        pay = person("taxable_employment_income", period)
+        own_income = max_(own_total - pay - relief, 0)
+        own = where(
+            same_unit | parent_student, own_income, benunit_income - net + own_income
+        )
         own = own - where(parent_student, allowance, 0)
+        without = max_(0, income + residual)
+        with_siblings = max_(0, income + residual - siblings * allowance)
+        assessed = min_(max_(previous, with_siblings), without)
         return select(
-            [independent, candidate],
-            [max_(0, own), max_(0, income + residual)],
-            default=previous,
+            [independent, candidate], [max_(0, own), assessed], default=previous
         )
