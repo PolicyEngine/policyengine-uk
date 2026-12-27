@@ -73,7 +73,8 @@ class housing_benefit_LHA_additional_bedrooms(Variable):
         # Reg 13D(3A)(a)(i)-(iv): the claimant, partner, other members of the
         # family, and a child or young person for whom the claimant or
         # partner is a qualifying parent or carer. Before 1 April 2017 (SI
-        # 2017/213 reg 4) only the claimant and partner.
+        # 2017/213 reg 4), or 20 April 2017 in Northern Ireland (SR 2017/70
+        # reg 2(4)(b)), only the claimant and partner.
         p = parameters(period).gov.dwp.LHA
         claimant = person("is_claimant_or_partner", period)
         placed = person("is_child_or_young_person_placed_with_family", period)
