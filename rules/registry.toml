@@ -1007,3 +1007,99 @@ function = "_inputs_changed_since_built.drawn_at_another_share"
 finding = "each.tax_benefit_system.parameters(when)"
 reason = "It compares the share of new claimants in the simulation with the share under current law, for each year of an entry."
 until = "Core keeps a stored draw apart from an entry"
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/utils/shared_calculations.py"
+function = "shared_calculation"
+finding = "simulation.get_branch(_unused_name(simulation, kept))"
+reason = "Shared helper. The means tests need tax as it would be without earnings, which takes a calculation with other inputs. It makes one branch for each set of inputs, where each formula used to make its own."
+until = "Core calculates with replaced inputs itself, and keeps the result for formulas that replace the same ones"
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/utils/shared_calculations.py"
+function = "shared_calculation"
+finding = "simulation.branches"
+reason = "The branch is one of the simulation's branches only while a formula uses it, so nothing else can use or release it then."
+until = "Core calculates with replaced inputs itself, and keeps the result for formulas that replace the same ones"
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/utils/shared_calculations.py"
+function = "shared_calculation"
+finding = "branch.branch_name"
+reason = "It checks that no other branch has taken the name of the branch it kept."
+until = "Core calculates with replaced inputs itself, and keeps the result for formulas that replace the same ones"
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/utils/shared_calculations.py"
+function = "_unused_name"
+finding = "simulation.branches"
+reason = "A new branch needs a name that no other branch has, because Core names stored files after it."
+until = "Core calculates with replaced inputs itself, and keeps the result for formulas that replace the same ones"
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/shared_calculations.py"
+function = "shared_calculation"
+finding = "simulation.__dict__.setdefault(SHARED_CALCULATIONS, SharedCalculations())"
+reason = "The simulation keeps the branches its formulas share, and forgets them when its inputs or rules change."
+until = "Core calculates with replaced inputs itself, and keeps the result for formulas that replace the same ones"
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/shared_calculations.py"
+function = "shared_calculation"
+finding = "kept.pop(key, None)"
+reason = "A formula takes the kept branch out while it uses it, so a calculation inside it can't use the same one."
+until = "Core calculates with replaced inputs itself, and keeps the result for formulas that replace the same ones"
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/shared_calculations.py"
+function = "shared_calculation"
+finding = "setattr(branch, COUNTERFACTUAL, True)"
+reason = "It marks a new branch as one with replaced inputs, which the property allowance and Marriage Allowance choices read (utils/compared_choices.py)."
+until = "Core calculates with replaced inputs itself, and keeps the result for formulas that replace the same ones"
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/shared_calculations.py"
+function = "forget_shared_calculations"
+finding = "simulation.__dict__.pop(SHARED_CALCULATIONS, {})"
+reason = "It drops the kept branches when the simulation's inputs or rules change, so no formula reads an old result."
+until = "Core calculates with replaced inputs itself, and keeps the result for formulas that replace the same ones"
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/household_subset.py"
+function = "_release_branch"
+finding = "branch.__dict__.pop(SHARED_CALCULATIONS, {})"
+reason = "It empties a branch that no formula reads any more, so its arrays don't stay in memory until the outermost calculation ends."
+until = "Core frees the arrays of a dropped branch itself"
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/household_subset.py"
+function = "_release_branch"
+finding = "branch.__dict__.pop(WHOLE_POPULATION, None)"
+reason = "It empties a branch that no formula reads any more, so its arrays don't stay in memory until the outermost calculation ends."
+until = "Core frees the arrays of a dropped branch itself"
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/household_subset.py"
+function = "_release_branch"
+finding = "branch._fast_cache"
+reason = "It empties a branch that no formula reads any more, so its arrays don't stay in memory until the outermost calculation ends."
+until = "Core frees the arrays of a dropped branch itself"
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/household_subset.py"
+function = "_release_branch"
+finding = "branch._model_values"
+reason = "It empties a branch that no formula reads any more, so its arrays don't stay in memory until the outermost calculation ends."
+until = "Core frees the arrays of a dropped branch itself"
