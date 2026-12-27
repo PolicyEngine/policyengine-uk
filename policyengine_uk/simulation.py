@@ -1194,7 +1194,8 @@ class Simulation(CoreSimulation):
         # exported, and read back as an entry. An input belongs to the year it
         # starts in, so one entered by months doesn't reach the next. One
         # entered for several years belongs to each. Where two cover the year,
-        # the one that starts last applies.
+        # the one that starts last applies. An entry for exactly the year comes
+        # first: Core reads it without asking here (_join_one_year_rows).
         holder = self.get_holder(variable.name)
         year = period.start.year
         entered = [

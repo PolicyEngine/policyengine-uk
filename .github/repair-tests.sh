@@ -1,0 +1,7 @@
+#!/bin/bash
+set -u
+( uv run --no-sync python -m pytest -q --maxfail=30 -n 4 --dist worksteal policyengine_uk/tests/test_legacy_award_readers_properties.py policyengine_uk/tests/test_ni_disability_mitigation.py policyengine_uk/tests/test_ni_pip_loss.py policyengine_uk/tests/test_ni_scale_equivalence.py policyengine_uk/tests/test_non_dependant_by_rent.py policyengine_uk/tests/test_non_dependant_deduction_properties.py policyengine_uk/tests/test_parental_pay_carry.py policyengine_uk/tests/test_parental_pay_eligibility.py policyengine_uk/tests/test_parental_pay_periods.py policyengine_uk/tests/test_payee_of_couple.py policyengine_uk/tests/test_payee_support_component.py policyengine_uk/tests/test_pension_credit_carer_income_properties.py policyengine_uk/tests/test_pension_credit_prescribed_benefits_properties.py policyengine_uk/tests/test_pension_credit_tax_branch_reuse.py policyengine_uk/tests/test_pensioner_cost_of_living_payment.py policyengine_uk/tests/test_plan_2_answers.py policyengine_uk/tests/test_plan_2_course_period_interest.py policyengine_uk/tests/test_plan_2_higher_interest_threshold.py policyengine_uk/tests/test_plan_2_interest_income.py policyengine_uk/tests/test_plan_5_repayment_start_properties.py ) > out0.txt 2>&1 & p0=$!
+rc=0
+wait $p0 || rc=1
+echo "@@@@ 0"; grep -v "Warning\|^$" out0.txt | tail -90; echo "-- failures"; grep -a "^FAILED\|^E  \|Error: " out0.txt | head -60
+echo "@@@@ end"; exit $rc
