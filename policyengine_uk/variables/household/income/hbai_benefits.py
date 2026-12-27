@@ -58,6 +58,7 @@ class hbai_benefits(Variable):
         "best_start_foods",
         "young_carer_grant",
         "carer_support_payment",
+        "carers_allowance_supplement",
         "scottish_carer_supplement",
         "armed_forces_independence_payment",
         "northern_ireland_benefit_cap_payment",

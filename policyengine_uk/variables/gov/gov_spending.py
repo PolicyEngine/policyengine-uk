@@ -60,6 +60,7 @@ GOV_SPENDING_VARIABLES = [
     "two_child_limit_payment",
     "scottish_child_payment",
     "carer_support_payment",
+    "carers_allowance_supplement",
     "scottish_carer_supplement",
     "disability_basic_income",
     "adult_disability_payment",
