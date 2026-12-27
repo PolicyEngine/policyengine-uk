@@ -7,7 +7,8 @@ class ni_class_1_secondary_liable(Variable):
         "Whether this person's age on 6 October allows secondary (employer) "
         "Class 1 contributions on their earnings. ni_class_1_employer tests the "
         "sixteenth birthday on each payday, and uses this only where it is "
-        "supplied and differs from the age. Secondary contributions are due on "
+        "supplied and differs from the age, or where a veteran or special tax site "
+        "relief is claimed: a claim takes this status for the whole year. Secondary contributions are due on "
         "earners over 16 (SSCBA 1992 s.6(1)(b)). Unlike primary contributions, "
         "they continue after the earner reaches pensionable age (s.6(3))."
     )

@@ -38,7 +38,9 @@ def _payday_weights(system, year, rate, dates):
     return [on(day) / rate for day in dates]
 
 
-def secondary_class_1_bands(person, period, class_1, *, current_law=False):
+def secondary_class_1_bands(
+    person, period, class_1, *, current_law=False, employer_cost=False
+):
     """The year's bands for secondary contributions.
 
     Each payment of earnings takes the earner's age when it is paid: Class 1
@@ -55,6 +57,9 @@ def secondary_class_1_bands(person, period, class_1, *, current_law=False):
     and 6(1)(d)). The model doesn't work that out payday by payday: with a claim,
     the whole year takes the age of the year and the limit that
     ``secondary_class_1_threshold`` gives, which can still be the one by age.
+    ``employer_cost`` is for the cost variables: with a claim they count the
+    contributions at that limit whatever the age, also for the year of a sixteenth
+    birthday, so that a claim gives one cost before and after a reform.
 
     There is one pair for each combination of the zero rates: the share
     of paydays (weighted by rate in split years), and the annual earnings
@@ -167,7 +172,9 @@ def secondary_class_1_bands(person, period, class_1, *, current_law=False):
         bands = [(where(claimed, 0, share), start) for share, start in bands]
         bands += [
             (
-                np.asarray(claimed & over_16 & (limit == start), np.float32),
+                np.asarray(
+                    claimed & (over_16 | employer_cost) & (limit == start), np.float32
+                ),
                 np.float32(start),
             )
             for start in np.unique(limit[claimed])

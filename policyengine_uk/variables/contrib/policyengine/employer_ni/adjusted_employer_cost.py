@@ -38,7 +38,9 @@ class adjusted_employer_cost(Variable):
         class_1 = parameters.gov.hmrc.national_insurance.class_1
         r_r = class_1.employer_scale.components[1].rate
         # The secondary threshold, or the UST/AUST while a zero rate applies.
-        bands_r = secondary_class_1_bands(person, period, class_1)
+        bands_r = secondary_class_1_bands(
+            person, period, class_1, employer_cost=True
+        )
         p_r = parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
         pen_con_subtracted_r = employer_pension_contributions
         if p_r:
