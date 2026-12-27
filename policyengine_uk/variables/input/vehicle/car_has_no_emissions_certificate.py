@@ -10,10 +10,10 @@ class car_has_no_emissions_certificate(Variable):
     documentation = (
         "Defaults to false, assuming a certified figure for cars registered "
         "from March 2001. Enter true if the car was never given an official "
-        "CO2 figure. Also enter true if the certificate identifies a motor "
-        "caravan first registered in the UK or abroad on or after 12 March "
-        "2020, even with a figure. Supply car_engine_size in cc to calculate duty. "
-        "For other cars with a certified zero, leave this false and enter zero "
-        "in car_co2_emissions."
+        "CO2 figure, and supply car_engine_size in cc: the car pays the general "
+        "rate. For an electric car also enter ELECTRIC in car_fuel_type. From "
+        "April 2025 the missing figure of a zero-emission car counts as zero. "
+        "If the certificate gives a figure of zero, leave this false and enter "
+        "zero in car_co2_emissions. For a motor caravan use car_is_motor_caravan."
     )
     reference = "https://www.legislation.gov.uk/ukpga/1994/22/schedule/1"

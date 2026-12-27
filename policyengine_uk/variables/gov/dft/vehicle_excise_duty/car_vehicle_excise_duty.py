@@ -1,6 +1,8 @@
 import numpy as np
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.pip import pip_category
+from policyengine_uk.utils.supplied_inputs import supplied_input_periods
 
 
 class car_vehicle_excise_duty(Variable):
@@ -24,25 +26,51 @@ class car_vehicle_excise_duty(Variable):
         alternative = fuel == fuel_types.ALTERNATIVE_FUEL
 
         # An award alone cannot identify the qualifying car. Preserve the
-        # previous calculation for unanswered cars in these households.
+        # previous calculation for unanswered cars in households where someone
+        # has, or may have, standard mobility.
         reduction = person("car_ved_reduction", period)
         answers = reduction.possible_values
+        rates = parameters(period).gov
+        # A category entered for one person gives everyone else NONE for that year.
+        # So a person's own points and any earlier STANDARD category still count,
+        # unless the category for the year is ENHANCED.
         pip = person("pip_m_category", period)
         adp = person("adp_mobility_category", period)
-        standard = (pip == pip.possible_values.STANDARD) | (
-            adp == adp.possible_values.STANDARD
-        )
-        # An award entered as an amount has no category. Any mobility part counts.
-        enhanced = (pip == pip.possible_values.ENHANCED) | (
-            adp == adp.possible_values.ENHANCED
-        )
-        mobility = (
-            person("pip", period)
-            - person("pip_dl", period)
-            + person("adult_disability_payment", period)
-            - person("adp_daily_living", period)
-        )
-        standard = standard | (~enhanced & (mobility > 0.01))
+        levels = pip.possible_values
+        thresholds = rates.dwp.pip.mobility.points_thresholds
+        points = pip_category(person, period, thresholds, "m")
+        standard = (points == levels.STANDARD.index) & (pip != levels.ENHANCED)
+        enhanced = False
+        for name, category in [("pip_m_category", pip), ("adp_mobility_category", adp)]:
+            levels = category.possible_values
+            enhanced = enhanced | (category == levels.ENHANCED)
+            for year in [period, *supplied_input_periods(person, name)]:
+                if year.start <= period.start:
+                    entered = person(name, year) == levels.STANDARD
+                    standard = standard | (entered & (category != levels.ENHANCED))
+        # Any other mobility amount may be standard too: the component itself, or
+        # what a total leaves after daily living. An ENHANCED category, which can
+        # date from an earlier year or from PIP before a transfer, rules that out
+        # only at the enhanced rate: within a tenth for the component, and for 52
+        # weeks for the rest of a total, whose daily living part may be old too.
+        for total, component, daily_living, rate in [
+            ("pip", "pip_m", "pip_dl", rates.dwp.pip.mobility.enhanced),
+            (
+                "adult_disability_payment",
+                "adp_mobility",
+                "adp_daily_living",
+                rates.social_security_scotland.adult_disability_payment.mobility.enhanced,
+            ),
+        ]:
+            award = person(total, period)
+            mobility = person(component, period)
+            rest = award - person(daily_living, period)
+            # Another person's total leaves this person's own at zero.
+            unexplained = (award > 0.01) & (np.abs(rest - mobility) > 0.01)
+            full = rate * WEEKS_IN_YEAR
+            for amount, margin in [(mobility, full / 10), (rest * unexplained, 1)]:
+                at_enhanced_rate = enhanced & (np.abs(amount - full) < margin)
+                standard = standard | ((np.abs(amount) > 0.01) & ~at_enhanced_rate)
         previous = (reduction == answers.UNKNOWN) & person.household.any(standard)
 
         # One twelve-month licence per VED rate year (1 April to 31 March),
@@ -57,10 +85,22 @@ class car_vehicle_excise_duty(Variable):
             - registration_year.astype(int)
             + (registration_month < april)
         )
-        # Schedule 1 paragraphs 1A and 1GA both require a certified figure.
-        certified = previous | ~person("car_has_no_emissions_certificate", period)
-        modern = certified & (
-            registration >= np.datetime64(date(*p.modern_registration_start))
+        # Schedule 1 paragraphs 1A and 1GA both require a certified figure. Since
+        # the exemption ended, a zero-emission car's missing figure counts as zero.
+        certified = (
+            previous
+            | ~person("car_has_no_emissions_certificate", period)
+            | ((electric | (reported == 0)) & (not p.zero_emission_exempt))
+        )
+        motor_caravan = (
+            ~previous
+            & person("car_is_motor_caravan", period)
+            & (registration >= np.datetime64(date(*p.motor_caravan_registration_start)))
+        )
+        modern = (
+            certified
+            & ~motor_caravan
+            & (registration >= np.datetime64(date(*p.modern_registration_start)))
         )
         graduated = certified & (
             registration >= np.datetime64(date(*p.graduated_registration_start))
@@ -131,7 +171,9 @@ class car_vehicle_excise_duty(Variable):
             p.large_engine_rate,
         )
         charge = select(
-            [modern, graduated], [modern_rate, graduated_rate], default=engine_rate
+            [modern, graduated & ~motor_caravan],
+            [modern_rate, graduated_rate],
+            default=engine_rate,
         )
         # From April 2017 to March 2020 expensive zero emission cars paid a rate
         # of their own from the second licence, outside the exemption.
