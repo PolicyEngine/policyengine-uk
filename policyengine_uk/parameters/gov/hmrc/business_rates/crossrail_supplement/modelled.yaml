@@ -1,0 +1,11 @@
+description: Whether the Greater London Authority's Crossrail business rate supplement is modelled. It is levied from 1 April 2010; the model holds its threshold from 2023-24, the first year of the England multipliers it holds.
+values:
+  2010-04-01: false
+  2023-04-01: true
+metadata:
+  label: Crossrail business rate supplement modelled
+  unit: bool
+  period: year
+  reference:
+    - title: Business Rate Supplements Act 2009 s.1
+      href: https://www.legislation.gov.uk/ukpga/2009/7/section/1

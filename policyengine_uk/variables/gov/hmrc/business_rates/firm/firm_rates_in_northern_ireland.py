@@ -8,9 +8,10 @@ class firm_rates_in_northern_ireland(Variable):
     label = "Firm pays modelled Northern Ireland rates"
     documentation = (
         "Whether the firm's business rates follow the Northern Ireland "
-        "rules: firm_region is Northern Ireland, firm_northern_ireland_district "
-        "is set, and the year is 2023-24 or later, the years whose rate "
-        "poundages are held."
+        "rules: firm_region is Northern Ireland and the year is 2023-24 or "
+        "later, the years whose rate poundages are held. A firm whose "
+        "firm_northern_ireland_district is not set takes the mean district "
+        "rate (firm_northern_ireland_district_assumed)."
     )
     definition_period = YEAR
     reference = "https://www.legislation.gov.uk/nisi/1977/2157/article/6"
@@ -18,9 +19,4 @@ class firm_rates_in_northern_ireland(Variable):
     def formula(firm, period, parameters):
         p = parameters(period).gov.hmrc.business_rates.northern_ireland
         region = firm("firm_region", period)
-        district = firm("firm_northern_ireland_district", period)
-        return (
-            p.modelled
-            & (region == region.possible_values.NORTHERN_IRELAND)
-            & (district != district.possible_values.UNKNOWN)
-        )
+        return p.modelled & (region == region.possible_values.NORTHERN_IRELAND)

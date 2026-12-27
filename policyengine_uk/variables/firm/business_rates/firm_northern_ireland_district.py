@@ -23,8 +23,9 @@ class firm_northern_ireland_district(Variable):
     documentation = (
         "The district council area of the firm's property, for a firm whose "
         "firm_region is Northern Ireland. Its district rate is added to the "
-        "regional rate. At the default, UNKNOWN, a Northern Ireland firm's "
-        "business rates are not modelled and are 0. Ignored outside "
+        "regional rate. At the default, UNKNOWN, a Northern Ireland firm takes "
+        "the simple mean of the 11 councils' district rates for the year, and "
+        "firm_northern_ireland_district_assumed is true. Ignored outside "
         "Northern Ireland."
     )
     definition_period = YEAR

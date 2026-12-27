@@ -23,6 +23,7 @@ class Characteristics:
 
     england: ArrayLike
     london: ArrayLike
+    city_of_london: ArrayLike
     wales: ArrayLike
     scotland: ArrayLike
     northern_ireland: ArrayLike
@@ -72,6 +73,8 @@ def characteristics(firm, period) -> Characteristics:
     return Characteristics(
         england=firm("firm_rates_in_england", period),
         london=region == regions.LONDON,
+        city_of_london=firm("firm_in_city_of_london", period)
+        & (region == regions.LONDON),
         wales=region == regions.WALES,
         scotland=region == regions.SCOTLAND,
         northern_ireland=firm("firm_rates_in_northern_ireland", period),
@@ -161,6 +164,13 @@ def multiplier(rates, facts: Characteristics, value: ArrayLike) -> ArrayLike:
     small = where(is_rhl, p.small_business_rhl, p.small_business)
     standard = where(is_rhl, p.standard_rhl, p.standard)
     england = where(is_high_value, p.high_value, where(is_small, small, standard))
+    # The City of London adds its premium to each national multiplier: the
+    # small business premium to the small business multipliers, the
+    # standard premium to the rest.
+    city = rates.city_of_london_premium
+    if city.modelled:
+        premium = where(is_small & ~is_high_value, city.small_business, city.standard)
+        england = england + where(facts.city_of_london, premium, 0)
 
     # Wales
     w = rates.wales.multipliers
@@ -181,10 +191,17 @@ def multiplier(rates, facts: Characteristics, value: ArrayLike) -> ArrayLike:
     )
     scotland = s.basic + supplement
 
-    # Northern Ireland: regional rate plus the council's district rate.
+    # Northern Ireland: regional rate plus the council's district rate. A
+    # firm with no district takes the simple mean of the councils' rates.
     ni = rates.northern_ireland
     if ni.modelled:
-        northern_ireland = ni.regional_rate + ni.district_rate[facts.district]
+        unknown = facts.district.possible_values.UNKNOWN
+        district_rate = where(
+            facts.district == unknown,
+            mean_district_rate(ni.district_rate, unknown.name),
+            ni.district_rate[facts.district],
+        )
+        northern_ireland = ni.regional_rate + district_rate
     else:
         northern_ireland = 0
 
@@ -197,6 +214,15 @@ def multiplier(rates, facts: Characteristics, value: ArrayLike) -> ArrayLike:
             where(facts.northern_ireland, northern_ireland, england),
         ),
     )
+
+
+def mean_district_rate(district_rates, unknown: str) -> float:
+    """The simple mean of the Northern Ireland district councils' rates for
+    the year, leaving out the placeholder for an unknown district. It is not
+    weighted by net annual value, which the model does not hold by
+    council."""
+    councils = [name for name in district_rates if name != unknown]
+    return sum(float(district_rates[name]) for name in councils) / len(councils)
 
 
 def _divisor_taper_share(value, full_threshold, taper_end):

@@ -66,6 +66,7 @@ class firm_tax(Variable):
         "firm_class_1b_ni",
         "firm_paye_settlement_tax",
         "firm_business_rates",
+        "firm_crossrail_business_rate_supplement",
         "soft_drinks_industry_levy",
         "plastic_packaging_tax",
         "residential_property_developer_tax",

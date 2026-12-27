@@ -19,9 +19,9 @@ class firm_gross_business_rates(Variable):
         "Scotland and, from 2023-24, Northern Ireland, where it is the net "
         "annual value times the regional and district rates. The nation "
         "comes from firm_region; a firm in England also needs "
-        "firm_in_england, and one in Northern Ireland "
-        "firm_northern_ireland_district. Zero in Northern Ireland without a "
-        "district."
+        "firm_in_england. A Northern Ireland firm without "
+        "firm_northern_ireland_district takes the simple mean of the "
+        "councils' district rates."
     )
     definition_period = YEAR
     unit = GBP

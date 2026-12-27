@@ -14,8 +14,9 @@ class firm_business_rates(Variable):
         "firm_largest_property_rateable_value is rated property by property; "
         "otherwise its rateable value (the net annual value in Northern "
         "Ireland) is treated as one aggregate property. Northern "
-        "Ireland is modelled from 2023-24 where firm_northern_ireland_district "
-        "is set, and gives 0 otherwise."
+        "Ireland is modelled from 2023-24; a firm without "
+        "firm_northern_ireland_district takes the simple mean of the "
+        "councils' district rates."
     )
     definition_period = YEAR
     unit = GBP

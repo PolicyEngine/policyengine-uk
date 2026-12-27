@@ -75,9 +75,14 @@ def test_2026_fees_are_ordered_and_carried_forward(fee_parameters, material):
 
 
 def test_a_fee_reform_changes_the_fee():
-    """Amber plastic at 600 rather than 505: 100 x 600 = 60,000."""
+    """Amber plastic at 600 rather than 505: 100 x 600 = 60,000. The
+    packaging is rated amber; unrated packaging would be red."""
     reform = {f"{FEES}.amber.plastic": {ALWAYS: 600}}
-    inputs = {**PRODUCER, "firm_packaging_household_tonnes_plastic": {YEAR: 100}}
+    inputs = {
+        **PRODUCER,
+        "firm_packaging_household_tonnes_plastic": {YEAR: 100},
+        "firm_packaging_amber_share": {YEAR: 1},
+    }
     baseline = firm_simulation(inputs)
     reformed = firm_simulation(inputs, reform=reform)
     assert values(baseline, FEE) == pytest.approx([50_500], abs=0.01)
@@ -86,7 +91,8 @@ def test_a_fee_reform_changes_the_fee():
 
 def test_a_threshold_reform_makes_a_firm_large():
     """Turnover 1,500,000 is under the 2,000,000 threshold; a reform to
-    1,000,000 makes the firm large: 100 x 505 = 50,500."""
+    1,000,000 makes the firm large. No shares are supplied, so the
+    packaging is red: 100 x 606 = 60,600."""
     reform = {
         "gov.defra.packaging_epr.large_producer.turnover_threshold": {ALWAYS: 1_000_000}
     }
@@ -96,7 +102,7 @@ def test_a_threshold_reform_makes_a_firm_large():
     }
     assert values(firm_simulation(inputs), FEE).tolist() == [0]
     assert values(firm_simulation(inputs, reform=reform), FEE) == pytest.approx(
-        [50_500], abs=0.01
+        [60_600], abs=0.01
     )
 
 

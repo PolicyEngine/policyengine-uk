@@ -18,7 +18,11 @@ class firm_profits_before_patent_box(Variable):
         "against other profits (CTA 2009 s.1217MB(3), s.1217SB(3), "
         "s.1218ZDB(3)), and the model takes the year to be the completion "
         "period, when the rest of the loss can be. Leaves out ring fence profits, "
-        "and R&D relief that belongs to them (firm_rd_relief_in_ring_fence)."
+        "and R&D relief that belongs to them (firm_rd_relief_in_ring_fence). "
+        "With the corporation tax feedback on "
+        "(gov.contrib.policyengine.firm_feedback.corporation_tax), less the "
+        "reform's change in deductible costs that falls on profits "
+        "(firm_deductible_cost_change)."
     )
     definition_period = YEAR
     unit = GBP
@@ -43,8 +47,12 @@ class firm_profits_before_patent_box(Variable):
             + firm("firm_non_trading_profits", period)
             + firm("firm_cultural_surrenderable_loss", period)
         )
-        return additions - (
+        profits = additions - (
             firm("firm_capital_allowances", period)
             + deduction
             + firm("firm_cultural_additional_deduction", period)
         )
+        feedback = parameters(period).gov.contrib.policyengine.firm_feedback
+        if feedback.corporation_tax:
+            profits = profits - firm("firm_deductible_cost_change", period)
+        return profits

@@ -1,0 +1,17 @@
+description: The Greater London Authority's Crossrail business rate supplement, in pounds per pound of rateable value, on a London property whose rateable value is above the threshold. The Act caps it at 0.02, and the GLA levies the maximum.
+# 2p is stated for 2025-26 (MD3333) and 2026-27 (MD3465), which "continue to
+# levy the maximum 2p"; 2023-24 and 2024-25 follow from that and the cap.
+# 2027-28 carries 2026-27 forward; the GLA decides each year.
+values:
+  2023-04-01: 0.02
+metadata:
+  label: Crossrail business rate supplement rate
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: Business Rate Supplements Act 2009 s.14 (the multiplier must not exceed 0.02)
+      href: https://www.legislation.gov.uk/ukpga/2009/7/section/14
+    - title: GLA, MD3333, Crossrail business rates supplement 2025-26
+      href: https://www.london.gov.uk/who-we-are/governance-and-spending/promoting-good-governance/decision-making/mayoral-decisions/md3333-crossrail-business-rates-supplement-approval-policies-2025-26
+    - title: GLA, MD3465, Crossrail business rates supplement 2026-27
+      href: https://www.london.gov.uk/md3465-crossrail-business-rates-supplement-approval-policies-2026-27

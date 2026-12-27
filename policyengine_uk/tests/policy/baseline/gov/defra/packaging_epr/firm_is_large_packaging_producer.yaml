@@ -49,6 +49,6 @@
     firm_packaging_threshold_turnover: [2_000_000, 2_000_001]
     firm_packaging_household_tonnes_plastic: [100, 100]
   output:
-    # 100 tonnes of amber plastic at £505: 50,500.
+    # 100 tonnes of unrated plastic at the red fee of £606: 60,600.
     firm_is_large_packaging_producer: [false, true]
-    firm_packaging_epr_fee: [0, 50_500]
+    firm_packaging_epr_fee: [0, 60_600]
