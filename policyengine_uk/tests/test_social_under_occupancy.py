@@ -472,7 +472,8 @@ PIP = dict(employment_income=10_000, hours_worked=10 * 52, pip_m_category="STAND
         # Pay of £12,000 less £42.10 a week leaves £9,810.80. The rent less
         # 65% of £5,104.80. By law, with £83.24 for the child, £6,375.39.
         (WORK, CHILD, 4_681.88),
-        (CREDITS, CHILD, 2_774.13),
+        # £8,000 - 65% x (£6,000 + £8,942.50 of tax credits - £2,189.20 - £4,706).
+        (CREDITS, CHILD, 2_769.26),
         # £6,000 - 65% x £2,480.40. By law, £5,160.
         (ESA, dict(rent=6_000), 4_387.74),
         # £8,000 - 65% x (£10,000 - £260 - £4,706). By law, £5,551.40.
