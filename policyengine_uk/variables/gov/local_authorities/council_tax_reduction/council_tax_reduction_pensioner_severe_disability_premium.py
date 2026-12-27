@@ -54,7 +54,9 @@ class council_tax_reduction_pensioner_severe_disability_premium(Variable):
         "is_cared_for_by_carer_benefit_recipient says who has a paid carer. The "
         "carer doesn't count where the benefit stated for them is one that the "
         "scheme leaves out, or where none is stated and a carer at home who "
-        "could be theirs gets only such a benefit. "
+        "could be theirs gets only such a benefit. If another carer at home who "
+        "could be theirs gets a listed benefit, a couple without the shared "
+        "premium get none here either. "
         "council_tax_reduction_premiums reads this variable only for a "
         "pensioner whose benefit unit's claimant is the applicant."
     )
@@ -204,12 +206,27 @@ class council_tax_reduction_pensioner_severe_disability_premium(Variable):
         both_have_a_carer = (
             benunit.sum(claimant_or_partner & (stopped_carer | paid_carer)) == 2
         )
+        # Where one carer at home gets a listed benefit and another doesn't, and
+        # nobody says whose carer is whose, keep the shared premium's answer.
+        possible_carer, listed_at_home = has_listed_carer(
+            person,
+            period,
+            support_payment_counts=support_payment_counts,
+            carer_element_counts=carer_element_counts,
+            possibly=True,
+        )
+        needs_one = claimant_or_partner & ~stopped_carer & possible_carer
+        both_might_have_a_carer = (
+            benunit.sum(claimant_or_partner & (stopped_carer | possible_carer)) == 2
+        ) & (benunit.sum(needs_one) <= benunit.max(listed_at_home))
         # The single rate applies where the couple meet the test "only by virtue
         # of" the hospital rules, and where one of them has a carer (SI 2012/2885
         # Sch 2 Part 4; WSI 2013/3029 Sch 2 para 12(1); SSI 2012/319 Sch 1 para
         # 13(1)(b)(i)). A couple the rules apply to are always in one of those.
         amount = where(
-            barred_by_resident | both_have_a_carer,
+            barred_by_resident
+            | both_have_a_carer
+            | (both_might_have_a_carer & (baseline == 0)),
             0,
             p.severe_single * WEEKS_IN_YEAR,
         )
