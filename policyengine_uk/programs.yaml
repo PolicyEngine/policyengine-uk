@@ -543,7 +543,7 @@ programs:
     coverage: UK
     variable: firm_renewables_obligation_borne
     parameter_prefix: gov.desnz.renewables_obligation
-    verified_start_year: 2019
+    verified_start_year: 2015
     notes: Firm-level levy borne in electricity bills on supplied kilowatt hours, less EII and (from 2027-28) BICS exempt shares, times the obligation level and buy-out price, with the Northern Ireland level in Northern Ireland; a term of firm_borne_tax through firm_energy_levies_borne. The supplier is liable; firm_supplier_obligation_renewables_obligation is a memo line in no total. The 2027-28 buy-out price carries the 2026-27 price forward. Not in household_tax or gov_tax.
 
   - id: contracts_for_difference

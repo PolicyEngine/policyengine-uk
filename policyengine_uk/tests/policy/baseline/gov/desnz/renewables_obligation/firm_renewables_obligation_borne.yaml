@@ -28,7 +28,7 @@
     # GB: 100 x 0.369 x 69.34 = 2,558.646. NI: 100 x 0.143 x 69.34 = 991.562.
     firm_renewables_obligation_borne: [2_558.65, 991.56]
 
-- name: Case 3, 2019-20, the first modelled year.
+- name: Case 3, 2019-20.
   period: 2019
   absolute_error_margin: 0.01
   input:
@@ -67,8 +67,8 @@
     # GB: 100 x 0.493 x 67.06 = 3,306.058. NI: 100 x 0.193 x 67.06 = 1,294.258.
     firm_renewables_obligation_borne: [3_306.06, 1_294.26]
 
-- name: Case 7, no levy before 2019-20 and none without electricity.
-  period: 2018
+- name: Case 7, no levy modelled before 2015-16 and none without electricity.
+  period: 2014
   absolute_error_margin: 0.01
   input:
     firm_electricity_kwh: [100_000, 0]
@@ -164,3 +164,47 @@
   output:
     # 0.425 rounds up to 0.43: 57 x 0.471 x 50.05 = 1,343.692.
     firm_renewables_obligation_borne: [1_343.69]
+
+- name: Case 16, 2015-16, the first modelled year.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, SCOTLAND, NORTHERN_IRELAND, LONDON]
+    firm_electricity_kwh: [100_000, 100_000, 100_000, 0]
+  output:
+    # GB: 100 x 0.290 x 44.33 = 1,285.57. NI: 100 x 0.119 x 44.33 = 527.527.
+    firm_renewables_obligation_borne: [1_285.57, 1_285.57, 527.53, 0]
+    firm_energy_levies_borne: [1_285.57, 1_285.57, 527.53, 0]
+
+- name: Case 17, 2016-17.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, NORTHERN_IRELAND]
+    firm_electricity_kwh: [100_000, 100_000]
+  output:
+    # GB: 100 x 0.348 x 44.77 = 1,557.996. NI: 100 x 0.142 x 44.77 = 635.734.
+    firm_renewables_obligation_borne: [1_558.00, 635.73]
+
+- name: Case 18, 2017-18, with no EII exemption.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, NORTHERN_IRELAND]
+    firm_electricity_kwh: [100_000, 100_000]
+    firm_eii_excluded_electricity_share: [0.5, 0]
+  output:
+    # GB: 100 x 0.409 x 45.58 = 1,864.222. NI: 100 x 0.167 x 45.58 = 761.186.
+    firm_renewables_obligation_borne: [1_864.22, 761.19]
+
+- name: Case 19, 2018-19, the first year of the EII exemption.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, NORTHERN_IRELAND, SCOTLAND]
+    firm_electricity_kwh: [100_000, 100_000, 100_000]
+    firm_eii_excluded_electricity_share: [0, 0, 0.5]
+  output:
+    # GB: 100 x 0.468 x 47.22 = 2,209.896. NI: 100 x 0.185 x 47.22 = 873.57.
+    # EII: 0.425 rounds to 0.43, so 57 x 0.468 x 47.22 = 1,259.641.
+    firm_renewables_obligation_borne: [2_209.90, 873.57, 1_259.64]
