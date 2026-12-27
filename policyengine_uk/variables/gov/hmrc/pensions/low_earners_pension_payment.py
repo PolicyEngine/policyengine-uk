@@ -30,6 +30,8 @@ from policyengine_uk.variables.gov.hmrc.income_tax.charges.winter_fuel_payment_c
 EXCLUDED_REDUCTIONS = ("capped_mcad", "community_investment_tax_relief")
 MARRIAGE_ALLOWANCE = "marriage_allowance_tax_reduction"
 PERSONAL_ALLOWANCE = "personal_allowance"
+# Income stored in 32 bits can pass a limit that it only reaches.
+HALF_PENNY = 0.005
 # Choices the model makes from the tax position. They stay as made when tax is
 # worked out again without the contributions, except an election the person
 # could not then have made (see ``payment_to``).
@@ -80,6 +82,15 @@ TAX_RESULTS = (
 )
 
 
+# Of those, the allowances that a person's facts can decide (see
+# ``entries_conflict``).
+HELD_ALLOWANCES = (
+    PERSONAL_ALLOWANCE,
+    ALLOWANCES,
+    "received_allowances_earned_income",
+)
+
+
 INCOME_AND_TAX_TOTALS = (
     "adjusted_net_income",
     "net_income",
@@ -89,6 +100,41 @@ INCOME_AND_TAX_TOTALS = (
     "earned_income_tax",
     "income_tax_pre_charges",
 )
+
+
+def tax_results_entered(person, period):
+    """The tax results that the comparison works out again and that were
+    entered rather than calculated."""
+    simulation = person.simulation
+    return [
+        name
+        for name in TAX_RESULTS
+        if (value := simulation.get_array(name, period)) is not None
+        and is_supplied_input(person, name, period, value)
+    ]
+
+
+def entries_conflict(person, period, entered):
+    """Whether an entered tax result is another than the model's own for someone
+    in the household, or changes a choice or an allowance there.
+
+    The comparison leaves the entries out, so it would then measure another
+    household's tax, which can't show a shortfall."""
+    names = [*dict.fromkeys((*CHOICES, *HELD_ALLOWANCES, *entered))]
+    calculated = person_variable_with_inputs(
+        person.simulation,
+        period,
+        {},
+        lambda people, period: [people(name, period) for name in names],
+        recalculate=TAX_RESULTS,
+    )
+    conflict = np.zeros(person.count, dtype=bool)
+    for name, value in zip(names, calculated):
+        held = person(name, period)
+        difference = np.abs(held.astype(np.float64) - value)
+        # Allow a pound for rounding: allowances are stored in 32 bits.
+        conflict |= difference > (0 if held.dtype == bool else 1)
+    return person.household.any(conflict)
 
 
 def tax_reductions(person, period, excluded=()):
@@ -192,10 +238,15 @@ def income_charges(person, period, parameters):
 def rate_position(person, period):
     """Income that the named rates can reach, the Personal Allowance, and
     income tax including the annual allowance charge."""
-    # The property rates of 2027-28 are not the rates s. 192(4) names.
-    income = person("earned_taxable_income", period)
-    if period.start.year < 2027:
-        income = person("non_savings_taxable_income", period)
+    # The property rates of 2027-28 are not the rates s. 192(4) names. In
+    # Scotland they are still Scottish rates (Scotland Act 1998 s. 80C(2B)).
+    income = person("non_savings_taxable_income", period)
+    if period.start.year >= 2027:
+        income = where(
+            person("pays_scottish_income_tax", period),
+            income,
+            person("earned_taxable_income", period),
+        )
     return (
         income,
         person(PERSONAL_ALLOWANCE, period),
@@ -316,23 +367,26 @@ def payment_to(
             )
             return [homes.expand(value) for value in values]
 
-        def raised_by_relief_at_source(net_pay):
+        def raised_by_relief_at_source(net_pay, allowance_on_savings=False):
             if not at_source.any():
                 return np.zeros(person.count)
             # Only the tax with net pay takes the larger income. A limit raised in
             # the tax without it could bring that tax below what s. 25(2) allows,
             # and the payment would be for relief that the person already has.
-            if net_pay is nil:
+            if not allowance_on_savings:
                 income, _, _ = outcomes(net_pay, rate_position)
             else:
                 (income,) = outcomes(net_pay, income_for_personal_pension_extension)
-            return at_source * (income > basic_rate_limit + gift)
+            return at_source * (income > basic_rate_limit + gift + HALF_PENNY)
 
+        raised = raised_by_relief_at_source(nil)
         elects = contributor & (held["marriage_allowance_relinquished"] > 0)
         if elects.any():
             # The relief can keep someone out of the higher rate. Without it
             # they could not elect, and would keep their whole allowance.
-            (allowed,) = outcomes(nil, may_elect, raised_by_relief_at_source(nil))
+            # Setting allowance against savings or dividends can bring the higher
+            # limits (s. 25(2)), and with them the election.
+            (allowed,) = outcomes(nil, may_elect, raised_by_relief_at_source(nil, True))
             barred = elects & ~(allowed > 0)
             held_without_relief["makes_marriage_allowance_election"] = where(
                 barred, False, held["makes_marriage_allowance_election"]
@@ -340,14 +394,32 @@ def payment_to(
             held_without_relief["marriage_allowance_relinquished"] = where(
                 barred, 0, held["marriage_allowance_relinquished"]
             )
-        raised = raised_by_relief_at_source(nil)
+            if barred.any():
+                raised = raised_by_relief_at_source(nil)
         before = outcomes(nil, tax_measures, raised)
-        after = outcomes(
-            contributions, tax_measures, raised_by_relief_at_source(contributions)
-        )
+        raised_after = raised_by_relief_at_source(contributions, True)
+        after = outcomes(contributions, tax_measures, raised_after)
         charged = income_charges(person, period, parameters)
         charges_saved = charged(*before[2:]) - charged(*after[2:])
-        tax_saved = max_(before[0] - after[0], before[1] - after[1]) + charges_saved
+        tax_saved = before[0] - after[0]
+        # s. 193A(2)(b): the tax saved had the contributor neither reduction.
+        # The other reductions are then set against the tax those two used.
+        credits = person("other_tax_credits", period)
+        investment = clip(
+            person("community_investment_tax_relief", period), 0, max_(0, credits)
+        )
+        couple = person("married_couples_allowance_deduction", period)
+        if (contributor & ((couple > 0) | (investment > 0))).any():
+            neither = dict(
+                married_couples_allowance_deduction=nil,
+                other_tax_credits=credits - investment,
+            )
+            (before_b, *_) = outcomes(nil, tax_measures, raised, **neither)
+            (after_b, *_) = outcomes(
+                contributions, tax_measures, raised_after, **neither
+            )
+            tax_saved = max_(tax_saved, before_b - after_b)
+        tax_saved = tax_saved + charges_saved
         relief_at_source = rate * contributions
         # Step 3 names s. 192(4) alone, not the provisions for Scottish and
         # Welsh taxpayers. Hold the Personal Allowance: only the limits move.
@@ -361,7 +433,9 @@ def payment_to(
             income, allowance, tax = outcomes(
                 nil, rate_position, raised, assumed_ras=contributions
             )
-            extends = contributor & named & (income > basic_rate_limit + gift)
+            extends = (
+                contributor & named & (income > basic_rate_limit + gift + HALF_PENNY)
+            )
             if extends.any():
                 _, _, tax_extended = outcomes(
                     nil,
@@ -456,6 +530,15 @@ class low_earners_pension_payment(Variable):
                 parameters(period).gov.hmrc.income_tax.adjusted_net_income_components,
             )
             may_be_paid = may_be_paid & (~supplied_zero | (income <= contributions))
+        entered = tax_results_entered(person, period) if may_be_paid.any() else []
+        if entered:
+            with household_subset(
+                person.simulation, "low_earners_entered_results", may_be_paid
+            ) as homes:
+                conflict = entries_conflict(
+                    homes.simulation.populations["person"], period, entered
+                )
+                may_be_paid = may_be_paid & ~homes.expand(conflict)
         if not may_be_paid.any():
             return nil
         payment = nil
