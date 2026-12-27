@@ -480,8 +480,68 @@ def test_omitted_fuel_and_emissions_assume_petrol():
 def test_motor_caravan_uses_general_rate():
     # Schedule 1 paragraph 1GA(1A) excludes motor caravans from 12 March 2020.
     new = car("2023-05-01", 256, engine=2300)
-    caravan = {**new, "car_has_no_emissions_certificate": True}
-    assert cars(2023, [new, caravan]) == pytest.approx([2605, 325], abs=0.01)
+    caravan = {**new, "car_is_motor_caravan": True}
+    uncertified = {**caravan, "car_has_no_emissions_certificate": True}
+    small = {**caravan, "car_engine_size": 1549}
+    rows = [new, caravan, uncertified, small]
+    assert cars(2023, rows) == pytest.approx([2605, 325, 325, 200], abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "registered, expected",
+    [("2010-05-01", 790), ("2020-03-11", 200), ("2020-03-12", 375)],
+)
+def test_motor_caravans_registered_before_12_march_2020(registered, expected):
+    caravan = {**car(registered, 256, engine=2300), "car_is_motor_caravan": True}
+    assert cars(2026, [caravan]) == [expected]
+
+
+NO_FIGURE = {"car_has_no_emissions_certificate": True}
+
+
+@pytest.mark.parametrize(
+    "registered, price, expected",
+    [
+        ("2026-05-01", 22_000, 10),
+        ("2010-05-01", 22_000, 20),
+        ("2022-05-01", 22_000, 200),
+        ("2025-05-01", 60_000, 640),
+        ("2025-05-01", 50_000, 200),
+        ("2000-05-01", 0, 230),
+    ],
+)
+def test_electric_car_without_a_figure(registered, price, expected):
+    """Finance Act 2025 s. 71(3)(b) and (c): the missing figure counts as zero."""
+    electric = car(registered, 0, "ELECTRIC", price)
+    certified = dict(electric)
+    del electric["car_co2_emissions"]
+    entered_as_zero = {**electric, "car_fuel_type": "PETROL", "car_co2_emissions": 0}
+    rows = [certified, {**electric, **NO_FIGURE}, {**entered_as_zero, **NO_FIGURE}]
+    assert cars(2026, rows) == [expected] * 3
+
+
+def test_only_a_zero_emission_car_gets_a_figure_of_zero():
+    electric = {**car("2026-05-01", 0, "ELECTRIC"), **NO_FIGURE}
+    petrol = {"car_first_registration_date": "2026-05-01", **NO_FIGURE}
+    rows = [
+        {**electric, "car_is_motor_caravan": True},
+        electric,
+        *[{**petrol, "car_engine_size": engine} for engine in (1_549, 1_550)],
+        {**petrol, "car_engine_size": 1_550, "car_co2_emissions": 1},
+    ]
+    assert cars(2026, rows) == [230, 10, 230, 375, 375]
+
+
+@pytest.mark.parametrize(
+    "year, certified, no_figure",
+    [(2018, 310, 0), (2019, 320, 0), (2020, 0, 0), (2024, 0, 0), (2025, 195, 195)],
+)
+def test_electric_car_without_a_figure_before_april_2025(year, certified, no_figure):
+    """Exempt under Schedule 2 paragraph 20G, whose £40,000 limit covers only
+    cars on the emissions schedules."""
+    electric = car("2017-05-01", 0, "ELECTRIC", 60_000)
+    rows = [electric, {**electric, **NO_FIGURE}]
+    assert cars(year, rows) == [certified, no_figure]
 
 
 @pytest.mark.parametrize("years", [25, 25.0])
