@@ -261,9 +261,11 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # one award can span two (#3378). A pregnancy and a Lifetime ISA withdrawal happen
 # once. A mortgage interest claim serves its waiting period once, insurance pays for
 # a spell, and ESA's assessment phase normally lasts 13 weeks (#436). A Young Carer
-# Grant application has its own 13 weeks before it (#3442). Projection drops these
-# inputs. Simulation._is_one_year_input keeps the earlier UC pregnancy behaviour for
-# 2020-21 and 2021-22.
+# Grant application has its own 13 weeks before it (#3442).
+# A Plan 2 borrower's course period ends, so each tax year needs its own answer
+# (#3697). A tax return and the student loan deductions on a P60 are for one tax
+# year (#3696). Projection drops these inputs. Simulation._is_one_year_input keeps the
+# earlier UC pregnancy behaviour for 2020-21 and 2021-22.
 ONE_YEAR_FACTS = frozenset(
     {
         "best_start_expected_babies",
@@ -288,12 +290,15 @@ YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
         "child_maintenance_service_shared_care_nights",
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
+        "files_tax_return",
+        "in_plan_2_course_period",
         "ni_pip_supplementary_payment_weeks",
         "statutory_maternity_pay_earnings_related_weeks",
         "statutory_maternity_pay_later_weeks",
         "statutory_maternity_pay_qualifying_year",
         "statutory_paternity_pay_paid_weeks",
         "statutory_paternity_pay_qualifying_year",
+        "student_loan_payroll_deductions",
         "uc_migration_claim",
         "uc_migration_first_assessment_start",
         "uc_migration_income_deduction",

@@ -1,0 +1,20 @@
+description: An employee must send a tax return if they claim tax relief on job expenses of more than this in the year.
+values:
+  2015-04-06: 2_500
+  2028-04-06:
+    value: .inf
+    metadata:
+      reference:
+        - title: Budget 2026 - Reforming how taxpayers claim for employment expenses (table 6.3, item 2)
+          href: https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Job expenses for a tax return
+  reference:
+    - title: HMRC Self Assessment Manual SAM100050 (criteria for a PAYE / SA record), note 2
+      href: https://www.gov.uk/hmrc-internal-manuals/self-assessment-manual/sam100050
+    - title: GOV.UK - Claim tax relief for your job expenses by post
+      href: https://www.gov.uk/guidance/send-an-income-tax-relief-claim-for-job-expenses-by-post-or-phone
+    - title: GOV.UK - Who must send a tax return, as updated on 6 April 2016
+      href: https://web.archive.org/web/20160505/https://www.gov.uk/self-assessment-tax-returns/who-must-send-a-tax-return

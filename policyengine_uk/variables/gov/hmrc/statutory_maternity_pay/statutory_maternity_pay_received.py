@@ -13,7 +13,8 @@ class statutory_maternity_pay_received(Variable):
         "of weeks are entered for this year: two zeros for no leave or, for pay "
         "from 2015-16, the weeks with earnings, continuous employment and a "
         "qualifying year. "
-        "A positive Maternity Allowance also preserves carried pay. "
+        "A positive Maternity Allowance also preserves carried pay, unless both "
+        "numbers are zero. "
         "Income, tax, National Insurance and benefits read this."
     )
     definition_period = YEAR

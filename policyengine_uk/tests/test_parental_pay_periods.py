@@ -104,8 +104,8 @@ def test_explicit_zero_or_negative_weeks(payment, suffixes):
     + [{"_later_weeks": w} for w in (0, 1, 33)],
 )
 def test_one_number_of_weeks_alone_keeps_the_earlier_amount(weeks):
-    # Three of the first six weeks can fall in each tax year. With one number only,
-    # nobody can tell £2,700 this year (3 x 90% of £1,000) from nothing.
+    # Three of the first six weeks can fall in each tax year. With only a zero
+    # for the later weeks, £2,700 this year (3 x 90% of £1,000) looks like nothing.
     facts = mother(1_000, first={}, later={}, **{SMP: 2_700})
     facts[SMP + "_qualifying_year"] = {2026: 2025}
     entry = {SMP + name: {2026: value} for name, value in weeks.items()}
