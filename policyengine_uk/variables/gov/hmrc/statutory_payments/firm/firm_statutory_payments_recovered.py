@@ -14,8 +14,7 @@ class firm_statutory_payments_recovered(Variable):
         "Statutory sick pay is not recovered: none can be since 6 April "
         "2014 (SI 2014/897), apart from the coronavirus rebate of 2020 to "
         "2022, which is not modelled. 0 for every firm when no firm "
-        "has family pay, without reading the small employer test, which "
-        "needs the previous year's parameters."
+        "has family pay, without reading the small employer test."
     )
     definition_period = YEAR
     unit = GBP
@@ -37,10 +36,8 @@ class firm_statutory_payments_recovered(Variable):
     def formula(firm, period, parameters):
         family_pay = firm("firm_statutory_family_pay", period)
         if not (family_pay != 0).any():
-            # No firm has family pay, so nothing is recovered. Return before
-            # the small employer test, which reads the previous year's
-            # parameters, and those may not reach back (as in
-            # firm_prior_year_secondary_class_1_liabilities).
+            # No firm has family pay, so nothing is recovered and the small
+            # employer test is not needed.
             return np.zeros(firm.count)
         r = parameters(period).gov.hmrc.statutory_payments.recovery
         small = firm("firm_is_small_employer_for_statutory_pay", period)

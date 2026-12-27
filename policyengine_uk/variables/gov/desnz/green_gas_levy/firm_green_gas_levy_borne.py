@@ -14,8 +14,8 @@ class firm_green_gas_levy_borne(Variable):
         "(366 in 2023-24 and 2027-28). The supplier is liable (Green Gas "
         "Support Scheme Regulations 2021 regs. 38 to 40) and the firm bears it "
         "through its bill. Great Britain only: 0 in Northern Ireland. The "
-        "model starts in 2023-24; 2027-28 carries the 2026-27 rate forward "
-        "until the 2027-28 rate is published. The £50 de minimis (reg. 43A) "
+        "model starts in 2023-24, and years after 2027-28 carry the 2027-28 "
+        "rate forward. The £50 de minimis (reg. 43A) "
         "applies to a supplier's payments, not to a customer's bill. Negative "
         "inputs count as 0."
     )
