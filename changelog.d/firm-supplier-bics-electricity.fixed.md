@@ -1,0 +1,1 @@
+Added the input `firm_bics_excluded_electricity_supplied_kwh`, so a licensed electricity supplier's Contracts for Difference and nuclear RAB operational costs levy memo lines include electricity exempt from the Renewables Obligation under the British Industrial Competitiveness Scheme, on which those two levies are still owed.

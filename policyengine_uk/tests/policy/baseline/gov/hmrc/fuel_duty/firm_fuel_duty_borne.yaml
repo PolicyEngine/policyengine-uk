@@ -40,22 +40,26 @@
     firm_fuel_duty_borne: [71.9]
 
 - name: Case 5, red diesel in 2027-28, 11.65p from 1 July 2027.
-  # 366 days: 86 at 6.48p and 280 at 11.65p.
-  # (86 x 0.0648 + 280 x 0.1165) / 366 x 1,000 = 38.1928 / 366 x 1,000.
+  # 366 days: 86 at 6.48p, 275 at 11.65p (1 July 2027 to 31 March 2028) and
+  # 5 at 12.15p (from 1 April 2028).
+  # (86 x 0.0648 + 275 x 0.1165 + 5 x 0.1215) / 366 x 1,000
+  # = 38.2178 / 366 x 1,000.
   absolute_error_margin: 0.01
   period: 2027
   input:
     firm_rebated_gas_oil_litres: [1_000]
   output:
-    firm_fuel_duty_borne: [104.35]
+    firm_fuel_duty_borne: [104.42]
 
-- name: Case 6, red diesel in 2028-29 carries 11.65p forward.
+- name: Case 6, red diesel in 2028-29 rises with RPI from 1 April 2028.
+  # 365 days: 360 at 12.15p (11.65p x 1.043) and 5 at 12.52p (from 1 April
+  # 2029). (360 x 0.1215 + 5 x 0.1252) / 365 x 1,000 = 44.366 / 365 x 1,000.
   absolute_error_margin: 0.01
   period: 2028
   input:
     firm_rebated_gas_oil_litres: [1_000]
   output:
-    firm_fuel_duty_borne: [116.5]
+    firm_fuel_duty_borne: [121.55]
 
 - name: Case 7, road fuel LPG and natural gas in 2025-26.
   # 1,000 kg x 28.88p and 1,000 kg x 22.57p.

@@ -1,10 +1,18 @@
 description: Non-domestic rating multiplier for Wales; from 2026-27 the standard multiplier, paid by properties that pay neither the retail nor the higher multiplier.
 # Before 2026-27 one multiplier applied to every property in Wales.
+# Years before 2023-24 reuse the 2023-24 multiplier; they have not been checked.
 values:
   2023-04-01: 0.535
   2024-04-01: 0.562
   2025-04-01: 0.568
   2026-04-01: 0.502
+  2027-04-01:
+    value: 0.519
+    metadata:
+      note: Announced, not yet law. The Welsh Government's standard multiplier for 2027-28.
+      reference:
+        - title: Welsh Government written statement, Non-domestic rates support in 2027-28 (16 December 2026; multipliers 0.362, 0.519 and 0.541)
+          href: https://www.gov.wales/written-statement-non-domestic-rates-support-2027-28
 metadata:
   label: Wales standard non-domestic rating multiplier
   unit: /1
