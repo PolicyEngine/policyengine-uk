@@ -17,6 +17,8 @@ stops:
   - best_start_expected_babies
   - best_start_foods_pregnancy_paid_weeks
   - best_start_pregnancy_weeks
+  - has_other_housing_benefit_shared_rate_exemption
+  - housing_benefit_protected_social_rent
   - lifetime_isa_withdrawals
   - lifetime_isa_withdrawals_towards_first_home
   - smi_esa_assessment_phase
@@ -28,6 +30,8 @@ stops:
 carries:
   # A state, choice, right or stock that lasts until something changes it.
   lasting:
+    - is_shared_ownership_tenancy
+    - meets_sanctuary_scheme_exemption
     - aa_category
     - accommodation_type
     - adopter_is_foster_parent_or_close_relative
