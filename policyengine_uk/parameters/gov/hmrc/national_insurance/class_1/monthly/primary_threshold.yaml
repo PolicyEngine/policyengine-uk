@@ -7,13 +7,11 @@ metadata:
   reference:
     - https://www.legislation.gov.uk/uksi/2001/1004/regulation/11
 values:
-  2015-04-06: 672
-  2017-04-06: 680
-  2018-04-06: 702
-  2019-04-06: 719
-  2020-04-06: 792
-  2021-04-06: 797
+  # Only the two tax years in which the threshold or the rate changed after
+  # April. The weekly scale holds April's values all year, so it can
+  # be hundreds of pounds out. In the other years it is within £4 a year of what
+  # payroll deducts, and for weekly or four-weekly pay often nearer than the
+  # monthly amounts, so the test keeps it.
   2022-04-06: 823
   2022-07-06: 1048
-  # End of verified monthly coverage. Use the modelled liability thereafter.
-  2027-04-06: null
+  2024-04-06: null
