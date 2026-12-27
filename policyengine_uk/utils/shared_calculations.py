@@ -26,6 +26,11 @@ from hashlib import blake2b
 
 import numpy as np
 
+from policyengine_uk.utils.compared_choices import (
+    COUNTERFACTUAL,
+    choice_to_keep,
+    keep_compared_choice,
+)
 from policyengine_uk.utils.household_subset import SHARED_CALCULATIONS, _release_branch
 
 
@@ -40,19 +45,20 @@ class SharedCalculations(dict):
 
 
 @contextmanager
-def shared_calculation(simulation, period, inputs, recalculate=()):
+def shared_calculation(simulation, period, inputs, recalculate=(), keep_choices=()):
     """A branch of ``simulation`` with ``inputs`` replaced in ``period``.
 
     The branch keeps the simulation's other inputs, except those of the
     variables in ``recalculate``, which it calculates from the new inputs. It
-    is the one made before for the same replacement, where the simulation
-    still keeps it. While in use it is one of the simulation's branches, and
-    nothing else can use or release it. Later callers read what this one
-    leaves on it, so its arrays must not be edited. A branch whose inputs the
-    caller changes is not kept.
+    also keeps each choice in ``keep_choices`` that the model is comparing
+    (see ``keep_compared_choice``). It is the one made before for the same
+    replacement, where the simulation still keeps it. While in use it is one
+    of the simulation's branches, and nothing else can use or release it.
+    Later callers read what this one leaves on it, so its arrays must not be
+    edited. A branch whose inputs the caller changes is not kept.
     """
     kept = simulation.__dict__.setdefault(SHARED_CALCULATIONS, SharedCalculations())
-    key = _key(simulation, period, inputs, recalculate)
+    key = _key(simulation, period, inputs, recalculate, keep_choices)
     branch = kept.pop(key, None)
     if branch is not None and branch.branch_name in simulation.branches:
         # A caller has since made a branch of its own with this name.
@@ -66,7 +72,10 @@ def shared_calculation(simulation, period, inputs, recalculate=()):
     reusable = False
     try:
         if new:
+            setattr(branch, COUNTERFACTUAL, True)
             branch.drop_computed_arrays()
+            for variable in keep_choices:
+                keep_compared_choice(branch, variable)
             for variable in recalculate:
                 branch.delete_arrays(variable, period)
             for variable, values in inputs.items():
@@ -110,19 +119,22 @@ def _keep(kept, key, branch) -> None:
     kept[key] = branch
 
 
-def _key(simulation, period, inputs, recalculate):
+def _key(simulation, period, inputs, recalculate, keep_choices):
     """What tells one replacement from another, with the simulation as it is.
 
     A variable to recalculate counts only where the simulation holds an input
-    for it. Every branch drops the values the simulation calculated. A trace,
-    or a record of dependencies, has a tracer that the branches made while it
-    runs share, so it needs branches of its own to see their calculations.
+    for it. Every branch drops the values the simulation calculated. A choice
+    to keep counts only in a simulation that compares it, which records that
+    before it calculates anything. A trace, or a record of dependencies, has a
+    tracer that the branches made while it runs share, so it needs branches of
+    its own to see their calculations.
     """
     supplied = {variable for variable, _, _ in simulation._user_input_keys or ()}
     return (
         period,
         simulation.tracer if simulation.trace else None,
         frozenset(supplied.intersection(recalculate)),
+        frozenset(name for name in keep_choices if choice_to_keep(simulation, name)),
         frozenset((variable, _digest(values)) for variable, values in inputs.items()),
     )
 
