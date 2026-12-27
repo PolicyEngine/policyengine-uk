@@ -256,8 +256,21 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # its own wages, uses the estimate too (#2108). A UC migration assessment
 # belongs to the year its first assessment period starts (#1912).
 # The Child Maintenance Service assesses the facts behind a maintenance rate for
-# one year, so a later year needs all of its own (#669).
-YEAR_SPECIFIC_INPUTS = frozenset(
+# one year, so a later year needs all of its own (#669). A pregnancy
+# and a Lifetime ISA withdrawal happen once. Projection drops these inputs.
+# Simulation._is_one_year_input keeps the earlier UC pregnancy behaviour
+# for 2020-21 and 2021-22.
+ONE_YEAR_FACTS = frozenset(
+    {
+        "best_start_expected_babies",
+        "best_start_foods_pregnancy_paid_weeks",
+        "best_start_pregnancy_weeks",
+        "lifetime_isa_withdrawals",
+        "lifetime_isa_withdrawals_towards_first_home",
+        "uc_is_in_pregnancy_or_post_confinement_period",
+    }
+)
+YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
     {
         "child_maintenance_service_assessed_gross_weekly_income",
         "child_maintenance_service_assessed_route",
