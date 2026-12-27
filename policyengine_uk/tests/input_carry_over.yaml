@@ -124,6 +124,8 @@ carries:
     - employment_status
     - equitable_life_payment_capital
     - esa_income_appointee_saving
+    - foster_child_work_agreed_for_free_hours
+    - foster_parent_work_agreed_for_free_hours
     - full_rate_vat_expenditure_rate
     - gender
     - gross_financial_wealth
@@ -156,6 +158,7 @@ carries:
     - is_disabled_for_benefits
     - is_engaged_in_owned_company_trade
     - is_excluded_from_benefits_under_leaving_care_act
+    - is_foster_parent
     - is_full_year_category_a_director
     - is_in_approved_training
     - is_in_full_time_education
