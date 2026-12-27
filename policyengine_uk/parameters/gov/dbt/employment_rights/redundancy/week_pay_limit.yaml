@@ -1,0 +1,45 @@
+description: Great Britain limits a week's pay to this amount for statutory redundancy pay under the Employment Rights Act 1996.
+# ERA 1996 s.227(1). Each Employment Rights (Increase of Limits) Order applies
+# the new limit where the relevant date is on or after 6 April (art. 4 of the
+# 2026 Order). Model year Y is read at 30 April Y, so it takes the limit from
+# 6 April Y. Years before 2022 are not confirmed; see in_effect.
+values:
+  2022-04-06:
+    value: 571
+    metadata:
+      reference:
+        - title: Employment Rights Act 1996 s.227(1), as at 6 April 2022 (S.I. 2022/182)
+          href: https://www.legislation.gov.uk/ukpga/1996/18/section/227/2022-04-06
+  2023-04-06:
+    value: 643
+    metadata:
+      reference:
+        - title: Employment Rights Act 1996 s.227(1), as at 6 April 2023 (S.I. 2023/318)
+          href: https://www.legislation.gov.uk/ukpga/1996/18/section/227/2023-04-06
+  2024-04-06:
+    value: 700
+    metadata:
+      reference:
+        - title: Employment Rights Act 1996 s.227(1), as at 6 April 2024 (S.I. 2024/213)
+          href: https://www.legislation.gov.uk/ukpga/1996/18/section/227/2024-04-06
+  2025-04-06:
+    value: 719
+    metadata:
+      reference:
+        - title: Employment Rights Act 1996 s.227(1), as at 6 April 2025 (S.I. 2025/348)
+          href: https://www.legislation.gov.uk/ukpga/1996/18/section/227/2025-04-06
+  2026-04-06:
+    value: 751
+    metadata:
+      reference:
+        - title: Employment Rights Act 1996 s.227(1)
+          href: https://www.legislation.gov.uk/ukpga/1996/18/section/227
+        - title: Employment Rights (Increase of Limits) Order 2026 (S.I. 2026/310) art. 1(2), art. 4 and Schedule
+          href: https://www.legislation.gov.uk/uksi/2026/310/made
+metadata:
+  unit: currency-GBP
+  period: week
+  label: Week's pay limit for redundancy pay in Great Britain
+  reference:
+    - title: Employment Rights Act 1996 s.227(1)
+      href: https://www.legislation.gov.uk/ukpga/1996/18/section/227

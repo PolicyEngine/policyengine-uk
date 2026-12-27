@@ -1,0 +1,47 @@
+# The data protection fee: a banded row (SI 2018/480 reg 3). Tier 1 if
+# turnover is at most £632,000 or staff at most 10; else tier 2 if turnover is
+# at most £36 million or staff at most 250; else tier 3. £40, £60 and £2,900
+# from 25 May 2018; £52, £78 and £3,763 from 17 February 2025 (SI 2025/63).
+
+- name: Case 1, the tier boundaries are inclusive and either test is enough.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__ico__data_protection_fee: [1, 1, 1, 1, 1, 1, 1]
+    firm_turnover: [0, 632_000, 632_001, 50_000_000, 36_000_000, 50_000_000, 50_000_000]
+    firm_employees: [0, 500, 500, 10, 500, 250, 251]
+  output:
+    # Tier 1 at no staff and no turnover; at £632,000 exactly; tier 2 just
+    # above it; tier 1 on 10 staff whatever the turnover; tier 2 at £36m
+    # exactly; tier 2 on 250 staff; tier 3 above both limits.
+    firm_fee__ico__data_protection_fee: [52, 52, 78, 52, 78, 78, 3_763]
+
+- name: Case 2, the fees before February 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__ico__data_protection_fee: [1, 1, 1]
+    firm_turnover: [100_000, 1_000_000, 100_000_000]
+    firm_employees: [5, 50, 1_000]
+  output:
+    firm_fee__ico__data_protection_fee: [40, 60, 2_900]
+
+- name: Case 3, a firm that need not pay is charged nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_turnover: [100_000_000]
+    firm_employees: [1_000]
+  output:
+    firm_fee__ico__data_protection_fee: [0]
+    firm_fee_body__ico: [0]
+
+- name: Case 4, nothing before the Regulations.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__ico__data_protection_fee: [1]
+    firm_turnover: [100_000]
+    firm_employees: [5]
+  output:
+    firm_fee__ico__data_protection_fee: [0]

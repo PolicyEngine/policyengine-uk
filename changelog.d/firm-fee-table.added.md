@@ -1,0 +1,1 @@
+A table-driven fee schedule for firms (`gov.fees`), with flat, banded, rate and share rows, the totals `firm_statutory_levies`, `firm_statutory_fees` and `firm_penalties_and_awards`, and its first rows: Companies House filing fees and the data protection fee.

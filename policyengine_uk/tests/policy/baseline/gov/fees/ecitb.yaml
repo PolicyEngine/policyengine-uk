@@ -1,0 +1,44 @@
+# ECITB levy (Great Britain): 1.2% of the site base and 0.33% of the
+# off-site base, each due only if that base reaches its own threshold
+# (£275,000 site, £1,000,000 off site). Model year Y holds the levy period in
+# calendar year Y.
+
+- name: Case 1, each threshold applies to its own base.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__ecitb__site_levy: [274_999, 275_000, 2_000_000]
+    firm_fee_units__ecitb__off_site_levy: [5_000_000, 999_999, 1_000_000]
+  output:
+    # Site: 0; 0.012 x 275,000 = 3,300; 24,000.
+    firm_fee__ecitb__site_levy: [0, 3_300, 24_000]
+    # Off site: 0.0033 x 5,000,000 = 16,500; 0; 3,300.
+    firm_fee__ecitb__off_site_levy: [16_500, 0, 3_300]
+    firm_fee_body__ecitb: [16_500, 3_300, 27_300]
+
+- name: Case 2, not in Northern Ireland, and not before 2022.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, UNKNOWN]
+    firm_fee_units__ecitb__site_levy: [1_000_000, 1_000_000]
+  output:
+    # Great Britain rows apply to a firm whose region is unknown.
+    firm_fee__ecitb__site_levy: [0, 12_000]
+
+- name: Case 3, the 2020 Order's first two periods are left out.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__ecitb__site_levy: [1_000_000]
+  output:
+    firm_fee__ecitb__site_levy: [0]
+
+- name: Case 4, no Order covers 2029 yet, so the 2026 Order's rate carries forward.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__ecitb__site_levy: [1_000_000]
+  output:
+    # Carried forward, not a forecast: 1.2% x 1,000,000.
+    firm_fee__ecitb__site_levy: [12_000]

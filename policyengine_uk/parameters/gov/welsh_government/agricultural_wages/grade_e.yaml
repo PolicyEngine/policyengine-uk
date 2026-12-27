@@ -1,0 +1,52 @@
+description: Wales sets the grade E (agricultural manager) agricultural minimum hourly rate to this amount under the Agricultural Sector (Wales) Act 2014.
+# Schedule 1 of each Agricultural Wages (Wales) Order. S.I. 2022/417 took
+# effect from 1 April 2021 (in force 22 April 2022). The No. 2 Order
+# (S.I. 2022/794) took effect from 1 April 2022 (in force 6 August 2022) and
+# revoked it, so 2022-23 uses the No. 2 Order. No 2026 Order was made: the
+# 2025 rates continue from 1 April 2026 (gov.wales). Model year Y is read at
+# 30 April Y. Not modelled: overtime, allowances and grades A and B, which
+# follow the national minimum wage where it is higher.
+values:
+  2021-04-01:
+    value: 11.4
+    metadata:
+      reference:
+        - title: Agricultural Wages (Wales) Order 2022 (S.I. 2022/417) art. 12 and Schedule 1
+          href: https://www.legislation.gov.uk/wsi/2022/417/made
+  2022-04-01:
+    value: 12.13
+    metadata:
+      reference:
+        - title: Agricultural Wages (No. 2) (Wales) Order 2022 (S.I. 2022/794) art. 12 and Schedule 1
+          href: https://www.legislation.gov.uk/wsi/2022/794/made
+  2023-04-01:
+    value: 13.32
+    metadata:
+      reference:
+        - title: Agricultural Wages (Wales) Order 2023 (S.I. 2023/260) art. 11 and Schedule 1
+          href: https://www.legislation.gov.uk/wsi/2023/260/made
+  2024-04-01:
+    value: 14.77
+    metadata:
+      reference:
+        - title: Agricultural Wages (Wales) Order 2024 (S.I. 2024/390) art. 11 and Schedule 1
+          href: https://www.legislation.gov.uk/wsi/2024/390/made
+  2025-04-01:
+    value: 16.23
+    metadata:
+      reference:
+        - title: Agricultural Wages (Wales) Order 2025 (S.I. 2025/293) art. 11 and Schedule 1
+          href: https://www.legislation.gov.uk/wsi/2025/293/made
+  2026-04-01:
+    value: 16.23
+    metadata:
+      reference:
+        - title: Welsh Government, Agricultural wages, minimum rates of pay
+          href: https://www.gov.wales/agricultural-wages-minimum-rates-pay
+metadata:
+  unit: currency-GBP
+  period: hour
+  label: Welsh agricultural grade E minimum hourly rate
+  reference:
+    - title: Agricultural Wages (Wales) Order 2025 (S.I. 2025/293) art. 11 and Schedule 1
+      href: https://www.legislation.gov.uk/wsi/2025/293/made

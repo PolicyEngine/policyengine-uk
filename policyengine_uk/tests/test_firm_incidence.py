@@ -638,6 +638,60 @@ def test_vat_threshold_reform_reaches_firm_incidence():
     assert total == pytest.approx([-98_000, -98_000], abs=0.1)
 
 
+VAT_DEREGISTRATION_REFORM = {
+    "gov.hmrc.vat.registration.deregistration_threshold": {
+        "2020-01-01.2035-12-31": 80_000
+    }
+}
+
+
+def vat_dataset_with_liable_firm_2(supplies=95_000.0, liable=True):
+    """The VAT dataset with firm 2 at the given supplies and flagged as liable
+    to be registered last year."""
+    data = vat_dataset()
+    data.firm["firm_standard_rated_supplies"] = [2_000_000.0, supplies, 120_000.0]
+    data.firm["firm_liable_to_be_vat_registered_last_year"] = [False, liable, False]
+    return data
+
+
+def test_a_deregistration_threshold_cut_registers_a_firm_liable_last_year():
+    """Firm 2 at 85,000 is under both thresholds (88,000 and 90,000), so it is
+    not registered. Cut the deregistration threshold to 80,000 and, liable
+    last year, it stays registered: 7 x (17,000 - 5,000) = 84,000."""
+    data = vat_dataset_with_liable_firm_2(supplies=85_000.0)
+    baseline = Microsimulation(dataset=data)
+    assert not np.asarray(baseline.calculate("firm_vat_registered", YEAR))[1]
+    simulation = Microsimulation(dataset=data, reform=VAT_DEREGISTRATION_REFORM)
+    assert np.asarray(simulation.calculate("firm_vat_registered", YEAR))[1]
+    total = np.asarray(simulation.calculate("firm_tax_change_total", YEAR))
+    assert total == pytest.approx([84_000, 84_000], abs=0.1)
+
+
+def test_a_deregistration_threshold_cut_changes_nothing_without_the_flag():
+    """The same reform with firm 2 not flagged leaves it unregistered: 0."""
+    data = vat_dataset_with_liable_firm_2(supplies=85_000.0, liable=False)
+    simulation = Microsimulation(dataset=data, reform=VAT_DEREGISTRATION_REFORM)
+    assert not np.asarray(simulation.calculate("firm_vat_registered", YEAR))[1]
+    total = np.asarray(simulation.calculate("firm_tax_change_total", YEAR))
+    assert total == pytest.approx([0, 0], abs=0.1)
+
+
+def test_a_firm_liable_last_year_stays_registered_when_the_threshold_rises():
+    """Raising the registration threshold to 100,000 deregisters an unflagged
+    firm at 95,000 (see test_vat_threshold_reform_reaches_firm_incidence), but
+    firm 2, liable last year, stays registered above the 88,000
+    deregistration threshold, so the change is 0."""
+    data = vat_dataset_with_liable_firm_2()
+    simulation = Microsimulation(dataset=data, reform=VAT_THRESHOLD_REFORM)
+    assert np.asarray(simulation.calculate("firm_vat_registered", YEAR)).tolist() == [
+        True,
+        True,
+        True,
+    ]
+    total = np.asarray(simulation.calculate("firm_tax_change_total", YEAR))
+    assert total == pytest.approx([0, 0], abs=0.1)
+
+
 def rebuild_with_firms(rows=None, ids=None):
     """A modifier that rebuilds a simulation from the VAT dataset with its
     firm rows reordered, or its firms given other ids."""

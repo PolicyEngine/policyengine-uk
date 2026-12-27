@@ -1,0 +1,19 @@
+description: Share of normal weekly earnings that caps the weekly amount of statutory sick pay, where earnings_cap.applies is true.
+# The engine extends 0.8 backwards to earlier years. earnings_cap.applies is
+# false before 6 April 2026, so the rate is unused then. A boolean switch is
+# used rather than an infinite rate because earnings default to 0, and
+# infinity times 0 is not a number.
+values:
+  2026-04-06:
+    value: 0.8
+    metadata:
+      reference:
+        - title: Social Security Contributions and Benefits Act 1992 s.157(1), as substituted by the Employment Rights Act 2025 s.11(2)
+          href: https://www.legislation.gov.uk/ukpga/1992/4/section/157
+metadata:
+  unit: /1
+  period: year
+  label: Statutory sick pay earnings cap rate
+  reference:
+    - title: Social Security Contributions and Benefits Act 1992 s.157(1), as substituted by the Employment Rights Act 2025 s.11(2)
+      href: https://www.legislation.gov.uk/ukpga/1992/4/section/157

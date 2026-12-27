@@ -1,0 +1,20 @@
+# Statutory holiday share, a memo: 5.6 weeks (WTR 1998 regs 13(1) and 13A)
+# divided by 52. Northern Ireland was not checked and gives 0.
+
+- name: Case 1, Great Britain, an unknown region and Northern Ireland.
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    firm_region: [LONDON, UNKNOWN, NORTHERN_IRELAND]
+  output:
+    # 5.6 / 52 = 0.107692.
+    firm_statutory_holiday_pay_share: [0.107692, 0.107692, 0]
+
+- name: Case 2, the share holds back to 2015.
+  period: 2015
+  absolute_error_margin: 0.0001
+  input:
+    firm_region: [WALES]
+  output:
+    # 5.6 weeks since leave years from 1 April 2009.
+    firm_statutory_holiday_pay_share: [0.107692]

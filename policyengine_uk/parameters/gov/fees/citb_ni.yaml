@@ -1,0 +1,127 @@
+description: The construction industry training levy in Northern Ireland, paid to the Construction Industry Training Board Northern Ireland.
+metadata:
+  label: CITB NI
+# A yearly Industrial Training Levy (Construction Industry) Order (Northern
+# Ireland) makes one assessment for the levy period from 1 September to 31
+# August, on the relevant earnings of a base tax year. Model year Y holds the
+# assessment for the period from 1 September Y; both instalments fall in it.
+# in_force means an assessment is made for that model year. Values are dated
+# 6 April of the model year, since parameters are read at 30 April. The 2026
+# Order (SR 2026/137) is the latest; no Order covers 2027 yet, so from model
+# year 2027 its rate and threshold are carried forward, not a forecast. The
+# employer's election to use the following base tax year is not modelled.
+levy:
+  description: The levy on the relevant earnings of an employer's construction establishments in Northern Ireland, aggregated across them (art 2(3)); relevant earnings include payments under contracts for services (art 2(7)). Nothing is due where they are under the exemption threshold (art 2(5)).
+  metadata:
+    label: CITB NI construction industry training levy
+    fee:
+      shape: rate
+      total: firm_statutory_levies
+      payee: Construction Industry Training Board Northern Ireland
+      nations: [NORTHERN_IRELAND]
+      units:
+        input:
+          label: Relevant earnings of the firm's Northern Ireland construction establishments in the base tax year
+          unit: currency-GBP
+  in_force:
+    description: Whether the CITB NI levy is assessed for the model year.
+    values:
+      2000-01-01: false
+      2021-04-06: true
+    metadata:
+      unit: bool
+      label: CITB NI construction industry training levy assessed in the model year
+      reference:
+        - title: The Industrial Training Levy (Construction Industry) Order (Northern Ireland) 2026 (SR 2026/137), art 2 (62nd levy period)
+          href: https://www.legislation.gov.uk/nisr/2026/137/made
+  rate:
+    description: The levy rate on relevant earnings.
+    values:
+      2021-04-06:
+        value: 0.0055
+        metadata:
+          reference:
+            - title: The Industrial Training Levy (Construction Industry) Order (Northern Ireland) 2021 (SR 2021/210), art 2 (57th levy period)
+              href: https://www.legislation.gov.uk/nisr/2021/210/made
+      2022-04-06:
+        value: 0.0055
+        metadata:
+          reference:
+            - title: The Industrial Training Levy (Construction Industry) Order (Northern Ireland) 2022 (SR 2022/184), art 2 (58th levy period)
+              href: https://www.legislation.gov.uk/nisr/2022/184/made
+      2023-04-06:
+        value: 0.0055
+        metadata:
+          reference:
+            - title: The Industrial Training Levy (Construction Industry) Order (Northern Ireland) 2023 (SR 2023/99), art 2 (59th levy period)
+              href: https://www.legislation.gov.uk/nisr/2023/99/made
+      2024-04-06:
+        value: 0.0055
+        metadata:
+          reference:
+            - title: The Industrial Training Levy (Construction Industry) Order (Northern Ireland) 2024 (SR 2024/146), art 2 (60th levy period)
+              href: https://www.legislation.gov.uk/nisr/2024/146/made
+      2025-04-06:
+        value: 0.0055
+        metadata:
+          reference:
+            - title: The Industrial Training Levy (Construction Industry) Order (Northern Ireland) 2025 (SR 2025/110), art 2 (61st levy period)
+              href: https://www.legislation.gov.uk/nisr/2025/110/made
+      2026-04-06:
+        value: 0.0055
+        metadata:
+          reference:
+            - title: The Industrial Training Levy (Construction Industry) Order (Northern Ireland) 2026 (SR 2026/137), art 2 (62nd levy period)
+              href: https://www.legislation.gov.uk/nisr/2026/137/made
+    metadata:
+      unit: /1
+      label: CITB NI levy rate
+      reference:
+        - title: The Industrial Training Levy (Construction Industry) Order (Northern Ireland) 2026 (SR 2026/137), art 2 (62nd levy period)
+          href: https://www.legislation.gov.uk/nisr/2026/137/made
+  exempt_below:
+    description: An employer whose relevant earnings are under this amount pays no levy.
+    values:
+      2021-04-06:
+        value: 80_000
+        metadata:
+          reference:
+            - title: The Industrial Training Levy (Construction Industry) Order (Northern Ireland) 2021 (SR 2021/210), art 2 (57th levy period)
+              href: https://www.legislation.gov.uk/nisr/2021/210/made
+      2022-04-06:
+        value: 80_000
+        metadata:
+          reference:
+            - title: The Industrial Training Levy (Construction Industry) Order (Northern Ireland) 2022 (SR 2022/184), art 2 (58th levy period)
+              href: https://www.legislation.gov.uk/nisr/2022/184/made
+      2023-04-06:
+        value: 80_000
+        metadata:
+          reference:
+            - title: The Industrial Training Levy (Construction Industry) Order (Northern Ireland) 2023 (SR 2023/99), art 2 (59th levy period)
+              href: https://www.legislation.gov.uk/nisr/2023/99/made
+      2024-04-06:
+        value: 80_000
+        metadata:
+          reference:
+            - title: The Industrial Training Levy (Construction Industry) Order (Northern Ireland) 2024 (SR 2024/146), art 2 (60th levy period)
+              href: https://www.legislation.gov.uk/nisr/2024/146/made
+      2025-04-06:
+        value: 80_000
+        metadata:
+          reference:
+            - title: The Industrial Training Levy (Construction Industry) Order (Northern Ireland) 2025 (SR 2025/110), art 2 (61st levy period)
+              href: https://www.legislation.gov.uk/nisr/2025/110/made
+      2026-04-06:
+        value: 80_000
+        metadata:
+          reference:
+            - title: The Industrial Training Levy (Construction Industry) Order (Northern Ireland) 2026 (SR 2026/137), art 2 (62nd levy period)
+              href: https://www.legislation.gov.uk/nisr/2026/137/made
+    metadata:
+      unit: currency-GBP
+      period: year
+      label: CITB NI levy exemption threshold
+      reference:
+        - title: The Industrial Training Levy (Construction Industry) Order (Northern Ireland) 2026 (SR 2026/137), art 2 (62nd levy period)
+          href: https://www.legislation.gov.uk/nisr/2026/137/made

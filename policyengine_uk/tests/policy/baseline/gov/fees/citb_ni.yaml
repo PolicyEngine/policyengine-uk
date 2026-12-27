@@ -1,0 +1,42 @@
+# Northern Ireland construction industry training levy: 0.55% of relevant
+# earnings, nothing due under £80,000 (SR 2021/210 to SR 2026/137, art 2).
+# Model year Y holds the levy period from 1 September Y.
+
+- name: Case 1, the exemption threshold.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__citb_ni__levy: [79_999, 80_000, 1_000_000]
+  output:
+    # 0; 0.0055 x 80,000 = 440; 5,500.
+    firm_fee__citb_ni__levy: [0, 440, 5_500]
+    firm_statutory_levies: [0, 440, 5_500]
+
+- name: Case 2, only Northern Ireland firms pay it.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, UNKNOWN]
+    firm_fee_units__citb_ni__levy: [1_000_000, 1_000_000]
+  output:
+    firm_fee__citb_ni__levy: [0, 0]
+
+- name: Case 3, the first year read and the year no Order covers yet.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__citb_ni__levy: [100_000]
+  output:
+    firm_fee__citb_ni__levy: [550]
+
+- name: Case 4, no Order covers the period from 1 September 2027 yet, so the 2026 Order's rate carries forward.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__citb_ni__levy: [100_000]
+  output:
+    # Carried forward, not a forecast: 0.55% x 100,000.
+    firm_fee__citb_ni__levy: [550]

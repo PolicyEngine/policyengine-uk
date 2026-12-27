@@ -1,0 +1,45 @@
+description: Great Britain limits guarantee pay for one workless day to this amount under the Employment Rights Act 1996.
+# ERA 1996 s.31(1). The new limit applies by the day the payment is due
+# (art. 4 of the 2026 Order). Model year Y is read at 30 April Y. Years before
+# 2022 are not confirmed; see in_effect. The cap of the normal working days
+# per week, at most 5, in any 3 months (s.31(2) to (4)) is left to the input.
+values:
+  2022-04-06:
+    value: 31
+    metadata:
+      reference:
+        - title: Employment Rights Act 1996 s.31(1), as at 6 April 2022 (S.I. 2022/182)
+          href: https://www.legislation.gov.uk/ukpga/1996/18/section/31/2022-04-06
+  2023-04-06:
+    value: 35
+    metadata:
+      reference:
+        - title: Employment Rights Act 1996 s.31(1), as at 6 April 2023 (S.I. 2023/318)
+          href: https://www.legislation.gov.uk/ukpga/1996/18/section/31/2023-04-06
+  2024-04-06:
+    value: 38
+    metadata:
+      reference:
+        - title: Employment Rights Act 1996 s.31(1), as at 6 April 2024 (S.I. 2024/213)
+          href: https://www.legislation.gov.uk/ukpga/1996/18/section/31/2024-04-06
+  2025-04-06:
+    value: 39
+    metadata:
+      reference:
+        - title: Employment Rights Act 1996 s.31(1), as at 6 April 2025 (S.I. 2025/348)
+          href: https://www.legislation.gov.uk/ukpga/1996/18/section/31/2025-04-06
+  2026-04-06:
+    value: 41
+    metadata:
+      reference:
+        - title: Employment Rights Act 1996 s.31(1)
+          href: https://www.legislation.gov.uk/ukpga/1996/18/section/31
+        - title: Employment Rights (Increase of Limits) Order 2026 (S.I. 2026/310) art. 4 and Schedule
+          href: https://www.legislation.gov.uk/uksi/2026/310/made
+metadata:
+  unit: currency-GBP
+  period: day
+  label: Guarantee pay daily limit in Great Britain
+  reference:
+    - title: Employment Rights Act 1996 s.31(1)
+      href: https://www.legislation.gov.uk/ukpga/1996/18/section/31

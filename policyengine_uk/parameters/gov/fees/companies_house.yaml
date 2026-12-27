@@ -1,0 +1,469 @@
+description: Fees Companies House charges for registering companies and filing documents.
+metadata:
+  label: Companies House
+confirmation_statement:
+  description: The fee for delivering a confirmation statement to Companies House electronically (SI 2012/1907 Sch 1 para 8(f)(ii) for a company, para 10(b)(ii) for an LLP, which has the same amounts). A company must deliver one at least once a year (Companies Act 2006 s853A).
+  metadata:
+    label: Companies House confirmation statement fee, online
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: Companies House
+      nations: UK
+      units:
+        input:
+          label: Confirmation statements the firm delivers online in the year
+          unit: statement
+        default_where:
+          firm_legal_form: [COMPANY]
+  in_force:
+    description: Whether the model has a verified amount for the companies House confirmation statement fee, online.
+    values:
+      2000-01-01: false
+      2016-06-30: true
+    metadata:
+      unit: bool
+      label: Companies House confirmation statement fee, online in force
+  amount:
+    description: Companies House confirmation statement fee, online.
+    values:
+      2016-06-30:
+        value: 13
+        metadata:
+          reference:
+            - title: The Registrar of Companies (Fees) (Companies, Overseas Companies and Limited Liability Partnerships) Regulations 2012 (SI 2012/1907), Schedule 1, as at 30 April 2024
+              href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-04-30
+      2024-05-01:
+        value: 34
+        metadata:
+          reference:
+            - title: SI 2012/1907, Schedule 1, as at 1 May 2024 (amended by SI 2024/155 reg 4)
+              href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-05-01
+            - title: The Registrar of Companies (Fees) (Amendment) Regulations 2024 (SI 2024/155), reg 1(2) and reg 4
+              href: https://www.legislation.gov.uk/uksi/2024/155/made
+      2026-02-01:
+        value: 50
+        metadata:
+          reference:
+            - title: SI 2012/1907, Schedule 1, from 1 February 2026 (amended by SI 2025/1137)
+              href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1
+            - title: The Registrar of Companies (Fees) (Amendment) Regulations 2025 (SI 2025/1137), regs 1, 3 and 5
+              href: https://www.legislation.gov.uk/uksi/2025/1137/made
+    metadata:
+      unit: currency-GBP
+      period: year
+      label: Companies House confirmation statement fee, online
+      reference:
+        - title: The Registrar of Companies (Fees) (Companies, Overseas Companies and Limited Liability Partnerships) Regulations 2012 (SI 2012/1907), Schedule 1, as at 30 April 2024
+          href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-04-30
+        - title: SI 2012/1907, Schedule 1, as at 1 May 2024 (amended by SI 2024/155 reg 4)
+          href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-05-01
+        - title: The Registrar of Companies (Fees) (Amendment) Regulations 2024 (SI 2024/155), reg 1(2) and reg 4
+          href: https://www.legislation.gov.uk/uksi/2024/155/made
+        - title: SI 2012/1907, Schedule 1, from 1 February 2026 (amended by SI 2025/1137)
+          href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1
+        - title: The Registrar of Companies (Fees) (Amendment) Regulations 2025 (SI 2025/1137), regs 1, 3 and 5
+          href: https://www.legislation.gov.uk/uksi/2025/1137/made
+confirmation_statement_paper:
+  description: The fee for delivering a confirmation statement to Companies House on paper (SI 2012/1907 Sch 1 para 8(f)(i); para 10(b)(i) for an LLP, which has the same amounts). A firm that files on paper sets its online count to 0 and this count to 1.
+  metadata:
+    label: Companies House confirmation statement fee, paper
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: Companies House
+      nations: UK
+      units:
+        input:
+          label: Confirmation statements the firm delivers on paper in the year
+          unit: statement
+  in_force:
+    description: Whether the model has a verified amount for the companies House confirmation statement fee, paper.
+    values:
+      2000-01-01: false
+      2016-06-30: true
+    metadata:
+      unit: bool
+      label: Companies House confirmation statement fee, paper in force
+  amount:
+    description: Companies House confirmation statement fee, paper.
+    values:
+      2016-06-30:
+        value: 40
+        metadata:
+          reference:
+            - title: The Registrar of Companies (Fees) (Companies, Overseas Companies and Limited Liability Partnerships) Regulations 2012 (SI 2012/1907), Schedule 1, as at 30 April 2024
+              href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-04-30
+      2024-05-01:
+        value: 62
+        metadata:
+          reference:
+            - title: SI 2012/1907, Schedule 1, as at 1 May 2024 (amended by SI 2024/155 reg 4)
+              href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-05-01
+            - title: The Registrar of Companies (Fees) (Amendment) Regulations 2024 (SI 2024/155), reg 1(2) and reg 4
+              href: https://www.legislation.gov.uk/uksi/2024/155/made
+      2026-02-01:
+        value: 110
+        metadata:
+          reference:
+            - title: SI 2012/1907, Schedule 1, from 1 February 2026 (amended by SI 2025/1137)
+              href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1
+            - title: The Registrar of Companies (Fees) (Amendment) Regulations 2025 (SI 2025/1137), regs 1, 3 and 5
+              href: https://www.legislation.gov.uk/uksi/2025/1137/made
+    metadata:
+      unit: currency-GBP
+      period: year
+      label: Companies House confirmation statement fee, paper
+      reference:
+        - title: The Registrar of Companies (Fees) (Companies, Overseas Companies and Limited Liability Partnerships) Regulations 2012 (SI 2012/1907), Schedule 1, as at 30 April 2024
+          href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-04-30
+        - title: SI 2012/1907, Schedule 1, as at 1 May 2024 (amended by SI 2024/155 reg 4)
+          href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-05-01
+        - title: The Registrar of Companies (Fees) (Amendment) Regulations 2024 (SI 2024/155), reg 1(2) and reg 4
+          href: https://www.legislation.gov.uk/uksi/2024/155/made
+        - title: SI 2012/1907, Schedule 1, from 1 February 2026 (amended by SI 2025/1137)
+          href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1
+        - title: The Registrar of Companies (Fees) (Amendment) Regulations 2025 (SI 2025/1137), regs 1, 3 and 5
+          href: https://www.legislation.gov.uk/uksi/2025/1137/made
+incorporation:
+  description: The fee for registering a new company through the Companies House web incorporation service (SI 2012/1907 Sch 1 para 8(a)(i)). The LLP fee (para 10(a)(ii)) has the same amounts from 1 May 2024; it was £10, not £12, before then.
+  metadata:
+    label: Companies House incorporation fee, online
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: Companies House
+      nations: UK
+      units:
+        input:
+          label: Companies the firm incorporates online in the year
+          unit: company
+  in_force:
+    description: Whether the model has a verified amount for the companies House incorporation fee, online.
+    values:
+      2000-01-01: false
+      2016-06-30: true
+    metadata:
+      unit: bool
+      label: Companies House incorporation fee, online in force
+  amount:
+    description: Companies House incorporation fee, online.
+    values:
+      2016-06-30:
+        value: 12
+        metadata:
+          reference:
+            - title: The Registrar of Companies (Fees) (Companies, Overseas Companies and Limited Liability Partnerships) Regulations 2012 (SI 2012/1907), Schedule 1, as at 30 April 2024
+              href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-04-30
+      2024-05-01:
+        value: 50
+        metadata:
+          reference:
+            - title: SI 2012/1907, Schedule 1, as at 1 May 2024 (amended by SI 2024/155 reg 4)
+              href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-05-01
+            - title: The Registrar of Companies (Fees) (Amendment) Regulations 2024 (SI 2024/155), reg 1(2) and reg 4
+              href: https://www.legislation.gov.uk/uksi/2024/155/made
+      2026-02-01:
+        value: 100
+        metadata:
+          reference:
+            - title: SI 2012/1907, Schedule 1, from 1 February 2026 (amended by SI 2025/1137)
+              href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1
+            - title: The Registrar of Companies (Fees) (Amendment) Regulations 2025 (SI 2025/1137), regs 1, 3 and 5
+              href: https://www.legislation.gov.uk/uksi/2025/1137/made
+    metadata:
+      unit: currency-GBP
+      period: year
+      label: Companies House incorporation fee, online
+      reference:
+        - title: The Registrar of Companies (Fees) (Companies, Overseas Companies and Limited Liability Partnerships) Regulations 2012 (SI 2012/1907), Schedule 1, as at 30 April 2024
+          href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-04-30
+        - title: SI 2012/1907, Schedule 1, as at 1 May 2024 (amended by SI 2024/155 reg 4)
+          href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-05-01
+        - title: The Registrar of Companies (Fees) (Amendment) Regulations 2024 (SI 2024/155), reg 1(2) and reg 4
+          href: https://www.legislation.gov.uk/uksi/2024/155/made
+        - title: SI 2012/1907, Schedule 1, from 1 February 2026 (amended by SI 2025/1137)
+          href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1
+        - title: The Registrar of Companies (Fees) (Amendment) Regulations 2025 (SI 2025/1137), regs 1, 3 and 5
+          href: https://www.legislation.gov.uk/uksi/2025/1137/made
+incorporation_paper:
+  description: The fee for registering a new company on paper, not same day (SI 2012/1907 Sch 1 para 8(a)(iv), and para 8(a)(v) before 1 May 2024, when a community interest company or unlimited company paid £20 rather than £40; the model does not take that lower fee).
+  metadata:
+    label: Companies House incorporation fee, paper
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: Companies House
+      nations: UK
+      units:
+        input:
+          label: Companies the firm incorporates on paper in the year
+          unit: company
+  in_force:
+    description: Whether the model has a verified amount for the companies House incorporation fee, paper.
+    values:
+      2000-01-01: false
+      2012-10-01: true
+    metadata:
+      unit: bool
+      label: Companies House incorporation fee, paper in force
+  amount:
+    description: Companies House incorporation fee, paper.
+    values:
+      2012-10-01:
+        value: 40
+        metadata:
+          reference:
+            - title: The Registrar of Companies (Fees) (Companies, Overseas Companies and Limited Liability Partnerships) Regulations 2012 (SI 2012/1907), Schedule 1, as at 30 April 2024
+              href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-04-30
+      2024-05-01:
+        value: 71
+        metadata:
+          reference:
+            - title: SI 2012/1907, Schedule 1, as at 1 May 2024 (amended by SI 2024/155 reg 4)
+              href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-05-01
+            - title: The Registrar of Companies (Fees) (Amendment) Regulations 2024 (SI 2024/155), reg 1(2) and reg 4
+              href: https://www.legislation.gov.uk/uksi/2024/155/made
+      2026-02-01:
+        value: 124
+        metadata:
+          reference:
+            - title: SI 2012/1907, Schedule 1, from 1 February 2026 (amended by SI 2025/1137)
+              href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1
+            - title: The Registrar of Companies (Fees) (Amendment) Regulations 2025 (SI 2025/1137), regs 1, 3 and 5
+              href: https://www.legislation.gov.uk/uksi/2025/1137/made
+    metadata:
+      unit: currency-GBP
+      period: year
+      label: Companies House incorporation fee, paper
+      reference:
+        - title: The Registrar of Companies (Fees) (Companies, Overseas Companies and Limited Liability Partnerships) Regulations 2012 (SI 2012/1907), Schedule 1, as at 30 April 2024
+          href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-04-30
+        - title: SI 2012/1907, Schedule 1, as at 1 May 2024 (amended by SI 2024/155 reg 4)
+          href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-05-01
+        - title: The Registrar of Companies (Fees) (Amendment) Regulations 2024 (SI 2024/155), reg 1(2) and reg 4
+          href: https://www.legislation.gov.uk/uksi/2024/155/made
+        - title: SI 2012/1907, Schedule 1, from 1 February 2026 (amended by SI 2025/1137)
+          href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1
+        - title: The Registrar of Companies (Fees) (Amendment) Regulations 2025 (SI 2025/1137), regs 1, 3 and 5
+          href: https://www.legislation.gov.uk/uksi/2025/1137/made
+charge_registration:
+  description: The fee for registering a charge electronically (SI 2012/1907 Sch 1 para 8(h)(ii); para 10(d)(ii) for an LLP, which has the same amounts).
+  metadata:
+    label: Companies House fee to register a charge, online
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: Companies House
+      nations: UK
+      units:
+        input:
+          label: Charges the firm registers online in the year
+          unit: charge
+  in_force:
+    description: Whether the model has a verified amount for the companies House fee to register a charge, online.
+    values:
+      2000-01-01: false
+      2016-06-30: true
+    metadata:
+      unit: bool
+      label: Companies House fee to register a charge, online in force
+  amount:
+    description: Companies House fee to register a charge, online.
+    values:
+      2016-06-30:
+        value: 15
+        metadata:
+          reference:
+            - title: The Registrar of Companies (Fees) (Companies, Overseas Companies and Limited Liability Partnerships) Regulations 2012 (SI 2012/1907), Schedule 1, as at 30 April 2024
+              href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-04-30
+      2026-02-01:
+        value: 14
+        metadata:
+          reference:
+            - title: SI 2012/1907, Schedule 1, from 1 February 2026 (amended by SI 2025/1137)
+              href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1
+            - title: The Registrar of Companies (Fees) (Amendment) Regulations 2025 (SI 2025/1137), regs 1, 3 and 5
+              href: https://www.legislation.gov.uk/uksi/2025/1137/made
+    metadata:
+      unit: currency-GBP
+      period: year
+      label: Companies House fee to register a charge, online
+      reference:
+        - title: The Registrar of Companies (Fees) (Companies, Overseas Companies and Limited Liability Partnerships) Regulations 2012 (SI 2012/1907), Schedule 1, as at 30 April 2024
+          href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-04-30
+        - title: SI 2012/1907, Schedule 1, from 1 February 2026 (amended by SI 2025/1137)
+          href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1
+        - title: The Registrar of Companies (Fees) (Amendment) Regulations 2025 (SI 2025/1137), regs 1, 3 and 5
+          href: https://www.legislation.gov.uk/uksi/2025/1137/made
+voluntary_strike_off:
+  description: The fee for applying online to strike a company off the register (SI 2012/1907 Sch 1 para 8(i); para 10(e) for an LLP, which has the same amounts). Before 1 May 2024 there was one fee of £10 for paper and online.
+  metadata:
+    label: Companies House voluntary strike-off fee, online
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: Companies House
+      nations: UK
+      units:
+        input:
+          label: Online applications to strike off the firm in the year
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for the companies House voluntary strike-off fee, online.
+    values:
+      2000-01-01: false
+      2012-10-01: true
+    metadata:
+      unit: bool
+      label: Companies House voluntary strike-off fee, online in force
+  amount:
+    description: Companies House voluntary strike-off fee, online.
+    values:
+      2012-10-01:
+        value: 10
+        metadata:
+          reference:
+            - title: The Registrar of Companies (Fees) (Companies, Overseas Companies and Limited Liability Partnerships) Regulations 2012 (SI 2012/1907), Schedule 1, as at 30 April 2024
+              href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-04-30
+      2024-05-01:
+        value: 33
+        metadata:
+          reference:
+            - title: SI 2012/1907, Schedule 1, as at 1 May 2024 (amended by SI 2024/155 reg 4)
+              href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-05-01
+            - title: The Registrar of Companies (Fees) (Amendment) Regulations 2024 (SI 2024/155), reg 1(2) and reg 4
+              href: https://www.legislation.gov.uk/uksi/2024/155/made
+      2026-02-01:
+        value: 13
+        metadata:
+          reference:
+            - title: SI 2012/1907, Schedule 1, from 1 February 2026 (amended by SI 2025/1137)
+              href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1
+            - title: The Registrar of Companies (Fees) (Amendment) Regulations 2025 (SI 2025/1137), regs 1, 3 and 5
+              href: https://www.legislation.gov.uk/uksi/2025/1137/made
+    metadata:
+      unit: currency-GBP
+      period: year
+      label: Companies House voluntary strike-off fee, online
+      reference:
+        - title: The Registrar of Companies (Fees) (Companies, Overseas Companies and Limited Liability Partnerships) Regulations 2012 (SI 2012/1907), Schedule 1, as at 30 April 2024
+          href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-04-30
+        - title: SI 2012/1907, Schedule 1, as at 1 May 2024 (amended by SI 2024/155 reg 4)
+          href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-05-01
+        - title: The Registrar of Companies (Fees) (Amendment) Regulations 2024 (SI 2024/155), reg 1(2) and reg 4
+          href: https://www.legislation.gov.uk/uksi/2024/155/made
+        - title: SI 2012/1907, Schedule 1, from 1 February 2026 (amended by SI 2025/1137)
+          href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1
+        - title: The Registrar of Companies (Fees) (Amendment) Regulations 2025 (SI 2025/1137), regs 1, 3 and 5
+          href: https://www.legislation.gov.uk/uksi/2025/1137/made
+change_of_name:
+  description: The fee for an online change of name, not same day (SI 2012/1907 Sch 1 para 8(g)(iv)).
+  metadata:
+    label: Companies House change of name fee, online
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: Companies House
+      nations: UK
+      units:
+        input:
+          label: Online changes of name, not same day, in the year
+          unit: change
+  in_force:
+    description: Whether the model has a verified amount for the companies House change of name fee, online.
+    values:
+      2000-01-01: false
+      2012-10-01: true
+    metadata:
+      unit: bool
+      label: Companies House change of name fee, online in force
+  amount:
+    description: Companies House change of name fee, online.
+    values:
+      2012-10-01:
+        value: 8
+        metadata:
+          reference:
+            - title: The Registrar of Companies (Fees) (Companies, Overseas Companies and Limited Liability Partnerships) Regulations 2012 (SI 2012/1907), Schedule 1, as at 30 April 2024
+              href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-04-30
+      2024-05-01:
+        value: 20
+        metadata:
+          reference:
+            - title: SI 2012/1907, Schedule 1, as at 1 May 2024 (amended by SI 2024/155 reg 4)
+              href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-05-01
+            - title: The Registrar of Companies (Fees) (Amendment) Regulations 2024 (SI 2024/155), reg 1(2) and reg 4
+              href: https://www.legislation.gov.uk/uksi/2024/155/made
+    metadata:
+      unit: currency-GBP
+      period: year
+      label: Companies House change of name fee, online
+      reference:
+        - title: The Registrar of Companies (Fees) (Companies, Overseas Companies and Limited Liability Partnerships) Regulations 2012 (SI 2012/1907), Schedule 1, as at 30 April 2024
+          href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-04-30
+        - title: SI 2012/1907, Schedule 1, as at 1 May 2024 (amended by SI 2024/155 reg 4)
+          href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-05-01
+        - title: The Registrar of Companies (Fees) (Amendment) Regulations 2024 (SI 2024/155), reg 1(2) and reg 4
+          href: https://www.legislation.gov.uk/uksi/2024/155/made
+uk_establishment_registration:
+  description: The fee for registering a UK establishment of an overseas company (SI 2012/1907 Sch 1 para 11(a); para 11(a)(i), not same day, before 1 May 2024).
+  metadata:
+    label: Companies House fee to register a UK establishment of an overseas company
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: Companies House
+      nations: UK
+      units:
+        input:
+          label: UK establishments the firm registers in the year
+          unit: establishment
+  in_force:
+    description: Whether the model has a verified amount for the companies House fee to register a UK establishment of an overseas company.
+    values:
+      2000-01-01: false
+      2012-10-01: true
+    metadata:
+      unit: bool
+      label: Companies House fee to register a UK establishment of an overseas company in force
+  amount:
+    description: Companies House fee to register a UK establishment of an overseas company.
+    values:
+      2012-10-01:
+        value: 20
+        metadata:
+          reference:
+            - title: The Registrar of Companies (Fees) (Companies, Overseas Companies and Limited Liability Partnerships) Regulations 2012 (SI 2012/1907), Schedule 1, as at 30 April 2024
+              href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-04-30
+      2024-05-01:
+        value: 71
+        metadata:
+          reference:
+            - title: SI 2012/1907, Schedule 1, as at 1 May 2024 (amended by SI 2024/155 reg 4)
+              href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-05-01
+            - title: The Registrar of Companies (Fees) (Amendment) Regulations 2024 (SI 2024/155), reg 1(2) and reg 4
+              href: https://www.legislation.gov.uk/uksi/2024/155/made
+      2026-02-01:
+        value: 124
+        metadata:
+          reference:
+            - title: SI 2012/1907, Schedule 1, from 1 February 2026 (amended by SI 2025/1137)
+              href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1
+            - title: The Registrar of Companies (Fees) (Amendment) Regulations 2025 (SI 2025/1137), regs 1, 3 and 5
+              href: https://www.legislation.gov.uk/uksi/2025/1137/made
+    metadata:
+      unit: currency-GBP
+      period: year
+      label: Companies House fee to register a UK establishment of an overseas company
+      reference:
+        - title: The Registrar of Companies (Fees) (Companies, Overseas Companies and Limited Liability Partnerships) Regulations 2012 (SI 2012/1907), Schedule 1, as at 30 April 2024
+          href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-04-30
+        - title: SI 2012/1907, Schedule 1, as at 1 May 2024 (amended by SI 2024/155 reg 4)
+          href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1/2024-05-01
+        - title: The Registrar of Companies (Fees) (Amendment) Regulations 2024 (SI 2024/155), reg 1(2) and reg 4
+          href: https://www.legislation.gov.uk/uksi/2024/155/made
+        - title: SI 2012/1907, Schedule 1, from 1 February 2026 (amended by SI 2025/1137)
+          href: https://www.legislation.gov.uk/uksi/2012/1907/schedule/1
+        - title: The Registrar of Companies (Fees) (Amendment) Regulations 2025 (SI 2025/1137), regs 1, 3 and 5
+          href: https://www.legislation.gov.uk/uksi/2025/1137/made

@@ -1,0 +1,32 @@
+# CIC Regulator fees: £15 each from 1 October 2009 (SI 2005/1788 reg 36 and
+# Sch 5), on top of any Companies House fee for the same filing.
+
+- name: Case 1, a new community interest company pays both fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__companies_house__confirmation_statement: [0, 1]
+    firm_fee_units__companies_house__incorporation: [1, 0]
+    firm_fee_units__cic_regulator__incorporation: [1, 0]
+    firm_fee_units__cic_regulator__annual_report: [0, 1]
+  output:
+    # £100 + £15 = £115, the GOV.UK total for an online CIC incorporation;
+    # £50 for the confirmation statement plus £15 for the CIC34 report.
+    firm_statutory_fees: [115, 65]
+    firm_fee_body__cic_regulator: [15, 15]
+
+- name: Case 2, nothing unless a count is supplied.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_turnover: [1_000_000]
+  output:
+    firm_fee_body__cic_regulator: [0]
+
+- name: Case 3, a conversion in 2016, the first year the model reads.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__cic_regulator__conversion: [1]
+  output:
+    firm_fee__cic_regulator__conversion: [15]

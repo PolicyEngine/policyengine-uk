@@ -1,0 +1,76 @@
+# Companies House fees: flat rows, amount x count (SI 2012/1907 Sch 1, as
+# amended by SI 2024/155 from 1 May 2024 and SI 2025/1137 from 1 February
+# 2026). Firm rules read parameters at 30 April, so the May 2024 amounts
+# first apply in model year 2025 and the February 2026 amounts in 2026.
+
+- name: Case 1, a company files one confirmation statement online by default.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, PARTNERSHIP, SOLE_TRADER]
+  output:
+    # £50 for a company; nothing for a partnership or a sole trader unless
+    # supplied (an LLP supplies 1).
+    firm_fee__companies_house__confirmation_statement: [50, 0, 0]
+
+- name: Case 2, the confirmation statement fee in each year.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY]
+  output:
+    # £13 from 30 June 2016; the £34 of 1 May 2024 is after the 30 April read.
+    firm_fee__companies_house__confirmation_statement: [13]
+
+- name: Case 3, the confirmation statement fee from May 2024.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY]
+  output:
+    firm_fee__companies_house__confirmation_statement: [34]
+
+- name: Case 4, a firm that files on paper supplies the paper count instead.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__companies_house__confirmation_statement: [0]
+    firm_fee_units__companies_house__confirmation_statement_paper: [1]
+  output:
+    firm_fee__companies_house__confirmation_statement: [0]
+    firm_fee__companies_house__confirmation_statement_paper: [110]
+
+- name: Case 5, other filings are charged only when supplied.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__companies_house__confirmation_statement: [0, 0]
+    firm_fee_units__companies_house__incorporation: [0, 2]
+    firm_fee_units__companies_house__incorporation_paper: [0, 1]
+    firm_fee_units__companies_house__charge_registration: [0, 3]
+    firm_fee_units__companies_house__voluntary_strike_off: [0, 1]
+    firm_fee_units__companies_house__change_of_name: [0, 1]
+    firm_fee_units__companies_house__uk_establishment_registration: [0, 1]
+  output:
+    # 2 x 100 + 124 + 3 x 14 + 13 + 20 + 124 = 523.
+    firm_statutory_fees: [0, 523]
+    firm_fee_body__companies_house: [0, 523]
+
+- name: Case 6, the 2026 cut to the strike-off fee.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__companies_house__confirmation_statement: [0]
+    firm_fee_units__companies_house__voluntary_strike_off: [1]
+  output:
+    # £33 online from 1 May 2024, cut to £13 from 1 February 2026.
+    firm_fee__companies_house__voluntary_strike_off: [33]
+
+- name: Case 7, nothing before the first verified amount.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY]
+  output:
+    # The confirmation statement replaced the annual return on 30 June 2016.
+    firm_fee__companies_house__confirmation_statement: [0]

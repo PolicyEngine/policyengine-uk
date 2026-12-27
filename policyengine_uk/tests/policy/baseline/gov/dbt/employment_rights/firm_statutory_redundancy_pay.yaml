@@ -1,0 +1,99 @@
+# Statutory redundancy pay (ERA 1996 s.162; ERO (NI) 1996 Art. 197): weeks of
+# pay = 0.5 x years below 22 + 1 x years aged 22 to 40 + 1.5 x years from 41,
+# times a week's pay capped at the limit. Model year Y is the fiscal year from
+# 6 April Y and reads parameters at 30 April Y, so 2026 uses the limits from
+# 6 April 2026: GB 751 (s.227(1)) and NI 783 (Art. 23(1)).
+
+- name: Case 1, Great Britain week's pay below the 2026 limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_redundancy_service_years_under_22: [2]
+    firm_redundancy_service_years_22_to_40: [10]
+    firm_redundancy_service_years_41_and_over: [5]
+    firm_redundancy_weekly_pay: [600]
+  output:
+    # Weeks: 2 x 0.5 + 10 x 1 + 5 x 1.5 = 18.5. 18.5 x 600 = 11,100.
+    firm_statutory_redundancy_pay: [11_100]
+
+- name: Case 2, a week's pay above, at and below the 2026 Great Britain limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON]
+    firm_redundancy_service_years_under_22: [2, 2, 2]
+    firm_redundancy_service_years_22_to_40: [10, 10, 10]
+    firm_redundancy_service_years_41_and_over: [5, 5, 5]
+    firm_redundancy_weekly_pay: [1_000, 751, 750]
+  output:
+    # 18.5 x 751 = 13,893.5 for both 1,000 (capped) and 751 (at the limit);
+    # 18.5 x 750 = 13,875.
+    firm_statutory_redundancy_pay: [13_893.5, 13_893.5, 13_875]
+
+- name: Case 3, Northern Ireland uses its own higher limit in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, SCOTLAND]
+    firm_redundancy_service_years_under_22: [2, 2]
+    firm_redundancy_service_years_22_to_40: [10, 10]
+    firm_redundancy_service_years_41_and_over: [5, 5]
+    firm_redundancy_weekly_pay: [1_000, 1_000]
+  output:
+    # NI: 18.5 x 783 = 14,485.5. Scotland (GB): 18.5 x 751 = 13,893.5.
+    firm_statutory_redundancy_pay: [14_485.5, 13_893.5]
+
+- name: Case 4, 2025 limits and the 20-year maximum at age 41 or over.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, NORTHERN_IRELAND]
+    firm_redundancy_service_years_41_and_over: [20, 20]
+    firm_redundancy_weekly_pay: [1_000, 1_000]
+  output:
+    # 20 x 1.5 = 30 weeks. GB 30 x 719 = 21,570; NI 30 x 749 = 22,470.
+    firm_statutory_redundancy_pay: [21_570, 22_470]
+
+- name: Case 5, 2022 is the first confirmed year.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, NORTHERN_IRELAND]
+    firm_redundancy_service_years_41_and_over: [20, 20]
+    firm_redundancy_weekly_pay: [1_000, 1_000]
+  output:
+    # GB 30 x 571 = 17,130; NI 30 x 594 = 17,820.
+    firm_statutory_redundancy_pay: [17_130, 17_820]
+
+- name: Case 6, 2021 is before the first confirmed limit and gives 0.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, NORTHERN_IRELAND]
+    firm_redundancy_service_years_41_and_over: [20, 20]
+    firm_redundancy_weekly_pay: [1_000, 1_000]
+  output:
+    # in_effect is false before 6 April 2022 in both nations.
+    firm_statutory_redundancy_pay: [0, 0]
+
+- name: Case 7, an unknown region uses the Great Britain limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [UNKNOWN]
+    firm_redundancy_service_years_22_to_40: [4]
+    firm_redundancy_weekly_pay: [2_000]
+  output:
+    # 4 x 1 x 751 = 3,004.
+    firm_statutory_redundancy_pay: [3_004]
+
+- name: Case 8, no inputs and negative inputs give 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON]
+    firm_redundancy_service_years_22_to_40: [0, -5]
+    firm_redundancy_weekly_pay: [0, 500]
+  output:
+    firm_statutory_redundancy_pay: [0, 0]

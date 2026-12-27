@@ -1,0 +1,47 @@
+description: Northern Ireland limits guarantee pay for one workless day to this amount under the Employment Rights (Northern Ireland) Order 1996.
+# Employment Rights (Northern Ireland) Order 1996 Art. 63(1), set each year by
+# item 3 of the Schedule to the Employment Rights (Increase of Limits) Order
+# (Northern Ireland). The values equal Great Britain's in every year checked.
+# Model year Y is read at 30 April Y. Years before 2022 are not confirmed; see
+# in_effect. The cap of the normal working days per week, at most 5, in any
+# 3 months (Art. 63(2) to (4)) is left to the input.
+values:
+  2022-04-06:
+    value: 31
+    metadata:
+      reference:
+        - title: Employment Rights (Increase of Limits) Order (Northern Ireland) 2022 (S.R. 2022/135) Schedule item 3
+          href: https://www.legislation.gov.uk/nisr/2022/135/made
+  2023-04-06:
+    value: 35
+    metadata:
+      reference:
+        - title: Employment Rights (Increase of Limits) Order (Northern Ireland) 2023 (S.R. 2023/36) Schedule item 3
+          href: https://www.legislation.gov.uk/nisr/2023/36/made
+  2024-04-06:
+    value: 38
+    metadata:
+      reference:
+        - title: Employment Rights (Increase of Limits) Order (Northern Ireland) 2024 (S.R. 2024/86) Schedule item 3
+          href: https://www.legislation.gov.uk/nisr/2024/86/made
+  2025-04-06:
+    value: 39
+    metadata:
+      reference:
+        - title: Employment Rights (Increase of Limits) Order (Northern Ireland) 2025 (S.R. 2025/63) Schedule item 3
+          href: https://www.legislation.gov.uk/nisr/2025/63/made
+  2026-04-06:
+    value: 41
+    metadata:
+      reference:
+        - title: Employment Rights (Northern Ireland) Order 1996 Art. 63(1)
+          href: https://www.legislation.gov.uk/nisi/1996/1919/article/63
+        - title: Employment Rights (Increase of Limits) Order (Northern Ireland) 2026 (S.R. 2026/57) Schedule item 3
+          href: https://www.legislation.gov.uk/nisr/2026/57/made
+metadata:
+  unit: currency-GBP
+  period: day
+  label: Guarantee pay daily limit in Northern Ireland
+  reference:
+    - title: Employment Rights (Northern Ireland) Order 1996 Art. 63(1)
+      href: https://www.legislation.gov.uk/nisi/1996/1919/article/63

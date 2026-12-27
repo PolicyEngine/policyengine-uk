@@ -1,0 +1,3 @@
+description: The fee table. Each file holds the fees, levies and penalties one body charges; each top-level key in it is a row. See docs/book/usage/firm-fee-table.md.
+metadata:
+  label: Fees and levies

@@ -1,0 +1,9 @@
+- name: Case 1, 2026 shared parental pay at the lower of the two rates.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_shpp_weeks: [10, 10]
+    firm_shpp_normal_weekly_earnings: [1_000, 200]
+  output:
+    # 10 x min(194.32, 900) = 1,943.20; 10 x min(194.32, 180) = 1,800.
+    firm_shpp_paid: [1_943.2, 1_800]

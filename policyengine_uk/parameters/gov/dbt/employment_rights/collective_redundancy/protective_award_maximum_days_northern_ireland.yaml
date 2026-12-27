@@ -1,0 +1,19 @@
+description: Maximum length in days of the protected period of a protective award for failure to consult on collective redundancies in Northern Ireland, under the Employment Rights (Northern Ireland) Order 1996.
+# Art. 217(4)(b) of the Employment Rights (Northern Ireland) Order 1996: the
+# protected period is the period the tribunal finds just and equitable and
+# "shall not exceed 90 days" (revised text up to date to 22 December 2026).
+# The Employment Rights Act 2025 s.30(2) raises the Great Britain maximum in
+# TULRCA 1992 s.189(4) to 180 days, but Part 2 of that Act extends to England
+# and Wales and Scotland only (s.158(1)(a)), so Northern Ireland stays at 90
+# days. The model's parameters start in 2015.
+values:
+  2015-01-01: 90
+metadata:
+  unit: day
+  period: year
+  label: Protective award maximum protected period in Northern Ireland
+  reference:
+    - title: The Employment Rights (Northern Ireland) Order 1996, art. 217(4)
+      href: https://www.legislation.gov.uk/nisi/1996/1919/article/217
+    - title: Employment Rights Act 2025 s.158(1)(a) (Parts 1, 2 and 4 extend to England and Wales and Scotland)
+      href: https://www.legislation.gov.uk/ukpga/2025/36/section/158

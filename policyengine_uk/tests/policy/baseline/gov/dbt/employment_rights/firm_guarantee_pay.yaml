@@ -1,0 +1,66 @@
+# Guarantee pay (ERA 1996 ss.30 and 31; ERO (NI) 1996 Art. 63): days x
+# min(pay for the day, daily limit). Model year Y reads the limit at 30 April
+# Y: 41 in 2026 and 39 in 2025, the same in GB and NI. A Python test reforms
+# the NI limit alone to show NI reads its own parameter.
+
+- name: Case 1, daily pay below, at and above the 2026 limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON]
+    firm_guarantee_pay_days: [20, 20, 20]
+    firm_guarantee_pay_daily_pay: [30, 41, 80]
+  output:
+    # 20 x 30 = 600; 20 x 41 = 820; 20 x 41 = 820.
+    firm_guarantee_pay: [600, 820, 820]
+
+- name: Case 2, Northern Ireland and an unknown region in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, UNKNOWN]
+    firm_guarantee_pay_days: [20, 20]
+    firm_guarantee_pay_daily_pay: [80, 80]
+  output:
+    # 20 x 41 = 820 in both.
+    firm_guarantee_pay: [820, 820]
+
+- name: Case 3, the 2025 limit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_guarantee_pay_days: [20]
+    firm_guarantee_pay_daily_pay: [80]
+  output:
+    # 20 x 39 = 780.
+    firm_guarantee_pay: [780]
+
+- name: Case 4, 2022 is the first confirmed year.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, NORTHERN_IRELAND]
+    firm_guarantee_pay_days: [20, 20]
+    firm_guarantee_pay_daily_pay: [80, 80]
+  output:
+    # 20 x 31 = 620.
+    firm_guarantee_pay: [620, 620]
+
+- name: Case 5, 2021 is before the first confirmed limit and gives 0.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, NORTHERN_IRELAND]
+    firm_guarantee_pay_days: [20, 20]
+    firm_guarantee_pay_daily_pay: [80, 80]
+  output:
+    firm_guarantee_pay: [0, 0]
+
+- name: Case 6, negative inputs give 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_guarantee_pay_days: [-20, 20]
+    firm_guarantee_pay_daily_pay: [30, -30]
+  output:
+    firm_guarantee_pay: [0, 0]

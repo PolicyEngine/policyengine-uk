@@ -1,0 +1,126 @@
+description: Fees the Regulator of Community Interest Companies charges, collected by the registrar of companies.
+metadata:
+  label: CIC Regulator
+incorporation:
+  description: The CIC Regulator's fee for deciding whether a company is eligible to be formed as a community interest company (Companies (Audit, Investigations and Community Enterprise) Act 2004 s.36A(1)). It is paid on top of the Companies House incorporation fee, which the companies_house.incorporation rows hold, so the incorporation is not counted twice; supply the count in both.
+  metadata:
+    label: CIC Regulator fee on incorporating a community interest company
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: Regulator of Community Interest Companies
+      nations: UK
+      units:
+        input:
+          label: Community interest companies the firm incorporates in the year
+          unit: company
+  in_force:
+    description: Whether the model has a verified amount for the cIC Regulator fee on incorporating a community interest company.
+    values:
+      2000-01-01: false
+      2009-10-01: true
+    metadata:
+      unit: bool
+      label: CIC Regulator fee on incorporating a community interest company in force
+  amount:
+    description: CIC Regulator fee on incorporating a community interest company.
+    values:
+      2009-10-01:
+        value: 15
+        metadata:
+          reference:
+            - title: The Community Interest Company Regulations 2005 (SI 2005/1788), reg 36 and Schedule 5, as substituted by SI 2009/1942 reg 23
+              href: https://www.legislation.gov.uk/uksi/2005/1788/schedule/5
+            - title: SI 2005/1788 reg 36
+              href: https://www.legislation.gov.uk/uksi/2005/1788/regulation/36
+    metadata:
+      unit: currency-GBP
+      period: year
+      label: CIC Regulator fee on incorporating a community interest company
+      reference:
+        - title: The Community Interest Company Regulations 2005 (SI 2005/1788), reg 36 and Schedule 5, as substituted by SI 2009/1942 reg 23
+          href: https://www.legislation.gov.uk/uksi/2005/1788/schedule/5
+        - title: SI 2005/1788 reg 36
+          href: https://www.legislation.gov.uk/uksi/2005/1788/regulation/36
+conversion:
+  description: The CIC Regulator's fee for deciding whether a company is eligible to become a community interest company (2004 Act s.38(1)). It is paid on top of the Companies House change of name fee.
+  metadata:
+    label: CIC Regulator fee on converting a company into a community interest company
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: Regulator of Community Interest Companies
+      nations: UK
+      units:
+        input:
+          label: Conversions of the firm into a community interest company in the year
+          unit: conversion
+  in_force:
+    description: Whether the model has a verified amount for the cIC Regulator fee on converting a company into a community interest company.
+    values:
+      2000-01-01: false
+      2009-10-01: true
+    metadata:
+      unit: bool
+      label: CIC Regulator fee on converting a company into a community interest company in force
+  amount:
+    description: CIC Regulator fee on converting a company into a community interest company.
+    values:
+      2009-10-01:
+        value: 15
+        metadata:
+          reference:
+            - title: The Community Interest Company Regulations 2005 (SI 2005/1788), reg 36 and Schedule 5, as substituted by SI 2009/1942 reg 23
+              href: https://www.legislation.gov.uk/uksi/2005/1788/schedule/5
+            - title: SI 2005/1788 reg 36
+              href: https://www.legislation.gov.uk/uksi/2005/1788/regulation/36
+    metadata:
+      unit: currency-GBP
+      period: year
+      label: CIC Regulator fee on converting a company into a community interest company
+      reference:
+        - title: The Community Interest Company Regulations 2005 (SI 2005/1788), reg 36 and Schedule 5, as substituted by SI 2009/1942 reg 23
+          href: https://www.legislation.gov.uk/uksi/2005/1788/schedule/5
+        - title: SI 2005/1788 reg 36
+          href: https://www.legislation.gov.uk/uksi/2005/1788/regulation/36
+annual_report:
+  description: The CIC Regulator's fee for considering the community interest company report (form CIC34) a community interest company delivers with its annual accounts (2004 Act s.34(4)). The model has no flag for a community interest company, so the count is an input.
+  metadata:
+    label: CIC Regulator fee on the community interest company report
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: Regulator of Community Interest Companies
+      nations: UK
+      units:
+        input:
+          label: Community interest company reports the firm delivers in the year
+          unit: report
+  in_force:
+    description: Whether the model has a verified amount for the cIC Regulator fee on the community interest company report.
+    values:
+      2000-01-01: false
+      2009-10-01: true
+    metadata:
+      unit: bool
+      label: CIC Regulator fee on the community interest company report in force
+  amount:
+    description: CIC Regulator fee on the community interest company report.
+    values:
+      2009-10-01:
+        value: 15
+        metadata:
+          reference:
+            - title: The Community Interest Company Regulations 2005 (SI 2005/1788), reg 36 and Schedule 5, as substituted by SI 2009/1942 reg 23
+              href: https://www.legislation.gov.uk/uksi/2005/1788/schedule/5
+            - title: SI 2005/1788 reg 36
+              href: https://www.legislation.gov.uk/uksi/2005/1788/regulation/36
+    metadata:
+      unit: currency-GBP
+      period: year
+      label: CIC Regulator fee on the community interest company report
+      reference:
+        - title: The Community Interest Company Regulations 2005 (SI 2005/1788), reg 36 and Schedule 5, as substituted by SI 2009/1942 reg 23
+          href: https://www.legislation.gov.uk/uksi/2005/1788/schedule/5
+        - title: SI 2005/1788 reg 36
+          href: https://www.legislation.gov.uk/uksi/2005/1788/regulation/36

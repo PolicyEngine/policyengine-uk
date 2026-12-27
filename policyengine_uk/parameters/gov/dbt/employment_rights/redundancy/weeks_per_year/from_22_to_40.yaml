@@ -1,0 +1,17 @@
+description: Great Britain and Northern Ireland provide this amount of weeks' pay for each year of service from age 22 to 40 under statutory redundancy pay.
+# ERA 1996 s.162(2)(b), unchanged since the age wording took effect on 1 October 2006.
+# The Employment Rights (Northern Ireland) Order 1996 Art. 197(2)(b) has the same
+# bands, so the model uses this value for Northern Ireland too. Only the 20
+# most recent years count (s.162(3), Art. 197(3)); the inputs must respect
+# that cap.
+values:
+  2006-10-01: 1
+metadata:
+  unit: week
+  period: year
+  label: Weeks of pay per year of service from age 22 to 40
+  reference:
+    - title: Employment Rights Act 1996 s.162(2)(b)
+      href: https://www.legislation.gov.uk/ukpga/1996/18/section/162
+    - title: Employment Rights (Northern Ireland) Order 1996 Art. 197(2)(b)
+      href: https://www.legislation.gov.uk/nisi/1996/1919/article/197
