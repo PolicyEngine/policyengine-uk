@@ -51,8 +51,8 @@ def workers(year, councils, **inputs):
 def test_pension_contributions_and_a_report_leave_other_income_alone(year):
     rng = np.random.default_rng(year)
     councils = COUNCILS[np.arange(HOMES) % 4]
-    # Pay and a pension within the £12,570 allowance bear no tax or Class 1, so
-    # only the report and the notional amounts on the profit come off.
+    # Pay alone bears no Class 1. Three councils use the report alongside
+    # notional deductions on the trade. Westminster estimates tax on pay.
     pay = np.round(rng.uniform(100, 6_000, HOMES), 2)
     pension = np.round(rng.uniform(0, 6_000, HOMES), 2)
     profit = np.round(rng.uniform(0, 60_000, HOMES), 2) * (rng.random(HOMES) < 0.8)
@@ -92,19 +92,44 @@ def test_pension_contributions_and_a_report_leave_other_income_alone(year):
     pay_left = pay - workplace / 2 - np.maximum(0, half - profit_left)
     taken = np.minimum(report, pay_left)
     assert (taken < report).any() and (half > profit_left).any()
+
+    # Westminster retains the estimate until Schedule 7 is modelled.
+    # Price pay as the extra tax over pension and trade income. For both
+    # years the English rates here are 20% and 40% above the basic band.
+    def tax(wages):
+        earnings = wages + np.where(profit > 1_000, profit, 0)
+        paid = workplace + contributions
+        # FA 2004 ss 188–191. Only relief at source can exceed earnings.
+        relief = np.minimum(
+            paid, earnings + np.minimum(contributions, np.maximum(0, 3_600 - earnings))
+        )
+        taxable = np.maximum(0, earnings + pension - 12_570 - blind - relief)
+        ordinary = 0.20 * taxable + 0.20 * np.maximum(0, taxable - 37_700)
+
+        # FA 2004 ss 192 and 227. Add back relief at source for the
+        # annual allowance charge and extend the band for higher-rate payers.
+        excess = np.maximum(0, paid - 60_000)
+        ras = np.minimum(contributions, relief)
+        reduced = np.maximum(0, earnings + pension - 12_570 - blind - relief + ras)
+        limit = 37_700 + np.where(reduced > 37_700, ras, 0)
+        higher = np.clip(reduced + excess - limit, 0, excess)
+        return ordinary + 0.20 * (excess + higher)
+
+    estimate = np.maximum(0, tax(pay) - tax(0))
+    taken = np.where(councils == "WESTMINSTER", estimate, taken)
     np.testing.assert_allclose(
-        sim.calculate(TAX, year), taken + notional, atol=0.03, rtol=0
+        sim.calculate(TAX, year), taken + notional, atol=0.01, rtol=0
     )
     # Net earnings are never below nil, and £5 a week of them is disregarded
     # except in Westminster. All the pension still counts.
     earnings = pay + profit_left - taken - half - workplace / 2
-    assert (earnings >= -0.02).all()
+    assert (earnings >= -0.01).all()
     disregard = np.minimum(np.maximum(earnings, 0), 260) * (councils != "WESTMINSTER")
     income = np.asarray(sim.calculate(INCOME, year))
     np.testing.assert_allclose(
-        income, pension + earnings - disregard, atol=0.04, rtol=0
+        income, pension + earnings - disregard, atol=0.01, rtol=0
     )
-    assert (income >= pension - 0.04).all()
+    assert (income >= pension - 0.01).all()
 
 
 @pytest.mark.parametrize("council, award", [("MERTON", 2146.76), ("NEWHAM", 1502.73)])

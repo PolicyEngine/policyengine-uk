@@ -877,11 +877,11 @@
 
 # The cases below give the tax the employer deducted
 # (employment_income_tax_paid). Para 52(3)(a) takes it off the pay.
-- name: Four London councils deduct the PAYE withheld and not the tax calculated
+- name: Three London councils deduct reported PAYE and Westminster keeps estimated tax
   # The tax calculated is 20% x (17,570 - 12,570) = 1,000. The employer
   # deducted 1,500. NI is 8% x 5,000 = 400. Net pay is 15,670. The three
   # Schedule 7 schemes then disregard 52 x 5 = 260. The model has no
-  # disregard for Westminster, whose scheme mirrors default para 52.
+  # disregard for Westminster, which deducts 1,000 + 400, leaving 16,170.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -893,8 +893,8 @@
     region: [LONDON, LONDON, LONDON, LONDON]
     local_authority: [MERTON, NEWHAM, KINGSTON_UPON_THAMES, WESTMINSTER]
   output:
-    council_tax_reduction_tax_deduction: [1_900, 1_900, 1_900, 1_900]
-    council_tax_reduction_applicable_income: [15_410, 15_410, 15_410, 15_670]
+    council_tax_reduction_tax_deduction: [1_900, 1_900, 1_900, 1_400]
+    council_tax_reduction_applicable_income: [15_410, 15_410, 15_410, 16_170]
     council_tax_reduction_working_age_earnings_disregard: [260, 260, 260, 0]
 
 - name: Merton gives a couple more support when the employer deducted more tax
@@ -1164,11 +1164,13 @@
     council_tax_reduction_tax_deduction: [1_200, 0]
     council_tax_reduction_applicable_income: [16_110, 0]
 
-- name: Four London councils leave out the tax on trust income they do not count
+- name: Three councils use reported PAYE and Westminster keeps estimated tax including trust income
   # The councils count the 1,500 of odd-job income and not the 2,000 from the
   # trust. The trading allowance comes off the 1,500, so 20% x 500 = 100 is
   # due on it. The employer deducted 800 and NI is 400. 17,570 + 1,500 -
-  # 1,300 = 17,770, less 260 where Schedule 7 applies.
+  # 1,300 = 17,770, less 260 where Schedule 7 applies. As on main,
+  # Westminster includes tax on trust income it does not count.
+  # 1,000 + 100 + 400 + 400 NI = 1,900, leaving 17,170.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1184,15 +1186,16 @@
     region: [LONDON, LONDON, LONDON, LONDON]
     local_authority: [MERTON, NEWHAM, KINGSTON_UPON_THAMES, WESTMINSTER]
   output:
-    council_tax_reduction_tax_deduction: [1_300, 1_300, 1_300, 1_300]
-    council_tax_reduction_applicable_income: [17_510, 17_510, 17_510, 17_770]
+    council_tax_reduction_tax_deduction: [1_300, 1_300, 1_300, 1_900]
+    council_tax_reduction_applicable_income: [17_510, 17_510, 17_510, 17_170]
 
-- name: Four London councils leave out the tax on the Scottish Carer Supplement
+- name: Three councils use reported PAYE and Westminster keeps estimated tax including the Scottish Carer Supplement
   # A carer who moved from Scotland gets 13 weeks of Carer Support Payment,
   # 13 x 86.45 = 1,123.85, and of the supplement, 13 x 11.70 = 152.10. The
   # model does not count the supplement. The employer deducted nothing and no
   # NI is due. The other income bears 20% x (9,500 + 4,000 + 1,123.85 -
-  # 12,570) = 410.77. The supplement would add 30.42.
+  # 12,570) = 410.77. As on main, Westminster includes tax on the
+  # supplement it does not count, giving 410.77 + 30.42 = 441.19.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1207,7 +1210,7 @@
     region: [LONDON, LONDON, LONDON, LONDON]
     local_authority: [MERTON, NEWHAM, KINGSTON_UPON_THAMES, WESTMINSTER]
   output:
-    council_tax_reduction_tax_deduction: [410.77, 410.77, 410.77, 410.77]
+    council_tax_reduction_tax_deduction: [410.77, 410.77, 410.77, 441.19]
 
 - name: Merton takes pension contributions off the profit left after its notional tax
   # Paras 52(3), 61 and 62. The profit of 20,000 bears 20% x 7,430 = 1,486
@@ -1237,11 +1240,12 @@
     council_tax_reduction_applicable_income: 6_000
     council_tax_reduction: 1_940.48
 
-- name: Four London councils limit the PAYE withheld with their own notional tax on a trade
+- name: Three councils cap reported PAYE beside a trade and Westminster keeps estimated tax
   # As above, with 1,000 withheld and a blind person's allowance of 3,000.
   # Three councils allow it in para 62: 20% x 4,430 + 445.80 = 1,331.80 is
   # notional, so 668.20 of pay is left. Westminster mirrors default para 62,
-  # which allows only the personal allowance: 1,931.80, so 68.20 is left.
+  # which allows only the personal allowance. Its estimate on pay is nil.
+  # 1,486 + 445.80 = 1,931.80 leaves 68.20 plus the 6,000 pension.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1257,8 +1261,8 @@
     region: [LONDON, LONDON, LONDON, LONDON]
     local_authority: [MERTON, NEWHAM, KINGSTON_UPON_THAMES, WESTMINSTER]
   output:
-    council_tax_reduction_tax_deduction: [2_000, 2_000, 2_000, 2_000]
-    council_tax_reduction_applicable_income: [6_000, 6_000, 6_000, 6_000]
+    council_tax_reduction_tax_deduction: [2_000, 2_000, 2_000, 1_931.80]
+    council_tax_reduction_applicable_income: [6_000, 6_000, 6_000, 6_068.20]
 
 - name: Merton takes workplace pension contributions off the pay and not off the profit
   # Para 52(3)(b). Half of 4,000 leaves 4,000 of the 6,000 pay, so only 4,000 of
