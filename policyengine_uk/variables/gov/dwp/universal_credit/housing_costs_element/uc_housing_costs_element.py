@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.social_rent import rent_after_size_criteria
 from policyengine_uk.variables.household.income._householder_rent import (
     only_landlord_rent_remains,
     uc_disallowed_householder_rent,
@@ -15,7 +16,8 @@ class uc_housing_costs_element(Variable):
         "remain recorded even where support is barred. "
         "The Universal Credit housing costs element for a renter: eligible "
         "rent, limited for a private renter by the Local Housing Allowance "
-        "(uc_LHA_cap), less non-dependant deductions. The Secretary of State "
+        "(uc_LHA_cap) or reduced for spare bedrooms in social housing, less "
+        "non-dependant deductions. The Secretary of State "
         "excludes payments for specified or temporary accommodation from "
         "rent payments (UC Regs 2013 Sch 1 paras 3(h), 3(i), 3A and 3B; NI: "
         "SR 2016/216 Sch 1 paras 3(e), 3(ea), 4 and 4A), so the element is "
@@ -28,6 +30,7 @@ class uc_housing_costs_element(Variable):
     unit = GBP
     defined_for = "would_claim_uc_housing_costs_element"
     reference = (
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/36",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/25",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/2/paragraph/5",
         "https://www.legislation.gov.uk/nisr/2016/216/regulation/26",
@@ -61,12 +64,35 @@ class uc_housing_costs_element(Variable):
         # set independently of the weekly Housing Benefit one.
         rent_cap = benunit("uc_LHA_cap", period)
         capped_rent_amount = min_(rent_cap, rent)
+        social_amount = rent_after_size_criteria(
+            benunit, period, parameters, rent, social_rent, uc=True
+        )
+        person = benunit.members
+        award = add(person, period, ["dla", "pip"]) > 0
+        addition = add(
+            person,
+            period,
+            [
+                "uc_individual_disabled_child_element",
+                "uc_individual_severely_disabled_child_element",
+            ],
+        )
+        child = person(
+            "is_child_or_qualifying_young_person_for_universal_credit", period
+        ) & ~person("is_uc_claimant", period)
+        omitted = benunit.any(child & award & (addition == 0)) | benunit.any(
+            person("is_uc_claimant", period)
+            & person("has_own_esa_award", period)
+            & person("esa_includes_support_component", period)
+            & ~person("uc_limited_capability_for_WRA", period)
+        )
+        social_amount = where(omitted, rent, social_amount)
         max_housing_costs = select(
             [
                 social_rent,
                 tenure_type == tenure_types.RENT_PRIVATELY,
             ],
-            [rent, capped_rent_amount],
+            [social_amount, capped_rent_amount],
             default=0,
         )
         non_dependent_deductions = benunit("uc_non_dep_deductions", period)
