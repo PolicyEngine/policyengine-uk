@@ -12,11 +12,13 @@ from policyengine_uk.variables.household.demographic.is_before_first_september_f
 
 
 def possible_partner(person, period):
-    """Members too old to be anybody's dependant whom the model presumes to be a
-    grown child, only because they are much younger than the claimant.
+    """Members too old to be anybody's dependant whom the model doesn't take to be
+    the claimant or partner, while nobody has entered who they are.
 
-    Nobody that old belongs to a family unit except as claimant or partner. So
-    unless is_claimant_or_partner says otherwise, their childcare costs stay in.
+    A member 20 or more years younger than the claimant is presumed to be a grown
+    child, though they can be the partner. A family unit holds nobody else of that
+    age, so their childcare costs stay in until is_claimant_or_partner is entered.
+    That includes a third adult, who belongs in a family unit of their own.
     """
     role = person("is_claimant_or_partner", period)
     if is_supplied_input(person, "is_claimant_or_partner", period, role):
