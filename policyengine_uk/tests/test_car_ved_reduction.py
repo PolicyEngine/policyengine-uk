@@ -6,11 +6,15 @@ from policyengine_uk import Simulation
 
 
 def duty(year, people, country="NORTHERN_IRELAND"):
+    """Each person's duty. An input given as a dictionary has years of its own."""
     names = list(people)
     simulation = Simulation(
         situation={
             "people": {
-                name: {key: {year: value} for key, value in inputs.items()}
+                name: {
+                    key: value if isinstance(value, dict) else {year: value}
+                    for key, value in inputs.items()
+                }
                 for name, inputs in people.items()
             },
             "benunits": {name: {"members": [name]} for name in names},
@@ -138,6 +142,140 @@ def test_mobility_award_entered_as_an_amount(award, country):
 def test_daily_living_award_entered_as_an_amount(award):
     car = dict(MOTORIST, pip_m_category="NONE", **{award: 4_000})
     assert duty(2026, {"driver": car}) == pytest.approx([375], abs=0.01)
+
+
+# Weekly rates in 2026-27, for 52 weeks: PIP and Adult Disability Payment.
+STANDARD, ENHANCED = 52 * 30.30, 52 * 80.00
+DAILY_LIVING, DAILY_LIVING_ENHANCED = 52 * 76.70, 52 * 114.60
+
+
+@pytest.mark.parametrize(
+    "total, mobility, daily_living, prefix, country",
+    [
+        ("pip", "pip_m", "pip_dl", "pip_m", "NORTHERN_IRELAND"),
+        (
+            "adult_disability_payment",
+            "adp_mobility",
+            "adp_daily_living",
+            "adp_mobility",
+            "SCOTLAND",
+        ),
+    ],
+)
+def test_every_award_entry(total, mobility, daily_living, prefix, country):
+    """The table for unanswered cars in docs/engineering/excise-duties.md."""
+    category = f"{prefix}_category"
+    full = [
+        {},
+        {daily_living: DAILY_LIVING},
+        {total: DAILY_LIVING, daily_living: DAILY_LIVING},
+        {mobility: 0},
+        {total: 0},
+        {category: "ENHANCED", mobility: ENHANCED},
+        {
+            category: "ENHANCED",
+            total: DAILY_LIVING + ENHANCED,
+            daily_living: DAILY_LIVING,
+        },
+    ]
+    previous = [
+        {category: "STANDARD", mobility: 0},
+        {category: "STANDARD", mobility: STANDARD},
+        {mobility: STANDARD},
+        {mobility: ENHANCED},
+        {total: DAILY_LIVING},
+        {total: DAILY_LIVING + STANDARD, daily_living: DAILY_LIVING},
+        {category: "ENHANCED", mobility: STANDARD},
+        {category: "ENHANCED", total: DAILY_LIVING + STANDARD},
+        {category: "ENHANCED", total: DAILY_LIVING_ENHANCED + STANDARD},
+        {total: STANDARD, daily_living: DAILY_LIVING},
+    ]
+    car = dict(MOTORIST, pip_m_category="NONE")
+    for rows, expected in [(full, 375), (previous, 200)]:
+        for award in rows:
+            assert duty(2026, {"driver": car | award}, country) == [expected], award
+
+
+@pytest.mark.parametrize("category", ["pip_m_category", "adp_mobility_category"])
+def test_enhanced_category_without_an_amount(category):
+    car = dict(MOTORIST, pip_m_category="NONE", has_transferred_to_adp=True)
+    for country in ("SCOTLAND", "NORTHERN_IRELAND"):
+        assert duty(2026, {"driver": car | {category: "ENHANCED"}}, country) == [375]
+
+
+@pytest.mark.parametrize("share, expected", [(0.89, 200), (0.91, 375), (1.11, 200)])
+def test_enhanced_category_at_a_tenth_from_the_enhanced_rate(share, expected):
+    car = dict(MOTORIST, pip_m_category="ENHANCED", pip_m=share * ENHANCED)
+    assert duty(2026, {"driver": car}) == [expected]
+
+
+TRANSFERRED = dict(
+    MOTORIST, pip_m_category={2022: "ENHANCED"}, has_transferred_to_adp=True
+)
+
+
+@pytest.mark.parametrize("award", ["adp_mobility", "adult_disability_payment"])
+def test_standard_award_after_a_transfer_from_enhanced_pip(award):
+    car = dict(TRANSFERRED, **{award: STANDARD})
+    assert duty(2026, {"driver": car}, "SCOTLAND") == [200]
+    for answer, amount in [("YES", 187.50), ("NO", 375)]:
+        assert duty(
+            2026, {"driver": dict(car, car_ved_reduction=answer)}, "SCOTLAND"
+        ) == pytest.approx([amount], abs=0.01)
+
+
+@pytest.mark.parametrize("award", ["adp_mobility", "adult_disability_payment"])
+def test_enhanced_award_after_a_transfer(award):
+    """Enhanced PIP leaves full duty. Standard PIP keeps the previous charge."""
+    car = dict(TRANSFERRED, **{award: ENHANCED})
+    assert duty(2026, {"driver": car}, "SCOTLAND") == [375]
+    car["pip_m_category"] = {2022: "STANDARD"}
+    assert duty(2026, {"driver": car}, "SCOTLAND") == [200]
+
+
+def test_standard_pip_after_an_enhanced_scottish_award():
+    car = dict(MOTORIST, adp_mobility_category={2023: "ENHANCED"}, pip_m=STANDARD)
+    car["pip_m_category"] = "NONE"
+    assert duty(2026, {"driver": car}, "ENGLAND") == [200]
+
+
+@pytest.mark.parametrize("earlier", ["STANDARD", "ENHANCED"])
+def test_total_with_a_daily_living_category_from_an_earlier_year(earlier):
+    """The category gives £3,988.40 or £5,959.20, more than the whole award."""
+    car = dict(MOTORIST, pip_m_category="NONE", pip_dl_category={2022: earlier})
+    assert duty(2026, {"driver": car | {"pip": STANDARD}}) == [200]
+
+
+def test_each_person_and_each_benefit_is_judged_alone():
+    none = dict(MOTORIST, pip_m_category="NONE")
+    transferred = dict(TRANSFERRED, adp_mobility=STANDARD)
+    enhanced = dict(MOTORIST, pip_m_category="ENHANCED", pip_m=ENHANCED)
+    people = {"first": enhanced, "second": dict(none, pip_m=0)}
+    assert duty(2026, people) == [375, 375]
+    people["second"] = dict(none, pip_m=STANDARD)
+    assert duty(2026, people) == [200, 200]
+    people = {"first": transferred, "second": dict(none, adp_mobility=0)}
+    assert duty(2026, people, "SCOTLAND") == [200, 200]
+    # A negative remainder of one benefit doesn't cancel the other's mobility.
+    both = dict(none, pip=0, pip_dl=DAILY_LIVING, adp_mobility=STANDARD)
+    assert duty(2026, {"driver": both}, "SCOTLAND") == [200]
+
+
+@pytest.mark.parametrize(
+    "changes, main, full",
+    [
+        (dict(car_fuel_type="ELECTRIC"), 200, 200),
+        (dict(car_is_motor_caravan=True), 200, 375),
+        (dict(car_is_motor_caravan=True, car_fuel_type="ELECTRIC"), 200, 230),
+    ],
+)
+def test_electric_cars_and_motor_caravans(changes, main, full):
+    car = MOTORIST | changes
+    assert duty(2026, {"driver": car}) == [main]
+    for answer, amount in [("YES", full / 2), ("NO", full)]:
+        assert duty(
+            2026, {"driver": dict(car, car_ved_reduction=answer)}
+        ) == pytest.approx([amount], abs=0.01)
 
 
 def test_mobility_and_answers_are_local_to_each_household():
