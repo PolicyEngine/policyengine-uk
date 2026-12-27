@@ -28,15 +28,6 @@ from policyengine_uk.utils.supplied_inputs import (
     replaces_definition,
     supplied_input,
 )
-from policyengine_uk.variables.household.benefits.employment_benefits import (
-    employment_benefits,
-)
-from policyengine_uk.variables.gov.hmrc.income_tax.benefits_in_kind.benefits_in_kind import (
-    benefits_in_kind,
-)
-from policyengine_uk.variables.gov.hmrc.income_tax.deductions.employment_deductions import (
-    employment_deductions,
-)
 from policyengine_uk.variables.gov.hmrc.income_tax.bases.savings_income.taxable_savings_interest_income import (
     taxable_savings_interest_income,
 )
@@ -76,12 +67,8 @@ SOURCES = {
     ),
     taxable_dividend_income: (["dividend_income"], ["deficiency_relief"]),
 }
-# These are 32-bit sums themselves. A company car of £70,000.16 and fuel of
-# £9,330.47 are stored together as £79,330.625.
-SUMS = {
-    variable.__name__: variable
-    for variable in (employment_benefits, benefits_in_kind, employment_deductions)
-}
+# The parts of total income that only add up others.
+PLAIN_SUMS = ("taxable_pension_income", "taxable_social_security_income")
 
 
 def income_parts_before_losses(person, period, parameters):
@@ -125,6 +112,64 @@ def lowest_pence(amount):
     return where(amount % 1 == 0, whole_pence(amount), min_(whole_pence(amount), pence))
 
 
+def separate_amounts(names, person, period):
+    """The amounts that each of ``names`` adds up, down to the last sum.
+
+    A sum is stored in 32 bits too: a company car of £70,000.16 and its fuel of
+    £9,330.47 are stored together as £79,330.625. An amount entered for a sum takes
+    the place of its parts, and a reform's own list or formula is followed.
+    """
+    variables = person.simulation.tax_benefit_system.variables
+    for name in names:
+        variable = variables[name]
+        is_sum = (
+            isinstance(variable.adds, list)
+            and all(
+                part in variables and variables[part].entity.key == variable.entity.key
+                for part in variable.adds
+            )
+            and not variable.subtracts
+            and not variable.is_neutralized
+            and variable.get_formula(period) is None
+        )
+        if is_sum and not reads_nonderived_value(
+            person.get_holder(name), period, person.simulation.branch_name
+        ):
+            yield from separate_amounts(variable.adds, person, period)
+        else:
+            yield name
+
+
+def highest_sum(added, taken_off, person, period):
+    """The most whole pence that ``added`` less ``taken_off`` can stand for."""
+    return sum(
+        highest_pence(person(name, period))
+        for name in separate_amounts(added, person, period)
+    ) - sum(
+        lowest_pence(person(name, period))
+        for name in separate_amounts(taken_off, person, period)
+    )
+
+
+def lowest_net_pay_relief(pay, person, period):
+    """The fewest whole pence of ``net_pay_pension_relief``.
+
+    It is the smaller of the contributions and taxable pay, each a 32-bit sum
+    that can lose a penny. ``pay`` is that pay in whole pence.
+    """
+    relief = person("net_pay_pension_relief", period)
+    contributions = "employee_pension_contributions"
+    return where(
+        (relief > 0) & (relief == person(contributions, period)),
+        -highest_sum([], [contributions], person, period),
+        where(
+            (relief > 0) & (relief == person("taxable_employment_income", period)),
+            pay,
+            lowest_pence(relief),
+        ),
+    )
+
+
 def is_replaced(variable, person, period):
     """Whether an amount was entered for ``variable``, or a reform redefines it."""
     return reads_nonderived_value(
@@ -141,21 +186,6 @@ def total_income_before_job_expenses_exceeds(limit, person, period, parameters):
     amount entered for a total, or a formula of a reform's own, takes the place of
     its parts.
     """
-
-    def separate(names):
-        for name in names:
-            if name in SUMS and not is_replaced(SUMS[name], person, period):
-                yield from SUMS[name].adds
-            else:
-                yield name
-
-    def highest(added, taken_off):
-        return max_(
-            0,
-            sum(highest_pence(person(name, period)) for name in separate(added))
-            - sum(lowest_pence(person(name, period)) for name in separate(taken_off)),
-        )
-
     expenses = highest_pence(person("employment_expenses", period))
     if is_replaced(total_income, person, period) or is_replaced(
         total_income_charged_to_tax, person, period
@@ -177,7 +207,12 @@ def total_income_before_job_expenses_exceeds(limit, person, period, parameters):
         0,
         highest_pence(person("self_employment_income", period))
         - sum(map(lowest_pence, deductions)),
-    ) - lowest_pence(person("net_pay_pension_relief", period))
+    )
+    if is_replaced(taxable_employment_income, person, period):
+        pay = highest_pence(person("taxable_employment_income", period))
+    else:
+        pay = max_(0, highest_sum(*SOURCES[taxable_employment_income], person, period))
+    total = total - lowest_net_pay_relief(pay, person, period)
     profits = "taxable_self_employment_income"
 
     if is_replaced(net_income_before_trade_loss_relief, person, period):
@@ -199,7 +234,9 @@ def total_income_before_job_expenses_exceeds(limit, person, period, parameters):
     }
     for component in components:
         if component in sources:
-            total = total + highest(*sources[component])
+            total = total + max_(0, highest_sum(*sources[component], person, period))
+        elif component in PLAIN_SUMS:
+            total = total + highest_sum([component], [], person, period)
         else:
             total = total + highest_pence(
                 add_with_statutory_marriage_allowance(

@@ -880,6 +880,22 @@ def test_a_car_and_its_fuel_count_to_the_penny(year, person, at_the_limit, over)
     assert results == pytest.approx([over, at_the_limit, at_the_limit], abs=0.01)
 
 
+def test_pay_in_two_parts_counts_to_the_penny():
+    """Salary sacrifice returned to pay: £67,000.06 is stored as £67,000.0546875.
+    The total is £150,000.01 after the pension contribution. 9% x (£67,000.06 +
+    £15,999.99 - £1,000.05 - £27,295). A penny less leaves payroll, 12 x £297."""
+    person = {
+        "student_loan_plan": "PLAN_2",
+        "employment_income_before_lsr": 66_000.01,
+        "salary_sacrifice_returned_to_income": 1_000.05,
+        CAR: 60_000.01,
+        FUEL: 8_000,
+        "private_pension_income": 15_999.99,
+    }
+    under = {**person, "private_pension_income": 15_999.98}
+    assert alone([person, under], 2023) == pytest.approx([4_923.45, 3_564], abs=0.01)
+
+
 def test_equal_weekly_pay():
     """£803.25 in each of 52 weeks: £23 a week is £1,196 (reg. 44 with a weekly
     earnings period). In twelve equal months it is £1,188, so the P60 settles it."""
