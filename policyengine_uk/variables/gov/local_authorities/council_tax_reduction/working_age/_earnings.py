@@ -1,5 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.class_2 import class_2_liable
+from policyengine_uk.utils.state_pension import split_amount_rows
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.utils.uc_income_tax import (
     earnings_tax_reductions,
     uc_payroll_report,
@@ -102,6 +104,25 @@ def london_payroll_report(person, period, parameters):
     return reported, use_report
 
 
+def _payroll_lcwra(person, period, parameters):
+    """Restore the usual disability default on rows omitted from a situation."""
+    name = "uc_limited_capability_for_WRA"
+    assessed = person(name, period)
+    original = getattr(person.get_holder(name), "_assessment_inputs", {}).get(period)
+    if original is None or not np.shares_memory(original, assessed):
+        return assessed
+    if not is_supplied_input(person, name, period, assessed):
+        return assessed
+    supplied = split_amount_rows(person, name, period, assessed)
+    if supplied.all():
+        return assessed
+    variable = person.simulation.tax_benefit_system.get_variable(name)
+    formula = variable.get_formula(period)
+    if formula is None:
+        return assessed
+    return assessed | (~supplied & formula(person, period, parameters))
+
+
 def _keep_estimated_tax(person, period, parameters):
     """Keep both partners on the estimate where the scheme is incomplete."""
     family = person.benunit
@@ -119,7 +140,7 @@ def _keep_estimated_tax(person, period, parameters):
         "receives_limited_capability_for_work_credits", period
     )
     # Schedule 3 paragraph 12: assessment alone can give the enhanced premium.
-    unresolved = unresolved | person("uc_limited_capability_for_WRA", period)
+    unresolved = unresolved | _payroll_lcwra(person, period, parameters)
     # Kingston also awards the enhanced premium for either daily living rate.
     kingston = is_kingston_upon_thames_working_age(area, country, pensioner)
     unresolved = unresolved | (kingston & (person("pip_dl", period) > 0))

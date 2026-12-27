@@ -19,7 +19,11 @@ from policyengine_uk import Simulation
             35,
             0,
             None,
-            {"pip_dl_category": "STANDARD", "is_disabled_for_benefits": True},
+            {
+                "pip_dl_category": "STANDARD",
+                "is_disabled_for_benefits": True,
+                "uc_limited_capability_for_WRA": False,
+            },
             1879.76,
             245.20,
         ),
@@ -115,3 +119,61 @@ def test_only_own_family_blocks_report(separate, fact):
     assert sim.calculate("council_tax_reduction_tax_deduction", 2026)[
         0
     ] == pytest.approx(500 if separate else 0, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "assessment, expected", [(None, 655.08), (False, 426.28), (True, 655.08)]
+)
+def test_another_familys_assessment_does_not_override_disability_default(
+    assessment, expected
+):
+    # The £1,144 estimated tax matches the missing £22 x 52 enhanced premium.
+    # Pay less £457.60 NI and £1,929.20 disregards, against £7,300.80
+    # plus the premium, leaves £7,458.40 excess. An explicit negative
+    # assessment removes the premium and the £1,144 estimate.
+    worker = {
+        "age": 40,
+        "weekly_hours": 35,
+        "employment_income": 18290,
+        "employment_income_tax_paid": 0,
+        "is_disabled_for_benefits": True,
+    }
+    if assessment is not None:
+        worker["uc_limited_capability_for_WRA"] = assessment
+    sim = Simulation(
+        situation={
+            "people": {
+                "worker": {k: {2026: v} for k, v in worker.items()},
+                "other": {
+                    "age": {2026: 45},
+                    "uc_limited_capability_for_WRA": {2026: True},
+                },
+            },
+            "benunits": {
+                name: {
+                    "members": [name],
+                    "would_claim_uc": {2026: False},
+                    "would_claim_council_tax_reduction": {2026: True},
+                }
+                for name in ("worker", "other")
+            },
+            "households": {
+                name: {
+                    "members": [name],
+                    "region": {2026: "LONDON"},
+                    "local_authority": {2026: "MERTON"},
+                    "council_tax": {2026: 2146.76},
+                }
+                for name in ("worker", "other")
+            },
+        }
+    )
+    assert sim.calculate("council_tax_reduction", 2026)[0] == pytest.approx(
+        expected, abs=0.01
+    )
+    if assessment is None:
+        sim.set_input("uc_limited_capability_for_WRA", 2026, [False, True])
+        sim.delete_arrays("council_tax_reduction_tax_deduction", 2026)
+        assert sim.calculate("council_tax_reduction_tax_deduction", 2026)[
+            0
+        ] == pytest.approx(457.60, abs=0.01)
