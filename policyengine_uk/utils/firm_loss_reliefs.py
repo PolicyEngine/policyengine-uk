@@ -14,6 +14,18 @@ def donations_relief(firm, period, profits):
     return min_(donations, max_(profits, 0))
 
 
+def group_relief_limit(firm, period, profits):
+    """The most Part 5 group relief that ``profits`` outside the ring fence allow.
+
+    Group relief comes after the company's other deductions (CTA 2010
+    s.137(4)(b)), and s.137(6) assumes every claim under s.37 is made. So this
+    year's ring fence loss comes off first, claimed or not.
+    """
+    loss = max_(-firm("firm_ring_fence_profits_after_rd_relief", period), 0)
+    donations = max_(firm("firm_charitable_donations", period), 0)
+    return max_(profits - loss - donations, 0)
+
+
 def reliefs_against_total_profits(firm, period, parameters, profits):
     """Part 5 group relief, carried-forward losses and Part 5A group relief.
 
@@ -28,6 +40,7 @@ def reliefs_against_total_profits(firm, period, parameters, profits):
     claimed = max_(firm("firm_group_relief_claimed", period), 0)
     after_donations = max_(profits - donations_relief(firm, period, profits), 0)
     group_relief = min_(claimed, after_donations)
+    group_relief = min_(group_relief, group_relief_limit(firm, period, profits))
     after_group_relief = max_(after_donations - group_relief, 0)
     allowance = p.deductions_allowance * firm("firm_deductions_allowance_share", period)
     relevant_maximum = allowance + p.restriction_rate * max_(
