@@ -200,12 +200,13 @@ The model pays two successive packages through the household variable
 `cost_of_living_support_payment`, with parameters at
 `gov/treasury/cost_of_living_support/`. The variable returns the **sum** of
 three strands: the means-tested payment to each benefit unit, the disability
-payment to each person and the pensioner payment to the household.
+payment to each person and the pensioner payment to each person with a Winter
+Fuel Payment.
 
 | Strand | 2022-23 | 2023-24 | Qualifying benefits |
 |--------|---------|---------|---------------------|
 | Means-tested CoL Payment | £650 (two instalments) | £900 (three instalments) | Universal Credit, Pension Credit, income-based JSA, income-related ESA or Income Support; or Child Tax Credit or Working Tax Credit and none of those (an award of at least £26 for the year in 2022-23) |
-| Pensioner CoL Payment    | £300 | £300 | Winter Fuel Payment recipients |
+| Pensioner CoL Payment    | £300, or £150 on a shared payment | £300, or £150 on a shared payment | Winter Fuel Payment recipients |
 | Disability CoL Payment   | £150 | £150 | DLA, PIP, Attendance Allowance, Armed Forces Independence Payment, Adult Disability Payment or Child Disability Payment |
 
 From 2024-01-01 the amounts read zero, so the one-off payments don't
@@ -219,7 +220,10 @@ Under the Social Security (Additional Payments) Acts 2022 and 2023, the
 Secretary of State and HMRC pay the means-tested payment to each "person",
 meaning an individual or a couple (section 1(6) of the 2022 Act, section 1(9)
 of the 2023 Act), and the Secretary of State pays the disability payment to
-each individual (section 5(1)). Three variables model these payments:
+each individual (section 5(1)). Regulations add the pensioner payment to each
+person's Winter Fuel Payment ([SI 2022/813](https://www.legislation.gov.uk/uksi/2022/813/regulation/2/made)
+and [SI 2023/549](https://www.legislation.gov.uk/uksi/2023/549/regulation/2/made)).
+These variables model the payments:
 
 - `cost_of_living_means_tested_payment` (benefit unit) pays
   `means_tested_households.amount` to a benefit unit with any of
@@ -230,12 +234,27 @@ each individual (section 5(1)). Three variables model these payments:
   Parliament set that minimum at £26 for 2022-23 (section 2(2) of the 2022
   Act) and set none for 2023-24 (section 3(1) of the 2023 Act). A unit with
   both a benefit and a tax credit gets one payment.
+- `cost_of_living_payment_february_2023_award` (benefit unit) is an optional
+  input for the first 2023-24 payment, described below.
 - `cost_of_living_disability_payment` (person) pays `disabled.amount` to a
   person with any of `disabled.qualifying_benefits`.
-- `cost_of_living_support_payment` (household) adds both over the
-  household's benefit units and members, and adds `pensioners.amount` once
-  if the household has any of `pensioners.qualifying_benefits` (the Winter
-  Fuel Payment).
+- `cost_of_living_pensioner_payment` (person) pays `pensioners.amount` with a
+  full Winter Fuel Payment and `pensioners.shared_fraction` of it with a
+  shared one. The model approximates qualifying-week benefit receipt with
+  annual receipt when calculating Winter Fuel Payments. Enter each person's
+  `winter_fuel_payment` if receipt differed in the qualifying week. A single
+  positive entry gives one full increase, even for £100 or £150. With two
+  or more recipients, £100 and £150 establish sharing even if a relevant
+  benefit was paid earlier in the year. An entered £200 is shared for
+  someone aged 80 or over by the end of the qualifying week who lives
+  with a recipient under 80.
+  Two unrelated people sharing £100 each get £150 each, the same £300
+  total as one full increase. The household gains over a single £300
+  payment only when the individual increases sum to more than £300.
+- `cost_of_living_support_payment` (household) adds all three. If the
+  household has a positive entered Winter Fuel Allowance without individual
+  awards, it adds `pensioners.amount` once and assigns it to no individual.
+  A zero allowance rules out the increase for everyone in the household.
 
 So a household with a pensioner couple on Pension Credit and an adult son on
 Universal Credit gets two means-tested payments, and a couple both on PIP
@@ -243,13 +262,32 @@ gets two disability payments. The strands stack: a pensioner on Pension
 Credit and Attendance Allowance with a Winter Fuel Payment collects all
 three.
 
-The model holds yearly amounts, so it tests receipt of each benefit and tax
-credit over the year rather than in the month ending with each qualifying
-day, and compares each tax credit's yearly award with the £26 minimum. It
-has no variables for the other disability benefits that Parliament listed
-in section 5(2) (constant attendance allowance and the mobility
-supplement), so it pays no disability
-payment to someone who gets only those.
+The first of the three 2023-24 payments, £301, goes to a benefit unit with an
+award in the month ending on 25 February 2023 (section 1 of the 2023 Act and
+[SI 2023/361](https://www.legislation.gov.uk/uksi/2023/361/made)), before the
+year starts. `means_tested_households.decided_before_year` holds that amount,
+and `cost_of_living_payment_february_2023_award`, entered for 2023, says
+whether the benefit unit had such an award:
+
+| Award in 2023-24 | Not entered | `HAD_NO_AWARD` | `HAD_AWARD` |
+|---|---:|---:|---:|
+| Yes | £900 | £599 | £900 |
+| No | £0 | £0 | £301 |
+
+With nothing entered, the model assumes that a benefit unit with an award in
+2023-24 had one in February 2023 too, and that one without did not. For that
+award it takes no account of anything entered for 2022.
+
+An award of £0 doesn't count, so such a unit is `HAD_NO_AWARD`: Universal Credit
+and the other benefits must come to at least a penny (section 2 of the 2023 Act),
+and a tax credit must have been paid (section 3).
+
+Otherwise, the model holds yearly amounts, so it tests receipt of each benefit
+and tax credit over the year rather than in the month ending with each
+qualifying day, and compares each tax credit's yearly award with the £26
+minimum. It has no variables for the other disability benefits that Parliament
+listed in section 5(2) (constant attendance allowance and the mobility
+supplement), so it pays no disability payment to someone who gets only those.
 
 ## References
 
