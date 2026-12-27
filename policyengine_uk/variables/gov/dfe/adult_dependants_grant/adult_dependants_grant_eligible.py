@@ -1,8 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
-from policyengine_uk.variables.gov.dfe.maintenance_loans.maintenance_loan_household_income import (
-    sponsor_assessment,
-)
 
 
 class adult_dependants_grant_eligible(Variable):
@@ -11,11 +7,7 @@ class adult_dependants_grant_eligible(Variable):
     label = "Eligible for Adult Dependants' Grant"
     documentation = (
         "Whether the person is eligible for Adult Dependants' Grant under the England student-finance scheme. "
-        "Regulation 47 needs prior-year adult residual and child net incomes, "
-        "and Schedule 4 can split a contribution between awards. Until these "
-        "are available the cutoff retains the original sponsor and unit proxy "
-        "unless grant or loan household income is supplied. The model uses "
-        "a separate non-partner adult income test, "
+        "This first-pass model uses the published household-income and dependant-adult income tests, "
         "a higher-education default course proxy, and explicit inputs for hard-to-observe dependant-adult cases."
     )
     definition_period = YEAR
@@ -32,19 +24,14 @@ class adult_dependants_grant_eligible(Variable):
             "adult_dependants_grant_adult_receives_student_finance", period
         )
         household_income = person("adult_dependants_grant_household_income", period)
-        # The loan's new parental assessment is not the dependants' income
-        # in reg 47(1B). Preserve explicit assessments and the old fallback.
-        if (
-            not is_supplied_input(
-                person,
-                "adult_dependants_grant_household_income",
-                period,
-                household_income,
-            )
-            and supplied_input(person, "maintenance_loan_household_income", period)
-            is None
-        ):
-            household_income, _, _ = sponsor_assessment(person, period, parameters)
+        # Reg 47(1B) tests dependants, not the student. Retain the existing
+        # household test for students outside the care-leaver rules.
+        income_test = where(
+            person("maintenance_loan_care_leaver", period),
+            person("adult_dependants_grant_dependants_income", period)
+            <= p.income_limit,
+            household_income < p.income_limit,
+        )
         receives_postgraduate_loan = person(
             "adult_dependants_grant_receives_postgraduate_loan", period
         )
@@ -55,5 +42,5 @@ class adult_dependants_grant_eligible(Variable):
             & adult_eligible
             & ~adult_receives_student_finance
             & ~receives_postgraduate_loan
-            & (household_income < p.income_limit)
+            & income_test
         )

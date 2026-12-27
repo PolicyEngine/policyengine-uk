@@ -6,10 +6,11 @@ class maintenance_loan_self_supported(Variable):
     entity = Person
     label = "Student supported themselves for three years before the course"
     documentation = (
-        "Enter true for at least three years in total of self-support from "
-        "earnings before the first academic year, including qualifying periods "
-        "under Schedule 4 paragraph 2(1)(k). Enter false for less. If omitted, "
-        "assume dependence unless another independence condition applies."
+        "Whether the student supported themselves out of their earnings for periods of at least three years in all "
+        "before the first academic year of the course. Time on training for the unemployed, on benefit while "
+        "available for work, on a state studentship or on a disability or sickness benefit counts too "
+        "(Education (Student Support) Regulations 2011 Sch 4 para 2(1)(k)). Such a student is independent, so the "
+        "parents' income doesn't count. The default is false."
     )
     default_value = False
     definition_period = YEAR

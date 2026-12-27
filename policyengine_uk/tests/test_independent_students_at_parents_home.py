@@ -46,7 +46,8 @@ def test_self_supported_with_pay_in_parents_unit(pay):
 @pytest.mark.parametrize(
     "units,index,expected",
     [
-        # Parents earn 50,000, the student 6,000 and pays 300 into a pension.
+        # The parents' 50,000. The student's 6,000 of pay is out, and 300 of
+        # pension contributions can't come off the parents' income.
         (
             [
                 dict(
@@ -56,7 +57,7 @@ def test_self_supported_with_pay_in_parents_unit(pay):
                 )
             ],
             2,
-            10227 - 3100000 // 684,
+            4993,
         ),
         # Nobody has entered where the student lives, and the home is rented.
         (
@@ -115,20 +116,21 @@ def test_working_brother_does_not_count():
     assert loan(sim, 2) == pytest.approx(8610 - 144, abs=0.01)
 
 
-def test_pay_covered_by_a_loss_does_not_count():
+def test_pay_does_not_count_beside_a_loss():
     # Paragraph 4(1)(a) leaves out the pay, so £50,000 is left.
     sim = family(both_parents(8000, trading_loss=8000))
     assert loan(sim, 2) == pytest.approx(4993, abs=0.01)
 
 
-@pytest.mark.parametrize("entered,expected", [(True, 5156), (False, 6573)])
-def test_much_younger_child_needs_an_entry(entered, expected):
+@pytest.mark.parametrize("entered", [True, False])
+def test_much_younger_child_is_a_sibling_unless_the_student_is_flagged(entered):
     members = both_parents()
     if entered:
         for name in ("father", "mother"):
             members[name]["is_parent"] = {2024: True}
     sim = family(dict(**members, child=person(1)))
-    assert loan(sim, 2) == pytest.approx(expected, abs=0.01)
+    # 50,000 - 1,130: 8,610 - floor(23,870 / 6.91)
+    assert loan(sim, 2) == pytest.approx(5156, abs=0.01)
 
 
 def test_childcare_grant_keeps_out_a_siblings_costs():
@@ -144,3 +146,130 @@ def test_childcare_grant_keeps_out_a_siblings_costs():
         )
     )
     assert sim.calculate("childcare_grant", 2024)[2] == 0
+
+
+def grants(*children, pay=0):
+    """The student's Parents' Learning Allowance and Childcare Grant, 2024/25."""
+    sim = family(
+        dict(
+            grandfather=person(58, 50000),
+            grandmother=person(56),
+            student=person(
+                34,
+                pay,
+                in_HE=True,
+                is_parent=True,
+                childcare_grant_full_time_student=True,
+            ),
+            **{f"child{i}": child for i, child in enumerate(children)},
+        )
+    )
+    return [
+        sim.calculate(name, 2024)[2]
+        for name in ("parents_learning_allowance", "childcare_grant")
+    ]
+
+
+def test_grants_leave_out_the_grandparents_income():
+    # Regulation 47 counts the child's income alone, which is nil: the whole
+    # allowance and 85% of £4,000. The student's own pay doesn't count either.
+    # With so much pay the family gets Tax-Free Childcare, which rules out the
+    # Childcare Grant.
+    child = person(4, childcare_expenses=4000)
+    assert grants(child) == [2024, 3400]
+    assert grants(child, pay=30000) == [2024, 0]
+
+
+def test_another_child_over_the_childcare_age_keeps_the_childcare_test():
+    # The £6,000 is for the student's brother of 8. The student's child is 16.
+    assert grants(person(16), person(8, childcare_expenses=6000))[1] == 0
+
+
+@pytest.mark.parametrize(
+    "interest,allowance,childcare", [(0, 2024, 3400), (30000, 0, 0)]
+)
+def test_a_childs_own_income_keeps_both_tests(interest, allowance, childcare):
+    # Even £24,000 after tax at 20% is over both limits of 2024/25, £18,835.98
+    # and £19,795.23.
+    child = person(4, childcare_expenses=4000, savings_interest_income=interest)
+    assert grants(child) == [allowance, childcare]
+
+
+def young_family(partner=None, student_age=30, **student):
+    """A student, their child of 2 and, if given, a partner."""
+    members = dict(
+        student=person(
+            student_age,
+            in_HE=True,
+            is_parent=True,
+            childcare_grant_full_time_student=True,
+            **student,
+        )
+    )
+    if partner:
+        members["partner"] = partner
+    members["child"] = person(2, childcare_expenses=4000)
+    return members
+
+
+@pytest.mark.parametrize(
+    "grandparents",
+    [
+        dict(
+            grandfather=person(66, private_pension_income=9000), grandmother=person(64)
+        ),
+        dict(grandfather=person(75, private_pension_income=9000)),
+    ],
+)
+@pytest.mark.parametrize(
+    "partner,income,expected",
+    [
+        # Paragraph 3(2)(b): the partner's 45,000 less 1,130 for the child.
+        # Regulation 80B: 10,158 - floor(17,875 / 4.323) - floor(995 / 6.91).
+        (person(32, 45000, is_parent=True), 43870, [5881, 0, 0]),
+        # Without a partner nothing counts, and both grants are whole.
+        (None, 0, [10158, 2024, 3400]),
+    ],
+)
+def test_partner_counts_beside_the_grandparents(
+    grandparents, partner, income, expected
+):
+    members = young_family(partner)
+    sim = family(grandparents | members)
+    index = len(grandparents)
+    assert sim.calculate("maintenance_loan_household_income", 2024)[index] == income
+    assert [
+        sim.calculate(name, 2024)[index]
+        for name in (
+            "maintenance_loan",
+            "parents_learning_allowance",
+            "childcare_grant",
+        )
+    ] == expected
+
+
+def test_partner_counts_in_a_family_of_their_own():
+    sim = family(
+        dict(
+            grandfather=person(66, private_pension_income=9000), grandmother=person(64)
+        ),
+        young_family(person(32, 45000, is_parent=True)),
+    )
+    # Away: 11,658 - floor(17,875 / 4.42) - floor(995 / 6.84).
+    assert loan(sim, 2) == 11658 - 4044 - 145
+    assert sim.calculate("parents_learning_allowance", 2024)[2] == 0
+    assert sim.calculate("childcare_grant", 2024)[2] == 0
+
+
+def test_a_sister_with_a_child_is_no_partner():
+    members = dict(
+        father=person(58, 30000, is_claimant_or_partner=True),
+        mother=person(56, 20000, is_claimant_or_partner=True),
+        sister=person(30, 45000, is_parent=True, is_claimant_or_partner=False),
+        nephew=person(2, is_claimant_or_partner=False),
+        student=person(26, in_HE=True, is_claimant_or_partner=False),
+    )
+    sim = family(members)
+    # A student of 26 without a partner is assessed on their own income.
+    assert sim.calculate("maintenance_loan_household_income", 2024)[4] == 0
+    assert loan(sim, 4) == 8610

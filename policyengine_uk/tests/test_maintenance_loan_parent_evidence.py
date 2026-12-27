@@ -114,7 +114,8 @@ def test_sixth_form_child(year, age):
         dict(age=age, is_in_non_advanced_education=True),
     ]
     maximum, step = (8610, 691) if year == 2024 else (8877, 671)
-    income = 24870 if age < 20 else 26000
+    # Paragraph 3(3) has no age limit, so one of 20 without income counts too.
+    income = 24870
     assert assess(year, adults, entered=True) == pytest.approx(
         (maximum - max(0, income - 25000) * 100 // step, income), abs=0.01
     )
@@ -131,22 +132,21 @@ def test_non_earner_gets_only_basic_pension_relief():
     assert assess(2024, adults, entered=True) == pytest.approx((4993, 50000), abs=0.01)
 
 
-@pytest.mark.parametrize("child_age,loan", [(9, 7157), (10, 5735)])
-def test_possible_partner_age_boundary(child_age, loan):
+@pytest.mark.parametrize("child_age", [9, 10])
+def test_lone_parent_with_a_younger_child(child_age):
     adults = [dict(age=46, employment_income=46000), dict(age=child_age)]
     result = assess(2024, adults, student=dict(age=24))
-    if child_age == 9:
-        assert result == (loan, 46000)
-    else:
-        # A sibling reduces income by £1,130 under Schedule 4.
-        assert result == pytest.approx((loan, 44870), abs=0.01)
+    # A sibling reduces income by £1,130 under Schedule 4: 44,870 is 2,875
+    # complete steps of £6.91.
+    assert result == (8610 - 2875, 44870)
 
 
-def test_possible_partner_and_baby_keep_main():
-    # Category D, £10,227 less complete £6.84 steps above £25,000.
+def test_an_unflagged_student_is_not_the_babys_parent():
+    # 22 years younger than the lone adult, so a child of the family with a baby
+    # brother or sister. Enter is_parent for the student's own baby.
     assert assess(
         2024, [dict(age=46, employment_income=46000)], baby=True, student=dict(age=24)
-    ) == (7157, 46000)
+    ) == (8610 - 2875, 44870)
 
 
 def test_entered_roles_resolve_widely_spaced_parents(year):

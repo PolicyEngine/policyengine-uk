@@ -70,7 +70,7 @@ def test_student_relief_with_old_sponsor_uses_income_before_loss(loss, place):
     )
 
 
-def test_net_pay_already_in_adjusted_income():
+def test_entered_adjusted_income_that_is_all_pay():
     sim = family(
         dict(
             student=person(
@@ -82,7 +82,8 @@ def test_net_pay_already_in_adjusted_income():
             )
         )
     )
-    assert sim.calculate(INCOME, 2024)[0] == pytest.approx(28000, abs=0.01)
+    # All of it is pay, which paragraph 4(1)(a) leaves out.
+    assert sim.calculate(INCOME, 2024)[0] == 0
 
 
 @pytest.mark.parametrize("answer,loan", [(True, 8610), (False, 4993), (None, 4993)])
@@ -100,9 +101,9 @@ def test_three_years_before_course(answer, loan):
     assert sim.calculate("maintenance_loan", 2024)[1] == pytest.approx(loan, abs=0.01)
 
 
-@pytest.mark.parametrize("parent,loan", [(True, 10158), (None, 6573)])
+@pytest.mark.parametrize("parent,loan", [(True, 10158), (None, 5156)])
 def test_baby_in_grandparents_unit(parent, loan):
-    # Without an entry the baby can be a sibling, so the previous result stays.
+    # Without an entry the baby is a sibling: 50,000 - 1,130.
     members = both_parents()
     members["student"] = person(
         20, in_HE=True, **({"is_parent": True} if parent else {})
@@ -157,3 +158,60 @@ def test_parent_income_is_not_dependant_income(other, grant):
     assert sim.calculate("adult_dependants_grant", 2025)[1] == pytest.approx(
         grant, abs=0.01
     )
+
+
+@pytest.mark.parametrize(
+    "partner,income,loan",
+    [
+        # 30,000 - 2,000 of contributions: 438 complete steps of £6.84.
+        (person(32, 30000, personal_pension_contributions=2000), 28000, 9789),
+        # Before the loss: 2,923 steps in £20,000.
+        (person(32, 45000, trading_loss=10000), 45000, 7304),
+        # Before deficiency relief: 4,385 steps in £30,000.
+        (
+            person(32, 45000, dividend_income=10000, deficiency_relief=10000),
+            55000,
+            5842,
+        ),
+        # The relief can't be more than the dividends.
+        (person(32, 45000, dividend_income=1000, deficiency_relief=9000), 46000, 7157),
+        # A partner with a statutory award: paragraphs 6(1) and 5(2)(c).
+        (person(32, 30000, in_HE=True), 28870, 10227 - 565),
+    ],
+)
+@pytest.mark.parametrize("pay", [0, 8000])
+def test_a_partners_residual_income(partner, income, loan, pay):
+    student = person(30, pay, in_HE=True)
+    sim = family(dict(student=student, partner=partner))
+    assert sim.calculate(INCOME, 2024)[0] == income
+    assert sim.calculate("maintenance_loan", 2024)[0] == loan
+
+
+def test_a_child_of_the_student_and_partner():
+    # Paragraph 3(3)(a): 30,000 - 2 x 1,130 and none of the child's interest.
+    sim = family(
+        dict(
+            student=person(30, in_HE=True, is_parent=True),
+            partner=person(32, 30000, is_parent=True),
+            first=person(4),
+            second=person(9, savings_interest_income=500),
+        )
+    )
+    assert sim.calculate(INCOME, 2024)[0] == 27740
+
+
+@pytest.mark.parametrize("apart", [True, False])
+def test_a_lone_parents_income_counts_once(apart):
+    parent = dict(parent=person(48, 30000))
+    student = dict(student=person(19, in_HE=True))
+    sim = family(parent, student) if apart else family(parent | student)
+    assert sim.calculate(INCOME, 2024)[1] == 30000
+    # 8,610 - floor(5,000 / 6.91)
+    assert sim.calculate("maintenance_loan", 2024)[1] == 7887
+
+
+@pytest.mark.parametrize("region", ["SCOTLAND", "WALES", "NORTHERN_IRELAND"])
+def test_the_estimate_stays_in_the_other_nations(region):
+    sim = family(both_parents(8000), region=region)
+    assert sim.calculate(INCOME, 2024)[2] == 58000
+    assert sim.calculate(ARRANGEMENT, 2024)[2] == "AWAY_OUTSIDE_LONDON"
