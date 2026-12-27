@@ -19,6 +19,7 @@ from policyengine_core.simulations.simulation import (
 )
 
 from policyengine_uk.data.entity_contract import align_years
+from policyengine_uk.data.savings_income_projection import SAVINGS_INCOME_INDEX
 
 
 ISA_INCOME_CONTRACT_KEY = "policyengine_uk.isa_income_contract"
@@ -67,8 +68,8 @@ def isa_interest_income_default(simulation, period):
     Core gives a supplied total for this period priority before calling the
     formula. A newer detail can supply a new observation, but a same-period
     or older of-which amount cannot replace a supplied total. Earlier totals
-    carry under the legacy contract or grow by the actual ONS index under
-    the additive contract. Calculated caches are never sources.
+    carry under the legacy contract or grow by the index the savings inputs
+    declare under the additive contract. Calculated caches are never sources.
     """
     period = period_(period)
     source = latest_input(simulation, ISA_INTEREST, period)
@@ -92,9 +93,7 @@ def isa_interest_income_default(simulation, period):
         == "legacy_gross"
     ):
         return values
-    index = simulation.tax_benefit_system.parameters.get_child(
-        "gov.economic_assumptions.indices.ons.household_interest_income"
-    )
+    index = simulation.tax_benefit_system.parameters.get_child(SAVINGS_INCOME_INDEX)
     source_index = _uprating_index_value(index, source.start)
     target_index = _uprating_index_value(index, period.start)
     factor = (

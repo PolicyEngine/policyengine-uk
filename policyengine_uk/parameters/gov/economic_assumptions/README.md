@@ -12,7 +12,8 @@ is 1 there instead, and its first step is the first listed growth (#2692).
 `obr.per_capita.gdp`, `obr.per_capita.mixed_income`, `obr.house_prices`,
 `obr.mortgage_interest`, `obr.petrol_spending_litre_proxy`,
 `obr.diesel_spending_litre_proxy`, `orr.per_capita.rail_passenger_journeys`,
-`ons.population` and `uk_totals.per_capita_gdp` set it to 2020,
+`ons.population`, `uk_totals.per_capita_gdp` and
+`obr.per_capita.savings_income_then_gdp` set it to 2020,
 `obr.private_pension_index` to 2019 and `obr.lagged_average_earnings` to
 2021. Only an input dated before the first growth year reads that step. A
 reform that states growth in or before the base year (2020, say) moves the
@@ -33,6 +34,15 @@ combined index. Dataset projection grows a total by the growth rates it grows
 the column and the weights by, so there too the total keeps step from any year.
 It does not read the two `uk_totals` series: to change a total's growth, change
 the growth of its column or of population.
+
+`obr.per_capita.savings_income_then_gdp` is generated too
+([`create_savings_income_growth.py`](./create_savings_income_growth.py)): per
+capita savings income from 2022 to 2025 and per capita GDP in other years. The
+savings income inputs declare its index, so an amount entered for one year grows
+as dataset projection grows it under the `obr_savings_income_2022_2025` rule.
+Dataset projection reads the two source series, so change those to change
+savings income growth. No variable in the model reads
+`ons.household_interest_income` any more; other repositories do.
 
 Population growth belongs in a total because household weights grow with it. In
 data with no `household_weight` column each household counts as one in every

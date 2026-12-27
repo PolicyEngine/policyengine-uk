@@ -1,0 +1,1 @@
+Savings interest, ISA interest and other investment income entered for one year now grow into later years as dataset projection grows them: by the OBR's savings income forecast per person to 2025-26, then by GDP per head. Before, entered interest followed ONS household interest income, an aggregate, and other investment income followed GDP per head in every year.

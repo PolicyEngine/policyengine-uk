@@ -174,8 +174,9 @@ gov.economic_assumptions.yoy_growth.obr.per_capita.gdp:
 - uc_reported_capital
 - unit_and_investment_trusts
 # Savings income: the OBR's savings income forecast per person to 2025-26,
-# then GDP per head (growth_rate in economic_assumptions.py).
-gov.economic_assumptions.yoy_growth.obr.per_capita.savings_income:
+# then GDP per head. growth_rate in economic_assumptions.py reads the two
+# source series, by the rule the dataset declares.
+gov.economic_assumptions.yoy_growth.obr.per_capita.savings_income_then_gdp:
 - non_cash_isa_cash_interest
 - other_investment_income
 - savings_interest_income

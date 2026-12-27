@@ -46,6 +46,8 @@ GROWTH = parameters.gov.economic_assumptions.yoy_growth
 # serves the other years. Undeclared data is checked in
 # test_savings_income_uprating.py.
 SAVINGS_INCOME = "gov.economic_assumptions.yoy_growth.obr.per_capita.savings_income"
+# The series uprating_indices.yaml lists the savings inputs under.
+SAVINGS_INCOME_LISTED = f"{SAVINGS_INCOME}_then_gdp"
 GDP_PER_HEAD = "gov.economic_assumptions.yoy_growth.obr.per_capita.gdp"
 UPRATING_INDICES = yaml.safe_load(
     (Path(economic_assumptions.__file__).parent / "uprating_indices.yaml").read_text()
@@ -104,10 +106,13 @@ WATER_SERIES = {
 
 def _growth(index, year, savings_rule=OBR_SAVINGS_INCOME_2022_2025):
     """The growth uprating_indices.yaml's ``index`` gives into ``year``."""
-    if index == SAVINGS_INCOME and not (
-        savings_rule == OBR_SAVINGS_INCOME_2022_2025 and 2022 <= year <= 2025
-    ):
-        index = GDP_PER_HEAD
+    if index == SAVINGS_INCOME_LISTED:
+        in_window = 2022 <= year <= 2025
+        index = (
+            SAVINGS_INCOME
+            if savings_rule == OBR_SAVINGS_INCOME_2022_2025 and in_window
+            else GDP_PER_HEAD
+        )
     return parameters.get_child(index)(year)
 
 

@@ -6,6 +6,7 @@ from policyengine_uk.data.capital_gains_projection import (
 from policyengine_uk.data.savings_income_projection import (
     DEFAULT_SAVINGS_INCOME_PROJECTION,
     OBR_SAVINGS_INCOME_2022_2025,
+    SAVINGS_INCOME_INDEX,
     SAVINGS_INCOME_SERIES_YEARS,
     uniform_savings_income_projection,
     validate_savings_income_projection,
@@ -129,7 +130,11 @@ COUNTRY_UPRATED_INPUTS = frozenset({"water_and_sewerage_charges"})
 # starts in 2022-23, so earlier years keep GDP per head rather than the
 # parameter's backdated first value. A dataset that declares no rule grows
 # savings income by GDP per head in every year, as before.
-SAVINGS_INCOME_GROWTH = (
+# uprating_indices.yaml lists the inputs under SAVINGS_INCOME_GROWTH, the twin
+# of the index they declare. It is generated from the two source series
+# (create_savings_income_growth.py), and growth_rate reads those instead.
+SAVINGS_INCOME_GROWTH = SAVINGS_INCOME_INDEX.replace(".indices.", ".yoy_growth.")
+SAVINGS_INCOME_PER_HEAD_GROWTH = (
     "gov.economic_assumptions.yoy_growth.obr.per_capita.savings_income"
 )
 GDP_PER_HEAD_GROWTH = "gov.economic_assumptions.yoy_growth.obr.per_capita.gdp"
@@ -159,16 +164,19 @@ def growth_rate(
 ) -> float:
     """Growth into ``year`` by the uprating_indices.yaml series ``index_name``.
 
-    The savings income series applies only in the years the dataset's
-    ``savings_income_projection`` rule gives it; GDP per head serves the
-    other years, and every year under the default rule.
+    Savings income reads its two source series: the OBR's savings income per
+    head in the years the dataset's ``savings_income_projection`` rule gives
+    it, and GDP per head in the other years and in every year under the
+    default rule.
     """
     if index_name == SAVINGS_INCOME_GROWTH:
         years = SAVINGS_INCOME_SERIES_YEARS[
             validate_savings_income_projection(savings_income_projection)
         ]
-        if years is None or not years[0] <= int(str(year)[:4]) <= years[1]:
-            index_name = GDP_PER_HEAD_GROWTH
+        in_window = years is not None and years[0] <= int(str(year)[:4]) <= years[1]
+        index_name = (
+            SAVINGS_INCOME_PER_HEAD_GROWTH if in_window else GDP_PER_HEAD_GROWTH
+        )
     return parameters.get_child(index_name)(year)
 
 
@@ -348,6 +356,7 @@ def uprating_input_paths() -> list:
 
     ``apply_single_year_uprating`` and the functions it calls read these, and
     no other parameters: the growth rates in ``uprating_indices.yaml``, the
+    two series behind the savings income one (``growth_rate``), the
     council tax and rent series, the Scottish council tax growth limit, the
     cumulative residential property index,
     the annual energy price indices, the indices of the input variables that
@@ -367,6 +376,8 @@ def uprating_input_paths() -> list:
             SOCIAL_RENT_GROWTH,
             PRIVATE_RENT_GROWTH,
             CGT_INDEX_PATH,
+            SAVINGS_INCOME_PER_HEAD_GROWTH,
+            GDP_PER_HEAD_GROWTH,
             RESIDENTIAL_PROPERTY_INDEX,
             f"{ENERGY_PRICES}.calendar_year",
             f"{ENERGY_PRICES}.fiscal_year",

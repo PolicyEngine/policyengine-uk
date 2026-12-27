@@ -56,6 +56,8 @@ FIRST_GROWTH_YEAR = {
     # the two indices they combine moves. CPI's index is 1 in 2009.
     "uk_totals.per_capita_gdp": 2021,
     "uk_totals.consumer_price_index": 2010,
+    # Generated: GDP per head, with savings income from 2022 to 2025.
+    "obr.per_capita.savings_income_then_gdp": 2021,
 }
 
 # Index levels are rounded to 5 decimal places as they cumulate, so a ratio

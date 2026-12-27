@@ -48,8 +48,9 @@ income a second time.
 
 For household inputs carried into later years, ISA dividends use the same
 nominal GDP-per-capita index as ordinary `dividend_income`.
-`non_cash_isa_cash_interest` uses the same ONS household-interest-income index
-as ordinary `savings_interest_income`. An explicit observation for a later
+`non_cash_isa_cash_interest` and the ISA-interest total use the same index as
+ordinary `savings_interest_income`: the OBR's savings income forecast per person
+from 2022–23 to 2025–26, then nominal GDP per capita. An explicit observation for a later
 year takes priority and provides the starting amount for subsequent years.
 Dataset projections grow stored ISA dividends and non-cash ISA cash interest
 by nominal GDP per capita, matching the dataset rules for ordinary dividends
@@ -57,9 +58,9 @@ and savings interest. This also applies before 2031. A dataset that declares
 the `obr_savings_income_2022_2025` rule is the exception: from 2022–23 to
 2025–26 both kinds of interest grow by the OBR's savings income forecast per
 person instead. The non-cash interest
-detail therefore follows the existing dataset interest rule, while direct
-household inputs use the ONS index above. Alignment of the interest indices
-is tracked separately in [#2638](https://github.com/PolicyEngine/policyengine-uk/pull/2638).
+detail therefore follows the existing dataset interest rule. Direct household
+inputs grow as in a dataset that declares the
+`obr_savings_income_2022_2025` rule.
 The legacy and additive interest contracts retain their recorded conventions.
 
 Current law puts no tax on that detail.
