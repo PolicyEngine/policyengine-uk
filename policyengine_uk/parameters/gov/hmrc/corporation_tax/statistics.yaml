@@ -1,0 +1,61 @@
+description: Corporation tax statistics.
+metadata:
+  economy: false
+  propagate_metadata_to_children: true
+# Read by no rule. Dates are the first calendar year of each fiscal year
+# (2027-01-01 = 2027-28).
+# forecast: the OBR's October 2026 EFO forecast of cash receipts, 2026-27 to
+# 2031-32, read by no rule: a target for the firm total summed with
+# firm_weight, pinned by test_firm_receipts_targets.py. A forecast of one
+# vintage, not outturn. Years before 2026-27 read the 2026-27 value and
+# years after 2031-32 the 2031-32 value.
+# Payable R&D credits are not netted off these receipts. HMRC's receipts are
+# "gross of company tax credits" (Corporation Tax statistics 2026, background and
+# guidance), and the OBR's 2025-26 outturn (£92.895bn onshore, £2.21bn offshore)
+# is HMRC's £92.9bn and £2.2bn. The same guidance says liabilities are gross of
+# company tax credits too, which can only mean before credit is set against the
+# tax, so the lines are compared with tax before credits. The notes to the
+# OBR's Table 4.8 do not mention credits, and its other documentation was not
+# read.
+forecast:
+  description: OBR forecast of corporation tax receipts, cash, October 2026 EFO.
+  onshore:
+    description: OBR forecast of onshore corporation tax receipts, cash, October 2026 EFO.
+    # Compared with corporation_tax_before_credits less
+    # firm_ring_fence_corporation_tax: the first already includes ring fence
+    # corporation tax. Pillar 2 top-up taxes and bank surcharge are separate OBR
+    # lines.
+    values:
+      2026-01-01: 102_979_612_618
+      2027-01-01: 110_391_670_749
+      2028-01-01: 117_611_937_195
+      2029-01-01: 123_223_430_559
+      2030-01-01: 128_114_574_132
+      2031-01-01: 133_404_754_165
+    metadata:
+      unit: currency-GBP
+      label: Onshore corporation tax receipts, OBR forecast
+      reference:
+        - title: 'OBR, Economic and fiscal outlook, October 2026, detailed forecast tables: receipts, Table 4.8 "Current receipts (on a cash basis)", "Onshore" line (£ billion), forecast years'
+          href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+        - title: HMRC, Background and guidance to interpreting Corporation Tax statistics 2026 (receipts are gross of company tax credits)
+          href: https://www.gov.uk/government/statistics/corporation-tax-statistics-2026/background-and-guidance-to-interpreting-corporation-tax-statistics-2026
+  offshore:
+    description: OBR forecast of offshore corporation tax receipts, cash, October 2026 EFO.
+    # Ring fence corporation tax and the supplementary charge: compared with
+    # firm_ring_fence_corporation_tax plus supplementary_charge.
+    values:
+      2026-01-01: 1_834_581_190
+      2027-01-01: 1_134_258_088
+      2028-01-01: 486_297_519
+      2029-01-01: 568_678_306
+      2030-01-01: 573_785_274
+      2031-01-01: 165_201_152
+    metadata:
+      unit: currency-GBP
+      label: Offshore corporation tax receipts, OBR forecast
+      reference:
+        - title: 'OBR, Economic and fiscal outlook, October 2026, detailed forecast tables: receipts, Table 4.8 "Current receipts (on a cash basis)", "Offshore" line (£ billion), forecast years'
+          href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+        - title: HMRC, Background and guidance to interpreting Corporation Tax statistics 2026 (receipts are gross of company tax credits)
+          href: https://www.gov.uk/government/statistics/corporation-tax-statistics-2026/background-and-guidance-to-interpreting-corporation-tax-statistics-2026

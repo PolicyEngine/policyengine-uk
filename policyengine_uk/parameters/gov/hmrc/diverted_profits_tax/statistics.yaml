@@ -2,7 +2,7 @@ description: Diverted profits tax statistics.
 metadata:
   economy: false
   propagate_metadata_to_children: true
-# Outturn only, read by no rule: a reconciliation target for
+# receipts: outturn, read by no rule: a reconciliation target for
 # diverted_profits_tax summed over firms with firm_weight. Dates are the first
 # calendar year of each fiscal year (2024-01-01 = 2024-25). Receipts are by
 # the year HMRC received them, net of repayments, from charging notices that
@@ -31,3 +31,25 @@ receipts:
         href: https://www.gov.uk/government/publications/transfer-pricing-and-diverted-profits-tax-statistics-2024-to-2025/transfer-pricing-and-diverted-profits-tax-statistics-2024-to-2025
       - title: HMRC, Transfer Pricing and Diverted Profits Tax statistics 2018 to 2019, DPT yield (2015-16 to 2018-19)
         href: https://www.gov.uk/government/publications/transfer-pricing-and-diverted-profits-tax-statistics-to-2018-to-2019/transfer-pricing-and-diverted-profits-tax-statistics-2018-to-2019
+# forecast: the OBR's October 2026 EFO forecast of cash receipts, 2026-27 to
+# 2031-32, read by no rule: a target for the firm total summed with
+# firm_weight, pinned by test_firm_receipts_targets.py. A forecast of one
+# vintage, not outturn. Years before 2026-27 read the 2026-27 value and
+# years after 2031-32 the 2031-32 value.
+forecast:
+  description: OBR forecast of diverted profits tax receipts, cash, October 2026 EFO.
+  # Cash by year of receipt, which need not match the accounting periods charged.
+  # Compared with diverted_profits_tax.
+  values:
+    2026-01-01: -35_000_000
+    2027-01-01: 115_000_000
+    2028-01-01: 20_000_000
+    2029-01-01: 10_000_000
+    2030-01-01: 10_000_000
+    2031-01-01: 10_000_000
+  metadata:
+    unit: currency-GBP
+    label: Diverted profits tax receipts, OBR forecast
+    reference:
+      - title: 'OBR, Economic and fiscal outlook, October 2026, detailed forecast tables: receipts, Table 4.8 "Current receipts (on a cash basis)", "Diverted profits tax" line (£ billion), forecast years'
+        href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/

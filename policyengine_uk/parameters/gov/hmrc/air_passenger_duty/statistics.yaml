@@ -2,7 +2,7 @@ description: Air passenger duty statistics.
 metadata:
   economy: false
   propagate_metadata_to_children: true
-# Outturn only, read by no rule: a reconciliation target for
+# receipts: outturn, read by no rule: a reconciliation target for
 # air_passenger_duty summed over firms with firm_weight. Receipts are UK air
 # passenger duty, so they leave out Northern Ireland direct long-haul
 # passengers (rate £0). Dates are the first calendar year of each fiscal year
@@ -13,8 +13,9 @@ metadata:
 # s.17(7)), the inputs leave those passengers out (Scottish air departure tax
 # is announced to replace air passenger duty there from 1 April 2027), so
 # this figure, carried forward, is not a target for 2027-28 or later until
-# the Scottish share is removed. That share was not looked up, and how HMRC
-# and the OBR will report receipts from 2027-28 was not found.
+# the Scottish share is removed. The forecast below already leaves that
+# share out from 2027-28. How HMRC will report receipts from then was not
+# found.
 receipts:
   description: Air passenger duty receipts.
   values:
@@ -25,3 +26,34 @@ receipts:
     reference:
       - title: HMRC, Air Passenger Duty statistics commentary July 2026, "total provisional Air Passenger Duty (APD) receipts for the last complete financial year 2025 to 2026 were £4,618 million"
         href: https://www.gov.uk/government/statistics/air-passenger-duty-bulletin/air-passenger-duty-statistics-commentary-march-2021
+# forecast: the OBR's October 2026 EFO forecast of cash receipts, 2026-27 to
+# 2031-32, read by no rule: a target for the firm total summed with
+# firm_weight, pinned by test_firm_receipts_targets.py. A forecast of one
+# vintage, not outturn. Years before 2026-27 read the 2026-27 value and
+# years after 2031-32 the 2031-32 value.
+forecast:
+  description: OBR forecast of air passenger duty receipts, cash, October 2026 EFO.
+  # Compared with air_passenger_duty, as a target in every year. 2026-27 covers
+  # the whole UK. From 2027-28 the line leaves out departures from airports in
+  # Scotland, as the inputs do. Table 4.8 has no note saying so; it follows from
+  # the OBR's other October 2026 figures. For 2027-28 its devolved tax and
+  # spending forecasts, Table 3.1, give £4,760m of air passenger duty in England,
+  # Wales and Northern Ireland and £424m of Scottish air departure tax. Those
+  # sum to the £5,185m line in EFO Table A.5, which is footnoted
+  # "Includes Scottish air departure tax". The £4,740m here is close to the first
+  # figure, not the sum. The OBR calls its Scottish share "highly uncertain".
+  values:
+    2026-01-01: 4_848_959_462
+    2027-01-01: 4_739_688_127
+    2028-01-01: 5_017_566_246
+    2029-01-01: 5_323_665_121
+    2030-01-01: 5_600_940_597
+    2031-01-01: 5_885_042_643
+  metadata:
+    unit: currency-GBP
+    label: Air passenger duty receipts, OBR forecast
+    reference:
+      - title: 'OBR, Economic and fiscal outlook, October 2026, detailed forecast tables: receipts, Table 4.8 "Current receipts (on a cash basis)", "Air passenger duty" line (£ billion), forecast years'
+        href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+      - title: OBR, Devolved tax and spending forecasts, October 2026, paragraph 2.10 and Table 3.1 (air passenger duty in England, Wales and Northern Ireland, and Scottish air departure tax, from 2027-28)
+        href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/

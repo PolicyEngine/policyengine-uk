@@ -2,7 +2,7 @@ description: Electricity generator levy statistics.
 metadata:
   economy: false
   propagate_metadata_to_children: true
-# Outturn only, read by no rule: a reconciliation target for
+# receipts: outturn, read by no rule: a reconciliation target for
 # electricity_generator_levy summed over firms with firm_weight. Dates are the
 # first calendar year of each fiscal year (2025-01-01 = 2025-26).
 receipts:
@@ -15,3 +15,24 @@ receipts:
     reference:
       - title: HMRC, Corporation Tax statistics commentary 2026, "Electricity Generator Levy receipts were £41 million in financial year 2025 to 2026"
         href: https://www.gov.uk/government/statistics/corporation-tax-statistics-2026/corporation-tax-statistics-commentary-2026
+# forecast: the OBR's October 2026 EFO forecast of cash receipts, 2026-27 to
+# 2031-32, read by no rule: a target for the firm total summed with
+# firm_weight, pinned by test_firm_receipts_targets.py. A forecast of one
+# vintage, not outturn. Years before 2026-27 read the 2026-27 value and
+# years after 2031-32 the 2031-32 value.
+forecast:
+  description: OBR forecast of electricity generator levy receipts, cash, October 2026 EFO.
+  # Compared with electricity_generator_levy.
+  values:
+    2026-01-01: 556_604_877
+    2027-01-01: 194_958_990
+    2028-01-01: 0
+    2029-01-01: 0
+    2030-01-01: 0
+    2031-01-01: 0
+  metadata:
+    unit: currency-GBP
+    label: Electricity generator levy receipts, OBR forecast
+    reference:
+      - title: 'OBR, Economic and fiscal outlook, October 2026, detailed forecast tables: receipts, Table 4.8 "Current receipts (on a cash basis)", "Electricity generators levy" line (£ billion), forecast years'
+        href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/

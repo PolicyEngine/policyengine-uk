@@ -2,7 +2,7 @@ description: Alcohol duty statistics.
 metadata:
   economy: false
   propagate_metadata_to_children: true
-# Outturn only, read by no rule: a reconciliation target for firm_alcohol_duty
+# receipts: outturn, read by no rule: a reconciliation target for firm_alcohol_duty
 # summed over firms with firm_weight. Household alcohol_duty taxes the same
 # goods, so this is the same money, not an addition to it. Dates are the first
 # calendar year of each fiscal year (2025-01-01 = 2025-26). Cash receipts, UK.
@@ -19,3 +19,55 @@ receipts:
     reference:
       - title: HMRC, HMRC tax receipts and National Insurance contributions for the UK (annual bulletin), Alcohol Duty, receipts of £12.4 billion in 2025 to 2026
         href: https://www.gov.uk/government/statistics/hmrc-tax-and-nics-receipts-for-the-uk/hmrc-tax-receipts-and-national-insurance-contributions-for-the-uk-new-annual-bulletin
+# forecast: the OBR's October 2026 EFO forecast of cash receipts, 2026-27 to
+# 2031-32, read by no rule: a target for the firm total summed with
+# firm_weight, pinned by test_firm_receipts_targets.py. A forecast of one
+# vintage, not outturn. Years before 2026-27 read the 2026-27 value and
+# years after 2031-32 the 2031-32 value.
+forecast:
+  description: OBR forecast of alcohol duty receipts, cash, October 2026 EFO. The three lines sum to the target for firm_alcohol_duty.
+  spirits:
+    description: OBR forecast of spirits duties receipts, cash, October 2026 EFO.
+    values:
+      2026-01-01: 4_207_706_478
+      2027-01-01: 4_319_020_593
+      2028-01-01: 4_434_221_619
+      2029-01-01: 4_543_603_065
+      2030-01-01: 4_603_627_522
+      2031-01-01: 4_669_568_650
+    metadata:
+      unit: currency-GBP
+      label: Spirits duties receipts, OBR forecast
+      reference:
+        - title: 'OBR, Economic and fiscal outlook, October 2026, detailed forecast tables: receipts, Table 4.8 "Current receipts (on a cash basis)", "Spirits duties" line (£ billion), forecast years'
+          href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+  wine:
+    description: OBR forecast of wine duties receipts, cash, October 2026 EFO.
+    values:
+      2026-01-01: 4_741_363_959
+      2027-01-01: 4_862_443_896
+      2028-01-01: 4_978_847_723
+      2029-01-01: 5_090_685_909
+      2030-01-01: 5_154_882_329
+      2031-01-01: 5_216_877_852
+    metadata:
+      unit: currency-GBP
+      label: Wine duties receipts, OBR forecast
+      reference:
+        - title: 'OBR, Economic and fiscal outlook, October 2026, detailed forecast tables: receipts, Table 4.8 "Current receipts (on a cash basis)", "Wine duties" line (£ billion), forecast years'
+          href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+  beer_and_cider:
+    description: OBR forecast of beer and cider duties receipts, cash, October 2026 EFO.
+    values:
+      2026-01-01: 3_772_715_127
+      2027-01-01: 3_852_926_720
+      2028-01-01: 3_953_000_718
+      2029-01-01: 4_056_984_148
+      2030-01-01: 4_117_608_380
+      2031-01-01: 4_164_252_671
+    metadata:
+      unit: currency-GBP
+      label: Beer and cider duties receipts, OBR forecast
+      reference:
+        - title: 'OBR, Economic and fiscal outlook, October 2026, detailed forecast tables: receipts, Table 4.8 "Current receipts (on a cash basis)", "Beer and cider duties" line (£ billion), forecast years'
+          href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/

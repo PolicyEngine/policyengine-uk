@@ -2,7 +2,7 @@ description: Aggregates levy statistics.
 metadata:
   economy: false
   propagate_metadata_to_children: true
-# Outturn only, read by no rule: a reconciliation target for aggregates_levy
+# receipts: outturn, read by no rule: a reconciliation target for aggregates_levy
 # summed over firms with firm_weight. Dates are the first calendar year of each
 # fiscal year (2024-01-01 = 2024-25). 2024-25 is the latest full year: the
 # March 2026 tables cover 2025-26 only from April 2025 to February 2026. In
@@ -20,3 +20,26 @@ receipts:
         href: https://assets.publishing.service.gov.uk/media/69ca4948b66990e31f67e8e3/2026_March_env_tabs_test.ods
       - title: HMRC, Environmental Taxes Bulletin commentary (March 2026), provisional Aggregates Levy receipts for 2024 to 2025
         href: https://www.gov.uk/government/statistics/environmental-taxes-bulletin/environmental-taxes-bulletin-commentary-june-2022
+# forecast: the OBR's October 2026 EFO forecast of cash receipts, 2026-27 to
+# 2031-32, read by no rule: a target for the firm total summed with
+# firm_weight, pinned by test_firm_receipts_targets.py. A forecast of one
+# vintage, not outturn. Years before 2026-27 read the 2026-27 value and
+# years after 2031-32 the 2031-32 value.
+forecast:
+  description: OBR forecast of aggregates levy receipts, cash, October 2026 EFO.
+  # UK aggregates levy. Scottish aggregates levy, from 2026-27, is a separate line
+  # in Table 4.2 and is not included.
+  # Compared with aggregates_levy.
+  values:
+    2026-01-01: 340_210_566
+    2027-01-01: 359_531_818
+    2028-01-01: 377_257_740
+    2029-01-01: 395_416_920
+    2030-01-01: 412_017_393
+    2031-01-01: 427_859_407
+  metadata:
+    unit: currency-GBP
+    label: Aggregates levy receipts, OBR forecast
+    reference:
+      - title: 'OBR, Economic and fiscal outlook, October 2026, detailed forecast tables: receipts, Table 4.8 "Current receipts (on a cash basis)", "Aggregates levy" line (£ billion), forecast years'
+        href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/

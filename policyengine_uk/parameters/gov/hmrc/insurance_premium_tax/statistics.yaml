@@ -2,9 +2,9 @@ description: Insurance premium tax statistics.
 metadata:
   economy: false
   propagate_metadata_to_children: true
-# Outturn for reconciliation only: no rule reads these values. Dates are the
-# first calendar year of each fiscal year (2025-01-01 = 2025-26). There is no
-# forecast or uprating, so the latest outturn carries forward,
+# receipts: outturn for reconciliation only: no rule reads these values. Dates are the
+# first calendar year of each fiscal year (2025-01-01 = 2025-26). receipts have
+# no uprating, so the latest outturn carries forward,
 # and also reads back to earlier years.
 receipts:
   description: HMRC receipts of insurance premium tax, on household and commercial cover together.
@@ -21,3 +21,26 @@ receipts:
     reference:
       - title: HMRC, Insurance Premium Tax (IPT) commentary (July 2026), Headlines, Receipts (2025-26 receipts, £9,037 million)
         href: https://www.gov.uk/government/statistics/insurance-premium-tax-ipt-bulletin/insurance-premium-tax-ipt-commentary-january-2023
+# forecast: the OBR's October 2026 EFO forecast of cash receipts, 2026-27 to
+# 2031-32, read by no rule: a ceiling for the firm total summed with
+# firm_weight, pinned by test_firm_receipts_targets.py. A forecast of one
+# vintage, not outturn. Years before 2026-27 read the 2026-27 value and
+# years after 2031-32 the 2031-32 value.
+forecast:
+  description: OBR forecast of insurance premium tax receipts, cash, October 2026 EFO.
+  # All cover, household and commercial: a firm total can be compared with it only
+  # as a ceiling.
+  # Compared with firm_insurance_premium_tax_borne (a ceiling).
+  values:
+    2026-01-01: 9_121_812_590
+    2027-01-01: 9_430_708_588
+    2028-01-01: 9_664_382_411
+    2029-01-01: 9_912_418_577
+    2030-01-01: 10_121_266_498
+    2031-01-01: 10_329_357_868
+  metadata:
+    unit: currency-GBP
+    label: Insurance premium tax receipts, OBR forecast
+    reference:
+      - title: 'OBR, Economic and fiscal outlook, October 2026, detailed forecast tables: receipts, Table 4.8 "Current receipts (on a cash basis)", "Insurance premium tax" line (£ billion), forecast years'
+        href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/

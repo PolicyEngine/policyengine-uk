@@ -1,0 +1,27 @@
+description: Apprenticeship levy statistics.
+metadata:
+  economy: false
+  propagate_metadata_to_children: true
+# Read by no rule. Dates are the first calendar year of each fiscal year
+# (2027-01-01 = 2027-28).
+# forecast: the OBR's October 2026 EFO forecast of cash receipts, 2026-27 to
+# 2031-32, read by no rule: a target for the firm total summed with
+# firm_weight, pinned by test_firm_receipts_targets.py. A forecast of one
+# vintage, not outturn. Years before 2026-27 read the 2026-27 value and
+# years after 2031-32 the 2031-32 value.
+forecast:
+  description: OBR forecast of apprenticeship levy receipts, cash, October 2026 EFO.
+  # Compared with apprenticeship_levy.
+  values:
+    2026-01-01: 4_596_410_785
+    2027-01-01: 4_765_530_275
+    2028-01-01: 4_914_530_620
+    2029-01-01: 5_073_951_824
+    2030-01-01: 5_253_188_123
+    2031-01-01: 5_433_799_916
+  metadata:
+    unit: currency-GBP
+    label: Apprenticeship levy receipts, OBR forecast
+    reference:
+      - title: 'OBR, Economic and fiscal outlook, October 2026, detailed forecast tables: receipts, Table 4.8 "Current receipts (on a cash basis)", "Apprenticeship Levy" line (£ billion), forecast years'
+        href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
