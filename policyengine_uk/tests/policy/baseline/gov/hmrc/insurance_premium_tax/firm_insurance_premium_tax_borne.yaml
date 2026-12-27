@@ -1,0 +1,45 @@
+# Insurance premium tax borne by firms through their premiums (Finance Act
+# 1994 s.51). Premiums are net of tax. Rates are day-weighted over the fiscal
+# year from 6 April.
+- name: Case 1, standard rate premiums in 2026-27 at 12%.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    firm_ipt_standard_rate_premiums: [10_000]
+  output:
+    firm_insurance_premium_tax_borne: [1_200]
+
+- name: Case 2, higher rate premiums in 2026-27 at 20%.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    firm_ipt_higher_rate_premiums: [10_000]
+  output:
+    firm_insurance_premium_tax_borne: [2_000]
+
+- name: Case 3, both rates together, and negative premiums count as 0.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    firm_ipt_standard_rate_premiums: [10_000, -10_000]
+    firm_ipt_higher_rate_premiums: [5_000, -5_000]
+  output:
+    firm_insurance_premium_tax_borne: [2_200, 0]
+
+- name: Case 4, standard rate premiums in 2017-18, 12% from 1 June 2017.
+  # 365 days: 56 at 10% (6 April to 31 May) and 309 at 12%.
+  # (56 x 0.10 + 309 x 0.12) / 365 x 10,000 = 42.68 / 365 x 10,000.
+  absolute_error_margin: 0.01
+  period: 2017
+  input:
+    firm_ipt_standard_rate_premiums: [10_000]
+  output:
+    firm_insurance_premium_tax_borne: [1_169.32]
+
+- name: Case 5, no premiums, no tax.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    firm_ipt_standard_rate_premiums: [0]
+  output:
+    firm_insurance_premium_tax_borne: [0]
