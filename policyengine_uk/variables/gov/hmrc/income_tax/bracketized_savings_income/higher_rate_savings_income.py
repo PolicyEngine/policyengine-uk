@@ -6,6 +6,10 @@ class higher_rate_savings_income(Variable):
     value_type = float
     entity = Person
     label = "Savings income at the higher rate"
+    documentation = (
+        "If you override this amount for anyone, enter it for everyone for that year. "
+        "Omitted entries count as zero."
+    )
     definition_period = YEAR
     reference = dict(
         title="Income Tax Act 2007, s. 11D",
