@@ -86,16 +86,58 @@ def test_previous_limit(payment, parent, weeks):
 
 
 @pytest.mark.parametrize(
-    "payment,suffix", [(SMP, "_later_weeks"), (SPP, "_paid_weeks")]
+    "payment,suffixes",
+    [(SMP, ("_earnings_related_weeks", "_later_weeks")), (SPP, ("_paid_weeks",))],
 )
-def test_explicit_zero_or_negative_weeks(payment, suffix):
+def test_explicit_zero_or_negative_weeks(payment, suffixes):
     prior = {"age": 32, payment: 5000}
-    sim = simulate(
-        2025, alone([{**prior, payment + suffix: {2026: w}} for w in (0, -1)] + [prior])
-    )
+    none = [{payment + suffix: {2026: w} for suffix in suffixes} for w in (0, -1)]
+    sim = simulate(2025, alone([{**prior, **weeks} for weeks in none] + [prior]))
     zero, negative, neighbour = values(sim, payment + "_received", 2026)
     assert neighbour > 5000
     assert zero == negative == 0
+
+
+@pytest.mark.parametrize(
+    "weeks",
+    [{"_earnings_related_weeks": w} for w in (0, 3)]
+    + [{"_later_weeks": w} for w in (0, 1, 33)],
+)
+def test_one_number_of_weeks_alone_keeps_the_earlier_amount(weeks):
+    # Three of the first six weeks can fall in each tax year. With only a zero
+    # for the later weeks, £2,700 this year (3 x 90% of £1,000) looks like nothing.
+    facts = mother(1_000, first={}, later={}, **{SMP: 2_700})
+    facts[SMP + "_qualifying_year"] = {2026: 2025}
+    entry = {SMP + name: {2026: value} for name, value in weeks.items()}
+    person, neighbour = values(
+        simulate(2025, alone([{**facts, **entry}, {"age": 32, SMP: 2_700}])),
+        SMP + "_received",
+        2026,
+    )
+    assert person == neighbour > 2_700
+    both = {SMP + "_earnings_related_weeks": {2026: 3}, SMP + "_later_weeks": {2026: 0}}
+    simulation = simulate(2025, alone([{**facts, **both}]))
+    assert values(simulation, SMP + "_received", 2026) == near([2_700])
+
+
+def test_no_first_weeks_alone_does_not_end_the_leave():
+    # £2,700 was paid last year. Zero of the first six weeks this year leaves open
+    # how many of the 33 later weeks are due, so the earlier amount stays until
+    # they are entered: 0, or 33 x £194.32.
+    prior = mother(500, first={2026: 0}, later={}, **{SMP: 2_700})
+    prior[SMP + "_qualifying_year"] = {2026: 2025}
+    people = [
+        prior,
+        {**prior, SMP + "_later_weeks": {2026: 0}},
+        {**prior, SMP + "_later_weeks": {2026: 33}},
+        {"age": 32, SMP: 2_700},
+    ]
+    blank, none, all_later, neighbour = values(
+        simulate(2025, alone(people)), SMP + "_received", 2026
+    )
+    assert blank == neighbour > 2_700
+    assert none == 0
+    assert all_later == pytest.approx(6_412.56, abs=0.01)
 
 
 class Leave(Dataset):

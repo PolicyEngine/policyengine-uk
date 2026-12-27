@@ -256,12 +256,16 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # its own wages, uses the estimate too (#2108). A UC migration assessment
 # belongs to the year its first assessment period starts (#1912).
 # The Child Maintenance Service assesses the facts behind a maintenance rate for
-# one year, so a later year needs all of its own (#669). Northern Ireland's PIP
-# supplementary payment lasts one year, so its weeks are those of one tax year
-# (#3378). A pregnancy
-# and a Lifetime ISA withdrawal happen once. Projection drops these inputs.
-# Simulation._is_one_year_input keeps the earlier UC pregnancy behaviour
-# for 2020-21 and 2021-22.
+# one year, so a later year needs all of its own (#669). The weeks of Northern
+# Ireland's PIP supplementary payment belong to the tax year they are entered for;
+# one award can span two (#3378). A pregnancy and a Lifetime ISA withdrawal happen
+# once. A mortgage interest claim serves its waiting period once, insurance pays for
+# a spell, and ESA's assessment phase normally lasts 13 weeks (#436). A Young Carer
+# Grant application has its own 13 weeks before it (#3442).
+# A Plan 2 borrower's course period ends, so each tax year needs its own answer
+# (#3697). A tax return and the student loan deductions on a P60 are for one tax
+# year (#3696). Projection drops these inputs. Simulation._is_one_year_input keeps the
+# earlier UC pregnancy behaviour for 2020-21 and 2021-22.
 ONE_YEAR_FACTS = frozenset(
     {
         "best_start_expected_babies",
@@ -269,12 +273,13 @@ ONE_YEAR_FACTS = frozenset(
         "best_start_pregnancy_weeks",
         "lifetime_isa_withdrawals",
         "lifetime_isa_withdrawals_towards_first_home",
+        "smi_esa_assessment_phase",
+        "support_for_mortgage_interest_insurance_payments",
+        "support_for_mortgage_interest_months_on_benefit",
         "uc_is_in_pregnancy_or_post_confinement_period",
+        "young_carer_grant_carer_benefit_bar",
     }
 )
-# A Plan 2 borrower's course period ends, so each tax year needs its own answer
-# (#3697). A tax return and the student loan deductions on a P60 are for one tax
-# year (#3696).
 YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
     {
         "child_maintenance_service_assessed_gross_weekly_income",
@@ -294,8 +299,6 @@ YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
         "statutory_paternity_pay_paid_weeks",
         "statutory_paternity_pay_qualifying_year",
         "student_loan_payroll_deductions",
-        "support_for_mortgage_interest_insurance_payments",
-        "support_for_mortgage_interest_months_on_benefit",
         "uc_migration_claim",
         "uc_migration_first_assessment_start",
         "uc_migration_income_deduction",
