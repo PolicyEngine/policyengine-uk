@@ -1066,7 +1066,7 @@ recompute the diagnostic on each call.
 
 These diagnostics support one calendar year and the standard final award
 formula, including Scottish selection and parameter reforms. They reject
-neutralized or replaced final formulas and any visible stored final-award input
+neutralized, wrapped or replaced final formulas and any visible stored final-award input
 or override, including an earlier or future year's input and a readable parent
 branch's input. This includes reforms that disable simulated benefits by setting
 the final award directly. Ordinary `council_tax_benefit_reported` person inputs
