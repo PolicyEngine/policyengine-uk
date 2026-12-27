@@ -1,0 +1,10 @@
+description: Northern Ireland requires at least this weekly loss on transfer from Disability Living Allowance to Personal Independence Payment for a Part 3 supplementary payment.
+values:
+  2015-01-01: 10
+metadata:
+  label: Minimum weekly loss for the PIP supplementary payment
+  unit: currency-GBP
+  period: week
+  reference:
+    - title: SR 2016/250, regulations 8(3) and 9(3)
+      href: https://www.legislation.gov.uk/nisr/2016/250/part/3
