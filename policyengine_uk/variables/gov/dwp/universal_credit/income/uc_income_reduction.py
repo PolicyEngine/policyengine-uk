@@ -36,17 +36,19 @@ class uc_income_reduction(Variable):
         ).gov.dwp.universal_credit.standard_allowance.temporary_increase
         base = (maximum_credit - uplift.amount * uplift.months) / MONTHS_IN_YEAR
 
-        def reduction(earnings, months, uplift_months):
+        def award(earnings, months, uplift_months):
             tapered = p.reduction_rate * max_(0, earnings - allowance)
             monthly = (tapered + unearned_income_reduction) / MONTHS_IN_YEAR
-            return uplift_months * min_(base + uplift.amount, monthly) + (
+            return uplift_months * max_(0, base + uplift.amount - monthly) + (
                 months - uplift_months
-            ) * min_(base, monthly)
+            ) * max_(0, base - monthly)
 
         # Both the suspension and the temporary increase start the tax
         # year in force. In 2021-22 they overlap for April through July.
         overlap = min_(suspended, uplift.months)
-        split = reduction(actual, suspended, overlap) + reduction(
+        split = award(actual, suspended, overlap) + award(
             with_floor, active, uplift.months - overlap
         )
-        return where(with_floor > actual, split, annual)
+        # Subtracting the award leaves exactly nil when no month has one.
+        # Adding up the monthly reductions could leave a fraction of a penny.
+        return where(with_floor > actual, maximum_credit - split, annual)

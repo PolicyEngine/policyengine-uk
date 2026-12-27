@@ -147,7 +147,9 @@ def working_age_earnings(person, period, parameters):
     With an award of Universal Credit:
     - Wales uses the Secretary of State's figure for the award, which is the
       model's Universal Credit earned income before the work allowance, after
-      the minimum income floor (WSI 2013/3029 Sch 6 para 9);
+      the minimum income floor (WSI 2013/3029 Sch 6 para 9). The floor's
+      extra earnings count only for the share of the year when the floor
+      isn't suspended;
     - Scotland calculates earnings on the Universal Credit basis (SSI 2021/249
       regs 49 and 51(2)): employed earnings including statutory sick,
       maternity and paternity pay, and self-employed profit, less the income
@@ -177,6 +179,14 @@ def working_age_earnings(person, period, parameters):
     )
     wales = is_wales_scheme(person.household("country", period))
     wales_universal_credit = person("uc_individual_earned_income", period)
+    actual = person("uc_individual_earned_income_before_mif", period)
+    suspended_months = parameters(
+        period
+    ).gov.dwp.universal_credit.means_test.minimum_income_floor.suspended_months
+    if suspended_months > 0:
+        wales_universal_credit = actual + (wales_universal_credit - actual) * (
+            1 - suspended_months / MONTHS_IN_YEAR
+        )
     pay_tax, class_1, miscellaneous_tax = _pay_and_miscellaneous_tax(person, period)
     miscellaneous = person("miscellaneous_income_before_trading_allowance", period)
     # A qualifying payroll report replaces the whole non-trade estimate.
@@ -185,8 +195,7 @@ def working_age_earnings(person, period, parameters):
     miscellaneous_tax = where(use_report, 0, miscellaneous_tax)
     scotland_universal_credit = max_(
         0,
-        person("uc_individual_earned_income_before_mif", period)
-        - (miscellaneous - miscellaneous_tax),
+        actual - (miscellaneous - miscellaneous_tax),
     )
 
     pay = person("employment_income", period) + add(person, period, STATUTORY_PAY)
