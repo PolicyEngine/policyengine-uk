@@ -1,0 +1,11 @@
+description: The Department of Health and Social Care credits Healthy Start for eligible children below this age.
+values:
+  2005-11-28: 4
+metadata:
+  unit: year
+  label: Healthy Start child age limit
+  reference:
+    - title: The Healthy Start Scheme and Welfare Food (Amendment) Regulations 2005, regulation 3(3)(e) and (f)
+      href: https://www.legislation.gov.uk/uksi/2005/3262/regulation/3
+    - title: The Healthy Start Scheme and Day Care Food Scheme Regulations (Northern Ireland) 2006, regulation 4(3)(e) and (f)
+      href: https://www.legislation.gov.uk/nisr/2006/478/regulation/4

@@ -70,6 +70,8 @@ def test_benefit_cap_does_not_advertise_unrelated_parameters(tax_benefit_system)
             "coverage",
             "England, Wales and Northern Ireland",
         ),
+        ("healthy_start", "agency", "DHSC"),
+        ("healthy_start", "coverage", "England, Wales and Northern Ireland"),
     ],
     ids=lambda value: value,
 )
