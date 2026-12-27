@@ -440,3 +440,92 @@ def test_landlord_gifts_with_gains_in_another_benefit_unit(
         assert tax[2] > 0
     if london:
         assert tax[-2:] == pytest.approx([900 / divisor, 600 / divisor], abs=0.01)
+
+
+def three_homes(reform):
+    """A Welsh couple aged 60 and 70 on income-related ESA; a London trader on
+    Universal Credit who gives £1,000, with two families lodging; and a Scottish
+    couple with £20,000 of gains."""
+    reported = {"esa": "esa_income_reported", "pension": "state_pension_reported"}
+    people = {
+        "esa": {"age": 60, reported["esa"]: 5_000, "pip_dl_category": "ENHANCED"},
+        "older": {"age": 70, reported["pension"]: 5_000},
+        "trader": {
+            "age": 40,
+            "self_employment_income": 12_570,
+            GIFT: 1_000,
+            "personal_pension_contributions": 300,
+        },
+        "landlord": {
+            "age": 39,
+            "property_income": 3_000,
+            "property_rental_income": 3_000,
+            "property_finance_costs": 2_000,
+            GIFT: 600,
+        },
+        "baby": {"age": 1},
+        "lodger": {"age": 45, WAGES: 9_000},
+        "pensioner": {"age": 72, reported["pension"]: 8_000},
+        "seller": {
+            "age": 50,
+            WAGES: 30_000,
+            "capital_gains_before_response": 20_000,
+            "self_employment_income": -1_000,
+        },
+        "carer": {"age": 49, "care_hours": 40, "carers_allowance_reported": 4_000},
+        "pupil": {"age": 18, "current_education": "UPPER_SECONDARY"},
+    }
+    units = {
+        "mixed_age": (["esa", "older"], True, False),
+        "family": (["trader", "landlord", "baby"], True, True),
+        "lodger": (["lodger"], False, True),
+        "pensioner": (["pensioner"], False, False),
+        "gains": (["seller", "carer", "pupil"], True, True),
+    }
+    homes = {
+        "WALES": ["mixed_age"],
+        "LONDON": ["family", "lodger", "pensioner"],
+        "SCOTLAND": ["gains"],
+    }
+    # Give everyone each fact, so that no default replaces a blank.
+    blank = {fact: 0 for facts in people.values() for fact in facts}
+    blank |= {"pip_dl_category": "NONE", "current_education": "NOT_IN_EDUCATION"}
+    return Simulation(
+        situation=dict(
+            people={
+                name: {fact: {2025: value} for fact, value in (blank | facts).items()}
+                for name, facts in people.items()
+            },
+            benunits={
+                f"{name}_unit": {
+                    "members": members,
+                    "is_married": {2025: married},
+                    "would_claim_uc": {2025: claims},
+                }
+                for name, (members, married, claims) in units.items()
+            },
+            households={
+                region: {
+                    "members": [name for unit in names for name in units[unit][0]],
+                    "region": {2025: region},
+                    "rent": {2025: 8_000},
+                    "council_tax": {2025: 1_400},
+                    "tenure_type": {2025: "RENT_FROM_COUNCIL"},
+                }
+                for region, names in homes.items()
+            },
+        ),
+        reform=reform,
+    )
+
+
+@pytest.mark.parametrize("first", ["gov_balance", "tv_licence"])
+def test_a_reform_does_not_nest_the_gains_response_in_the_means_tests(first):
+    """The tax on trade in Universal Credit reads the charge, which reads capital
+    gains tax. A reform measures how gains respond, so asking for either variable
+    first reached Python's limit of 1,000 nested calls."""
+    sim = three_homes({"gov.contrib.cec.state_pension_increase": -0.1})
+    assert np.isfinite(values(sim, first, 2025)).all()
+    # The trader's £250 and the landlord's £150 are not covered by any tax.
+    charge = values(sim, "gift_aid_charge", 2025)
+    assert charge == pytest.approx([0, 0, 250, 150, 0, 0, 0, 0, 0, 0], abs=0.01)
