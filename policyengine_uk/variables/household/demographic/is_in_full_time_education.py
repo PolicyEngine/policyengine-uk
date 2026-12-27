@@ -12,7 +12,13 @@ class is_in_full_time_education(Variable):
         "records only that the course is full-time: the model reads the level "
         "from current_education and in_HE, and reads this input for Universal "
         "Credit's condition that a claimant is not receiving education "
-        "(uc_receiving_education)."
+        "(uc_receiving_education). It also exempts an adult from the deduction "
+        "that a non-dependant takes off a Support for Mortgage Interest loan. "
+        "This exemption matters when the owner has entered qualifying debt in "
+        "support_for_mortgage_interest_loan_capital and receives Pension Credit "
+        "or an older benefit (Income Support, income-based JSA or income-related "
+        "ESA). For this deduction, enter true only if the adult studies full "
+        "time for the whole tax year. Otherwise leave it false."
     )
     definition_period = YEAR
     set_input = set_input_dispatch_by_period
