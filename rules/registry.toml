@@ -897,6 +897,14 @@ reason = "It reads the VAT exemption in the spring term of 2025. The parameters 
 until = "The function reads the dated values from its parameters argument (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
 
 [[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/capital_valuation.py"
+function = "_switched_off"
+finding = "simulation.tax_benefit_system.parameters(period)"
+reason = "It reads which variables a reform has switched off. The functions that value capital get no parameters."
+until = "Core says whether a reform has switched a variable off"
+
+[[include.exception]]
 rule = "core.formulas.current-law"
 path = "policyengine_uk/scenarios/uc_reform.py"
 function = "_lcwra_amount_is_overridden"
