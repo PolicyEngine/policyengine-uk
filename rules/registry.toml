@@ -861,6 +861,13 @@ function = "foster_income_pence"
 finding = "person.simulation.tax_benefit_system.get_variable('adjusted_net_income')"
 reason = "Shared helper. It asks whether a reform replaced or neutralised the income, because then the income isn't worked out from its parts."
 
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/assessed_esa_award.py"
+function = "assessed_award_weeks"
+finding = "person.simulation.tax_benefit_system.parameters(period)"
+reason = "Shared helper of functions that have no parameters argument. It reads the simulation's own parameters, reforms included."
+
 # Reads that end as each row says. The pull request that ends one deletes its row.
 
 [[include.exception]]
@@ -1134,3 +1141,35 @@ function = "_inputs_changed_since_built.drawn_at_another_share"
 finding = "each.tax_benefit_system.parameters(when)"
 reason = "It compares the share of new claimants in the simulation with the share under current law, for each year of an entry."
 until = "Core keeps a stored draw apart from an entry"
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/variables/gov/dwp/tax_credits_applicable_income.py"
+function = "tax_credits_applicable_income.formula"
+finding = "simulation.branches"
+reason = "It finds a name that no branch has, and drops the branch afterwards. Without the previous year's income, the income test keeps the income with the reported Employment and Support Allowance. That needs the overlap with carer benefits worked out again without the calculated award."
+until = "The model takes the previous year's income for tax credits, so that the income test can compare the two years (Tax Credits Act 2002 s.7(3))"
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/variables/gov/dwp/tax_credits_applicable_income.py"
+function = "tax_credits_applicable_income.formula"
+finding = "simulation.branch_name"
+reason = "It finds a name that no branch has. Without the previous year's income, the income test keeps the income with the reported Employment and Support Allowance. That needs the overlap with carer benefits worked out again without the calculated award."
+until = "The model takes the previous year's income for tax credits, so that the income test can compare the two years (Tax Credits Act 2002 s.7(3))"
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/variables/gov/dwp/tax_credits_applicable_income.py"
+function = "tax_credits_applicable_income.formula"
+finding = "simulation.get_branch(name)"
+reason = "Without the previous year's income, the income test keeps the income with the reported Employment and Support Allowance. That needs the overlap with carer benefits worked out again without the calculated award."
+until = "The model takes the previous year's income for tax credits, so that the income test can compare the two years (Tax Credits Act 2002 s.7(3))"
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/variables/gov/dwp/tax_credits_applicable_income.py"
+function = "tax_credits_applicable_income.formula"
+finding = "branch.set_input('esa_contrib_use_assessed_award', period, person.empty_array().astype(bool))"
+reason = "Without the previous year's income, the income test keeps the income with the reported Employment and Support Allowance. That needs the overlap with carer benefits worked out again without the calculated award."
+until = "The model takes the previous year's income for tax credits, so that the income test can compare the two years (Tax Credits Act 2002 s.7(3))"
