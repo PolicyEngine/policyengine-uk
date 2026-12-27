@@ -8,6 +8,9 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._hosp
     stated_carer_benefit_counts,
     stopped_benefit_counts,
 )
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
+    possible_applicants,
+)
 
 
 class council_tax_reduction_pensioner_severe_disability_premium(Variable):
@@ -44,8 +47,9 @@ class council_tax_reduction_pensioner_severe_disability_premium(Variable):
         "disability_benefit_stopped_by_hospital_stay and "
         "carer_benefit_for_caring_for_this_person say which benefit it is. "
         "Where they don't, one that stopped is taken to be one that the scheme "
-        "lists. In England and Wales, where only a partner under pension age is "
-        "named as the applicant, the couple belong in the working-age scheme "
+        "lists. In England and Wales, where only a partner under pension age can "
+        "apply, because they alone are named as the applicant or are liable for the "
+        "council tax, the couple belong in the working-age scheme "
         "(council_tax_reduction_pensioner doesn't read who applies), so they keep "
         "the shared premium. The model holds Pension Age Disability Payment and Scottish "
         "Adult Disability Living Allowance in payment as the benefits that they "
@@ -200,11 +204,10 @@ class council_tax_reduction_pensioner_severe_disability_premium(Variable):
         )
         # The pensioner schemes of England and Wales cover only an applicant who has
         # reached the qualifying age (SI 2012/2885 and WSI 2013/3029 reg 3), and
-        # either of a couple can apply. A couple whose working-age partner applies
-        # get no more from the hospital rules of a scheme that isn't theirs.
-        applicant = claimant_or_partner & person(
-            "is_council_tax_reduction_applicant", period
-        )
+        # either of a couple can apply if they are liable for the council tax. A
+        # couple whose working-age partner applies get no more from the hospital
+        # rules of a scheme that isn't theirs.
+        applicant = possible_applicants(benunit, period)
         over_age = person("has_attained_state_pension_credit_qualifying_age", period)
         working_age_partner_applies = (
             benunit.any(applicant & ~over_age)
