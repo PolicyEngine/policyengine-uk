@@ -912,6 +912,18 @@ programs:
     verified_end_year: 2028
     notes: Firm-level tax on supplied chargeable passengers departing airports in Scotland, by destination band and rate (Air Departure Tax (Scotland) Act 2017), from 1 April 2027, when it is announced to replace air passenger duty in Scotland. Every rate is announced by Revenue Scotland, not yet law. Air passenger duty stops applying in Scotland only from a day the Treasury appoint (Scotland Act 2016 s.17(7)); until then those passengers stay in the air passenger duty inputs. Not in household_tax or gov_tax.
 
+  - id: customs_duty
+    name: Customs duty
+    full_name: Import duty (customs duty)
+    category: Taxes
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: firm_customs_duty
+    parameter_prefix: gov.contrib.policyengine.firm.customs
+    verified_start_year: 2021
+    notes: Firm-level import duty the firm supplies from its own customs records as paid at standard tariff rates (Taxation (Cross-border Trade) Act 2018 s.8(8)), times a model scale, plus duty at other rates, from 2021-22. No tariff rates are held, so the only reform is a uniform proportional change to the standard rates. Import VAT, duty at the EU tariff on goods entering Northern Ireland at risk of moving into the EU, and the Duty Reimbursement Scheme are not modelled. Not in household_tax or gov_tax.
+
   - id: firm_minimum_wage_cost
     name: Minimum wage floor (firms)
     full_name: Firm cost of meeting the National Minimum Wage

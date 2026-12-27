@@ -1,0 +1,11 @@
+description: >-
+  Multiplier on the customs duty a firm supplies as paid at standard tariff rates, the only customs reform the firm model can run: a uniform proportional change to every standard rate of the customs tariff. It is a model lever, not law. The duty is an amount the firm supplies, not the tariff, so the lever cannot change one product's rate, a preference or trade agreement, a quota or a trade remedy, and ignores preferential rates that a cut would undercut. Duty at other rates is not scaled.
+values:
+  2010-01-01: 1
+metadata:
+  label: Customs duty standard rate scale
+  unit: /1
+  period: year
+  reference:
+    - title: Taxation (Cross-border Trade) Act 2018 s.8 (the customs tariff; standard case in s.8(8))
+      href: https://www.legislation.gov.uk/ukpga/2018/22/section/8

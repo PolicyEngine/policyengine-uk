@@ -21,8 +21,8 @@ class firm_only_tax(Variable):
         "tax, diverted profits tax and the corporation tax charge on "
         "unassessed transfer pricing profits, the carbon border adjustment "
         "mechanism, vaping products duty, the economic crime levy, the "
-        "immigration skills charge, the statutory gambling levy and the "
-        "horserace betting levy, less R&D and creative industry "
+        "immigration skills charge, the statutory gambling levy, the "
+        "horserace betting levy and customs duty, less R&D and creative industry "
         "tax credits paid out to the firm. Class 1A on termination awards and "
         "Class 1B have no household-side counterpart, so they belong here. "
         "Off-payroll secondary Class 1 and Class 1A on benefits in kind are "
@@ -39,7 +39,7 @@ class firm_only_tax(Variable):
         "reform, or one to the casino bands of gaming duty, therefore reaches "
         "no household. The statutory gambling levy and the horserace betting "
         "levy are not duties and no household rule reads their rates, so they "
-        "are in. The "
+        "are in, as is customs duty, which no household rule reads either. The "
         "Employment Allowance is left out too: firm_tax_change_total subtracts "
         "its full change, which with the gross change in ni_employer counts the "
         "change in what firms pay. firm_tax_change_total also adds the change "
@@ -89,6 +89,7 @@ class firm_only_tax(Variable):
         "firm_hgv_road_user_levy",
         "firm_carbon_border_adjustment_mechanism",
         "scottish_air_departure_tax",
+        "firm_customs_duty",
     ]
     subtracts = [
         "firm_rdec_excess_payable",

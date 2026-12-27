@@ -1,0 +1,1 @@
+Added customs duty (`firm_customs_duty`) to `firm_tax` and `firm_only_tax`: import duty the firm supplies from its own customs records, split into standard-rate and other-rate duty, with a model scale on the standard-rate part, from 2021-22. Both inputs default to 0, so no existing result changes.
