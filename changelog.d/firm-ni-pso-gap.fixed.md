@@ -1,0 +1,1 @@
+Documented that the Northern Ireland public service obligation of 0 before 2027-28 (`firm_ni_public_service_obligation_borne`) is a gap in the model, not a zero charge, and where the missing rate is published.
