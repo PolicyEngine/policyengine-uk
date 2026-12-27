@@ -12,7 +12,8 @@ class firm_taxable_profit(Variable):
     documentation = (
         "Profits chargeable to corporation tax: total profits less Part 5 "
         "group relief, then carried-forward losses, then Part 5A group "
-        "relief for carried-forward losses (CTA 2010 s.137(4)-(5)). Ring "
+        "relief for carried-forward losses (CTA 2010 s.137(4)-(5)), and any "
+        "ring fence losses claimed against them. Ring "
         "fence profits are then added, as those deductions cannot reduce them."
     )
     definition_period = YEAR

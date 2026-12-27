@@ -13,9 +13,12 @@ class firm_group_relief_for_carried_forward_losses(Variable):
         "floored at zero and limited to the firm's relevant maximum (the "
         "deductions allowance plus 50% of profits above it, after "
         "qualifying charitable donations and Part 5 group relief) less its own "
-        "carried-forward losses used (ss.188DB, 188DD and 269ZD(3)(j)). It is "
-        "not given while the firm's own carried-forward losses are not all "
-        "used (s.188CD)."
+        "carried-forward losses used, ring fence losses claimed against other "
+        "profits included (ss.188DB, 188DD and 269ZD(3)(j)). It is "
+        "not given while the firm's own carried-forward losses, or the ring "
+        "fence losses it claims, are not all used (s.188CD). The law may also "
+        "refuse it while ring fence losses open to a claim are left unclaimed; "
+        "the model does not."
     )
     definition_period = YEAR
     unit = GBP

@@ -301,7 +301,7 @@ programs:
     variable: supplementary_charge
     parameter_prefix: gov.hmrc.corporation_tax.ring_fence.supplementary_charge
     verified_start_year: 2015
-    notes: Firm-level charge on supplied oil and gas extraction profits before financing costs, less the investment allowance. Ring fence losses, decommissioning relief and the onshore and cluster area allowances are not modelled. Not in household_tax or gov_tax.
+    notes: Firm-level charge on supplied oil and gas extraction profits before financing costs, less the investment allowance. Ring fence losses come from a supplied balance. Not in household_tax or gov_tax.
 
   - id: apprenticeship_levy
     name: Apprenticeship levy

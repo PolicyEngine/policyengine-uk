@@ -1,15 +1,28 @@
-"""Donations, group relief and carried-forward losses set against total profits."""
+"""Losses, donations and group relief set against total profits."""
 
 import numpy as np
 from policyengine_core.model_api import max_, min_, where
+
+
+def ring_fence_loss_relief(firm, period, profits):
+    """This year's ring fence loss set against ``profits`` outside the ring fence.
+
+    Only on a claim, for the whole loss as far as the profits go (CTA 2010
+    s.37(3)(a) and (4)). It comes before donations (s.189(2)) and group relief
+    (s.137(4)-(6)).
+    """
+    claimed = firm("firm_claims_ring_fence_loss_against_other_profits", period)
+    loss = max_(-firm("firm_ring_fence_profits_after_rd_relief", period), 0)
+    return where(claimed, min_(loss, max_(profits, 0)), 0)
 
 
 def donations_relief(firm, period, profits):
     """Qualifying charitable donations deducted from ``profits``.
 
     They come before both kinds of group relief and cannot create a loss (CTA
-    2010 s.189(2)-(3)).
+    2010 s.189(2)-(3)). This year's ring fence loss comes before them.
     """
+    profits = profits - ring_fence_loss_relief(firm, period, profits)
     donations = max_(firm("firm_charitable_donations", period), 0)
     return min_(donations, max_(profits, 0))
 
@@ -27,18 +40,26 @@ def group_relief_limit(firm, period, profits):
 
 
 def reliefs_against_total_profits(firm, period, parameters, profits):
-    """Part 5 group relief, carried-forward losses and Part 5A group relief.
+    """Group relief and carried-forward losses set against ``profits``.
 
-    They are set against ``profits`` less qualifying charitable donations, in
-    that order (CTA 2010 s.137(4)-(5)). Donations are relievable against total
+    The order is Part 5 group relief, the company's own carried-forward losses,
+    its carried-forward ring fence losses (CTA 2010 s.303C) and Part 5A group
+    relief. They come after a claim for this year's ring fence loss and
+    qualifying charitable donations (s.137(4)-(5)). Donations are relievable against total
     profits, so they reduce the profits the loss restriction is measured on
     (s.269ZF(3) step 2 and s.269ZFA). The function reads no variable that
     depends on the Patent Box deduction, so ``profits`` can be taken before it
-    without a cycle. Returns the three amounts.
+    without a cycle. Returns four amounts: group relief, own losses, Part 5A
+    relief and ring fence losses.
     """
     p = parameters(period).gov.hmrc.corporation_tax.losses
     claimed = max_(firm("firm_group_relief_claimed", period), 0)
-    after_donations = max_(profits - donations_relief(firm, period, profits), 0)
+    after_donations = max_(
+        profits
+        - ring_fence_loss_relief(firm, period, profits)
+        - donations_relief(firm, period, profits),
+        0,
+    )
     group_relief = min_(claimed, after_donations)
     group_relief = min_(group_relief, group_relief_limit(firm, period, profits))
     after_group_relief = max_(after_donations - group_relief, 0)
@@ -49,12 +70,29 @@ def reliefs_against_total_profits(firm, period, parameters, profits):
     cap = min_(relevant_maximum, after_group_relief)
     losses = firm("firm_losses_brought_forward", period)
     losses_used = min_(losses, cap)
-    if not p.group_relief_for_carried_forward_losses_applies:
-        return group_relief, losses_used, np.zeros(firm.count)
-    own_fully_used = losses <= losses_used
     room = max_(cap - losses_used, 0)
+    ring_fence_p = parameters(period).gov.hmrc.corporation_tax.ring_fence.losses
+    if ring_fence_p.relief_against_total_profits_applies:
+        # s.303C: only what the trade's own profits leave, inside the same
+        # maximum as the other carried-forward losses (s.269ZD(3)(h)).
+        unused = max_(
+            firm("firm_ring_fence_losses_brought_forward", period)
+            - firm("firm_ring_fence_losses_used", period),
+            0,
+        )
+        claimed_303c = max_(
+            firm("firm_ring_fence_losses_claimed_against_other_profits", period), 0
+        )
+        ring_fence_available = min_(claimed_303c, unused)
+    else:
+        ring_fence_available = np.zeros(firm.count)
+    ring_fence_used = min_(ring_fence_available, room)
+    if not p.group_relief_for_carried_forward_losses_applies:
+        return group_relief, losses_used, np.zeros(firm.count), ring_fence_used
+    own_fully_used = (losses <= losses_used) & (ring_fence_available <= ring_fence_used)
+    room = max_(room - ring_fence_used, 0)
     claimed_5a = max_(
         firm("firm_group_relief_for_carried_forward_losses_claimed", period), 0
     )
     part_5a = where(own_fully_used, min_(claimed_5a, room), 0)
-    return group_relief, losses_used, part_5a
+    return group_relief, losses_used, part_5a, ring_fence_used

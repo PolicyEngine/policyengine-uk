@@ -1,0 +1,50 @@
+# Ring fence expenditure supplement (Corporation Tax Act 2010 Part 8 Chapter
+# 5): 10% of the pool of unrelieved ring fence losses.
+- name: 10% of the pool after this year's loss, only on a claim and for at most ten periods.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_ring_fence_profits: [-1_000_000, -1_000_000, -1_000_000, -1_000_000, -1_000_000]
+    firm_claims_ring_fence_expenditure_supplement: [false, true, true, true, true]
+    firm_ring_fence_supplement_periods_claimed: [0, 0, 9, 10, 0]
+    firm_ring_fence_losses_brought_forward: [0, 0, 0, 0, 2_000_000]
+    firm_ring_fence_supplement_pool_brought_forward: [0, 0, 0, 0, 2_000_000]
+  output:
+    firm_ring_fence_expenditure_supplement: [0, 100_000, 100_000, 0, 300_000]
+    corporation_tax: [0, 0, 0, 0, 0]
+    supplementary_charge: [0, 0, 0, 0, 0]
+
+- name: Relief given in the year and other reductions come off the pool first (ss. 326 to 328).
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_claims_ring_fence_expenditure_supplement: [true, true, true, true, true]
+    firm_ring_fence_profits: [600_000, -1_000_000, -1_000_000, 0, -1_000_000]
+    firm_ring_fence_losses_brought_forward: [1_000_000, 0, 0, 1_000_000, 0]
+    firm_ring_fence_supplement_pool_brought_forward: [1_000_000, 0, 0, 1_000_000, 0]
+    firm_ring_fence_supplement_pool_reductions: [0, 400_000, 0, 0, 2_000_000]
+    firm_taxable_trading_profit: [0, 0, 300_000, 1_000_000, 0]
+    firm_claims_ring_fence_loss_against_other_profits: [false, false, true, false, false]
+    firm_ring_fence_losses_claimed_against_other_profits: [0, 0, 0, 400_000, 0]
+  output:
+    # 10% of 1,000,000 less: 600,000 used against ring fence profits; 400,000
+    # of group profits; 300,000 used under s.37; 400,000 used under s.303C;
+    # and 2,000,000, which leaves nil.
+    firm_ring_fence_expenditure_supplement: [40_000, 60_000, 70_000, 60_000, 0]
+    corporation_tax: [0, 0, 0, 150_000, 0]
+
+- name: The supplement changes no tax of the year it is claimed for (s. 321(2A)).
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_ring_fence_profits: [1_500_000, 1_500_000]
+    firm_ring_fence_losses_brought_forward: [1_100_000, 1_100_000]
+    firm_ring_fence_supplement_pool_brought_forward: [2_000_000, 2_000_000]
+    firm_claims_ring_fence_expenditure_supplement: [false, true]
+  output:
+    # The year after a loss of 1,000,000 with a supplement of 100,000: 30% and
+    # 10% of 400,000.
+    firm_ring_fence_expenditure_supplement: [0, 90_000]
+    corporation_tax: [120_000, 120_000]
+    supplementary_charge: [40_000, 40_000]
+    firm_tax: [160_000, 160_000]

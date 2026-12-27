@@ -3,6 +3,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.firm_loss_reliefs import (
     donations_relief,
     reliefs_against_total_profits,
+    ring_fence_loss_relief,
 )
 
 
@@ -46,11 +47,21 @@ class firm_patent_box_applicable_rate(Variable):
         if not p.small_profits_rate_applies:
             return np.full(firm.count, p.main_rate)
         profits = firm("firm_profits_before_patent_box", period)
-        group_relief, losses_used, part_5a = reliefs_against_total_profits(
-            firm, period, parameters, profits
+        group_relief, losses_used, part_5a, ring_fence_losses = (
+            reliefs_against_total_profits(firm, period, parameters, profits)
         )
         donations = donations_relief(firm, period, profits)
-        taxable = max_(profits - donations - group_relief - losses_used - part_5a, 0)
+        ring_fence_loss = ring_fence_loss_relief(firm, period, profits)
+        taxable = max_(
+            profits
+            - ring_fence_loss
+            - donations
+            - group_relief
+            - losses_used
+            - ring_fence_losses
+            - part_5a,
+            0,
+        )
         augmented = (
             taxable
             + firm("firm_exempt_distributions", period)

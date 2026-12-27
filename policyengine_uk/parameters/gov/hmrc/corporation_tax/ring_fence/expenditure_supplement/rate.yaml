@@ -1,0 +1,17 @@
+description: Ring fence expenditure supplement as a share of a company's pool of unrelieved ring fence losses, the relevant percentage. It becomes a loss that relieves oil and gas extraction profits of later periods.
+values:
+  2012-01-01:
+    value: 0.1
+    metadata:
+      reference:
+        - title: The Corporation Tax (Variation of the Relevant Percentage) Order 2011 (S.I. 2011/2885) arts. 1(2) and 2 (10% from 6%, accounting periods beginning on or after 1 January 2012)
+          href: https://www.legislation.gov.uk/uksi/2011/2885/article/2
+metadata:
+  unit: /1
+  period: year
+  label: Ring fence expenditure supplement rate
+  reference:
+    - title: Corporation Tax Act 2010 s 310
+      href: https://www.legislation.gov.uk/ukpga/2010/4/section/310
+    - title: Corporation Tax Act 2010 s 322
+      href: https://www.legislation.gov.uk/ukpga/2010/4/section/322

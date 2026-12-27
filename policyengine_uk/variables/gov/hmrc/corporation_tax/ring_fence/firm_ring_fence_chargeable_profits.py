@@ -7,10 +7,10 @@ class firm_ring_fence_chargeable_profits(Variable):
     entity = Firm
     label = "Firm ring fence profits chargeable to corporation tax"
     documentation = (
-        "Ring fence profits after R&D relief, not below nil. They are part of "
-        "taxable total profits. Losses of other trades cannot reduce them "
-        "(section 304), and the model does not set a ring fence loss against "
-        "other profits or other years."
+        "Ring fence profits after R&D relief and ring fence losses brought "
+        "forward (firm_ring_fence_losses_used), not below nil. They are part "
+        "of taxable total profits. Losses of other trades cannot reduce them "
+        "(section 304)."
     )
     definition_period = YEAR
     unit = GBP
@@ -21,4 +21,5 @@ class firm_ring_fence_chargeable_profits(Variable):
     )
 
     def formula(firm, period, parameters):
-        return max_(firm("firm_ring_fence_profits_after_rd_relief", period), 0)
+        profits = max_(firm("firm_ring_fence_profits_after_rd_relief", period), 0)
+        return profits - firm("firm_ring_fence_losses_used", period)
