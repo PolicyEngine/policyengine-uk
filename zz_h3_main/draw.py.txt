@@ -1,0 +1,148 @@
+import json, os, random, sys
+import numpy as np
+import policyengine_uk as _p
+from policyengine_uk import Simulation
+side = sys.argv[1]; what = sys.argv[2]
+O = "/tmp/h3out"; os.makedirs(O, exist_ok=True)
+AD, FO, CO, NOM, ST = "uc_is_adopter_in_first_year", "uc_is_responsible_foster_parent_of_child_under_one", "uc_is_foster_parent_or_new_friend_or_family_carer", "uc_is_responsible_carer", "child_left_care_status"
+VARS = ["universal_credit", "targeted_childcare_entitlement", "extended_childcare_entitlement", "best_start_foods", "scottish_child_payment", "household_benefits", "household_net_income"]
+REG = ["LONDON", "NORTH_WEST", "SOUTH_EAST", "NORTH_EAST", "SCOTLAND", "WALES", "NORTHERN_IRELAND"]
+GROUPS = {"none": 90, "both": 25, "one": 20, "familyA": 20, "status": 35}
+
+
+def family(r, single=False):
+    def adult():
+        t = r.random() < 0.65
+        a = {"age": r.choice([19, 23, 28, 33, 35, 35, 41, 50, 58, 67]), "hours_worked": 52 * r.choice([0, 0, 0, 10, 16, 20, 30, 37.5])}
+        if t: a["self_employment_income"] = r.choice([-3000, 0, 1, 500, 2000, 4000, 6000, 6000, 9000, 14000, 20000])
+        if not t or r.random() < 0.15: a["employment_income"] = r.choice([0, 3000, 8000, 12000, 18000, 45000, 80000])
+        if r.random() < 0.08: a["private_pension_income"] = 1800
+        if r.random() < 0.05: a["uc_is_student_with_no_work_related_requirements"] = True
+        return a
+    ad = [adult()] if single else [adult(), adult()]
+    if not single and r.random() < 0.4: ad = [{"age": 35, "hours_worked": 0, "self_employment_income": 6000}, {"age": 35, "hours_worked": 0, "self_employment_income": 6000}]
+    kids = [{"age": r.choice([0, 1, 1, 2, 2, 2, 3, 4, 6, 9, 12, 14])} for _ in range(r.choice([1, 1, 1, 2, 3]))]
+    kind = r.choice(["adopter", "adopter", "foster", "combined", "plain"])
+    at = 0 if single else r.randrange(2)
+    truth = {"nom": 0 if single else None, "kids": ["NO"] * len(kids), "text": ["NO"] * len(kids)}
+    tag = kind
+    if kind == "adopter":
+        ad[at][AD] = True; truth["nom"] = at
+        k = min(range(len(kids)), key=lambda i: kids[i]["age"]) if r.random() < 0.8 else r.randrange(len(kids))
+        if r.random() < 0.1: tag = "adopter,child not from English care"
+        else:
+            truth["kids"][k] = truth["text"][k] = "YES"
+            if r.random() < 0.3:
+                truth["text"][k] = "NO"; tag = "adopter,child placed, no order yet"
+                kids[k]["is_placed_for_adoption"] = True
+        if any(kids[i]["age"] < 4 and truth["kids"][i] == "NO" for i in range(len(kids))) and "not from" not in tag: tag += " +other child under 4"
+    elif kind == "foster":
+        ad[at][FO] = True; truth["nom"] = at
+        if not single and r.random() < 0.2: tag = "foster,sole foster parent, partner nominated"; truth["nom"] = 1 - at
+    elif kind == "combined":
+        ad[at][CO] = True
+        if not single: truth["nom"] = r.randrange(2)
+    ben = {"uc_reported_capital": r.choice([5000, 6000, 6250, 16000, 16001])} if r.random() < 0.25 else {"uc_reported_capital": 0}
+    return {"adults": ad, "kids": kids, "truth": truth, "tag": ("single " if single else "couple ") + tag, "ben": ben}
+
+
+def homes(year, g):
+    r = random.Random(f"{year}{g}h3"); out = []
+    for i in range(GROUPS[g]):
+        fs = [family(r, single=r.random() < 0.15)]
+        if g == "familyA" or r.random() < 0.1: fs.append(family(r))
+        out.append({"f": fs, "region": r.choice(REG), "rent": r.choice([0, 0, 5200, 9000]), "council_tax": r.choice([0, 1200])})
+    return out
+
+
+def build(H, year, mode, g, nominee=None, status=True):
+    P, B, K = {}, {}, {}; Y = str(year)
+    for n, h in enumerate(H):
+        allm = []
+        for j, f in enumerate(h["f"]):
+            m = []
+            for i, a in enumerate(f["adults"]):
+                q = {**a, "is_claimant_or_partner": True, "is_parent": True}
+                nom = f["truth"]["nom"]
+                if mode == "law":
+                    q[NOM] = i == (nom if nom is not None else (nominee if len(f["adults"]) == 2 else 0))
+                elif g in ("both", "familyA") and j == 0: q[NOM] = i == (nom or 0)
+                elif g == "one" and i == 0: q[NOM] = (nom or 0) == 0
+                P[f"a{n}_{j}_{i}"] = {k: {Y: v} for k, v in q.items()}; m.append(f"a{n}_{j}_{i}")
+            for i, c in enumerate(f["kids"]):
+                q = {**c, "is_claimant_or_partner": False}
+                if status and mode == "law": q[ST] = f["truth"]["kids"][i]
+                elif status and g == "status": q[ST] = f["truth"]["text"][i]
+                P[f"c{n}_{j}_{i}"] = {k: {Y: v} for k, v in q.items()}; m.append(f"c{n}_{j}_{i}")
+            B[f"b{n}_{j}"] = {"members": m, "would_claim_uc": {Y: True}, **{k: {Y: v} for k, v in f["ben"].items()}}; allm += m
+        K[f"h{n}"] = {"members": allm, "region": {Y: h["region"]}, "rent": {Y: h["rent"]}, "tenure_type": {Y: "RENT_PRIVATELY"}, "council_tax": {Y: h["council_tax"]}}
+    s = Simulation(situation={"people": P, "benunits": B, "households": K})
+    return {v: [round(float(x), 2) for x in np.asarray(s.calculate(v, year, map_to="household"))] for v in VARS}
+
+
+if what == "year":
+    assert f"/h3/{side}/" in _p.__file__
+    Y = int(sys.argv[3]); out = {}
+    for g in GROUPS:
+        H = homes(Y, g); out[g] = {side: build(H, Y, "x", g, status=side == "head")}
+        if side == "head": out[g].update(law0=build(H, Y, "law", g, 0), law1=build(H, Y, "law", g, 1))
+    json.dump(out, open(f"{O}/{side}-{Y}.json", "w"))
+elif what == "table":
+    worse = {}; better = {}; n = 0; same = 0; up = {}; dn = {}; plainmoved = 0; kinds = {}
+    for Y in [y for y in range(2016, 2031) if y != 2020]:
+        A = json.load(open(f"{O}/head-{Y}.json")); M = json.load(open(f"{O}/main-{Y}.json"))
+        for g in GROUPS:
+            for i, h in enumerate(homes(Y, g)):
+                n += 1; ni = h["region"] == "NORTHERN_IRELAND" and Y < 2018; tag = "/".join(f["tag"] for f in h["f"])
+                kinds[h["f"][0]["tag"]] = kinds.get(h["f"][0]["tag"], 0) + 1
+                for v in VARS:
+                    a, m = A[g]["head"][v][i], M[g]["main"][v][i]; law = [A[g][k][v][i] for k in ("law0", "law1")]
+                    if ni:
+                        if v != "universal_credit": continue
+                        law = [0]
+                    if abs(a - m) > 0.01:
+                        d = up if a > m else dn
+                        if abs(a - m) > d.get(v, (0,))[0]: d[v] = (round(abs(a - m), 2), Y, g, h["region"], tag)
+                        if "adopter" not in tag and "foster" not in tag: plainmoved += 1
+                    da, dm = min(abs(a - x) for x in law), min(abs(m - x) for x in law)
+                    t = worse if da > dm + 0.011 else better if da < dm - 0.011 else None
+                    if t is not None:
+                        k = (g, v, tag if t is worse else ""); e = t.setdefault(k, [0, 0, None]); e[0] += 1
+                        if abs(da - dm) > e[1]: e[1] = abs(da - dm); e[2] = (Y, h["region"], m, a, law, h["rent"], h["council_tax"], h["f"])
+    print("homes", n, "kinds of family one", kinds); print("moved without adopter or foster flag", plainmoved)
+    print("UP", up); print("DOWN", dn)
+    print("BETTER", {k[:2]: e[0] for k, e in better.items()})
+    print("WORSE", {str(k): e[0] for k, e in worse.items() if k[1] in VARS[:2]} )
+    seen = {}
+    for k, e in sorted(worse.items(), key=lambda t: -t[1][1]):
+        if k[1] in VARS[:3]: print("W", k, e[0], round(e[1], 2), str(e[2])[:330])
+        else: seen[k[1]] = seen.get(k[1], 0) + e[0]
+    print("worse in other results", seen)
+else:
+    # single cases, one simulation each
+    T = {"self_employment_income": 6000}; res = []
+    def case(name, a, b, kids, year=2026, region="NORTH_WEST", second=None, vars_=("universal_credit", "targeted_childcare_entitlement", "household_net_income")):
+        Y = str(year); P = {}; m = []
+        for i, x in enumerate([a] + ([b] if b is not None else [])):
+            P[f"a{i}"] = {k: {Y: v} for k, v in {"age": 35, "is_claimant_or_partner": True, "is_parent": True, **x}.items()}; m.append(f"a{i}")
+        for i, c in enumerate(kids):
+            c = {"is_claimant_or_partner": False, **c}
+            if side == "main": c.pop(ST, None)
+            P[f"c{i}"] = {k: {Y: v} for k, v in c.items()}; m.append(f"c{i}")
+        s = Simulation(situation={"people": P, "benunits": {"b": {"members": m}}, "households": {"h": {"members": m, "region": {Y: region}}}})
+        res.append(f"{name}: " + " / ".join(f"{float(np.asarray(s.calculate(v, year, map_to='household'))[0]):.2f}" for v in vars_) + " groups " + ",".join(str(x) for x in np.asarray(s.calculate("uc_work_related_group", year).decode_to_str() if hasattr(s.calculate("uc_work_related_group", year), "decode_to_str") else s.calculate("uc_work_related_group", year))[:2]))
+    A = {**T, AD: True}; F = {**T, FO: True}; C = {**T, CO: True}; k2 = {"age": 2}
+    case("adopter, child 1", A, T, [{"age": 1}]); case("adopter, child 2, nothing entered", A, T, [k2]); case("adopter, child 2 YES", A, T, [{**k2, ST: "YES"}]); case("adopter, child 2 NO", A, T, [{**k2, ST: "NO"}])
+    case("adopter, child 2 placed, nothing", A, T, [{**k2, "is_placed_for_adoption": True}]); case("adopter, child 2 placed, NO by the text", A, T, [{**k2, "is_placed_for_adoption": True, ST: "NO"}])
+    case("no adopter flag, child 2 looked after", T, T, [{**k2, "is_looked_after_by_local_authority": True}])
+    case("adopter, adopted 8 + own 2", A, T, [{"age": 8}, k2]); case("adopter, adopted 8 + own 2 NO", A, T, [{"age": 8}, {**k2, ST: "NO"}])
+    case("adopter paid 45,000, adopted 8 + own 2", {AD: True, "employment_income": 45000}, {}, [{"age": 8}, k2])
+    case("single adopter paid 80,000, child 2", {AD: True, "employment_income": 80000}, None, [k2])
+    case("foster, own child 1", F, T, [{"age": 1}]); case("foster, own child 1, partner nominated", {**F, NOM: False}, {**T, NOM: True}, [{"age": 1}])
+    case("foster, own child 2", F, T, [k2]); case("foster, own child 2, partner nominated", {**F, NOM: False}, {**T, NOM: True}, [k2])
+    case("combined, child 1", C, T, [{"age": 1}]); case("combined nominated, child 1", {**C, NOM: True}, {**T, NOM: False}, [{"age": 1}]); case("combined, partner nominated, child 1", {**C, NOM: False}, {**T, NOM: True}, [{"age": 1}])
+    case("both adopters, child 1", A, A, [{"age": 1}])
+    case("2020 adopter, child 1", A, T, [{"age": 1}], 2020); case("2020 combined, child 1", C, T, [{"age": 1}], 2020)
+    case("NI 2016 combined", {**C, "self_employment_income": 1, "private_pension_income": 1800}, {"self_employment_income": 1}, [{"age": 1}], 2016, "NORTHERN_IRELAND")
+    for y in (2016, 2019, 2022, 2030): case(f"{y} adopter, child 2, nothing", A, T, [k2], y)
+    print("\n".join(res))
