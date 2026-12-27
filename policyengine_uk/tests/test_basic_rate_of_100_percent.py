@@ -118,6 +118,30 @@ def test_a_couple_with_marriage_allowance(pay, gift, tax):
     )
 
 
+@pytest.mark.parametrize(
+    "rate, income",
+    [
+        # £30,000 less the grossed up gift: 800 / 0.8 = 1,000 and 800 / 0.5 = 1,600.
+        (0.2, 29_000),
+        (0.5, 28_400),
+        # 800 / 0.01 = 80,000 is more than the income, which stops at nil.
+        (0.99, 0),
+        # No grossed up amount, so nothing comes off.
+        (1, 30_000),
+        (1.2, 30_000),
+    ],
+)
+def test_a_gift_in_tax_credit_income_at_each_basic_rate(rate, income):
+    people = {
+        "donor": {"employment_income": 30_000, "gift_aid": 800},
+        "other": {"employment_income": 30_000},
+    }
+    simulation = simulate(people, 2024, rate)
+    with np.errstate(divide="raise", invalid="raise"):
+        result = simulation.calculate("tax_credits_current_year_income", 2024)
+    np.testing.assert_allclose(result, [income, 30_000], atol=0.01)
+
+
 def test_a_rate_below_100_percent_divides_as_before():
     gifts = np.array([0, 12.34, 800], dtype=np.float32)
     for rate in (0, 0.2, 0.45, 0.99):
