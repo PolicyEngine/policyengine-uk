@@ -1091,6 +1091,13 @@ spending_heads:
     report_group: disability_and_carers_benefits
     totals: [gov_spending, household_benefits]
     sign: nonnegative
+  - id: carers_allowance_supplement
+    label: Carer's Allowance Supplement
+    variable: carers_allowance_supplement
+    entity: person
+    report_group: disability_and_carers_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
   - id: scottish_carer_supplement
     label: Scottish Carer Supplement
     variable: scottish_carer_supplement
