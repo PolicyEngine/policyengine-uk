@@ -8,6 +8,7 @@ from policyengine_uk.utils.pensions import pension_contributions_relief_amount
 from policyengine_uk.utils.supplied_inputs import set_model_value
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     NO_EARNINGS,
+    NO_WAGES,
     PRE_CHARGE_TAX,
     earnings_sources,
     person_variable_with_inputs,
@@ -33,11 +34,15 @@ def _legacy_payroll_report(
     parameters,
     statutory_pay_is_earnings,
     pension_contribution_deduction_rate,
+    trade_profit=None,
 ):
     """Return each report and whether it replaces the estimated tax on pay.
 
     Other taxable income does not decide this: the report still gives the
-    tax deducted from the pay (HB Regs 2006 reg 36(3)(a)).
+    tax deducted from the pay (HB Regs 2006 reg 36(3)(a)). Set
+    ``trade_profit`` where the scheme charges a trade its own notional tax, so
+    that a trade does not rule out the report either. It is each person's
+    profit after that notional tax and the notional contributions.
     """
     reported = person("employment_income_tax_paid", period)
     valid_report = np.isfinite(reported) & (reported >= 0)
@@ -60,13 +65,10 @@ def _legacy_payroll_report(
         | (country == Country.SCOTLAND)
         | (country == Country.WALES)
     )
-    # Keep the existing split where trade also contributes to earnings.
-    can_use_report = (
-        has_earnings
-        & (person("self_employment_income", period) == 0)
-        & in_great_britain
-        & valid_report
-    )
+    can_use_report = has_earnings & in_great_britain & valid_report
+    if trade_profit is None:
+        # Keep the existing split where trade also contributes to earnings.
+        can_use_report &= person("self_employment_income", period) == 0
     if not can_use_report.any():
         return reported, can_use_report
 
@@ -88,6 +90,15 @@ def _legacy_payroll_report(
     pension = (
         person("pension_contributions", period) * pension_contribution_deduction_rate
     )
+    if trade_profit is not None:
+        # Half of personal contributions can come off a trade's profit
+        # instead. Only what that profit cannot cover uses up the pay.
+        # Contributions to a workplace scheme always come off the pay.
+        personal = (
+            person("personal_pension_contributions", period)
+            * pension_contribution_deduction_rate
+        )
+        pension = max_(0, pension - min_(personal, trade_profit))
     remaining = max_(0, earnings - class_1 - pension)
     return min_(reported, remaining), can_use_report
 
@@ -331,7 +342,9 @@ def _tax_on_other_counted_income(
     return other_tax
 
 
-def estimate_beside_a_report(person, period, parameters, members, use_report):
+def estimate_beside_a_report(
+    person, period, parameters, members, use_report, trade_taxed_separately=False
+):
     """What to add to a partner's estimated tax where the other has a report.
 
     legacy_means_test_deducted_income_tax counts the Child Benefit charge that
@@ -340,6 +353,10 @@ def estimate_beside_a_report(person, period, parameters, members, use_report):
     replaces the first and holds no charge, so on its own the second would take
     the charge off tax that partner does pay. This keeps the charge in the
     remaining estimate between nothing and what the couple's earnings add.
+
+    Set ``trade_taxed_separately`` where the scheme then takes the tax on
+    profit out of the estimate: the tax without wages less the tax without any
+    earnings. That can hold a charge that the estimate does not.
     """
     charge = person("CB_HITC", period)
     partner = (
@@ -358,18 +375,28 @@ def estimate_beside_a_report(person, period, parameters, members, use_report):
     )
     if not partner.any() or "CB_HITC" not in charges or supplied:
         return person.empty_array()
-    sources = earnings_sources(parameters, period, NO_EARNINGS)
-    without_earnings = person_variable_with_inputs(
-        person.simulation,
-        period,
-        dict.fromkeys(sources, np.zeros(person.count)),
-        "CB_HITC",
-        recalculate=(PRE_CHARGE_TAX, "legacy_means_test_income_tax"),
-    )
+
+    def charge_without(assessment):
+        sources = earnings_sources(parameters, period, assessment)
+        return person_variable_with_inputs(
+            person.simulation,
+            period,
+            dict.fromkeys(sources, np.zeros(person.count)),
+            "CB_HITC",
+            recalculate=(PRE_CHARGE_TAX, "legacy_means_test_income_tax"),
+        )
+
+    without_earnings = charge_without(NO_EARNINGS)
     added = (charge - without_earnings) * members
     couple = person.benunit.sum(added)
     kept = max_(0, min_(added, couple))
-    return ((kept - added) * partner).astype(charge.dtype)
+    change = kept - added
+    trade = person.benunit.any(members & (person("self_employment_income", period) > 0))
+    if trade_taxed_separately and (partner & trade).any():
+        # Only as much of the charge can come out as the estimate holds.
+        on_profit = (charge_without(NO_WAGES) - without_earnings) * trade
+        change = change + on_profit - np.clip(on_profit, 0, kept)
+    return (change * partner).astype(charge.dtype)
 
 
 def legacy_applicable_income_tax(
@@ -481,7 +508,9 @@ def person_net_earnings(
     the person's pay, here and in applicable income. Other taxable income
     does not rule a report out, unless it is from self-employment.
     Applicable income adds the tax on other counted income.
-    Council Tax Reduction uses the estimate in this helper. In Wales and
+    Council Tax Reduction uses the estimate in this helper. In Merton, Newham,
+    Kingston upon Thames and Westminster, the working-age schemes use a
+    qualifying report outside this helper (london_payroll_report). In Wales and
     Scotland, the working-age schemes take Universal Credit recipients'
     earnings from Universal Credit, including any qualifying payroll report.
     """

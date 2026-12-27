@@ -5,8 +5,17 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_oxford_working_age,
+    is_westminster_working_age,
     is_scotland_scheme,
     uses_pre_appendix_3_oxford_ctr,
+)
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
+    applicant_has_universal_credit,
+)
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._earnings import (
+    PRE_CHARGE_TAX,
+    london_disregard_schemes,
+    london_payroll_report,
 )
 from policyengine_uk.variables.household.demographic.country import Country
 
@@ -348,6 +357,25 @@ class council_tax_reduction_applicable_income(Variable):
             applicant_family * benunit("child_benefit", period),
         )
         income = add_for_members(benunit, period, income_components, members)
+        # Paragraph 61(10) bars offsetting a trading loss against wages.
+        # Do not compound the legacy offset when a report increases the
+        # deduction for pay. Leave the estimate-only calculation unchanged.
+        loss = benunit.sum(max_(0, -person("self_employment_income", period)) * members)
+        if (loss > 0).any():
+            schemes, _ = london_disregard_schemes(benunit, period, parameters)
+            london = np.logical_or.reduce(schemes) | is_westminster_working_age(
+                benunit.household("local_authority", period), country, pensioner
+            )
+            eligible = london & ~applicant_has_universal_credit(benunit, period)
+            if (eligible & (loss > 0)).any():
+                reported, use_report = london_payroll_report(person, period, parameters)
+                estimate = person(PRE_CHARGE_TAX, period) - person(
+                    "pension_credit_income_tax_without_employment_income", period
+                )
+                higher = benunit.any(
+                    members & use_report & (reported > max_(0, estimate))
+                )
+                income += where(eligible & higher, loss, 0)
         # Scotland and Wales assess working-age income separately.
         income += ~benunit(
             "council_tax_reduction_devolved_working_age", period
