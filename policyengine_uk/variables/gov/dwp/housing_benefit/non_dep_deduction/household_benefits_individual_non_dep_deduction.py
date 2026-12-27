@@ -1,7 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
-    is_on_legacy_income_related_benefit,
-    non_dependant_weekly_gross_income,
+    non_dependant_weekly_deduction,
 )
 
 
@@ -28,20 +27,5 @@ class household_benefits_individual_non_dep_deduction(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.dwp.housing_benefit.non_dep_deduction
-        weekly_income = non_dependant_weekly_gross_income(
-            person, period, parameters, "housing_benefit_non_dep_gross_income"
-        )
-        # Reg 6(6), or pension-age reg 6(6): a person on Income Support,
-        # income-based JSA or income-related ESA is not in remunerative work.
-        in_remunerative_work = (
-            person("weekly_hours", period) >= p.remunerative_work_hours
-        ) & ~is_on_legacy_income_related_benefit(person, period)
-        # Reg 74(2), or pension-age reg 55(2): each band runs from "not less
-        # than" its lower edge. Reg 74(1)(b), or reg 55(1)(b): for a non-dependant
-        # outside remunerative work the council deducts the scale's lowest
-        # amount whatever their income.
-        banded = p.amount.calc(weekly_income)
-        not_in_remunerative_work = p.amount.calc(np.zeros_like(weekly_income))
-        weekly = where(in_remunerative_work, banded, not_in_remunerative_work)
+        weekly = non_dependant_weekly_deduction(person, period, parameters)
         return weekly * WEEKS_IN_YEAR
