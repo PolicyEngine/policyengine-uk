@@ -343,9 +343,11 @@ BENUNIT_VARIABLES = [
     "uc_member_of_couple_claims_as_single_person",
     "uc_standard_allowance",
     "uc_maximum_amount",
+    "uc_earned_income_before_work_allowance",
     "uc_earned_income",
     "uc_unearned_income",
     "uc_income_reduction",
+    "uc_counts_the_whole_year",
     "uc_assessable_capital",
     "uc_LCWRA_element",
     "uc_carer_element",
@@ -420,6 +422,8 @@ def calculate(families, year, mode, extra=()):
     for v in extra:
         values[v] = np.asarray(sim.calculate(v, year))
     values["parameters"] = sim.tax_benefit_system.parameters(f"{year}-01-01")
+    child_elements = np.asarray(sim.calculate("uc_individual_child_element", year)) > 0
+    values["children_counted"] = sim.populations["benunit"].sum(child_elements)
     return values
 
 
@@ -481,9 +485,46 @@ def test_maximum_amount_is_the_solo_claimants(families, year):
         )
 
 
+def award_in_2021_22(single, joint):
+    """Regulation 22 in each assessment period of 2021-22, in whole pence (reg.
+    6(1)): the joint claimants' income against the single claim's maximum amount.
+    The uplift of £86.67 is in the first six, the rates of 2020-21 in the first,
+    and the 55% taper and the higher work allowances in the last five."""
+
+    def pence(pounds):
+        return np.floor(np.round(np.asarray(pounds, dtype=float) * 100, 2) + 0.5)
+
+    maximum = single["uc_maximum_amount"].astype(float)
+    earned = pence(joint["uc_earned_income_before_work_allowance"] / 12)
+    unearned = pence(joint["uc_unearned_income"] / 12)
+    has_allowance = joint["is_uc_work_allowance_eligible"].astype(bool)
+    has_housing = joint["uc_housing_costs_element"] > 0
+    # SI 2021/162 Sch 13 against SI 2020/234 Sch 13.
+    rises = dict(SINGLE_YOUNG=1.28, SINGLE_OLD=1.62, COUPLE_YOUNG=2.01, COUPLE_OLD=2.54)
+    rise = (
+        np.array([rises[kind] for kind in single["claimant_type"]])
+        + 1.25 * single["children_counted"]
+        + 1.71 * (single["uc_LCWRA_element"] > 0)
+    )
+    award = 0
+    for periods, uplift, percent, with_housing, without in [
+        (1, 86.67 - rise, 63, 292, 512),
+        (5, 86.67, 63, 293, 515),
+        (1, 0, 63, 293, 515),
+        (5, 0, 55, 335, 557),
+    ]:
+        allowance = has_allowance * np.where(has_housing, with_housing, without)
+        excess = np.maximum(earned - 100 * allowance, 0)
+        taper = np.floor((2 * percent * excess + 100) / 200)
+        most = pence((maximum - 6 * 86.67) / 12 + uplift)
+        award += periods * np.maximum(most - taper - unearned, 0) / 100
+    return award
+
+
 @PROPERTY_SETTINGS
 @given(families=populations, year=st.sampled_from(YEARS))
 @example(families=example_families(), year=2026)
+@example(families=example_families(), year=2021)
 def test_deduction_is_the_joint_claimants(families, year):
     single = calculate(families, year, "single")
     joint = calculate(families, year, "joint")
@@ -500,10 +541,19 @@ def test_deduction_is_the_joint_claimants(families, year):
         )
     rate = single["parameters"].gov.dwp.universal_credit.means_test.reduction_rate
     reg_22_amount = rate * joint["uc_earned_income"] + joint["uc_unearned_income"]
+    reduction = np.minimum(single["uc_maximum_amount"], reg_22_amount)
+    if year == 2021:
+        reduction = np.where(
+            single["uc_counts_the_whole_year"],
+            reduction,
+            np.maximum(
+                single["uc_maximum_amount"] - award_in_2021_22(single, joint), 0
+            ),
+        )
     eligible = single["is_uc_eligible"].astype(bool)
     np.testing.assert_allclose(
         single["uc_income_reduction"][eligible],
-        np.minimum(single["uc_maximum_amount"], reg_22_amount)[eligible],
+        reduction[eligible],
         atol=0.01,
         err_msg=str(families),
     )
