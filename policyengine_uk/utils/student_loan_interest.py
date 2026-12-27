@@ -10,6 +10,7 @@ from policyengine_core.model_api import max_, min_, where
 
 from policyengine_uk.utils.income_tax import (
     add_with_statutory_marriage_allowance,
+    investment_gift_relief,
     net_income_from_adjusted_net_income,
 )
 from policyengine_uk.utils.single_precision import whole_pence
@@ -39,7 +40,10 @@ def plan_2_interest_income(person, period, parameters):
             ani = supplied_input(person, "adjusted_net_income", period)
             if ani is not None:
                 return net_income_from_adjusted_net_income(
-                    pence, period, whole_pence(ani)
+                    pence,
+                    period,
+                    whole_pence(ani),
+                    whole_pence(investment_gift_relief(person, period, parameters)),
                 )
             return max_(
                 0,

@@ -29,9 +29,15 @@ class pension_annual_allowance_threshold_income(Variable):
             0, person("pension_contributions_via_salary_sacrifice_pre_2015", period)
         )
         relevant_sacrifice = max_(0, actual_sacrifice - grandfathered)
-        return (
-            annual_allowance_net_income(person, period, parameters)
-            - person("pension_contributions_relief", period)
-            + relevant_sacrifice
-            - person("pension_annual_allowance_taxable_lump_sum_death_benefits", period)
-        )
+
+        def threshold(income):
+            return (
+                income
+                - person("pension_contributions_relief", period)
+                + relevant_sacrifice
+                - person(
+                    "pension_annual_allowance_taxable_lump_sum_death_benefits", period
+                )
+            )
+
+        return annual_allowance_net_income(person, period, parameters, threshold)

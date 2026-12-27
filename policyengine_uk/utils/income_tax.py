@@ -78,6 +78,44 @@ def supplied_tax_input(person, name, period):
     return None
 
 
+def gifts_wait_for_dividend_rates(person, period):
+    """Whether a family had dividends in 2015-16.
+
+    The dividend rates held for that year charge too much (#2865), and an
+    adjusted net income without the gift or the dividend tax credit hides part
+    of that. Until those rates are repaired, these families keep an adjusted
+    net income that leaves out both.
+    """
+    if period.start.year != 2015:
+        return np.zeros(person.count, dtype=bool)
+    return person("taxable_dividend_income", period) > 0
+
+
+def gift_rate_test_income(person, period):
+    """Taxable income less gross Gift Aid for comparisons with unextended limits."""
+    gifts = person("relievable_investment_gifts", period)
+    if (
+        not np.any(gifts > 0)
+        or income_tax_base_name(person, "allowances") != "allowances"
+        or supplied_tax_input(person, "net_income", period) is not None
+        or supplied_tax_input(person, "allowances", period) is not None
+    ):
+        return None
+    # Relief for investments and pensions cancels against the add-backs.
+    # Below £131,072 each penny of the original income is distinguishable.
+    supplied = supplied_tax_input(person, "adjusted_net_income", period) is not None
+    exact = (gifts > 0) & (supplied | (person("net_income", period) < 131_072))
+    pence = np.rint(person("adjusted_net_income", period).astype(np.float64) * 100)
+    for name in (
+        "personal_allowance",
+        "blind_persons_allowance",
+        "covenanted_payments",
+        "other_deductions",
+    ):
+        pence -= np.rint(person(name, period).astype(np.float64) * 100)
+    return exact, pence / 100
+
+
 def _covered_supplied_allowances(person, period):
     if supplied_tax_input(person, "allowances", period) is not None:
         return cps_full_transfer_mask(person, period)
@@ -305,7 +343,7 @@ def personal_reliefs_for_income_tax(
 
 def step_2_reliefs(person, period):
     # Trade loss relief is already deducted in net income.
-    return add(person, period, ["charitable_investment_gifts", "other_deductions"])
+    return add(person, period, ["relievable_investment_gifts", "other_deductions"])
 
 
 def non_pension_reliefs_at_step_3(person, period):
@@ -376,12 +414,39 @@ def step_3_income(person, period, parameters):
     )
 
 
-def net_income_from_adjusted_net_income(person, period, adjusted_net_income):
+def income_after_trade_losses(person, period):
+    return np.maximum(
+        0,
+        person("net_income_before_trade_loss_relief", period)
+        - person("trade_loss_relief_against_general_income", period),
+    )
+
+
+def investment_gift_relief(person, period, parameters, income=None):
+    """ITA 2007 s.25(4): only income left after employee relief is available."""
+    gifts = person("relievable_investment_gifts", period)
+    if not np.any(gifts):
+        return gifts
+    if income is None:
+        # Supplied ANI cannot reveal how much income a gift exhausted.
+        # Without independent evidence of income, restore no gift.
+        income = income_after_trade_losses(person, period)
+    available = np.maximum(
+        0, income - employee_pension_relief(person, period, parameters)
+    )
+    relief = np.minimum(gifts, available)
+    return relief * ~gifts_wait_for_dividend_rates(person, period)
+
+
+def net_income_from_adjusted_net_income(
+    person, period, adjusted_net_income, gift_relief
+):
     """Restore the model's pre-allowance base from supplied s.58 ANI."""
     return (
         adjusted_net_income
         + person("gift_aid_grossed_up", period)
         + person("pension_contributions_relief", period)
+        + gift_relief
     )
 
 
