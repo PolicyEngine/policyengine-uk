@@ -16,7 +16,9 @@ class ni_class_1_employer(Variable):
         "earnings up to the upper secondary threshold, or the apprentice upper "
         "secondary threshold, are zero-rated. The model spreads pay evenly "
         "over month ends from April to March and applies the earner's age on "
-        "each, so a 16th, 21st or 25th birthday changes the charge from then on."
+        "each, so a 16th, 21st or 25th birthday changes the charge from then on. "
+        "Employers can also elect a zero rate for qualifying veterans or "
+        "Freeport and Investment Zone employees. Only the highest limit applies."
     )
     definition_period = YEAR
     unit = GBP

@@ -111,8 +111,9 @@ def payday_charges(year, birth, pay, apprentice):
     return statutory_pence / 100, annualised
 
 
-def simulate(year, people, reform=None):
-    """people: (date of birth, pay, apprentice), each in their own household."""
+def simulate(year, people, reform=None, inputs=None):
+    """people: (date of birth, pay, apprentice), each in their own household.
+    ``inputs`` go to every one of them."""
     situation = {"people": {}, "benunits": {}, "households": {}}
     for i, (birth, pay, apprentice) in enumerate(people):
         situation["people"][f"p{i}"] = {
@@ -120,6 +121,7 @@ def simulate(year, people, reform=None):
             "date_of_birth": {year: int(birth.strftime("%Y%m%d"))},
             "employment_income": {year: pay},
             "is_apprentice": {year: apprentice},
+            **{name: {year: value} for name, value in (inputs or {}).items()},
         }
         situation["benunits"][f"b{i}"] = {"members": [f"p{i}"]}
         situation["households"][f"h{i}"] = {
@@ -406,3 +408,62 @@ def test_birthday_by_first_payday_keeps_april_rate():
     np.testing.assert_allclose(
         values(simulation, "ni_class_1_employer", 2022), 3_145.45, atol=0.01
     )
+
+
+@pytest.mark.parametrize("apprentice", [False, True])
+@pytest.mark.parametrize("veteran,site", [(True, False), (False, True), (True, True)])
+def test_elected_relief_beside_a_birthday(veteran, site, apprentice):
+    """The highest limit applies on each payday (NIC Act 2022 ss.1, 6 and 8).
+
+    Turning 21 on 6 October 2025 leaves six paydays below 21. Turning 16 then
+    leaves six paydays without a charge. The upper limit is £966.73 x 52 =
+    £50,269.96 by age, £50,270 for a veteran and £25,000 at a special tax site.
+    """
+    pay = 60_000
+    births = [datetime.date(2025 - age, 10, 6) for age in (16, 21, 25, 40)]
+    people = [(birth, pay, apprentice) for birth in births]
+    by_age = 966.73 * 52
+    elected = 50_270 if veteran else 25_000
+    young = max(by_age, elected)
+    # (paydays, limit) for each person, from April to March.
+    expected = [
+        [(6, young)],
+        [(6, young), (6, young if apprentice else elected)],
+        [(6, young if apprentice else elected), (6, elected)],
+        [(12, elected)],
+    ]
+    due = [
+        sum(0.15 * n / 12 * (pay - limit) for n, limit in person) for person in expected
+    ]
+    simulation = simulate(
+        2025,
+        people,
+        inputs={
+            "claims_veteran_employer_ni_relief": veteran,
+            "claims_special_tax_site_employer_ni_relief": site,
+        },
+    )
+    charge = simulation.calculate("ni_class_1_employer", 2025)
+    np.testing.assert_allclose(charge, due, atol=0.01)
+    cost = simulation.calculate("adjusted_employer_cost", 2025)
+    np.testing.assert_allclose(cost, pay + np.array(due), atol=0.01)
+
+
+def test_elected_relief_beside_a_birthday_at_a_fixed_cost():
+    """A 16% rate from 2026 keeps the employer's cost: pay falls instead."""
+    birth = datetime.date(2005, 10, 6)
+    claims = {"claims_special_tax_site_employer_ni_relief": True}
+    simulation = simulate(
+        2026, [(birth, 60_000, False)], {RATE: {"2026": 0.16}}, inputs=claims
+    )
+    # Turning 21 on 6 October 2026: six paydays at each limit.
+    limits = [966.73 * 52, 25_000]
+    cost = 60_000 + sum(0.15 / 2 * (60_000 - limit) for limit in limits)
+    pay = (cost + 0.16 / 2 * sum(limits)) / 1.16
+    for variable, expected in {
+        "baseline_employer_cost": cost,
+        "adjusted_employer_cost": cost,
+        "employment_income": pay,
+    }.items():
+        actual = simulation.calculate(variable, 2026)[0]
+        assert actual == pytest.approx(expected, abs=0.02), variable

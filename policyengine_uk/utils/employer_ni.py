@@ -50,7 +50,11 @@ def secondary_class_1_bands(person, period, class_1, *, current_law=False):
     the under-21 one, so the higher threshold applies. Earnings above it bear
     the secondary percentage (s.9A(9)-(10), s.9B(7)).
 
-    There is one pair for each combination of the two zero rates: the share
+    A veteran's or special tax site employee's elected limit (National Insurance
+    Contributions Act 2022 ss.1 and 6) holds for the whole year. It takes the
+    place of a lower threshold on each payday.
+
+    There is one pair for each combination of the zero rates: the share
     of paydays (weighted by rate in split years), and the annual earnings
     above which the secondary percentage is then due. Paydays before the sixteenth
     birthday are in none, so the shares can sum to less than one.
@@ -153,7 +157,36 @@ def secondary_class_1_bands(person, period, class_1, *, current_law=False):
                 np.float32(weekly * WEEKS_IN_YEAR),
             )
         )
+    for claimed, limit in elected_limits(person, period, thresholds):
+        if not claimed.any():
+            continue
+        with_election = []
+        for share, threshold in bands:
+            if limit <= threshold:
+                with_election.append((share, threshold))
+            else:
+                with_election.append((where(claimed, 0, share), threshold))
+                with_election.append((where(claimed, share, 0), np.float32(limit)))
+        bands = with_election
     return bands
+
+
+def elected_limits(person, period, thresholds):
+    """Who has an elected zero rate, and its limit.
+
+    NIC Act 2022 ss.1 and 6 allow alternative elections. The highest available
+    limit applies. Both elected limits are already annual (s.8).
+    """
+    return [
+        (
+            person("claims_veteran_employer_ni_relief", period),
+            thresholds.veteran_upper_secondary_threshold,
+        ),
+        (
+            person("claims_special_tax_site_employer_ni_relief", period),
+            thresholds.special_tax_site_upper_secondary_threshold,
+        ),
+    ]
 
 
 def secondary_class_1(earnings, bands, rate):
@@ -185,6 +218,51 @@ def cost_before_employer_ni(cost, bands, rate, offset):
         relief = sum(share * where(share > 0, start, 0) for share, start in charged)
         solution = nearest(solution, (cost + rate * relief) / slope)
     return solution
+
+
+def secondary_class_1_threshold(person, period, class_1):
+    """Annual earnings above which the secondary percentage applies, at the
+    age that ``age`` gives for the year.
+
+    The charge itself uses ``secondary_class_1_bands``, payday by payday.
+
+    The secondary threshold (SSCBA 1992 s.9), raised to the upper secondary
+    threshold for an earner under 21 (s.9A) and to the apprentice upper
+    secondary threshold for a relevant apprentice under 25 (s.9B). s.9A(1A)
+    gives s.9B priority, and s.9A still zero-rates an under-21 apprentice's
+    earnings above the apprentice threshold up to the under-21 one, so the
+    higher threshold applies. Earnings above it bear the secondary percentage
+    (s.9A(9)-(10), s.9B(7)).
+
+    `class_1` is a Class 1 parameter node, so a variable can apply the
+    baseline and the reformed schedule with the same function.
+    """
+    thresholds = class_1.thresholds
+    age_limits = class_1.secondary_zero_rate_age_limits
+    age = person("age", period)
+    under_21_threshold = where(
+        age < age_limits.under_21_group,
+        thresholds.upper_secondary_threshold,
+        0,
+    )
+    relevant_apprentice = person("is_apprentice", period) & (
+        age < age_limits.relevant_apprentice
+    )
+    apprentice_threshold = where(
+        relevant_apprentice,
+        thresholds.apprentice_upper_secondary_threshold,
+        0,
+    )
+    weekly = max_(
+        class_1.employer_scale.components[1].threshold,
+        max_(under_21_threshold, apprentice_threshold),
+    )
+    # In the earnings' float32, so that where no zero rate applies the charge
+    # is computed exactly as with the scalar secondary threshold.
+    annual = np.asarray(weekly * WEEKS_IN_YEAR, dtype=np.float32)
+    for claimed, limit in elected_limits(person, period, thresholds):
+        annual = max_(annual, where(claimed, limit, 0))
+    return annual.astype(np.float32)
 
 
 def salary_sacrifice_cost_terms(person, period, current_law=False):
