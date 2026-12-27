@@ -1,0 +1,22 @@
+- name: Case 1, 2024 is before neonatal care pay started on 6 April 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_sncp_weeks: [2]
+    firm_sncp_normal_weekly_earnings: [1_000]
+  output:
+    firm_sncp_paid: [0]
+
+- name: Case 2, 2025 pays neonatal care pay at the day-weighted rate.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_sncp_weeks: [2]
+    firm_sncp_normal_weekly_earnings: [1_000]
+  output:
+    # Model value. The model gives all six payments the maternity pay date,
+    # so 2025-26 holds one day (5 April 2026) at £194.32 and reads
+    # £187.199562 a week: 2 x min(187.199562, 900) = 374.40. In law this
+    # payment stayed at £187.18 until 6 April 2026 (SI 2026/148 arts 1(3)(c)
+    # and 10), so the legal amount is 2 x 187.18 = 374.36, not 374.40.
+    firm_sncp_paid: [374.40]

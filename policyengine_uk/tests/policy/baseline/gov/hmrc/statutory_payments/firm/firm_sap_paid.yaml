@@ -1,0 +1,12 @@
+# Adoption pay follows the maternity pay rules and rates.
+
+- name: Case 1, 2026 mirrors statutory maternity pay.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_sap_weeks_at_earnings_related_rate: [6, 6]
+    firm_sap_weeks_at_prescribed_rate: [33, 33]
+    firm_sap_normal_weekly_earnings: [600, 200]
+  output:
+    # 6 x 540 + 33 x 194.32 = 9,652.56; 39 x 180 = 7,020.
+    firm_sap_paid: [9_652.56, 7_020]

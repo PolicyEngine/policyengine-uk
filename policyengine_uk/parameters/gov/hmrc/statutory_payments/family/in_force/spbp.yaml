@@ -1,0 +1,16 @@
+description: Whether statutory parental bereavement pay exists. It started on 6 April 2020.
+values:
+  0000-01-01: false
+  2020-04-06:
+    value: true
+    metadata:
+      reference:
+        - title: The Statutory Parental Bereavement Pay (General) Regulations 2020 (SI 2020/233) reg 2, as made (children who die on or after 6 April 2020)
+          href: https://www.legislation.gov.uk/uksi/2020/233/regulation/2/made
+metadata:
+  unit: bool
+  period: year
+  label: Statutory parental bereavement pay in force
+  reference:
+    - title: The Statutory Parental Bereavement Pay (General) Regulations 2020 (SI 2020/233) reg 2, as made (children who die on or after 6 April 2020)
+      href: https://www.legislation.gov.uk/uksi/2020/233/regulation/2/made

@@ -1,0 +1,36 @@
+# Small if the previous year's primary and secondary Class 1 contributions
+# do not exceed £45,000.
+
+- name: Case 1, supplied contributions at the threshold are small, a penny over is not.
+  period: 2026
+  input:
+    firm_prior_year_class_1_contributions: [45_000, 45_000.01, 0]
+  output:
+    firm_is_small_employer_for_statutory_pay: [true, false, true]
+
+- name: Case 2, a firm with nothing supplied is not small.
+  period: 2026
+  input:
+    firm_turnover: [1_000_000]
+  output:
+    firm_is_small_employer_for_statutory_pay: [false]
+
+- name: Case 3, paybill alone, without headcount, does not make a firm small.
+  period: 2026
+  input:
+    firm_paybill: [100_000]
+  output:
+    firm_is_small_employer_for_statutory_pay: [false]
+
+- name: Case 4, a supplied large payroll is not small.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_paybill: [1_000_000]
+    firm_employees: [20]
+  output:
+    # 2025-26 rules: secondary 15% x (1,000,000 - 20 x 5,000) = 135,000;
+    # primary 8% x (1,000,000 - 20 x 12,569.96) = 59,888.06;
+    # total 194,888.06, over 45,000.
+    firm_prior_year_class_1_contributions: [194_888.06]
+    firm_is_small_employer_for_statutory_pay: [false]

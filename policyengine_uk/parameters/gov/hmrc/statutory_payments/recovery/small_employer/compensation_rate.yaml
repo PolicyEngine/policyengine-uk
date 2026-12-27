@@ -1,0 +1,33 @@
+description: Share of statutory family payments a small employer recovers on top of the full amount paid, as compensation for the employer's secondary Class 1 contributions on the payments.
+values:
+  2011-04-06:
+    value: 0.03
+    metadata:
+      reference:
+        - title: The Statutory Maternity Pay (Compensation of Employers) Amendment Regulations 2011 (SI 2011/725) reg 2
+          href: https://www.legislation.gov.uk/uksi/2011/725/made
+        - title: The Statutory Maternity Pay (Compensation of Employers) and Miscellaneous Amendment Regulations 1994 (SI 1994/1882) reg 3, as at 1 January 2014
+          href: https://www.legislation.gov.uk/uksi/1994/1882/regulation/3/2014-01-01
+  2025-04-06:
+    value: 0.085
+    metadata:
+      reference:
+        - title: The Statutory Maternity Pay (Compensation of Employers) (Amendment) Regulations 2025 (SI 2025/330) reg 3
+          href: https://www.legislation.gov.uk/uksi/2025/330/made
+  2026-04-06:
+    value: 0.09
+    metadata:
+      reference:
+        - title: The Social Security and Statutory Maternity Pay (Evidence of Pregnancy and Compensation of Employers) (Amendment) Regulations 2026 (SI 2026/201) reg 5
+          href: https://www.legislation.gov.uk/uksi/2026/201/made
+metadata:
+  unit: /1
+  period: year
+  label: Small employers' relief compensation rate
+  reference:
+    - title: The Statutory Maternity Pay (Compensation of Employers) and Miscellaneous Amendment Regulations 1994 (SI 1994/1882) reg 3
+      href: https://www.legislation.gov.uk/uksi/1994/1882/regulation/3
+    - title: Social Security Contributions and Benefits Act 1992 s.167(2)(b)
+      href: https://www.legislation.gov.uk/ukpga/1992/4/section/167/2025-04-06
+    - title: Employment Act 2002 s.7(2)(b)
+      href: https://www.legislation.gov.uk/ukpga/2002/22/section/7
