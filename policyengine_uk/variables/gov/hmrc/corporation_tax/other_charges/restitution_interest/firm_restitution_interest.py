@@ -12,7 +12,8 @@ class firm_restitution_interest(Variable):
         "under a mistake of law or unlawfully demanded, where a final court"
         " determination or a settlement makes it payable and it is not "
         "limited to simple interest at a statutory rate (CTA 2010 section "
-        "357YC). Give the gross amount, before HMRC's deduction at source. "
+        "357YC). In 2015-16 supply only interest finally determined or "
+        "settled on or after 21 October 2015, when the charge starts. Give the gross amount, before HMRC's deduction at source. "
         "Leave it out of firm_taxable_trading_profit and "
         "firm_non_trading_profits: it is charged separately here. "
         "Charitable companies are outside the charge: leave 0. Defaults to "
@@ -24,4 +25,5 @@ class firm_restitution_interest(Variable):
     reference = (
         "https://www.legislation.gov.uk/ukpga/2010/4/section/357YC",
         "https://www.legislation.gov.uk/ukpga/2010/4/section/357YB",
+        "https://www.legislation.gov.uk/ukpga/2015/33/section/38",
     )
