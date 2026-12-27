@@ -118,8 +118,10 @@ def test_entry_for_only_one_student():
         dict(second=person(21, in_HE=True)),
         tenure="RENT_PRIVATELY",
     )
-    assert sim.calculate(INCOME, 2024).tolist()[1:] == [45_000, 0]
-    assert sim.calculate("maintenance_loan", 2024).tolist()[1:] == [5_716, 10_227]
+    # The other student is the parent's child without income: 45,000 - 1,130.
+    # 8,610 - floor(18,870 / 6.91)
+    assert sim.calculate(INCOME, 2024).tolist()[1:] == [43_870, 0]
+    assert sim.calculate("maintenance_loan", 2024).tolist()[1:] == [5_880, 10_227]
 
 
 @pytest.mark.parametrize(
@@ -308,9 +310,12 @@ def test_parent_residual_income(entered, pay, children, sibling, pension):
 
 @pytest.mark.parametrize(
     "age,baby,loan",
-    [(24, False, 4993), (25, False, 6573), (26, False, 6573), (20, True, 6573)],
+    # A student caring for their baby qualifies for the independent home maximum.
+    [(24, False, 4993), (25, False, 6573), (26, False, 6573), (20, True, 10158)],
 )
-def test_independent_in_parents_unit_keeps_main(age, baby, loan):
+def test_student_parent_gets_home_support_and_age_alone_keeps_previous_rate(
+    age, baby, loan
+):
     members = both_parents()
     members["student"] = person(age, in_HE=True, is_parent=baby)
     if baby:
