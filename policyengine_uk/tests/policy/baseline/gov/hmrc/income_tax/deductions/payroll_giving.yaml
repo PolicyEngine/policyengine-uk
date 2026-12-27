@@ -553,8 +553,9 @@
 # Insurance (SI 2009/470 regs. 41 and 44). The employer takes the donation
 # after National Insurance, so it does not reduce repayments:
 # 9% x (40,000 - 28,470) = 1,037.70, not 9% x (38,800 - 28,470) = 929.70.
-# Self Assessment uses total income after the donation (reg. 29(4)); the model
-# does not know who repays that way.
+# Each month's £86.475 is cut to £86, so £1,032 a year.
+# Self Assessment uses total income after the donation (reg. 29(4)); see
+# test_student_loan_repayment_income.py.
 # https://www.legislation.gov.uk/uksi/2009/470/regulation/41
 # https://www.legislation.gov.uk/uksi/2009/470/regulation/44
 # https://www.gov.uk/payroll-giving
@@ -571,7 +572,7 @@
   output:
     taxable_employment_income: 38_800
     net_income: 38_800
-    student_loan_repayment: 1_037.70
+    student_loan_repayment: 1_032
 
 # The 5,000 company car benefit is taxed but is not Class 1 earnings, so
 # repayments still fall on pay of 40,000.
@@ -588,7 +589,7 @@
         student_loan_plan: PLAN_2
   output:
     net_income: 43_800
-    student_loan_repayment: 1_037.70
+    student_loan_repayment: 1_032
 
 # Plan 2 interest uses the same Class 1 earnings for a PAYE borrower (SI
 # 2009/470 reg. 21A(11)(b)). Pay of 60,000 is above the higher threshold, so

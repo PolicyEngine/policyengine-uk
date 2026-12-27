@@ -258,9 +258,11 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # its own wages, uses the estimate too (#2108). A UC migration assessment
 # belongs to the year its first assessment period starts (#1912).
 # The Child Maintenance Service assesses the facts behind a maintenance rate for
-# one year, so a later year needs all of its own (#669). An award in the month to
-# 25 February 2023 is a fact about the 2023-24 Cost of Living Payment, so an
-# entry for another year says nothing about it (#3746).
+# one year, so a later year needs all of its own (#669). A Plan 2 borrower's
+# course period ends, so each tax year needs its own answer (#3697). A tax return
+# and the student loan deductions on a P60 are for one tax year (#3696). An award
+# in the month to 25 February 2023 is a fact about the 2023-24 Cost of Living
+# Payment, so an entry for another year says nothing about it (#3746).
 YEAR_SPECIFIC_INPUTS = frozenset(
     {
         "child_maintenance_service_assessed_gross_weekly_income",
@@ -272,6 +274,9 @@ YEAR_SPECIFIC_INPUTS = frozenset(
         "childcare_grant_assessed_dependants_income",
         "cost_of_living_payment_february_2023_award",
         "employment_income_tax_paid",
+        "files_tax_return",
+        "in_plan_2_course_period",
+        "student_loan_payroll_deductions",
         "uc_migration_claim",
         "uc_migration_first_assessment_start",
         "uc_migration_income_deduction",
