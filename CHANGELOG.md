@@ -1,3 +1,10 @@
+## [3.26.1] - 2026-12-27
+
+### Fixed
+
+- Childcare Offer for Wales: the income tests now recover pennies lost when adding split income, including PIP, DLA, Child Benefit and salary and bonus sacrifice at the £100,000 cap. Large inputs of £131,072 or more in absolute value can still lose precision.
+
+
 ## [3.26.0] - 2026-12-27
 
 ### Added
