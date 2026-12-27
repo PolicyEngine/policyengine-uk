@@ -103,13 +103,20 @@ def test_income_is_rounded_down_to_the_penny_for_the_taper():
         (donor(20_095.02, 80.01), 0),
         (donor(20_095.03, 80.02), 0),
         (donor(20_095.04, 80.03), 0),
-        # 19,995.0175 is rounded down to 19,995.01: 41% of a penny.
-        (donor(20_095.03, 80.01), 0.0041),
+        # 19,995.0175 is rounded down to 19,995.01. 41% of that penny is
+        # rounded down too (SI 2002/2008 reg 8(3), Step 6), and so is 41% of
+        # two pence. 41% of three is 1.23, so a penny.
+        (donor(20_095.03, 80.01), 0),
         (donor(20_095, 80), 0),
-        (donor(20_095.01, 80), 0.0041),
+        (donor(20_095.01, 80), 0),
+        (donor(20_095.02, 80), 0),
+        (donor(20_095.03, 80), 0.01),
+        # 19,995.0275 counts as two pence over, 19,995.0375 as three.
+        (donor(20_095.04, 80.01), 0),
+        (donor(20_095.05, 80.01), 0.01),
         (donor(20_094.99, 80), 0),
-        # 20,195.0275 - 19,995 is 200.02 once rounded down: 82.0082.
-        (donor(20_295.04, 80.01), 82.0082),
+        # 20,195.0275 - 19,995 is 200.02 once rounded down. 41% is 82.0082.
+        (donor(20_295.04, 80.01), 82),
     ]
     simulation = simulate(
         [claimant for claimant, _ in cases], CTC_maximum_rate=3_000, WTC_maximum_rate=0
@@ -131,12 +138,13 @@ def test_negative_sick_pay_does_not_lower_the_income():
 
 
 def test_drawn_gifts_beside_exact_fractions():
-    """Pay that puts the income within two pence of each limit, with gifts of
+    """Pay that puts the income within a few pence of each limit, with gifts of
     any number of pence. The expected income is an exact fraction."""
     rng = np.random.default_rng(2859)
     for limit in (16_190, 19_995):
         gifts = rng.integers(1, 100_000, 300)
-        pay = np.round(limit * 100 + gifts * 1.25) + rng.integers(-2, 3, 300)
+        highest = 3 if limit == 16_190 else 9
+        pay = np.round(limit * 100 + gifts * 1.25) + rng.integers(-2, highest, 300)
         claimants = [donor(p / 100, g / 100) for p, g in zip(pay, gifts)]
         # In quarters of a penny, which are whole numbers.
         income = 4 * pay.astype(int) - 5 * gifts
@@ -147,9 +155,11 @@ def test_drawn_gifts_beside_exact_fractions():
         else:
             simulation = simulate(claimants, CTC_maximum_rate=3_000, WTC_maximum_rate=0)
             over = np.maximum(income // 4 - 1_999_500, 0)
+            # 41% of the pence over, rounded down to the penny.
+            assert set(over * 41 // 100) == {0, 1, 2, 3}
             np.testing.assert_allclose(
                 np.asarray(simulation.calculate("tax_credits_reduction", YEAR)),
-                over * 0.0041,
+                over * 41 // 100 / 100,
                 atol=0.0001,
             )
 

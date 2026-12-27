@@ -195,9 +195,9 @@ def test_the_taper_starts_at_the_penny(drawn_claims, year):
     award = limit >= 2
     reduction = np.asarray(sim.calculate("tax_credits_reduction", year))[award]
     over = (targets[year] - limits[year])[award] == 1
-    # No reduction up to the threshold; 41% of a penny is £0.0041.
-    assert (reduction[~over] == 0).all()
-    assert np.allclose(reduction[over], 0.0041, atol=0.0005)
+    # No reduction up to the threshold, and none for the first penny over it:
+    # 41% of a penny is rounded down (SI 2002/2008 regs 7(3) and 8(3), Step 6).
+    assert over.any() and (reduction == 0).all()
 
 
 COUPLE = {
