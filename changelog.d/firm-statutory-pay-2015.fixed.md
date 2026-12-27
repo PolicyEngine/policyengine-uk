@@ -1,0 +1,1 @@
+Fixed `firm_statutory_payments_recovered`, `firm_statutory_payments_net_cost` and `firm_statutory_cost` in 2015 for a firm with family pay: they raised an error because the previous year's rules are not in the model. Without supplied previous-year contributions the firm now gets the ordinary 92% recovery.

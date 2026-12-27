@@ -1,0 +1,1 @@
+The EII Support Levy borne by firms (`firm_eii_support_levy_borne`) is now 0 before 2025-26 whatever rate is supplied, through a new parameter `gov.desnz.eii_support_levy.in_force`, since suppliers first paid the levy in April 2025.
