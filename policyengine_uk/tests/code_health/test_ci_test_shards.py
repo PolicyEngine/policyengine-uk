@@ -40,9 +40,9 @@ the pieces to the invariants the Test job relies on:
     the least loaded shard, whatever order the table lists them in, so no
     shard's listed load exceeds another's by more than the longest test; the
     table parses and each entry names a test function that exists.
-13. With two or more shards, the last runs exactly the tests that need the
-    dataset, and ``shard_of`` over one shard fewer places the others. The
-    workflow numbers its shards from 1 to N and gives the last one one worker.
+13. With two or more shards, the last D run exactly the tests that need
+    the dataset, keeping files together. D defaults to one. The workflow
+    numbers the shards from 1 to N and gives each dataset shard one worker.
 """
 
 import ast
@@ -276,7 +276,7 @@ def test_log_timings_include_the_first_fixture_and_every_dataset_case(tmp_path, 
     }
 
 
-# Invariant 13: the last shard runs the tests that need the dataset.
+# Invariant 13: only the last D shards run tests that need the dataset.
 
 
 class _CollectedTest:
@@ -312,6 +312,73 @@ def test_one_shard_runs_every_test(conftest, nodeid, needs_data):
     assert conftest.item_shard(_CollectedTest(nodeid, needs_data), 1) == 1
 
 
+@pytest.mark.parametrize("total, dataset", [(2, 1), (5, 2), (4, 3), (23, 3), (12, 5)])
+def test_dataset_shards_partition_marked_and_unmarked_tests(conftest, total, dataset):
+    recorded = conftest.read_shard_durations(table="dataset_seconds")
+    files = [*recorded, "new/test_added.py", "renamed/test_moved.py"]
+    items = [
+        _CollectedTest(f"{path}::{name}", marked)
+        for path in files
+        for name, marked in (
+            ("test_plain", False),
+            ("test_data", True),
+            ("TestClass::test_more[a::b]", True),
+        )
+    ]
+    members = {
+        k: [item for item in items if conftest.item_shard(item, total, dataset) == k]
+        for k in range(1, total + 1)
+    }
+    assert Counter(item for group in members.values() for item in group) == Counter(
+        items
+    )
+    owners = {}
+    for k, group in members.items():
+        for item in group:
+            assert item.needs_data == (k > total - dataset)
+            if item.needs_data:
+                path = item.nodeid.partition("::")[0]
+                assert owners.setdefault(path, k) == k
+            else:
+                assert k == conftest.shard_of(item.nodeid, total - dataset)
+    assert set(owners) == set(files)
+
+
+def test_certified_fixture_runs_alone_and_other_dataset_files_follow_the_table(
+    conftest,
+):
+    times = conftest.read_shard_durations(table="dataset_seconds")
+    certified = (
+        "policyengine_uk/tests/aggregate_impact/test_aggregate_impact_certified.py"
+    )
+    assert all(
+        (REPO_ROOT / path).is_file() and seconds > 0 for path, seconds in times.items()
+    )
+    placements = conftest.dataset_file_shards(3)
+    assert placements[certified] == 1
+    del times[certified]
+    expected = conftest.balanced_shards(times, 2)
+    assert placements == {certified: 1, **{path: k + 1 for path, k in expected.items()}}
+    assert conftest.item_shard(
+        _CollectedTest("renamed.py::test_data", True), 23, 3
+    ) in (22, 23)
+
+
+@pytest.mark.parametrize(
+    "shard, count, workers",
+    [(None, 3, 4), ((2, 5), 0, 4), ((2, 5), 5, 1), ((20, 23), 3, 1), ((21, 23), 3, 4)],
+)
+def test_reject_a_mismatched_dataset_split(conftest, shard, count, workers):
+    from types import SimpleNamespace
+
+    options = dict(shard=shard, dataset_shards=count, numprocesses=workers)
+    config = SimpleNamespace(
+        getoption=lambda name, default=None: options.get(name, default)
+    )
+    with pytest.raises(pytest.UsageError):
+        conftest.check_shard_workers(config)
+
+
 def test_the_workflow_gives_the_last_shard_one_worker():
     import yaml
 
@@ -320,10 +387,34 @@ def test_the_workflow_gives_the_last_shard_one_worker():
     shards = job["strategy"]["matrix"]["shard"]
     assert shards == list(range(1, len(shards) + 1))
     [step] = [step for step in job["steps"] if step.get("name") == "Run the tests"]
-    assert step["env"]["WORKERS"] == (
-        "${{ matrix.shard == strategy.job-total && 1 || 4 }}"
-    )
+    assert step["env"]["WORKERS"] == "${{ steps.workers.outputs.count }}"
     assert '-n "$WORKERS"' in step["run"]
+    assert '--dataset-shards "$DATASET_SHARDS"' in step["run"]
+    assert step["env"]["SHARD"] == "${{ matrix.shard }}/${{ strategy.job-total }}"
+    assert len(shards) - int(job["env"]["DATASET_SHARDS"]) == 20
+    assert int(job["env"]["DATASET_SHARDS"]) == 3
+
+
+def test_result_detects_a_missing_repeated_or_failed_dataset_case(conftest):
+    items = [
+        _CollectedTest(f"{path}::test_sample", True)
+        for path in conftest.read_shard_durations(table="dataset_seconds")
+    ]
+    items.append(_CollectedTest("new.py::test_plain", False))
+    collected = [item.nodeid for item in items]
+    logs = [[] for _ in range(23)]
+    for item in items:
+        k = conftest.item_shard(item, 23, 3)
+        logs[k - 1].append(checker.Record(item.nodeid, "passed"))
+
+    assert not checker.check(collected, logs).problems
+    for group in logs[-3:]:
+        case = group.pop()
+        assert checker.check(collected, logs).problems
+        group.append(checker.Record(case.nodeid, "failed"))
+        assert checker.check(collected, logs).problems
+        group[-1] = case
+        assert checker.check(collected, [*logs, [case]]).problems
 
 
 # Invariant 4: the collection listing.
