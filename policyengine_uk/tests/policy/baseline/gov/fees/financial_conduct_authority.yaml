@@ -290,3 +290,98 @@
     firm_fca_e2_variable_fee_paid: [2000]
   output:
     firm_fee_body__financial_conduct_authority: [3000]
+
+- name: Case 35, G.3 authorised payment institution, minimum fee plus the rate above £100,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fca_payment_institution_type: AUTHORISED_PAYMENT_INSTITUTION
+    firm_fca_payment_services_relevant_income: [1_000_000]
+  output:
+    # 628 + 0.309 x (1,000 - 100) thousand = 628 + 278.10 = 906.10.
+    firm_fca_payment_services_and_e_money_fees: [906.1]
+
+- name: Case 36, G.4 small payment institution, flat fee; relevant income is not used.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fca_payment_institution_type: SMALL_PAYMENT_INSTITUTION
+    firm_fca_payment_services_relevant_income: [1_000_000]
+  output:
+    firm_fca_payment_services_and_e_money_fees: [652]
+
+- name: Case 37, large electronic money issuer pays G.3 and G.10 (Part 1B).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fca_payment_institution_type: LARGE_ELECTRONIC_MONEY_ISSUER
+    firm_fca_payment_services_relevant_income: [500_000]
+    firm_fca_average_outstanding_electronic_money: [20_000_000]
+  output:
+    # G.3: 628 + 0.309 x 400 = 751.60. G.10: 2,063 + 43.40 x (20 - 5) = 2,714. Total 3,465.60.
+    firm_fca_payment_services_and_e_money_fees: [3465.6]
+
+- name: Case 38, small electronic money institution pays the G.4 and G.11 flat fees.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fca_payment_institution_type: SMALL_ELECTRONIC_MONEY_INSTITUTION
+    firm_fca_average_outstanding_electronic_money: [3_000_000]
+  output:
+    # 652 + 1,432 = 2,084, carried forward to 2027.
+    firm_fca_payment_services_and_e_money_fees: [2084]
+
+- name: Case 39, G.10 below its £5 million threshold pays the minimum fee only.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fca_payment_institution_type: LARGE_ELECTRONIC_MONEY_ISSUER
+    firm_fca_average_outstanding_electronic_money: [4_000_000]
+  output:
+    # G.3 minimum 628 (no relevant income) + G.10 minimum 2,063 = 2,691.
+    firm_fca_payment_services_and_e_money_fees: [2691]
+
+- name: Case 40, nothing before the 2026/27 fee year.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fca_payment_institution_type: SMALL_ELECTRONIC_MONEY_INSTITUTION
+  output:
+    firm_fca_payment_services_and_e_money_fees: [0]
+
+- name: Case 41, the variable row puts the G-block fees into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fca_payment_institution_type: SMALL_PAYMENT_INSTITUTION
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [652]
+
+- name: Case 42, a firm in no G block pays none.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fca_payment_services_relevant_income: [1_000_000]
+    firm_fca_average_outstanding_electronic_money: [20_000_000]
+  output:
+    firm_fca_payment_services_and_e_money_fees: [0]
+
+- name: Case 43, an e-money issuer whose only payment services are issuing its own e-money is not a fee-paying payment service provider, so it pays G.10 only.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fca_payment_institution_type: LARGE_ELECTRONIC_MONEY_ISSUER_ISSUANCE_ONLY
+    firm_fca_payment_services_relevant_income: [500_000]
+    firm_fca_average_outstanding_electronic_money: [20_000_000]
+  output:
+    # G.10: 2,063 + 43.40 x (20 - 5) = 2,714. No G.3, so relevant income is not used.
+    firm_fca_payment_services_and_e_money_fees: [2714]
+
+- name: Case 44, a small e-money institution that only issues its own e-money pays G.11 only.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fca_payment_institution_type: SMALL_ELECTRONIC_MONEY_INSTITUTION_ISSUANCE_ONLY
+  output:
+    firm_fca_payment_services_and_e_money_fees: [1432]

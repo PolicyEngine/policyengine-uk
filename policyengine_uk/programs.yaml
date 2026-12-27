@@ -773,7 +773,29 @@ programs:
     parameter_prefix: gov.dft.vehicle_excise_duty
     verified_start_year: 2023
     verified_end_year: 2027
-    notes: Firm-level duty on supplied numbers of vans at the standard light goods vehicle rate and at the reduced rate (£140). The 1 April 2027 rate is announced, not yet law. Business cars and heavy goods vehicle duty (including the £1 rate on goods vehicle licences taken out from 1 July 2026 to 30 June 2027) are not modelled. The HGV road user levy is the hgv_road_user_levy entry. The household-side measure, for cars, is the vehicle_excise_duty entry. Not in household_tax or gov_tax.
+    notes: Firm-level duty on supplied numbers of vans at the standard light goods vehicle rate and at the reduced rate (£140). The 1 April 2027 rate is announced, not yet law. Duty on business cars and on heavy goods vehicles is supplied by the firm, in the firm_car_vehicle_excise_duty and firm_hgv_vehicle_excise_duty entries. The HGV road user levy is the hgv_road_user_levy entry. The household-side measure, for cars, is the vehicle_excise_duty entry. Not in household_tax or gov_tax.
+
+  - id: firm_hgv_vehicle_excise_duty
+    name: Vehicle excise duty on heavy goods vehicles (firms, supplied)
+    full_name: Vehicle Excise Duty on heavy goods vehicles registered to firms, as supplied by the firm
+    category: Taxes
+    agency: DfT
+    status: partial
+    coverage: UK
+    variable: firm_hgv_vehicle_excise_duty
+    verified_start_year: 2016
+    notes: An amount supplied by the firm, not a computed rule. The duty the firm paid in the year on goods vehicles over 3,500 kg registered in its name (Vehicle Excise and Registration Act 1994 Sch 1 Part VIII), as paid, so licences taken out from 1 July 2026 to 30 June 2027 count at £1. No rate is coded, so no reform moves it; the tariff is to be built after 30 June 2027. In firm_tax and firm_only_tax. The HGV road user levy is the hgv_road_user_levy entry. Not in household_tax or gov_tax.
+
+  - id: firm_car_vehicle_excise_duty
+    name: Vehicle excise duty on business cars (firms, supplied)
+    full_name: Vehicle Excise Duty on cars registered to firms, as supplied by the firm
+    category: Taxes
+    agency: DfT
+    status: partial
+    coverage: UK
+    variable: firm_car_vehicle_excise_duty
+    verified_start_year: 2016
+    notes: An amount supplied by the firm, not a computed rule. The duty the firm paid in the year on cars registered in its name, first-year rates and the higher rates for expensive cars included; a leased car belongs to the lessor. A car registered to the firm goes here, never in household car data. No rate is coded, as the household car rates hold no 2027-28 values, so no reform moves it. In firm_tax only, not firm_only_tax. The household-side measure is the vehicle_excise_duty entry. Not in household_tax or gov_tax.
 
   - id: firm_gambling_duty
     name: Gambling duties (firms)

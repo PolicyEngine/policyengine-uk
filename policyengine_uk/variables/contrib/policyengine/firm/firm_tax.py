@@ -20,8 +20,9 @@ class firm_tax(Variable):
         "tax), carbon price support, the land transaction taxes on "
         "non-residential land and dwellings (Stamp Duty Land Tax, Land and "
         "Buildings Transaction Tax and Land Transaction Tax), the domestic and "
-        "multinational top-up taxes, vehicle excise duty on vans, the heavy "
-        "goods vehicle road user levy, stamp taxes on shares (the 0.5% charge "
+        "multinational top-up taxes, vehicle excise duty on vans, vehicle "
+        "excise duty on heavy goods vehicles and on cars as supplied by the "
+        "firm, the heavy goods vehicle road user levy, stamp taxes on shares (the 0.5% charge "
         "on purchases and the 1.5% charge on transfers into depositary receipt "
         "and clearance services), the annual tax on enveloped dwellings, air "
         "passenger duty and, from 2027-28, Scottish air departure tax, "
@@ -101,6 +102,8 @@ class firm_tax(Variable):
         "scottish_aggregates_tax",
         "firm_multinational_top_up_tax",
         "firm_vehicle_excise_duty",
+        "firm_hgv_vehicle_excise_duty",
+        "firm_car_vehicle_excise_duty",
         "firm_stamp_tax_on_shares",
         "firm_corporation_tax_other_charges",
         "firm_other_hmrc_charges",

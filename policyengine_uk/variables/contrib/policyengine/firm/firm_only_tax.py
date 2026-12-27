@@ -16,7 +16,8 @@ class firm_only_tax(Variable):
         "levy, landfill tax and the aggregates levy with their Scottish and "
         "Welsh counterparts, carbon price support, the land transaction taxes "
         "on non-residential land and dwellings, the domestic and multinational "
-        "top-up taxes, vehicle excise duty on vans, the heavy goods vehicle "
+        "top-up taxes, vehicle excise duty on vans, vehicle excise duty on "
+        "heavy goods vehicles as supplied by the firm, the heavy goods vehicle "
         "road user levy, stamp taxes on shares at 0.5% and 1.5%, the annual "
         "tax on enveloped dwellings, air passenger duty, Scottish air departure "
         "tax, diverted profits tax and the corporation tax charge on "
@@ -46,7 +47,10 @@ class firm_only_tax(Variable):
         "reason: household alcohol_duty, tobacco_duty and gambling_duty read "
         "the same rates on the same goods and bets. A small producer relief "
         "reform, or one to the casino bands of gaming duty, therefore reaches "
-        "no household. The statutory gambling levy and the horserace betting "
+        "no household. Vehicle excise duty on cars as supplied by the firm is "
+        "left out too: the car rates are household parameters that household "
+        "vehicle_excise_duty reads, and a supplied amount never differs "
+        "between baseline and reform. The statutory gambling levy and the horserace betting "
         "levy are not duties and no household rule reads their rates, so they "
         "are in, as is customs duty, which no household rule reads either. The "
         "Employment Allowance is left out too: firm_tax_change_total subtracts "
@@ -89,6 +93,7 @@ class firm_only_tax(Variable):
         "scottish_aggregates_tax",
         "firm_multinational_top_up_tax",
         "firm_vehicle_excise_duty",
+        "firm_hgv_vehicle_excise_duty",
         "firm_stamp_tax_on_shares",
         "firm_annual_tax_on_enveloped_dwellings",
         "firm_stamp_tax_on_shares_higher_rate",
