@@ -308,9 +308,12 @@ def test_parent_residual_income(entered, pay, children, sibling, pension):
 
 @pytest.mark.parametrize(
     "age,baby,loan",
-    [(24, False, 4993), (25, False, 6573), (26, False, 6573), (20, True, 6573)],
+    # A student caring for their baby qualifies for the independent home maximum.
+    [(24, False, 4993), (25, False, 6573), (26, False, 6573), (20, True, 10158)],
 )
-def test_independent_in_parents_unit_keeps_main(age, baby, loan):
+def test_student_parent_gets_home_support_and_age_alone_keeps_previous_rate(
+    age, baby, loan
+):
     members = both_parents()
     members["student"] = person(age, in_HE=True, is_parent=baby)
     if baby:

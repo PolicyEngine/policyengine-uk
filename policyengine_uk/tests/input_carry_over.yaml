@@ -175,6 +175,7 @@ carries:
     - main_residence_land_value
     - main_residence_land_value_supplied
     - main_residence_value
+    - maintenance_loan_self_supported
     - max_free_entitlement_hours_used
     - maximum_extended_childcare_hours_usage
     - meals_included_in_rent
