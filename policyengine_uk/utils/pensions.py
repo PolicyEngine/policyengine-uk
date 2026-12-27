@@ -69,6 +69,22 @@ def pension_contributions_relief_amount(
     return np.minimum(contributions, annual_limit) * under_age_limit
 
 
+def _pence(amount, *, deduction=False):
+    """Highest income or lowest deduction in pence held as this float32."""
+    held = np.asarray(amount, dtype=np.float32)
+    value = held.astype(np.float64)
+    nearest = np.rint(value * 100)
+    # The rounding interval ends halfway to the adjacent float. Check the
+    # endpoint itself because an exact tie can round to either neighbour.
+    direction = np.float32(-np.inf if deduction else np.inf)
+    adjacent = np.nextafter(held, direction).astype(np.float64)
+    edge = (value + adjacent) * 50
+    outer = np.ceil(edge) if deduction else np.floor(edge)
+    outside = (outer / 100).astype(np.float32) != held
+    outer += outside * (1 if deduction else -1)
+    return np.minimum(nearest, outer) if deduction else np.maximum(nearest, outer)
+
+
 def annual_allowance_net_income(person, period, parameters):
     """Model net income with the annual-allowance net-pay/loss ordering.
 
@@ -102,8 +118,20 @@ def annual_allowance_net_income(person, period, parameters):
     relievable_net_pay = pension_contributions_relief_amount(
         actual_net_pay, actual_earnings, 0, person("age", period), hmrc
     )
+
+    def after_investment_gifts(income):
+        # FA 2004 s.228ZA(4)-(5) start after Step 2. Limit the gift to
+        # income left after net pay and losses. Supplied ANI above already
+        # reflects it, and the callers handle pension relief separately.
+        available = np.maximum(0, income - relievable_net_pay)
+        gift = np.minimum(person("relievable_investment_gifts", period), available)
+        if not np.any(gift > 0):
+            return income - gift
+        exact = (_pence(income) - _pence(gift, deduction=True)) / 100
+        return np.where(gift > 0, exact, income - gift)
+
     if not np.any((relievable_net_pay > 0) & (person("trading_loss", period) > 0)):
-        return net_income
+        return after_investment_gifts(net_income)
 
     income_before_loss = np.maximum(
         0, person("net_income_before_trade_loss_relief", period)
@@ -151,7 +179,9 @@ def annual_allowance_net_income(person, period, parameters):
         + person("trade_loss_relief_against_general_income", period)
         - actual_loss_relief,
     )
-    return np.where(relievable_net_pay > 0, reconstructed, net_income)
+    return after_investment_gifts(
+        np.where(relievable_net_pay > 0, reconstructed, net_income)
+    )
 
 
 def annual_allowance_for_year(adjusted_income, threshold_income, allowance, year):

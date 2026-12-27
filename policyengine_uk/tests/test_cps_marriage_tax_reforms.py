@@ -1920,13 +1920,13 @@ def test_split_replaces_statutory_cut_in_supplied_baseline_aggregate():
 
 
 def test_full_transfer_restores_the_unpooled_tapered_cut_when_splitting():
-    """£124,000 ANI leaves £12,570 − £24,000 / 2 = £570 before election.
+    """£124,000 less the £2,000 gift leaves £122,000 adjusted net income.
 
-    The £1,260 cut leaves only the £2,000 investment gift in the donor's
-    aggregate. The split shares (£124,000 + £30,000 − £2,000) / 2 = £76,000.
-    Neither spouse has spare allowance at that income. The restored debit
-    is the source's £570 debit. Each gets £1,000 of Step 2 relief. The
-    allowances become £2,000 + £570 − £1,000 = £1,570 for the donor and
+    £12,570 − £22,000 / 2 = £1,570 before election. The £1,260 cut leaves
+    £310, so the aggregate is £2,000 + £310 = £2,310. Each share is
+    (£122,000 + £30,000) / 2 = £76,000. Restore the full £1,260 debit
+    and share the gift equally. Neither spouse has spare allowance.
+    Allowances become £2,000 + £1,570 − £1,000 = £2,570 for the donor and
     £12,570 + £1,000 = £13,570 for their spouse.
     """
     year = 2026
@@ -1946,13 +1946,37 @@ def test_full_transfer_restores_the_unpooled_tapered_cut_when_splitting():
         76_000,
         0,
     ]
-    assert aggregate.tolist() == [2_000, 12_570, 12_570]
-    assert restored_statutory_debit(simulation, year, aggregate).tolist() == [570, 0, 0]
+    assert aggregate.tolist() == [2_310, 12_570, 12_570]
+    assert restored_statutory_debit(simulation, year, aggregate).tolist() == [
+        1_260,
+        0,
+        0,
+    ]
     assert simulation.calculate("cps_pooled_allowances", year).tolist() == [
-        1_570,
+        2_570,
         13_570,
         12_570,
     ]
+
+
+def test_split_deducts_investment_gift_once_before_taper():
+    """Each gets (£200,000 + £40,000 − £20,000) / 2 before taper."""
+    year = 2026
+    simulation = Simulation(
+        situation=couple(
+            year,
+            200_000,
+            {"employment_income": 40_000, "charitable_investment_gifts": 20_000},
+        ),
+        reform=changes(NEUTRAL),
+    )
+    assert simulation.calculate("adjusted_net_income", year)[:2].tolist() == [
+        110_000,
+        110_000,
+    ]
+    assert simulation.calculate("personal_allowance", year)[1] == 7_570
+    # £37,700 at 20% and £64,730 at 40%.
+    assert simulation.calculate("income_tax", year)[1] == pytest.approx(33_432)
 
 
 def test_neutral_tax_tapers_the_own_allowance_on_the_pooled_income():
