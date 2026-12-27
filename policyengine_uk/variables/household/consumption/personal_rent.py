@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.contributed_rent import (
+    rent_multiplier,
+    rent_owed_as_recorded,
+)
 
 
 class personal_rent(Variable):
@@ -11,7 +15,9 @@ class personal_rent(Variable):
         "the household head for the household head's family, otherwise the "
         "family's head. Anything a person pays the householder as a boarder "
         "or lodger is their own. Where the household head's family is the "
-        "only one liable, the household head carries the whole rent."
+        "only one liable, the household head carries the whole rent. "
+        "The contributed change to rents is included, unless this rent is "
+        "supplied: a supplied amount is the rent before that change."
     )
     definition_period = YEAR
     unit = GBP
@@ -23,15 +29,4 @@ class personal_rent(Variable):
     )
 
     def formula(person, period, parameters):
-        rent = person.household("rent", period)
-        share = person.benunit("share_of_household_rent", period)
-        household_head = person("is_resolved_household_head", period)
-        head_family = person.benunit("benunit_contains_household_head", period)
-        holder = where(head_family, household_head, person("is_benunit_head", period))
-        # A licence or other permission to occupy is a rent payment (UC Regs
-        # 2013 Sch 1 para 2(b); HB Regs 2006 reg 12(1)): boarders and lodgers
-        # are liable for what they pay the householder.
-        paid_to_householder = add(
-            person, period, ["rent_paid_as_boarder", "rent_paid_as_lodger"]
-        )
-        return rent * share * holder + paid_to_householder
+        return rent_owed_as_recorded(person, period) * rent_multiplier(person, period)
