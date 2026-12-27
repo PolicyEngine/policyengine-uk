@@ -149,7 +149,11 @@ Supply one car for each person who keeps a car:
   A missing value uses the lowest band without establishing zero emissions.
 - `car_fuel_type`: `PETROL`, `DIESEL_RDE2`, `DIESEL_NON_RDE2`,
   `ALTERNATIVE_FUEL` (including hybrids and LPG), or `ELECTRIC` (including other
-  zero-emission cars).
+  zero-emission cars). Omission assumes an ordinary petrol car. This is a
+  modelling default. Petrol alone does not establish the rate. For example,
+  Schedule 1 paragraph 1C includes qualifying vehicles designed for a blend
+  of at least 85% bioethanol with unleaded petrol. Use `ALTERNATIVE_FUEL`
+  for qualifying vehicles.
 - `car_list_price`, the statutory price before discounts under Schedule 1
   paragraph 1GF. Include qualifying non-standard accessories fitted at first
   registration and use the notional price where required. A £40,000 petrol car
@@ -159,7 +163,11 @@ Supply one car for each person who keeps a car:
   certified figure for cars registered from March 2001. Enter true if the car
   never received an official figure. Schedule 1 paragraphs 1, 1A and 1GA then
   put both first licences and renewals on the general rate regardless of price.
-  For a certified zero, leave this false and enter zero in `car_co2_emissions`.
+  Also enter true and supply engine size if the approval certificate identifies
+  a motor caravan first registered in the UK or abroad on or after 12 March
+  2020. Schedule 1 paragraph 1GA(1A) and (2A) excludes it from the modern
+  schedule even if the certificate gives a figure. For other cars with a
+  certified zero, leave this false and enter zero in `car_co2_emissions`.
 - `car_engine_size`, in cc, for cars first registered before 1 March 2001
   and cars without a certified figure. In 2023/24 the general rate was £200
   through 1,549 cc and £325 above it.
@@ -170,6 +178,19 @@ Supply one car for each person who keeps a car:
   car is old enough. For 2023/24 this means before 1 January 1983. Enter true
   if it was built before the cutoff but registered on or after it.
   Enter this separately even if enhanced PIP mobility is recorded.
+- `car_ved_reduction` under [Schedule 1 paragraph 1ZA](https://www.legislation.gov.uk/ukpga/1994/22/schedule/1/paragraph/1ZA).
+  Enter `YES` to halve duty on the one eligible car used or kept for a
+  standard mobility PIP or Adult Disability Payment recipient. Registration
+  must be in their name or a permitted representative's name. Another car
+  with the specified disability relief can disqualify it. Enter `NO` for
+  full duty. Full exemptions still take priority.
+  If omitted (`UNKNOWN`), full duty applies unless anyone in the household
+  has standard mobility. For that household each unanswered car keeps the
+  previous calculation. This gives zero before 2024/25 and thereafter ignores
+  the new certificate, taxi, automatic historic and certified-zero rules and
+  uses the ordinary first band for non-RDE2 diesel at zero emissions.
+  The answer covers the whole year. Enter actual duty directly for changes
+  during the year.
 - `car_is_qualifying_taxi`, for a taxi meeting the [2019 regulations](https://www.legislation.gov.uk/uksi/2019/1071).
   The default is false. From April 2019 qualification removes only the higher
   rate. The ordinary charge remains.
@@ -184,7 +205,7 @@ The calculation assumes one twelve-month licence in each VED rate year
 registration. It charges the full first licence in the registration year and
 then the annual renewal; it does not spread that first licence across tax
 years. It excludes partial-year ownership, refunds, instalment surcharges,
-changes of tax class and the 50% disability reduction. A person with more than
+and changes of tax class. A person with more than
 one car can supply their combined `car_vehicle_excise_duty` directly.
 
 The schedules cover engine size before March 2001; CO2 bands from March 2001

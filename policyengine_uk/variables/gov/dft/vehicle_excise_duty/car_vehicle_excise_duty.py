@@ -23,6 +23,17 @@ class car_vehicle_excise_duty(Variable):
         emissions = where(electric, 0, max_(reported, 0))
         alternative = fuel == fuel_types.ALTERNATIVE_FUEL
 
+        # An award alone cannot identify the qualifying car. Preserve the
+        # previous calculation for unanswered cars in these households.
+        reduction = person("car_ved_reduction", period)
+        answers = reduction.possible_values
+        pip = person("pip_m_category", period)
+        adp = person("adp_mobility_category", period)
+        standard = (pip == pip.possible_values.STANDARD) | (
+            adp == adp.possible_values.STANDARD
+        )
+        previous = (reduction == answers.UNKNOWN) & person.household.any(standard)
+
         # One twelve-month licence per VED rate year (1 April to 31 March),
         # with uninterrupted annual renewals since first registration.
         year_start = np.datetime64(f"{period.start.year}-04-01")
@@ -36,7 +47,7 @@ class car_vehicle_excise_duty(Variable):
             + (registration_month < april)
         )
         # Schedule 1 paragraphs 1A and 1GA both require a certified figure.
-        certified = ~person("car_has_no_emissions_certificate", period)
+        certified = previous | ~person("car_has_no_emissions_certificate", period)
         modern = certified & (
             registration >= np.datetime64(date(*p.modern_registration_start))
         )
@@ -44,9 +55,10 @@ class car_vehicle_excise_duty(Variable):
             registration >= np.datetime64(date(*p.graduated_registration_start))
         )
         # The applicable CO2 figure exists only on the emissions schedules.
-        zero_emission = electric | (graduated & (reported == 0))
+        zero_emission = electric | (~previous & graduated & (reported == 0))
+        # The previous diesel table used the ordinary first band at zero.
         first_year_rate = where(
-            fuel == fuel_types.DIESEL_NON_RDE2,
+            (fuel == fuel_types.DIESEL_NON_RDE2) & ~(previous & (emissions == 0)),
             p.first_year_diesel_non_rde2.calc(emissions, right=True),
             p.first_year.calc(emissions, right=True),
         )
@@ -58,8 +70,10 @@ class car_vehicle_excise_duty(Variable):
             p.zero_emission_expensive_car_threshold,
             p.expensive_car_threshold,
         )
-        taxi_exemption = p.taxi_exemption_applies & person(
-            "car_is_qualifying_taxi", period
+        taxi_exemption = (
+            ~previous
+            & p.taxi_exemption_applies
+            & person("car_is_qualifying_taxi", period)
         )
         expensive = (
             (price > threshold)
@@ -120,7 +134,8 @@ class car_vehicle_excise_duty(Variable):
         # Registration proves construction by that date. A later registration
         # can still qualify through the explicit exemption input.
         cutoff = date(period.start.year - int(p.historic_vehicle_cutoff), 1, 1)
-        exempt = (registration < np.datetime64(cutoff)) | person(
-            "car_is_ved_exempt", period
+        exempt = person("car_is_ved_exempt", period) | where(
+            previous, period.start.year < 2024, registration < np.datetime64(cutoff)
         )
+        charge = where(reduction == answers.YES, charge / 2, charge)
         return where((registration < year_end) & ~exempt, charge, 0)
