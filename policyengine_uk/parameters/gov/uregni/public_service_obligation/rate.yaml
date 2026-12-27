@@ -8,10 +8,15 @@ description: The Utility Regulator approves this charge per megawatt hour of ele
 # applies the one rate to all electricity.
 # Read: 1 October 2024 to 30 September 2025, (0.682) p/kWh, a refund of
 # £49.355m; 1 October 2026 to 30 September 2027, 0.074 p/kWh, recovering
-# £5.399m. The schedules for 1 October 2023 to 30 September 2024 and
-# 1 October 2025 to 30 September 2026 were not read, so every year to 2026-27
-# lacks half its rate and is not modelled: the value 0 there means not
-# modelled, not a zero charge. 2027-28 is April to September 2027 at 0.074
+# £5.399m. The Utility Regulator approved a charge for 1 October 2025 to
+# 30 September 2026 on 1 September 2025, but its web page
+# (https://www.uregni.gov.uk/publications/nie-networks-public-service-obligation-pso-charges-1-october-2025-30-september-2026)
+# gives the rate only in an attached PDF that was not read; the schedule for
+# 1 October 2023 to 30 September 2024 was not read either. So every year to
+# 2026-27 lacks half its rate and is not modelled: the value 0 there means not
+# modelled, not a zero charge. With the 2025 rate, 2025-26 and 2026-27 can be
+# added as the average of the two rates of each year; 2025-26 will then be a
+# refund if the 2025 rate is also negative. 2027-28 is April to September 2027 at 0.074
 # p/kWh and October 2027 to March 2028 carried forward at 0.074 p/kWh (carried
 # forward, not a forecast), so 0.74 £/MWh; later years carry it forward.
 values:
