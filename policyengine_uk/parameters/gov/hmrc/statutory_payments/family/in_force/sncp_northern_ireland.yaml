@@ -1,0 +1,15 @@
+description: Whether statutory neonatal care pay is available for employees who work in Northern Ireland. When false, a firm in Northern Ireland pays none unless its neonatal weeks are for employees who work in Great Britain.
+values:
+  0000-01-01:
+    value: false
+    metadata:
+      reference:
+        - title: HMRC Statutory Payments Manual SPM167100 (statutory neonatal care pay is not yet available to employees gainfully employed in Northern Ireland)
+          href: https://www.gov.uk/hmrc-internal-manuals/statutory-payments-manual/spm167100
+metadata:
+  unit: bool
+  period: year
+  label: Statutory neonatal care pay available in Northern Ireland
+  reference:
+    - title: HMRC Statutory Payments Manual SPM167100 (statutory neonatal care pay is not yet available to employees gainfully employed in Northern Ireland)
+      href: https://www.gov.uk/hmrc-internal-manuals/statutory-payments-manual/spm167100

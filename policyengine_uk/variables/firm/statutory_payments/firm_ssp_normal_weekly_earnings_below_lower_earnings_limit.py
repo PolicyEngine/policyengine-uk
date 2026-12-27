@@ -8,7 +8,9 @@ class firm_ssp_normal_weekly_earnings_below_lower_earnings_limit(Variable):
     documentation = (
         "Average normal weekly earnings of the employees counted in "
         "firm_ssp_weeks_below_lower_earnings_limit, weighted by their "
-        "weeks. Negative values count as 0. Defaults to 0."
+        "weeks. "
+        "From 6 April 2026 they must be above 0 where the weeks are: the "
+        "formula raises an error otherwise. Defaults to 0."
     )
     definition_period = YEAR
     hidden_input = True

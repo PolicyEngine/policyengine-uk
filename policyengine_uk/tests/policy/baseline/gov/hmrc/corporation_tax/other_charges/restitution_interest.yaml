@@ -8,13 +8,14 @@
     # 45% x 1,000,000 = 450,000. A partnership is not liable: 0.
     firm_restitution_interest_tax: [450_000, 0]
 
-- name: Case 2, no charge in 2015-16, read before Part 8C took effect.
+- name: Case 2, interest settled from 21 October 2015 is charged in 2015-16.
   period: 2015
   absolute_error_margin: 0.01
   input:
-    firm_legal_form: [COMPANY]
-    firm_restitution_interest: [1_000_000]
+    firm_legal_form: [COMPANY, COMPANY]
+    # 1. Settled in December 2015, so within the charge.
+    # 2. Settled before 21 October 2015, so left out of the input.
+    firm_restitution_interest: [100_000, 0]
   output:
-    # The rate applies from 21 October 2015; the model reads the financial
-    # year's rate on 30 April, when it was nil.
-    firm_restitution_interest_tax: [0]
+    # 45% x 100,000 = 45,000.
+    firm_restitution_interest_tax: [45_000, 0]

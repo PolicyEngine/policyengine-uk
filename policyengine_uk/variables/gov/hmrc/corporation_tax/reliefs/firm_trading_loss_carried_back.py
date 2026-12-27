@@ -10,13 +10,16 @@ class firm_trading_loss_carried_back(Variable):
         "12 months (CTA 2010 s.37(3)(b)): the lower of the loss left after "
         "relief against the same year's other profits and the earlier "
         "year's profits still available (firm_carry_back_profits_available). "
-        "The loss is the negative part of firm_profits_before_losses, less "
+        "The loss is the negative part of firm_profits_before_losses, "
+        "leaving out a negative firm_non_trading_profits, less "
         "the loss surrendered as group relief (firm_trading_loss_surrendered) "
         "and the loss surrendered for an SME R&D payable credit "
         "(firm_rd_surrenderable_loss), which the model takes to come first. "
         "The model assumes every company that can carry a loss back does "
-        "so, ahead of any land remediation tax credit. A negative "
-        "firm_non_trading_profits counts as part of the loss. Not modelled: "
+        "so, ahead of any land remediation tax credit. Positive "
+        "firm_non_trading_profits absorb the loss first; a non-trading "
+        "deficit is not a loss in the trade, so it is left out. Not "
+        "modelled: the carry-back of a non-trading deficit, "
         "the extended 3-year carry-back for periods ending 1 April 2020 to "
         "31 March 2022 (Finance Act 2021), and terminal loss relief "
         "over 3 years on cessation (s.39)."
@@ -30,7 +33,8 @@ class firm_trading_loss_carried_back(Variable):
     )
 
     def formula(firm, period, parameters):
-        loss = max_(-firm("firm_profits_before_losses", period), 0)
+        non_trading_deficit = min_(firm("firm_non_trading_profits", period), 0)
+        loss = max_(non_trading_deficit - firm("firm_profits_before_losses", period), 0)
         surrendered = max_(firm("firm_trading_loss_surrendered", period), 0) + firm(
             "firm_rd_surrenderable_loss", period
         )
