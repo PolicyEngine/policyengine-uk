@@ -21,7 +21,8 @@ class firm_sap_paid(Variable):
         "The 39-week limit, the daily rate and rounding up to a penny are in "
         "the inputs, not the formula. The prescribed rate "
         "(family.prescribed_rate_other) is day-weighted over the fiscal year. "
-        "Negative inputs count as 0. The rules are Great "
+        "Negative weeks count as 0; weeks above 0 need earnings above 0, or "
+        "the formula raises an error. The rules are Great "
         "Britain's."
     )
     definition_period = YEAR

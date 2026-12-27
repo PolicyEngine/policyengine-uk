@@ -21,7 +21,9 @@ class firm_smp_paid(Variable):
         "The 39-week limit, the daily rate and rounding up to a penny are in "
         "the inputs, not the formula. The prescribed rate is day-weighted "
         "over the fiscal year from the date the maternity pay rate "
-        "changes. Negative inputs count as 0. The rules are Great "
+        "changes. "
+        "Negative weeks count as 0; weeks above 0 need earnings above 0, or "
+        "the formula raises an error. The rules are Great "
         "Britain's."
     )
     definition_period = YEAR
