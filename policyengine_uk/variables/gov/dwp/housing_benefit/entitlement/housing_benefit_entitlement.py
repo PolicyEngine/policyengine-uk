@@ -4,6 +4,7 @@ from policyengine_uk.utils.single_precision import (
     exact_pence,
     exact_weekly_pence,
 )
+from policyengine_uk.utils.social_rent import rent_after_size_criteria
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing_benefit_applicable_income import (
     hb_income_before_deductions,
     housing_benefit_applicable_income,
@@ -19,6 +20,48 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing
 from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_eligible_rent import (
     eligible_rent_pence,
 )
+from policyengine_uk.variables.household.income._householder_rent import (
+    direct_rent_weights,
+)
+from policyengine_uk.variables.household.income.pays_rent_to_householder import (
+    household_total_over_families,
+)
+
+
+def _income_reduces_award(excess):
+    """Whether any income above the applicable amount is left to taper."""
+    # Rounding to a millionth of a penny removes only 64-bit noise.
+    return np.round(excess, 6) > 0
+
+
+def _non_dependant_deduction_may_be_too_high(benunit, period, parameters):
+    """Whether the deductions may take off more than the law does."""
+    person = benunit.members
+    # The law deducts nothing for a non-dependant under 25 in the assessment
+    # phase of income-related ESA (SI 2006/213 reg 74(8)(a)). No input gives the
+    # phase.
+    p = parameters(period).gov.dwp.housing_benefit.non_dep_deduction
+    young = (
+        (person("household_benefits_individual_non_dep_deduction", period) > 0)
+        & (person("age", period) < p.income_related_benefit_age_limit)
+        & person("is_on_income_related_esa", period)
+    )
+    young = benunit.max(person.household.sum(young)) > 0
+    # Joint tenants share a deduction by their rents (reg 74(5)). Where unequal
+    # rents are entered for families, not for each person, the model shares it by
+    # the number of tenants, which is too much for one of them (#3642).
+    tenants = benunit.any(person("is_liable_for_household_rent", period))
+    rent = benunit("benunit_rent", period)
+    even = benunit("share_of_household_rent", period) * household_total_over_families(
+        benunit, rent, tenants
+    )
+    _, _, complete, _ = direct_rent_weights(benunit, period)
+    # A difference under £1 a year is rounding.
+    uneven = ~complete & (np.abs(rent - even) > 1)
+    uneven = household_total_over_families(benunit, uneven, tenants) > 0
+    return (young | (tenants & uneven)) & (
+        benunit("housing_benefit_non_dep_deductions", period) > 0
+    )
 
 
 def _payable_award(pence, minimum):
@@ -33,9 +76,16 @@ class housing_benefit_entitlement(Variable):
     label = "Housing Benefit entitlement"
     documentation = (
         "The appropriate maximum Housing Benefit (the eligible rent less "
-        "non-dependant deductions), less 65% of the excess of applicable "
-        "income over the applicable amount. Where the Local Housing Allowance "
-        "applies, the eligible rent is the maximum rent (LHA), which is the "
+        "non-dependant deductions), with social rent reduced for spare "
+        "bedrooms before deductions, less 65% of the excess of applicable "
+        "income over the applicable amount. Social rent is reduced only where "
+        "no income is left above the applicable amount: above it the model may "
+        "leave out a premium, component, child's amount or disregard, and the "
+        "reduction could then take the award further from the law. It also "
+        "stays unreduced where a deduction counts a non-dependant under 25 on "
+        "income-related ESA, or is shared by joint tenants whose families enter "
+        "unequal rents. Where the Local Housing Allowance applies, the "
+        "eligible rent is the maximum rent (LHA), which is the "
         "lower of the LHA rate and the rent, so the cap applies before the "
         "taper. When accommodation earnings disregards change within the "
         "fiscal year, calculate income floors, the Working Tax Credit "
@@ -63,6 +113,9 @@ class housing_benefit_entitlement(Variable):
     value_type = float
     unit = GBP
     reference = (
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/A13",
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/B13",
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/12BA",
         "https://www.legislation.gov.uk/ukpga/1992/4/section/130",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/12D",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/13D",
@@ -114,12 +167,29 @@ class housing_benefit_entitlement(Variable):
                 min_(rent, lha_rate),
             ),
         )
-        eligible_rent = where(benunit("LHA_eligible", period), lha_cap, rent_less_meals)
+        social = benunit.any(benunit.members("in_social_housing", period))
+        non_lha_rent = rent_after_size_criteria(
+            benunit, period, parameters, rent_less_meals, social, uc=False
+        )
+        lha_eligible = benunit("LHA_eligible", period)
+        eligible_rent = where(lha_eligible, lha_cap, non_lha_rent)
+        # A protected rent above the current rent counts either way.
+        rent_before_reduction = where(
+            lha_eligible, lha_cap, max_(non_lha_rent, rent_less_meals)
+        )
         # The appropriate maximum Housing Benefit is the eligible rent less
         # non-dependant deductions (SI 2006/213 reg 70, SI 2006/214 reg 50;
         # NI regs 68 and 48).
-        maximum_housing_benefit = eligible_rent - exact_weekly_pence(
+        deductions = exact_weekly_pence(
             benunit("housing_benefit_non_dep_deductions", period)
+        )
+        # Social rent is reduced only where income doesn't reduce the award.
+        # The award is then the reduced rent less deductions, the most that the
+        # law can give, whatever premium, component, child's amount or disregard
+        # the model leaves out (#2825, #3429, #3742): each only lowers income or
+        # raises the applicable amount. A deduction that is too high breaks this.
+        keeps_whole_rent = _non_dependant_deduction_may_be_too_high(
+            benunit, period, parameters
         )
         # 65% of the excess of income over the applicable amount is deducted
         # from the maximum (SSCBA 1992 s.130(3)(b), SI 2006/213 reg 71,
@@ -133,8 +203,13 @@ class housing_benefit_entitlement(Variable):
 
         def payable_award(assessed_income):
             excess = max_(0, assessed_income - applicable_amount)
+            rent = where(
+                keeps_whole_rent | _income_reduces_award(excess),
+                rent_before_reduction,
+                eligible_rent,
+            )
             return _payable_award(
-                maximum_housing_benefit - excess * hb.means_test.withdrawal_rate,
+                rent - deductions - excess * hb.means_test.withdrawal_rate,
                 hb.minimum_weekly_amount,
             )
 
