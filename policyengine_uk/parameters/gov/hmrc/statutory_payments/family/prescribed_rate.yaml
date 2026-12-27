@@ -1,8 +1,7 @@
-description: Prescribed weekly rate of the statutory family payments (maternity, adoption, paternity, shared parental, parental bereavement and neonatal care pay). Each pays the lower of this rate and the earnings-related rate, except the first six weeks of maternity and adoption pay, which pay the earnings-related rate alone.
-# One rate serves all six payments. Each value is keyed at the date the
-# statutory maternity pay rate changed, the first Sunday in April.
-# In 2026 the other five payments changed on Monday 6 April, one day after
-# maternity pay; the model gives them the maternity pay date.
+description: Prescribed weekly rate of statutory maternity pay. After the first six weeks, maternity pay is the lower of this rate and the earnings-related rate. The other family payments use prescribed_rate_other.
+# Each value is keyed at the date the statutory maternity pay rate changed,
+# the first Sunday in April. The other five payments have had the same
+# amounts, but in 2026 they changed a day later (prescribed_rate_other).
 # `fiscal_year_blend` day-weights the rate across each fiscal year (6 April to
 # 5 April). There is deliberately no 0000-01-01 key: the blend cannot parse
 # year 0 and would fall back to the 30 April value for every year.
@@ -11,6 +10,42 @@ description: Prescribed weekly rate of the statutory family payments (maternity,
 # had been made by 17 December 2026, and the page gives no start date. Keying
 # it at 6 April keeps it out of the 2026-27 blend.
 values:
+  2015-04-05:
+    value: 139.58
+    metadata:
+      reference:
+        - title: The Statutory Maternity Pay (General) Regulations 1986 (SI 1986/1960) reg 6, as at 6 April 2015 (SI 2015/30 art 4)
+          href: https://www.legislation.gov.uk/uksi/1986/1960/regulation/6/2015-04-06
+  2016-04-06:
+    value: 139.58
+    metadata:
+      reference:
+        - title: GOV.UK, Rates and thresholds for employers 2016 to 2017 (no change for 2016-17)
+          href: https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2016-to-2017
+  2017-04-02:
+    value: 140.98
+    metadata:
+      reference:
+        - title: The Statutory Maternity Pay (General) Regulations 1986 (SI 1986/1960) reg 6, as at 6 April 2017 (SI 2017/260 art 10)
+          href: https://www.legislation.gov.uk/uksi/1986/1960/regulation/6/2017-04-06
+        - title: GOV.UK, Rates and thresholds for employers 2017 to 2018
+          href: https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2017-to-2018
+  2018-04-01:
+    value: 145.18
+    metadata:
+      reference:
+        - title: The Statutory Maternity Pay (General) Regulations 1986 (SI 1986/1960) reg 6, as at 6 April 2018 (SI 2018/281 art 10)
+          href: https://www.legislation.gov.uk/uksi/1986/1960/regulation/6/2018-04-06
+        - title: GOV.UK, Rates and thresholds for employers 2018 to 2019
+          href: https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2018-to-2019
+  2019-04-07:
+    value: 148.68
+    metadata:
+      reference:
+        - title: The Statutory Maternity Pay (General) Regulations 1986 (SI 1986/1960) reg 6, as at 13 April 2019 (SI 2019/480 art 10)
+          href: https://www.legislation.gov.uk/uksi/1986/1960/regulation/6/2019-04-13
+        - title: GOV.UK, Rates and thresholds for employers 2019 to 2020
+          href: https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2019-to-2020
   2020-04-05:
     value: 151.20
     metadata:
@@ -51,7 +86,7 @@ values:
     value: 194.32
     metadata:
       reference:
-        - title: The Social Security Benefits Up-rating Order 2026 (SI 2026/148) art 9 (maternity pay from 5 April 2026) and art 10 (the other five payments from 6 April 2026)
+        - title: The Social Security Benefits Up-rating Order 2026 (SI 2026/148) arts 1(3)(e) and 9 (maternity pay from 5 April 2026)
           href: https://www.legislation.gov.uk/uksi/2026/148/made
   2027-04-06:
     value: 201.11
@@ -62,7 +97,7 @@ values:
 metadata:
   unit: currency-GBP
   period: week
-  label: Statutory family payments prescribed weekly rate
+  label: Statutory maternity pay prescribed weekly rate
   # After the last value, rises each 6 April with the same CPI growth as the
   # DWP rates (gov.benefit_uprating_cpi, the year to the September before).
   # The rise is dated 6 April, not 1 January, so the day-weighted year from
@@ -77,14 +112,6 @@ metadata:
   reference:
     - title: The Statutory Maternity Pay (General) Regulations 1986 (SI 1986/1960) reg 6
       href: https://www.legislation.gov.uk/uksi/1986/1960/regulation/6
-    - title: The Statutory Paternity Pay and Statutory Adoption Pay (Weekly Rates) Regulations 2002 (SI 2002/2818) regs 2 and 3
-      href: https://www.legislation.gov.uk/uksi/2002/2818/regulation/2
-    - title: The Statutory Shared Parental Pay (General) Regulations 2014 (SI 2014/3051) reg 40
-      href: https://www.legislation.gov.uk/uksi/2014/3051/regulation/40
-    - title: The Statutory Parental Bereavement Pay (General) Regulations 2020 (SI 2020/233) reg 20
-      href: https://www.legislation.gov.uk/uksi/2020/233/regulation/20
-    - title: The Statutory Neonatal Care Pay (General) Regulations 2025 (SI 2025/376) reg 25
-      href: https://www.legislation.gov.uk/uksi/2025/376/regulation/25
     - title: GOV.UK, Rates and thresholds for employers 2020 to 2021
       href: https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2020-to-2021
     - title: GOV.UK, Rates and thresholds for employers 2021 to 2022
