@@ -40,7 +40,8 @@ class firm_supplier_obligation_renewables_obligation(Variable):
         supplied = electricity_mwh(
             firm, period, "firm_electricity_supplied_to_customers_kwh"
         )
-        # The tolerance is larger than single-precision error in the megawatt
-        # hours and level, so an exact half always rounds up.
+        # The tolerance is larger than single-precision error for obligations
+        # up to about a thousand certificates, so an exact half rounds up
+        # there. Larger inputs are not held to half a certificate.
         certificates = np.floor((supplied * level).astype(np.float64) + 0.5 + 1e-4)
         return certificates * ro.buy_out_price
