@@ -8,6 +8,11 @@
 # policyengine_uk/tests/fixtures/firm_law_departures.yaml, run as expected failures.
 # Values for years after 2026-27 that rest on an announcement rather than
 # enacted law say so in their comments.
+#
+# The 50% main-rate first-year allowance (spending from 1 January 2027) and the 12%
+# main-rate writing-down allowance (from 1 April 2027) are Finance Bill 2026-27 (Bill 173,
+# as introduced) clauses 20 and 21, not yet enacted:
+# https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
 
 # AIA 1m = US 100k + UM 300k + leasing pre-1-Jan 600k (s.51A(5),(7)); FE 400k (s.45S); s.45U 40% x 500k = 200k; SR 50% x 600k = 300k; FEBC 20k and TDR cut to 30k (s.59A); pool 500k+900k-30k = 1,370,000 x 18% = 246,600; cf adds FYA balances (s.58(5)). https://www.legislation.gov.uk/ukpga/2001/2/section/58
 - name: Case A1
@@ -88,7 +93,7 @@
     firm_special_rate_pool_carried_forward: 478196.8
 
 # bf from A3. AIA share 0; s.45U 50% x 100k; balance joins pool next year (s.58(5)); SR 478,196.80 x 6%.
-- name: Case A4
+- name: "Case A4 (announced, not enacted)"
   period: 2028
   absolute_error_margin: 1
   input:
@@ -526,7 +531,7 @@
     firm_main_pool_carried_forward: 238000
 
 # See the verifier notes M1: AIA 250k (US 40k, UM 120k, NS 90k); FE 3.21m; SR 50% x 670k; s.45U 50% x 450k; FEBC 150k; pool (2,345,678 - 250,000) x 12%; SR 987,654 x 6%; SBA 13,500 + 120,000.
-- name: Case M1
+- name: "Case M1 (announced, not enacted)"
   period: 2028
   absolute_error_margin: 1
   input:

@@ -252,7 +252,8 @@
 # incidence.py (situation: documented 0) and incidence_ds.py (dataset-built: full check), output in incidence_ds.out.
 # Expected value set after a model run, not before: the case was written after the model's
 # 2027 rates had been seen, and the law value was then found in
-# Budget 2026 OOTLAR Annex A: SDIL from 1 April 2027 £2.25 / £3.01 per 10 litres.
+# Budget 2026 OOTLAR Annex A: SDIL from 1 April 2027 £2.25 / £3.01 per 10 litres; Finance
+# Bill 2026-27 (Bill 173, as introduced) clause 84, not yet enacted.
 # https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
 - name: "SDIL 2027 (0.301/0.225, Budget 2026 announcement) - S14 2m x 0.301 + 3m x 0.225 = 1,277,000; S15 exactly 1m = 0 (announced, not enacted)"
   period: 2027

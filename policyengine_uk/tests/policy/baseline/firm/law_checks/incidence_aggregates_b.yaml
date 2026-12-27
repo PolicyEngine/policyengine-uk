@@ -38,9 +38,10 @@
     firm_tax: [-917_505]       # 65,535 - 983,040
     firm_only_tax: [-950_385]  # 32,655 - 983,040
 
-- name: A2 end to end 2027 company
+- name: "A2 end to end 2027 company (announced, not enacted)"
   # CT 25% x 300,000 = 75,000 (CTA 2010 s.3; above upper limit). NI (4m - 100 x 5,000) x 15% - EA 10,500 = 514,500.
-  # Levy 0.5% x 4m - 15,000 = 5,000 (FA 2016 ss.99-101). PPT 20 x 236.56 (Budget 2026 Annex A).
+  # Levy 0.5% x 4m - 15,000 = 5,000 (FA 2016 ss.99-101). PPT 20 x 236.56 (Budget 2026 Annex A;
+  # Finance Bill 2026-27, as introduced, clause 95, not yet enacted).
   # Rates: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
   period: 2027
   absolute_error_margin: 1

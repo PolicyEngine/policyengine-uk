@@ -8,6 +8,15 @@
 # policyengine_uk/tests/fixtures/firm_law_departures.yaml, run as expected failures.
 # Values for years after 2026-27 that rest on an announcement rather than
 # enacted law say so in their comments.
+#
+# Bank surcharge at 6% from 1 January 2027 to 31 March 2028: Finance Bill 2026-27 (Bill
+# 173, as introduced) clause 7, not yet enacted; the Budget resolution of 28 October 2026
+# gives it provisional effect. An accounting period that crosses 1 January 2027 or 1 April
+# 2028 is split in two, with the profits divided by time unless that is unjust or
+# unreasonable, and the allowance by time (CTA 2010 ss.269DE(5), 269DJ(4)):
+# https://www.gov.uk/hmrc-internal-manuals/banking-manual/bkm409200
+# A model year is the accounting period from 1 April to 31 March, so 2026 has 275 days at
+# 3% and 90 at 6%, and 2027 is all at 6%.
 # Margins above 1 here are within four float32 steps of the largest value in the case (inputs near 10^8 have a step of 8 to 32).
 
 # Margin: 1 pound, or 1e-6 of the value where larger (the model stores single precision).
@@ -162,7 +171,7 @@
 
 # B14: 200m x (275 x 3% + 90 x 6%)/365 = 200m x 0.0373972603
 # Ref: CTA 2010 ss.269DA, 269DE-269DJ https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4 ; 6% from 1 Jan 2027 to 31 Mar 2028: Budget 2026 OOTLAR Annex A https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
-- name: B14
+- name: "B14 (announced, not enacted)"
   period: 2026
   absolute_error_margin: 7.48
   input:
@@ -173,7 +182,7 @@
 
 # B15: 125m x 0.0373972603
 # Ref: CTA 2010 ss.269DA, 269DE-269DJ https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4 ; 6% from 1 Jan 2027 to 31 Mar 2028: Budget 2026 OOTLAR Annex A https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
-- name: B15
+- name: "B15 (announced, not enacted)"
   period: 2026
   absolute_error_margin: 4.67
   input:
@@ -196,7 +205,7 @@
 
 # B17: 6% x 200m. firm_only_tax = CT 75m + 12m = 87,000,000
 # Ref: CTA 2010 ss.269DA, 269DE-269DJ https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4 ; 6% from 1 Jan 2027 to 31 Mar 2028: Budget 2026 OOTLAR Annex A https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
-- name: B17
+- name: "B17 (announced, not enacted)"
   period: 2027
   absolute_error_margin: 87.0
   input:
@@ -208,7 +217,7 @@
 
 # B18: 6% x 1,000
 # Ref: CTA 2010 ss.269DA, 269DE-269DJ https://www.legislation.gov.uk/ukpga/2010/4/part/7A/chapter/4 ; 6% from 1 Jan 2027 to 31 Mar 2028: Budget 2026 OOTLAR Annex A https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
-- name: B18
+- name: "B18 (announced, not enacted)"
   period: 2027
   absolute_error_margin: 1
   input:

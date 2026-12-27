@@ -680,7 +680,9 @@
     firm_minimum_wage_cost: 37100.0
 
 # NLW x 10000 h - 90000; 9.50/10.42/11.44/12.21/12.71/13.21
-- name: Case 41 2027 min wage
+# £13.21 from April 2027: Budget 2026, paragraph 6.128 (the amending S.I. is not yet made)
+# https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html
+- name: "Case 41 2027 min wage (announced, not enacted)"
   period: 2027
   absolute_error_margin: 1
   input:
@@ -787,7 +789,7 @@
     firm_class_1b_ni: 1050
 
 # cost 6000 x 13.21 - 75000; (154260-30000) x 15%; AE 116820 x 3%
-- name: Case R5 2027
+- name: "Case R5 2027 (announced, not enacted)"
   period: 2027
   absolute_error_margin: 1
   input:

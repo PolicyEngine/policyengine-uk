@@ -8,6 +8,15 @@
 # policyengine_uk/tests/fixtures/firm_law_departures.yaml, run as expected failures.
 # Values for years after 2026-27 that rest on an announcement rather than
 # enacted law say so in their comments.
+#
+# Sections that charge corporation tax and set its rates, all enacted:
+#   FY2022, FY2023  FA 2021 s.6 (19%, then 25%) https://www.legislation.gov.uk/ukpga/2021/26/section/6
+#                   FA 2021 s.7 (FY2023: 19% small profits rate, fraction 3/200) https://www.legislation.gov.uk/ukpga/2021/26/section/7
+#   FY2024          F(No.2)A 2023 ss.5, 6 https://www.legislation.gov.uk/ukpga/2023/30/section/5/enacted
+#   FY2025          F(No.2)A 2024 ss.12, 13 https://www.legislation.gov.uk/ukpga/2024/12/section/12/enacted
+#   FY2026          FA 2025 ss.13, 14 https://www.legislation.gov.uk/ukpga/2025/8/section/13/enacted
+#   FY2027          FA 2026 ss.11, 12 https://www.legislation.gov.uk/ukpga/2026/11/section/11/enacted
+# Each year from FY2024 has a 25% main rate, a 19% small profits rate and a 3/200 fraction.
 
 # ct_marginal_relief verifier B. Expected = law-based values (see the verifier notes).
 # Refs: CTA 2010 s.18A/18B/18D/18L/18N https://www.legislation.gov.uk/ukpga/2010/4/part/3A ; s.269ZD/269ZF https://www.legislation.gov.uk/ukpga/2010/4/part/7ZA ;

@@ -299,6 +299,8 @@
 
 # 2027: 10 employees at 25,000 (250,000) -> 187,600; 5,628
 # Ref: Pensions Act 2008 s.13(1) https://www.legislation.gov.uk/ukpga/2008/30/section/13 , s.20(1)(b) https://www.legislation.gov.uk/ukpga/2008/30/section/20 , s.3(1)(c); band 6,240-50,270, trigger 10,000 (TPR thresholds page; DWP review for 2027 to 2028)
+# The 2027-28 band and trigger are the amounts already in ss.3 and 13: DWP's s.14 review of 3
+# November 2026 leaves them unchanged https://www.gov.uk/government/publications/review-of-the-automatic-enrolment-earnings-trigger-and-qualifying-earnings-band-for-2027-to-2028
 - name: "A6 ten employees at 25,000 -> 187,600 (2027-28 band per DWP review)"
   period: 2027
   absolute_error_margin: 0.5
@@ -426,7 +428,7 @@
 # Ref: NLW rates https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023 (and later years' pages) ; April 2027: https://www.gov.uk/government/publications/minimum-wage-rates-for-2027
 # £13.21 from April 2027: Budget 2026, paragraph 6.128 (announced 28 October 2026; the amending
 # S.I. is not yet made) https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html
-- name: "M6 NLW 13.21 x 1,820 - 22,000 = 2,042.20 (April 2027 rate, accepted Oct 2026)"
+- name: "M6 NLW 13.21 x 1,820 - 22,000 = 2,042.20 (April 2027 rate, accepted Oct 2026) (announced, not enacted)"
   period: 2027
   absolute_error_margin: 0.5
   input:

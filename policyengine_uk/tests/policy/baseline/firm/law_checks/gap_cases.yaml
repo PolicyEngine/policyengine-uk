@@ -39,7 +39,10 @@
 # V2a: a company's new main-rate spend of 300,000 is first-year qualifying expenditure
 # under CAA 2001 s.45S (company within the charge to corporation tax, from 1 April 2023,
 # unused and not second-hand). The 200,000 of plant for leasing is barred by general
-# exclusion 6 in s.46(2). Left outside full expensing: 200,000.
+# exclusion 6 in s.46(2); the case assumes it is not background plant for a building let
+# under an excluded lease, which s.46(4A) lets in. Left outside full expensing: 200,000.
+# s.45S has no end date: FA 2024 s.1 took out "but before 1 April 2026".
+# https://www.legislation.gov.uk/ukpga/2024/3/section/1/enacted
 # https://www.legislation.gov.uk/ukpga/2001/2/section/45S
 # https://www.legislation.gov.uk/ukpga/2001/2/section/46
 - name: G-V2a company, only plant for leasing is left outside full expensing
@@ -74,6 +77,9 @@
 # 40% for periods beginning before 1 April 2024: Finance Act 2024 Sch 1 para 21(4), as
 # substituted by Finance Act 2025 s.30
 # https://www.legislation.gov.uk/ukpga/2024/3/schedule/1/paragraph/21
+# 30% for periods beginning on or after 1 April 2024: Finance Act 2024 Sch 1 para 16 and
+# SI 2024/286 reg 2 https://www.legislation.gov.uk/uksi/2024/286/made
+# The model year is an accounting period from 1 April to 31 March.
 # V3a: 400,000 / 1,000,000 = 40%, at least 40%: met.
 - name: G-V3a intensity 40% in 2023-24, met
   period: 2023
