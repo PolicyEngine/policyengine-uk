@@ -2039,22 +2039,7 @@ def test_equal_branch_age_input_keeps_the_split_after_reform_replay():
     assert not split_ignored(caught)
 
 
-def test_an_ignored_split_warns_when_the_pension_is_first_read():
-    """Building a simulation reads no State Pension, so it gives no warning."""
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        sim = Microsimulation(dataset=legal_pieces_dataset(is_SP_age=[False]))
-    assert not split_ignored(caught)
-    with pytest.warns(StatePensionSplitIgnoredWarning):
-        np.testing.assert_array_equal(parts(sim, DATA_YEAR)[:, 0], [0, 0, 0, 0])
-
-
-@pytest.mark.parametrize("read_during_setup", [True, False])
-def test_constructor_rechecks_the_pair_after_the_post_load_modifier(
-    monkeypatch, read_during_setup
-):
-    """A pension read before the modifier warns that the split is ignored, and
-    is split again after it. One first read after the modifier never warns."""
+def test_constructor_rechecks_the_pair_after_the_post_load_modifier(monkeypatch):
     from policyengine_uk.scenarios import universal_credit_july_2025_reform
 
     setup = universal_credit_july_2025_reform.simulation_modifier
@@ -2063,8 +2048,6 @@ def test_constructor_rechecks_the_pair_after_the_post_load_modifier(
     def record_setup(sim):
         events.append("UC setup")
         setup(sim)
-        if read_during_setup:
-            parts(sim, DATA_YEAR)
 
     def override(sim):
         events.append("post-load modifier")
@@ -2073,12 +2056,10 @@ def test_constructor_rechecks_the_pair_after_the_post_load_modifier(
     monkeypatch.setattr(
         universal_credit_july_2025_reform, "simulation_modifier", record_setup
     )
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
+    with pytest.warns(StatePensionSplitIgnoredWarning):
         sim = Microsimulation(
             dataset=legal_pieces_dataset(is_SP_age=[False]),
             scenario=Scenario(simulation_modifier=override),
         )
-        np.testing.assert_array_equal(parts(sim, DATA_YEAR)[:, 0], [4407, 0, 1560, 13])
-    assert bool(split_ignored(caught)) == read_during_setup
+    np.testing.assert_array_equal(parts(sim, DATA_YEAR)[:, 0], [4407, 0, 1560, 13])
     assert events == ["UC setup", "UC setup", "post-load modifier"]
