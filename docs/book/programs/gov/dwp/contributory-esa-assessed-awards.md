@@ -74,8 +74,11 @@ When disability payments stop in hospital, the model keeps the report for
 the support group and, before 2017, for every group. Housing Benefit lacks
 the support component and enhanced disability premium that would replace
 the disability premium for a support-group patient. Scotland's Council Tax
-Reduction includes one support component for a calculated support award
-on Universal Credit when there is no disability premium.
+Reduction includes one support component when either or both members
+of a Universal Credit claim have a calculated support award. For those
+weeks the enhanced disability premium applies once and the ordinary
+disability premium drops out (SSI 2021/249 Schedule 1 paragraphs 12, 14,
+18, 20 and 22).
 
 A positive calculated or reported payment excludes an otherwise qualifying
 young person for the year from Child Benefit and the child amounts of

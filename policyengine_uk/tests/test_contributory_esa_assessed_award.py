@@ -902,3 +902,42 @@ def test_scottish_uc_tenant_keeps_full_reduction(year):
     assert sim.calculate("council_tax_reduction", year).tolist() == pytest.approx(
         [1500, 1500], abs=0.01
     )
+
+
+@pytest.mark.parametrize(
+    "support_weeks, work_weeks, uc, weekly, reduction",
+    [
+        ((52,), 0, True, 92.05 + 48.50 + 21.20, 1500),
+        ((52, 0), 0, True, 144.65 + 48.50 + 30.25, 1500),
+        ((0, 52), 0, True, 144.65 + 48.50 + 30.25, 1500),
+        # Both awards count as income, but only one component is due.
+        ((52, 52), 0, True, 144.65 + 48.50 + 30.25, 1500 - 0.2 * 57.70 * 52),
+        ((0,), 52, True, 92.05 + 43.20, 1500),
+        ((52,), 0, False, 92.05 + 43.20, None),
+    ],
+)
+def test_scottish_support_component_replaces_disability_premium(
+    support_weeks, work_weeks, uc, weekly, reduction
+):
+    # SSI 2021/249 Schedule 1 paragraphs 12(8), 14, 18, 20 and 22.
+    family = [
+        claimant(
+            support=weeks,
+            work_related=work_weeks,
+            is_disabled_for_benefits=True,
+            council_tax_benefit_reported=100,
+        )
+        for weeks in support_weeks
+    ]
+    sim = simulate(
+        2025,
+        [("SCOTLAND", [family])],
+        family_inputs={"would_claim_uc": uc},
+        home_inputs={**COUNCIL_TENANT, "council_tax": 1500, "savings": 0},
+    )
+    if reduction is not None:
+        assert sim.calculate("council_tax_reduction", 2025)[0] == pytest.approx(
+            reduction, abs=0.01
+        )
+    amount = sim.calculate("council_tax_reduction_working_age_applicable_amount", 2025)
+    assert amount[0] == pytest.approx(52 * weekly, abs=0.01)

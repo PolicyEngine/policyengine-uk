@@ -3,6 +3,7 @@ from policyengine_uk.utils.assessed_esa_award import assessed_award_weeks
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
     working_age_adult_premium_conditions,
     working_age_applicant_or_partner,
+    working_age_couple,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
@@ -24,7 +25,8 @@ class council_tax_reduction_working_age_applicable_amount(Variable):
         "allowance, the amounts for children, and the adult disability, "
         "severe disability, enhanced disability and carer premiums at each "
         "country's own amounts. Scotland includes one support component for "
-        "a calculated support award on Universal Credit without a disability premium."
+        "a calculated support award on Universal Credit. During support weeks "
+        "the enhanced disability premium applies instead of the disability premium."
     )
     definition_period = YEAR
     unit = GBP
@@ -50,8 +52,8 @@ class council_tax_reduction_working_age_applicable_amount(Variable):
                 "council_tax_reduction_working_age_adult_premiums",
             ],
         )
-        # SSI 2021/249 Sch 1 paras 18, 20, 22 and 24. A couple gets one
-        # component and cannot combine it with the disability premium.
+        # SSI 2021/249 Sch 1 paras 12(8), 14, 18, 20, 22 and 24. Either
+        # partner can qualify a UC couple for one support component.
         scotland = is_scotland_scheme(benunit.household("country", period))
         if (scotland & has_universal_credit).any() and parameters(
             period
@@ -62,13 +64,23 @@ class council_tax_reduction_working_age_applicable_amount(Variable):
                 weeks = benunit.max(
                     support * working_age_applicant_or_partner(person, period)
                 )
-                disability, *_ = working_age_adult_premium_conditions(
+                disability, enhanced, *_ = working_age_adult_premium_conditions(
                     benunit, period, parameters
                 )
+                couple = working_age_couple(benunit, period)
+                p = parameters(period).gov
+                premiums = p.local_authorities.scotland.council_tax_reduction.working_age.adult_premiums
+                ordinary = premiums.disability_premium
+                extra = premiums.enhanced_disability_premium
+                # Adjust only the support weeks. Keep an existing enhanced
+                # premium, and any severe disability or carer premiums.
+                weekly_change = (
+                    p.dwp.ESA.contrib.support_component
+                    - disability * where(couple, ordinary.couple, ordinary.single)
+                    + ~enhanced * where(couple, extra.couple, extra.single)
+                )
                 own_amount = own_amount + (
-                    (scotland & has_universal_credit & ~disability)
-                    * weeks
-                    * parameters(period).gov.dwp.ESA.contrib.support_component
+                    (scotland & has_universal_credit) * weeks * weekly_change
                 )
         return where(
             universal_credit_route,
