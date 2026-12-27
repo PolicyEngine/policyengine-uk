@@ -390,11 +390,14 @@ def test_overnight_care_room_counts_for_both_claims_in_2015():
             "would_claim_housing_benefit": {2015: name != "nondep"},
             "would_claim_uc": {2015: False},
         }
-    # Four adults and one care room. Leave the existing deduction split (#3642).
-    deduction = 14.55 * 52 / 3
+    # Reg 74(5) splits £14.55 a week between the joint tenants: £3.64 for tenant
+    # A, with a quarter of the rent, and £7.28 for tenant B, with half.
+    for name, deduction in (("family", 189.28), ("other", 378.56), ("nondep", 0)):
+        data["benunits"][name]["housing_benefit_non_dep_deductions"] = {2015: deduction}
+    # Four adults and one care room.
     assert Simulation(situation=data).calculate(
         "housing_benefit", 2015
-    ) == pytest.approx([3_900 - deduction, 7_800 - deduction, 0], abs=0.01)
+    ) == pytest.approx([3_710.72, 7_421.44, 0], abs=0.01)
 
 
 @pytest.mark.parametrize("couple", [True, False])
@@ -413,3 +416,452 @@ def test_one_care_room_for_couple_or_sole_liable_adult_in_2016(couple):
     assert Simulation(situation=data).calculate(HB, 2016)[0] == pytest.approx(
         9_600 * 0.86, abs=0.01
     )
+
+
+def test_protected_rent_counts_only_for_its_own_year():
+    data = home(2)
+    data["benunits"]["family"]["housing_benefit_protected_social_rent"] = {
+        2026: 12_000,
+        2028: 9_000,
+    }
+    expected = {2026: 12_000, 2027: 8_256, 2028: 9_000, 2029: 8_256}
+    for years in (list(expected), list(expected)[::-1]):
+        sim = Simulation(situation=data)
+        for year in years:
+            assert sim.calculate(HB, year)[0] == expected[year]
+
+
+def tapered_home(person, year=2024, rooms=2, rent=8_000, children=0, **family):
+    """A Housing Benefit claim by one adult of 45 in a council home."""
+    data = home(rooms, year, age=45)
+    data["households"]["home"]["rent"] = {year: rent}
+    data["people"]["tenant"].update(
+        {k: {year: v} for k, v in {"housing_benefit_reported": 1, **person}.items()}
+    )
+    unit = data["benunits"]["family"]
+    del unit["housing_benefit_applicable_income"]
+    unit["would_claim_uc"] = {year: False}
+    unit.update({k: {year: v} for k, v in family.items()})
+    for i in range(children):
+        data["people"][f"child{i}"] = {"age": {year: 8}}
+        unit["members"].append(f"child{i}")
+        data["households"]["home"]["members"].append(f"child{i}")
+    return data
+
+
+def housing_benefit(data, year=2024):
+    return Simulation(situation=data).calculate(HB, year)[0]
+
+
+CHILD = dict(rooms=3, children=1)
+WORK = dict(employment_income=12_000, hours_worked=20 * 52)
+CREDITS = dict(
+    employment_income=6_000,
+    hours_worked=16 * 52,
+    child_tax_credit_reported=1,
+    working_tax_credit_reported=1,
+)
+ESA = dict(esa_contrib_reported=7_186.40)
+PIP = dict(employment_income=10_000, hours_worked=10 * 52, pip_m_category="STANDARD")
+
+
+@pytest.mark.parametrize(
+    "person, facts, amount",
+    [
+        # The applicable amount is £90.50 x 52 = £4,706 in each home.
+        # Pay of £12,000 less £42.10 a week leaves £9,810.80. The rent less
+        # 65% of £5,104.80. By law, with £83.24 for the child, £6,375.39.
+        (WORK, CHILD, 4_681.88),
+        (CREDITS, CHILD, 2_774.13),
+        # £6,000 - 65% x £2,480.40. By law, £5,160.
+        (ESA, dict(rent=6_000), 4_387.74),
+        # £8,000 - 65% x (£10,000 - £260 - £4,706). By law, £5,551.40.
+        (PIP, {}, 4_727.90),
+    ],
+    ids=["child", "child and tax credits", "ESA support component", "PIP"],
+)
+def test_rent_unreduced_above_an_applicable_amount_that_is_too_low(
+    person, facts, amount
+):
+    assert housing_benefit(tapered_home(person, **facts)) == pytest.approx(
+        amount, abs=0.01
+    )
+
+
+@pytest.mark.parametrize(
+    "income, amount",
+    [
+        (4_705, 6_880),
+        (4_706, 6_880),
+        (4_707, 8_000 - 0.65),
+    ],
+)
+@pytest.mark.parametrize(
+    "person, facts",
+    [
+        ({}, CHILD),
+        ({"esa_includes_support_component": True}, {}),
+        ({"pip_m_category": "STANDARD"}, {}),
+        ({"dla_m_category": "LOWER"}, {}),
+        ({"is_blind": True}, {}),
+    ],
+    ids=["child", "ESA support component", "PIP", "DLA", "blind"],
+)
+def test_reduction_applies_up_to_the_applicable_amount(person, facts, income, amount):
+    data = tapered_home(person, housing_benefit_applicable_income=income, **facts)
+    assert housing_benefit(data) == pytest.approx(amount, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "person, facts, amount",
+    [
+        # £8,000 x 86% = £6,880, less 65% of £5,104.80: no child.
+        ({}, dict(housing_benefit_applicable_income=9_810.80), 3_561.88),
+        # £6,000 x 86% = £5,160, less 65% of £2,480.40: no ESA.
+        (
+            {},
+            dict(rent=6_000, housing_benefit_applicable_income=7_186.40),
+            3_547.74,
+        ),
+        # With the indicator, the £42.50 premium raises the applicable amount to
+        # £6,916 and the earnings disregard to £1,040: £6,880 - 65% x £2,044.
+        ({**PIP, "is_disabled_for_benefits": True}, {}, 5_551.40),
+        # The council's own applicable amount, with £83.24 for the child:
+        # £6,880 - 65% x (£9,810.80 - £9,034.48).
+        (
+            WORK,
+            {**CHILD, "housing_benefit_applicable_amount": 9_034.48},
+            6_375.39,
+        ),
+    ],
+    ids=["no child", "no ESA", "disability indicator", "entered applicable amount"],
+)
+def test_reduction_applies_above_a_complete_applicable_amount(person, facts, amount):
+    assert housing_benefit(tapered_home(person, **facts)) == pytest.approx(
+        amount, abs=0.01
+    )
+
+
+@pytest.mark.parametrize("year, amount", [(2015, 5_018.11), (2018, 4_178.11)])
+def test_work_related_activity_component(year, amount):
+    # £102.15 a week against an allowance of £73.10. Until April 2017 the law
+    # added £29.05 (by law £5,160). Now £6,000 x 86% less 65% of £1,510.60.
+    data = tapered_home(
+        dict(esa_contrib_reported=5_311.80, esa_includes_support_component=False),
+        year,
+        rent=6_000,
+    )
+    assert housing_benefit(data, year) == pytest.approx(amount, abs=0.01)
+
+
+def test_one_partners_indicator_already_gives_the_couple_their_premium():
+    data = tapered_home(
+        {"is_disabled_for_benefits": True, "is_claimant_or_partner": True},
+        housing_benefit_applicable_income=12_000,
+    )
+    data["people"]["partner"] = {
+        "age": {2024: 45},
+        "is_claimant_or_partner": {2024: True},
+        "pip_m_category": {2024: "STANDARD"},
+    }
+    data["benunits"]["family"]["members"].append("partner")
+    data["households"]["home"]["members"].append("partner")
+    # £6,880 less 65% of £12,000 - (£142.25 + £60.60) x 52 = £1,451.80.
+    assert housing_benefit(data) == pytest.approx(5_936.33, abs=0.01)
+
+
+WORK_RELATED = dict(esa_contrib_reported=4_706, esa_includes_support_component=False)
+CARER = dict(
+    carers_allowance_reported=4_258.80, employment_income=6_000, hours_worked=520
+)
+
+
+@pytest.mark.parametrize(
+    "person, facts, year, kept, entry, law",
+    [
+        # £71.70 a week leaves £977.60 of the £4,706 ESA over. The law allows
+        # £90.50, the whole ESA (Sch 3 paras 1(1)(a) and 1A).
+        (
+            {**WORK_RELATED, "age": 23},
+            {},
+            2024,
+            7_364.56,
+            dict(housing_benefit_has_main_phase_esa=True),
+            6_880,
+        ),
+        # £4,706 + £5,200 - £260 is £4,940 over. The law disregards permitted
+        # work up to £183.50 a week (Sch 4 para 10A).
+        (
+            {**WORK_RELATED, "employment_income": 5_200, "hours_worked": 416},
+            {},
+            2024,
+            4_789,
+            dict(housing_benefit_permitted_work_disregard=5_200),
+            6_880,
+        ),
+        # The same paragraph for credits without ESA. £9,000 - £260 is £4,034
+        # over £4,706.
+        (
+            dict(employment_income=9_000, hours_worked=720),
+            dict(housing_benefit_claimant_has_limited_capability_for_work=True),
+            2024,
+            5_377.90,
+            dict(housing_benefit_permitted_work_disregard=9_000),
+            6_880,
+        ),
+        # And for Severe Disablement Allowance. The £42.50 premium brings a £20
+        # disregard: £5,881.20 + £5,200 - £1,040 is £3,125.20 over £6,916.
+        (
+            dict(
+                sda_reported=5_881.20,
+                employment_income=5_200,
+                hours_worked=416,
+                is_disabled_for_benefits=True,
+            ),
+            {},
+            2024,
+            5_968.62,
+            dict(housing_benefit_permitted_work_disregard=5_200),
+            6_880,
+        ),
+        # Carer's Allowance of £4,258.80 + £6,000 - £260 is £2,921.60 over
+        # £7,077.20. The law disregards £1,040 (Sch 4 para 5): £5,160 - 65% of
+        # £2,141.60.
+        (
+            CARER,
+            dict(rent=6_000),
+            2024,
+            4_100.96,
+            dict(housing_benefit_special_earnings_disregard_eligible=True),
+            3_767.96,
+        ),
+        # An entered income has the £1,040 off already.
+        (
+            CARER,
+            dict(rent=6_000),
+            2024,
+            4_100.96,
+            dict(housing_benefit_applicable_income=9_218.80),
+            3_767.96,
+        ),
+    ],
+    ids=[
+        "under 25",
+        "ESA and pay",
+        "credits and pay",
+        "SDA and pay",
+        "carer",
+        "entered income",
+    ],
+)
+def test_rent_unreduced_until_the_missing_fact_is_entered(
+    person, facts, year, kept, entry, law
+):
+    """Main gives the kept amount. The reduction alone would give £1,120 or
+    £840 less, which is further from the law."""
+    for entered, amount in (({}, kept), (entry, law)):
+        data = tapered_home(person, year, **facts, **entered)
+        assert housing_benefit(data, year) == pytest.approx(amount, abs=0.01)
+
+
+def test_credits_only_couple_in_2016():
+    data = tapered_home(
+        {"is_claimant_or_partner": True},
+        2016,
+        housing_benefit_claimant_has_limited_capability_for_work=True,
+    )
+    data["people"]["partner"] = {
+        "age": {2016: 45},
+        "is_claimant_or_partner": {2016: True},
+        "employment_income": {2016: 9_000},
+        "hours_worked": {2016: 1_000},
+    }
+    family = data["benunits"]["family"]
+    family["members"].append("partner")
+    data["households"]["home"]["members"].append("partner")
+    # As on main: £9,000 less £112.80 National Insurance and £520 is £2,395
+    # over £114.85 x 52 = £5,972.20.
+    assert housing_benefit(data, 2016) == pytest.approx(6_443.25, abs=0.01)
+    # By law the work-related activity component adds £1,510.60 (Sch 3 paras
+    # 21(2) and 23) and the disregard is £1,040 (Sch 4 para 3(2)):
+    # £6,880 - 65% x £364.40.
+    family["housing_benefit_applicable_amount"] = {2016: 7_482.80}
+    family["housing_benefit_special_earnings_disregard_eligible"] = {2016: True}
+    assert housing_benefit(data, 2016) == pytest.approx(6_643.14, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "year, esa, amount",
+    [
+        # £71.70 + £42.50 a week is more than the law's £90.50, so the reduction
+        # applies: £6,880 - 65% x (£6,706 - £5,938.40). By law £5,580.
+        (2024, 4_706, 6_381.06),
+        # £57.90 + £32.25 is less than £73.10 + £29.05, so the rent stays whole:
+        # £8,000 - 65% x (£7,311.80 - £4,687.80). By law £5,580.
+        (2016, 5_311.80, 6_294.40),
+    ],
+)
+def test_under_25_on_work_related_esa_with_a_premium_the_law_rules_out(
+    year, esa, amount
+):
+    data = tapered_home(
+        {
+            **WORK_RELATED,
+            "age": 23,
+            "esa_contrib_reported": esa,
+            "private_pension_income": 2_000,
+            "is_disabled_for_benefits": True,
+        },
+        year,
+    )
+    assert housing_benefit(data, year) == pytest.approx(amount, abs=0.01)
+
+
+def test_component_does_not_go_with_the_premium():
+    data = tapered_home(
+        {
+            "is_claimant_or_partner": True,
+            "esa_contrib_reported": 5_311.80,
+            "esa_includes_support_component": False,
+            "is_disabled_for_benefits": True,
+        },
+        2015,
+        housing_benefit_applicable_income=10_361.60,
+    )
+    data["people"]["partner"] = {
+        "age": {2015: 45},
+        "is_claimant_or_partner": {2015: True},
+    }
+    data["benunits"]["family"]["members"].append("partner")
+    data["households"]["home"]["members"].append("partner")
+    # The partner without ESA can claim, so the couple has the premium and no
+    # component (Sch 3 para 22(1)): £6,880 - 65% x (£10,361.60 - £8,361.60).
+    assert housing_benefit(data, 2015) == pytest.approx(5_580, abs=0.01)
+
+
+def test_lone_parent_carer_already_has_the_larger_disregard():
+    # £4,258.80 + £7,000 + £3,000, less £337.76 Income Tax and £1,300, is
+    # £12,621.04. That is £1,215.36 over the entered (£90.50 + £45.60 +
+    # £83.24) x 52 = £11,405.68: £5,160 - 65% x £1,215.36.
+    data = tapered_home(
+        {**CARER, "employment_income": 7_000, "private_pension_income": 3_000},
+        rent=6_000,
+        **CHILD,
+        housing_benefit_applicable_amount=11_405.68,
+    )
+    assert housing_benefit(data) == pytest.approx(4_370.02, abs=0.01)
+
+
+def test_applicable_amount_entered_for_one_home_of_two():
+    person = dict(employment_income=10_000, hours_worked=900)
+    data = tapered_home(person, housing_benefit_applicable_amount=4_706)
+    second = tapered_home(person)
+    for group, items in second.items():
+        for name, facts in items.items():
+            if "members" in facts:
+                facts["members"] = ["second tenant"]
+            data[group][f"second {name}"] = facts
+    # £6,880 - 65% x (£9,740 - £4,706) for the first. The second's omitted
+    # amount becomes 0 (#3350): £8,000 - 65% x £9,740, as on main.
+    amounts = Simulation(situation=data).calculate(HB, 2024)
+    np.testing.assert_allclose(amounts, [3_607.90, 1_669], atol=0.01)
+    # With its amount entered too, it gets what the law gives.
+    data["benunits"]["second family"]["housing_benefit_applicable_amount"] = {
+        2024: 4_706
+    }
+    amounts = Simulation(situation=data).calculate(HB, 2024)
+    np.testing.assert_allclose(amounts, [3_607.90, 3_607.90], atol=0.01)
+
+
+def universal_credit(person, year=2024, rent=8_000, rooms=2, other=None):
+    """The award of an adult of 45 in a council home, with one other member."""
+    data = home(rooms, year, age=45)
+    data["households"]["home"]["rent"] = {year: rent}
+    unit = data["benunits"]["family"]
+    del unit["housing_benefit_applicable_income"]
+    unit["would_claim_uc"] = {year: True}
+    data["people"]["tenant"].update({k: {year: v} for k, v in person.items()})
+    if other:
+        data["people"]["other"] = {k: {year: v} for k, v in other.items()}
+        unit["members"].append("other")
+        data["households"]["home"]["members"].append("other")
+    return Simulation(situation=data).calculate("universal_credit", year)[0]
+
+
+@pytest.mark.parametrize(
+    "person, year, kept, entry, law",
+    [
+        # £4,721.40 + £8,000 - £7,186.40. By law £6,880 rent and £4,994.28
+        # for limited capability for work-related activity.
+        (ESA, 2024, 5_535, "uc_limited_capability_for_WRA", 9_409.28),
+        # £3,813.84 + £8,000 - £5,311.80. By law £6,880 rent and £1,513.32 for
+        # limited capability for work, an element that ended in April 2017.
+        (
+            {**WORK_RELATED, "esa_contrib_reported": 5_311.80},
+            2016,
+            6_502.04,
+            "uc_limited_capability_for_work",
+            6_895.36,
+        ),
+        # £4,721.40 + £8,000 - £4,706 - 55% of £5,200. By law £6,880 rent and
+        # a work allowance of £4,848: 55% of £352.
+        (
+            {**WORK_RELATED, "employment_income": 5_200, "hours_worked": 416},
+            2024,
+            5_155.40,
+            "uc_limited_capability_for_work",
+            6_701.80,
+        ),
+    ],
+    ids=["support group", "work-related group in 2016", "work-related group and pay"],
+)
+def test_uc_rent_unreduced_until_limited_capability_is_entered(
+    person, year, kept, entry, law
+):
+    """Main gives the kept amount, and the reduction alone £1,120 less."""
+    assert universal_credit(person, year) == pytest.approx(kept, abs=0.01)
+    entered = {**person, entry: True}
+    assert universal_credit(entered, year) == pytest.approx(law, abs=0.01)
+
+
+def test_uc_rent_reduced_without_a_missing_amount():
+    # Work-related ESA without pay brings nothing more since April 2017:
+    # £4,721.40 + £6,880 - £4,706.
+    assert universal_credit(WORK_RELATED) == pytest.approx(6_895.40, abs=0.01)
+    # One element for the couple, through the partner:
+    # £7,411.20 + £6,880 + £4,994.28 - £7,186.40.
+    partner = {
+        "age": 45,
+        "is_claimant_or_partner": True,
+        "uc_limited_capability_for_WRA": True,
+    }
+    couple = {**ESA, "is_claimant_or_partner": True}
+    assert universal_credit(couple, other=partner) == pytest.approx(12_099.08, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "child, kept, law",
+    [
+        ({"age": 8, "dla_sc_category": "MIDDLE"}, 18_346.08, 18_979.56),
+        # A first child born before 6 April 2017 brings £575.28 more.
+        (
+            {
+                "age": 16,
+                "is_qualifying_young_person_for_universal_credit": True,
+                "pip_m_category": "STANDARD",
+            },
+            18_921.36,
+            19_554.84,
+        ),
+    ],
+    ids=["DLA", "PIP"],
+)
+def test_uc_rent_unreduced_until_a_child_has_the_addition(child, kept, law):
+    """Main gives the kept amount, and the reduction alone £1,344 less. By law
+    the rent is £8,256 and the disabled child brings £1,977.48."""
+    facts = dict(year=2026, rent=9_600, rooms=3)
+    amount = universal_credit({}, other=child, **facts)
+    assert amount == pytest.approx(kept, abs=0.01)
+    child = {**child, "is_disabled_for_benefits": True}
+    amount = universal_credit({}, other=child, **facts)
+    assert amount == pytest.approx(law, abs=0.01)
