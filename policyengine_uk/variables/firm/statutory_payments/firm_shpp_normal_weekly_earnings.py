@@ -7,8 +7,9 @@ class firm_shpp_normal_weekly_earnings(Variable):
     label = "Firm average normal weekly earnings of employees paid statutory shared parental pay"
     documentation = (
         "Average normal weekly earnings of the employees paid statutory "
-        "shared parental pay, weighted by their weeks. Negative values "
-        "count as 0. Defaults to 0."
+        "shared parental pay, weighted by their weeks. "
+        "Must be above 0 where the weeks are: the formula raises an error "
+        "otherwise. Defaults to 0."
     )
     definition_period = YEAR
     hidden_input = True

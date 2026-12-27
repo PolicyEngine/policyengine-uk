@@ -17,11 +17,10 @@ class firm_shpp_paid(Variable):
         "is on the same side of the break (£215.91 a week in 2026-27), "
         "and overstates pay where earnings straddle it. The limits on "
         "weeks, the daily rate and rounding up to a penny are in the "
-        "inputs, not the formula. The prescribed rate is day-weighted over "
-        "the fiscal year from the date the maternity pay rate changes; in "
-        "2026 this payment changed one day later. Negative inputs count as "
-        "0. The rules are Great Britain's; years before 2020-21 are not "
-        "verified."
+        "inputs, not the formula. The prescribed rate "
+        "(family.prescribed_rate_other) is day-weighted over the fiscal year. "
+        "Negative weeks count as 0; weeks above 0 need earnings above 0, or "
+        "the formula raises an error. The rules are Great Britain's."
     )
     definition_period = YEAR
     unit = GBP
@@ -48,6 +47,7 @@ class firm_shpp_paid(Variable):
         )
         pay = lower_rate_pay(
             family,
+            family.prescribed_rate_other,
             weeks,
             earnings,
         )
