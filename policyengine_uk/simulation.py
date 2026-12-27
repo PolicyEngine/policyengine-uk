@@ -38,6 +38,7 @@ from policyengine_uk.utils.uc_reclaim import (
 )
 from policyengine_uk.utils.parameters import (
     check_parameter_not_removed,
+    check_reform_names_no_removed_parameter,
     uk_fiscal_year_period,
 )
 
@@ -51,6 +52,12 @@ from policyengine_uk.data.entity_contract import (
     check_entity_tables,
     identifier_positions,
     whole_identifiers,
+)
+from policyengine_uk.utils.entered_fractions import (
+    lost_fractions,
+    mark_entry,
+    move_marks,
+    record_entered_fractions,
 )
 from policyengine_uk.utils.entity_ids import ENTITY_ID_VARIABLES, check_entity_ids
 from policyengine_uk.utils.scenario import ConstructionReformState, Scenario
@@ -113,6 +120,8 @@ from policyengine_uk.utils.measurement_branches import (
     retained_input_variables,
 )
 from policyengine_uk.utils.subsample import subsample_simulation
+from policyengine_uk.utils.uk_totals import PREFIX as UK_TOTAL_PREFIX
+from policyengine_uk.utils.uk_totals import uk_total_columns
 from policyengine_uk.utils.supplied_inputs import (
     SUPPLIED_INPUT_VARIABLES,
     _visible_branch_names,
@@ -692,6 +701,7 @@ class Simulation(CoreSimulation):
 
     def apply_reform(self, reform: dict | tuple | Type[Reform]) -> None:
         """Apply a runtime reform while keeping generated CGT assumptions coherent."""
+        check_reform_names_no_removed_parameter(reform)
         # Reforms that set inputs (disable_simulated_benefits, adjust_budgets)
         # reach the simulation through its tax-benefit system's link. A clone
         # or branch may share its parent's system, so link the system to this
@@ -980,9 +990,12 @@ class Simulation(CoreSimulation):
                 if external or refresh_split
                 else nullcontext(stored)
             )
+            # _record_input marks each slot this stores.
+            self._entry_lost_fractions = lost_fractions(value)
             with recording as stored:
                 super().set_input(variable_name, period, value)
         finally:
+            self._entry_lost_fractions = None
             forget_replaced_model_values(self, variable_name, records)
             if stored and refresh_split:
                 # The split inspects stores without calling their formulas.
@@ -1154,12 +1167,37 @@ class Simulation(CoreSimulation):
         stored = self.get_holder(variable.name).get_array(source, self.branch_name)
         return stored * self._index_growth(index_name, source, period)
 
+    def _uk_total_without_weights(self, variable, period):
+        # A UK total's own index grows it with population, as Core grows the
+        # household weights. Data with no weights count each household as one
+        # in every year, so there the total grows like the column it sums. A
+        # situation's household is not the whole UK: its total grows with the
+        # UK's population, whether or not the household has a weight. A reform's
+        # own variable can share the prefix and keeps its own index.
+        if not built_from_data(self) or variable.name not in uk_total_columns():
+            return None
+        # Weights set later for this year or an earlier one change the result.
+        self._record_derived("household_weight")
+        if self._latest_source("household_weight", period) is not None:
+            return None
+        self._record_derived(variable.name)
+        source = self._latest_source(variable.name, period)
+        if source is None:
+            return None
+        column = self.tax_benefit_system.variables[
+            variable.name.removeprefix(UK_TOTAL_PREFIX)
+        ]
+        stored = self.get_holder(variable.name).get_array(source, self.branch_name)
+        return stored * self._index_growth(column.uprating, source, period)
+
     def _run_formula(self, variable, population, period):
         if variable.name in STORED_HOUSEHOLD_TOTALS:
             stored = self._stored_household_total(variable, period)
             if stored is not None:
                 return stored
         result = super()._run_formula(variable, population, period)
+        if result is None and variable.name.startswith(UK_TOTAL_PREFIX):
+            return self._uk_total_without_weights(variable, period)
         if (
             result is not None
             or variable.name != SAVINGS_INTEREST
@@ -1199,6 +1237,13 @@ class Simulation(CoreSimulation):
     def _record_input(
         self, variable: str, branch: str, period: Period, origin: Optional[dict]
     ) -> None:
+        mark_entry(
+            self,
+            variable,
+            branch,
+            period,
+            self.__dict__.get("_entry_lost_fractions"),
+        )
         if variable in (FLAT_SHARE, ADDON_WEEKLY_BASE):
             # An accepted array write supplies every row, even for an
             # unchanged zero. Clones share the old mapping until a write.
@@ -1754,6 +1799,7 @@ class Simulation(CoreSimulation):
         builder.default_period = self.default_input_period
         builder.build_from_dict(self.tax_benefit_system, situation, self)
         record_split_omissions(self.persons, situation, builder)
+        record_entered_fractions(self, situation, builder)
         self.has_axes = builder.has_axes
         self._capture_cgt_supplied_inputs()
 
@@ -2262,6 +2308,7 @@ class Simulation(CoreSimulation):
         never reads arrays sized for the old population."""
         self.built_from_dataset = built_from_dataset
         self.__dict__.pop("_state_pension_split_decisions", None)
+        self.__dict__.pop("_entered_fractions", None)
         if getattr(self, "_fast_cache", None) is not None:
             self._fast_cache = {}
         if getattr(self, "_user_input_keys", None) is not None:
@@ -2484,7 +2531,9 @@ class Simulation(CoreSimulation):
             variable_donor not in CGT_DATASET_INPUTS
             or variable_target not in CGT_INPUTS
         ):
+            marks = self.__dict__.get("_entered_fractions")
             self._move_default_values(variable_donor, variable_target)
+            move_marks(self, marks, variable_donor, variable_target)
             return
 
         for simulation in list(self.branches.values()) + [self]:

@@ -4,7 +4,9 @@ metadata:
   economy: false
   period: week
   label: Housing benefit (lha) income disregard (couple)
-  reference: https://www.iser.essex.ac.uk/files/projects/UKMOD/EUROMOD_country_report.pdf#page=33
+  reference:
+    - title: The Housing Benefit Regulations 2006, Schedule 4 paragraph 7
+      href: https://www.legislation.gov.uk/uksi/2006/213/schedule/4/paragraph/7
   unit: currency-GBP
 values:
   2015-04-01: 10.0

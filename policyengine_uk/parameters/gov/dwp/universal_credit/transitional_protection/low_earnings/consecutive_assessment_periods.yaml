@@ -1,0 +1,12 @@
+description: Consecutive assessment periods of earnings below the threshold after which Universal Credit transitional protection ends.
+values:
+  2019-07-24: 3
+metadata:
+  label: Low earnings assessment periods that end Universal Credit transitional protection
+  period: month
+  unit: month
+  reference:
+    - title: The Universal Credit (Transitional Provisions) Regulations 2014, regulation 56(2)
+      href: https://www.legislation.gov.uk/uksi/2014/1230/regulation/56
+    - title: The Universal Credit (Transitional Provisions) Regulations (Northern Ireland) 2016, regulation 57(2)
+      href: https://www.legislation.gov.uk/nisr/2016/226/regulation/57
