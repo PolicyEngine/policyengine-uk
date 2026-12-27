@@ -1,0 +1,13 @@
+description: Whether the tax on a close company's loans and benefits to participators is charged at the dividend upper rate of income tax, instead of the fixed rate.
+values:
+  2015-04-01: false
+  2016-04-06: true
+metadata:
+  unit: bool
+  period: year
+  label: Tax on loans and benefits to participators follows the dividend upper rate
+  reference:
+    - title: Finance Act 2016 s. 50 (loans, advances and benefits made on or after 6 April 2016)
+      href: https://www.legislation.gov.uk/ukpga/2016/24/section/50/enacted
+    - title: HMRC, Company Taxation Manual, CTM61505
+      href: https://www.gov.uk/hmrc-internal-manuals/company-taxation-manual/ctm61505

@@ -5,6 +5,7 @@ from policyengine_uk.utils.firm_employer_ni import (
     primary_threshold,
     prior_year_secondary_class_1,
 )
+from policyengine_uk.utils.statutory_payments import previous_year_has_parameters
 
 
 class firm_prior_year_class_1_contributions(Variable):
@@ -45,8 +46,11 @@ class firm_prior_year_class_1_contributions(Variable):
         "can be two years back; the model uses the previous tax year for "
         "every payment. Supply the contributions, or "
         "firm_is_small_employer_for_statutory_pay, where they are known. "
-        "The previous year's parameters must exist: 2016 is the first year "
-        "this can be calculated."
+        "The estimate needs the previous year's parameters, which start in "
+        "2015, so 2016 is the first year it is made. In 2015 it is 0 where "
+        "not supplied, and "
+        "firm_is_small_employer_for_statutory_pay does not count that 0 as "
+        "evidence that the firm is small."
     )
     definition_period = YEAR
     unit = GBP
@@ -66,6 +70,8 @@ class firm_prior_year_class_1_contributions(Variable):
     ]
 
     def formula(firm, period, parameters):
+        if not previous_year_has_parameters(period):
+            return np.zeros(firm.count)
         rules = parameters(period.last_year)
         secondary = prior_year_secondary_class_1(firm, period, parameters)
         paybill = firm("firm_paybill", period) + minimum_wage_cost(firm, period, rules)

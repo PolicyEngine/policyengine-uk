@@ -1,21 +1,34 @@
-"""Group relief and carried-forward losses set against a firm's total profits."""
+"""Donations, group relief and carried-forward losses set against total profits."""
 
 import numpy as np
 from policyengine_core.model_api import max_, min_, where
 
 
+def donations_relief(firm, period, profits):
+    """Qualifying charitable donations deducted from ``profits``.
+
+    They come before both kinds of group relief and cannot create a loss (CTA
+    2010 s.189(2)-(3)).
+    """
+    donations = max_(firm("firm_charitable_donations", period), 0)
+    return min_(donations, max_(profits, 0))
+
+
 def reliefs_against_total_profits(firm, period, parameters, profits):
     """Part 5 group relief, carried-forward losses and Part 5A group relief.
 
-    They are set against ``profits`` in that order (CTA 2010 s.137(4)-(5)).
-    The function reads only inputs and parameters, so ``profits`` can be
-    taken before the Patent Box deduction without a cycle. Returns the three
-    amounts.
+    They are set against ``profits`` less qualifying charitable donations, in
+    that order (CTA 2010 s.137(4)-(5)). Donations are relievable against total
+    profits, so they reduce the profits the loss restriction is measured on
+    (s.269ZF(3) step 2 and s.269ZFA). The function reads only inputs and
+    parameters, so ``profits`` can be taken before the Patent Box deduction
+    without a cycle. Returns the three amounts.
     """
     p = parameters(period).gov.hmrc.corporation_tax.losses
     claimed = max_(firm("firm_group_relief_claimed", period), 0)
-    group_relief = min_(claimed, max_(profits, 0))
-    after_group_relief = max_(profits - group_relief, 0)
+    after_donations = max_(profits - donations_relief(firm, period, profits), 0)
+    group_relief = min_(claimed, after_donations)
+    after_group_relief = max_(after_donations - group_relief, 0)
     allowance = p.deductions_allowance * firm("firm_deductions_allowance_share", period)
     relevant_maximum = allowance + p.restriction_rate * max_(
         after_group_relief - allowance, 0

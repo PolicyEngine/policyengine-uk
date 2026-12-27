@@ -1,0 +1,58 @@
+# Freeport and investment zone ("special tax site") capital spending through to
+# corporation tax. Only the firm's facts are inputs; the allowances, taxable
+# profit and marginal relief are computed. In each case the first firm's
+# spending is in a site and the second makes the same spending outside one.
+# Assumed, as the site inputs require: the conditions of CAA 2001 s.45O and
+# s.270BNA are met, and the structures are in use all year.
+# Each firm has one associated company, which uses the whole annual investment
+# allowance and halves the corporation tax limits to 25,000 and 125,000 (CTA
+# 2010 s.18D).
+- name: Freeport plant and structures cut a main rate company's corporation tax
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY]
+    firm_n_associated_companies: [1, 1]
+    firm_aia_share: [0, 0]
+    firm_taxable_trading_profit: [2_000_000, 2_000_000]
+    firm_capex_special_rate_new: [1_000_000, 1_000_000]
+    firm_capex_structures: [2_000_000, 2_000_000]
+    firm_special_tax_site: [ENGLAND_FREEPORT, NONE]
+    firm_special_tax_site_special_rate_share: [1, 0]
+    firm_sba_special_tax_site_share: [1, 0]
+  output:
+    # Site: plant 1,000,000 x 100% (s.52(3)) = 1,000,000; structures
+    #   2,000,000 x 10% (s.270AA(5)(a)) = 200,000; allowances 1,200,000.
+    #   Taxable 2,000,000 - 1,200,000 = 800,000; tax at 25% = 200,000.
+    # Outside: plant 1,000,000 x 50% = 500,000; structures 2,000,000 x 3%
+    #   (s.270AA(5)(b)) = 60,000; allowances 560,000.
+    #   Taxable 2,000,000 - 560,000 = 1,440,000; tax at 25% = 360,000.
+    # The site saves 640,000 x 25% = 160,000.
+    firm_capital_allowances: [1_200_000, 560_000]
+    firm_taxable_profit: [800_000, 1_440_000]
+    firm_marginal_relief: [0, 0]
+    corporation_tax: [200_000, 360_000]
+
+- name: Investment zone spending takes a company into marginal relief
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY]
+    firm_n_associated_companies: [1, 1]
+    firm_aia_share: [0, 0]
+    firm_taxable_trading_profit: [250_000, 250_000]
+    firm_capex_special_rate_new: [100_000, 100_000]
+    firm_capex_structures: [500_000, 500_000]
+    firm_special_tax_site: [ENGLAND_INVESTMENT_ZONE, NONE]
+    firm_special_tax_site_special_rate_share: [1, 0]
+    firm_sba_special_tax_site_share: [1, 0]
+  output:
+    # Site: 100,000 x 100% + 500,000 x 10% = 150,000; taxable 100,000.
+    #   25% x 100,000 = 25,000; relief 3/200 x (125,000 - 100,000) = 375
+    #   (CTA 2010 s.18B); tax 24,625.
+    # Outside: 100,000 x 50% + 500,000 x 3% = 65,000; taxable 185,000, above
+    #   the upper limit: 25% x 185,000 = 46,250.
+    firm_capital_allowances: [150_000, 65_000]
+    firm_taxable_profit: [100_000, 185_000]
+    firm_marginal_relief: [375, 0]
+    corporation_tax: [24_625, 46_250]

@@ -17,8 +17,7 @@ class firm_policyholders_rate_tax(Variable):
         "rate parameter, which equals the basic rate of 20% before 2027-28. "
         "For 2027-28 Finance Act 2026 section 5 sets the savings basic rate "
         "at 22%; the parameter holds 24%, which adds the further 2 points "
-        "announced at Budget 2026 and not yet enacted. The share is outside "
-        "the "
+        "of Budget 2026 (announced, not yet law). The share is outside the "
         "supplied profits, and outside augmented profits for the small "
         "profits rate (section 102(5))."
     )

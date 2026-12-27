@@ -1,12 +1,17 @@
 description: The Secretary of State applies the energy-intensive industries exemption to the Renewables Obligation in Great Britain under the Renewables Obligation program.
 # Renewables Obligation Order 2015 art. 7(5)(a)(i) takes EII excluded electricity
-# out of relevant electricity for obligation periods from 1 April 2019. The
-# 2017-18 and 2018-19 revisions applied for part of those periods only; the
-# model starts the Renewables Obligation in 2019-20. Northern Ireland has no
-# exemption.
+# out of relevant electricity for obligation periods from 1 April 2019, and art.
+# 7(5)(a)(ii) for the months of 2018-19 to which a revised level applies. That
+# was the whole period: art. 13B(8)(a) applies a revised level throughout
+# 2018-19 if it was published by 31 December 2017, and it was published on 18
+# December 2017, for an exemption from 1 April 2018. The Scottish order has the
+# same rule (art. 12B(7)(a)), and Ofgem gives one 2018-19 level for Great
+# Britain. The order that made the exemption came into force on 15 December
+# 2017, after the last day for revising the 2017-18 level (art. 13B(3)(a)), so
+# there is none in 2017-18 or before. Northern Ireland has no exemption.
 values:
   0000-01-01: false
-  2019-04-01: true
+  2018-04-01: true
 metadata:
   unit: bool
   period: year
@@ -14,5 +19,11 @@ metadata:
   reference:
     - title: Renewables Obligation Order 2015 art. 7
       href: https://www.legislation.gov.uk/uksi/2015/1947/article/7
+    - title: Renewables Obligation Order 2015 art. 13B
+      href: https://www.legislation.gov.uk/uksi/2015/1947/article/13B
+    - title: BEIS, Renewables Obligation level calculations 2018/19
+      href: https://www.gov.uk/government/publications/renewables-obligation-level-calculations-201819
+    - title: Renewables Obligation (Scotland) Order 2009 art. 12B
+      href: https://www.legislation.gov.uk/ssi/2009/140/article/12B
     - title: Renewables Obligation (Scotland) Order 2009 art. 2 (relevant electricity)
       href: https://www.legislation.gov.uk/ssi/2009/140/article/2
