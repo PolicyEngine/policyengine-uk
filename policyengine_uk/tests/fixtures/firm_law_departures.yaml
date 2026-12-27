@@ -24,8 +24,8 @@
 #     in law_checks/;
 #   - D07 and D11, recast in employee-years and in law_checks/freeports_a;
 #   - N19's NI output, which agrees and is also in law_checks/freeports_a;
-#   - 20 Scottish and Welsh rates cases that pass with the fixes in #3080,
-#     which this PR is not stacked on.
+#   - 20 Scottish and Welsh rates cases, which now pass and are in
+#     law_checks/rates_devolved_a and _b.
 #
 # N19, N20 and D09 are recast: see the note above each.
 
@@ -894,8 +894,10 @@
   output:
     firm_business_rates: 13288.44
 
-# W37: Welsh Retail, Leisure and Hospitality Rates Relief 2023-24: 75% off, cap 110,000 across Wales (WG guidance; s.47 discretionary, fully funded): 21,400 x 0.25. Interface sheet says not modelled in Wales -> expected class (b)
-# DISAGREES: model 21,400 (no Welsh retail, leisure and hospitality relief). Class (b): documented as not modelled; not in the verdict count.
+# W37: Welsh Retail, Leisure and Hospitality Rates Relief 2023-24: 75% off, cap 110,000 across Wales (WG guidance; s.47 discretionary, fully funded): 21,400 x 0.25
+# https://businesswales.gov.wales/non-domestic-rates-retail-leisure-and-hospitality-rates-relief-wales-2023-24
+# Note: the property class input was added to the verifier's case; the Welsh relief reads it, and not firm_is_rhl_property.
+# DISAGREES: model 21,400. It has the Welsh schemes for 2025-26 and 2026-27, not those for earlier years.
 - id: RATES-WALES-RHL-rates_devolved_b-w37
   finding: RATES-WALES-RHL
   source: rates_devolved_b.yaml
@@ -907,6 +909,7 @@
     firm_region: WALES
     firm_rateable_value: 40000
     firm_is_rhl_property: true
+    firm_rates_relief_property_class: RETAIL_LEISURE_OTHER
   output:
     firm_business_rates: 5350.0
 

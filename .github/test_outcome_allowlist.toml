@@ -197,7 +197,7 @@ why = "Documented simplification (firm_empty_property_rates_exemption counts mon
 nodeid = "policyengine_uk/tests/test_firm_law_departures.py::test_departing_output[[]RATES-WALES-RHL-*]"
 outcome = "xfailed"
 reason = '^RATES\-WALES\-RHL: '
-why = "Documented as not modelled in Wales. No issue open."
+why = "The Welsh schemes before 2025-26 are not modelled (documented). No issue open."
 
 [[allow]]
 nodeid = "policyengine_uk/tests/test_firm_law_departures.py::test_departing_output[[]VAT-FRS-*]"

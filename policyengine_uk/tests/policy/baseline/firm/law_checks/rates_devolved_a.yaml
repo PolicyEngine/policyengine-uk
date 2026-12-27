@@ -5,10 +5,89 @@
 # running the model, without reading the model's formulas. Each case agrees with the
 # model on the stack this was added to. Cases where the model departs from the law, or
 # follows a documented simplification, are in
-# policyengine_uk/tests/fixtures/firm_law_departures.yaml, run as expected failures,
-# apart from the Scottish and Welsh rates cases that pass with the fixes in #3080.
+# policyengine_uk/tests/fixtures/firm_law_departures.yaml, run as expected failures.
 # Values for years after 2026-27 that rest on an announcement rather than
 # enacted law say so in their comments.
+
+# 14,000 x 0.498 = 6,972 gross; RV <= 15,000 so 100% relief
+# Ref: SSI 2022/48 reg 3 https://www.legislation.gov.uk/ssi/2022/48/made
+- name: "S1 Scotland 2022 single RV 14,000: SBBS 100% (2022-23 limit 15,000)"
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 14000
+  output:
+    firm_gross_business_rates: 6972.00
+    firm_business_rates: 0
+
+- name: "S1 Scotland 2022 single RV 14,000: SBBS 100% (2022-23 limit 15,000), flags and rates, no margin"
+  period: 2022
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 14000
+  output:
+    firm_business_rates_multiplier: 0.498
+
+# 8,466 x 0.75 = 6,349.50
+# Ref: SSI 2022/48 reg 3 https://www.legislation.gov.uk/ssi/2022/48/made
+- name: "S2 Scotland 2022 single RV 17,000: SBBS 25% (15,001-18,000)"
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 17000
+  output:
+    firm_gross_business_rates: 8466.00
+    firm_business_rates: 6349.50
+
+- name: "S2 Scotland 2022 single RV 17,000: SBBS 25% (15,001-18,000), flags and rates, no margin"
+  period: 2022
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 17000
+  output:
+    firm_business_rates_multiplier: 0.498
+
+# 18,001 x 0.498 = 8,964.50
+# Ref: SSI 2022/48 reg 3 https://www.legislation.gov.uk/ssi/2022/48/made
+- name: "S3 Scotland 2022 single RV 18,001: no SBBS"
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 18001
+  output:
+    firm_gross_business_rates: 8964.50
+    firm_business_rates: 8964.50
+
+- name: "S3 Scotland 2022 single RV 18,001: no SBBS, flags and rates, no margin"
+  period: 2022
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 18001
+  output:
+    firm_business_rates_multiplier: 0.498
+
+# 97,000 x 0.524 = 50,828
+# Ref: SSI 2022/48 regs 4-5 (2022-23: S=0.013 above 51,000 to 95,000, 0.026 above 95,000); SSI 2023/30 regs 5-6 (bands 51,000/100,000); PF in SSI 2023/31, 2024/5, 2025/39, 2026/70 reg 8; Scottish Budget 2027-28 Table 2.12 (announced 3 Dec 2026)
+- name: "S4 Scotland 2022 RV 97,000: higher rate (above 95,000 in 2022-23)"
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 97000
+  output:
+    firm_gross_business_rates: 50828.00
+    firm_business_rates: 50828.00
+
+- name: "S4 Scotland 2022 RV 97,000: higher rate (above 95,000 in 2022-23), flags and rates, no margin"
+  period: 2022
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 97000
+  output:
+    firm_business_rates_multiplier: 0.524
 
 # 95,000 x 0.511 = 48,545
 # Ref: SSI 2022/48 regs 4-5 (2022-23: S=0.013 above 51,000 to 95,000, 0.026 above 95,000); SSI 2023/30 regs 5-6 (bands 51,000/100,000); PF in SSI 2023/31, 2024/5, 2025/39, 2026/70 reg 8; Scottish Budget 2027-28 Table 2.12 (announced 3 Dec 2026)
@@ -370,6 +449,46 @@
   output:
     firm_business_rates_multiplier: 0.481
 
+# 75,000 x 0.554 (Budget 2027-28: 48.1p/55.4p/56.7p)
+# Ref: SSI 2022/48 regs 4-5 (2022-23: S=0.013 above 51,000 to 95,000, 0.026 above 95,000); SSI 2023/30 regs 5-6 (bands 51,000/100,000); PF in SSI 2023/31, 2024/5, 2025/39, 2026/70 reg 8; Scottish Budget 2027-28 Table 2.12 (announced 3 Dec 2026)
+- name: "S7 Scotland 2027 (announced rates) RV 75,000 (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 75000
+  output:
+    firm_gross_business_rates: 41550.00
+    firm_business_rates: 41550.00
+
+- name: "S7 Scotland 2027 (announced rates) RV 75,000 (announced, not enacted), flags and rates, no margin"
+  period: 2027
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 75000
+  output:
+    firm_business_rates_multiplier: 0.554
+
+# 250,000 x 0.567 (Budget 2027-28: 48.1p/55.4p/56.7p)
+# Ref: SSI 2022/48 regs 4-5 (2022-23: S=0.013 above 51,000 to 95,000, 0.026 above 95,000); SSI 2023/30 regs 5-6 (bands 51,000/100,000); PF in SSI 2023/31, 2024/5, 2025/39, 2026/70 reg 8; Scottish Budget 2027-28 Table 2.12 (announced 3 Dec 2026)
+- name: "S7 Scotland 2027 (announced rates) RV 250,000 (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 250000
+  output:
+    firm_gross_business_rates: 141750.00
+    firm_business_rates: 141750.00
+
+- name: "S7 Scotland 2027 (announced rates) RV 250,000 (announced, not enacted), flags and rates, no margin"
+  period: 2027
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 250000
+  output:
+    firm_business_rates_multiplier: 0.567
+
 # gross 5,976.00 x (1 - 1.00000)
 # Ref: SSI 2023/30 regs 3-4; circular 7/2026 Annex C formulae https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/small-business-bonus-scheme-worked-examples/
 - name: "S8 Scotland 2023 single RV 12,000: SBBS 100.000%"
@@ -572,7 +691,7 @@
 
 # 6,493.50 x 0.375 = 2,435.06; basic rate frozen at 48.1p; SBBS thresholds unchanged for non-RHL property
 # Ref: SSI 2023/30 regs 3-4; circular 7/2026 Annex C formulae https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/small-business-bonus-scheme-worked-examples/
-- name: "S11 Scotland 2027 single RV 13,500 (not RHL): SBBS 62.5%"
+- name: "S11 Scotland 2027 single RV 13,500 (not RHL): SBBS 62.5% (announced, not enacted)"
   period: 2027
   absolute_error_margin: 1
   input:
@@ -582,7 +701,7 @@
     firm_gross_business_rates: 6493.50
     firm_business_rates: 2435.06
 
-- name: "S11 Scotland 2027 single RV 13,500 (not RHL): SBBS 62.5%, flags and rates, no margin"
+- name: "S11 Scotland 2027 single RV 13,500 (not RHL): SBBS 62.5% (announced, not enacted), flags and rates, no margin"
   period: 2027
   input:
     firm_region: SCOTLAND
@@ -592,7 +711,7 @@
 
 # 100% relief; SBBS kept for the revaluation cycle
 # Ref: SSI 2023/30 regs 3-4; circular 7/2026 Annex C formulae https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/small-business-bonus-scheme-worked-examples/
-- name: "S12 Scotland 2028 single RV 10,000: SBBS 100% -> nil whatever the 2028-29 poundage"
+- name: "S12 Scotland 2028 single RV 10,000: SBBS 100% -> nil whatever the 2028-29 poundage (announced, not enacted)"
   period: 2028
   absolute_error_margin: 0.01
   input:
@@ -694,6 +813,32 @@
   output:
     firm_gross_business_rates: 116340
     firm_business_rates: 116340.00
+
+# cumulative 18,001-35,000: 25% on each property <= 18,000: 14,940 x 0.75 = 11,205
+# Ref: SSI 2022/48 reg 3 https://www.legislation.gov.uk/ssi/2022/48/made
+- name: "S16a Scotland 2022 two properties 17,000 + 13,000 (total 30,000): 25% each"
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 30000
+    firm_n_properties: 2
+    firm_largest_property_rateable_value: 17000
+  output:
+    firm_business_rates: 11205.00
+
+# cumulative <= 15,000: 100%
+# Ref: SSI 2022/48 reg 3 https://www.legislation.gov.uk/ssi/2022/48/made
+- name: "S16b Scotland 2022 two properties 9,000 + 5,000 (total 14,000): 100%"
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 14000
+    firm_n_properties: 2
+    firm_largest_property_rateable_value: 9000
+  output:
+    firm_business_rates: 0
 
 # 19,920 x 0.2 = 3,984
 # Ref: Local Government (Financial Provisions etc.) (Scotland) Act 1962 s.4(2) (80%); SSI 2023/30 reg 3(4) (SBBS reduced by charity relief, not below nil)
@@ -1193,7 +1338,7 @@
 
 # limit 9,960 x 1.872 = 18,645.12 > gross 35,000 x 0.481 = 16,835
 # Ref: SSI 2026/70 regs 7-10 (X 1.15/1.3/1.5); 2027-28 and 2028-29 cumulative caps 40.3/87.2/162.5% and 93.6/227.6/459.1% (mygov.scot reliefs page; Scottish Budget 2027-28); circular 7/2026 Annex E
-- name: "S26b Scotland 2027 same property"
+- name: "S26b Scotland 2027 same property (announced, not enacted)"
   period: 2027
   absolute_error_margin: 1
   input:
@@ -1204,7 +1349,7 @@
     firm_gross_business_rates: 16835.00
     firm_business_rates: 16835.00
 
-- name: "S26b Scotland 2027 same property, flags and rates, no margin"
+- name: "S26b Scotland 2027 same property (announced, not enacted), flags and rates, no margin"
   period: 2027
   input:
     firm_region: SCOTLAND
@@ -1234,6 +1379,28 @@
     firm_rateable_value_march_2026: 55000
   output:
     firm_business_rates_multiplier: 0.548
+
+# limit 30,470 x 2.625 = 79,983.75 > gross 110,000 x 0.567 = 62,370
+# Ref: SSI 2026/70 regs 7-10 (X 1.15/1.3/1.5); 2027-28 and 2028-29 cumulative caps 40.3/87.2/162.5% and 93.6/227.6/459.1% (mygov.scot reliefs page; Scottish Budget 2027-28); circular 7/2026 Annex E
+- name: "S27b Scotland 2027 same property (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 110000
+    firm_rateable_value_march_2026: 55000
+  output:
+    firm_gross_business_rates: 62370.00
+    firm_business_rates: 62370.00
+
+- name: "S27b Scotland 2027 same property (announced, not enacted), flags and rates, no margin"
+  period: 2027
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 110000
+    firm_rateable_value_march_2026: 55000
+  output:
+    firm_business_rates_multiplier: 0.567
 
 # A: 19,920 x 1.3 = 25,896; B: 3,984 x 1.15 = 4,581.60; total 30,477.60
 # Ref: SSI 2026/70 regs 7-10 (X 1.15/1.3/1.5); 2027-28 and 2028-29 cumulative caps 40.3/87.2/162.5% and 93.6/227.6/459.1% (mygov.scot reliefs page; Scottish Budget 2027-28); circular 7/2026 Annex E
@@ -1265,7 +1432,7 @@
 
 # A: 19,920 x 1.872 = 37,290.24 (< 55,400); B: 3,984 x 1.403 = 5,589.55 (< 9,620); total 42,879.79
 # Ref: SSI 2026/70 regs 7-10 (X 1.15/1.3/1.5); 2027-28 and 2028-29 cumulative caps 40.3/87.2/162.5% and 93.6/227.6/459.1% (mygov.scot reliefs page; Scottish Budget 2027-28); circular 7/2026 Annex E
-- name: "S28c Scotland 2027 RTR: properties 100,000 + 20,000 (were 40,000 + 8,000)"
+- name: "S28c Scotland 2027 RTR: properties 100,000 + 20,000 (were 40,000 + 8,000) (announced, not enacted)"
   period: 2027
   absolute_error_margin: 1
   input:
@@ -1279,7 +1446,7 @@
 
 # base 14,940 x 5.591 (459.1% cap) = 83,529.54; binds for any 2028-29 higher rate above 41.8p
 # Ref: SSI 2026/70 regs 7-10 (X 1.15/1.3/1.5); 2027-28 and 2028-29 cumulative caps 40.3/87.2/162.5% and 93.6/227.6/459.1% (mygov.scot reliefs page; Scottish Budget 2027-28); circular 7/2026 Annex E
-- name: "S29 Scotland 2028 RTR binding: RV 30,000 -> 200,000"
+- name: "S29 Scotland 2028 RTR binding: RV 30,000 -> 200,000 (announced, not enacted)"
   period: 2028
   absolute_error_margin: 1
   input:
@@ -1313,7 +1480,7 @@
 
 # gross 14,000 x 0.481 = 6,734; SBBS 50% -> 3,367; 0 + 50% x 3,367 = 1,683.50
 # Ref: SSI 2026/70 reg 14; circular 7/2026 Annex D (25% of rise in 2026-27); Scottish Budget 2027-28 (50% in 2027-28)
-- name: "S30b Scotland 2027 same property: 50%"
+- name: "S30b Scotland 2027 same property: 50% (announced, not enacted)"
   period: 2027
   absolute_error_margin: 1
   input:
@@ -1324,7 +1491,7 @@
     firm_gross_business_rates: 6734.00
     firm_business_rates: 1683.50
 
-- name: "S30b Scotland 2027 same property: 50%, flags and rates, no margin"
+- name: "S30b Scotland 2027 same property: 50% (announced, not enacted), flags and rates, no margin"
   period: 2027
   input:
     firm_region: SCOTLAND
@@ -1506,6 +1673,46 @@
     firm_rateable_value: 9000
   output:
     firm_business_rates_multiplier: 0.562
+
+# 6,787.60 / 1.008 = 6,733.73 (unrounded E would give 6,731.04)
+# Ref: WSI 2017/1229 arts 7, 11, 12 (E = 5,000,000 at RV <= 6,000; E = 6,000/(RV-6,000) rounded to 3 dp for 6,001-12,000; chargeable amount = gross / E; two hereditaments per list)
+- name: "W4a Wales 2025 RV 11,950: E = 6,000/5,950 = 1.0084 -> 1.008"
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 11950
+  output:
+    firm_gross_business_rates: 6787.60
+    firm_business_rates: 6733.73
+
+- name: "W4a Wales 2025 RV 11,950: E = 6,000/5,950 = 1.0084 -> 1.008, flags and rates, no margin"
+  period: 2025
+  input:
+    firm_region: WALES
+    firm_rateable_value: 11950
+  output:
+    firm_business_rates_multiplier: 0.568
+
+# 6,815.43 / 1.000
+# Ref: WSI 2017/1229 arts 7, 11, 12 (E = 5,000,000 at RV <= 6,000; E = 6,000/(RV-6,000) rounded to 3 dp for 6,001-12,000; chargeable amount = gross / E; two hereditaments per list)
+- name: "W4b Wales 2025 RV 11,999: E rounds to 1.000"
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 11999
+  output:
+    firm_gross_business_rates: 6815.43
+    firm_business_rates: 6815.43
+
+- name: "W4b Wales 2025 RV 11,999: E rounds to 1.000, flags and rates, no margin"
+  period: 2025
+  input:
+    firm_region: WALES
+    firm_rateable_value: 11999
+  output:
+    firm_business_rates_multiplier: 0.568
 
 # E = 1
 # Ref: WSI 2017/1229 arts 7, 11, 12 (E = 5,000,000 at RV <= 6,000; E = 6,000/(RV-6,000) rounded to 3 dp for 6,001-12,000; chargeable amount = gross / E; two hereditaments per list)

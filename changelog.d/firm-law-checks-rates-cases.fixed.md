@@ -1,0 +1,1 @@
+Firm law checks: the 20 Scottish and Welsh business rates cases now run with the other law checks, cases that rest on announced 2026-27 and 2027-28 rates say so in their names and cite the Finance Bill clause or Budget page, and the departures test releases its cached simulations.

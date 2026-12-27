@@ -82,7 +82,7 @@ FINDINGS = {
     ),
     "RATES-WALES-RHL": (
         "RATES-WALES-RHL: Welsh retail, leisure and hospitality rates relief "
-        "is not modelled"
+        "before 2025-26 is not modelled"
     ),
     "VAT-FRS": (
         "VAT-FRS: a flat rate member leaves the scheme in the year its income "
@@ -122,6 +122,14 @@ def simulation(case_id):
     return builder.build_from_dict(
         system(), yaml.safe_load(yaml.safe_dump(case["input"]))
     )
+
+
+@pytest.fixture(scope="module", autouse=True)
+def release_caches():
+    """Drop the cached system and simulations when the module's tests end."""
+    yield
+    simulation.cache_clear()
+    system.cache_clear()
 
 
 def check(case, variable):

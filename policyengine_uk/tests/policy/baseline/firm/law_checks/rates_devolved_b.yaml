@@ -5,8 +5,7 @@
 # running the model, without reading the model's formulas. Each case agrees with the
 # model on the stack this was added to. Cases where the model departs from the law, or
 # follows a documented simplification, are in
-# policyengine_uk/tests/fixtures/firm_law_departures.yaml, run as expected failures,
-# apart from the Scottish and Welsh rates cases that pass with the fixes in #3080.
+# policyengine_uk/tests/fixtures/firm_law_departures.yaml, run as expected failures.
 # Values for years after 2026-27 that rest on an announcement rather than
 # enacted law say so in their comments.
 
@@ -65,6 +64,17 @@
   output:
     firm_gross_business_rates: 4815.0
     firm_business_rates: 2407.5
+
+# W04: E=6000/5950=1.008 (3dp); 6393.25/1.008. WSI 2017/1229 arts 7, 11 (E=6000/(RV-6000) to 3dp; 100% at RV<=6000), bill = RV x mult / E
+- name: W04
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_region: WALES
+    firm_rateable_value: 11950
+  output:
+    firm_gross_business_rates: 6393.25
+    firm_business_rates: 6342.51
 
 # W05: E=1.000, no relief; 12000x0.562. WSI 2017/1229 arts 7, 11 (E=6000/(RV-6000) to 3dp; 100% at RV<=6000), bill = RV x mult / E
 - name: W05
@@ -503,6 +513,50 @@
   output:
     firm_transitional_relief: 0.0
 
+# S01: 2022-23: <=15,000 -> 100%. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S01
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 14000
+  output:
+    firm_gross_business_rates: 6972.0
+    firm_business_rates: 0.0
+
+# S02: 2022-23: 25%: 8466x0.75. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S02
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 17000
+  output:
+    firm_gross_business_rates: 8466.0
+    firm_business_rates: 6349.5
+
+# S03: 2022-23: above 18,000 none. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S03
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 19000
+  output:
+    firm_gross_business_rates: 9462.0
+    firm_business_rates: 9462.0
+
+# S04: 2022-23: above 95,000 -> 52.4p. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S04
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 97000
+  output:
+    firm_gross_business_rates: 50828.0
+    firm_business_rates: 50828.0
+
 # S05: taper: 100-75x2000/3000 = 50% (matches Moray Council example). poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
 - name: S05
   period: 2023
@@ -713,6 +767,19 @@
     firm_gross_business_rates: 12948.0
     firm_business_rates: 10109.4
 
+# S23: 2022-23 rules: cumulative 26,000, each <=18,000 -> 25% each. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S23
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 26000
+    firm_n_properties: 2
+    firm_largest_property_rateable_value: 16000
+  output:
+    firm_gross_business_rates: 12948.0
+    firm_business_rates: 9711.0
+
 # S24: cumulative 30,000: 25,000 none; 5,000 25%; 48.1p. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
 - name: S24
   period: 2026
@@ -800,6 +867,41 @@
   output:
     firm_gross_business_rates: 82200.0
     firm_business_rates: 82200.0
+
+# S31: 2027-28 announced Scottish Budget 3 Dec 2026 (gov.scot NDR policy page, read via search extract): intermediate 55.4p. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: "S31 (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 60000
+  output:
+    firm_gross_business_rates: 33240.0
+    firm_business_rates: 33240.0
+
+# S32: 2027-28 announced: higher 56.7p. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: "S32 (announced, not enacted)"
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 150000
+  output:
+    firm_gross_business_rates: 85050.0
+    firm_business_rates: 85050.0
+
+# S33: 2022-23: cumulative 15,000 -> 100%. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
+- name: S33
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_region: SCOTLAND
+    firm_rateable_value: 15000
+    firm_n_properties: 2
+    firm_largest_property_rateable_value: 10000
+  output:
+    firm_gross_business_rates: 7470.0
+    firm_business_rates: 0.0
 
 # S34: cumulative 30,000: 20,000 gets 0% (taper end), 10,000 gets 25%. poundage and supplements: SSI 2022/48 regs 4-5 (0.013 above 51,000, 0.026 above 95,000), SSI 2023/30 regs 5-6 (thresholds 51,000/100,000), later years' levying regs/orders (2024-25 54.5p/55.9p, 2025-26 55.4p/56.8p, 2026-27 48.1p/53.5p/54.8p SSI 2026/39). SBBS: 2022-23 SSI 2022/48 reg 3 (100% cumulative <=15,000; 25% 15,001-18,000; 18,001-35,000 25% on each property <=18,000); from 2023-24 SSI 2023/30 regs 3-4 (single: 100% <=12,000, taper to 25% at 15,000, to 0 at 20,000; several: 100% if cumulative <=12,000; cumulative 12,001-35,000: 25% on each property <=15,000, taper to 0 at 20,000)
 - name: S34
