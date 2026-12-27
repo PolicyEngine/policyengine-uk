@@ -185,7 +185,8 @@ class support_for_mortgage_interest_loan(Variable):
             * MONTHS_IN_YEAR
             / WEEKS_IN_YEAR
         )
-        # SI 2017/725 reg. 21(5) counts 273 days from the start of the older benefit.
+        # SI 2017/725 reg. 21(5) counts 273 days from the start of the older benefit,
+        # whichever claim input says that the family is on Universal Credit now.
         person = benunit.members
         older = add(
             person,
@@ -193,10 +194,8 @@ class support_for_mortgage_interest_loan(Variable):
             ["income_support_reported", "jsa_income_reported", "esa_income_reported"],
         )
         moved = (
-            benunit("claims_uc_at_legacy_closure", period)
-            & ~benunit("would_claim_uc", period)
-            & (benunit.sum(older * person("is_claimant_or_partner", period)) > 0)
-        )
+            benunit.sum(older * person("is_claimant_or_partner", period)) > 0
+        ) | benunit("in_receipt_of_income_support_jsa_ib_or_esa_ir", period)
         qualifying_period = where(
             (universal_credit & ~moved)[rows],
             published_decimal(p.qualifying_period.universal_credit),

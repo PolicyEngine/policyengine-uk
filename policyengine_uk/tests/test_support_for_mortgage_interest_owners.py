@@ -399,3 +399,40 @@ def test_esa_wait_continues_on_move_to_uc(region, age, year, months, expected):
     assert loans([owner], [["owner"]], year, region)[0] == pytest.approx(
         expected, abs=0.01
     )
+
+
+@pytest.mark.parametrize(
+    "report", ["esa_income_reported", "income_support_reported", "jsa_income_reported"]
+)
+@pytest.mark.parametrize("year", [2025, 2026])
+@pytest.mark.parametrize(
+    "months, expected", [(0, 1_830), (1, 2_440), (2, 3_050), (9, 7_320)]
+)
+def test_the_older_wait_continues_whichever_claim_is_entered(
+    report, year, months, expected
+):
+    """An owner who claims Universal Credit, the default, and reports the older award
+    that came before waits 273 days from its start too (regulation 21(5))."""
+    owner = (
+        "owner",
+        50,
+        200_000,
+        {report: 3700},
+        {"would_claim_uc": True, SMI + "months_on_benefit": months},
+    )
+    assert loans([owner], [["owner"]], year)[0] == pytest.approx(expected, abs=0.01)
+
+
+@pytest.mark.parametrize("region", ["SOUTH_EAST", "NORTHERN_IRELAND"])
+@pytest.mark.parametrize("debt", [15_000, 26_000])
+@pytest.mark.parametrize("pay", [0, 3_000])
+def test_under_25_who_earns_after_assessment(region, debt, pay):
+    """Universal Credit exempts an under-25 only without earnings. With £3,000 the law
+    leaves £129.35 to £464.07 of these loans. The annual deduction leaves none, as
+    on main, and the exemption for the whole year would leave all of it."""
+    owner = ("owner", 75, debt, {}, {})
+    adult = esa_family("adult", 24, assessment=True)
+    adult[3]["employment_income"] = pay
+    adult[4]["would_claim_uc_at_legacy_closure"] = True
+    loan = loans([owner, adult], [["owner", "adult"]], region=region)[0]
+    assert loan == pytest.approx(0 if pay else debt * 0.0366, abs=0.01)
