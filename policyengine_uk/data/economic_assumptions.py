@@ -250,6 +250,7 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # itself must delete them too, or use extend_single_year_dataset; otherwise the
 # copy keeps the earlier year's value. Unused annual allowance comes from a
 # moving window of three prior tax years (Finance Act 2004 s. 228A) (#2523).
+# Housing Benefit protects a former rent for 12 months at most (#3654).
 # A Childcare Grant assessment applies to one academic year. Without a
 # fresh assessment the grant uses the household income proxy (#2604). A
 # payroll tax report is the tax on that year's wages, so a projected year, with
@@ -267,6 +268,7 @@ YEAR_SPECIFIC_INPUTS = frozenset(
         "child_maintenance_service_shared_care_nights",
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
+        "housing_benefit_protected_social_rent",
         "uc_migration_claim",
         "uc_migration_first_assessment_start",
         "uc_migration_income_deduction",
