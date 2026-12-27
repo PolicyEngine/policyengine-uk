@@ -1,5 +1,12 @@
 description: Standard marginal relief fraction for corporation tax, which scales the relief given to companies with augmented profits between the lower and upper limits.
 values:
+  # Financial year 2014 is read only for a loss of 2015-16 carried back to it.
+  2014-04-01:
+    value: 0.0025
+    metadata:
+      reference:
+        - title: Finance Act 2014 s. 6(2)(a) (standard fraction of 1/400th for financial year 2014)
+          href: https://www.legislation.gov.uk/ukpga/2014/26/section/6/enacted
   2023-04-01: 0.015
 metadata:
   unit: /1

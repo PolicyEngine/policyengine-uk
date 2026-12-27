@@ -1,5 +1,12 @@
 description: Corporation tax small profits rate, charged on a company's taxable total profits where its augmented profits do not exceed the lower limit. It is read only while the small profits rate applies.
 values:
+  # Financial year 2014 is read only for a loss of 2015-16 carried back to it.
+  2014-04-01:
+    value: 0.2
+    metadata:
+      reference:
+        - title: Finance Act 2014 s. 6(1)(a) (small profits rate for financial year 2014)
+          href: https://www.legislation.gov.uk/ukpga/2014/26/section/6/enacted
   2023-04-01: 0.19
 metadata:
   unit: /1

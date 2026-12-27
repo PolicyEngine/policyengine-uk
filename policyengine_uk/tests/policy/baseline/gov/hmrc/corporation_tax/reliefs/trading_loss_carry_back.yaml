@@ -62,3 +62,30 @@
     # and marginal relief; the earlier year 2022-23 had a single 19% rate.
     # Repaid 19% x 80,000 = 15,200 (2023-24 rules would give 20,450).
     firm_trading_loss_carry_back_repayment: 15_200
+
+- name: Case 5, a 2015-16 loss is repaid at the rates of the financial year 2014.
+  period: 2015
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: [COMPANY, COMPANY, COMPANY]
+    firm_n_associated_companies: [0, 0, 1]
+    firm_profits_before_losses: [-80_000, -100_000, -100_000]
+    firm_carry_back_profits_available: [300_000, 400_000, 2_000_000]
+  output:
+    # Financial year 2014: main rate 21%, small profits rate 20%, limits
+    # 300,000 and 1,500,000, fraction 1/400.
+    # 1. 20% x 80,000 = 16,000.
+    # 2. Tax on 400,000: 84,000 - 1/400 x 1,100,000 = 81,250. On 300,000:
+    #    20% = 60,000. Repaid 21,250.
+    # 3. Above the 750,000 upper limit throughout: 21% x 100,000 = 21,000.
+    firm_trading_loss_carry_back_repayment: [16_000, 21_250, 21_000]
+
+- name: Case 6, a firm with no inputs has no tax in 2015-16, the first modelled year.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: COMPANY
+  output:
+    firm_trading_loss_carry_back_repayment: 0
+    firm_tax: 0
+    firm_only_tax: 0

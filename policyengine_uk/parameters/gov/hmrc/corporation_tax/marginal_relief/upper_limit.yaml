@@ -1,5 +1,12 @@
 description: Upper limit of augmented profits for corporation tax, above which the main rate applies without marginal relief. It is divided by one plus the number of associated companies.
 values:
+  # Financial year 2014 is read only for a loss of 2015-16 carried back to it.
+  2014-04-01:
+    value: 1_500_000
+    metadata:
+      reference:
+        - title: Corporation Tax Act 2010 s. 24(2)(b) and (3)(b) as enacted (in force until 31 March 2015)
+          href: https://www.legislation.gov.uk/ukpga/2010/4/section/24/enacted
   2023-04-01: 250_000
 metadata:
   unit: currency-GBP
