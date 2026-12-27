@@ -1,0 +1,50 @@
+# A licensed supplier's memo lines against what its customers bear. BICS excluded
+# electricity is out of the Renewables Obligation but not out of the operational
+# costs levies (SI 2014/2014 and SI 2023/254 reg. 23(2)).
+- name: Case 1, a Scottish supplier whose only customer is fully BICS exempt.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    firm_region: [SCOTLAND]
+    firm_electricity_supplied_to_customers_kwh: [0]
+    firm_bics_excluded_electricity_supplied_kwh: [100_000]
+  output:
+    firm_supplier_obligation_renewables_obligation: [0]
+    # 100 x 0.1714 and 100 x 0.0068.
+    firm_supplier_obligation_cfd_operational_costs_levy: [17.14]
+    firm_supplier_obligation_nuclear_rab_operational_costs_levy: [0.68]
+    firm_borne_tax: [0]
+
+- name: Case 2, a supplier's obligations equal what its two customers bear.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    # The supplier, a fully BICS exempt customer buying 100 MWh, and a customer
+    # buying 2,000 MWh with half on an EII certificate.
+    firm_region: [LONDON, LONDON, LONDON]
+    firm_electricity_kwh: [0, 100_000, 2_000_000]
+    firm_bics_relevant_electricity_share: [0, 0.6, 0]
+    firm_eii_excluded_electricity_share: [0, 0, 0.5]
+    # 1,000 MWh after both exemptions and 100 MWh of BICS electricity.
+    firm_electricity_supplied_to_customers_kwh: [1_000_000, 0, 0]
+    firm_bics_excluded_electricity_supplied_kwh: [100_000, 0, 0]
+  output:
+    # 1,000 x 0.369 = 369 certificates x 69.34 = 25,586.46.
+    firm_supplier_obligation_renewables_obligation: [25_586.46, 0, 0]
+    firm_renewables_obligation_borne: [0, 0, 25_586.46]
+    # 1,100 x 0.1714 = 188.54 = 17.14 + 171.40.
+    firm_supplier_obligation_cfd_operational_costs_levy: [188.54, 0, 0]
+    firm_cfd_operational_costs_levy_borne: [0, 17.14, 171.4]
+    # 1,100 x 0.0068 = 7.48 = 0.68 + 6.80.
+    firm_supplier_obligation_nuclear_rab_operational_costs_levy: [7.48, 0, 0]
+    firm_nuclear_rab_operational_costs_levy_borne: [0, 0.68, 6.8]
+
+- name: Case 3, negative BICS electricity counts as 0 and Northern Ireland has no operational costs levies.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    firm_region: [LONDON, NORTHERN_IRELAND]
+    firm_electricity_supplied_to_customers_kwh: [100_000, 0]
+    firm_bics_excluded_electricity_supplied_kwh: [-100_000, 100_000]
+  output:
+    firm_supplier_obligation_cfd_operational_costs_levy: [17.14, 0]
