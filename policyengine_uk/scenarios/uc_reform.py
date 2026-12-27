@@ -2,7 +2,7 @@ from policyengine_uk.model_api import Scenario, Variable
 from policyengine_uk import Microsimulation
 from policyengine_uk.utils.data_source import built_from_data
 from policyengine_uk.data.economic_assumptions import PROJECTION_END_YEAR
-from policyengine_uk.utils.supplied_inputs import supplied_input
+from policyengine_uk.utils.supplied_inputs import set_model_value, supplied_input
 from policyengine_uk.utils.stored_draws import input_source
 import numpy as np
 import warnings
@@ -201,8 +201,9 @@ def _store_new_claimant_status(
     """Store which benefit units get the new-claimant LCWRA rate in a year.
 
     A value the situation or dataset supplies is used as given. Data without
-    one takes the draw (``drawn``, each benefit unit's decision), recorded
-    as an input. A household situation without one gets the protected amount
+    one takes the draw (``drawn``, each benefit unit's decision), stored as
+    the model's own value, so that one entered later can be told from it. A
+    household situation without one gets the protected amount
     (the variable's default): a draw there would make a household's award
     depend on its position among the other benefit units in the simulation.
     """
@@ -216,7 +217,7 @@ def _store_new_claimant_status(
         status = np.zeros(
             sim.get_variable_population(NEW_CLAIMANT_STATUS).count, dtype=bool
         )
-    sim.set_input(NEW_CLAIMANT_STATUS, year, status)
+    set_model_value(sim, NEW_CLAIMANT_STATUS, year, status)
 
 
 def new_claimants_by_draw(draw, share) -> np.ndarray:

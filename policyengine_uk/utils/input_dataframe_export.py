@@ -4,6 +4,10 @@ import pandas as pd
 
 from policyengine_uk.utils.supplied_inputs import _is_model_value
 
+# Values the model stored itself that an export holds: a simulation built from
+# it then keeps the draw, also where its rows are a subset of the first one's.
+EXPORTED_MODEL_VALUES = frozenset({"uc_receives_new_claimant_health_element"})
+
 
 def _recorded_array(simulation, variable, period, branch_names, input_keys):
     holder = simulation.get_holder(variable)
@@ -17,7 +21,10 @@ def _recorded_array(simulation, variable, period, branch_names, input_keys):
         # Core's reader chooses this same first surviving branch. Match the
         # model marker to that source, not another branch whose input happens
         # to have the same numeric value.
-        if values is None or _is_model_value(simulation, key, values):
+        if values is None or (
+            variable not in EXPORTED_MODEL_VALUES
+            and _is_model_value(simulation, key, values)
+        ):
             return None
         return values
     return None
