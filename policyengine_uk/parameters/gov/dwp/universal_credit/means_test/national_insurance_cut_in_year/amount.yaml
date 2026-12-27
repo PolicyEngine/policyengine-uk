@@ -1,0 +1,15 @@
+description: The model charges an employee's National Insurance at April's rates and threshold for the whole tax year. By law it was cut during 2022-23. This is the cut in the year's contributions that is the same for every employee above the threshold, in pounds. Universal Credit takes off earnings after National Insurance month by month, so the model's award is too high by the taper on the cut. In 2022-23 it is four months at 13.25% and five at 12% on the £225 by which the monthly threshold rose in July (£823 to £1,048). In 2023-24 it is a pound for rounding.
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Cut in National Insurance during the year, fixed amount
+  reference:
+    - title: National Insurance Contributions (Increase of Thresholds) Act 2022, section 1
+      href: https://www.legislation.gov.uk/ukpga/2022/16/section/1
+    - title: Health and Social Care Levy (Repeal) Act 2022, section 2
+      href: https://www.legislation.gov.uk/ukpga/2022/43/section/2
+values:
+  2015-04-06: 0
+  2022-04-06: 254.25
+  2023-04-06: 1
+  2024-04-06: 0
