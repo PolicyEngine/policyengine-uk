@@ -106,3 +106,19 @@
     corporation_tax: [62_500_000, 62_500_000]
     # 3% above 100,000,000: (300m - 100m) x 3% and (250m - 100m) x 3%.
     bank_surcharge: [6_000_000, 4_500_000]
+
+- name: This year's ring fence loss limits group relief even where it is not claimed against other profits (s. 137(4)(b) and (6)).
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    firm_ring_fence_profits: [-600_000, -1_500_000, -600_000, 600_000]
+    firm_taxable_trading_profit: [1_000_000, 1_000_000, 1_000_000, 1_000_000]
+    firm_group_relief_claimed: [1_000_000, 1_000_000, 1_000_000, 1_000_000]
+    firm_charitable_donations: [0, 0, 100_000, 0]
+  output:
+    # The limit is 1,000,000 less the loss of 600,000 = 400,000; nil; 300,000
+    # after donations; and 1,000,000 with no loss. The loss itself gives no
+    # relief without a claim, so tax is 25% of 600,000, 1,000,000 and
+    # 600,000, and 30% of the 600,000 of ring fence profits.
+    firm_group_relief: [400_000, 0, 300_000, 1_000_000]
+    corporation_tax: [150_000, 250_000, 150_000, 180_000]
