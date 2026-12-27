@@ -32,14 +32,16 @@ class employer_ni_fixed_employer_cost_change(Variable):
         r_b = baseline_class_1.employer_scale.components[1].rate
         # The secondary threshold, or the UST/AUST while a zero rate applies.
         bands_b = secondary_class_1_bands(
-            person, period, baseline_class_1, current_law=True
+            person, period, baseline_class_1, current_law=True, employer_cost=True
         )
         p_b = baseline_parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
 
         reform_parameters = parameters(period)
         reform_class_1 = reform_parameters.gov.hmrc.national_insurance.class_1
         r_r = reform_class_1.employer_scale.components[1].rate
-        bands_r = secondary_class_1_bands(person, period, reform_class_1)
+        bands_r = secondary_class_1_bands(
+            person, period, reform_class_1, employer_cost=True
+        )
         p_r = reform_parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
 
         # A reform affecting one employee must not send other employees'

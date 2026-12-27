@@ -480,10 +480,11 @@ def test_a_claim_for_the_year_beats_the_zero_rate_by_age(
 
 @pytest.mark.parametrize("year", [2022, 2025, 2027])
 def test_a_claim_gives_one_charge_for_the_year(year):
-    """Birthdays at 15 to 26 in each month: age of the year, one limit, no split."""
+    """Every birthday from the 15th to the 26th, in each month of the tax year:
+    age of the year, one limit, no split."""
     births = [
-        datetime.date(year - age, month, 20)
-        for age in (15, 16, 17, 20, 21, 22, 24, 25, 26)
+        datetime.date(year + (month < 4) - age, month, 20)
+        for age in range(15, 27)
         for month in range(1, 13)
     ]
     people = [(birth, 60_000, i % 2 == 0) for i, birth in enumerate(births)]
@@ -499,6 +500,33 @@ def test_a_claim_gives_one_charge_for_the_year(year):
             due * rate * np.maximum(60_000 - limit, 0),
             atol=0.01,
         )
+
+
+@pytest.mark.parametrize(
+    "claim, start", [("special_tax_site", 966.73 * 52), ("veteran", 50_270)]
+)
+def test_a_claim_in_the_year_of_a_sixteenth_birthday_keeps_one_cost(claim, start):
+    """Sixteen on 6 November 2025, £60,000, a 16% rate from 2025.
+
+    Employer cost counts the contributions above the highest limit whatever the
+    age: £966.73 x 52 = £50,269.96 by age (£50,270 for a veteran). So 60,000 +
+    15% x 9,730.04 = £61,459.51, and pay falls to (61,459.51 + 16% x 50,269.96)
+    / 1.16 = £59,916.12. The charge itself is nil at the age of the year.
+    """
+    cost = 60_000 + 0.15 * (60_000 - start)
+    claims = {f"claims_{claim}_employer_ni_relief": True}
+    people = [(D(2009, 11, 6), 60_000, False)]
+    simulation = simulate(2025, people, {RATE: {"2025": 0.16}}, inputs=claims)
+    pay = (cost + 0.16 * start) / 1.16
+    for variable, expected in {
+        "ni_class_1_employer": 0,
+        "baseline_employer_cost": cost,
+        "adjusted_employer_cost": cost,
+        "employer_ni_fixed_employer_cost_change": pay - 60_000,
+        "employment_income": pay,
+    }.items():
+        actual = simulation.calculate(variable, 2025)[0]
+        assert actual == pytest.approx(expected, abs=0.02), variable
 
 
 def test_a_claim_leaves_other_people_alone():
