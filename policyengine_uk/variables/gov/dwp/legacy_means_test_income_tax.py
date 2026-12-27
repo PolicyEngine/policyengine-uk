@@ -1,5 +1,26 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.legacy_means_test_tax import legacy_means_test_tax_split
+from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
+    PRE_CHARGE_TAX,
+    supplement_tax_change,
+)
+
+
+def tax_without_capital_and_charges(person, period):
+    """The pre-charge tax less the tax on income from capital and the other
+    Step 7 charges. It still holds the tax on every taxed benefit."""
+    # Step 4 tax and Step 6 reductions, split between counted income and
+    # income from capital (see legacy_means_test_tax_split).
+    split = legacy_means_test_tax_split(person, period)
+    # Step 7 charges other than the winter fuel payment charge, which the
+    # starting value below already leaves out.
+    charges = person("income_tax_charges", period)
+    # Starting from the income tax the means tests deduct keeps any
+    # supplied value: the result is the tax on counted income less its
+    # share of reductions whenever that tax is calculated.
+    return max_(
+        0, person(PRE_CHARGE_TAX, period) - split["capital_after_reductions"] - charges
+    )
 
 
 class legacy_means_test_income_tax(Variable):
@@ -19,7 +40,9 @@ class legacy_means_test_income_tax(Variable):
         "reduction treat savings interest, dividends and property income as "
         "capital, not income, so the counted income here is the person's "
         "other income: earned_income_tax, which covers earnings, pensions and "
-        "taxable benefits, and rent_a_room_income_tax, the tax on taxable "
+        "taxable benefits, except for the tax that Carer's Allowance "
+        "Supplement and the Scottish Carer Supplement add, which are taxed "
+        "but not counted, and rent_a_room_income_tax, the tax on taxable "
         "rent from boarders, lodgers and sub-tenants in the home. The tests "
         "count that rent as income (HB Regs 2006 Sch 5 paras 22 and 42; HB "
         "(SPC) Regs 2006 reg 29(1)(p) and (v); SPC Regs 2002 reg 15(5)(e) and "
@@ -77,18 +100,8 @@ class legacy_means_test_income_tax(Variable):
     ]
 
     def formula(person, period, parameters):
-        # Step 4 tax and Step 6 reductions, split between counted income and
-        # income from capital (see legacy_means_test_tax_split).
-        split = legacy_means_test_tax_split(person, period)
-        # Step 7 charges other than the winter fuel payment charge, which the
-        # starting value below already leaves out.
-        charges = person("income_tax_charges", period)
-        # Starting from the income tax the means tests deduct keeps any
-        # supplied value: the result is the tax on counted income less its
-        # share of reductions whenever that tax is calculated.
-        return max_(
-            0,
-            person("income_tax_before_winter_fuel_payment_charge", period)
-            - split["capital_after_reductions"]
-            - charges,
+        tax = tax_without_capital_and_charges(person, period)
+        added = supplement_tax_change(
+            person, period, tax_without_capital_and_charges, tax
         )
+        return max_(0, tax - added)
