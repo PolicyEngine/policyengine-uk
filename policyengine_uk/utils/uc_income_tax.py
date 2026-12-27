@@ -57,8 +57,8 @@ def uc_payroll_report(person, period, parameters):
     eligible &= (
         (person("employment_income", period) > 0)
         | (person("statutory_sick_pay", period) > 0)
-        | (person("statutory_maternity_pay", period) > 0)
-        | (person("statutory_paternity_pay", period) > 0)
+        | (person("statutory_maternity_pay_received", period) > 0)
+        | (person("statutory_paternity_pay_received", period) > 0)
     )
     # Trade tax is deducted separately. Keep the estimate if it also
     # covers other earnings that the employer's report cannot identify.
