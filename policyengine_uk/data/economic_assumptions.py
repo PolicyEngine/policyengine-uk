@@ -291,6 +291,7 @@ YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
         "files_tax_return",
+        "housing_benefit_unused_bedrooms",
         "in_plan_2_course_period",
         "ni_pip_supplementary_payment_weeks",
         "statutory_maternity_pay_earnings_related_weeks",
