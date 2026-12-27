@@ -31,6 +31,7 @@ NEW_INPUTS = (
     "firm_nuclear_rab_supplier_obligation_rate",
     "firm_eii_support_levy_rate",
     "firm_electricity_supplied_to_customers_kwh",
+    "firm_bics_excluded_electricity_supplied_kwh",
     "firm_gas_meter_points_served",
 )
 TOTALS = ("firm_tax", "firm_only_tax", "firm_borne_tax")

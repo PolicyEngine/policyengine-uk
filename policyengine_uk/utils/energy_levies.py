@@ -33,6 +33,14 @@ def electricity_mwh(firm, period, variable="firm_electricity_kwh"):
     return max_(firm(variable, period), 0) / KWH_PER_MWH
 
 
+def supplied_mwh_after_eii(firm, period):
+    """Megawatt hours a licensed supplier sold less EII excluded electricity
+    only: BICS excluded electricity stays in."""
+    return electricity_mwh(
+        firm, period, "firm_electricity_supplied_to_customers_kwh"
+    ) + electricity_mwh(firm, period, "firm_bics_excluded_electricity_supplied_kwh")
+
+
 def chargeable_mwh(firm, period, eii_applies, bics_applies=False):
     """The firm's electricity in megawatt hours less the shares excluded from
     a Great Britain levy: the EII exempt share where ``eii_applies``, and the
