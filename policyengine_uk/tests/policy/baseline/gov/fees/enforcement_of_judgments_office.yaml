@@ -1,0 +1,607 @@
+- name: enforcement_of_judgments_office.notice_of_intent, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__notice_of_intent: [10]
+  output:
+    # 10 x 34 = 340. SR 2026/34 Schedule items 1 and 12.
+    firm_fee__enforcement_of_judgments_office__notice_of_intent: [340]
+
+- name: enforcement_of_judgments_office.notice_of_intent, 10 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__notice_of_intent: [10]
+  output:
+    # 10 x 35 = 350. SR 2026/34 Schedule items 1 and 12.
+    firm_fee__enforcement_of_judgments_office__notice_of_intent: [350]
+
+- name: enforcement_of_judgments_office.notice_of_intent, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__notice_of_intent: [10]
+  output:
+    firm_fee__enforcement_of_judgments_office__notice_of_intent: [330]
+
+- name: enforcement_of_judgments_office.notice_of_intent, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__notice_of_intent: [10]
+  output:
+    firm_fee__enforcement_of_judgments_office__notice_of_intent: [0]
+
+- name: enforcement_of_judgments_office.notice_of_intent, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__enforcement_of_judgments_office__notice_of_intent: [10]
+  output:
+    firm_fee__enforcement_of_judgments_office__notice_of_intent: [0]
+
+- name: enforcement_of_judgments_office.application_up_to_1000_minimum, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_up_to_1000_minimum: [10]
+  output:
+    # 10 x 51 = 510. SR 2026/34 Schedule item 2(1).
+    firm_fee__enforcement_of_judgments_office__application_up_to_1000_minimum: [510]
+
+- name: enforcement_of_judgments_office.application_up_to_1000_minimum, 10 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_up_to_1000_minimum: [10]
+  output:
+    # 10 x 52 = 520. SR 2026/34 Schedule item 2(1).
+    firm_fee__enforcement_of_judgments_office__application_up_to_1000_minimum: [520]
+
+- name: enforcement_of_judgments_office.application_up_to_1000_minimum, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_up_to_1000_minimum: [10]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_up_to_1000_minimum: [500]
+
+- name: enforcement_of_judgments_office.application_up_to_1000_minimum, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_up_to_1000_minimum: [10]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_up_to_1000_minimum: [0]
+
+- name: enforcement_of_judgments_office.application_up_to_1000_minimum, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__enforcement_of_judgments_office__application_up_to_1000_minimum: [10]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_up_to_1000_minimum: [0]
+
+- name: enforcement_of_judgments_office.application_1000_to_3000, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_1000_to_3000: [10]
+  output:
+    # 10 x 293 = 2,930. SR 2026/34 Schedule item 2(2).
+    firm_fee__enforcement_of_judgments_office__application_1000_to_3000: [2930]
+
+- name: enforcement_of_judgments_office.application_1000_to_3000, 10 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_1000_to_3000: [10]
+  output:
+    # 10 x 299 = 2,990. SR 2026/34 Schedule item 2(2).
+    firm_fee__enforcement_of_judgments_office__application_1000_to_3000: [2990]
+
+- name: enforcement_of_judgments_office.application_1000_to_3000, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_1000_to_3000: [10]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_1000_to_3000: [2870]
+
+- name: enforcement_of_judgments_office.application_1000_to_3000, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_1000_to_3000: [10]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_1000_to_3000: [0]
+
+- name: enforcement_of_judgments_office.application_1000_to_3000, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__enforcement_of_judgments_office__application_1000_to_3000: [10]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_1000_to_3000: [0]
+
+- name: enforcement_of_judgments_office.application_3000_to_5000, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_3000_to_5000: [10]
+  output:
+    # 10 x 608 = 6,080. SR 2026/34 Schedule item 2(3).
+    firm_fee__enforcement_of_judgments_office__application_3000_to_5000: [6080]
+
+- name: enforcement_of_judgments_office.application_3000_to_5000, 10 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_3000_to_5000: [10]
+  output:
+    # 10 x 620 = 6,200. SR 2026/34 Schedule item 2(3).
+    firm_fee__enforcement_of_judgments_office__application_3000_to_5000: [6200]
+
+- name: enforcement_of_judgments_office.application_3000_to_5000, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_3000_to_5000: [10]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_3000_to_5000: [5960]
+
+- name: enforcement_of_judgments_office.application_3000_to_5000, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_3000_to_5000: [10]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_3000_to_5000: [0]
+
+- name: enforcement_of_judgments_office.application_3000_to_5000, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__enforcement_of_judgments_office__application_3000_to_5000: [10]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_3000_to_5000: [0]
+
+- name: enforcement_of_judgments_office.application_5000_to_10000, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_5000_to_10000: [10]
+  output:
+    # 10 x 707 = 7,070. SR 2026/34 Schedule item 2(4).
+    firm_fee__enforcement_of_judgments_office__application_5000_to_10000: [7070]
+
+- name: enforcement_of_judgments_office.application_5000_to_10000, 10 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_5000_to_10000: [10]
+  output:
+    # 10 x 721 = 7,210. SR 2026/34 Schedule item 2(4).
+    firm_fee__enforcement_of_judgments_office__application_5000_to_10000: [7210]
+
+- name: enforcement_of_judgments_office.application_5000_to_10000, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_5000_to_10000: [10]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_5000_to_10000: [6930]
+
+- name: enforcement_of_judgments_office.application_5000_to_10000, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_5000_to_10000: [10]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_5000_to_10000: [0]
+
+- name: enforcement_of_judgments_office.application_5000_to_10000, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__enforcement_of_judgments_office__application_5000_to_10000: [10]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_5000_to_10000: [0]
+
+- name: enforcement_of_judgments_office.application_over_10000, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_over_10000: [10]
+  output:
+    # 10 x 901 = 9,010. SR 2026/34 Schedule item 2(5).
+    firm_fee__enforcement_of_judgments_office__application_over_10000: [9010]
+
+- name: enforcement_of_judgments_office.application_over_10000, 10 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_over_10000: [10]
+  output:
+    # 10 x 919 = 9,190. SR 2026/34 Schedule item 2(5).
+    firm_fee__enforcement_of_judgments_office__application_over_10000: [9190]
+
+- name: enforcement_of_judgments_office.application_over_10000, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_over_10000: [10]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_over_10000: [8830]
+
+- name: enforcement_of_judgments_office.application_over_10000, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_over_10000: [10]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_over_10000: [0]
+
+- name: enforcement_of_judgments_office.application_over_10000, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__enforcement_of_judgments_office__application_over_10000: [10]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_over_10000: [0]
+
+- name: enforcement_of_judgments_office.application_up_to_1000_rate, 2000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_up_to_1000_rate: [2000]
+  output:
+    # 25% of 2,000 = 500. SR 2026/34 Schedule item 2(1).
+    firm_fee__enforcement_of_judgments_office__application_up_to_1000_rate: [500]
+
+- name: enforcement_of_judgments_office.application_up_to_1000_rate, 2000 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_up_to_1000_rate: [2000]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_up_to_1000_rate: [500]
+
+- name: enforcement_of_judgments_office.application_up_to_1000_rate, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_up_to_1000_rate: [2000]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_up_to_1000_rate: [0]
+
+- name: enforcement_of_judgments_office.application_up_to_1000_rate, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__enforcement_of_judgments_office__application_up_to_1000_rate: [2000]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_up_to_1000_rate: [0]
+
+- name: enforcement_of_judgments_office.application_1000_to_3000_rate, 5000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_1000_to_3000_rate: [5000]
+  output:
+    # 12% of 5,000 = 600. SR 2026/34 Schedule item 2(2).
+    firm_fee__enforcement_of_judgments_office__application_1000_to_3000_rate: [600]
+
+- name: enforcement_of_judgments_office.application_1000_to_3000_rate, 5000 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_1000_to_3000_rate: [5000]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_1000_to_3000_rate: [600]
+
+- name: enforcement_of_judgments_office.application_1000_to_3000_rate, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_1000_to_3000_rate: [5000]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_1000_to_3000_rate: [0]
+
+- name: enforcement_of_judgments_office.application_1000_to_3000_rate, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__enforcement_of_judgments_office__application_1000_to_3000_rate: [5000]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_1000_to_3000_rate: [0]
+
+- name: enforcement_of_judgments_office.application_3000_to_5000_rate, 5000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_3000_to_5000_rate: [5000]
+  output:
+    # 4% of 5,000 = 200. SR 2026/34 Schedule item 2(3).
+    firm_fee__enforcement_of_judgments_office__application_3000_to_5000_rate: [200]
+
+- name: enforcement_of_judgments_office.application_3000_to_5000_rate, 5000 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_3000_to_5000_rate: [5000]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_3000_to_5000_rate: [200]
+
+- name: enforcement_of_judgments_office.application_3000_to_5000_rate, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_3000_to_5000_rate: [5000]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_3000_to_5000_rate: [0]
+
+- name: enforcement_of_judgments_office.application_3000_to_5000_rate, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__enforcement_of_judgments_office__application_3000_to_5000_rate: [5000]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_3000_to_5000_rate: [0]
+
+- name: enforcement_of_judgments_office.application_5000_to_10000_rate, 10000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_5000_to_10000_rate: [10000]
+  output:
+    # 3% of 10,000 = 300. SR 2026/34 Schedule item 2(4).
+    firm_fee__enforcement_of_judgments_office__application_5000_to_10000_rate: [300]
+
+- name: enforcement_of_judgments_office.application_5000_to_10000_rate, 10000 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_5000_to_10000_rate: [10000]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_5000_to_10000_rate: [300]
+
+- name: enforcement_of_judgments_office.application_5000_to_10000_rate, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_5000_to_10000_rate: [10000]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_5000_to_10000_rate: [0]
+
+- name: enforcement_of_judgments_office.application_5000_to_10000_rate, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__enforcement_of_judgments_office__application_5000_to_10000_rate: [10000]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_5000_to_10000_rate: [0]
+
+- name: enforcement_of_judgments_office.application_over_10000_rate, 50000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_over_10000_rate: [50000]
+  output:
+    # 2% of 50,000 = 1,000. SR 2026/34 Schedule item 2(5).
+    firm_fee__enforcement_of_judgments_office__application_over_10000_rate: [1000]
+
+- name: enforcement_of_judgments_office.application_over_10000_rate, 50000 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_over_10000_rate: [50000]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_over_10000_rate: [1000]
+
+- name: enforcement_of_judgments_office.application_over_10000_rate, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__application_over_10000_rate: [50000]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_over_10000_rate: [0]
+
+- name: enforcement_of_judgments_office.application_over_10000_rate, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__enforcement_of_judgments_office__application_over_10000_rate: [50000]
+  output:
+    firm_fee__enforcement_of_judgments_office__application_over_10000_rate: [0]
+
+- name: enforcement_of_judgments_office.custody_warrant_report, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__custody_warrant_report: [2]
+  output:
+    # 2 x 249 = 498. SR 2026/34 Schedule item 3.
+    firm_fee__enforcement_of_judgments_office__custody_warrant_report: [498]
+
+- name: enforcement_of_judgments_office.custody_warrant_report, 2 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__custody_warrant_report: [2]
+  output:
+    # 2 x 254 = 508. SR 2026/34 Schedule item 3.
+    firm_fee__enforcement_of_judgments_office__custody_warrant_report: [508]
+
+- name: enforcement_of_judgments_office.custody_warrant_report, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__custody_warrant_report: [2]
+  output:
+    firm_fee__enforcement_of_judgments_office__custody_warrant_report: [488]
+
+- name: enforcement_of_judgments_office.custody_warrant_report, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__custody_warrant_report: [2]
+  output:
+    firm_fee__enforcement_of_judgments_office__custody_warrant_report: [0]
+
+- name: enforcement_of_judgments_office.custody_warrant_report, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__enforcement_of_judgments_office__custody_warrant_report: [2]
+  output:
+    firm_fee__enforcement_of_judgments_office__custody_warrant_report: [0]
+
+- name: enforcement_of_judgments_office.repossession_of_land, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__repossession_of_land: [2]
+  output:
+    # 2 x 857 = 1,714. SR 2026/34 Schedule item 4.
+    firm_fee__enforcement_of_judgments_office__repossession_of_land: [1714]
+
+- name: enforcement_of_judgments_office.repossession_of_land, 2 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__repossession_of_land: [2]
+  output:
+    # 2 x 874 = 1,748. SR 2026/34 Schedule item 4.
+    firm_fee__enforcement_of_judgments_office__repossession_of_land: [1748]
+
+- name: enforcement_of_judgments_office.repossession_of_land, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__repossession_of_land: [2]
+  output:
+    firm_fee__enforcement_of_judgments_office__repossession_of_land: [1680]
+
+- name: enforcement_of_judgments_office.repossession_of_land, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__repossession_of_land: [2]
+  output:
+    firm_fee__enforcement_of_judgments_office__repossession_of_land: [0]
+
+- name: enforcement_of_judgments_office.repossession_of_land, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__enforcement_of_judgments_office__repossession_of_land: [2]
+  output:
+    firm_fee__enforcement_of_judgments_office__repossession_of_land: [0]
+
+- name: enforcement_of_judgments_office.restitution_of_goods, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__restitution_of_goods: [2]
+  output:
+    # 2 x 274 = 548. SR 2026/34 Schedule item 5.
+    firm_fee__enforcement_of_judgments_office__restitution_of_goods: [548]
+
+- name: enforcement_of_judgments_office.restitution_of_goods, 2 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__restitution_of_goods: [2]
+  output:
+    # 2 x 279 = 558. SR 2026/34 Schedule item 5.
+    firm_fee__enforcement_of_judgments_office__restitution_of_goods: [558]
+
+- name: enforcement_of_judgments_office.restitution_of_goods, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__restitution_of_goods: [2]
+  output:
+    firm_fee__enforcement_of_judgments_office__restitution_of_goods: [538]
+
+- name: enforcement_of_judgments_office.restitution_of_goods, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__enforcement_of_judgments_office__restitution_of_goods: [2]
+  output:
+    firm_fee__enforcement_of_judgments_office__restitution_of_goods: [0]
+
+- name: enforcement_of_judgments_office.restitution_of_goods, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__enforcement_of_judgments_office__restitution_of_goods: [2]
+  output:
+    firm_fee__enforcement_of_judgments_office__restitution_of_goods: [0]

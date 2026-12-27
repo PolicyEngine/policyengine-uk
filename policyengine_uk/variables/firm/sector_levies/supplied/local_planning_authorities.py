@@ -46,17 +46,14 @@ class firm_planning_application_fees_other_paid(Variable):
     label = "Planning application fees (England) not computed by a row"
     documentation = (
         "An amount supplied by the firm, not a computed rule: planning "
-        "application fees in England other than the rows of "
-        "gov.fees.local_planning_authorities for 1 to 49 dwellings, "
-        "non-residential buildings up to 3,750 sq m and £310 prior "
-        "approvals: 50 or more dwellings (£40,082 plus £236 per dwelling "
-        "above 49, up to £513,512), non-residential buildings above 3,750 "
-        "sq m (£37,950 plus £226 per 75 sq m, up to £513,512), outline "
-        "applications by site area, and every other category of SI "
-        "2012/2920 Schedule 1. A term of firm_statutory_fees through the "
-        "fee table. Defaults to 0."
+        "application fees in England that have no row in "
+        "gov.fees.local_planning_authorities, such as work on an existing "
+        "home, certificates of lawful use that follow the planning fee, the "
+        "reduced fee for non-profit sports clubs, and fees before "
+        "8 December 2026. Do not enter a fee that a row computes. A term of "
+        "firm_statutory_fees through the fee table. Defaults to 0."
     )
     definition_period = YEAR
     hidden_input = True
     unit = GBP
-    reference = "https://www.hounslow.gov.uk/planning-building/planning-fees-charges/2"
+    reference = "https://www.legislation.gov.uk/uksi/2012/2920"

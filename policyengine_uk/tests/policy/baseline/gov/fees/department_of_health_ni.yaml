@@ -1,0 +1,37 @@
+- name: department_of_health_ni.cd_import_export_licence, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_of_health_ni__cd_import_export_licence: [2]
+  output:
+    # 2 x 24 = 48. SR 2011/55 regulation 3.
+    firm_fee__department_of_health_ni__cd_import_export_licence: [48]
+
+- name: department_of_health_ni.cd_import_export_licence, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_of_health_ni__cd_import_export_licence: [2]
+  output:
+    firm_fee__department_of_health_ni__cd_import_export_licence: [0]
+
+- name: department_of_health_ni.cd_replacement_licence, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_of_health_ni__cd_replacement_licence: [2]
+  output:
+    # 2 x 45 = 90. SR 2011/55 regulation 3.
+    firm_fee__department_of_health_ni__cd_replacement_licence: [90]
+
+- name: department_of_health_ni.cd_replacement_licence, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_of_health_ni__cd_replacement_licence: [2]
+  output:
+    firm_fee__department_of_health_ni__cd_replacement_licence: [0]

@@ -1,7 +1,8 @@
-description: "Section 50 street works licence fees street authorities set."
+description: "Section 50 street works licence fees street authorities set, and the street works inspection fee in Wales."
 metadata:
   label: "Street authorities (England and Wales)"
-# Set locally with no national amount, so the firm supplies the amount it paid.
+# Licence fees are set locally with no national amount, so the firm supplies the amount it paid.
+# The inspection fee in Wales is set by regulations.
 street_works_licence_fees:
   description: "Section 50 street works licence fees, supplied by the firm (firm_section_50_licence_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
   metadata:
@@ -23,3 +24,38 @@ street_works_licence_fees:
       reference:
         - title: "New Roads and Street Works Act 1991, Schedule 3"
           href: https://www.legislation.gov.uk/ukpga/1991/22/schedule/3
+street_works_inspection_fee_wales:
+  description: "Street works inspection fee, Wales: an undertaker must pay the street authority £50 for each chargeable inspection of its works (WSI 2006/1532 reg 3(1), as amended by WSI 2009/258 reg 3 from 1 April 2009). The £50 also applies to inspections made while the undertaker has not given the estimate reg 3(7) requires (reg 3(8)). A title search of legislation.gov.uk on 26 December 2026 found no later change. England's fee is highway_authorities.street_works_inspection_fee. Carried forward, not a forecast."
+  metadata:
+    label: "Street works chargeable inspection fee, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Street authorities (England and Wales)"
+      nations: WALES
+      units:
+        input:
+          label: "Chargeable inspections of the firm's street works in Wales"
+          unit: inspection
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2009-04-01: true
+    metadata:
+      unit: bool
+      label: "Street works chargeable inspection fee, Wales in force"
+  amount:
+    description: "Street works chargeable inspection fee, Wales."
+    values:
+      2009-04-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "Street Works (Inspection Fees) (Wales) Regulations 2006 (WSI 2006/1532) reg 3"
+              href: https://www.legislation.gov.uk/wsi/2006/1532
+            - title: "Street Works (Inspection Fees) (Wales) (Amendment) Regulations 2009 (WSI 2009/258) reg 3, in force 1 April 2009"
+              href: https://www.legislation.gov.uk/wsi/2009/258
+    metadata:
+      unit: currency-GBP
+      label: "Street works chargeable inspection fee, Wales"

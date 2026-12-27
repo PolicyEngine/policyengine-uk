@@ -1,0 +1,136 @@
+description: "Insolvency fees paid to the Department for the Economy in Northern Ireland."
+metadata:
+  label: "Department for the Economy (Northern Ireland)"
+# SR 2006/53 and SR 2006/54 as amended, carried forward, not a forecast.
+insolvency_body_recognition_application:
+  description: "Fee for a body applying for recognition to authorise insolvency practitioners in Northern Ireland: £4,500 (SR 2006/53 article 2(1)). Carried forward, not a forecast."
+  metadata:
+    label: "Insolvency professional body, recognition application, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for the Economy (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Applications by a body for recognition to authorise insolvency practitioners in Northern Ireland"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2006-03-27: true
+    metadata:
+      unit: bool
+      label: "Insolvency professional body, recognition application, Northern Ireland in force"
+  amount:
+    description: "Insolvency professional body, recognition application, Northern Ireland."
+    values:
+      2006-03-27:
+        value: 4500
+        metadata:
+          reference:
+            - title: "Insolvency Practitioners and Insolvency Account (Fees) Order (Northern Ireland) 2006 article 2(1)"
+              href: https://www.legislation.gov.uk/nisr/2006/53
+    metadata:
+      unit: currency-GBP
+      label: "Insolvency professional body, recognition application, Northern Ireland"
+insolvency_body_annual_per_practitioner:
+  description: "Yearly fee a recognised body pays by 1 April for each member authorised to act as an insolvency practitioner on 1 January: £60 (SR 2006/53 article 2(2), as substituted by SR 2011/389). Carried forward, not a forecast."
+  metadata:
+    label: "Insolvency professional body, annual fee per practitioner, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for the Economy (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Insolvency practitioners authorised by the body in Northern Ireland on 1 January"
+          unit: practitioner
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-01-31: true
+    metadata:
+      unit: bool
+      label: "Insolvency professional body, annual fee per practitioner, Northern Ireland in force"
+  amount:
+    description: "Insolvency professional body, annual fee per practitioner, Northern Ireland."
+    values:
+      2012-01-31:
+        value: 60
+        metadata:
+          reference:
+            - title: "Insolvency Practitioners and Insolvency Account (Fees) Order (Northern Ireland) 2006 article 2(2), as substituted by SR 2011/389 from 31 January 2012"
+              href: https://www.legislation.gov.uk/nisr/2006/53
+    metadata:
+      unit: currency-GBP
+      label: "Insolvency professional body, annual fee per practitioner, Northern Ireland"
+official_receiver_winding_up:
+  description: "Official receiver's administration fee, winding up by the High Court: £1,800 (SR 2006/54 Schedule 2 fee W1, as amended by SR 2011/390 from 31 January 2012). Paid out of the estate, so borne by creditors. The Department's own fee, a scale on receipts (fee W2), is not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Official receiver administration fee, winding up by the High Court, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for the Economy (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Winding-up orders against the firm made by the High Court in Northern Ireland"
+          unit: order
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-01-31: true
+    metadata:
+      unit: bool
+      label: "Official receiver administration fee, winding up by the High Court, Northern Ireland in force"
+  amount:
+    description: "Official receiver administration fee, winding up by the High Court, Northern Ireland."
+    values:
+      2012-01-31:
+        value: 1800
+        metadata:
+          reference:
+            - title: "Insolvency (Fees) Order (Northern Ireland) 2006 Schedule 2, fee W1, as amended by SR 2011/390 from 31 January 2012"
+              href: https://www.legislation.gov.uk/nisr/2006/54
+    metadata:
+      unit: currency-GBP
+      label: "Official receiver administration fee, winding up by the High Court, Northern Ireland"
+official_receiver_bankruptcy:
+  description: "Official receiver's administration fee, bankruptcy: £1,050 (SR 2006/54 Schedule 2 fee B1, as amended by SR 2011/390 from 31 January 2012). Paid out of the estate, so borne by creditors. The Department's own fee, a scale on receipts (fee B2), is not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Official receiver administration fee, bankruptcy, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for the Economy (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Bankruptcy orders on the firm's owner made in Northern Ireland"
+          unit: order
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-01-31: true
+    metadata:
+      unit: bool
+      label: "Official receiver administration fee, bankruptcy, Northern Ireland in force"
+  amount:
+    description: "Official receiver administration fee, bankruptcy, Northern Ireland."
+    values:
+      2012-01-31:
+        value: 1050
+        metadata:
+          reference:
+            - title: "Insolvency (Fees) Order (Northern Ireland) 2006 Schedule 2, fee B1, as amended by SR 2011/390 from 31 January 2012"
+              href: https://www.legislation.gov.uk/nisr/2006/54
+    metadata:
+      unit: currency-GBP
+      label: "Official receiver administration fee, bankruptcy, Northern Ireland"

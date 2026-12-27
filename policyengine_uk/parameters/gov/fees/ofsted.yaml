@@ -1,7 +1,8 @@
 description: "Registration, annual and inspection fees Ofsted charges childcare providers, children's social care providers and independent schools in England."
 metadata:
   label: "Ofsted"
-# Childcare registration fees are read on GOV.UK (dated from 1 April 2026);
+# Childcare registration fees are read on GOV.UK (dated from 1 April 2026); children's social
+# care registration and variation fees are read in SI 2015/551;
 # children's social care annual fees are from 1 April 2026; independent school
 # inspection fees follow SI 2026/1312 by the calendar year the inspection begins,
 # stepping up each 1 January from 2027 to 2031, after which the 2031 column
@@ -2619,3 +2620,619 @@ pmi_follow_up_151_plus:
           href: https://www.legislation.gov.uk/uksi/2026/1312/schedule/2/made
         - title: "SI 2026/1312, regulation 4"
           href: https://www.legislation.gov.uk/uksi/2026/1312/regulation/4/made
+childrens_home_registration:
+  description: "Fee to register to carry on a children's home that is not small (four or more approved places) and is not a multi-building home: £3,284 (SI 2015/551 reg 6(1A)), this sum from 1 April 2024 and not changed in 2026. Earlier sums are not coded. The separate fee for the person who manages the setting is not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Ofsted registration fee, children's home"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Applications to register a children's home that is not small or multi-building"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Ofsted registration fee, children's home in force"
+  amount:
+    description: "Ofsted registration fee, children's home."
+    values:
+      2024-04-01:
+        value: 3284
+        metadata:
+          reference:
+            - title: "Fees and Frequency of Inspections (Children's Homes etc.) Regulations 2015 (SI 2015/551) reg 6(1A), revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2015/551
+    metadata:
+      unit: currency-GBP
+      label: "Ofsted registration fee, children's home"
+childrens_home_multi_building_registration:
+  description: "Fee to register to carry on a children's home that provides care and accommodation in more than one building: £4,780 (SI 2015/551 reg 6(1)), this sum from 1 April 2026. Earlier sums are not coded. It does not apply to a school that is a children's home or to a secure children's home (reg 6(4)). The separate fee for the person who manages the setting is not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Ofsted registration fee, multi-building children's home"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Applications to register a multi-building children's home"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Ofsted registration fee, multi-building children's home in force"
+  amount:
+    description: "Ofsted registration fee, multi-building children's home."
+    values:
+      2026-04-01:
+        value: 4780
+        metadata:
+          reference:
+            - title: "Fees and Frequency of Inspections (Children's Homes etc.) Regulations 2015 (SI 2015/551) reg 6(1), revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2015/551
+            - title: "Registration and Inspection of Education, Children's Services and Skills (Fees) (England) (Amendment) Regulations 2026 (SI 2026/153) Schedule, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/uksi/2026/153/made
+    metadata:
+      unit: currency-GBP
+      label: "Ofsted registration fee, multi-building children's home"
+childrens_home_small_registration:
+  description: "Fee to register to carry on a small children's home (fewer than four approved places, and not multi-building): £2,006 (SI 2015/551 reg 6(2)), this sum from 1 April 2026. Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Ofsted registration fee, small children's home"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Applications to register a small children's home"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Ofsted registration fee, small children's home in force"
+  amount:
+    description: "Ofsted registration fee, small children's home."
+    values:
+      2026-04-01:
+        value: 2006
+        metadata:
+          reference:
+            - title: "Fees and Frequency of Inspections (Children's Homes etc.) Regulations 2015 (SI 2015/551) reg 6(2), revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2015/551
+            - title: "Registration and Inspection of Education, Children's Services and Skills (Fees) (England) (Amendment) Regulations 2026 (SI 2026/153) Schedule, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/uksi/2026/153/made
+    metadata:
+      unit: currency-GBP
+      label: "Ofsted registration fee, small children's home"
+residential_family_centre_registration:
+  description: "Fee to register to carry on a residential family centre that is not small (four or more approved places): £3,284 (SI 2015/551 reg 7(1)), this sum from 1 April 2024 and not changed in 2026. Earlier sums are not coded. The separate fee for the person who manages the setting is not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Ofsted registration fee, residential family centre"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Applications to register a residential family centre that is not small"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Ofsted registration fee, residential family centre in force"
+  amount:
+    description: "Ofsted registration fee, residential family centre."
+    values:
+      2024-04-01:
+        value: 3284
+        metadata:
+          reference:
+            - title: "Fees and Frequency of Inspections (Children's Homes etc.) Regulations 2015 (SI 2015/551) reg 7(1), revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2015/551
+    metadata:
+      unit: currency-GBP
+      label: "Ofsted registration fee, residential family centre"
+residential_family_centre_small_registration:
+  description: "Fee to register to carry on a small residential family centre (fewer than four approved places): £1,674 (SI 2015/551 reg 7(2)), this sum from 1 April 2026. Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Ofsted registration fee, small residential family centre"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Applications to register a small residential family centre"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Ofsted registration fee, small residential family centre in force"
+  amount:
+    description: "Ofsted registration fee, small residential family centre."
+    values:
+      2026-04-01:
+        value: 1674
+        metadata:
+          reference:
+            - title: "Fees and Frequency of Inspections (Children's Homes etc.) Regulations 2015 (SI 2015/551) reg 7(2), revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2015/551
+            - title: "Registration and Inspection of Education, Children's Services and Skills (Fees) (England) (Amendment) Regulations 2026 (SI 2026/153) Schedule, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/uksi/2026/153/made
+    metadata:
+      unit: currency-GBP
+      label: "Ofsted registration fee, small residential family centre"
+fostering_agency_registration:
+  description: "Fee to register to carry on a fostering agency: £3,284 (SI 2015/551 reg 8(1)), this sum from 1 April 2024 and not changed in 2026. Earlier sums are not coded. The separate fee for the person who manages the setting is not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Ofsted registration fee, fostering agency"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Applications to register a fostering agency"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Ofsted registration fee, fostering agency in force"
+  amount:
+    description: "Ofsted registration fee, fostering agency."
+    values:
+      2024-04-01:
+        value: 3284
+        metadata:
+          reference:
+            - title: "Fees and Frequency of Inspections (Children's Homes etc.) Regulations 2015 (SI 2015/551) reg 8(1), revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2015/551
+    metadata:
+      unit: currency-GBP
+      label: "Ofsted registration fee, fostering agency"
+adoption_support_agency_registration:
+  description: "Fee to register to carry on an adoption support agency that is not small: £3,284 (SI 2015/551 reg 5(1)), this sum from 1 April 2024 and not changed in 2026. Earlier sums are not coded. An agency is small if it never has more than two full-time staff, or the equivalent, at one time, leaving out the manager and anyone employed only as a receptionist or administrator. The separate fee for the person who manages the setting is not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Ofsted registration fee, adoption support agency"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Applications to register an adoption support agency that is not small"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Ofsted registration fee, adoption support agency in force"
+  amount:
+    description: "Ofsted registration fee, adoption support agency."
+    values:
+      2024-04-01:
+        value: 3284
+        metadata:
+          reference:
+            - title: "Fees and Frequency of Inspections (Children's Homes etc.) Regulations 2015 (SI 2015/551) reg 5(1), revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2015/551
+    metadata:
+      unit: currency-GBP
+      label: "Ofsted registration fee, adoption support agency"
+adoption_support_agency_small_registration:
+  description: "Fee to register to carry on a small adoption support agency (no more than two full-time staff, or the equivalent, at any one time): £1,393 (SI 2015/551 reg 5(2)), this sum from 1 April 2026. Earlier sums are not coded. The manager and anyone employed only as a receptionist or administrator are left out of the count. Carried forward, not a forecast."
+  metadata:
+    label: "Ofsted registration fee, small adoption support agency"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Applications to register a small adoption support agency"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Ofsted registration fee, small adoption support agency in force"
+  amount:
+    description: "Ofsted registration fee, small adoption support agency."
+    values:
+      2026-04-01:
+        value: 1393
+        metadata:
+          reference:
+            - title: "Fees and Frequency of Inspections (Children's Homes etc.) Regulations 2015 (SI 2015/551) reg 5(2), revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2015/551
+            - title: "Registration and Inspection of Education, Children's Services and Skills (Fees) (England) (Amendment) Regulations 2026 (SI 2026/153) Schedule, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/uksi/2026/153/made
+    metadata:
+      unit: currency-GBP
+      label: "Ofsted registration fee, small adoption support agency"
+voluntary_adoption_agency_registration:
+  description: "Fee to register to carry on a voluntary adoption agency, for a principal office that is not small and for each branch that is not small: £4,068 (SI 2015/551 reg 4), this sum from 1 April 2025 and not changed in 2026. Earlier sums are not coded. Small offices are in voluntary_adoption_agency_small_registration. Carried forward, not a forecast."
+  metadata:
+    label: "Ofsted registration fee, voluntary adoption agency office"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Principal offices and branches, not small, in applications to register a voluntary adoption agency"
+          unit: office
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "Ofsted registration fee, voluntary adoption agency office in force"
+  amount:
+    description: "Ofsted registration fee, voluntary adoption agency office."
+    values:
+      2025-04-01:
+        value: 4068
+        metadata:
+          reference:
+            - title: "Fees and Frequency of Inspections (Children's Homes etc.) Regulations 2015 (SI 2015/551) reg 4, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2015/551
+    metadata:
+      unit: currency-GBP
+      label: "Ofsted registration fee, voluntary adoption agency office"
+voluntary_adoption_agency_small_registration:
+  description: "Fee to register to carry on a voluntary adoption agency, for a small principal office and for each small branch (no more than seven full-time social workers, or the equivalent, at any one time, leaving out the manager): £1,393 (SI 2015/551 reg 4), this sum from 1 April 2026. Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Ofsted registration fee, voluntary adoption agency small office"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Small principal offices and small branches in applications to register a voluntary adoption agency"
+          unit: office
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Ofsted registration fee, voluntary adoption agency small office in force"
+  amount:
+    description: "Ofsted registration fee, voluntary adoption agency small office."
+    values:
+      2026-04-01:
+        value: 1393
+        metadata:
+          reference:
+            - title: "Fees and Frequency of Inspections (Children's Homes etc.) Regulations 2015 (SI 2015/551) reg 4, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2015/551
+            - title: "Registration and Inspection of Education, Children's Services and Skills (Fees) (England) (Amendment) Regulations 2026 (SI 2026/153) Schedule, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/uksi/2026/153/made
+    metadata:
+      unit: currency-GBP
+      label: "Ofsted registration fee, voluntary adoption agency small office"
+supported_accommodation_small_registration:
+  description: "Fee to register to carry on a small supported accommodation undertaking (fewer than 10 approved places): £4,320 (SI 2015/551 reg 9A(1)), this sum from 1 April 2026. Earlier sums are not coded. The separate fee for the person who manages the setting is not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Ofsted registration fee, small supported accommodation undertaking"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Applications to register a small supported accommodation undertaking"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Ofsted registration fee, small supported accommodation undertaking in force"
+  amount:
+    description: "Ofsted registration fee, small supported accommodation undertaking."
+    values:
+      2026-04-01:
+        value: 4320
+        metadata:
+          reference:
+            - title: "Fees and Frequency of Inspections (Children's Homes etc.) Regulations 2015 (SI 2015/551) reg 9A(1), revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2015/551
+            - title: "Registration and Inspection of Education, Children's Services and Skills (Fees) (England) (Amendment) Regulations 2026 (SI 2026/153) Schedule, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/uksi/2026/153/made
+    metadata:
+      unit: currency-GBP
+      label: "Ofsted registration fee, small supported accommodation undertaking"
+supported_accommodation_large_registration:
+  description: "Fee to register to carry on a large supported accommodation undertaking (10 or more approved places): £5,520 (SI 2015/551 reg 9A(2)), this sum from 1 April 2026. Earlier sums are not coded. The separate fee for the person who manages the setting is not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Ofsted registration fee, large supported accommodation undertaking"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Applications to register a large supported accommodation undertaking"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Ofsted registration fee, large supported accommodation undertaking in force"
+  amount:
+    description: "Ofsted registration fee, large supported accommodation undertaking."
+    values:
+      2026-04-01:
+        value: 5520
+        metadata:
+          reference:
+            - title: "Fees and Frequency of Inspections (Children's Homes etc.) Regulations 2015 (SI 2015/551) reg 9A(2), revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2015/551
+            - title: "Registration and Inspection of Education, Children's Services and Skills (Fees) (England) (Amendment) Regulations 2026 (SI 2026/153) Schedule, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/uksi/2026/153/made
+    metadata:
+      unit: currency-GBP
+      label: "Ofsted registration fee, large supported accommodation undertaking"
+variation:
+  description: "Fee to apply to vary a condition of registration that is not a minor variation, for a children's home, a residential family centre, a fostering agency, a supported accommodation undertaking, or an adoption agency that is not small: £910 (SI 2015/551 reg 12 to 16A), dated from 28 April 2023, when the last of these fees took effect; most began earlier. Earlier sums are not coded. Small adoption agencies are in variation_small_adoption_agency. Carried forward, not a forecast."
+  metadata:
+    label: "Ofsted fee to vary a registration condition"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Applications to vary a registration condition, not minor"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-28: true
+    metadata:
+      unit: bool
+      label: "Ofsted fee to vary a registration condition in force"
+  amount:
+    description: "Ofsted fee to vary a registration condition."
+    values:
+      2023-04-28:
+        value: 910
+        metadata:
+          reference:
+            - title: "Fees and Frequency of Inspections (Children's Homes etc.) Regulations 2015 (SI 2015/551) reg 12 to 16A, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2015/551
+    metadata:
+      unit: currency-GBP
+      label: "Ofsted fee to vary a registration condition"
+variation_small_adoption_agency:
+  description: "Fee to apply to vary a condition of registration that is not a minor variation, for a voluntary adoption agency with a small principal office, a new small branch or a small adoption support agency: £821 (SI 2015/551 reg 12(1)(b), 12(2)(b) and 13(2)), this sum from 1 April 2024 and not changed in 2026. Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Ofsted fee to vary a registration condition, small adoption agency"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Applications by small adoption agencies to vary a registration condition, not minor"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Ofsted fee to vary a registration condition, small adoption agency in force"
+  amount:
+    description: "Ofsted fee to vary a registration condition, small adoption agency."
+    values:
+      2024-04-01:
+        value: 821
+        metadata:
+          reference:
+            - title: "Fees and Frequency of Inspections (Children's Homes etc.) Regulations 2015 (SI 2015/551) reg 12(1)(b), 12(2)(b) and 13(2), revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2015/551
+    metadata:
+      unit: currency-GBP
+      label: "Ofsted fee to vary a registration condition, small adoption agency"
+minor_variation_childrens_home_or_fostering:
+  description: "Fee to apply for a minor variation of a registration condition, for a children's home or fostering agency: £334 (SI 2015/551 reg 14(3) and 16(2)), this sum from 1 April 2026. Earlier sums are not coded. A variation is minor if the Chief Inspector's opinion is that it needs no material change to the register (reg 11(2)). Carried forward, not a forecast."
+  metadata:
+    label: "Ofsted fee for a minor variation, children's home or fostering agency"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Minor variation applications for children's homes and fostering agencies"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Ofsted fee for a minor variation, children's home or fostering agency in force"
+  amount:
+    description: "Ofsted fee for a minor variation, children's home or fostering agency."
+    values:
+      2026-04-01:
+        value: 334
+        metadata:
+          reference:
+            - title: "Fees and Frequency of Inspections (Children's Homes etc.) Regulations 2015 (SI 2015/551) reg 14(3) and 16(2), revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2015/551
+            - title: "Registration and Inspection of Education, Children's Services and Skills (Fees) (England) (Amendment) Regulations 2026 (SI 2026/153) Schedule, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/uksi/2026/153/made
+    metadata:
+      unit: currency-GBP
+      label: "Ofsted fee for a minor variation, children's home or fostering agency"
+minor_variation_supported_accommodation:
+  description: "Fee to apply for a minor variation of a registration condition, for a supported accommodation undertaking: £303 (SI 2015/551 reg 16A(2)), this sum from 1 April 2026. Earlier sums are not coded. A variation is minor if the Chief Inspector's opinion is that it needs no material change to the register (reg 11(2)). Carried forward, not a forecast."
+  metadata:
+    label: "Ofsted fee for a minor variation, supported accommodation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Minor variation applications for supported accommodation undertakings"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Ofsted fee for a minor variation, supported accommodation in force"
+  amount:
+    description: "Ofsted fee for a minor variation, supported accommodation."
+    values:
+      2026-04-01:
+        value: 303
+        metadata:
+          reference:
+            - title: "Fees and Frequency of Inspections (Children's Homes etc.) Regulations 2015 (SI 2015/551) reg 16A(2), revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2015/551
+            - title: "Registration and Inspection of Education, Children's Services and Skills (Fees) (England) (Amendment) Regulations 2026 (SI 2026/153) Schedule, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/uksi/2026/153/made
+    metadata:
+      unit: currency-GBP
+      label: "Ofsted fee for a minor variation, supported accommodation"
+minor_variation_residential_family_centre:
+  description: "Fee to apply for a minor variation of a registration condition, for a residential family centre: £277 (SI 2015/551 reg 15(3)), this sum from 1 April 2026. Earlier sums are not coded. A variation is minor if the Chief Inspector's opinion is that it needs no material change to the register (reg 11(2)). Carried forward, not a forecast."
+  metadata:
+    label: "Ofsted fee for a minor variation, residential family centre"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Minor variation applications for residential family centres"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Ofsted fee for a minor variation, residential family centre in force"
+  amount:
+    description: "Ofsted fee for a minor variation, residential family centre."
+    values:
+      2026-04-01:
+        value: 277
+        metadata:
+          reference:
+            - title: "Fees and Frequency of Inspections (Children's Homes etc.) Regulations 2015 (SI 2015/551) reg 15(3), revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2015/551
+            - title: "Registration and Inspection of Education, Children's Services and Skills (Fees) (England) (Amendment) Regulations 2026 (SI 2026/153) Schedule, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/uksi/2026/153/made
+    metadata:
+      unit: currency-GBP
+      label: "Ofsted fee for a minor variation, residential family centre"
+minor_variation_adoption_agency:
+  description: "Fee to apply for a minor variation of a registration condition, for a voluntary adoption agency or adoption support agency: £231 (SI 2015/551 reg 12(3) and 13(3)), this sum from 1 April 2026. Earlier sums are not coded. A variation is minor if the Chief Inspector's opinion is that it needs no material change to the register (reg 11(2)). Carried forward, not a forecast."
+  metadata:
+    label: "Ofsted fee for a minor variation, adoption agency"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Ofsted"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Minor variation applications for adoption agencies"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Ofsted fee for a minor variation, adoption agency in force"
+  amount:
+    description: "Ofsted fee for a minor variation, adoption agency."
+    values:
+      2026-04-01:
+        value: 231
+        metadata:
+          reference:
+            - title: "Fees and Frequency of Inspections (Children's Homes etc.) Regulations 2015 (SI 2015/551) reg 12(3) and 13(3), revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2015/551
+            - title: "Registration and Inspection of Education, Children's Services and Skills (Fees) (England) (Amendment) Regulations 2026 (SI 2026/153) Schedule, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/uksi/2026/153/made
+    metadata:
+      unit: currency-GBP
+      label: "Ofsted fee for a minor variation, adoption agency"

@@ -1,4 +1,4 @@
-description: "Land registration, assignation and statutory pledge fees firms pay Registers of Scotland."
+description: "Land registration, tenant farmer registration, assignation and statutory pledge fees firms pay Registers of Scotland."
 metadata:
   label: "Registers of Scotland (Keeper of the Registers of Scotland)"
 # SSI 2014/188 as amended; no later change found, so the amounts carry forward
@@ -1351,3 +1351,81 @@ statutory_pledge_correction:
       reference:
         - title: "The Registers of Scotland (Fees) Order 2014 (SSI 2014/188), Schedule 1"
           href: https://www.legislation.gov.uk/ssi/2014/188/schedule/1
+tenant_farmer_interest:
+  description: "Fee to register a tenant farmer's interest in acquiring the land leased, under Part 2 of the Agricultural Holdings (Scotland) Act 2003: £40 (SSI 2014/188 Schedule 1 Part 6, from 8 December 2014; the same sum under SSI 2004/496 before that). Extract and copying fees are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Registration of a tenant farmer's interest in buying the land, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "First registrations of a tenant's interest in acquiring farm land"
+          unit: registration
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2004-12-15: true
+    metadata:
+      unit: bool
+      label: "Registration of a tenant farmer's interest in buying the land, Scotland in force"
+  amount:
+    description: "Registration of a tenant farmer's interest in buying the land, Scotland."
+    values:
+      2004-12-15:
+        value: 40
+        metadata:
+          reference:
+            - title: "Agricultural Holdings (Fees) (Scotland) Order 2004 (SSI 2004/496) art 2 and Schedule paras 1 and 2, in force 15 December 2004"
+              href: https://www.legislation.gov.uk/ssi/2004/496
+      2014-12-08:
+        value: 40
+        metadata:
+          reference:
+            - title: "Registers of Scotland (Fees) Order 2014 (SSI 2014/188) art 3(e) and Schedule 1 Part 6, in force 8 December 2014, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/ssi/2014/188
+    metadata:
+      unit: currency-GBP
+      label: "Registration of a tenant farmer's interest in buying the land, Scotland"
+tenant_farmer_interest_later:
+  description: "Fee for a later registration of an existing or previously registered tenant farmer's interest in acquiring the land leased: £25 (SSI 2014/188 Schedule 1 Part 6, from 8 December 2014; the same sum under SSI 2004/496 before that). Extract and copying fees are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Later registration of a tenant farmer's interest in buying the land, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Registers of Scotland (Keeper of the Registers of Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Later registrations of a tenant's interest in acquiring farm land"
+          unit: registration
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2004-12-15: true
+    metadata:
+      unit: bool
+      label: "Later registration of a tenant farmer's interest in buying the land, Scotland in force"
+  amount:
+    description: "Later registration of a tenant farmer's interest in buying the land, Scotland."
+    values:
+      2004-12-15:
+        value: 25
+        metadata:
+          reference:
+            - title: "Agricultural Holdings (Fees) (Scotland) Order 2004 (SSI 2004/496) art 2 and Schedule paras 1 and 2, in force 15 December 2004"
+              href: https://www.legislation.gov.uk/ssi/2004/496
+      2014-12-08:
+        value: 25
+        metadata:
+          reference:
+            - title: "Registers of Scotland (Fees) Order 2014 (SSI 2014/188) art 3(e) and Schedule 1 Part 6, in force 8 December 2014, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/ssi/2014/188
+    metadata:
+      unit: currency-GBP
+      label: "Later registration of a tenant farmer's interest in buying the land, Scotland"

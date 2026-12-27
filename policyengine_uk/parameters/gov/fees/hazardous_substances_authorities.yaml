@@ -1,6 +1,6 @@
-description: "Hazardous substances consent fees in England."
+description: "Hazardous substances consent fees in England, Wales and Scotland."
 metadata:
-  label: "Hazardous substances authorities (England)"
+  label: "Hazardous substances authorities"
 new_consent:
   description: "Hazardous substances consent, new consent (s13(1)): £200. SI 2015/627 reg 21, from 1 June 2015, unamended."
   metadata:
@@ -157,3 +157,201 @@ continuation:
       reference:
         - title: "The Planning (Hazardous Substances) Regulations 2015 (SI 2015/627), regulation 21"
           href: https://www.legislation.gov.uk/uksi/2015/627/regulation/21
+new_consent_wales:
+  description: "Hazardous substances consent, Wales, application for new consent without previous conditions (Planning (Hazardous Substances) Act 1990 s.13(1)): £200 (WSI 2015/1597 reg 23(1)(a)). Where applications for one site go to two or more authorities, one fee is paid, to the authority with the largest part of the site (reg 23(3)). Carried forward, not a forecast."
+  metadata:
+    label: "Hazardous substances consent, new consent without previous conditions, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Hazardous substances authority (Wales)"
+      nations: WALES
+      units:
+        input:
+          label: "Applications in Wales for new hazardous substances consent without previous conditions"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-09-04: true
+    metadata:
+      unit: bool
+      label: "Hazardous substances consent, new consent without previous conditions, Wales in force"
+  amount:
+    description: "Hazardous substances consent, new consent without previous conditions, Wales."
+    values:
+      2015-09-04:
+        value: 200
+        metadata:
+          reference:
+            - title: "Planning (Hazardous Substances) (Wales) Regulations 2015 (WSI 2015/1597) reg 23, in force 4 September 2015, text read 26 December 2026"
+              href: https://www.legislation.gov.uk/wsi/2015/1597
+    metadata:
+      unit: currency-GBP
+      label: "Hazardous substances consent, new consent without previous conditions, Wales"
+over_twice_controlled_quantity_wales:
+  description: "Hazardous substances consent, Wales, other application where the maximum quantity is more than twice the controlled quantity: £400 (WSI 2015/1597 reg 23(1)(b)). Where applications for one site go to two or more authorities, one fee is paid, to the authority with the largest part of the site (reg 23(3)). Carried forward, not a forecast."
+  metadata:
+    label: "Hazardous substances consent, over twice the controlled quantity, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Hazardous substances authority (Wales)"
+      nations: WALES
+      units:
+        input:
+          label: "Other applications in Wales over twice the controlled quantity"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-09-04: true
+    metadata:
+      unit: bool
+      label: "Hazardous substances consent, over twice the controlled quantity, Wales in force"
+  amount:
+    description: "Hazardous substances consent, over twice the controlled quantity, Wales."
+    values:
+      2015-09-04:
+        value: 400
+        metadata:
+          reference:
+            - title: "Planning (Hazardous Substances) (Wales) Regulations 2015 (WSI 2015/1597) reg 23, in force 4 September 2015, text read 26 December 2026"
+              href: https://www.legislation.gov.uk/wsi/2015/1597
+    metadata:
+      unit: currency-GBP
+      label: "Hazardous substances consent, over twice the controlled quantity, Wales"
+other_application_wales:
+  description: "Hazardous substances consent, Wales, all other applications for consent: £250 (WSI 2015/1597 reg 23(1)(c)). Where applications for one site go to two or more authorities, one fee is paid, to the authority with the largest part of the site (reg 23(3)). Carried forward, not a forecast."
+  metadata:
+    label: "Hazardous substances consent, all other applications, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Hazardous substances authority (Wales)"
+      nations: WALES
+      units:
+        input:
+          label: "All other hazardous substances consent applications in Wales"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-09-04: true
+    metadata:
+      unit: bool
+      label: "Hazardous substances consent, all other applications, Wales in force"
+  amount:
+    description: "Hazardous substances consent, all other applications, Wales."
+    values:
+      2015-09-04:
+        value: 250
+        metadata:
+          reference:
+            - title: "Planning (Hazardous Substances) (Wales) Regulations 2015 (WSI 2015/1597) reg 23, in force 4 September 2015, text read 26 December 2026"
+              href: https://www.legislation.gov.uk/wsi/2015/1597
+    metadata:
+      unit: currency-GBP
+      label: "Hazardous substances consent, all other applications, Wales"
+continuation_wales:
+  description: "Hazardous substances consent, Wales, application to continue a consent (Planning (Hazardous Substances) Act 1990 s.17(1)): £200 (WSI 2015/1597 reg 23(2)). Where applications for one site go to two or more authorities, one fee is paid, to the authority with the largest part of the site (reg 23(3)). Carried forward, not a forecast."
+  metadata:
+    label: "Hazardous substances consent continuation, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Hazardous substances authority (Wales)"
+      nations: WALES
+      units:
+        input:
+          label: "Applications in Wales to continue a hazardous substances consent"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-09-04: true
+    metadata:
+      unit: bool
+      label: "Hazardous substances consent continuation, Wales in force"
+  amount:
+    description: "Hazardous substances consent continuation, Wales."
+    values:
+      2015-09-04:
+        value: 200
+        metadata:
+          reference:
+            - title: "Planning (Hazardous Substances) (Wales) Regulations 2015 (WSI 2015/1597) reg 23, in force 4 September 2015, text read 26 December 2026"
+              href: https://www.legislation.gov.uk/wsi/2015/1597
+    metadata:
+      unit: currency-GBP
+      label: "Hazardous substances consent continuation, Wales"
+over_twice_controlled_quantity_scotland:
+  description: "Hazardous substances consent, Scotland, application for consent where the maximum quantity is more than twice the controlled quantity: £1,484 for applications made on or after 1 April 2026 (SSI 2015/181 reg 55(1)(a), as amended by SSI 2026/49). The lower fee before then is not coded. Where applications for one site go to two or more authorities, one fee is paid, to the authority with the largest part of the site (reg 55(2)). Carried forward, not a forecast."
+  metadata:
+    label: "Hazardous substances consent, over twice the controlled quantity, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Planning authority (Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Applications in Scotland for consent over twice the controlled quantity"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Hazardous substances consent, over twice the controlled quantity, Scotland in force"
+  amount:
+    description: "Hazardous substances consent, over twice the controlled quantity, Scotland."
+    values:
+      2026-04-01:
+        value: 1484
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Hazardous Substances) (Scotland) Regulations 2015 (SSI 2015/181) reg 55, as amended by SSI 2026/49 reg 6 for applications from 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2015/181/regulation/55
+    metadata:
+      unit: currency-GBP
+      label: "Hazardous substances consent, over twice the controlled quantity, Scotland"
+other_application_scotland:
+  description: "Hazardous substances consent, Scotland, any other application for consent, an application to remove conditions, or an application to continue a consent after a change in who controls the land: £742 for applications made on or after 1 April 2026 (SSI 2015/181 reg 55(1)(b), as amended by SSI 2026/49). The lower fee before then is not coded. Where applications for one site go to two or more authorities, one fee is paid, to the authority with the largest part of the site (reg 55(2)). Carried forward, not a forecast."
+  metadata:
+    label: "Hazardous substances consent, all other applications, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Planning authority (Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "All other hazardous substances consent applications in Scotland"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Hazardous substances consent, all other applications, Scotland in force"
+  amount:
+    description: "Hazardous substances consent, all other applications, Scotland."
+    values:
+      2026-04-01:
+        value: 742
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Hazardous Substances) (Scotland) Regulations 2015 (SSI 2015/181) reg 55, as amended by SSI 2026/49 reg 6 for applications from 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2015/181/regulation/55
+    metadata:
+      unit: currency-GBP
+      label: "Hazardous substances consent, all other applications, Scotland"

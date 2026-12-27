@@ -1,0 +1,152 @@
+- name: corsia_penalties.monitoring_failure, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__corsia_penalties__monitoring_failure: [2]
+  output:
+    # 2 x 20,000 = 40,000. SI 2021/534 arts 55 to 58.
+    firm_fee__corsia_penalties__monitoring_failure: [40_000]
+
+- name: corsia_penalties.monitoring_failure, nothing in 2021, before it starts on 2021-05-26.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__corsia_penalties__monitoring_failure: [2]
+  output:
+    firm_fee__corsia_penalties__monitoring_failure: [0]
+
+- name: corsia_penalties.monitoring_failure_daily, 90 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__corsia_penalties__monitoring_failure_daily: [90]
+  output:
+    # 90 x 500 = 45,000, the most for one failure. SI 2021/534 arts 55 to 58.
+    firm_fee__corsia_penalties__monitoring_failure_daily: [45_000]
+
+- name: corsia_penalties.monitoring_failure_daily, nothing in 2021, before it starts on 2021-05-26.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__corsia_penalties__monitoring_failure_daily: [90]
+  output:
+    firm_fee__corsia_penalties__monitoring_failure_daily: [0]
+
+- name: corsia_penalties.records_failure, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__corsia_penalties__records_failure: [1]
+  output:
+    # 1 x 50,000. SI 2021/534 art 59.
+    firm_fee__corsia_penalties__records_failure: [50_000]
+
+- name: corsia_penalties.records_failure, nothing in 2021, before it starts on 2021-05-26.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__corsia_penalties__records_failure: [1]
+  output:
+    firm_fee__corsia_penalties__records_failure: [0]
+
+- name: corsia_penalties.enforcement_notice_failure, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__corsia_penalties__enforcement_notice_failure: [1]
+  output:
+    # 1 x 20,000. SI 2021/534 art 60(2)(a).
+    firm_fee__corsia_penalties__enforcement_notice_failure: [20_000]
+
+- name: corsia_penalties.enforcement_notice_failure, nothing in 2021, before it starts on 2021-05-26.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__corsia_penalties__enforcement_notice_failure: [1]
+  output:
+    firm_fee__corsia_penalties__enforcement_notice_failure: [0]
+
+- name: corsia_penalties.enforcement_notice_failure_daily, 45 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__corsia_penalties__enforcement_notice_failure_daily: [45]
+  output:
+    # 45 x 1,000 = 45,000, the most for one failure. SI 2021/534 art 60(2)(b).
+    firm_fee__corsia_penalties__enforcement_notice_failure_daily: [45_000]
+
+- name: corsia_penalties.enforcement_notice_failure_daily, nothing in 2021, before it starts on 2021-05-26.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__corsia_penalties__enforcement_notice_failure_daily: [45]
+  output:
+    firm_fee__corsia_penalties__enforcement_notice_failure_daily: [0]
+
+- name: corsia_penalties.information_notice_failure, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__corsia_penalties__information_notice_failure: [2]
+  output:
+    # 2 x 5,000 = 10,000. SI 2021/534 art 61(2)(a).
+    firm_fee__corsia_penalties__information_notice_failure: [10_000]
+
+- name: corsia_penalties.information_notice_failure, nothing in 2021, before it starts on 2021-05-26.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__corsia_penalties__information_notice_failure: [2]
+  output:
+    firm_fee__corsia_penalties__information_notice_failure: [0]
+
+- name: corsia_penalties.information_notice_failure_daily, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__corsia_penalties__information_notice_failure_daily: [10]
+  output:
+    # 10 x 500 = 5,000. SI 2021/534 art 61(2)(b).
+    firm_fee__corsia_penalties__information_notice_failure_daily: [5_000]
+
+- name: corsia_penalties.information_notice_failure_daily, nothing in 2021, before it starts on 2021-05-26.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__corsia_penalties__information_notice_failure_daily: [10]
+  output:
+    firm_fee__corsia_penalties__information_notice_failure_daily: [0]
+
+- name: corsia_penalties.false_information, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__corsia_penalties__false_information: [1]
+  output:
+    # 1 x 50,000. SI 2021/534 art 62.
+    firm_fee__corsia_penalties__false_information: [50_000]
+
+- name: corsia_penalties.false_information, nothing in 2021, before it starts on 2021-05-26.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__corsia_penalties__false_information: [1]
+  output:
+    firm_fee__corsia_penalties__false_information: [0]
+
+- name: corsia_penalties.access_refused, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__corsia_penalties__access_refused: [1]
+  output:
+    # 1 x 50,000. SI 2021/534 art 63.
+    firm_fee__corsia_penalties__access_refused: [50_000]
+
+- name: corsia_penalties.access_refused, nothing in 2021, before it starts on 2021-05-26.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__corsia_penalties__access_refused: [1]
+  output:
+    firm_fee__corsia_penalties__access_refused: [0]

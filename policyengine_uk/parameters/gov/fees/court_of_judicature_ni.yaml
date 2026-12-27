@@ -1,0 +1,680 @@
+description: "High Court fees a party to civil proceedings pays in Northern Ireland."
+metadata:
+  label: "Court of Judicature (Northern Ireland)"
+# SR 2026/39, with steps to 1 April 2028; carried forward after, not a forecast. Not coded: probate,
+# family, patients', copying, search and taxation fees, and the registration of foreign judgments.
+originating_process:
+  description: "High Court fee, Northern Ireland, on sealing a writ of summons, originating summons, originating notice of motion or petition, where no other line sets a fee: £326 from 1 April 2026, £333 from 1 April 2027 and £340 from 1 April 2028 (SR 2026/39, Schedule item 1(a), (b), (d) and (e)). Insolvency petitions and mortgage actions have their own rows. Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "High Court fee, starting a case, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Court of Judicature (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Writs, originating summonses, motions and petitions that started a High Court case in Northern Ireland"
+          unit: case
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "High Court fee, starting a case, Northern Ireland in force"
+  amount:
+    description: "High Court fee, starting a case, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 326
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 1(a), (b), (d) and (e), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2027-04-01:
+        value: 333
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 1(a), (b), (d) and (e), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2028-04-01:
+        value: 340
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 1(a), (b), (d) and (e), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+    metadata:
+      unit: currency-GBP
+      label: "High Court fee, starting a case, Northern Ireland"
+mortgage_action:
+  description: "High Court fee, Northern Ireland, on sealing a writ or originating summons under Order 88: £244 from 1 April 2026, £249 from 1 April 2027 and £254 from 1 April 2028 (SR 2026/39, Schedule item 1(c)). Order 88 of the court's rules covers mortgage actions. Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "High Court fee, mortgage action, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Court of Judicature (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Writs and originating summonses under Order 88 in Northern Ireland"
+          unit: case
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "High Court fee, mortgage action, Northern Ireland in force"
+  amount:
+    description: "High Court fee, mortgage action, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 244
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 1(c), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2027-04-01:
+        value: 249
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 1(c), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2028-04-01:
+        value: 254
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 1(c), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+    metadata:
+      unit: currency-GBP
+      label: "High Court fee, mortgage action, Northern Ireland"
+counterclaim_or_third_party:
+  description: "High Court fee, Northern Ireland, on a counterclaim or third party notice: £326 from 1 April 2026, £333 from 1 April 2027 and £340 from 1 April 2028 (SR 2026/39, Schedule item 2(c) and (d)). Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "High Court fee, counterclaim or third party notice, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Court of Judicature (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "High Court counterclaims and third party notices in Northern Ireland"
+          unit: claim
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "High Court fee, counterclaim or third party notice, Northern Ireland in force"
+  amount:
+    description: "High Court fee, counterclaim or third party notice, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 326
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 2(c) and (d), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2027-04-01:
+        value: 333
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 2(c) and (d), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2028-04-01:
+        value: 340
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 2(c) and (d), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+    metadata:
+      unit: currency-GBP
+      label: "High Court fee, counterclaim or third party notice, Northern Ireland"
+interlocutory_application:
+  description: "High Court fee, Northern Ireland, on sealing a summons, notice of appointment or notice of motion during a case: £189 from 1 April 2026, £193 from 1 April 2027 and £197 from 1 April 2028 (SR 2026/39, Schedule item 4). Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "High Court fee, interlocutory application, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Court of Judicature (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "High Court interlocutory summonses, appointments and motions in Northern Ireland"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "High Court fee, interlocutory application, Northern Ireland in force"
+  amount:
+    description: "High Court fee, interlocutory application, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 189
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 4, as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2027-04-01:
+        value: 193
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 4, as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2028-04-01:
+        value: 197
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 4, as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+    metadata:
+      unit: currency-GBP
+      label: "High Court fee, interlocutory application, Northern Ireland"
+ex_parte_master:
+  description: "High Court fee, Northern Ireland, on an ex parte application before a Master: £244 from 1 April 2026, £249 from 1 April 2027 and £254 from 1 April 2028 (SR 2026/39, Schedule item 5(d)(i)). Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "High Court fee, application without notice to a Master, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Court of Judicature (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Ex parte applications before a Master in Northern Ireland"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "High Court fee, application without notice to a Master, Northern Ireland in force"
+  amount:
+    description: "High Court fee, application without notice to a Master, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 244
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 5(d)(i), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2027-04-01:
+        value: 249
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 5(d)(i), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2028-04-01:
+        value: 254
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 5(d)(i), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+    metadata:
+      unit: currency-GBP
+      label: "High Court fee, application without notice to a Master, Northern Ireland"
+ex_parte_judge:
+  description: "High Court fee, Northern Ireland, on an ex parte application before a judge, including for an injunction: £326 from 1 April 2026, £333 from 1 April 2027 and £340 from 1 April 2028 (SR 2026/39, Schedule item 5(a) and (d)(ii)). Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "High Court fee, application without notice to a judge, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Court of Judicature (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Ex parte applications before a High Court judge in Northern Ireland"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "High Court fee, application without notice to a judge, Northern Ireland in force"
+  amount:
+    description: "High Court fee, application without notice to a judge, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 326
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 5(a) and (d)(ii), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2027-04-01:
+        value: 333
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 5(a) and (d)(ii), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2028-04-01:
+        value: 340
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 5(a) and (d)(ii), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+    metadata:
+      unit: currency-GBP
+      label: "High Court fee, application without notice to a judge, Northern Ireland"
+first_review_master:
+  description: "High Court fee, Northern Ireland, on listing a first case management review hearing before a Master: £244 from 1 April 2026, £249 from 1 April 2027 and £254 from 1 April 2028 (SR 2026/39, Schedule item 5(e)(i)). It is paid by the plaintiff when the court lists the review, and otherwise by the party that asks for it. It does not apply to judicial review or commercial actions. Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "High Court fee, first case management review before a Master, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Court of Judicature (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "First case management reviews before a Master charged to the firm in Northern Ireland"
+          unit: review
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "High Court fee, first case management review before a Master, Northern Ireland in force"
+  amount:
+    description: "High Court fee, first case management review before a Master, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 244
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 5(e)(i), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2027-04-01:
+        value: 249
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 5(e)(i), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2028-04-01:
+        value: 254
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 5(e)(i), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+    metadata:
+      unit: currency-GBP
+      label: "High Court fee, first case management review before a Master, Northern Ireland"
+first_review_judge:
+  description: "High Court fee, Northern Ireland, on listing a first case management review hearing before a judge: £326 from 1 April 2026, £333 from 1 April 2027 and £340 from 1 April 2028 (SR 2026/39, Schedule item 5(e)(ii)). It is paid by the plaintiff when the court lists the review, and otherwise by the party that asks for it. It does not apply to judicial review or commercial actions. Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "High Court fee, first case management review before a judge, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Court of Judicature (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "First case management reviews before a judge charged to the firm in Northern Ireland"
+          unit: review
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "High Court fee, first case management review before a judge, Northern Ireland in force"
+  amount:
+    description: "High Court fee, first case management review before a judge, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 326
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 5(e)(ii), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2027-04-01:
+        value: 333
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 5(e)(ii), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2028-04-01:
+        value: 340
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 5(e)(ii), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+    metadata:
+      unit: currency-GBP
+      label: "High Court fee, first case management review before a judge, Northern Ireland"
+commercial_list_transfer:
+  description: "High Court fee, Northern Ireland, on an application to transfer an action to the commercial list: £326 from 1 April 2026, £333 from 1 April 2027 and £340 from 1 April 2028 (SR 2026/39, Schedule item 6). Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "High Court fee, transfer to the commercial list, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Court of Judicature (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Applications to transfer an action to the commercial list in Northern Ireland"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "High Court fee, transfer to the commercial list, Northern Ireland in force"
+  amount:
+    description: "High Court fee, transfer to the commercial list, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 326
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 6, as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2027-04-01:
+        value: 333
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 6, as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2028-04-01:
+        value: 340
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 6, as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+    metadata:
+      unit: currency-GBP
+      label: "High Court fee, transfer to the commercial list, Northern Ireland"
+setting_down_without_jury:
+  description: "High Court fee, Northern Ireland, on entering or setting down a case for trial or hearing without a jury, or for judgment: £488 from 1 April 2026, £498 from 1 April 2027 and £508 from 1 April 2028 (SR 2026/39, Schedule items 7(a) and 8(a)). Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "High Court fee, setting down for trial without a jury, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Court of Judicature (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "High Court cases set down without a jury, or for judgment, in Northern Ireland"
+          unit: case
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "High Court fee, setting down for trial without a jury, Northern Ireland in force"
+  amount:
+    description: "High Court fee, setting down for trial without a jury, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 488
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule items 7(a) and 8(a), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2027-04-01:
+        value: 498
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule items 7(a) and 8(a), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2028-04-01:
+        value: 508
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule items 7(a) and 8(a), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+    metadata:
+      unit: currency-GBP
+      label: "High Court fee, setting down for trial without a jury, Northern Ireland"
+setting_down_with_jury:
+  description: "High Court fee, Northern Ireland, on entering or setting down a case for trial with a jury: £814 from 1 April 2026, £830 from 1 April 2027 and £847 from 1 April 2028 (SR 2026/39, Schedule item 7(b)). Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "High Court fee, setting down for trial with a jury, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Court of Judicature (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "High Court cases set down with a jury in Northern Ireland"
+          unit: case
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "High Court fee, setting down for trial with a jury, Northern Ireland in force"
+  amount:
+    description: "High Court fee, setting down for trial with a jury, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 814
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 7(b), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2027-04-01:
+        value: 830
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 7(b), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2028-04-01:
+        value: 847
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 7(b), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+    metadata:
+      unit: currency-GBP
+      label: "High Court fee, setting down for trial with a jury, Northern Ireland"
+judgment:
+  description: "High Court fee, Northern Ireland, on a decree, award, judgment, order or dismiss: £123 from 1 April 2026, £125 from 1 April 2027 and £128 from 1 April 2028 (SR 2026/39, Schedule item 12). Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "High Court fee, judgment or order, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Court of Judicature (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "High Court judgments and orders charged to the firm in Northern Ireland"
+          unit: judgment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "High Court fee, judgment or order, Northern Ireland in force"
+  amount:
+    description: "High Court fee, judgment or order, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 123
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 12, as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2027-04-01:
+        value: 125
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 12, as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2028-04-01:
+        value: 128
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 12, as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+    metadata:
+      unit: currency-GBP
+      label: "High Court fee, judgment or order, Northern Ireland"
+appeal:
+  description: "High Court fee, Northern Ireland, on a notice of appeal, cross-appeal, respondent's notice or case stated to the High Court, or an appeal from a Master to a judge: £326 from 1 April 2026, £333 from 1 April 2027 and £340 from 1 April 2028 (SR 2026/39, Schedule items 13 and 14). Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "High Court fee, appeal, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Court of Judicature (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Appeals and cross-appeals to the High Court in Northern Ireland"
+          unit: appeal
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "High Court fee, appeal, Northern Ireland in force"
+  amount:
+    description: "High Court fee, appeal, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 326
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule items 13 and 14, as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2027-04-01:
+        value: 333
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule items 13 and 14, as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2028-04-01:
+        value: 340
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule items 13 and 14, as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+    metadata:
+      unit: currency-GBP
+      label: "High Court fee, appeal, Northern Ireland"
+insolvency_petition:
+  description: "High Court fee, Northern Ireland, on sealing a petition to wind up a company, a creditor's bankruptcy petition or any other petition under the companies or insolvency orders: £244 from 1 April 2026, £249 from 1 April 2027 and £254 from 1 April 2028 (SR 2026/39, Schedule item 34(a), (b)(ii) and (c)). The deposit for the official receiver is separate and is not coded. A debtor's own bankruptcy petition has a lower fee, which is not coded. Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "High Court fee, insolvency petition, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Court of Judicature (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Winding-up, creditor's bankruptcy and other insolvency petitions in Northern Ireland"
+          unit: petition
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "High Court fee, insolvency petition, Northern Ireland in force"
+  amount:
+    description: "High Court fee, insolvency petition, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 244
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 34(a), (b)(ii) and (c), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2027-04-01:
+        value: 249
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 34(a), (b)(ii) and (c), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2028-04-01:
+        value: 254
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 34(a), (b)(ii) and (c), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+    metadata:
+      unit: currency-GBP
+      label: "High Court fee, insolvency petition, Northern Ireland"
+insolvency_application:
+  description: "High Court fee, Northern Ireland, on sealing an originating application under the companies or insolvency orders: £244 from 1 April 2026, £249 from 1 April 2027 and £254 from 1 April 2028 (SR 2026/39, Schedule item 35(a)). It is not payable on an application to set aside a statutory demand. Sums before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "High Court fee, originating insolvency application, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Court of Judicature (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Originating insolvency applications in Northern Ireland"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "High Court fee, originating insolvency application, Northern Ireland in force"
+  amount:
+    description: "High Court fee, originating insolvency application, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 244
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 35(a), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2027-04-01:
+        value: 249
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 35(a), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+      2028-04-01:
+        value: 254
+        metadata:
+          reference:
+            - title: "Court of Judicature Fees Order (Northern Ireland) 1996 Schedule item 35(a), as substituted by SR 2026/39 from 1 April 2026"
+              href: https://www.legislation.gov.uk/nisr/2026/39/made
+    metadata:
+      unit: currency-GBP
+      label: "High Court fee, originating insolvency application, Northern Ireland"

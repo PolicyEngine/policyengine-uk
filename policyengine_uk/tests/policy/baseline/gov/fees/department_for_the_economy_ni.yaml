@@ -1,0 +1,75 @@
+- name: department_for_the_economy_ni.insolvency_body_recognition_application, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_the_economy_ni__insolvency_body_recognition_application: [1]
+  output:
+    # 1 x 4,500 = 4,500. SR 2006/53 article 2(1).
+    firm_fee__department_for_the_economy_ni__insolvency_body_recognition_application: [4500]
+
+- name: department_for_the_economy_ni.insolvency_body_recognition_application, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_the_economy_ni__insolvency_body_recognition_application: [1]
+  output:
+    firm_fee__department_for_the_economy_ni__insolvency_body_recognition_application: [0]
+
+- name: department_for_the_economy_ni.insolvency_body_annual_per_practitioner, 20 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_the_economy_ni__insolvency_body_annual_per_practitioner: [20]
+  output:
+    # 20 x 60 = 1,200. SR 2006/53 article 2(2).
+    firm_fee__department_for_the_economy_ni__insolvency_body_annual_per_practitioner: [1200]
+
+- name: department_for_the_economy_ni.insolvency_body_annual_per_practitioner, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_the_economy_ni__insolvency_body_annual_per_practitioner: [20]
+  output:
+    firm_fee__department_for_the_economy_ni__insolvency_body_annual_per_practitioner: [0]
+
+- name: department_for_the_economy_ni.official_receiver_winding_up, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_the_economy_ni__official_receiver_winding_up: [2]
+  output:
+    # 2 x 1,800 = 3,600. SR 2006/54 Schedule 2 fee W1.
+    firm_fee__department_for_the_economy_ni__official_receiver_winding_up: [3600]
+
+- name: department_for_the_economy_ni.official_receiver_winding_up, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_the_economy_ni__official_receiver_winding_up: [2]
+  output:
+    firm_fee__department_for_the_economy_ni__official_receiver_winding_up: [0]
+
+- name: department_for_the_economy_ni.official_receiver_bankruptcy, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_the_economy_ni__official_receiver_bankruptcy: [1]
+  output:
+    # 1 x 1,050 = 1,050. SR 2006/54 Schedule 2 fee B1.
+    firm_fee__department_for_the_economy_ni__official_receiver_bankruptcy: [1050]
+
+- name: department_for_the_economy_ni.official_receiver_bankruptcy, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_the_economy_ni__official_receiver_bankruptcy: [1]
+  output:
+    firm_fee__department_for_the_economy_ni__official_receiver_bankruptcy: [0]

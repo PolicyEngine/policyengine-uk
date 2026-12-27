@@ -78,14 +78,6 @@
   output:
     firm_fee__hmrc_penalties__ipt_late_daily: [60]
 
-- name: hmrc_penalties.ccl_regulations_failure, 1 units in 2020.
-  period: 2020
-  absolute_error_margin: 0.01
-  input:
-    firm_fee_units__hmrc_penalties__ccl_regulations_failure: [1]
-  output:
-    firm_fee__hmrc_penalties__ccl_regulations_failure: [250]
-
 - name: hmrc_penalties.reserved_investor_fund_information_failure, 1 units in 2024.
   period: 2024
   absolute_error_margin: 0.01
@@ -1342,3 +1334,665 @@
     firm_fee_units__hmrc_penalties__ni_eu_sales_statement_late_minimum: [3]
   output:
     firm_fee__hmrc_penalties__ni_eu_sales_statement_late_minimum: [150]
+
+- name: hmrc_penalties.tax_adviser_prohibited_interaction, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__tax_adviser_prohibited_interaction: [3]
+  output:
+    # 3 x 5,000 = 15,000. FA 2026 s.234(2)(a).
+    firm_fee__hmrc_penalties__tax_adviser_prohibited_interaction: [15000]
+
+- name: hmrc_penalties.tax_adviser_prohibited_interaction, nothing in 2026, before it starts on 2026-08-18.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__tax_adviser_prohibited_interaction: [3]
+  output:
+    firm_fee__hmrc_penalties__tax_adviser_prohibited_interaction: [0]
+
+- name: hmrc_penalties.tax_adviser_prohibited_interaction_higher, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__tax_adviser_prohibited_interaction_higher: [2]
+  output:
+    # 2 x 10,000 = 20,000. FA 2026 s.234(2)(b).
+    firm_fee__hmrc_penalties__tax_adviser_prohibited_interaction_higher: [20000]
+
+- name: hmrc_penalties.tax_adviser_prohibited_interaction_higher, nothing in 2026, before it starts on 2026-08-18.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__tax_adviser_prohibited_interaction_higher: [2]
+  output:
+    firm_fee__hmrc_penalties__tax_adviser_prohibited_interaction_higher: [0]
+
+- name: hmrc_penalties.self_assessment_business_dates_missing, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__self_assessment_business_dates_missing: [2]
+  output:
+    # 2 x 60 = 120. TMA 1970 ss.8(1K) and 12AA(5H).
+    firm_fee__hmrc_penalties__self_assessment_business_dates_missing: [120]
+
+- name: hmrc_penalties.self_assessment_business_dates_missing, nothing in 2025, before it starts on 2026-04-06.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__self_assessment_business_dates_missing: [2]
+  output:
+    firm_fee__hmrc_penalties__self_assessment_business_dates_missing: [0]
+
+- name: hmrc_penalties.self_assessment_business_dates_missing, 2 units in 2026, the first model year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__self_assessment_business_dates_missing: [2]
+  output:
+    firm_fee__hmrc_penalties__self_assessment_business_dates_missing: [120]
+
+- name: hmrc_penalties.vaping_unstamped_dealing_2500, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__vaping_unstamped_dealing_2500: [2]
+  output:
+    # 2 x 2,500 = 5,000. FA 2026 s.125(2).
+    firm_fee__hmrc_penalties__vaping_unstamped_dealing_2500: [5000]
+
+- name: hmrc_penalties.vaping_unstamped_dealing_2500, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__vaping_unstamped_dealing_2500: [2]
+  output:
+    firm_fee__hmrc_penalties__vaping_unstamped_dealing_2500: [0]
+
+- name: hmrc_penalties.vaping_unstamped_dealing_5000, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__vaping_unstamped_dealing_5000: [2]
+  output:
+    # 2 x 5,000 = 10,000. FA 2026 s.125(2).
+    firm_fee__hmrc_penalties__vaping_unstamped_dealing_5000: [10000]
+
+- name: hmrc_penalties.vaping_unstamped_dealing_5000, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__vaping_unstamped_dealing_5000: [2]
+  output:
+    firm_fee__hmrc_penalties__vaping_unstamped_dealing_5000: [0]
+
+- name: hmrc_penalties.vaping_unstamped_dealing_7500, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__vaping_unstamped_dealing_7500: [2]
+  output:
+    # 2 x 7,500 = 15,000. FA 2026 s.125(2).
+    firm_fee__hmrc_penalties__vaping_unstamped_dealing_7500: [15000]
+
+- name: hmrc_penalties.vaping_unstamped_dealing_7500, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__vaping_unstamped_dealing_7500: [2]
+  output:
+    firm_fee__hmrc_penalties__vaping_unstamped_dealing_7500: [0]
+
+- name: hmrc_penalties.vaping_unstamped_dealing_10000, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__vaping_unstamped_dealing_10000: [2]
+  output:
+    # 2 x 10,000 = 20,000. FA 2026 s.125(2).
+    firm_fee__hmrc_penalties__vaping_unstamped_dealing_10000: [20000]
+
+- name: hmrc_penalties.vaping_unstamped_dealing_10000, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__vaping_unstamped_dealing_10000: [2]
+  output:
+    firm_fee__hmrc_penalties__vaping_unstamped_dealing_10000: [0]
+
+- name: hmrc_penalties.vaping_duty_stamp_lost_or_unused, 100 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__vaping_duty_stamp_lost_or_unused: [100]
+  output:
+    # 100 x 5 x 2.20 = 1,100. FA 2026 ss.126(3) and 115(2).
+    firm_fee__hmrc_penalties__vaping_duty_stamp_lost_or_unused: [1100]
+
+- name: hmrc_penalties.vaping_duty_stamp_lost_or_unused, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__vaping_duty_stamp_lost_or_unused: [100]
+  output:
+    firm_fee__hmrc_penalties__vaping_duty_stamp_lost_or_unused: [0]
+
+- name: hmrc_penalties.sdil_regulatory_breach_daily_first, 40 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdil_regulatory_breach_daily_first: [40]
+  output:
+    # 40 x 5 = 200. FA 2017 Sch 9 para 1(5)(a).
+    firm_fee__hmrc_penalties__sdil_regulatory_breach_daily_first: [200]
+
+- name: hmrc_penalties.sdil_regulatory_breach_daily_first, nothing in 2017, before it starts on 2018-04-06.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdil_regulatory_breach_daily_first: [40]
+  output:
+    firm_fee__hmrc_penalties__sdil_regulatory_breach_daily_first: [0]
+
+- name: hmrc_penalties.sdil_regulatory_breach_daily_first, 40 units in 2018, the first model year.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdil_regulatory_breach_daily_first: [40]
+  output:
+    firm_fee__hmrc_penalties__sdil_regulatory_breach_daily_first: [200]
+
+- name: hmrc_penalties.sdil_regulatory_breach_daily_second, 40 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdil_regulatory_breach_daily_second: [40]
+  output:
+    # 40 x 10 = 400. FA 2017 Sch 9 para 1(5)(b).
+    firm_fee__hmrc_penalties__sdil_regulatory_breach_daily_second: [400]
+
+- name: hmrc_penalties.sdil_regulatory_breach_daily_second, nothing in 2017, before it starts on 2018-04-06.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdil_regulatory_breach_daily_second: [40]
+  output:
+    firm_fee__hmrc_penalties__sdil_regulatory_breach_daily_second: [0]
+
+- name: hmrc_penalties.sdil_regulatory_breach_daily_second, 40 units in 2018, the first model year.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdil_regulatory_breach_daily_second: [40]
+  output:
+    firm_fee__hmrc_penalties__sdil_regulatory_breach_daily_second: [400]
+
+- name: hmrc_penalties.sdil_regulatory_breach_daily_third_or_later, 40 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdil_regulatory_breach_daily_third_or_later: [40]
+  output:
+    # 40 x 15 = 600. FA 2017 Sch 9 para 1(5)(c).
+    firm_fee__hmrc_penalties__sdil_regulatory_breach_daily_third_or_later: [600]
+
+- name: hmrc_penalties.sdil_regulatory_breach_daily_third_or_later, nothing in 2017, before it starts on 2018-04-06.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdil_regulatory_breach_daily_third_or_later: [40]
+  output:
+    firm_fee__hmrc_penalties__sdil_regulatory_breach_daily_third_or_later: [0]
+
+- name: hmrc_penalties.sdil_regulatory_breach_daily_third_or_later, 40 units in 2018, the first model year.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdil_regulatory_breach_daily_third_or_later: [40]
+  output:
+    firm_fee__hmrc_penalties__sdil_regulatory_breach_daily_third_or_later: [600]
+
+- name: hmrc_penalties.sdil_regulatory_breach_minimum, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdil_regulatory_breach_minimum: [3]
+  output:
+    # 3 x 50 = 150. FA 2017 Sch 9 para 1(2).
+    firm_fee__hmrc_penalties__sdil_regulatory_breach_minimum: [150]
+
+- name: hmrc_penalties.sdil_regulatory_breach_minimum, nothing in 2017, before it starts on 2018-04-06.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdil_regulatory_breach_minimum: [3]
+  output:
+    firm_fee__hmrc_penalties__sdil_regulatory_breach_minimum: [0]
+
+- name: hmrc_penalties.sdil_regulatory_breach_minimum, 3 units in 2018, the first model year.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdil_regulatory_breach_minimum: [3]
+  output:
+    firm_fee__hmrc_penalties__sdil_regulatory_breach_minimum: [150]
+
+- name: hmrc_penalties.sdil_records_not_preserved, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdil_records_not_preserved: [3]
+  output:
+    # 3 x 500 = 1,500. FA 2017 Sch 9 paras 1(6) and 2(3).
+    firm_fee__hmrc_penalties__sdil_records_not_preserved: [1500]
+
+- name: hmrc_penalties.sdil_records_not_preserved, nothing in 2017, before it starts on 2018-04-06.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdil_records_not_preserved: [3]
+  output:
+    firm_fee__hmrc_penalties__sdil_records_not_preserved: [0]
+
+- name: hmrc_penalties.sdil_records_not_preserved, 3 units in 2018, the first model year.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdil_records_not_preserved: [3]
+  output:
+    firm_fee__hmrc_penalties__sdil_records_not_preserved: [1500]
+
+- name: hmrc_penalties.sdil_directed_records_not_kept, 30 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdil_directed_records_not_kept: [30]
+  output:
+    # 30 x 200 = 6,000. FA 2017 Sch 9 para 2(2).
+    firm_fee__hmrc_penalties__sdil_directed_records_not_kept: [6000]
+
+- name: hmrc_penalties.sdil_directed_records_not_kept, nothing in 2017, before it starts on 2018-04-06.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdil_directed_records_not_kept: [30]
+  output:
+    firm_fee__hmrc_penalties__sdil_directed_records_not_kept: [0]
+
+- name: hmrc_penalties.sdil_directed_records_not_kept, 30 units in 2018, the first model year.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdil_directed_records_not_kept: [30]
+  output:
+    firm_fee__hmrc_penalties__sdil_directed_records_not_kept: [6000]
+
+- name: hmrc_penalties.share_scheme_return_late_initial, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__share_scheme_return_late_initial: [3]
+  output:
+    # 3 x 100 = 300. ITEPA 2003 s.421JC(2).
+    firm_fee__hmrc_penalties__share_scheme_return_late_initial: [300]
+
+- name: hmrc_penalties.share_scheme_return_late_initial, nothing in 2015, before it starts on 2015-07-07.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__share_scheme_return_late_initial: [3]
+  output:
+    firm_fee__hmrc_penalties__share_scheme_return_late_initial: [0]
+
+- name: hmrc_penalties.share_scheme_return_late_initial, 3 units in 2016, the first model year.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__share_scheme_return_late_initial: [3]
+  output:
+    firm_fee__hmrc_penalties__share_scheme_return_late_initial: [300]
+
+- name: hmrc_penalties.share_scheme_return_late_3_months, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__share_scheme_return_late_3_months: [3]
+  output:
+    # 3 x 300 = 900. ITEPA 2003 s.421JC(3).
+    firm_fee__hmrc_penalties__share_scheme_return_late_3_months: [900]
+
+- name: hmrc_penalties.share_scheme_return_late_3_months, nothing in 2015, before it starts on 2015-07-07.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__share_scheme_return_late_3_months: [3]
+  output:
+    firm_fee__hmrc_penalties__share_scheme_return_late_3_months: [0]
+
+- name: hmrc_penalties.share_scheme_return_late_3_months, 3 units in 2016, the first model year.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__share_scheme_return_late_3_months: [3]
+  output:
+    firm_fee__hmrc_penalties__share_scheme_return_late_3_months: [900]
+
+- name: hmrc_penalties.share_scheme_return_late_6_months, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__share_scheme_return_late_6_months: [3]
+  output:
+    # 3 x 300 = 900. ITEPA 2003 s.421JC(4).
+    firm_fee__hmrc_penalties__share_scheme_return_late_6_months: [900]
+
+- name: hmrc_penalties.share_scheme_return_late_6_months, nothing in 2015, before it starts on 2015-07-07.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__share_scheme_return_late_6_months: [3]
+  output:
+    firm_fee__hmrc_penalties__share_scheme_return_late_6_months: [0]
+
+- name: hmrc_penalties.share_scheme_return_late_6_months, 3 units in 2016, the first model year.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__share_scheme_return_late_6_months: [3]
+  output:
+    firm_fee__hmrc_penalties__share_scheme_return_late_6_months: [900]
+
+- name: hmrc_penalties.share_scheme_return_late_daily, 90 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__share_scheme_return_late_daily: [90]
+  output:
+    # 90 x 10 = 900. ITEPA 2003 s.421JC(6).
+    firm_fee__hmrc_penalties__share_scheme_return_late_daily: [900]
+
+- name: hmrc_penalties.share_scheme_return_late_daily, nothing in 2015, before it starts on 2015-07-07.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__share_scheme_return_late_daily: [90]
+  output:
+    firm_fee__hmrc_penalties__share_scheme_return_late_daily: [0]
+
+- name: hmrc_penalties.share_scheme_return_late_daily, 90 units in 2016, the first model year.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__share_scheme_return_late_daily: [90]
+  output:
+    firm_fee__hmrc_penalties__share_scheme_return_late_daily: [900]
+
+- name: hmrc_penalties.pension_scheme_return_not_made, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__pension_scheme_return_not_made: [3]
+  output:
+    # 3 x 100 = 300. FA 2004 s.257(1).
+    firm_fee__hmrc_penalties__pension_scheme_return_not_made: [300]
+
+- name: hmrc_penalties.sdlt_late_return_within_3_months, nothing in 2026, before it starts on 2026-12-24.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdlt_late_return_within_3_months: [2]
+  output:
+    firm_fee__hmrc_penalties__sdlt_late_return_within_3_months: [0]
+
+- name: hmrc_penalties.sdlt_late_return_later, nothing in 2026, before it starts on 2026-12-24.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdlt_late_return_later: [2]
+  output:
+    firm_fee__hmrc_penalties__sdlt_late_return_later: [0]
+
+- name: hmrc_penalties.sdlt_late_return_within_3_months, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__hmrc_penalties__sdlt_late_return_within_3_months: [2]
+  output:
+    firm_fee__hmrc_penalties__sdlt_late_return_within_3_months: [0]
+
+- name: hmrc_penalties.sdlt_late_return_later, nothing for a firm in Wales.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__hmrc_penalties__sdlt_late_return_later: [2]
+  output:
+    firm_fee__hmrc_penalties__sdlt_late_return_later: [0]
+
+- name: hmrc_penalties.ccl_regulations_failure, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ccl_regulations_failure: [3]
+  output:
+    # 3 x 250 = 750. FA 2000 Sch 6 para 41(3).
+    firm_fee__hmrc_penalties__ccl_regulations_failure: [750]
+
+- name: hmrc_penalties.landfill_tax_administrative_failure, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__landfill_tax_administrative_failure: [3]
+  output:
+    # 3 x 250 = 750. FA 1996 Sch 5 paras 21(3), 22 and 60(4).
+    firm_fee__hmrc_penalties__landfill_tax_administrative_failure: [750]
+
+- name: hmrc_penalties.landfill_tax_administrative_failure, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__hmrc_penalties__landfill_tax_administrative_failure: [3]
+  output:
+    firm_fee__hmrc_penalties__landfill_tax_administrative_failure: [0]
+
+- name: hmrc_penalties.landfill_tax_administrative_failure, nothing for a firm in Wales.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__hmrc_penalties__landfill_tax_administrative_failure: [3]
+  output:
+    firm_fee__hmrc_penalties__landfill_tax_administrative_failure: [0]
+
+- name: hmrc_penalties.landfill_tax_records_not_made_daily, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__landfill_tax_records_not_made_daily: [10]
+  output:
+    # 10 x 20 = 200. FA 1996 Sch 5 para 22(2).
+    firm_fee__hmrc_penalties__landfill_tax_records_not_made_daily: [200]
+
+- name: hmrc_penalties.landfill_tax_records_not_made_daily, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__hmrc_penalties__landfill_tax_records_not_made_daily: [10]
+  output:
+    firm_fee__hmrc_penalties__landfill_tax_records_not_made_daily: [0]
+
+- name: hmrc_penalties.landfill_tax_records_not_made_daily, nothing for a firm in Wales.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__hmrc_penalties__landfill_tax_records_not_made_daily: [10]
+  output:
+    firm_fee__hmrc_penalties__landfill_tax_records_not_made_daily: [0]
+
+- name: hmrc_penalties.aggregates_levy_administrative_failure, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__aggregates_levy_administrative_failure: [3]
+  output:
+    # 3 x 250 = 750. FA 2001 s.25(3).
+    firm_fee__hmrc_penalties__aggregates_levy_administrative_failure: [750]
+
+- name: hmrc_penalties.aggregates_levy_administrative_failure, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__hmrc_penalties__aggregates_levy_administrative_failure: [3]
+  output:
+    firm_fee__hmrc_penalties__aggregates_levy_administrative_failure: [0]
+
+- name: hmrc_penalties.aggregates_levy_tax_representative, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__aggregates_levy_tax_representative: [1]
+  output:
+    # 1 x 10,000. FA 2001 s.33(3).
+    firm_fee__hmrc_penalties__aggregates_levy_tax_representative: [10_000]
+
+- name: hmrc_penalties.aggregates_levy_tax_representative, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__hmrc_penalties__aggregates_levy_tax_representative: [1]
+  output:
+    firm_fee__hmrc_penalties__aggregates_levy_tax_representative: [0]
+
+- name: hmrc_penalties.ccl_administrative_failure, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ccl_administrative_failure: [2]
+  output:
+    # 2 x 250 = 500. FA 2000 Sch 6 para 125(6).
+    firm_fee__hmrc_penalties__ccl_administrative_failure: [500]
+
+- name: hmrc_penalties.ccl_tax_representative, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ccl_tax_representative: [1]
+  output:
+    # 1 x 10,000. FA 2000 Sch 6 para 114(3).
+    firm_fee__hmrc_penalties__ccl_tax_representative: [10_000]
+
+- name: hmrc_penalties.ccl_incorrect_invoice, 800 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ccl_incorrect_invoice: [800]
+  output:
+    # 100% of 800. FA 2000 Sch 6 para 141A(3).
+    firm_fee__hmrc_penalties__ccl_incorrect_invoice: [800]
+
+- name: hmrc_penalties.ccl_incorrect_invoice_minimum, 4 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ccl_incorrect_invoice_minimum: [4]
+  output:
+    # 4 x 50 = 200. FA 2000 Sch 6 para 141A(3).
+    firm_fee__hmrc_penalties__ccl_incorrect_invoice_minimum: [200]
+
+- name: hmrc_penalties.ppt_requirement_failure, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ppt_requirement_failure: [2]
+  output:
+    # 2 x 500 = 1,000. FA 2021 s.80(1)(a).
+    firm_fee__hmrc_penalties__ppt_requirement_failure: [1_000]
+
+- name: hmrc_penalties.ppt_requirement_failure, nothing in 2021, before it starts on 2022-04-01.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ppt_requirement_failure: [2]
+  output:
+    firm_fee__hmrc_penalties__ppt_requirement_failure: [0]
+
+- name: hmrc_penalties.ppt_requirement_failure_daily, 30 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ppt_requirement_failure_daily: [30]
+  output:
+    # 30 x 40 = 1,200. FA 2021 s.80(1)(b).
+    firm_fee__hmrc_penalties__ppt_requirement_failure_daily: [1_200]
+
+- name: hmrc_penalties.ppt_requirement_failure_daily, nothing in 2021, before it starts on 2022-04-01.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ppt_requirement_failure_daily: [30]
+  output:
+    firm_fee__hmrc_penalties__ppt_requirement_failure_daily: [0]
+
+- name: hmrc_penalties.aggregates_levy_administrative_failure_scotland, 2 units in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__hmrc_penalties__aggregates_levy_administrative_failure_scotland: [2]
+  output:
+    # 2 x 250 = 500. FA 2001 s.25(3).
+    firm_fee__hmrc_penalties__aggregates_levy_administrative_failure_scotland: [500]
+
+- name: hmrc_penalties.aggregates_levy_administrative_failure_scotland, nothing in 2026, after the levy ended in Scotland on 2026-04-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__hmrc_penalties__aggregates_levy_administrative_failure_scotland: [2]
+  output:
+    firm_fee__hmrc_penalties__aggregates_levy_administrative_failure_scotland: [0]
+
+- name: hmrc_penalties.aggregates_levy_administrative_failure_scotland, nothing for a firm in England.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__hmrc_penalties__aggregates_levy_administrative_failure_scotland: [2]
+  output:
+    firm_fee__hmrc_penalties__aggregates_levy_administrative_failure_scotland: [0]
+
+- name: hmrc_penalties.aggregates_levy_tax_representative_scotland, 1 units in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__hmrc_penalties__aggregates_levy_tax_representative_scotland: [1]
+  output:
+    # 1 x 10,000. FA 2001 s.33(3).
+    firm_fee__hmrc_penalties__aggregates_levy_tax_representative_scotland: [10_000]
+
+- name: hmrc_penalties.aggregates_levy_tax_representative_scotland, nothing in 2026, after the levy ended in Scotland on 2026-04-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__hmrc_penalties__aggregates_levy_tax_representative_scotland: [1]
+  output:
+    firm_fee__hmrc_penalties__aggregates_levy_tax_representative_scotland: [0]
+
+- name: hmrc_penalties.aggregates_levy_tax_representative_scotland, nothing for a firm in England.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__hmrc_penalties__aggregates_levy_tax_representative_scotland: [1]
+  output:
+    firm_fee__hmrc_penalties__aggregates_levy_tax_representative_scotland: [0]

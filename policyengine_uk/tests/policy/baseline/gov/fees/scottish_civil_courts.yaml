@@ -1,0 +1,1405 @@
+- name: scottish_civil_courts.sheriff_initial_writ, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_initial_writ: [10]
+  output:
+    # 10 x 182 = 1,820. SSI 2026/74 sch 2 Part 1 para 5.
+    firm_fee__scottish_civil_courts__sheriff_initial_writ: [1820]
+
+- name: scottish_civil_courts.sheriff_initial_writ, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_initial_writ: [10]
+  output:
+    # 10 x 176 = 1,760. SSI 2026/74 sch 1 Part 1 para 5.
+    firm_fee__scottish_civil_courts__sheriff_initial_writ: [1760]
+
+- name: scottish_civil_courts.sheriff_initial_writ, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_initial_writ: [10]
+  output:
+    firm_fee__scottish_civil_courts__sheriff_initial_writ: [0]
+
+- name: scottish_civil_courts.sheriff_initial_writ, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__sheriff_initial_writ: [10]
+  output:
+    firm_fee__scottish_civil_courts__sheriff_initial_writ: [0]
+
+- name: scottish_civil_courts.sheriff_first_defence_writ, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_first_defence_writ: [10]
+  output:
+    # 10 x 165 = 1,650. SSI 2026/74 sch 2 Part 1 para 23(a).
+    firm_fee__scottish_civil_courts__sheriff_first_defence_writ: [1650]
+
+- name: scottish_civil_courts.sheriff_first_defence_writ, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_first_defence_writ: [10]
+  output:
+    # 10 x 160 = 1,600. SSI 2026/74 sch 1 Part 1 para 23(a).
+    firm_fee__scottish_civil_courts__sheriff_first_defence_writ: [1600]
+
+- name: scottish_civil_courts.sheriff_first_defence_writ, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_first_defence_writ: [10]
+  output:
+    firm_fee__scottish_civil_courts__sheriff_first_defence_writ: [0]
+
+- name: scottish_civil_courts.sheriff_first_defence_writ, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__sheriff_first_defence_writ: [10]
+  output:
+    firm_fee__scottish_civil_courts__sheriff_first_defence_writ: [0]
+
+- name: scottish_civil_courts.simple_procedure_up_to_300, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__simple_procedure_up_to_300: [10]
+  output:
+    # 10 x 23 = 230. SSI 2026/74 sch 2 Part 1 para 16(a).
+    firm_fee__scottish_civil_courts__simple_procedure_up_to_300: [230]
+
+- name: scottish_civil_courts.simple_procedure_up_to_300, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__simple_procedure_up_to_300: [10]
+  output:
+    # 10 x 23 = 230. SSI 2026/74 sch 1 Part 1 para 16(a).
+    firm_fee__scottish_civil_courts__simple_procedure_up_to_300: [230]
+
+- name: scottish_civil_courts.simple_procedure_up_to_300, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__simple_procedure_up_to_300: [10]
+  output:
+    firm_fee__scottish_civil_courts__simple_procedure_up_to_300: [0]
+
+- name: scottish_civil_courts.simple_procedure_up_to_300, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__simple_procedure_up_to_300: [10]
+  output:
+    firm_fee__scottish_civil_courts__simple_procedure_up_to_300: [0]
+
+- name: scottish_civil_courts.simple_procedure_other, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__simple_procedure_other: [10]
+  output:
+    # 10 x 131 = 1,310. SSI 2026/74 sch 2 Part 1 para 16(b).
+    firm_fee__scottish_civil_courts__simple_procedure_other: [1310]
+
+- name: scottish_civil_courts.simple_procedure_other, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__simple_procedure_other: [10]
+  output:
+    # 10 x 127 = 1,270. SSI 2026/74 sch 1 Part 1 para 16(b).
+    firm_fee__scottish_civil_courts__simple_procedure_other: [1270]
+
+- name: scottish_civil_courts.simple_procedure_other, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__simple_procedure_other: [10]
+  output:
+    firm_fee__scottish_civil_courts__simple_procedure_other: [0]
+
+- name: scottish_civil_courts.simple_procedure_other, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__simple_procedure_other: [10]
+  output:
+    firm_fee__scottish_civil_courts__simple_procedure_other: [0]
+
+- name: scottish_civil_courts.simple_procedure_appeal, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__simple_procedure_appeal: [2]
+  output:
+    # 2 x 77 = 154. SSI 2026/74 sch 2 Part 1 para 16(c).
+    firm_fee__scottish_civil_courts__simple_procedure_appeal: [154]
+
+- name: scottish_civil_courts.simple_procedure_appeal, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__simple_procedure_appeal: [2]
+  output:
+    # 2 x 74 = 148. SSI 2026/74 sch 1 Part 1 para 16(c).
+    firm_fee__scottish_civil_courts__simple_procedure_appeal: [148]
+
+- name: scottish_civil_courts.simple_procedure_appeal, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__simple_procedure_appeal: [2]
+  output:
+    firm_fee__scottish_civil_courts__simple_procedure_appeal: [0]
+
+- name: scottish_civil_courts.simple_procedure_appeal, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__simple_procedure_appeal: [2]
+  output:
+    firm_fee__scottish_civil_courts__simple_procedure_appeal: [0]
+
+- name: scottish_civil_courts.sequestration_petition, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sequestration_petition: [10]
+  output:
+    # 10 x 148 = 1,480. SSI 2026/74 sch 2 Part 1 para 11.
+    firm_fee__scottish_civil_courts__sequestration_petition: [1480]
+
+- name: scottish_civil_courts.sequestration_petition, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sequestration_petition: [10]
+  output:
+    # 10 x 143 = 1,430. SSI 2026/74 sch 1 Part 1 para 11.
+    firm_fee__scottish_civil_courts__sequestration_petition: [1430]
+
+- name: scottish_civil_courts.sequestration_petition, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sequestration_petition: [10]
+  output:
+    firm_fee__scottish_civil_courts__sequestration_petition: [0]
+
+- name: scottish_civil_courts.sequestration_petition, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__sequestration_petition: [10]
+  output:
+    firm_fee__scottish_civil_courts__sequestration_petition: [0]
+
+- name: scottish_civil_courts.sheriff_administrator_or_moratorium, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_administrator_or_moratorium: [2]
+  output:
+    # 2 x 182 = 364. SSI 2026/74 sch 2 Part 1 para 13.
+    firm_fee__scottish_civil_courts__sheriff_administrator_or_moratorium: [364]
+
+- name: scottish_civil_courts.sheriff_administrator_or_moratorium, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_administrator_or_moratorium: [2]
+  output:
+    # 2 x 176 = 352. SSI 2026/74 sch 1 Part 1 para 13.
+    firm_fee__scottish_civil_courts__sheriff_administrator_or_moratorium: [352]
+
+- name: scottish_civil_courts.sheriff_administrator_or_moratorium, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_administrator_or_moratorium: [2]
+  output:
+    firm_fee__scottish_civil_courts__sheriff_administrator_or_moratorium: [0]
+
+- name: scottish_civil_courts.sheriff_administrator_or_moratorium, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__sheriff_administrator_or_moratorium: [2]
+  output:
+    firm_fee__scottish_civil_courts__sheriff_administrator_or_moratorium: [0]
+
+- name: scottish_civil_courts.sheriff_caveat, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_caveat: [10]
+  output:
+    # 10 x 62 = 620. SSI 2026/74 sch 2 Part 1 para 20.
+    firm_fee__scottish_civil_courts__sheriff_caveat: [620]
+
+- name: scottish_civil_courts.sheriff_caveat, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_caveat: [10]
+  output:
+    # 10 x 60 = 600. SSI 2026/74 sch 1 Part 1 para 20.
+    firm_fee__scottish_civil_courts__sheriff_caveat: [600]
+
+- name: scottish_civil_courts.sheriff_caveat, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_caveat: [10]
+  output:
+    firm_fee__scottish_civil_courts__sheriff_caveat: [0]
+
+- name: scottish_civil_courts.sheriff_caveat, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__sheriff_caveat: [10]
+  output:
+    firm_fee__scottish_civil_courts__sheriff_caveat: [0]
+
+- name: scottish_civil_courts.sheriff_certified_record, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_certified_record: [10]
+  output:
+    # 10 x 162 = 1,620. SSI 2026/74 sch 2 Part 1 paras 24 and 25.
+    firm_fee__scottish_civil_courts__sheriff_certified_record: [1620]
+
+- name: scottish_civil_courts.sheriff_certified_record, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_certified_record: [10]
+  output:
+    # 10 x 158 = 1,580. SSI 2026/74 sch 1 Part 1 paras 24 and 25.
+    firm_fee__scottish_civil_courts__sheriff_certified_record: [1580]
+
+- name: scottish_civil_courts.sheriff_certified_record, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_certified_record: [10]
+  output:
+    firm_fee__scottish_civil_courts__sheriff_certified_record: [0]
+
+- name: scottish_civil_courts.sheriff_certified_record, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__sheriff_certified_record: [10]
+  output:
+    firm_fee__scottish_civil_courts__sheriff_certified_record: [0]
+
+- name: scottish_civil_courts.sheriff_hearing_fixed, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_hearing_fixed: [10]
+  output:
+    # 10 x 70 = 700. SSI 2026/74 sch 2 Part 1 para 26.
+    firm_fee__scottish_civil_courts__sheriff_hearing_fixed: [700]
+
+- name: scottish_civil_courts.sheriff_hearing_fixed, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_hearing_fixed: [10]
+  output:
+    # 10 x 68 = 680. SSI 2026/74 sch 1 Part 1 para 26.
+    firm_fee__scottish_civil_courts__sheriff_hearing_fixed: [680]
+
+- name: scottish_civil_courts.sheriff_hearing_fixed, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_hearing_fixed: [10]
+  output:
+    firm_fee__scottish_civil_courts__sheriff_hearing_fixed: [0]
+
+- name: scottish_civil_courts.sheriff_hearing_fixed, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__sheriff_hearing_fixed: [10]
+  output:
+    firm_fee__scottish_civil_courts__sheriff_hearing_fixed: [0]
+
+- name: scottish_civil_courts.sheriff_hearing_day, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_hearing_day: [10]
+  output:
+    # 10 x 299 = 2,990. SSI 2026/74 sch 2 Part 1 para 27.
+    firm_fee__scottish_civil_courts__sheriff_hearing_day: [2990]
+
+- name: scottish_civil_courts.sheriff_hearing_day, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_hearing_day: [10]
+  output:
+    # 10 x 291 = 2,910. SSI 2026/74 sch 1 Part 1 para 27.
+    firm_fee__scottish_civil_courts__sheriff_hearing_day: [2910]
+
+- name: scottish_civil_courts.sheriff_hearing_day, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_hearing_day: [10]
+  output:
+    firm_fee__scottish_civil_courts__sheriff_hearing_day: [0]
+
+- name: scottish_civil_courts.sheriff_hearing_day, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__sheriff_hearing_day: [10]
+  output:
+    firm_fee__scottish_civil_courts__sheriff_hearing_day: [0]
+
+- name: scottish_civil_courts.sheriff_motion_or_minute, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_motion_or_minute: [10]
+  output:
+    # 10 x 69 = 690. SSI 2026/74 sch 2 Part 1 para 29.
+    firm_fee__scottish_civil_courts__sheriff_motion_or_minute: [690]
+
+- name: scottish_civil_courts.sheriff_motion_or_minute, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_motion_or_minute: [10]
+  output:
+    # 10 x 67 = 670. SSI 2026/74 sch 1 Part 1 para 29.
+    firm_fee__scottish_civil_courts__sheriff_motion_or_minute: [670]
+
+- name: scottish_civil_courts.sheriff_motion_or_minute, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_motion_or_minute: [10]
+  output:
+    firm_fee__scottish_civil_courts__sheriff_motion_or_minute: [0]
+
+- name: scottish_civil_courts.sheriff_motion_or_minute, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__sheriff_motion_or_minute: [10]
+  output:
+    firm_fee__scottish_civil_courts__sheriff_motion_or_minute: [0]
+
+- name: scottish_civil_courts.personal_injury_initial_writ, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__personal_injury_initial_writ: [2]
+  output:
+    # 2 x 281 = 562. SSI 2026/74 sch 2 Part 2 para 5.
+    firm_fee__scottish_civil_courts__personal_injury_initial_writ: [562]
+
+- name: scottish_civil_courts.personal_injury_initial_writ, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__personal_injury_initial_writ: [2]
+  output:
+    # 2 x 273 = 546. SSI 2026/74 sch 1 Part 2 para 5.
+    firm_fee__scottish_civil_courts__personal_injury_initial_writ: [546]
+
+- name: scottish_civil_courts.personal_injury_initial_writ, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__personal_injury_initial_writ: [2]
+  output:
+    firm_fee__scottish_civil_courts__personal_injury_initial_writ: [0]
+
+- name: scottish_civil_courts.personal_injury_initial_writ, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__personal_injury_initial_writ: [2]
+  output:
+    firm_fee__scottish_civil_courts__personal_injury_initial_writ: [0]
+
+- name: scottish_civil_courts.personal_injury_defences, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__personal_injury_defences: [10]
+  output:
+    # 10 x 281 = 2,810. SSI 2026/74 sch 2 Part 2 para 6.
+    firm_fee__scottish_civil_courts__personal_injury_defences: [2810]
+
+- name: scottish_civil_courts.personal_injury_defences, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__personal_injury_defences: [10]
+  output:
+    # 10 x 273 = 2,730. SSI 2026/74 sch 1 Part 2 para 6.
+    firm_fee__scottish_civil_courts__personal_injury_defences: [2730]
+
+- name: scottish_civil_courts.personal_injury_defences, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__personal_injury_defences: [10]
+  output:
+    firm_fee__scottish_civil_courts__personal_injury_defences: [0]
+
+- name: scottish_civil_courts.personal_injury_defences, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__personal_injury_defences: [10]
+  output:
+    firm_fee__scottish_civil_courts__personal_injury_defences: [0]
+
+- name: scottish_civil_courts.personal_injury_motion_or_minute, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__personal_injury_motion_or_minute: [10]
+  output:
+    # 10 x 70 = 700. SSI 2026/74 sch 2 Part 2 para 1.
+    firm_fee__scottish_civil_courts__personal_injury_motion_or_minute: [700]
+
+- name: scottish_civil_courts.personal_injury_motion_or_minute, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__personal_injury_motion_or_minute: [10]
+  output:
+    # 10 x 68 = 680. SSI 2026/74 sch 1 Part 2 para 1.
+    firm_fee__scottish_civil_courts__personal_injury_motion_or_minute: [680]
+
+- name: scottish_civil_courts.personal_injury_motion_or_minute, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__personal_injury_motion_or_minute: [10]
+  output:
+    firm_fee__scottish_civil_courts__personal_injury_motion_or_minute: [0]
+
+- name: scottish_civil_courts.personal_injury_motion_or_minute, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__personal_injury_motion_or_minute: [10]
+  output:
+    firm_fee__scottish_civil_courts__personal_injury_motion_or_minute: [0]
+
+- name: scottish_civil_courts.personal_injury_hearing_fixed, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__personal_injury_hearing_fixed: [10]
+  output:
+    # 10 x 77 = 770. SSI 2026/74 sch 2 Part 2 para 2.
+    firm_fee__scottish_civil_courts__personal_injury_hearing_fixed: [770]
+
+- name: scottish_civil_courts.personal_injury_hearing_fixed, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__personal_injury_hearing_fixed: [10]
+  output:
+    # 10 x 74 = 740. SSI 2026/74 sch 1 Part 2 para 2.
+    firm_fee__scottish_civil_courts__personal_injury_hearing_fixed: [740]
+
+- name: scottish_civil_courts.personal_injury_hearing_fixed, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__personal_injury_hearing_fixed: [10]
+  output:
+    firm_fee__scottish_civil_courts__personal_injury_hearing_fixed: [0]
+
+- name: scottish_civil_courts.personal_injury_hearing_fixed, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__personal_injury_hearing_fixed: [10]
+  output:
+    firm_fee__scottish_civil_courts__personal_injury_hearing_fixed: [0]
+
+- name: scottish_civil_courts.personal_injury_hearing_half_hour, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__personal_injury_hearing_half_hour: [10]
+  output:
+    # 10 x 104 = 1,040. SSI 2026/74 sch 2 Part 2 para 3.
+    firm_fee__scottish_civil_courts__personal_injury_hearing_half_hour: [1040]
+
+- name: scottish_civil_courts.personal_injury_hearing_half_hour, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__personal_injury_hearing_half_hour: [10]
+  output:
+    # 10 x 101 = 1,010. SSI 2026/74 sch 1 Part 2 para 3.
+    firm_fee__scottish_civil_courts__personal_injury_hearing_half_hour: [1010]
+
+- name: scottish_civil_courts.personal_injury_hearing_half_hour, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__personal_injury_hearing_half_hour: [10]
+  output:
+    firm_fee__scottish_civil_courts__personal_injury_hearing_half_hour: [0]
+
+- name: scottish_civil_courts.personal_injury_hearing_half_hour, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__personal_injury_hearing_half_hour: [10]
+  output:
+    firm_fee__scottish_civil_courts__personal_injury_hearing_half_hour: [0]
+
+- name: scottish_civil_courts.personal_injury_closed_record, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__personal_injury_closed_record: [10]
+  output:
+    # 10 x 139 = 1,390. SSI 2026/74 sch 2 Part 2 para 4.
+    firm_fee__scottish_civil_courts__personal_injury_closed_record: [1390]
+
+- name: scottish_civil_courts.personal_injury_closed_record, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__personal_injury_closed_record: [10]
+  output:
+    # 10 x 135 = 1,350. SSI 2026/74 sch 1 Part 2 para 4.
+    firm_fee__scottish_civil_courts__personal_injury_closed_record: [1350]
+
+- name: scottish_civil_courts.personal_injury_closed_record, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__personal_injury_closed_record: [10]
+  output:
+    firm_fee__scottish_civil_courts__personal_injury_closed_record: [0]
+
+- name: scottish_civil_courts.personal_injury_closed_record, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__personal_injury_closed_record: [10]
+  output:
+    firm_fee__scottish_civil_courts__personal_injury_closed_record: [0]
+
+- name: scottish_civil_courts.personal_injury_jury, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__personal_injury_jury: [2]
+  output:
+    # 2 x 393 = 786. SSI 2026/74 sch 2 Part 2 para 7.
+    firm_fee__scottish_civil_courts__personal_injury_jury: [786]
+
+- name: scottish_civil_courts.personal_injury_jury, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__personal_injury_jury: [2]
+  output:
+    # 2 x 381 = 762. SSI 2026/74 sch 1 Part 2 para 7.
+    firm_fee__scottish_civil_courts__personal_injury_jury: [762]
+
+- name: scottish_civil_courts.personal_injury_jury, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__personal_injury_jury: [2]
+  output:
+    firm_fee__scottish_civil_courts__personal_injury_jury: [0]
+
+- name: scottish_civil_courts.personal_injury_jury, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__personal_injury_jury: [2]
+  output:
+    firm_fee__scottish_civil_courts__personal_injury_jury: [0]
+
+- name: scottish_civil_courts.sheriff_appeal_court_appeal, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_appeal_court_appeal: [10]
+  output:
+    # 10 x 148 = 1,480. SSI 2026/79 sch 2 para 3.
+    firm_fee__scottish_civil_courts__sheriff_appeal_court_appeal: [1480]
+
+- name: scottish_civil_courts.sheriff_appeal_court_appeal, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_appeal_court_appeal: [10]
+  output:
+    # 10 x 143 = 1,430. SSI 2026/79 sch 1 para 3.
+    firm_fee__scottish_civil_courts__sheriff_appeal_court_appeal: [1430]
+
+- name: scottish_civil_courts.sheriff_appeal_court_appeal, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_appeal_court_appeal: [10]
+  output:
+    firm_fee__scottish_civil_courts__sheriff_appeal_court_appeal: [0]
+
+- name: scottish_civil_courts.sheriff_appeal_court_appeal, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__sheriff_appeal_court_appeal: [10]
+  output:
+    firm_fee__scottish_civil_courts__sheriff_appeal_court_appeal: [0]
+
+- name: scottish_civil_courts.sheriff_appeal_court_motion_or_minute, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_appeal_court_motion_or_minute: [10]
+  output:
+    # 10 x 65 = 650. SSI 2026/79 sch 2 para 1.
+    firm_fee__scottish_civil_courts__sheriff_appeal_court_motion_or_minute: [650]
+
+- name: scottish_civil_courts.sheriff_appeal_court_motion_or_minute, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_appeal_court_motion_or_minute: [10]
+  output:
+    # 10 x 63 = 630. SSI 2026/79 sch 1 para 1.
+    firm_fee__scottish_civil_courts__sheriff_appeal_court_motion_or_minute: [630]
+
+- name: scottish_civil_courts.sheriff_appeal_court_motion_or_minute, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_appeal_court_motion_or_minute: [10]
+  output:
+    firm_fee__scottish_civil_courts__sheriff_appeal_court_motion_or_minute: [0]
+
+- name: scottish_civil_courts.sheriff_appeal_court_motion_or_minute, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__sheriff_appeal_court_motion_or_minute: [10]
+  output:
+    firm_fee__scottish_civil_courts__sheriff_appeal_court_motion_or_minute: [0]
+
+- name: scottish_civil_courts.sheriff_appeal_court_hearing_fixed, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_appeal_court_hearing_fixed: [10]
+  output:
+    # 10 x 71 = 710. SSI 2026/79 sch 2 para 2.
+    firm_fee__scottish_civil_courts__sheriff_appeal_court_hearing_fixed: [710]
+
+- name: scottish_civil_courts.sheriff_appeal_court_hearing_fixed, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_appeal_court_hearing_fixed: [10]
+  output:
+    # 10 x 69 = 690. SSI 2026/79 sch 1 para 2.
+    firm_fee__scottish_civil_courts__sheriff_appeal_court_hearing_fixed: [690]
+
+- name: scottish_civil_courts.sheriff_appeal_court_hearing_fixed, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_appeal_court_hearing_fixed: [10]
+  output:
+    firm_fee__scottish_civil_courts__sheriff_appeal_court_hearing_fixed: [0]
+
+- name: scottish_civil_courts.sheriff_appeal_court_hearing_fixed, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__sheriff_appeal_court_hearing_fixed: [10]
+  output:
+    firm_fee__scottish_civil_courts__sheriff_appeal_court_hearing_fixed: [0]
+
+- name: scottish_civil_courts.sheriff_appeal_court_hearing_day_one, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_appeal_court_hearing_day_one: [2]
+  output:
+    # 2 x 300 = 600. SSI 2026/79 sch 2 para 4.
+    firm_fee__scottish_civil_courts__sheriff_appeal_court_hearing_day_one: [600]
+
+- name: scottish_civil_courts.sheriff_appeal_court_hearing_day_one, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_appeal_court_hearing_day_one: [2]
+  output:
+    # 2 x 292 = 584. SSI 2026/79 sch 1 para 4.
+    firm_fee__scottish_civil_courts__sheriff_appeal_court_hearing_day_one: [584]
+
+- name: scottish_civil_courts.sheriff_appeal_court_hearing_day_one, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_appeal_court_hearing_day_one: [2]
+  output:
+    firm_fee__scottish_civil_courts__sheriff_appeal_court_hearing_day_one: [0]
+
+- name: scottish_civil_courts.sheriff_appeal_court_hearing_day_one, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__sheriff_appeal_court_hearing_day_one: [2]
+  output:
+    firm_fee__scottish_civil_courts__sheriff_appeal_court_hearing_day_one: [0]
+
+- name: scottish_civil_courts.sheriff_appeal_court_hearing_day_three, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_appeal_court_hearing_day_three: [2]
+  output:
+    # 2 x 749 = 1,498. SSI 2026/79 sch 2 para 5.
+    firm_fee__scottish_civil_courts__sheriff_appeal_court_hearing_day_three: [1498]
+
+- name: scottish_civil_courts.sheriff_appeal_court_hearing_day_three, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_appeal_court_hearing_day_three: [2]
+  output:
+    # 2 x 727 = 1,454. SSI 2026/79 sch 1 para 5.
+    firm_fee__scottish_civil_courts__sheriff_appeal_court_hearing_day_three: [1454]
+
+- name: scottish_civil_courts.sheriff_appeal_court_hearing_day_three, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__sheriff_appeal_court_hearing_day_three: [2]
+  output:
+    firm_fee__scottish_civil_courts__sheriff_appeal_court_hearing_day_three: [0]
+
+- name: scottish_civil_courts.sheriff_appeal_court_hearing_day_three, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__sheriff_appeal_court_hearing_day_three: [2]
+  output:
+    firm_fee__scottish_civil_courts__sheriff_appeal_court_hearing_day_three: [0]
+
+- name: scottish_civil_courts.court_of_session_originating_writ, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_originating_writ: [2]
+  output:
+    # 2 x 396 = 792. SSI 2026/80 sch 2 items B1 and C1.
+    firm_fee__scottish_civil_courts__court_of_session_originating_writ: [792]
+
+- name: scottish_civil_courts.court_of_session_originating_writ, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_originating_writ: [2]
+  output:
+    # 2 x 384 = 768. SSI 2026/80 sch 1 items B1 and C1.
+    firm_fee__scottish_civil_courts__court_of_session_originating_writ: [768]
+
+- name: scottish_civil_courts.court_of_session_originating_writ, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_originating_writ: [2]
+  output:
+    firm_fee__scottish_civil_courts__court_of_session_originating_writ: [0]
+
+- name: scottish_civil_courts.court_of_session_originating_writ, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__court_of_session_originating_writ: [2]
+  output:
+    firm_fee__scottish_civil_courts__court_of_session_originating_writ: [0]
+
+- name: scottish_civil_courts.court_of_session_first_appearance, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_first_appearance: [10]
+  output:
+    # 10 x 396 = 3,960. SSI 2026/80 sch 2 items B2 and C5.
+    firm_fee__scottish_civil_courts__court_of_session_first_appearance: [3960]
+
+- name: scottish_civil_courts.court_of_session_first_appearance, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_first_appearance: [10]
+  output:
+    # 10 x 384 = 3,840. SSI 2026/80 sch 1 items B2 and C5.
+    firm_fee__scottish_civil_courts__court_of_session_first_appearance: [3840]
+
+- name: scottish_civil_courts.court_of_session_first_appearance, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_first_appearance: [10]
+  output:
+    firm_fee__scottish_civil_courts__court_of_session_first_appearance: [0]
+
+- name: scottish_civil_courts.court_of_session_first_appearance, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__court_of_session_first_appearance: [10]
+  output:
+    firm_fee__scottish_civil_courts__court_of_session_first_appearance: [0]
+
+- name: scottish_civil_courts.court_of_session_reclaiming_motion, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_reclaiming_motion: [2]
+  output:
+    # 2 x 282 = 564. SSI 2026/80 sch 2 items B13 and C8.
+    firm_fee__scottish_civil_courts__court_of_session_reclaiming_motion: [564]
+
+- name: scottish_civil_courts.court_of_session_reclaiming_motion, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_reclaiming_motion: [2]
+  output:
+    # 2 x 274 = 548. SSI 2026/80 sch 1 items B13 and C8.
+    firm_fee__scottish_civil_courts__court_of_session_reclaiming_motion: [548]
+
+- name: scottish_civil_courts.court_of_session_reclaiming_motion, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_reclaiming_motion: [2]
+  output:
+    firm_fee__scottish_civil_courts__court_of_session_reclaiming_motion: [0]
+
+- name: scottish_civil_courts.court_of_session_reclaiming_motion, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__court_of_session_reclaiming_motion: [2]
+  output:
+    firm_fee__scottish_civil_courts__court_of_session_reclaiming_motion: [0]
+
+- name: scottish_civil_courts.court_of_session_closed_record, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_closed_record: [10]
+  output:
+    # 10 x 261 = 2,610. SSI 2026/80 sch 2 item B14.
+    firm_fee__scottish_civil_courts__court_of_session_closed_record: [2610]
+
+- name: scottish_civil_courts.court_of_session_closed_record, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_closed_record: [10]
+  output:
+    # 10 x 253 = 2,530. SSI 2026/80 sch 1 item B14.
+    firm_fee__scottish_civil_courts__court_of_session_closed_record: [2530]
+
+- name: scottish_civil_courts.court_of_session_closed_record, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_closed_record: [10]
+  output:
+    firm_fee__scottish_civil_courts__court_of_session_closed_record: [0]
+
+- name: scottish_civil_courts.court_of_session_closed_record, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__court_of_session_closed_record: [10]
+  output:
+    firm_fee__scottish_civil_courts__court_of_session_closed_record: [0]
+
+- name: scottish_civil_courts.court_of_session_closed_record_petition, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_closed_record_petition: [10]
+  output:
+    # 10 x 263 = 2,630. SSI 2026/80 sch 2 item C9.
+    firm_fee__scottish_civil_courts__court_of_session_closed_record_petition: [2630]
+
+- name: scottish_civil_courts.court_of_session_closed_record_petition, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_closed_record_petition: [10]
+  output:
+    # 10 x 256 = 2,560. SSI 2026/80 sch 1 item C9.
+    firm_fee__scottish_civil_courts__court_of_session_closed_record_petition: [2560]
+
+- name: scottish_civil_courts.court_of_session_closed_record_petition, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_closed_record_petition: [10]
+  output:
+    firm_fee__scottish_civil_courts__court_of_session_closed_record_petition: [0]
+
+- name: scottish_civil_courts.court_of_session_closed_record_petition, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__court_of_session_closed_record_petition: [10]
+  output:
+    firm_fee__scottish_civil_courts__court_of_session_closed_record_petition: [0]
+
+- name: scottish_civil_courts.court_of_session_hearing_allowed, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_hearing_allowed: [10]
+  output:
+    # 10 x 77 = 770. SSI 2026/80 sch 2 items B15 and C10.
+    firm_fee__scottish_civil_courts__court_of_session_hearing_allowed: [770]
+
+- name: scottish_civil_courts.court_of_session_hearing_allowed, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_hearing_allowed: [10]
+  output:
+    # 10 x 74 = 740. SSI 2026/80 sch 1 items B15 and C10.
+    firm_fee__scottish_civil_courts__court_of_session_hearing_allowed: [740]
+
+- name: scottish_civil_courts.court_of_session_hearing_allowed, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_hearing_allowed: [10]
+  output:
+    firm_fee__scottish_civil_courts__court_of_session_hearing_allowed: [0]
+
+- name: scottish_civil_courts.court_of_session_hearing_allowed, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__court_of_session_hearing_allowed: [10]
+  output:
+    firm_fee__scottish_civil_courts__court_of_session_hearing_allowed: [0]
+
+- name: scottish_civil_courts.court_of_session_hearing_one_or_two_judges, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_hearing_one_or_two_judges: [10]
+  output:
+    # 10 x 263 = 2,630. SSI 2026/80 sch 2 items B16 and C11.
+    firm_fee__scottish_civil_courts__court_of_session_hearing_one_or_two_judges: [2630]
+
+- name: scottish_civil_courts.court_of_session_hearing_one_or_two_judges, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_hearing_one_or_two_judges: [10]
+  output:
+    # 10 x 256 = 2,560. SSI 2026/80 sch 1 items B16 and C11.
+    firm_fee__scottish_civil_courts__court_of_session_hearing_one_or_two_judges: [2560]
+
+- name: scottish_civil_courts.court_of_session_hearing_one_or_two_judges, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_hearing_one_or_two_judges: [10]
+  output:
+    firm_fee__scottish_civil_courts__court_of_session_hearing_one_or_two_judges: [0]
+
+- name: scottish_civil_courts.court_of_session_hearing_one_or_two_judges, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__court_of_session_hearing_one_or_two_judges: [10]
+  output:
+    firm_fee__scottish_civil_courts__court_of_session_hearing_one_or_two_judges: [0]
+
+- name: scottish_civil_courts.court_of_session_hearing_three_judges, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_hearing_three_judges: [10]
+  output:
+    # 10 x 660 = 6,600. SSI 2026/80 sch 2 items B17 and C12.
+    firm_fee__scottish_civil_courts__court_of_session_hearing_three_judges: [6600]
+
+- name: scottish_civil_courts.court_of_session_hearing_three_judges, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_hearing_three_judges: [10]
+  output:
+    # 10 x 641 = 6,410. SSI 2026/80 sch 1 items B17 and C12.
+    firm_fee__scottish_civil_courts__court_of_session_hearing_three_judges: [6410]
+
+- name: scottish_civil_courts.court_of_session_hearing_three_judges, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_hearing_three_judges: [10]
+  output:
+    firm_fee__scottish_civil_courts__court_of_session_hearing_three_judges: [0]
+
+- name: scottish_civil_courts.court_of_session_hearing_three_judges, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__court_of_session_hearing_three_judges: [10]
+  output:
+    firm_fee__scottish_civil_courts__court_of_session_hearing_three_judges: [0]
+
+- name: scottish_civil_courts.court_of_session_hearing_one_or_two_judges_out_of_hours, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_hearing_one_or_two_judges_out_of_hours: [2]
+  output:
+    # 2 x 316 = 632. SSI 2026/80 sch 2 items B18 and C13.
+    firm_fee__scottish_civil_courts__court_of_session_hearing_one_or_two_judges_out_of_hours: [632]
+
+- name: scottish_civil_courts.court_of_session_hearing_one_or_two_judges_out_of_hours, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_hearing_one_or_two_judges_out_of_hours: [2]
+  output:
+    # 2 x 307 = 614. SSI 2026/80 sch 1 items B18 and C13.
+    firm_fee__scottish_civil_courts__court_of_session_hearing_one_or_two_judges_out_of_hours: [614]
+
+- name: scottish_civil_courts.court_of_session_hearing_one_or_two_judges_out_of_hours, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_hearing_one_or_two_judges_out_of_hours: [2]
+  output:
+    firm_fee__scottish_civil_courts__court_of_session_hearing_one_or_two_judges_out_of_hours: [0]
+
+- name: scottish_civil_courts.court_of_session_hearing_one_or_two_judges_out_of_hours, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__court_of_session_hearing_one_or_two_judges_out_of_hours: [2]
+  output:
+    firm_fee__scottish_civil_courts__court_of_session_hearing_one_or_two_judges_out_of_hours: [0]
+
+- name: scottish_civil_courts.court_of_session_hearing_three_judges_out_of_hours, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_hearing_three_judges_out_of_hours: [2]
+  output:
+    # 2 x 792 = 1,584. SSI 2026/80 sch 2 items B19 and C14.
+    firm_fee__scottish_civil_courts__court_of_session_hearing_three_judges_out_of_hours: [1584]
+
+- name: scottish_civil_courts.court_of_session_hearing_three_judges_out_of_hours, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_hearing_three_judges_out_of_hours: [2]
+  output:
+    # 2 x 768 = 1,536. SSI 2026/80 sch 1 items B19 and C14.
+    firm_fee__scottish_civil_courts__court_of_session_hearing_three_judges_out_of_hours: [1536]
+
+- name: scottish_civil_courts.court_of_session_hearing_three_judges_out_of_hours, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_hearing_three_judges_out_of_hours: [2]
+  output:
+    firm_fee__scottish_civil_courts__court_of_session_hearing_three_judges_out_of_hours: [0]
+
+- name: scottish_civil_courts.court_of_session_hearing_three_judges_out_of_hours, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__court_of_session_hearing_three_judges_out_of_hours: [2]
+  output:
+    firm_fee__scottish_civil_courts__court_of_session_hearing_three_judges_out_of_hours: [0]
+
+- name: scottish_civil_courts.court_of_session_motion, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_motion: [10]
+  output:
+    # 10 x 131 = 1,310. SSI 2026/80 sch 2 items B21 and C16.
+    firm_fee__scottish_civil_courts__court_of_session_motion: [1310]
+
+- name: scottish_civil_courts.court_of_session_motion, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_motion: [10]
+  output:
+    # 10 x 127 = 1,270. SSI 2026/80 sch 1 items B21 and C16.
+    firm_fee__scottish_civil_courts__court_of_session_motion: [1270]
+
+- name: scottish_civil_courts.court_of_session_motion, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_motion: [10]
+  output:
+    firm_fee__scottish_civil_courts__court_of_session_motion: [0]
+
+- name: scottish_civil_courts.court_of_session_motion, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__court_of_session_motion: [10]
+  output:
+    firm_fee__scottish_civil_courts__court_of_session_motion: [0]
+
+- name: scottish_civil_courts.court_of_session_caveat, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_caveat: [10]
+  output:
+    # 10 x 56 = 560. SSI 2026/80 sch 2 item C6.
+    firm_fee__scottish_civil_courts__court_of_session_caveat: [560]
+
+- name: scottish_civil_courts.court_of_session_caveat, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_caveat: [10]
+  output:
+    # 10 x 55 = 550. SSI 2026/80 sch 1 item C6.
+    firm_fee__scottish_civil_courts__court_of_session_caveat: [550]
+
+- name: scottish_civil_courts.court_of_session_caveat, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_caveat: [10]
+  output:
+    firm_fee__scottish_civil_courts__court_of_session_caveat: [0]
+
+- name: scottish_civil_courts.court_of_session_caveat, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__court_of_session_caveat: [10]
+  output:
+    firm_fee__scottish_civil_courts__court_of_session_caveat: [0]
+
+- name: scottish_civil_courts.court_of_session_administrator_or_moratorium, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_administrator_or_moratorium: [2]
+  output:
+    # 2 x 396 = 792. SSI 2026/80 sch 2 item C17.
+    firm_fee__scottish_civil_courts__court_of_session_administrator_or_moratorium: [792]
+
+- name: scottish_civil_courts.court_of_session_administrator_or_moratorium, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_administrator_or_moratorium: [2]
+  output:
+    # 2 x 384 = 768. SSI 2026/80 sch 1 item C17.
+    firm_fee__scottish_civil_courts__court_of_session_administrator_or_moratorium: [768]
+
+- name: scottish_civil_courts.court_of_session_administrator_or_moratorium, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_civil_courts__court_of_session_administrator_or_moratorium: [2]
+  output:
+    firm_fee__scottish_civil_courts__court_of_session_administrator_or_moratorium: [0]
+
+- name: scottish_civil_courts.court_of_session_administrator_or_moratorium, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_civil_courts__court_of_session_administrator_or_moratorium: [2]
+  output:
+    firm_fee__scottish_civil_courts__court_of_session_administrator_or_moratorium: [0]

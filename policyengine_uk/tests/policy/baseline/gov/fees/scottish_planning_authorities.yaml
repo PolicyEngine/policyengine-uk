@@ -408,3 +408,410 @@
     firm_fee_units__scottish_planning_authorities__enforcement_notice_fixed_penalty_full: [2]
   output:
     firm_fee__scottish_planning_authorities__enforcement_notice_fixed_penalty_full: [0]
+
+- name: scottish_planning_authorities.local_review_dwellings_first_10, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_dwellings_first_10: [10]
+  output:
+    # 10 x 297 = 2,970. SSI 2025/126 schedule, Table 1, categories 1 and 20.
+    firm_fee__scottish_planning_authorities__local_review_dwellings_first_10: [2970]
+
+- name: scottish_planning_authorities.local_review_dwellings_first_10, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_dwellings_first_10: [10]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_dwellings_first_10: [2970]
+
+- name: scottish_planning_authorities.local_review_dwellings_first_10, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_dwellings_first_10: [10]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_dwellings_first_10: [0]
+
+- name: scottish_planning_authorities.local_review_dwellings_first_10, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_planning_authorities__local_review_dwellings_first_10: [10]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_dwellings_first_10: [0]
+
+- name: scottish_planning_authorities.local_review_dwellings_11_to_49, 20 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_dwellings_11_to_49: [20]
+  output:
+    # 20 x 222 = 4,440. SSI 2025/126 schedule, Table 1, categories 1 and 20.
+    firm_fee__scottish_planning_authorities__local_review_dwellings_11_to_49: [4440]
+
+- name: scottish_planning_authorities.local_review_dwellings_11_to_49, 20 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_dwellings_11_to_49: [20]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_dwellings_11_to_49: [4440]
+
+- name: scottish_planning_authorities.local_review_dwellings_11_to_49, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_dwellings_11_to_49: [20]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_dwellings_11_to_49: [0]
+
+- name: scottish_planning_authorities.local_review_dwellings_11_to_49, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_planning_authorities__local_review_dwellings_11_to_49: [20]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_dwellings_11_to_49: [0]
+
+- name: scottish_planning_authorities.local_review_dwellings_over_49, 100 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_dwellings_over_49: [100]
+  output:
+    # 100 x 124 = 12,400. SSI 2025/126 schedule, Table 1, categories 1 and 20.
+    firm_fee__scottish_planning_authorities__local_review_dwellings_over_49: [12400]
+
+- name: scottish_planning_authorities.local_review_dwellings_over_49, 100 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_dwellings_over_49: [100]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_dwellings_over_49: [12400]
+
+- name: scottish_planning_authorities.local_review_dwellings_over_49, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_dwellings_over_49: [100]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_dwellings_over_49: [0]
+
+- name: scottish_planning_authorities.local_review_dwellings_over_49, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_planning_authorities__local_review_dwellings_over_49: [100]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_dwellings_over_49: [0]
+
+- name: scottish_planning_authorities.local_review_non_residential_up_to_50_sqm, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_non_residential_up_to_50_sqm: [2]
+  output:
+    # 2 x 149 = 298. SSI 2025/126 schedule, Table 1, category 4.
+    firm_fee__scottish_planning_authorities__local_review_non_residential_up_to_50_sqm: [298]
+
+- name: scottish_planning_authorities.local_review_non_residential_up_to_50_sqm, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_non_residential_up_to_50_sqm: [2]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_non_residential_up_to_50_sqm: [298]
+
+- name: scottish_planning_authorities.local_review_non_residential_up_to_50_sqm, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_non_residential_up_to_50_sqm: [2]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_non_residential_up_to_50_sqm: [0]
+
+- name: scottish_planning_authorities.local_review_non_residential_up_to_50_sqm, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_planning_authorities__local_review_non_residential_up_to_50_sqm: [2]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_non_residential_up_to_50_sqm: [0]
+
+- name: scottish_planning_authorities.local_review_non_residential_per_100_sqm, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_non_residential_per_100_sqm: [10]
+  output:
+    # 10 x 297 = 2,970. SSI 2025/126 schedule, Table 1, category 4.
+    firm_fee__scottish_planning_authorities__local_review_non_residential_per_100_sqm: [2970]
+
+- name: scottish_planning_authorities.local_review_non_residential_per_100_sqm, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_non_residential_per_100_sqm: [10]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_non_residential_per_100_sqm: [2970]
+
+- name: scottish_planning_authorities.local_review_non_residential_per_100_sqm, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_non_residential_per_100_sqm: [10]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_non_residential_per_100_sqm: [0]
+
+- name: scottish_planning_authorities.local_review_non_residential_per_100_sqm, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_planning_authorities__local_review_non_residential_per_100_sqm: [10]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_non_residential_per_100_sqm: [0]
+
+- name: scottish_planning_authorities.local_review_non_residential_over_4000_sqm, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_non_residential_over_4000_sqm: [10]
+  output:
+    # 10 x 149 = 1,490. SSI 2025/126 schedule, Table 1, category 4.
+    firm_fee__scottish_planning_authorities__local_review_non_residential_over_4000_sqm: [1490]
+
+- name: scottish_planning_authorities.local_review_non_residential_over_4000_sqm, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_non_residential_over_4000_sqm: [10]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_non_residential_over_4000_sqm: [1490]
+
+- name: scottish_planning_authorities.local_review_non_residential_over_4000_sqm, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_non_residential_over_4000_sqm: [10]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_non_residential_over_4000_sqm: [0]
+
+- name: scottish_planning_authorities.local_review_non_residential_over_4000_sqm, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_planning_authorities__local_review_non_residential_over_4000_sqm: [10]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_non_residential_over_4000_sqm: [0]
+
+- name: scottish_planning_authorities.local_review_land_change_of_use, 5 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_land_change_of_use: [5]
+  output:
+    # 5 x 247 = 1,235. SSI 2025/126 schedule, Table 1, category 22.
+    firm_fee__scottish_planning_authorities__local_review_land_change_of_use: [1235]
+
+- name: scottish_planning_authorities.local_review_land_change_of_use, 5 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_land_change_of_use: [5]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_land_change_of_use: [1235]
+
+- name: scottish_planning_authorities.local_review_land_change_of_use, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_land_change_of_use: [5]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_land_change_of_use: [0]
+
+- name: scottish_planning_authorities.local_review_land_change_of_use, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_planning_authorities__local_review_land_change_of_use: [5]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_land_change_of_use: [0]
+
+- name: scottish_planning_authorities.local_review_solar_or_hydro, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_solar_or_hydro: [10]
+  output:
+    # 10 x 247 = 2,470. SSI 2025/126 schedule, Table 1, categories 8 and 9.
+    firm_fee__scottish_planning_authorities__local_review_solar_or_hydro: [2470]
+
+- name: scottish_planning_authorities.local_review_solar_or_hydro, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_solar_or_hydro: [10]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_solar_or_hydro: [2470]
+
+- name: scottish_planning_authorities.local_review_solar_or_hydro, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_solar_or_hydro: [10]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_solar_or_hydro: [0]
+
+- name: scottish_planning_authorities.local_review_solar_or_hydro, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_planning_authorities__local_review_solar_or_hydro: [10]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_solar_or_hydro: [0]
+
+- name: scottish_planning_authorities.local_review_plant_or_machinery, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_plant_or_machinery: [10]
+  output:
+    # 10 x 247 = 2,470. SSI 2025/126 schedule, Table 1, category 13.
+    firm_fee__scottish_planning_authorities__local_review_plant_or_machinery: [2470]
+
+- name: scottish_planning_authorities.local_review_plant_or_machinery, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_plant_or_machinery: [10]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_plant_or_machinery: [2470]
+
+- name: scottish_planning_authorities.local_review_plant_or_machinery, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_plant_or_machinery: [10]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_plant_or_machinery: [0]
+
+- name: scottish_planning_authorities.local_review_plant_or_machinery, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_planning_authorities__local_review_plant_or_machinery: [10]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_plant_or_machinery: [0]
+
+- name: scottish_planning_authorities.local_review_access_or_car_park, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_access_or_car_park: [2]
+  output:
+    # 2 x 247 = 494. SSI 2025/126 schedule, Table 1, category 14.
+    firm_fee__scottish_planning_authorities__local_review_access_or_car_park: [494]
+
+- name: scottish_planning_authorities.local_review_access_or_car_park, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_access_or_car_park: [2]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_access_or_car_park: [494]
+
+- name: scottish_planning_authorities.local_review_access_or_car_park, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_access_or_car_park: [2]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_access_or_car_park: [0]
+
+- name: scottish_planning_authorities.local_review_access_or_car_park, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_planning_authorities__local_review_access_or_car_park: [2]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_access_or_car_park: [0]
+
+- name: scottish_planning_authorities.local_review_conditions, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_conditions: [3]
+  output:
+    # 3 x 149 = 447. SSI 2025/126 regulation 3(3).
+    firm_fee__scottish_planning_authorities__local_review_conditions: [447]
+
+- name: scottish_planning_authorities.local_review_conditions, 3 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_conditions: [3]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_conditions: [447]
+
+- name: scottish_planning_authorities.local_review_conditions, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__local_review_conditions: [3]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_conditions: [0]
+
+- name: scottish_planning_authorities.local_review_conditions, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_planning_authorities__local_review_conditions: [3]
+  output:
+    firm_fee__scottish_planning_authorities__local_review_conditions: [0]

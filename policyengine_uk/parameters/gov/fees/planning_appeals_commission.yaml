@@ -1,0 +1,44 @@
+description: "Appeal fees the Planning Appeals Commission charges in Northern Ireland."
+metadata:
+  label: "Planning Appeals Commission (Northern Ireland)"
+appeal_fee:
+  description: "Fee for an appeal to the Planning Appeals Commission, Northern Ireland: £126 from 1 April 2015 and £150 from 13 August 2025 (SR 2015/136 reg 9(1), as amended by SR 2025/137 reg 5). No fee is payable for an appeal about consent to cut down, top or lop trees or about consent to display an advertisement (reg 9(2)). The separate fee for a planning application deemed to be made in an enforcement appeal is not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Planning appeal fee, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Planning Appeals Commission (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Appeals to the Planning Appeals Commission that carry a fee"
+          unit: appeal
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning appeal fee, Northern Ireland in force"
+  amount:
+    description: "Planning appeal fee, Northern Ireland."
+    values:
+      2015-04-01:
+        value: 126
+        metadata:
+          reference:
+            - title: "Planning Fees (Deemed Planning Applications and Appeals) Regulations (Northern Ireland) 2015 (SR 2015/136) reg 9, in operation 1 April 2015"
+              href: https://www.legislation.gov.uk/nisr/2015/136
+      2025-08-13:
+        value: 150
+        metadata:
+          reference:
+            - title: "Planning Fees (Deemed Planning Applications and Appeals) Regulations (Northern Ireland) 2015 (SR 2015/136) reg 9, in operation 1 April 2015"
+              href: https://www.legislation.gov.uk/nisr/2015/136
+            - title: "Planning Fees (Deemed Planning Applications and Appeals) (Amendment) Regulations (Northern Ireland) 2025 (SR 2025/137) reg 5, in operation 13 August 2025"
+              href: https://www.legislation.gov.uk/nisr/2025/137
+    metadata:
+      unit: currency-GBP
+      label: "Planning appeal fee, Northern Ireland"

@@ -1,0 +1,103 @@
+description: "Fees trade unions and employers' associations pay the Certification Officer for Northern Ireland."
+metadata:
+  label: "Certification Officer for Northern Ireland"
+# SR 2008/95, carried forward, not a forecast.
+listing:
+  description: "Fee for an employers' association or trade union to be entered in the Certification Officer's list: £45 (SR 2008/95 regulation 2). The firm is the association here. Carried forward, not a forecast."
+  metadata:
+    label: "Employers' association listing, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Certification Officer for Northern Ireland"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Applications to be entered in the Northern Ireland Certification Officer's list"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-04-06: true
+    metadata:
+      unit: bool
+      label: "Employers' association listing, Northern Ireland in force"
+  amount:
+    description: "Employers' association listing, Northern Ireland."
+    values:
+      2008-04-06:
+        value: 45
+        metadata:
+          reference:
+            - title: "Certification Officer (Fees) Regulations (Northern Ireland) 2008 regulation 2"
+              href: https://www.legislation.gov.uk/nisr/2008/95
+    metadata:
+      unit: currency-GBP
+      label: "Employers' association listing, Northern Ireland"
+amalgamation:
+  description: "Fee for a trade union or unincorporated employers' association to have an instrument of amalgamation or transfer approved: £1,120 (SR 2008/95 regulation 4). The firm is the association here. Carried forward, not a forecast."
+  metadata:
+    label: "Employers' association merger or transfer, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Certification Officer for Northern Ireland"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Amalgamation or transfer instruments put to the Northern Ireland Certification Officer"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-04-06: true
+    metadata:
+      unit: bool
+      label: "Employers' association merger or transfer, Northern Ireland in force"
+  amount:
+    description: "Employers' association merger or transfer, Northern Ireland."
+    values:
+      2008-04-06:
+        value: 1120
+        metadata:
+          reference:
+            - title: "Certification Officer (Fees) Regulations (Northern Ireland) 2008 regulation 4"
+              href: https://www.legislation.gov.uk/nisr/2008/95
+    metadata:
+      unit: currency-GBP
+      label: "Employers' association merger or transfer, Northern Ireland"
+change_of_name:
+  description: "Fee for a trade union or unincorporated employers' association to have a change of name approved: £45 (SR 2008/95 regulation 5). The firm is the association here. Carried forward, not a forecast."
+  metadata:
+    label: "Employers' association change of name, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Certification Officer for Northern Ireland"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Name changes put to the Northern Ireland Certification Officer"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-04-06: true
+    metadata:
+      unit: bool
+      label: "Employers' association change of name, Northern Ireland in force"
+  amount:
+    description: "Employers' association change of name, Northern Ireland."
+    values:
+      2008-04-06:
+        value: 45
+        metadata:
+          reference:
+            - title: "Certification Officer (Fees) Regulations (Northern Ireland) 2008 regulation 5"
+              href: https://www.legislation.gov.uk/nisr/2008/95
+    metadata:
+      unit: currency-GBP
+      label: "Employers' association change of name, Northern Ireland"

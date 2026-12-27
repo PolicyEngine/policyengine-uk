@@ -111,3 +111,225 @@
     firm_fee_units__hazardous_substances_authorities__continuation: [3]
   output:
     firm_fee__hazardous_substances_authorities__continuation: [0]
+
+- name: hazardous_substances_authorities.new_consent_wales, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__hazardous_substances_authorities__new_consent_wales: [3]
+  output:
+    # 3 x 200 = 600. WSI 2015/1597 reg 23(1)(a).
+    firm_fee__hazardous_substances_authorities__new_consent_wales: [600]
+
+- name: hazardous_substances_authorities.new_consent_wales, 3 units in 2016.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__hazardous_substances_authorities__new_consent_wales: [3]
+  output:
+    firm_fee__hazardous_substances_authorities__new_consent_wales: [600]
+
+- name: hazardous_substances_authorities.new_consent_wales, nothing in 2015, before it starts on 2015-09-04.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__hazardous_substances_authorities__new_consent_wales: [3]
+  output:
+    firm_fee__hazardous_substances_authorities__new_consent_wales: [0]
+
+- name: hazardous_substances_authorities.new_consent_wales, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__hazardous_substances_authorities__new_consent_wales: [3]
+  output:
+    firm_fee__hazardous_substances_authorities__new_consent_wales: [0]
+
+- name: hazardous_substances_authorities.over_twice_controlled_quantity_wales, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__hazardous_substances_authorities__over_twice_controlled_quantity_wales: [2]
+  output:
+    # 2 x 400 = 800. WSI 2015/1597 reg 23(1)(b).
+    firm_fee__hazardous_substances_authorities__over_twice_controlled_quantity_wales: [800]
+
+- name: hazardous_substances_authorities.over_twice_controlled_quantity_wales, 2 units in 2016.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__hazardous_substances_authorities__over_twice_controlled_quantity_wales: [2]
+  output:
+    firm_fee__hazardous_substances_authorities__over_twice_controlled_quantity_wales: [800]
+
+- name: hazardous_substances_authorities.over_twice_controlled_quantity_wales, nothing in 2015, before it starts on 2015-09-04.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__hazardous_substances_authorities__over_twice_controlled_quantity_wales: [2]
+  output:
+    firm_fee__hazardous_substances_authorities__over_twice_controlled_quantity_wales: [0]
+
+- name: hazardous_substances_authorities.over_twice_controlled_quantity_wales, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__hazardous_substances_authorities__over_twice_controlled_quantity_wales: [2]
+  output:
+    firm_fee__hazardous_substances_authorities__over_twice_controlled_quantity_wales: [0]
+
+- name: hazardous_substances_authorities.other_application_wales, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__hazardous_substances_authorities__other_application_wales: [2]
+  output:
+    # 2 x 250 = 500. WSI 2015/1597 reg 23(1)(c).
+    firm_fee__hazardous_substances_authorities__other_application_wales: [500]
+
+- name: hazardous_substances_authorities.other_application_wales, 2 units in 2016.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__hazardous_substances_authorities__other_application_wales: [2]
+  output:
+    firm_fee__hazardous_substances_authorities__other_application_wales: [500]
+
+- name: hazardous_substances_authorities.other_application_wales, nothing in 2015, before it starts on 2015-09-04.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__hazardous_substances_authorities__other_application_wales: [2]
+  output:
+    firm_fee__hazardous_substances_authorities__other_application_wales: [0]
+
+- name: hazardous_substances_authorities.other_application_wales, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__hazardous_substances_authorities__other_application_wales: [2]
+  output:
+    firm_fee__hazardous_substances_authorities__other_application_wales: [0]
+
+- name: hazardous_substances_authorities.continuation_wales, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__hazardous_substances_authorities__continuation_wales: [2]
+  output:
+    # 2 x 200 = 400. WSI 2015/1597 reg 23(2).
+    firm_fee__hazardous_substances_authorities__continuation_wales: [400]
+
+- name: hazardous_substances_authorities.continuation_wales, 2 units in 2016.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__hazardous_substances_authorities__continuation_wales: [2]
+  output:
+    firm_fee__hazardous_substances_authorities__continuation_wales: [400]
+
+- name: hazardous_substances_authorities.continuation_wales, nothing in 2015, before it starts on 2015-09-04.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__hazardous_substances_authorities__continuation_wales: [2]
+  output:
+    firm_fee__hazardous_substances_authorities__continuation_wales: [0]
+
+- name: hazardous_substances_authorities.continuation_wales, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__hazardous_substances_authorities__continuation_wales: [2]
+  output:
+    firm_fee__hazardous_substances_authorities__continuation_wales: [0]
+
+- name: hazardous_substances_authorities.over_twice_controlled_quantity_scotland, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__hazardous_substances_authorities__over_twice_controlled_quantity_scotland: [2]
+  output:
+    # 2 x 1,484 = 2,968. SSI 2015/181 reg 55(1)(a).
+    firm_fee__hazardous_substances_authorities__over_twice_controlled_quantity_scotland: [2968]
+
+- name: hazardous_substances_authorities.over_twice_controlled_quantity_scotland, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__hazardous_substances_authorities__over_twice_controlled_quantity_scotland: [2]
+  output:
+    firm_fee__hazardous_substances_authorities__over_twice_controlled_quantity_scotland: [2968]
+
+- name: hazardous_substances_authorities.over_twice_controlled_quantity_scotland, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__hazardous_substances_authorities__over_twice_controlled_quantity_scotland: [2]
+  output:
+    firm_fee__hazardous_substances_authorities__over_twice_controlled_quantity_scotland: [0]
+
+- name: hazardous_substances_authorities.over_twice_controlled_quantity_scotland, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__hazardous_substances_authorities__over_twice_controlled_quantity_scotland: [2]
+  output:
+    firm_fee__hazardous_substances_authorities__over_twice_controlled_quantity_scotland: [0]
+
+- name: hazardous_substances_authorities.other_application_scotland, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__hazardous_substances_authorities__other_application_scotland: [3]
+  output:
+    # 3 x 742 = 2,226. SSI 2015/181 reg 55(1)(b).
+    firm_fee__hazardous_substances_authorities__other_application_scotland: [2226]
+
+- name: hazardous_substances_authorities.other_application_scotland, 3 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__hazardous_substances_authorities__other_application_scotland: [3]
+  output:
+    firm_fee__hazardous_substances_authorities__other_application_scotland: [2226]
+
+- name: hazardous_substances_authorities.other_application_scotland, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__hazardous_substances_authorities__other_application_scotland: [3]
+  output:
+    firm_fee__hazardous_substances_authorities__other_application_scotland: [0]
+
+- name: hazardous_substances_authorities.other_application_scotland, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__hazardous_substances_authorities__other_application_scotland: [3]
+  output:
+    firm_fee__hazardous_substances_authorities__other_application_scotland: [0]

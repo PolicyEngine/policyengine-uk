@@ -3,7 +3,7 @@ metadata:
   label: "Pharmaceutical Society of Northern Ireland"
 # SR 2010/404, unchanged since 2011 per the build ledger.
 premises_retention_fee:
-  description: "Pharmacy premises annual retention fee (Northern Ireland): £155. SR 2010/404 reg 5; the ledger says the amounts have not been increased since 2011 but gives no date, so they are dated from 1 January 2011. A Department of Health consultation on an increase closed on 3 August 2026; no new amount is published, so these carry forward (carried forward, not a forecast)."
+  description: "Pharmacy premises annual retention fee (Northern Ireland): £155 to 31 December 2026 and £228 from 1 January 2027. SR 2010/404 reg 5 set the old sum from 1 January 2011 (reg 1). SR 2026/219 reg 2(b) sets the £228. Carried forward, not a forecast."
   metadata:
     label: "Pharmacy premises annual retention fee (Northern Ireland)"
     fee:
@@ -35,6 +35,12 @@ premises_retention_fee:
           reference:
             - title: "The Medicines (Pharmacies) (Applications for Registration and Fees) Regulations (Northern Ireland) 2010 (SR 2010/404), regulation 5"
               href: https://www.legislation.gov.uk/nisr/2010/404/regulation/5
+      2027-01-01:
+        value: 228
+        metadata:
+          reference:
+            - title: "The Medicines (Pharmacies) (Applications for Registration and Fees) (Amendment) Regulations (Northern Ireland) 2026 (SR 2026/219), regulation 2(b)"
+              href: https://www.legislation.gov.uk/nisr/2026/219/made
     metadata:
       unit: currency-GBP
       label: "Pharmacy premises annual retention fee (Northern Ireland)"
@@ -42,7 +48,7 @@ premises_retention_fee:
         - title: "The Medicines (Pharmacies) (Applications for Registration and Fees) Regulations (Northern Ireland) 2010 (SR 2010/404), regulation 5"
           href: https://www.legislation.gov.uk/nisr/2010/404/regulation/5
 premises_registration:
-  description: "Pharmacy premises registration (Northern Ireland): £113. SR 2010/404 reg 5; the ledger says the amounts have not been increased since 2011 but gives no date, so they are dated from 1 January 2011. A Department of Health consultation on an increase closed on 3 August 2026; no new amount is published, so these carry forward (carried forward, not a forecast)."
+  description: "Pharmacy premises registration (Northern Ireland): £113 to 31 December 2026 and £228 from 1 January 2027. SR 2010/404 reg 5 set the old sum from 1 January 2011 (reg 1). SR 2026/219 reg 2(a) sets the £228. Carried forward, not a forecast."
   metadata:
     label: "Pharmacy premises registration (Northern Ireland)"
     fee:
@@ -74,6 +80,12 @@ premises_registration:
           reference:
             - title: "The Medicines (Pharmacies) (Applications for Registration and Fees) Regulations (Northern Ireland) 2010 (SR 2010/404), regulation 5"
               href: https://www.legislation.gov.uk/nisr/2010/404/regulation/5
+      2027-01-01:
+        value: 228
+        metadata:
+          reference:
+            - title: "The Medicines (Pharmacies) (Applications for Registration and Fees) (Amendment) Regulations (Northern Ireland) 2026 (SR 2026/219), regulation 2(a)"
+              href: https://www.legislation.gov.uk/nisr/2026/219/made
     metadata:
       unit: currency-GBP
       label: "Pharmacy premises registration (Northern Ireland)"
@@ -81,7 +93,7 @@ premises_registration:
         - title: "The Medicines (Pharmacies) (Applications for Registration and Fees) Regulations (Northern Ireland) 2010 (SR 2010/404), regulation 5"
           href: https://www.legislation.gov.uk/nisr/2010/404/regulation/5
 late_payment_penalty:
-  description: "Pharmacy premises late-payment penalty (Northern Ireland): £317. SR 2010/404 reg 5; the ledger says the amounts have not been increased since 2011 but gives no date, so they are dated from 1 January 2011. A Department of Health consultation on an increase closed on 3 August 2026; no new amount is published, so these carry forward (carried forward, not a forecast)."
+  description: "Pharmacy premises late-payment penalty (Northern Ireland): £317. SR 2010/404 reg 5(3), in operation from 1 January 2011 (reg 1). The 2026 amending regulations (SR 2026/219) raise the registration and retention fees from 1 January 2027 and do not change this sum. Carried forward, not a forecast."
   metadata:
     label: "Pharmacy premises late-payment penalty (Northern Ireland)"
     fee:

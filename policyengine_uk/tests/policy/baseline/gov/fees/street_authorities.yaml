@@ -16,3 +16,22 @@
     firm_section_50_licence_fees_paid: [1000]
   output:
     firm_fee_body__street_authorities: [1000]
+
+- name: street_authorities.street_works_inspection_fee_wales, 4 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__street_authorities__street_works_inspection_fee_wales: [4]
+  output:
+    # 4 x 50 = 200. WSI 2009/258 reg 3.
+    firm_fee__street_authorities__street_works_inspection_fee_wales: [200]
+
+- name: street_authorities.street_works_inspection_fee_wales, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__street_authorities__street_works_inspection_fee_wales: [4]
+  output:
+    firm_fee__street_authorities__street_works_inspection_fee_wales: [0]

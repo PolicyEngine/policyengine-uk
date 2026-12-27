@@ -203,7 +203,7 @@ england_calorie_late:
       unit: currency-GBP
       label: "Fixed monetary penalty for calorie labelling, England, increased by 50% when not paid within 28 days"
 wales_hygiene_rating_full:
-  description: "Fixed penalty for a food hygiene rating offence, Wales: £200 (Food Hygiene Rating (Wales) Act 2013 Sch para 1). Dated from the day the revised text was read; earlier years read 0."
+  description: "Fixed penalty for a food hygiene rating offence, Wales: £200 (Food Hygiene Rating (Wales) Act 2013 Sch para 1). Notices about takeaway publicity (WSI 2016/429) are in wales_takeaway_publicity_full, not here. Dated from the day the revised text was read; earlier years read 0."
   metadata:
     label: "Fixed penalty for a food hygiene rating offence, Wales"
     fee:
@@ -236,7 +236,7 @@ wales_hygiene_rating_full:
       unit: currency-GBP
       label: "Fixed penalty for a food hygiene rating offence, Wales"
 wales_hygiene_rating_discounted:
-  description: "Fixed penalty for a food hygiene rating offence, Wales, paid within 14 days: £150 (Food Hygiene Rating (Wales) Act 2013 Sch para 2). Dated from the day the revised text was read; earlier years read 0."
+  description: "Fixed penalty for a food hygiene rating offence, Wales, paid within 14 days: £150 (Food Hygiene Rating (Wales) Act 2013 Sch para 2). Notices about takeaway publicity (WSI 2016/429) are in wales_takeaway_publicity_discounted, not here. Dated from the day the revised text was read; earlier years read 0."
   metadata:
     label: "Fixed penalty for a food hygiene rating offence, Wales, paid within 14 days"
     fee:
@@ -598,3 +598,69 @@ england_novel_foods_late:
     metadata:
       unit: currency-GBP
       label: "England novel foods fixed monetary penalty paid late"
+wales_takeaway_publicity_full:
+  description: "Fixed penalty where the operator of a takeaway food establishment in Wales breaks the rules on food hygiene rating wording in its takeaway publicity materials, paid in full within 28 days: £200 (WSI 2016/429 regs 5 and 10 and Schedule 2 para 1). Enter each notice once, at the stage paid. Notices under the Food Hygiene Rating (Wales) Act 2013 are in wales_hygiene_rating_full and wales_hygiene_rating_discounted, not here. Carried forward, not a forecast."
+  metadata:
+    label: "Fixed penalty for takeaway publicity without the food hygiene rating wording, Wales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: WALES
+      units:
+        input:
+          label: "Fixed penalty notices for takeaway publicity in Wales paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-11-28: true
+    metadata:
+      unit: bool
+      label: "Fixed penalty for takeaway publicity without the food hygiene rating wording, Wales in force"
+  amount:
+    description: "Fixed penalty for takeaway publicity without the food hygiene rating wording, Wales."
+    values:
+      2016-11-28:
+        value: 200
+        metadata:
+          reference:
+            - title: "Food Hygiene Rating (Promotion of Food Hygiene Rating) (Wales) Regulations 2016 (WSI 2016/429) regs 5 and 10 and Schedule 2 paras 1 and 2, in force 28 November 2016"
+              href: https://www.legislation.gov.uk/wsi/2016/429
+    metadata:
+      unit: currency-GBP
+      label: "Fixed penalty for takeaway publicity without the food hygiene rating wording, Wales"
+wales_takeaway_publicity_discounted:
+  description: "Fixed penalty where the operator of a takeaway food establishment in Wales breaks the rules on food hygiene rating wording in its takeaway publicity materials, paid within 14 days: £150 (WSI 2016/429 regs 5 and 10 and Schedule 2 para 2). Enter each notice once, at the stage paid. Notices under the Food Hygiene Rating (Wales) Act 2013 are in wales_hygiene_rating_full and wales_hygiene_rating_discounted, not here. Carried forward, not a forecast."
+  metadata:
+    label: "Fixed penalty for takeaway publicity without the food hygiene rating wording, Wales, paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: WALES
+      units:
+        input:
+          label: "Fixed penalty notices for takeaway publicity in Wales paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-11-28: true
+    metadata:
+      unit: bool
+      label: "Fixed penalty for takeaway publicity without the food hygiene rating wording, Wales, paid within 14 days in force"
+  amount:
+    description: "Fixed penalty for takeaway publicity without the food hygiene rating wording, Wales, paid within 14 days."
+    values:
+      2016-11-28:
+        value: 150
+        metadata:
+          reference:
+            - title: "Food Hygiene Rating (Promotion of Food Hygiene Rating) (Wales) Regulations 2016 (WSI 2016/429) regs 5 and 10 and Schedule 2 paras 1 and 2, in force 28 November 2016"
+              href: https://www.legislation.gov.uk/wsi/2016/429
+    metadata:
+      unit: currency-GBP
+      label: "Fixed penalty for takeaway publicity without the food hygiene rating wording, Wales, paid within 14 days"

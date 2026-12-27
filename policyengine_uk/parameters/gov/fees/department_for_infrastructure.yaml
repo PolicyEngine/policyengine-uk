@@ -1,4 +1,4 @@
-description: "Fees the Department for Infrastructure in Northern Ireland charges for operator licences."
+description: "Fees the Department for Infrastructure in Northern Ireland charges for operator licences and international bus services."
 metadata:
   label: "Department for Infrastructure (Northern Ireland)"
 # Goods vehicle operator licence fees (SR 2012/260) and the bus operator licence grant
@@ -242,3 +242,168 @@ street_works_inspection_fee:
     metadata:
       unit: currency-GBP
       label: "Street works inspection fee, Northern Ireland"
+international_bus_waybill:
+  description: "Fee for a single waybill, the control document for an international bus or coach service, Northern Ireland: £5.50 (SR 2019/27 reg 5(1), in operation 28 March 2019). Fees under earlier regulations are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "International bus service waybill, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Single waybills applied for in Northern Ireland"
+          unit: waybill
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-03-28: true
+    metadata:
+      unit: bool
+      label: "International bus service waybill, Northern Ireland in force"
+  amount:
+    description: "International bus service waybill, Northern Ireland."
+    values:
+      2019-03-28:
+        value: 5.5
+        metadata:
+          reference:
+            - title: "Public Service Vehicles (International Passenger Services) Regulations (Northern Ireland) 2019 (SR 2019/27) reg 5(1), revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2019/27
+    metadata:
+      unit: currency-GBP
+      label: "International bus service waybill, Northern Ireland"
+international_bus_waybill_book:
+  description: "Fee for a book of 25 waybills, the control document for international bus or coach services, Northern Ireland: £13 (SR 2019/27 reg 5(1), in operation 28 March 2019). Fees under earlier regulations are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "International bus service book of 25 waybills, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Books of 25 waybills applied for in Northern Ireland"
+          unit: book
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-03-28: true
+    metadata:
+      unit: bool
+      label: "International bus service book of 25 waybills, Northern Ireland in force"
+  amount:
+    description: "International bus service book of 25 waybills, Northern Ireland."
+    values:
+      2019-03-28:
+        value: 13
+        metadata:
+          reference:
+            - title: "Public Service Vehicles (International Passenger Services) Regulations (Northern Ireland) 2019 (SR 2019/27) reg 5(1), revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2019/27
+    metadata:
+      unit: currency-GBP
+      label: "International bus service book of 25 waybills, Northern Ireland"
+international_bus_authorisation_application:
+  description: "Fee to apply for an authorisation to run an international bus or coach service, Northern Ireland: £140 (SR 2019/27 reg 5(2), in operation 28 March 2019). Fees under earlier regulations are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "International bus service authorisation, application fee, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Applications in Northern Ireland to authorise an international bus service"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-03-28: true
+    metadata:
+      unit: bool
+      label: "International bus service authorisation, application fee, Northern Ireland in force"
+  amount:
+    description: "International bus service authorisation, application fee, Northern Ireland."
+    values:
+      2019-03-28:
+        value: 140
+        metadata:
+          reference:
+            - title: "Public Service Vehicles (International Passenger Services) Regulations (Northern Ireland) 2019 (SR 2019/27) reg 5(2), revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2019/27
+    metadata:
+      unit: currency-GBP
+      label: "International bus service authorisation, application fee, Northern Ireland"
+international_bus_authorisation_year:
+  description: "Fee paid before an authorisation to run an international bus or coach service is issued, for each year it is valid, on top of the application fee, Northern Ireland: £30 (SR 2019/27 reg 5(3), in operation 28 March 2019). Fees under earlier regulations are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "International bus service authorisation, fee for each year of validity, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Years of validity of international bus service authorisations issued in Northern Ireland"
+          unit: year
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-03-28: true
+    metadata:
+      unit: bool
+      label: "International bus service authorisation, fee for each year of validity, Northern Ireland in force"
+  amount:
+    description: "International bus service authorisation, fee for each year of validity, Northern Ireland."
+    values:
+      2019-03-28:
+        value: 30
+        metadata:
+          reference:
+            - title: "Public Service Vehicles (International Passenger Services) Regulations (Northern Ireland) 2019 (SR 2019/27) reg 5(3), revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2019/27
+    metadata:
+      unit: currency-GBP
+      label: "International bus service authorisation, fee for each year of validity, Northern Ireland"
+international_bus_authorisation_copy:
+  description: "Fee for each certified copy of an authorisation to run an international bus or coach service, Northern Ireland: £10 (SR 2019/27 reg 5(4), in operation 28 March 2019). Fees under earlier regulations are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "International bus service authorisation, certified copy, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Certified copies of international bus service authorisations requested in Northern Ireland"
+          unit: copy
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-03-28: true
+    metadata:
+      unit: bool
+      label: "International bus service authorisation, certified copy, Northern Ireland in force"
+  amount:
+    description: "International bus service authorisation, certified copy, Northern Ireland."
+    values:
+      2019-03-28:
+        value: 10
+        metadata:
+          reference:
+            - title: "Public Service Vehicles (International Passenger Services) Regulations (Northern Ireland) 2019 (SR 2019/27) reg 5(4), revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2019/27
+    metadata:
+      unit: currency-GBP
+      label: "International bus service authorisation, certified copy, Northern Ireland"

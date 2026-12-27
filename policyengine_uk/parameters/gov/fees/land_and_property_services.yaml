@@ -1,9 +1,10 @@
 description: "Land registration fees in Northern Ireland."
 metadata:
   label: "Land and Property Services"
-# Fees from 8 September 2014, carried forward, not a forecast.
+# Fees from 8 September 2014 and, from 28 June 2028, the scale of SR 2026/224. Carried
+# forward, not a forecast.
 scale_up_to_20k_paper:
-  description: "NI land registration scale fee, value £20,000 or less, paper: £100. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  description: "NI land registration scale fee, value £20,000 or less, paper: £100. From 8 September 2014. The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) replaces this scale from 28 June 2028 with ten bands that have different limits, so this row ends then; the new bands are in the scale_2028 rows."
   metadata:
     label: "NI land registration scale fee, value £20,000 or less, paper"
     fee:
@@ -20,6 +21,12 @@ scale_up_to_20k_paper:
     values:
       2000-01-01: false
       2014-09-08: true
+      2028-06-28:
+        value: false
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224), art 1(b) and Schedule 1 Part 1 item 1"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
     metadata:
       unit: bool
       label: "NI land registration scale fee, value £20,000 or less, paper in force"
@@ -48,7 +55,7 @@ scale_up_to_20k_paper:
         - title: "Department of Finance, land registration fees orders consultation"
           href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
 scale_up_to_20k_electronic:
-  description: "NI land registration scale fee, value £20,000 or less, electronic: £80. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  description: "NI land registration scale fee, value £20,000 or less, electronic: £80. From 8 September 2014. The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) replaces this scale from 28 June 2028 with ten bands that have different limits, so this row ends then; the new bands are in the scale_2028 rows."
   metadata:
     label: "NI land registration scale fee, value £20,000 or less, electronic"
     fee:
@@ -65,6 +72,12 @@ scale_up_to_20k_electronic:
     values:
       2000-01-01: false
       2014-09-08: true
+      2028-06-28:
+        value: false
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224), art 1(b) and Schedule 1 Part 1 item 1"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
     metadata:
       unit: bool
       label: "NI land registration scale fee, value £20,000 or less, electronic in force"
@@ -93,7 +106,7 @@ scale_up_to_20k_electronic:
         - title: "Department of Finance, land registration fees orders consultation"
           href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
 scale_20k_to_80k_paper:
-  description: "NI land registration scale fee, value £20,001 to £80,000, paper: £160. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  description: "NI land registration scale fee, value £20,001 to £80,000, paper: £160. From 8 September 2014. The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) replaces this scale from 28 June 2028 with ten bands that have different limits, so this row ends then; the new bands are in the scale_2028 rows."
   metadata:
     label: "NI land registration scale fee, value £20,001 to £80,000, paper"
     fee:
@@ -110,6 +123,12 @@ scale_20k_to_80k_paper:
     values:
       2000-01-01: false
       2014-09-08: true
+      2028-06-28:
+        value: false
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224), art 1(b) and Schedule 1 Part 1 item 1"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
     metadata:
       unit: bool
       label: "NI land registration scale fee, value £20,001 to £80,000, paper in force"
@@ -138,7 +157,7 @@ scale_20k_to_80k_paper:
         - title: "Department of Finance, land registration fees orders consultation"
           href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
 scale_20k_to_80k_electronic:
-  description: "NI land registration scale fee, value £20,001 to £80,000, electronic: £120. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  description: "NI land registration scale fee, value £20,001 to £80,000, electronic: £120. From 8 September 2014. The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) replaces this scale from 28 June 2028 with ten bands that have different limits, so this row ends then; the new bands are in the scale_2028 rows."
   metadata:
     label: "NI land registration scale fee, value £20,001 to £80,000, electronic"
     fee:
@@ -155,6 +174,12 @@ scale_20k_to_80k_electronic:
     values:
       2000-01-01: false
       2014-09-08: true
+      2028-06-28:
+        value: false
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224), art 1(b) and Schedule 1 Part 1 item 1"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
     metadata:
       unit: bool
       label: "NI land registration scale fee, value £20,001 to £80,000, electronic in force"
@@ -183,7 +208,7 @@ scale_20k_to_80k_electronic:
         - title: "Department of Finance, land registration fees orders consultation"
           href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
 scale_80k_to_100k_paper:
-  description: "NI land registration scale fee, value £80,001 to £100,000, paper: £220. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  description: "NI land registration scale fee, value £80,001 to £100,000, paper: £220. From 8 September 2014. The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) replaces this scale from 28 June 2028 with ten bands that have different limits, so this row ends then; the new bands are in the scale_2028 rows."
   metadata:
     label: "NI land registration scale fee, value £80,001 to £100,000, paper"
     fee:
@@ -200,6 +225,12 @@ scale_80k_to_100k_paper:
     values:
       2000-01-01: false
       2014-09-08: true
+      2028-06-28:
+        value: false
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224), art 1(b) and Schedule 1 Part 1 item 1"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
     metadata:
       unit: bool
       label: "NI land registration scale fee, value £80,001 to £100,000, paper in force"
@@ -228,7 +259,7 @@ scale_80k_to_100k_paper:
         - title: "Department of Finance, land registration fees orders consultation"
           href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
 scale_80k_to_100k_electronic:
-  description: "NI land registration scale fee, value £80,001 to £100,000, electronic: £160. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  description: "NI land registration scale fee, value £80,001 to £100,000, electronic: £160. From 8 September 2014. The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) replaces this scale from 28 June 2028 with ten bands that have different limits, so this row ends then; the new bands are in the scale_2028 rows."
   metadata:
     label: "NI land registration scale fee, value £80,001 to £100,000, electronic"
     fee:
@@ -245,6 +276,12 @@ scale_80k_to_100k_electronic:
     values:
       2000-01-01: false
       2014-09-08: true
+      2028-06-28:
+        value: false
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224), art 1(b) and Schedule 1 Part 1 item 1"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
     metadata:
       unit: bool
       label: "NI land registration scale fee, value £80,001 to £100,000, electronic in force"
@@ -273,7 +310,7 @@ scale_80k_to_100k_electronic:
         - title: "Department of Finance, land registration fees orders consultation"
           href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
 scale_100k_to_150k_paper:
-  description: "NI land registration scale fee, value £100,001 to £150,000, paper: £260. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  description: "NI land registration scale fee, value £100,001 to £150,000, paper: £260. From 8 September 2014. The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) replaces this scale from 28 June 2028 with ten bands that have different limits, so this row ends then; the new bands are in the scale_2028 rows."
   metadata:
     label: "NI land registration scale fee, value £100,001 to £150,000, paper"
     fee:
@@ -290,6 +327,12 @@ scale_100k_to_150k_paper:
     values:
       2000-01-01: false
       2014-09-08: true
+      2028-06-28:
+        value: false
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224), art 1(b) and Schedule 1 Part 1 item 1"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
     metadata:
       unit: bool
       label: "NI land registration scale fee, value £100,001 to £150,000, paper in force"
@@ -318,7 +361,7 @@ scale_100k_to_150k_paper:
         - title: "Department of Finance, land registration fees orders consultation"
           href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
 scale_100k_to_150k_electronic:
-  description: "NI land registration scale fee, value £100,001 to £150,000, electronic: £220. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  description: "NI land registration scale fee, value £100,001 to £150,000, electronic: £220. From 8 September 2014. The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) replaces this scale from 28 June 2028 with ten bands that have different limits, so this row ends then; the new bands are in the scale_2028 rows."
   metadata:
     label: "NI land registration scale fee, value £100,001 to £150,000, electronic"
     fee:
@@ -335,6 +378,12 @@ scale_100k_to_150k_electronic:
     values:
       2000-01-01: false
       2014-09-08: true
+      2028-06-28:
+        value: false
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224), art 1(b) and Schedule 1 Part 1 item 1"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
     metadata:
       unit: bool
       label: "NI land registration scale fee, value £100,001 to £150,000, electronic in force"
@@ -363,7 +412,7 @@ scale_100k_to_150k_electronic:
         - title: "Department of Finance, land registration fees orders consultation"
           href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
 scale_150k_to_200k_paper:
-  description: "NI land registration scale fee, value £150,001 to £200,000, paper: £370. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  description: "NI land registration scale fee, value £150,001 to £200,000, paper: £370. From 8 September 2014. The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) replaces this scale from 28 June 2028 with ten bands that have different limits, so this row ends then; the new bands are in the scale_2028 rows."
   metadata:
     label: "NI land registration scale fee, value £150,001 to £200,000, paper"
     fee:
@@ -380,6 +429,12 @@ scale_150k_to_200k_paper:
     values:
       2000-01-01: false
       2014-09-08: true
+      2028-06-28:
+        value: false
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224), art 1(b) and Schedule 1 Part 1 item 1"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
     metadata:
       unit: bool
       label: "NI land registration scale fee, value £150,001 to £200,000, paper in force"
@@ -408,7 +463,7 @@ scale_150k_to_200k_paper:
         - title: "Department of Finance, land registration fees orders consultation"
           href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
 scale_150k_to_200k_electronic:
-  description: "NI land registration scale fee, value £150,001 to £200,000, electronic: £310. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  description: "NI land registration scale fee, value £150,001 to £200,000, electronic: £310. From 8 September 2014. The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) replaces this scale from 28 June 2028 with ten bands that have different limits, so this row ends then; the new bands are in the scale_2028 rows."
   metadata:
     label: "NI land registration scale fee, value £150,001 to £200,000, electronic"
     fee:
@@ -425,6 +480,12 @@ scale_150k_to_200k_electronic:
     values:
       2000-01-01: false
       2014-09-08: true
+      2028-06-28:
+        value: false
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224), art 1(b) and Schedule 1 Part 1 item 1"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
     metadata:
       unit: bool
       label: "NI land registration scale fee, value £150,001 to £200,000, electronic in force"
@@ -453,7 +514,7 @@ scale_150k_to_200k_electronic:
         - title: "Department of Finance, land registration fees orders consultation"
           href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
 scale_200k_to_250k_paper:
-  description: "NI land registration scale fee, value £200,001 to £250,000, paper: £425. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  description: "NI land registration scale fee, value £200,001 to £250,000, paper: £425. From 8 September 2014. The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) replaces this scale from 28 June 2028 with ten bands that have different limits, so this row ends then; the new bands are in the scale_2028 rows."
   metadata:
     label: "NI land registration scale fee, value £200,001 to £250,000, paper"
     fee:
@@ -470,6 +531,12 @@ scale_200k_to_250k_paper:
     values:
       2000-01-01: false
       2014-09-08: true
+      2028-06-28:
+        value: false
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224), art 1(b) and Schedule 1 Part 1 item 1"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
     metadata:
       unit: bool
       label: "NI land registration scale fee, value £200,001 to £250,000, paper in force"
@@ -498,7 +565,7 @@ scale_200k_to_250k_paper:
         - title: "Department of Finance, land registration fees orders consultation"
           href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
 scale_200k_to_250k_electronic:
-  description: "NI land registration scale fee, value £200,001 to £250,000, electronic: £355. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  description: "NI land registration scale fee, value £200,001 to £250,000, electronic: £355. From 8 September 2014. The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) replaces this scale from 28 June 2028 with ten bands that have different limits, so this row ends then; the new bands are in the scale_2028 rows."
   metadata:
     label: "NI land registration scale fee, value £200,001 to £250,000, electronic"
     fee:
@@ -515,6 +582,12 @@ scale_200k_to_250k_electronic:
     values:
       2000-01-01: false
       2014-09-08: true
+      2028-06-28:
+        value: false
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224), art 1(b) and Schedule 1 Part 1 item 1"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
     metadata:
       unit: bool
       label: "NI land registration scale fee, value £200,001 to £250,000, electronic in force"
@@ -543,7 +616,7 @@ scale_200k_to_250k_electronic:
         - title: "Department of Finance, land registration fees orders consultation"
           href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
 scale_over_250k_paper:
-  description: "NI land registration scale fee, value £250,001 and over, paper: £535. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  description: "NI land registration scale fee, value £250,001 and over, paper: £535. From 8 September 2014. The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) replaces this scale from 28 June 2028 with ten bands that have different limits, so this row ends then; the new bands are in the scale_2028 rows."
   metadata:
     label: "NI land registration scale fee, value £250,001 and over, paper"
     fee:
@@ -560,6 +633,12 @@ scale_over_250k_paper:
     values:
       2000-01-01: false
       2014-09-08: true
+      2028-06-28:
+        value: false
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224), art 1(b) and Schedule 1 Part 1 item 1"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
     metadata:
       unit: bool
       label: "NI land registration scale fee, value £250,001 and over, paper in force"
@@ -588,7 +667,7 @@ scale_over_250k_paper:
         - title: "Department of Finance, land registration fees orders consultation"
           href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
 scale_over_250k_electronic:
-  description: "NI land registration scale fee, value £250,001 and over, electronic: £445. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  description: "NI land registration scale fee, value £250,001 and over, electronic: £445. From 8 September 2014. The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) replaces this scale from 28 June 2028 with ten bands that have different limits, so this row ends then; the new bands are in the scale_2028 rows."
   metadata:
     label: "NI land registration scale fee, value £250,001 and over, electronic"
     fee:
@@ -605,6 +684,12 @@ scale_over_250k_electronic:
     values:
       2000-01-01: false
       2014-09-08: true
+      2028-06-28:
+        value: false
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224), art 1(b) and Schedule 1 Part 1 item 1"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
     metadata:
       unit: bool
       label: "NI land registration scale fee, value £250,001 and over, electronic in force"
@@ -633,7 +718,7 @@ scale_over_250k_electronic:
         - title: "Department of Finance, land registration fees orders consultation"
           href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
 first_registration_paper:
-  description: "NI first registration (Form 1), paper: £140. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  description: "NI first registration (Form 1), paper: £140. From 8 September 2014. The sum stays £140 when the Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224, Sch 1 Pt 2 item 5) takes over on 28 June 2028; from then a voluntary registration of publicly owned land pays its own lower fee, which is not modelled. Carried forward, not a forecast."
   metadata:
     label: "NI first registration (Form 1), paper"
     fee:
@@ -678,7 +763,7 @@ first_registration_paper:
         - title: "Department of Finance, land registration fees orders consultation"
           href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
 first_registration_electronic:
-  description: "NI first registration (Form 1), electronic: £110. From 8 September 2014. A 2027 fees order was consulted on (closed 21 May 2026) but none is made, so carried forward, not a forecast."
+  description: "NI first registration (Form 1), electronic: £110 from 8 September 2014 and £90 from 28 June 2028. The £90 is set by the Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224, Sch 1 Pt 2 item 5); from then a voluntary registration of publicly owned land pays its own lower fee, which is not modelled. The Order (SR 2026/224) is headed subject to affirmative resolution; whether the Assembly has affirmed it was not checked. Carried forward, not a forecast."
   metadata:
     label: "NI first registration (Form 1), electronic"
     fee:
@@ -714,6 +799,12 @@ first_registration_electronic:
               href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
             - title: "Department of Finance, land registration fees orders consultation"
               href: https://www.finance-ni.gov.uk/consultations/department-finance-land-registration-fees-orders-consultation
+      2028-06-28:
+        value: 90
+        metadata:
+          reference:
+            - title: "The Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224), Schedule 1 Part 2 item 5"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
     metadata:
       unit: currency-GBP
       label: "NI first registration (Form 1), electronic"
@@ -743,3 +834,663 @@ fees_other:
       reference:
         - title: "The Land Registry (Fees) Order (Northern Ireland) 2014 (SR 2014/139), Schedule 1"
           href: https://www.legislation.gov.uk/nisr/2014/139/schedule/1
+scale_2028_up_to_50k_paper:
+  description: "NI land registration fee for a transfer, lease or exchange, value £50,000 or less, paper: £95 from 28 June 2028 (Land Registry (Fees) Order (Northern Ireland) 2026, SR 2026/224, Schedule 1 Part 1 item 1, column Other; start in art 1(b)). Before then the older scale rows apply. The extra charge for an application over 10 or more folios (item 4) is not coded. The Order (SR 2026/224) is headed subject to affirmative resolution; whether the Assembly has affirmed it was not checked. Carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee from 28 June 2028, value £50,000 or less, paper"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £50,000 or less, applied for on paper from 28 June 2028"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2028-06-28: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee from 28 June 2028, value £50,000 or less, paper in force"
+  amount:
+    description: "NI land registration scale fee from 28 June 2028, value £50,000 or less, paper."
+    values:
+      2028-06-28:
+        value: 95
+        metadata:
+          reference:
+            - title: "Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) Schedule 1 Part 1 item 1, from 28 June 2028"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee from 28 June 2028, value £50,000 or less, paper"
+scale_2028_up_to_50k_electronic:
+  description: "NI land registration fee for a transfer, lease or exchange, value £50,000 or less, electronic: £70 from 28 June 2028 (Land Registry (Fees) Order (Northern Ireland) 2026, SR 2026/224, Schedule 1 Part 1 item 1, column Electronic Lodgement; start in art 1(b)). Before then the older scale rows apply. The extra charge for an application over 10 or more folios (item 4) is not coded. The Order (SR 2026/224) is headed subject to affirmative resolution; whether the Assembly has affirmed it was not checked. Carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee from 28 June 2028, value £50,000 or less, electronic"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £50,000 or less, applied for electronically from 28 June 2028"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2028-06-28: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee from 28 June 2028, value £50,000 or less, electronic in force"
+  amount:
+    description: "NI land registration scale fee from 28 June 2028, value £50,000 or less, electronic."
+    values:
+      2028-06-28:
+        value: 70
+        metadata:
+          reference:
+            - title: "Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) Schedule 1 Part 1 item 1, from 28 June 2028"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee from 28 June 2028, value £50,000 or less, electronic"
+scale_2028_50k_to_100k_paper:
+  description: "NI land registration fee for a transfer, lease or exchange, value £50,001 to £100,000, paper: £150 from 28 June 2028 (Land Registry (Fees) Order (Northern Ireland) 2026, SR 2026/224, Schedule 1 Part 1 item 1, column Other; start in art 1(b)). Before then the older scale rows apply. The extra charge for an application over 10 or more folios (item 4) is not coded. The Order (SR 2026/224) is headed subject to affirmative resolution; whether the Assembly has affirmed it was not checked. Carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee from 28 June 2028, value £50,001 to £100,000, paper"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £50,001 to £100,000, applied for on paper from 28 June 2028"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2028-06-28: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee from 28 June 2028, value £50,001 to £100,000, paper in force"
+  amount:
+    description: "NI land registration scale fee from 28 June 2028, value £50,001 to £100,000, paper."
+    values:
+      2028-06-28:
+        value: 150
+        metadata:
+          reference:
+            - title: "Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) Schedule 1 Part 1 item 1, from 28 June 2028"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee from 28 June 2028, value £50,001 to £100,000, paper"
+scale_2028_50k_to_100k_electronic:
+  description: "NI land registration fee for a transfer, lease or exchange, value £50,001 to £100,000, electronic: £110 from 28 June 2028 (Land Registry (Fees) Order (Northern Ireland) 2026, SR 2026/224, Schedule 1 Part 1 item 1, column Electronic Lodgement; start in art 1(b)). Before then the older scale rows apply. The extra charge for an application over 10 or more folios (item 4) is not coded. The Order (SR 2026/224) is headed subject to affirmative resolution; whether the Assembly has affirmed it was not checked. Carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee from 28 June 2028, value £50,001 to £100,000, electronic"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £50,001 to £100,000, applied for electronically from 28 June 2028"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2028-06-28: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee from 28 June 2028, value £50,001 to £100,000, electronic in force"
+  amount:
+    description: "NI land registration scale fee from 28 June 2028, value £50,001 to £100,000, electronic."
+    values:
+      2028-06-28:
+        value: 110
+        metadata:
+          reference:
+            - title: "Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) Schedule 1 Part 1 item 1, from 28 June 2028"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee from 28 June 2028, value £50,001 to £100,000, electronic"
+scale_2028_100k_to_150k_paper:
+  description: "NI land registration fee for a transfer, lease or exchange, value £100,001 to £150,000, paper: £230 from 28 June 2028 (Land Registry (Fees) Order (Northern Ireland) 2026, SR 2026/224, Schedule 1 Part 1 item 1, column Other; start in art 1(b)). Before then the older scale rows apply. The extra charge for an application over 10 or more folios (item 4) is not coded. The Order (SR 2026/224) is headed subject to affirmative resolution; whether the Assembly has affirmed it was not checked. Carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee from 28 June 2028, value £100,001 to £150,000, paper"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £100,001 to £150,000, applied for on paper from 28 June 2028"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2028-06-28: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee from 28 June 2028, value £100,001 to £150,000, paper in force"
+  amount:
+    description: "NI land registration scale fee from 28 June 2028, value £100,001 to £150,000, paper."
+    values:
+      2028-06-28:
+        value: 230
+        metadata:
+          reference:
+            - title: "Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) Schedule 1 Part 1 item 1, from 28 June 2028"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee from 28 June 2028, value £100,001 to £150,000, paper"
+scale_2028_100k_to_150k_electronic:
+  description: "NI land registration fee for a transfer, lease or exchange, value £100,001 to £150,000, electronic: £170 from 28 June 2028 (Land Registry (Fees) Order (Northern Ireland) 2026, SR 2026/224, Schedule 1 Part 1 item 1, column Electronic Lodgement; start in art 1(b)). Before then the older scale rows apply. The extra charge for an application over 10 or more folios (item 4) is not coded. The Order (SR 2026/224) is headed subject to affirmative resolution; whether the Assembly has affirmed it was not checked. Carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee from 28 June 2028, value £100,001 to £150,000, electronic"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £100,001 to £150,000, applied for electronically from 28 June 2028"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2028-06-28: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee from 28 June 2028, value £100,001 to £150,000, electronic in force"
+  amount:
+    description: "NI land registration scale fee from 28 June 2028, value £100,001 to £150,000, electronic."
+    values:
+      2028-06-28:
+        value: 170
+        metadata:
+          reference:
+            - title: "Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) Schedule 1 Part 1 item 1, from 28 June 2028"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee from 28 June 2028, value £100,001 to £150,000, electronic"
+scale_2028_150k_to_200k_paper:
+  description: "NI land registration fee for a transfer, lease or exchange, value £150,001 to £200,000, paper: £330 from 28 June 2028 (Land Registry (Fees) Order (Northern Ireland) 2026, SR 2026/224, Schedule 1 Part 1 item 1, column Other; start in art 1(b)). Before then the older scale rows apply. The extra charge for an application over 10 or more folios (item 4) is not coded. The Order (SR 2026/224) is headed subject to affirmative resolution; whether the Assembly has affirmed it was not checked. Carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee from 28 June 2028, value £150,001 to £200,000, paper"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £150,001 to £200,000, applied for on paper from 28 June 2028"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2028-06-28: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee from 28 June 2028, value £150,001 to £200,000, paper in force"
+  amount:
+    description: "NI land registration scale fee from 28 June 2028, value £150,001 to £200,000, paper."
+    values:
+      2028-06-28:
+        value: 330
+        metadata:
+          reference:
+            - title: "Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) Schedule 1 Part 1 item 1, from 28 June 2028"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee from 28 June 2028, value £150,001 to £200,000, paper"
+scale_2028_150k_to_200k_electronic:
+  description: "NI land registration fee for a transfer, lease or exchange, value £150,001 to £200,000, electronic: £250 from 28 June 2028 (Land Registry (Fees) Order (Northern Ireland) 2026, SR 2026/224, Schedule 1 Part 1 item 1, column Electronic Lodgement; start in art 1(b)). Before then the older scale rows apply. The extra charge for an application over 10 or more folios (item 4) is not coded. The Order (SR 2026/224) is headed subject to affirmative resolution; whether the Assembly has affirmed it was not checked. Carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee from 28 June 2028, value £150,001 to £200,000, electronic"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £150,001 to £200,000, applied for electronically from 28 June 2028"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2028-06-28: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee from 28 June 2028, value £150,001 to £200,000, electronic in force"
+  amount:
+    description: "NI land registration scale fee from 28 June 2028, value £150,001 to £200,000, electronic."
+    values:
+      2028-06-28:
+        value: 250
+        metadata:
+          reference:
+            - title: "Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) Schedule 1 Part 1 item 1, from 28 June 2028"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee from 28 June 2028, value £150,001 to £200,000, electronic"
+scale_2028_200k_to_250k_paper:
+  description: "NI land registration fee for a transfer, lease or exchange, value £200,001 to £250,000, paper: £460 from 28 June 2028 (Land Registry (Fees) Order (Northern Ireland) 2026, SR 2026/224, Schedule 1 Part 1 item 1, column Other; start in art 1(b)). Before then the older scale rows apply. The extra charge for an application over 10 or more folios (item 4) is not coded. The Order (SR 2026/224) is headed subject to affirmative resolution; whether the Assembly has affirmed it was not checked. Carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee from 28 June 2028, value £200,001 to £250,000, paper"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £200,001 to £250,000, applied for on paper from 28 June 2028"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2028-06-28: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee from 28 June 2028, value £200,001 to £250,000, paper in force"
+  amount:
+    description: "NI land registration scale fee from 28 June 2028, value £200,001 to £250,000, paper."
+    values:
+      2028-06-28:
+        value: 460
+        metadata:
+          reference:
+            - title: "Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) Schedule 1 Part 1 item 1, from 28 June 2028"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee from 28 June 2028, value £200,001 to £250,000, paper"
+scale_2028_200k_to_250k_electronic:
+  description: "NI land registration fee for a transfer, lease or exchange, value £200,001 to £250,000, electronic: £340 from 28 June 2028 (Land Registry (Fees) Order (Northern Ireland) 2026, SR 2026/224, Schedule 1 Part 1 item 1, column Electronic Lodgement; start in art 1(b)). Before then the older scale rows apply. The extra charge for an application over 10 or more folios (item 4) is not coded. The Order (SR 2026/224) is headed subject to affirmative resolution; whether the Assembly has affirmed it was not checked. Carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee from 28 June 2028, value £200,001 to £250,000, electronic"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £200,001 to £250,000, applied for electronically from 28 June 2028"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2028-06-28: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee from 28 June 2028, value £200,001 to £250,000, electronic in force"
+  amount:
+    description: "NI land registration scale fee from 28 June 2028, value £200,001 to £250,000, electronic."
+    values:
+      2028-06-28:
+        value: 340
+        metadata:
+          reference:
+            - title: "Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) Schedule 1 Part 1 item 1, from 28 June 2028"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee from 28 June 2028, value £200,001 to £250,000, electronic"
+scale_2028_250k_to_300k_paper:
+  description: "NI land registration fee for a transfer, lease or exchange, value £250,001 to £300,000, paper: £590 from 28 June 2028 (Land Registry (Fees) Order (Northern Ireland) 2026, SR 2026/224, Schedule 1 Part 1 item 1, column Other; start in art 1(b)). Before then the older scale rows apply. The extra charge for an application over 10 or more folios (item 4) is not coded. The Order (SR 2026/224) is headed subject to affirmative resolution; whether the Assembly has affirmed it was not checked. Carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee from 28 June 2028, value £250,001 to £300,000, paper"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £250,001 to £300,000, applied for on paper from 28 June 2028"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2028-06-28: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee from 28 June 2028, value £250,001 to £300,000, paper in force"
+  amount:
+    description: "NI land registration scale fee from 28 June 2028, value £250,001 to £300,000, paper."
+    values:
+      2028-06-28:
+        value: 590
+        metadata:
+          reference:
+            - title: "Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) Schedule 1 Part 1 item 1, from 28 June 2028"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee from 28 June 2028, value £250,001 to £300,000, paper"
+scale_2028_250k_to_300k_electronic:
+  description: "NI land registration fee for a transfer, lease or exchange, value £250,001 to £300,000, electronic: £440 from 28 June 2028 (Land Registry (Fees) Order (Northern Ireland) 2026, SR 2026/224, Schedule 1 Part 1 item 1, column Electronic Lodgement; start in art 1(b)). Before then the older scale rows apply. The extra charge for an application over 10 or more folios (item 4) is not coded. The Order (SR 2026/224) is headed subject to affirmative resolution; whether the Assembly has affirmed it was not checked. Carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee from 28 June 2028, value £250,001 to £300,000, electronic"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £250,001 to £300,000, applied for electronically from 28 June 2028"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2028-06-28: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee from 28 June 2028, value £250,001 to £300,000, electronic in force"
+  amount:
+    description: "NI land registration scale fee from 28 June 2028, value £250,001 to £300,000, electronic."
+    values:
+      2028-06-28:
+        value: 440
+        metadata:
+          reference:
+            - title: "Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) Schedule 1 Part 1 item 1, from 28 June 2028"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee from 28 June 2028, value £250,001 to £300,000, electronic"
+scale_2028_300k_to_500k_paper:
+  description: "NI land registration fee for a transfer, lease or exchange, value £300,001 to £500,000, paper: £740 from 28 June 2028 (Land Registry (Fees) Order (Northern Ireland) 2026, SR 2026/224, Schedule 1 Part 1 item 1, column Other; start in art 1(b)). Before then the older scale rows apply. The extra charge for an application over 10 or more folios (item 4) is not coded. The Order (SR 2026/224) is headed subject to affirmative resolution; whether the Assembly has affirmed it was not checked. Carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee from 28 June 2028, value £300,001 to £500,000, paper"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £300,001 to £500,000, applied for on paper from 28 June 2028"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2028-06-28: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee from 28 June 2028, value £300,001 to £500,000, paper in force"
+  amount:
+    description: "NI land registration scale fee from 28 June 2028, value £300,001 to £500,000, paper."
+    values:
+      2028-06-28:
+        value: 740
+        metadata:
+          reference:
+            - title: "Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) Schedule 1 Part 1 item 1, from 28 June 2028"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee from 28 June 2028, value £300,001 to £500,000, paper"
+scale_2028_300k_to_500k_electronic:
+  description: "NI land registration fee for a transfer, lease or exchange, value £300,001 to £500,000, electronic: £550 from 28 June 2028 (Land Registry (Fees) Order (Northern Ireland) 2026, SR 2026/224, Schedule 1 Part 1 item 1, column Electronic Lodgement; start in art 1(b)). Before then the older scale rows apply. The extra charge for an application over 10 or more folios (item 4) is not coded. The Order (SR 2026/224) is headed subject to affirmative resolution; whether the Assembly has affirmed it was not checked. Carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee from 28 June 2028, value £300,001 to £500,000, electronic"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £300,001 to £500,000, applied for electronically from 28 June 2028"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2028-06-28: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee from 28 June 2028, value £300,001 to £500,000, electronic in force"
+  amount:
+    description: "NI land registration scale fee from 28 June 2028, value £300,001 to £500,000, electronic."
+    values:
+      2028-06-28:
+        value: 550
+        metadata:
+          reference:
+            - title: "Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) Schedule 1 Part 1 item 1, from 28 June 2028"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee from 28 June 2028, value £300,001 to £500,000, electronic"
+scale_2028_500k_to_750k_paper:
+  description: "NI land registration fee for a transfer, lease or exchange, value £500,001 to £750,000, paper: £890 from 28 June 2028 (Land Registry (Fees) Order (Northern Ireland) 2026, SR 2026/224, Schedule 1 Part 1 item 1, column Other; start in art 1(b)). Before then the older scale rows apply. The extra charge for an application over 10 or more folios (item 4) is not coded. The Order (SR 2026/224) is headed subject to affirmative resolution; whether the Assembly has affirmed it was not checked. Carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee from 28 June 2028, value £500,001 to £750,000, paper"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £500,001 to £750,000, applied for on paper from 28 June 2028"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2028-06-28: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee from 28 June 2028, value £500,001 to £750,000, paper in force"
+  amount:
+    description: "NI land registration scale fee from 28 June 2028, value £500,001 to £750,000, paper."
+    values:
+      2028-06-28:
+        value: 890
+        metadata:
+          reference:
+            - title: "Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) Schedule 1 Part 1 item 1, from 28 June 2028"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee from 28 June 2028, value £500,001 to £750,000, paper"
+scale_2028_500k_to_750k_electronic:
+  description: "NI land registration fee for a transfer, lease or exchange, value £500,001 to £750,000, electronic: £670 from 28 June 2028 (Land Registry (Fees) Order (Northern Ireland) 2026, SR 2026/224, Schedule 1 Part 1 item 1, column Electronic Lodgement; start in art 1(b)). Before then the older scale rows apply. The extra charge for an application over 10 or more folios (item 4) is not coded. The Order (SR 2026/224) is headed subject to affirmative resolution; whether the Assembly has affirmed it was not checked. Carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee from 28 June 2028, value £500,001 to £750,000, electronic"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £500,001 to £750,000, applied for electronically from 28 June 2028"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2028-06-28: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee from 28 June 2028, value £500,001 to £750,000, electronic in force"
+  amount:
+    description: "NI land registration scale fee from 28 June 2028, value £500,001 to £750,000, electronic."
+    values:
+      2028-06-28:
+        value: 670
+        metadata:
+          reference:
+            - title: "Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) Schedule 1 Part 1 item 1, from 28 June 2028"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee from 28 June 2028, value £500,001 to £750,000, electronic"
+scale_2028_750k_to_1m_paper:
+  description: "NI land registration fee for a transfer, lease or exchange, value £750,001 to £1,000,000, paper: £1,060 from 28 June 2028 (Land Registry (Fees) Order (Northern Ireland) 2026, SR 2026/224, Schedule 1 Part 1 item 1, column Other; start in art 1(b)). Before then the older scale rows apply. The extra charge for an application over 10 or more folios (item 4) is not coded. The Order (SR 2026/224) is headed subject to affirmative resolution; whether the Assembly has affirmed it was not checked. Carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee from 28 June 2028, value £750,001 to £1,000,000, paper"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £750,001 to £1,000,000, applied for on paper from 28 June 2028"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2028-06-28: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee from 28 June 2028, value £750,001 to £1,000,000, paper in force"
+  amount:
+    description: "NI land registration scale fee from 28 June 2028, value £750,001 to £1,000,000, paper."
+    values:
+      2028-06-28:
+        value: 1060
+        metadata:
+          reference:
+            - title: "Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) Schedule 1 Part 1 item 1, from 28 June 2028"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee from 28 June 2028, value £750,001 to £1,000,000, paper"
+scale_2028_750k_to_1m_electronic:
+  description: "NI land registration fee for a transfer, lease or exchange, value £750,001 to £1,000,000, electronic: £800 from 28 June 2028 (Land Registry (Fees) Order (Northern Ireland) 2026, SR 2026/224, Schedule 1 Part 1 item 1, column Electronic Lodgement; start in art 1(b)). Before then the older scale rows apply. The extra charge for an application over 10 or more folios (item 4) is not coded. The Order (SR 2026/224) is headed subject to affirmative resolution; whether the Assembly has affirmed it was not checked. Carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee from 28 June 2028, value £750,001 to £1,000,000, electronic"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value £750,001 to £1,000,000, applied for electronically from 28 June 2028"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2028-06-28: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee from 28 June 2028, value £750,001 to £1,000,000, electronic in force"
+  amount:
+    description: "NI land registration scale fee from 28 June 2028, value £750,001 to £1,000,000, electronic."
+    values:
+      2028-06-28:
+        value: 800
+        metadata:
+          reference:
+            - title: "Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) Schedule 1 Part 1 item 1, from 28 June 2028"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee from 28 June 2028, value £750,001 to £1,000,000, electronic"
+scale_2028_over_1m_paper:
+  description: "NI land registration fee for a transfer, lease or exchange, value more than £1,000,000, paper: £1,250 from 28 June 2028 (Land Registry (Fees) Order (Northern Ireland) 2026, SR 2026/224, Schedule 1 Part 1 item 1, column Other; start in art 1(b)). Before then the older scale rows apply. The extra charge for an application over 10 or more folios (item 4) is not coded. The Order (SR 2026/224) is headed subject to affirmative resolution; whether the Assembly has affirmed it was not checked. Carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee from 28 June 2028, value more than £1,000,000, paper"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value more than £1,000,000, applied for on paper from 28 June 2028"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2028-06-28: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee from 28 June 2028, value more than £1,000,000, paper in force"
+  amount:
+    description: "NI land registration scale fee from 28 June 2028, value more than £1,000,000, paper."
+    values:
+      2028-06-28:
+        value: 1250
+        metadata:
+          reference:
+            - title: "Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) Schedule 1 Part 1 item 1, from 28 June 2028"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee from 28 June 2028, value more than £1,000,000, paper"
+scale_2028_over_1m_electronic:
+  description: "NI land registration fee for a transfer, lease or exchange, value more than £1,000,000, electronic: £940 from 28 June 2028 (Land Registry (Fees) Order (Northern Ireland) 2026, SR 2026/224, Schedule 1 Part 1 item 1, column Electronic Lodgement; start in art 1(b)). Before then the older scale rows apply. The extra charge for an application over 10 or more folios (item 4) is not coded. The Order (SR 2026/224) is headed subject to affirmative resolution; whether the Assembly has affirmed it was not checked. Carried forward, not a forecast."
+  metadata:
+    label: "NI land registration scale fee from 28 June 2028, value more than £1,000,000, electronic"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Land and Property Services"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Transfers, leases or exchanges with value more than £1,000,000, applied for electronically from 28 June 2028"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2028-06-28: true
+    metadata:
+      unit: bool
+      label: "NI land registration scale fee from 28 June 2028, value more than £1,000,000, electronic in force"
+  amount:
+    description: "NI land registration scale fee from 28 June 2028, value more than £1,000,000, electronic."
+    values:
+      2028-06-28:
+        value: 940
+        metadata:
+          reference:
+            - title: "Land Registry (Fees) Order (Northern Ireland) 2026 (SR 2026/224) Schedule 1 Part 1 item 1, from 28 June 2028"
+              href: https://www.legislation.gov.uk/nisr/2026/224/made
+    metadata:
+      unit: currency-GBP
+      label: "NI land registration scale fee from 28 June 2028, value more than £1,000,000, electronic"

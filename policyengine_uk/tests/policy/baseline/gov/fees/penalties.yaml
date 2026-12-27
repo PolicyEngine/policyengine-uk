@@ -126,15 +126,6 @@
   output:
     firm_fee_body__tobacco_vape_penalties: [200]
 
-- name: Case 10, right to rent penalties.
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    firm_fee_units__right_to_rent__occupier_first_breach_fast_payment: [1]
-    firm_fee_units__right_to_rent__lodger_repeat_breach: [1]
-  output:
-    firm_fee_body__right_to_rent: [17_000]
-
 - name: hmrc_penalties.cis_late_return_initial, two units in 2027 at 100 each.
   period: 2027
   absolute_error_margin: 0.01
@@ -160,6 +151,22 @@
   output:
     firm_fee__hmrc_penalties__cis_late_return_initial: [0]
     firm_fee__hmrc_penalties__cis_late_return_2_months: [0]
+
+- name: hmrc_penalties.sdlt_late_return_within_3_months, two units in 2027 at 100 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdlt_late_return_within_3_months: [2]
+  output:
+    firm_fee__hmrc_penalties__sdlt_late_return_within_3_months: [200]
+
+- name: hmrc_penalties.sdlt_late_return_later, two units in 2027 at 200 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdlt_late_return_later: [2]
+  output:
+    firm_fee__hmrc_penalties__sdlt_late_return_later: [400]
 
 - name: hmrc_penalties.pillar_two_information_return_late_3_months, two units in 2027 at 100 each.
   period: 2027

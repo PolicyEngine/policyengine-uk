@@ -129,3 +129,12 @@
     firm_fee_units__waste_fixed_penalties__northern_ireland_hazardous_waste_paperwork: [1]
   output:
     firm_penalties_and_awards: [200]
+
+- name: waste_fixed_penalties.england_wales_carrier_authority, Wales keeps 300 after the 1989 Act ends in England on 22 July 2027.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__waste_fixed_penalties__england_wales_carrier_authority: [2]
+  output:
+    firm_fee__waste_fixed_penalties__england_wales_carrier_authority: [600]

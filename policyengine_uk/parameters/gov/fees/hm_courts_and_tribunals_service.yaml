@@ -1,4 +1,4 @@
-description: "Civil court issue fees in England and Wales."
+description: "Civil court issue, enforcement and application fees in England and Wales, and property tribunal fees in England."
 metadata:
   label: "HM Courts and Tribunals Service"
 # Sums from 13 July 2026, carried forward, not a forecast.
@@ -632,3 +632,726 @@ money_claim_10000_to_200000:
           href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
         - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
           href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+charging_order:
+  description: "Fee to apply for a charging order in the High Court or County Court: £139 for each charging order applied for (SI 2008/1053 Schedule 1 fee 7.3(b) and 8.4(b), as amended by SI 2026/642 from 13 July 2026). The sum before then is not coded. Fee remissions are not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "Court fee, charging order"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Charging orders applied for"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Court fee, charging order in force"
+  amount:
+    description: "Court fee, charging order."
+    values:
+      2026-07-13:
+        value: 139
+        metadata:
+          reference:
+            - title: "Civil Proceedings Fees Order 2008 (SI 2008/1053) Schedule 1, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+            - title: "Court and Tribunal Fees (Miscellaneous Amendments) Order 2026 (SI 2026/642) Schedule 2, in force 13 July 2026 (SI 2026/665 art 2)"
+              href: https://www.legislation.gov.uk/uksi/2026/642/made
+    metadata:
+      unit: currency-GBP
+      label: "Court fee, charging order"
+third_party_debt_order:
+  description: "Fee to apply for a third party debt order, or for a receiver by way of equitable execution, in the High Court or County Court: £139 for each third party the order is sought against (SI 2008/1053 Schedule 1 fee 7.3(a) and 8.4(a), as amended by SI 2026/642 from 13 July 2026). The sum before then is not coded. Fee remissions are not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "Court fee, third party debt order"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Third parties against whom third party debt orders are sought"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Court fee, third party debt order in force"
+  amount:
+    description: "Court fee, third party debt order."
+    values:
+      2026-07-13:
+        value: 139
+        metadata:
+          reference:
+            - title: "Civil Proceedings Fees Order 2008 (SI 2008/1053) Schedule 1, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+            - title: "Court and Tribunal Fees (Miscellaneous Amendments) Order 2026 (SI 2026/642) Schedule 2, in force 13 July 2026 (SI 2026/665 art 2)"
+              href: https://www.legislation.gov.uk/uksi/2026/642/made
+    metadata:
+      unit: currency-GBP
+      label: "Court fee, third party debt order"
+attachment_of_earnings_order:
+  description: "Fee to apply in the County Court for an attachment of earnings order to secure payment of a judgment debt, other than a consolidated order: £139 (SI 2008/1053 Schedule 1 fee 8.7, as amended by SI 2026/642 from 13 July 2026). The sum before then is not coded. Fee remissions are not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "Court fee, attachment of earnings order"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Applications for attachment of earnings orders"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Court fee, attachment of earnings order in force"
+  amount:
+    description: "Court fee, attachment of earnings order."
+    values:
+      2026-07-13:
+        value: 139
+        metadata:
+          reference:
+            - title: "Civil Proceedings Fees Order 2008 (SI 2008/1053) Schedule 1, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+            - title: "Court and Tribunal Fees (Miscellaneous Amendments) Order 2026 (SI 2026/642) Schedule 2, in force 13 July 2026 (SI 2026/665 art 2)"
+              href: https://www.legislation.gov.uk/uksi/2026/642/made
+    metadata:
+      unit: currency-GBP
+      label: "Court fee, attachment of earnings order"
+judgment_summons:
+  description: "Fee to apply for a judgment summons in the High Court or County Court: £139 (SI 2008/1053 Schedule 1 fee 7.4 and 8.5, as amended by SI 2026/642 from 13 July 2026). The sum before then is not coded. Fee remissions are not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "Court fee, judgment summons"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Applications for judgment summonses"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Court fee, judgment summons in force"
+  amount:
+    description: "Court fee, judgment summons."
+    values:
+      2026-07-13:
+        value: 139
+        metadata:
+          reference:
+            - title: "Civil Proceedings Fees Order 2008 (SI 2008/1053) Schedule 1, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+            - title: "Court and Tribunal Fees (Miscellaneous Amendments) Order 2026 (SI 2026/642) Schedule 2, in force 13 July 2026 (SI 2026/665 art 2)"
+              href: https://www.legislation.gov.uk/uksi/2026/642/made
+    metadata:
+      unit: currency-GBP
+      label: "Court fee, judgment summons"
+warrant_of_control:
+  description: "Fee to enforce a County Court judgment or order by a warrant of control against goods: £96. A warrant to enforce payment of a fine is excluded (SI 2008/1053 Schedule 1 fee 8.1, as amended by SI 2026/642 from 13 July 2026). The sum before then is not coded. Fee remissions are not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "Court fee, warrant of control"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Warrants of control applied for in the County Court"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Court fee, warrant of control in force"
+  amount:
+    description: "Court fee, warrant of control."
+    values:
+      2026-07-13:
+        value: 96
+        metadata:
+          reference:
+            - title: "Civil Proceedings Fees Order 2008 (SI 2008/1053) Schedule 1, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+            - title: "Court and Tribunal Fees (Miscellaneous Amendments) Order 2026 (SI 2026/642) Schedule 2, in force 13 July 2026 (SI 2026/665 art 2)"
+              href: https://www.legislation.gov.uk/uksi/2026/642/made
+    metadata:
+      unit: currency-GBP
+      label: "Court fee, warrant of control"
+warrant_further_attempt:
+  description: "Fee to ask the County Court to try a warrant again at a new address after notice of why it was not executed: £38. A further attempt after a suspension is excluded (SI 2008/1053 Schedule 1 fee 8.2, as amended by SI 2026/642 from 13 July 2026). The sum before then is not coded. Fee remissions are not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "Court fee, further attempt at execution of a warrant"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Requests for a further attempt at execution of a warrant at a new address"
+          unit: request
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Court fee, further attempt at execution of a warrant in force"
+  amount:
+    description: "Court fee, further attempt at execution of a warrant."
+    values:
+      2026-07-13:
+        value: 38
+        metadata:
+          reference:
+            - title: "Civil Proceedings Fees Order 2008 (SI 2008/1053) Schedule 1, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+            - title: "Court and Tribunal Fees (Miscellaneous Amendments) Order 2026 (SI 2026/642) Schedule 2, in force 13 July 2026 (SI 2026/665 art 2)"
+              href: https://www.legislation.gov.uk/uksi/2026/642/made
+    metadata:
+      unit: currency-GBP
+      label: "Court fee, further attempt at execution of a warrant"
+warrant_of_possession_or_delivery:
+  description: "Fee for the issue of a warrant of possession or a warrant of delivery in the County Court: £152. No further fee is payable where a sum of money is sought in addition (SI 2008/1053 Schedule 1 fee 8.6, as amended by SI 2026/642 from 13 July 2026). The sum before then is not coded. Fee remissions are not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "Court fee, warrant of possession or delivery"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Warrants of possession or delivery issued in the County Court"
+          unit: warrant
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Court fee, warrant of possession or delivery in force"
+  amount:
+    description: "Court fee, warrant of possession or delivery."
+    values:
+      2026-07-13:
+        value: 152
+        metadata:
+          reference:
+            - title: "Civil Proceedings Fees Order 2008 (SI 2008/1053) Schedule 1, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+            - title: "Court and Tribunal Fees (Miscellaneous Amendments) Order 2026 (SI 2026/642) Schedule 2, in force 13 July 2026 (SI 2026/665 art 2)"
+              href: https://www.legislation.gov.uk/uksi/2026/642/made
+    metadata:
+      unit: currency-GBP
+      label: "Court fee, warrant of possession or delivery"
+high_court_writ:
+  description: "Fee to seal a writ of control, possession or delivery in the High Court: £82. No further fee is payable where a sum of money is sought in addition to a writ of possession and delivery (SI 2008/1053 Schedule 1 fee 7.1, as amended by SI 2026/642 from 13 July 2026). The sum before then is not coded. Fee remissions are not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "Court fee, High Court writ of control, possession or delivery"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "High Court writs of control, possession or delivery sealed"
+          unit: writ
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Court fee, High Court writ of control, possession or delivery in force"
+  amount:
+    description: "Court fee, High Court writ of control, possession or delivery."
+    values:
+      2026-07-13:
+        value: 82
+        metadata:
+          reference:
+            - title: "Civil Proceedings Fees Order 2008 (SI 2008/1053) Schedule 1, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+            - title: "Court and Tribunal Fees (Miscellaneous Amendments) Order 2026 (SI 2026/642) Schedule 2, in force 13 July 2026 (SI 2026/665 art 2)"
+              href: https://www.legislation.gov.uk/uksi/2026/642/made
+    metadata:
+      unit: currency-GBP
+      label: "Court fee, High Court writ of control, possession or delivery"
+order_to_attend_for_questioning:
+  description: "Fee to apply for an order that a judgment debtor or other person attend court to provide information for enforcement, in the High Court or County Court: £69 (SI 2008/1053 Schedule 1 fee 7.2 and 8.3, as amended by SI 2026/642 from 13 July 2026). The sum before then is not coded. Fee remissions are not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "Court fee, order to attend court to provide information"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Applications for an order to attend court to provide information"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Court fee, order to attend court to provide information in force"
+  amount:
+    description: "Court fee, order to attend court to provide information."
+    values:
+      2026-07-13:
+        value: 69
+        metadata:
+          reference:
+            - title: "Civil Proceedings Fees Order 2008 (SI 2008/1053) Schedule 1, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+            - title: "Court and Tribunal Fees (Miscellaneous Amendments) Order 2026 (SI 2026/642) Schedule 2, in force 13 July 2026 (SI 2026/665 art 2)"
+              href: https://www.legislation.gov.uk/uksi/2026/642/made
+    metadata:
+      unit: currency-GBP
+      label: "Court fee, order to attend court to provide information"
+enforcement_of_an_award:
+  description: "Fee to apply in the County Court to enforce an award of money or other decision made by a court, tribunal, body or person other than the High Court or the County Court: £55 (SI 2008/1053 Schedule 1 fee 8.9, as amended by SI 2026/642 from 13 July 2026). The sum before then is not coded. Fee remissions are not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "Court fee, enforcement of another body's award"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Applications to enforce an award of another court, tribunal or body"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Court fee, enforcement of another body's award in force"
+  amount:
+    description: "Court fee, enforcement of another body's award."
+    values:
+      2026-07-13:
+        value: 55
+        metadata:
+          reference:
+            - title: "Civil Proceedings Fees Order 2008 (SI 2008/1053) Schedule 1, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+            - title: "Court and Tribunal Fees (Miscellaneous Amendments) Order 2026 (SI 2026/642) Schedule 2, in force 13 July 2026 (SI 2026/665 art 2)"
+              href: https://www.legislation.gov.uk/uksi/2026/642/made
+    metadata:
+      unit: currency-GBP
+      label: "Court fee, enforcement of another body's award"
+application_on_notice:
+  description: "Fee for an application on notice where no other fee is specified: £321. Applications under section 3 of the Protection from Harassment Act 1997 or for a payment out of funds deposited in court have a lower fee that is not coded. It is not payable in proceedings to which fees 3.11 and 3.12 apply (SI 2008/1053 Schedule 1 fee 2.4(a), as amended by SI 2026/642 from 13 July 2026). The sum before then is not coded. Fee remissions are not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "Court fee, application on notice"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Applications on notice where no other court fee is specified"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Court fee, application on notice in force"
+  amount:
+    description: "Court fee, application on notice."
+    values:
+      2026-07-13:
+        value: 321
+        metadata:
+          reference:
+            - title: "Civil Proceedings Fees Order 2008 (SI 2008/1053) Schedule 1, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+            - title: "Court and Tribunal Fees (Miscellaneous Amendments) Order 2026 (SI 2026/642) Schedule 2, in force 13 July 2026 (SI 2026/665 art 2)"
+              href: https://www.legislation.gov.uk/uksi/2026/642/made
+    metadata:
+      unit: currency-GBP
+      label: "Court fee, application on notice"
+application_by_consent_or_without_notice:
+  description: "Fee for an application by consent or without notice where no other fee is specified: £126. A request for judgment on admission or in default is not an application and carries no fee, and neither does an application by consent to adjourn a hearing that the court receives at least 14 days before it. Applications under section 3 of the Protection from Harassment Act 1997 or for a payment out of funds deposited in court have a lower fee that is not coded (SI 2008/1053 Schedule 1 fee 2.5(a), as amended by SI 2026/642 from 13 July 2026). The sum before then is not coded. Fee remissions are not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "Court fee, application by consent or without notice"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Applications by consent or without notice where no other court fee is specified"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Court fee, application by consent or without notice in force"
+  amount:
+    description: "Court fee, application by consent or without notice."
+    values:
+      2026-07-13:
+        value: 126
+        metadata:
+          reference:
+            - title: "Civil Proceedings Fees Order 2008 (SI 2008/1053) Schedule 1, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+            - title: "Court and Tribunal Fees (Miscellaneous Amendments) Order 2026 (SI 2026/642) Schedule 2, in force 13 July 2026 (SI 2026/665 art 2)"
+              href: https://www.legislation.gov.uk/uksi/2026/642/made
+    metadata:
+      unit: currency-GBP
+      label: "Court fee, application by consent or without notice"
+application_to_vary_or_suspend:
+  description: "Fee to apply to vary a judgment or suspend enforcement, including to suspend a warrant of possession: £16. Only one fee is payable where one application seeks more than one remedy (SI 2008/1053 Schedule 1 fee 2.7, as amended by SI 2026/642 from 13 July 2026). The sum before then is not coded. Fee remissions are not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "Court fee, application to vary a judgment or suspend enforcement"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Applications to vary a judgment or suspend enforcement"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Court fee, application to vary a judgment or suspend enforcement in force"
+  amount:
+    description: "Court fee, application to vary a judgment or suspend enforcement."
+    values:
+      2026-07-13:
+        value: 16
+        metadata:
+          reference:
+            - title: "Civil Proceedings Fees Order 2008 (SI 2008/1053) Schedule 1, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+            - title: "Court and Tribunal Fees (Miscellaneous Amendments) Order 2026 (SI 2026/642) Schedule 2, in force 13 July 2026 (SI 2026/665 art 2)"
+              href: https://www.legislation.gov.uk/uksi/2026/642/made
+    metadata:
+      unit: currency-GBP
+      label: "Court fee, application to vary a judgment or suspend enforcement"
+companies_or_insolvency_act_application:
+  description: "Fee for an application under the Companies Act 1985, the Companies Act 2006 or the Insolvency Act 1986, other than one brought by petition and where no other fee is specified: £326. It is not payable where the application is made in existing proceedings (those pay fee 3.11 or 3.12, not coded). Petitions are in insolvency_petition (SI 2008/1053 Schedule 1 fee 3.5, as amended by SI 2026/642 from 13 July 2026). The sum before then is not coded. Fee remissions are not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "Court fee, Companies Act or Insolvency Act application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Applications under the Companies Acts or the Insolvency Act not brought by petition"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Court fee, Companies Act or Insolvency Act application in force"
+  amount:
+    description: "Court fee, Companies Act or Insolvency Act application."
+    values:
+      2026-07-13:
+        value: 326
+        metadata:
+          reference:
+            - title: "Civil Proceedings Fees Order 2008 (SI 2008/1053) Schedule 1, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+            - title: "Court and Tribunal Fees (Miscellaneous Amendments) Order 2026 (SI 2026/642) Schedule 2, in force 13 July 2026 (SI 2026/665 art 2)"
+              href: https://www.legislation.gov.uk/uksi/2026/642/made
+    metadata:
+      unit: currency-GBP
+      label: "Court fee, Companies Act or Insolvency Act application"
+administrator_appointment_notice:
+  description: "Fee to file a notice of intention to appoint an administrator, or a notice of appointment of an administrator, under Schedule B1 to the Insolvency Act 1986: £58 for each notice. A person who paid it on a notice of intention pays nothing more on filing the notice of appointment of that administrator, so do not enter that second notice (SI 2008/1053 Schedule 1 fee 3.8 and its note, as amended by SI 2026/642 from 13 July 2026). The sum before then is not coded. Fee remissions are not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "Court fee, notice of appointment of an administrator"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Notices of intention to appoint, or of appointment of, an administrator"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Court fee, notice of appointment of an administrator in force"
+  amount:
+    description: "Court fee, notice of appointment of an administrator."
+    values:
+      2026-07-13:
+        value: 58
+        metadata:
+          reference:
+            - title: "Civil Proceedings Fees Order 2008 (SI 2008/1053) Schedule 1, revised text read 26 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+            - title: "Court and Tribunal Fees (Miscellaneous Amendments) Order 2026 (SI 2026/642) Schedule 2, in force 13 July 2026 (SI 2026/665 art 2)"
+              href: https://www.legislation.gov.uk/uksi/2026/642/made
+    metadata:
+      unit: currency-GBP
+      label: "Court fee, notice of appointment of an administrator"
+property_tribunal_application_114:
+  description: "Fee to apply to the First-tier Tribunal (Property Chamber) in the cases the Schedule puts at this sum, such as leasehold enfranchisement, service charges, appointing a manager, park home pitch disputes and Housing Act 2004 appeals listed in item 3.9: £114 from 13 July 2026 (SI 2013/1179 art 4 and Schedule 1, as amended by SI 2026/642). An application under two or more provisions pays only the highest fee (art 4(2A)). Earlier fees are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Property tribunal application fee, £114 cases, England"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Property tribunal applications charged £114 in England"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Property tribunal application fee, £114 cases, England in force"
+  amount:
+    description: "Property tribunal application fee, £114 cases, England."
+    values:
+      2026-07-13:
+        value: 114
+        metadata:
+          reference:
+            - title: "First-tier Tribunal (Property Chamber) Fees Order 2013 (SI 2013/1179) Schedule 1, as substituted by SI 2026/642 Schedule 6 from 13 July 2026 (SI 2026/665)"
+              href: https://www.legislation.gov.uk/uksi/2026/642/made
+    metadata:
+      unit: currency-GBP
+      label: "Property tribunal application fee, £114 cases, England"
+property_tribunal_application_200:
+  description: "Fee to apply to the First-tier Tribunal (Property Chamber) in the cases the Schedule puts at this sum, such as other Housing Act 2004, Landlord and Tenant Act, electrical safety, caravan site and client money protection cases: £200 from 13 July 2026 (SI 2013/1179 art 4 and Schedule 1, as amended by SI 2026/642). An application under two or more provisions pays only the highest fee (art 4(2A)). Earlier fees are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Property tribunal application fee, £200 cases, England"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Property tribunal applications charged £200 in England"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Property tribunal application fee, £200 cases, England in force"
+  amount:
+    description: "Property tribunal application fee, £200 cases, England."
+    values:
+      2026-07-13:
+        value: 200
+        metadata:
+          reference:
+            - title: "First-tier Tribunal (Property Chamber) Fees Order 2013 (SI 2013/1179) Schedule 1, as substituted by SI 2026/642 Schedule 6 from 13 July 2026 (SI 2026/665)"
+              href: https://www.legislation.gov.uk/uksi/2026/642/made
+    metadata:
+      unit: currency-GBP
+      label: "Property tribunal application fee, £200 cases, England"
+property_tribunal_rent_application:
+  description: "Fee to apply to the First-tier Tribunal (Property Chamber) about rent under section 14(A1) or (A3) or 39(9)(b)(i) of the Housing Act 1988: £47 from 13 July 2026 (SI 2013/1179 art 4 and Schedule 1, as amended by SI 2026/642). The tenant may be the one who applies: enter only applications the firm paid for. Earlier fees are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Property tribunal application fee, rent cases, England"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Property tribunal rent applications charged £47 in England"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Property tribunal application fee, rent cases, England in force"
+  amount:
+    description: "Property tribunal application fee, rent cases, England."
+    values:
+      2026-07-13:
+        value: 47
+        metadata:
+          reference:
+            - title: "First-tier Tribunal (Property Chamber) Fees Order 2013 (SI 2013/1179) Schedule 1, as substituted by SI 2026/642 Schedule 6 from 13 July 2026 (SI 2026/665)"
+              href: https://www.legislation.gov.uk/uksi/2026/642/made
+    metadata:
+      unit: currency-GBP
+      label: "Property tribunal application fee, rent cases, England"
+property_tribunal_mobile_home_pitch_fee:
+  description: "Fee to apply to the First-tier Tribunal (Property Chamber) under the pitch fee paragraphs of Schedule 1 to the Mobile Homes Act 1983 listed in item 5.3: £23 from 13 July 2026 (SI 2013/1179 art 4 and Schedule 1, as amended by SI 2026/642). An application under two or more provisions pays only the highest fee (art 4(2A)). Earlier fees are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Property tribunal application fee, £23 mobile home cases, England"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Property tribunal applications charged £23 in England"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Property tribunal application fee, £23 mobile home cases, England in force"
+  amount:
+    description: "Property tribunal application fee, £23 mobile home cases, England."
+    values:
+      2026-07-13:
+        value: 23
+        metadata:
+          reference:
+            - title: "First-tier Tribunal (Property Chamber) Fees Order 2013 (SI 2013/1179) Schedule 1, as substituted by SI 2026/642 Schedule 6 from 13 July 2026 (SI 2026/665)"
+              href: https://www.legislation.gov.uk/uksi/2026/642/made
+    metadata:
+      unit: currency-GBP
+      label: "Property tribunal application fee, £23 mobile home cases, England"
+property_tribunal_hearing_227:
+  description: "Hearing fee in a First-tier Tribunal (Property Chamber) case with a £114 application fee: £227 from 13 July 2026 (SI 2013/1179 art 4 and Schedule 1, as amended by SI 2026/642). Applications joined for one hearing pay only the highest hearing fee (art 4(2C)). Rent and £23 mobile home applications have no hearing fee. Earlier fees are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Property tribunal hearing fee, £114 cases, England"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Property tribunal hearings charged £227 in England"
+          unit: hearing
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Property tribunal hearing fee, £114 cases, England in force"
+  amount:
+    description: "Property tribunal hearing fee, £114 cases, England."
+    values:
+      2026-07-13:
+        value: 227
+        metadata:
+          reference:
+            - title: "First-tier Tribunal (Property Chamber) Fees Order 2013 (SI 2013/1179) Schedule 1, as substituted by SI 2026/642 Schedule 6 from 13 July 2026 (SI 2026/665)"
+              href: https://www.legislation.gov.uk/uksi/2026/642/made
+    metadata:
+      unit: currency-GBP
+      label: "Property tribunal hearing fee, £114 cases, England"
+property_tribunal_hearing_300:
+  description: "Hearing fee in a First-tier Tribunal (Property Chamber) case with a £200 application fee: £300 from 13 July 2026 (SI 2013/1179 art 4 and Schedule 1, as amended by SI 2026/642). Applications joined for one hearing pay only the highest hearing fee (art 4(2C)). Rent and £23 mobile home applications have no hearing fee. Earlier fees are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Property tribunal hearing fee, £200 cases, England"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Property tribunal hearings charged £300 in England"
+          unit: hearing
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Property tribunal hearing fee, £200 cases, England in force"
+  amount:
+    description: "Property tribunal hearing fee, £200 cases, England."
+    values:
+      2026-07-13:
+        value: 300
+        metadata:
+          reference:
+            - title: "First-tier Tribunal (Property Chamber) Fees Order 2013 (SI 2013/1179) Schedule 1, as substituted by SI 2026/642 Schedule 6 from 13 July 2026 (SI 2026/665)"
+              href: https://www.legislation.gov.uk/uksi/2026/642/made
+    metadata:
+      unit: currency-GBP
+      label: "Property tribunal hearing fee, £200 cases, England"

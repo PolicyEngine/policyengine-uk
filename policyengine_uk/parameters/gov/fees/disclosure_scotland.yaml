@@ -1,4 +1,4 @@
-description: "PVG and basic disclosure fees employers pay Disclosure Scotland."
+description: "PVG, basic disclosure and accredited body fees employers pay Disclosure Scotland."
 metadata:
   label: "Disclosure Scotland"
 pvg_join:
@@ -136,3 +136,135 @@ level_1_disclosure:
           href: https://www.mygov.scot/pvg-scheme/application-types
         - title: "mygov.scot, basic disclosure"
           href: https://www.mygov.scot/basic-disclosure
+accredited_body_registration:
+  description: "Fee to apply to join the register of accredited bodies, with up to four countersignatories included: £125 (SSI 2025/5 reg 11(1) and (2), in force 3 March 2025). Fees under earlier regulations are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Accredited body registration fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Disclosure Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Applications to register as an accredited body"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-03-03: true
+    metadata:
+      unit: bool
+      label: "Accredited body registration fee in force"
+  amount:
+    description: "Accredited body registration fee."
+    values:
+      2025-03-03:
+        value: 125
+        metadata:
+          reference:
+            - title: "Disclosure Information (Accredited Bodies) (Scotland) Regulations 2025 (SSI 2025/5) reg 11(1) and (2), in force 3 March 2025"
+              href: https://www.legislation.gov.uk/ssi/2025/5
+    metadata:
+      unit: currency-GBP
+      label: "Accredited body registration fee"
+accredited_body_annual:
+  description: "Annual fee to stay on the register of accredited bodies, due on each anniversary of registration, with up to four countersignatories included: £125 (SSI 2025/5 reg 12, in force 3 March 2025). Fees under earlier regulations are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Accredited body annual fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Disclosure Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Accredited body registrations with an anniversary in the year"
+          unit: registration
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-03-03: true
+    metadata:
+      unit: bool
+      label: "Accredited body annual fee in force"
+  amount:
+    description: "Accredited body annual fee."
+    values:
+      2025-03-03:
+        value: 125
+        metadata:
+          reference:
+            - title: "Disclosure Information (Accredited Bodies) (Scotland) Regulations 2025 (SSI 2025/5) reg 12, in force 3 March 2025"
+              href: https://www.legislation.gov.uk/ssi/2025/5
+    metadata:
+      unit: currency-GBP
+      label: "Accredited body annual fee"
+accredited_body_extra_countersignatory:
+  description: "Fee for the fifth and each later countersignatory of an accredited body, on registering and again in each annual fee: £15 (SSI 2025/5 reg 11(3) and 12(c), in force 3 March 2025). Fees under earlier regulations are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Accredited body extra countersignatory fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Disclosure Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Countersignatories above four, counted at registration and at each anniversary"
+          unit: countersignatory
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-03-03: true
+    metadata:
+      unit: bool
+      label: "Accredited body extra countersignatory fee in force"
+  amount:
+    description: "Accredited body extra countersignatory fee."
+    values:
+      2025-03-03:
+        value: 15
+        metadata:
+          reference:
+            - title: "Disclosure Information (Accredited Bodies) (Scotland) Regulations 2025 (SSI 2025/5) reg 11(3) and 12(c), in force 3 March 2025"
+              href: https://www.legislation.gov.uk/ssi/2025/5
+    metadata:
+      unit: currency-GBP
+      label: "Accredited body extra countersignatory fee"
+accredited_body_change:
+  description: "Fee to change an accredited body's lead signatory to a person who is not already a countersignatory, or for a body registered under section 47(1)(a) or (b) of the Disclosure (Scotland) Act 2020 to apply for the type in section 47(1)(c): £15 (SSI 2025/5 reg 11(4) and 13, in force 3 March 2025). Fees under earlier regulations are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Accredited body change fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Disclosure Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Changes of lead signatory or of registration type charged"
+          unit: change
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-03-03: true
+    metadata:
+      unit: bool
+      label: "Accredited body change fee in force"
+  amount:
+    description: "Accredited body change fee."
+    values:
+      2025-03-03:
+        value: 15
+        metadata:
+          reference:
+            - title: "Disclosure Information (Accredited Bodies) (Scotland) Regulations 2025 (SSI 2025/5) reg 11(4) and 13, in force 3 March 2025"
+              href: https://www.legislation.gov.uk/ssi/2025/5
+    metadata:
+      unit: currency-GBP
+      label: "Accredited body change fee"

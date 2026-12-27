@@ -1,0 +1,37 @@
+- name: planning_appeals_commission.appeal_fee, 3 units in 2015.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__planning_appeals_commission__appeal_fee: [3]
+  output:
+    # 3 x 126 = 378. SR 2015/136 reg 9(1) as made.
+    firm_fee__planning_appeals_commission__appeal_fee: [378]
+
+- name: planning_appeals_commission.appeal_fee, 3 units in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__planning_appeals_commission__appeal_fee: [3]
+  output:
+    firm_fee__planning_appeals_commission__appeal_fee: [378]
+
+- name: planning_appeals_commission.appeal_fee, 3 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__planning_appeals_commission__appeal_fee: [3]
+  output:
+    # 3 x 150 = 450. SR 2025/137 reg 5.
+    firm_fee__planning_appeals_commission__appeal_fee: [450]
+
+- name: planning_appeals_commission.appeal_fee, nothing for a firm in England.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__planning_appeals_commission__appeal_fee: [3]
+  output:
+    firm_fee__planning_appeals_commission__appeal_fee: [0]

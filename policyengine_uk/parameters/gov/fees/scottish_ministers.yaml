@@ -1,4 +1,4 @@
-description: "Electricity consent application fees firms pay the Scottish Ministers."
+description: "Electricity consent application fees, hazardous substances and planning appeal fees, animal health fees, a CO2 storage licence fee and other sums firms pay the Scottish Ministers."
 metadata:
   label: "Scottish Ministers"
 # Section 36 and 37 consent fees, SSI 2019/176 as substituted by SSI 2022/310 from
@@ -1535,3 +1535,2196 @@ animal_health_fpn_level_5_repeat:
     metadata:
       unit: currency-GBP
       label: "Animal health fixed penalty, level 5, repeat within 3 years"
+hazardous_substances_appeal_over_twice_controlled_quantity:
+  description: "Fee to appeal to the Scottish Ministers about hazardous substances consent, where the application was for more than twice the controlled quantity: £572 from 9 June 2025 and £594 from 1 April 2026 (SSI 2015/181 reg 55A(2)(a)). The fee is refunded if the appeal is rejected as invalidly made. Carried forward, not a forecast."
+  metadata:
+    label: "Hazardous substances appeal fee, over twice the controlled quantity, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Appeals in Scotland on consent over twice the controlled quantity"
+          unit: appeal
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-06-09: true
+    metadata:
+      unit: bool
+      label: "Hazardous substances appeal fee, over twice the controlled quantity, Scotland in force"
+  amount:
+    description: "Hazardous substances appeal fee, over twice the controlled quantity, Scotland."
+    values:
+      2025-06-09:
+        value: 572
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Fees for Appeals) (Scotland) Regulations 2025 (SSI 2025/124) reg 10, in force 9 June 2025"
+              href: https://www.legislation.gov.uk/ssi/2025/124
+      2026-04-01:
+        value: 594
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Hazardous Substances) (Scotland) Regulations 2015 (SSI 2015/181) reg 55A, as amended by SSI 2026/47 from 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2015/181/regulation/55A
+    metadata:
+      unit: currency-GBP
+      label: "Hazardous substances appeal fee, over twice the controlled quantity, Scotland"
+hazardous_substances_appeal_other:
+  description: "Fee to appeal to the Scottish Ministers about hazardous substances consent, for any other application for consent, or an application to remove conditions or to continue a consent: £286 from 9 June 2025 and £297 from 1 April 2026 (SSI 2015/181 reg 55A(2)(b)). The fee is refunded if the appeal is rejected as invalidly made. Carried forward, not a forecast."
+  metadata:
+    label: "Hazardous substances appeal fee, all other applications, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Appeals in Scotland on other hazardous substances applications"
+          unit: appeal
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-06-09: true
+    metadata:
+      unit: bool
+      label: "Hazardous substances appeal fee, all other applications, Scotland in force"
+  amount:
+    description: "Hazardous substances appeal fee, all other applications, Scotland."
+    values:
+      2025-06-09:
+        value: 286
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Fees for Appeals) (Scotland) Regulations 2025 (SSI 2025/124) reg 10, in force 9 June 2025"
+              href: https://www.legislation.gov.uk/ssi/2025/124
+      2026-04-01:
+        value: 297
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Hazardous Substances) (Scotland) Regulations 2015 (SSI 2015/181) reg 55A, as amended by SSI 2026/47 from 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2015/181/regulation/55A
+    metadata:
+      unit: currency-GBP
+      label: "Hazardous substances appeal fee, all other applications, Scotland"
+planning_appeal_dwellings_first_10:
+  description: "Planning appeal fee (Scotland), each of the first 10 dwellings: £297 from 1 April 2026 (SSI 2025/124 regulation 3 and schedule Table 1, categories 1 and 20, as amended by SSI 2026/47). Each case's fee is capped (£74,210 for these categories), which the row does not apply. The Scottish Ministers may waive or reduce the fee under a published charter (regulation 4): enter only cases charged in full. The fee is refunded if the case is rejected as invalidly made. Sums before April 2026 are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Planning appeal fee (Scotland), each of the first 10 dwellings"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Dwellings in planning appeals in Scotland, first 10 in each"
+          unit: dwelling
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning appeal fee (Scotland), each of the first 10 dwellings in force"
+  amount:
+    description: "Planning appeal fee (Scotland), each of the first 10 dwellings."
+    values:
+      2026-04-01:
+        value: 297
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Fees for Appeals) (Scotland) Regulations 2025 regulation 3 and schedule, Table 1, categories 1 and 20, sums from 1 April 2026 (SSI 2026/47)"
+              href: https://www.legislation.gov.uk/ssi/2025/124
+    metadata:
+      unit: currency-GBP
+      label: "Planning appeal fee (Scotland), each of the first 10 dwellings"
+planning_appeal_dwellings_11_to_49:
+  description: "Planning appeal fee (Scotland), each dwelling from the 11th to the 49th: £222 from 1 April 2026 (SSI 2025/124 regulation 3 and schedule Table 1, categories 1 and 20, as amended by SSI 2026/47). Each case's fee is capped (£74,210 for these categories), which the row does not apply. The Scottish Ministers may waive or reduce the fee under a published charter (regulation 4): enter only cases charged in full. The fee is refunded if the case is rejected as invalidly made. Sums before April 2026 are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Planning appeal fee (Scotland), each dwelling from the 11th to the 49th"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Dwellings in planning appeals in Scotland, 11th to 49th in each"
+          unit: dwelling
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning appeal fee (Scotland), each dwelling from the 11th to the 49th in force"
+  amount:
+    description: "Planning appeal fee (Scotland), each dwelling from the 11th to the 49th."
+    values:
+      2026-04-01:
+        value: 222
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Fees for Appeals) (Scotland) Regulations 2025 regulation 3 and schedule, Table 1, categories 1 and 20, sums from 1 April 2026 (SSI 2026/47)"
+              href: https://www.legislation.gov.uk/ssi/2025/124
+    metadata:
+      unit: currency-GBP
+      label: "Planning appeal fee (Scotland), each dwelling from the 11th to the 49th"
+planning_appeal_dwellings_over_49:
+  description: "Planning appeal fee (Scotland), each dwelling above 49: £124 from 1 April 2026 (SSI 2025/124 regulation 3 and schedule Table 1, categories 1 and 20, as amended by SSI 2026/47). Each case's fee is capped (£74,210 for these categories), which the row does not apply. The Scottish Ministers may waive or reduce the fee under a published charter (regulation 4): enter only cases charged in full. The fee is refunded if the case is rejected as invalidly made. Sums before April 2026 are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Planning appeal fee (Scotland), each dwelling above 49"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Dwellings in planning appeals in Scotland, above the 49th in each"
+          unit: dwelling
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning appeal fee (Scotland), each dwelling above 49 in force"
+  amount:
+    description: "Planning appeal fee (Scotland), each dwelling above 49."
+    values:
+      2026-04-01:
+        value: 124
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Fees for Appeals) (Scotland) Regulations 2025 regulation 3 and schedule, Table 1, categories 1 and 20, sums from 1 April 2026 (SSI 2026/47)"
+              href: https://www.legislation.gov.uk/ssi/2025/124
+    metadata:
+      unit: currency-GBP
+      label: "Planning appeal fee (Scotland), each dwelling above 49"
+planning_appeal_non_residential_up_to_50_sqm:
+  description: "Planning appeal fee (Scotland), non-residential building of up to 50 sq m, or with no new floor space: £149 from 1 April 2026 (SSI 2025/124 regulation 3 and schedule Table 1, category 4, as amended by SSI 2026/47). Each case's fee is capped (£74,210 for these categories), which the row does not apply. The Scottish Ministers may waive or reduce the fee under a published charter (regulation 4): enter only cases charged in full. The fee is refunded if the case is rejected as invalidly made. Sums before April 2026 are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Planning appeal fee (Scotland), non-residential building of up to 50 sq m, or with no new floor space"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Non-residential buildings of up to 50 sq m in planning appeals in Scotland"
+          unit: building
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning appeal fee (Scotland), non-residential building of up to 50 sq m, or with no new floor space in force"
+  amount:
+    description: "Planning appeal fee (Scotland), non-residential building of up to 50 sq m, or with no new floor space."
+    values:
+      2026-04-01:
+        value: 149
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Fees for Appeals) (Scotland) Regulations 2025 regulation 3 and schedule, Table 1, category 4, sums from 1 April 2026 (SSI 2026/47)"
+              href: https://www.legislation.gov.uk/ssi/2025/124
+    metadata:
+      unit: currency-GBP
+      label: "Planning appeal fee (Scotland), non-residential building of up to 50 sq m, or with no new floor space"
+planning_appeal_non_residential_per_100_sqm:
+  description: "Planning appeal fee (Scotland), non-residential floor space above 50 sq m, per 100 sq m up to 4,000 sq m: £297 from 1 April 2026 (SSI 2025/124 regulation 3 and schedule Table 1, category 4, as amended by SSI 2026/47). Each case's fee is capped (£74,210 for these categories), which the row does not apply. The Scottish Ministers may waive or reduce the fee under a published charter (regulation 4): enter only cases charged in full. The fee is refunded if the case is rejected as invalidly made. Sums before April 2026 are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Planning appeal fee (Scotland), non-residential floor space above 50 sq m, per 100 sq m up to 4,000 sq m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Hundreds of square metres of non-residential floor space, up to 4,000 sq m a case, in planning appeals in Scotland"
+          unit: 100-square-metres
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning appeal fee (Scotland), non-residential floor space above 50 sq m, per 100 sq m up to 4,000 sq m in force"
+  amount:
+    description: "Planning appeal fee (Scotland), non-residential floor space above 50 sq m, per 100 sq m up to 4,000 sq m."
+    values:
+      2026-04-01:
+        value: 297
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Fees for Appeals) (Scotland) Regulations 2025 regulation 3 and schedule, Table 1, category 4, sums from 1 April 2026 (SSI 2026/47)"
+              href: https://www.legislation.gov.uk/ssi/2025/124
+    metadata:
+      unit: currency-GBP
+      label: "Planning appeal fee (Scotland), non-residential floor space above 50 sq m, per 100 sq m up to 4,000 sq m"
+planning_appeal_non_residential_over_4000_sqm:
+  description: "Planning appeal fee (Scotland), non-residential floor space above 4,000 sq m, per 100 sq m: £149 from 1 April 2026 (SSI 2025/124 regulation 3 and schedule Table 1, category 4, as amended by SSI 2026/47). Each case's fee is capped (£74,210 for these categories), which the row does not apply. The Scottish Ministers may waive or reduce the fee under a published charter (regulation 4): enter only cases charged in full. The fee is refunded if the case is rejected as invalidly made. Sums before April 2026 are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Planning appeal fee (Scotland), non-residential floor space above 4,000 sq m, per 100 sq m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Hundreds of square metres of non-residential floor space above 4,000 sq m a case in planning appeals in Scotland"
+          unit: 100-square-metres
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning appeal fee (Scotland), non-residential floor space above 4,000 sq m, per 100 sq m in force"
+  amount:
+    description: "Planning appeal fee (Scotland), non-residential floor space above 4,000 sq m, per 100 sq m."
+    values:
+      2026-04-01:
+        value: 149
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Fees for Appeals) (Scotland) Regulations 2025 regulation 3 and schedule, Table 1, category 4, sums from 1 April 2026 (SSI 2026/47)"
+              href: https://www.legislation.gov.uk/ssi/2025/124
+    metadata:
+      unit: currency-GBP
+      label: "Planning appeal fee (Scotland), non-residential floor space above 4,000 sq m, per 100 sq m"
+planning_appeal_land_change_of_use:
+  description: "Planning appeal fee (Scotland), change of use of land, per 0.1 ha: £247 from 1 April 2026 (SSI 2025/124 regulation 3 and schedule Table 1, category 22, as amended by SSI 2026/47). The Scottish Ministers may waive or reduce the fee under a published charter (regulation 4): enter only cases charged in full. The fee is refunded if the case is rejected as invalidly made. Sums before April 2026 are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Planning appeal fee (Scotland), change of use of land, per 0.1 ha"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Tenths of a hectare of land changing use in planning appeals in Scotland (at most £2,474 a case)"
+          unit: tenth-hectare
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning appeal fee (Scotland), change of use of land, per 0.1 ha in force"
+  amount:
+    description: "Planning appeal fee (Scotland), change of use of land, per 0.1 ha."
+    values:
+      2026-04-01:
+        value: 247
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Fees for Appeals) (Scotland) Regulations 2025 regulation 3 and schedule, Table 1, category 22, sums from 1 April 2026 (SSI 2026/47)"
+              href: https://www.legislation.gov.uk/ssi/2025/124
+    metadata:
+      unit: currency-GBP
+      label: "Planning appeal fee (Scotland), change of use of land, per 0.1 ha"
+planning_appeal_solar_or_hydro:
+  description: "Planning appeal fee (Scotland), solar or hydro-electric generating station, per 0.1 ha: £247 from 1 April 2026 (SSI 2025/124 regulation 3 and schedule Table 1, categories 8 and 9, as amended by SSI 2026/47). The Scottish Ministers may waive or reduce the fee under a published charter (regulation 4): enter only cases charged in full. The fee is refunded if the case is rejected as invalidly made. Sums before April 2026 are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Planning appeal fee (Scotland), solar or hydro-electric generating station, per 0.1 ha"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Tenths of a hectare of solar or hydro-electric site in planning appeals in Scotland (at most £12,368 a case)"
+          unit: tenth-hectare
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning appeal fee (Scotland), solar or hydro-electric generating station, per 0.1 ha in force"
+  amount:
+    description: "Planning appeal fee (Scotland), solar or hydro-electric generating station, per 0.1 ha."
+    values:
+      2026-04-01:
+        value: 247
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Fees for Appeals) (Scotland) Regulations 2025 regulation 3 and schedule, Table 1, categories 8 and 9, sums from 1 April 2026 (SSI 2026/47)"
+              href: https://www.legislation.gov.uk/ssi/2025/124
+    metadata:
+      unit: currency-GBP
+      label: "Planning appeal fee (Scotland), solar or hydro-electric generating station, per 0.1 ha"
+planning_appeal_plant_or_machinery:
+  description: "Planning appeal fee (Scotland), plant or machinery, per 0.1 ha up to 5 ha: £247 from 1 April 2026 (SSI 2025/124 regulation 3 and schedule Table 1, category 13, as amended by SSI 2026/47). Each case's fee is capped (£74,210 for these categories), which the row does not apply. The Scottish Ministers may waive or reduce the fee under a published charter (regulation 4): enter only cases charged in full. The fee is refunded if the case is rejected as invalidly made. Sums before April 2026 are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Planning appeal fee (Scotland), plant or machinery, per 0.1 ha up to 5 ha"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Tenths of a hectare of plant or machinery site, up to 5 ha a case, in planning appeals in Scotland"
+          unit: tenth-hectare
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning appeal fee (Scotland), plant or machinery, per 0.1 ha up to 5 ha in force"
+  amount:
+    description: "Planning appeal fee (Scotland), plant or machinery, per 0.1 ha up to 5 ha."
+    values:
+      2026-04-01:
+        value: 247
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Fees for Appeals) (Scotland) Regulations 2025 regulation 3 and schedule, Table 1, category 13, sums from 1 April 2026 (SSI 2026/47)"
+              href: https://www.legislation.gov.uk/ssi/2025/124
+    metadata:
+      unit: currency-GBP
+      label: "Planning appeal fee (Scotland), plant or machinery, per 0.1 ha up to 5 ha"
+planning_appeal_access_or_car_park:
+  description: "Planning appeal fee (Scotland), car park, service road or access for an existing business: £247 from 1 April 2026 (SSI 2025/124 regulation 3 and schedule Table 1, category 14, as amended by SSI 2026/47). The Scottish Ministers may waive or reduce the fee under a published charter (regulation 4): enter only cases charged in full. The fee is refunded if the case is rejected as invalidly made. Sums before April 2026 are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Planning appeal fee (Scotland), car park, service road or access for an existing business"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Car park, service road and access cases in planning appeals in Scotland"
+          unit: case
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning appeal fee (Scotland), car park, service road or access for an existing business in force"
+  amount:
+    description: "Planning appeal fee (Scotland), car park, service road or access for an existing business."
+    values:
+      2026-04-01:
+        value: 247
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Fees for Appeals) (Scotland) Regulations 2025 regulation 3 and schedule, Table 1, category 14, sums from 1 April 2026 (SSI 2026/47)"
+              href: https://www.legislation.gov.uk/ssi/2025/124
+    metadata:
+      unit: currency-GBP
+      label: "Planning appeal fee (Scotland), car park, service road or access for an existing business"
+planning_appeal_conditions:
+  description: "Planning appeal fee (Scotland) in a case about planning conditions or an advertisement consent (each site): £149 from 1 April 2026 (SSI 2025/124 regulation 3(3) and (4), as amended by SSI 2026/47). The Scottish Ministers may waive or reduce the fee under a published charter (regulation 4): enter only cases charged in full. Sums before April 2026 are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Planning appeal fee (Scotland), conditions or advertisement consent"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Planning appeals in Scotland about conditions, and sites in appeals about advertisement consent"
+          unit: case
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning appeal fee (Scotland), conditions or advertisement consent in force"
+  amount:
+    description: "Planning appeal fee (Scotland), conditions or advertisement consent."
+    values:
+      2026-04-01:
+        value: 149
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Fees for Appeals) (Scotland) Regulations 2025 regulation 3(3) and (4), sums from 1 April 2026 (SSI 2026/47)"
+              href: https://www.legislation.gov.uk/ssi/2025/124
+    metadata:
+      unit: currency-GBP
+      label: "Planning appeal fee (Scotland), conditions or advertisement consent"
+salmonella_sample_laying:
+  description: "Taking an official control sample from a flock of laying hens. Officer time is extra: £41 from 1 July 2023 and £49 from 1 July 2024 (SSI 2023/198 schedule 2 Table 1). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Salmonella official sample, laying flock, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Official salmonella samples taken from laying flocks in Scotland"
+          unit: sample
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Salmonella official sample, laying flock, Scotland in force"
+  amount:
+    description: "Salmonella official sample, laying flock, Scotland."
+    values:
+      2023-07-01:
+        value: 41
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 2 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+      2024-07-01:
+        value: 49
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 2 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Salmonella official sample, laying flock, Scotland"
+salmonella_sample_breeding:
+  description: "Taking an official control sample from a chicken or turkey breeding flock. Officer time is extra: £68 from 1 July 2023 and £83 from 1 July 2024 (SSI 2023/198 schedule 2 Table 1). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Salmonella official sample, breeding flock, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Official salmonella samples taken from breeding flocks in Scotland"
+          unit: sample
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Salmonella official sample, breeding flock, Scotland in force"
+  amount:
+    description: "Salmonella official sample, breeding flock, Scotland."
+    values:
+      2023-07-01:
+        value: 68
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 2 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+      2024-07-01:
+        value: 83
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 2 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Salmonella official sample, breeding flock, Scotland"
+salmonella_sample_fattening:
+  description: "Taking an official control sample from a chicken broiler or turkey fattening flock. Officer time is extra: £95 from 1 July 2023 and £117 from 1 July 2024 (SSI 2023/198 schedule 2 Table 1). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Salmonella official sample, broiler or fattening flock, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Official salmonella samples taken from broiler or fattening flocks in Scotland"
+          unit: sample
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Salmonella official sample, broiler or fattening flock, Scotland in force"
+  amount:
+    description: "Salmonella official sample, broiler or fattening flock, Scotland."
+    values:
+      2023-07-01:
+        value: 95
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 2 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+      2024-07-01:
+        value: 117
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 2 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Salmonella official sample, broiler or fattening flock, Scotland"
+salmonella_sample_lab:
+  description: "Examination of an official control sample in a laboratory: £18 from 1 July 2023 and £21 from 1 July 2024 (SSI 2023/198 schedule 2 Table 1). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Salmonella official sample, laboratory examination, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Official salmonella samples examined in a laboratory in Scotland"
+          unit: sample
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Salmonella official sample, laboratory examination, Scotland in force"
+  amount:
+    description: "Salmonella official sample, laboratory examination, Scotland."
+    values:
+      2023-07-01:
+        value: 18
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 2 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+      2024-07-01:
+        value: 21
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 2 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Salmonella official sample, laboratory examination, Scotland"
+salmonella_officer_time:
+  description: "Officer time taking an official control sample, and travelling, for each quarter hour or part. Travel is charged up to £72 a visit, which the row does not apply: £12 from 1 July 2023 (SSI 2023/198 schedule 2 Table 1). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Salmonella sampling, officer time, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Quarter hours of officer time taking salmonella samples, and of travel (travel: at most 6 per visit) in Scotland"
+          unit: quarter-hour
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Salmonella sampling, officer time, Scotland in force"
+  amount:
+    description: "Salmonella sampling, officer time, Scotland."
+    values:
+      2023-07-01:
+        value: 12
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 2 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Salmonella sampling, officer time, Scotland"
+salmonella_lab_approval:
+  description: "Application for a laboratory's first approval or two-yearly renewal: £86 from 1 July 2023 (SSI 2023/198 schedule 2 Table 2). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Salmonella testing laboratory approval, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Applications to approve a salmonella testing laboratory, or renew it in Scotland"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Salmonella testing laboratory approval, Scotland in force"
+  amount:
+    description: "Salmonella testing laboratory approval, Scotland."
+    values:
+      2023-07-01:
+        value: 86
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 2 Table 2"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Salmonella testing laboratory approval, Scotland"
+salmonella_lab_inspection:
+  description: "Quality assurance inspection of a testing laboratory: £688 from 1 July 2023 and £1,025 from 1 July 2024 (SSI 2023/198 schedule 2 Table 2). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Salmonella testing laboratory inspection, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Quality assurance inspections of the firm's salmonella testing laboratory in Scotland"
+          unit: inspection
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Salmonella testing laboratory inspection, Scotland in force"
+  amount:
+    description: "Salmonella testing laboratory inspection, Scotland."
+    values:
+      2023-07-01:
+        value: 688
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 2 Table 2"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+      2024-07-01:
+        value: 1025
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 2 Table 2"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Salmonella testing laboratory inspection, Scotland"
+salmonella_lab_collaborative_test:
+  description: "Collaborative test needed to get or keep approval as a testing laboratory: £44 from 1 July 2023 (SSI 2023/198 schedule 2 Table 2). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Salmonella testing laboratory, collaborative test, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Collaborative salmonella tests by the firm's laboratory in Scotland"
+          unit: test
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Salmonella testing laboratory, collaborative test, Scotland in force"
+  amount:
+    description: "Salmonella testing laboratory, collaborative test, Scotland."
+    values:
+      2023-07-01:
+        value: 44
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 2 Table 2"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Salmonella testing laboratory, collaborative test, Scotland"
+salmonella_optional_dust_faecal:
+  description: "Tests on seven dust and faecal samples from a flock: £123 from 1 July 2023 and £146 from 1 July 2024 (SSI 2023/198 schedule 2 Table 3). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Salmonella optional test, dust and faecal samples, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Flocks given the optional dust and faecal tests in Scotland"
+          unit: flock
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Salmonella optional test, dust and faecal samples, Scotland in force"
+  amount:
+    description: "Salmonella optional test, dust and faecal samples, Scotland."
+    values:
+      2023-07-01:
+        value: 123
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 2 Table 3"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+      2024-07-01:
+        value: 146
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 2 Table 3"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Salmonella optional test, dust and faecal samples, Scotland"
+salmonella_optional_300_birds:
+  description: "Sampling and testing the caeca and oviducts of 300 birds from a flock: £3,203 from 1 July 2023 and £3,936 from 1 July 2024 (SSI 2023/198 schedule 2 Table 3). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Salmonella optional test, 300 birds, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Flocks given the optional 300-bird test in Scotland"
+          unit: flock
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Salmonella optional test, 300 birds, Scotland in force"
+  amount:
+    description: "Salmonella optional test, 300 birds, Scotland."
+    values:
+      2023-07-01:
+        value: 3203
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 2 Table 3"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+      2024-07-01:
+        value: 3936
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 2 Table 3"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Salmonella optional test, 300 birds, Scotland"
+salmonella_optional_4000_eggs:
+  description: "Sampling and testing 4,000 eggs from a flock: £3,517 from 1 July 2023 and £3,954 from 1 July 2024 (SSI 2023/198 schedule 2 Table 3). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Salmonella optional test, 4,000 eggs, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Flocks given the optional 4,000-egg test in Scotland"
+          unit: flock
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Salmonella optional test, 4,000 eggs, Scotland in force"
+  amount:
+    description: "Salmonella optional test, 4,000 eggs, Scotland."
+    values:
+      2023-07-01:
+        value: 3517
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 2 Table 3"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+      2024-07-01:
+        value: 3954
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 2 Table 3"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Salmonella optional test, 4,000 eggs, Scotland"
+poultry_health_scheme_registration:
+  description: "Annual registration as a poultry health scheme member: £82 from 1 July 2023 and £108 from 1 July 2024 (SSI 2023/198 schedule 3 Table 1). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Poultry health scheme, annual registration, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Poultry health scheme memberships in Scotland"
+          unit: membership
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Poultry health scheme, annual registration, Scotland in force"
+  amount:
+    description: "Poultry health scheme, annual registration, Scotland."
+    values:
+      2023-07-01:
+        value: 82
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 3 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+      2024-07-01:
+        value: 108
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 3 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Poultry health scheme, annual registration, Scotland"
+poultry_health_scheme_first_approval:
+  description: "First year approval of a flock or hatchery inspected by a veterinary officer. The officer's time is extra: £49 from 1 July 2023 and £71 from 1 July 2024 (SSI 2023/198 schedule 3 Table 1). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Poultry health scheme, first year approval, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Flocks and hatcheries given first year approval under the poultry health scheme in Scotland"
+          unit: approval
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Poultry health scheme, first year approval, Scotland in force"
+  amount:
+    description: "Poultry health scheme, first year approval, Scotland."
+    values:
+      2023-07-01:
+        value: 49
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 3 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+      2024-07-01:
+        value: 71
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 3 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Poultry health scheme, first year approval, Scotland"
+poultry_health_scheme_reapproval_officer:
+  description: "Annual re-approval of a flock or hatchery inspected by a veterinary officer. The officer's time is extra: £62 from 1 July 2023 and £67 from 1 July 2024 (SSI 2023/198 schedule 3 Table 1). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Poultry health scheme, annual re-approval, veterinary officer, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Flocks and hatcheries re-approved after a veterinary officer's inspection in Scotland"
+          unit: approval
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Poultry health scheme, annual re-approval, veterinary officer, Scotland in force"
+  amount:
+    description: "Poultry health scheme, annual re-approval, veterinary officer, Scotland."
+    values:
+      2023-07-01:
+        value: 62
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 3 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+      2024-07-01:
+        value: 67
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 3 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Poultry health scheme, annual re-approval, veterinary officer, Scotland"
+poultry_health_scheme_reapproval_other_vet:
+  description: "Annual re-approval of a flock or hatchery inspected by a vet who is not a veterinary officer: £61 from 1 July 2023 and £67 from 1 July 2024 (SSI 2023/198 schedule 3 Table 1). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Poultry health scheme, annual re-approval, other vet, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Flocks and hatcheries re-approved after another vet's inspection in Scotland"
+          unit: approval
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Poultry health scheme, annual re-approval, other vet, Scotland in force"
+  amount:
+    description: "Poultry health scheme, annual re-approval, other vet, Scotland."
+    values:
+      2023-07-01:
+        value: 61
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 3 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+      2024-07-01:
+        value: 67
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 3 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Poultry health scheme, annual re-approval, other vet, Scotland"
+poultry_health_scheme_additional_site:
+  description: "Re-approval of an additional site applied for at the same time and inspected by a veterinary officer. The officer's time is extra: £35 from 1 July 2023 and £39 from 1 July 2024 (SSI 2023/198 schedule 3 Table 1). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Poultry health scheme, additional site re-approval, veterinary officer, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Additional sites re-approved under the poultry health scheme after a veterinary officer's inspection in Scotland"
+          unit: approval
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Poultry health scheme, additional site re-approval, veterinary officer, Scotland in force"
+  amount:
+    description: "Poultry health scheme, additional site re-approval, veterinary officer, Scotland."
+    values:
+      2023-07-01:
+        value: 35
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 3 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+      2024-07-01:
+        value: 39
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 3 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Poultry health scheme, additional site re-approval, veterinary officer, Scotland"
+poultry_scheme_lab_approval:
+  description: "Application for a laboratory's first approval or its renewal: £86 from 1 July 2023 (SSI 2023/198 schedule 3 Table 2). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Poultry health scheme laboratory approval, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Applications to approve a poultry health scheme laboratory, or renew it in Scotland"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Poultry health scheme laboratory approval, Scotland in force"
+  amount:
+    description: "Poultry health scheme laboratory approval, Scotland."
+    values:
+      2023-07-01:
+        value: 86
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 3 Table 2"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Poultry health scheme laboratory approval, Scotland"
+poultry_scheme_salmonella_bacteriology:
+  description: "Proficiency test in salmonella bacteriology: £158 from 1 July 2023 (SSI 2023/198 schedule 3 Table 2). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Poultry health scheme proficiency test, salmonella bacteriology, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Proficiency tests in salmonella bacteriology in Scotland"
+          unit: test
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Poultry health scheme proficiency test, salmonella bacteriology, Scotland in force"
+  amount:
+    description: "Poultry health scheme proficiency test, salmonella bacteriology, Scotland."
+    values:
+      2023-07-01:
+        value: 158
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 3 Table 2"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Poultry health scheme proficiency test, salmonella bacteriology, Scotland"
+poultry_scheme_serology:
+  description: "Proficiency test in salmonella serology, or in mycoplasma chicken or turkey serology: £310 from 1 July 2023 (SSI 2023/198 schedule 3 Table 2). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Poultry health scheme proficiency test, serology, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Proficiency tests in salmonella or mycoplasma serology in Scotland"
+          unit: test
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Poultry health scheme proficiency test, serology, Scotland in force"
+  amount:
+    description: "Poultry health scheme proficiency test, serology, Scotland."
+    values:
+      2023-07-01:
+        value: 310
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 3 Table 2"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Poultry health scheme proficiency test, serology, Scotland"
+poultry_scheme_mycoplasma_culture:
+  description: "Proficiency test in mycoplasma culture: £280 from 1 July 2023 (SSI 2023/198 schedule 3 Table 2). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Poultry health scheme proficiency test, mycoplasma culture, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Proficiency tests in mycoplasma culture in Scotland"
+          unit: test
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Poultry health scheme proficiency test, mycoplasma culture, Scotland in force"
+  amount:
+    description: "Poultry health scheme proficiency test, mycoplasma culture, Scotland."
+    values:
+      2023-07-01:
+        value: 280
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 3 Table 2"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Poultry health scheme proficiency test, mycoplasma culture, Scotland"
+bull_approval_domestic:
+  description: "Application to approve a bovine animal for use in a domestic collection centre or at unlicensed premises. Officer time is extra: £27 from 1 July 2023 and £33 from 1 July 2024 (SSI 2023/198 schedule 4). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Bull approval, domestic collection centre or unlicensed premises, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Bovine animals put forward for approval for domestic collection or unlicensed premises in Scotland"
+          unit: animal
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Bull approval, domestic collection centre or unlicensed premises, Scotland in force"
+  amount:
+    description: "Bull approval, domestic collection centre or unlicensed premises, Scotland."
+    values:
+      2023-07-01:
+        value: 27
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 4"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+      2024-07-01:
+        value: 33
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 4"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Bull approval, domestic collection centre or unlicensed premises, Scotland"
+bull_approval_licensed:
+  description: "Application to approve a bovine animal for use in a licensed collection centre. Officer time is extra: £35 from 1 July 2023 and £44 from 1 July 2024 (SSI 2023/198 schedule 4). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Bull approval, licensed collection centre, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Bovine animals put forward for approval for a licensed collection centre in Scotland"
+          unit: animal
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Bull approval, licensed collection centre, Scotland in force"
+  amount:
+    description: "Bull approval, licensed collection centre, Scotland."
+    values:
+      2023-07-01:
+        value: 35
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 4"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+      2024-07-01:
+        value: 44
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 4"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Bull approval, licensed collection centre, Scotland"
+semen_quarantine_centre_licence:
+  description: "Application for a licence to operate a quarantine centre. Officer time is extra: £39 from 1 July 2023 and £48 from 1 July 2024 (SSI 2023/198 schedule 4). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Bovine semen quarantine centre licence, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Applications for a bovine quarantine centre licence in Scotland"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Bovine semen quarantine centre licence, Scotland in force"
+  amount:
+    description: "Bovine semen quarantine centre licence, Scotland."
+    values:
+      2023-07-01:
+        value: 39
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 4"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+      2024-07-01:
+        value: 48
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 4"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Bovine semen quarantine centre licence, Scotland"
+semen_collection_or_storage_licence:
+  description: "Application for a licence to operate a collection or storage centre. Officer time is extra: £37 from 1 July 2023 and £46 from 1 July 2024 (SSI 2023/198 schedule 4). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Bovine semen collection or storage centre licence, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Applications for a bovine semen collection or storage centre licence in Scotland"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Bovine semen collection or storage centre licence, Scotland in force"
+  amount:
+    description: "Bovine semen collection or storage centre licence, Scotland."
+    values:
+      2023-07-01:
+        value: 37
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 4"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+      2024-07-01:
+        value: 46
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 4"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Bovine semen collection or storage centre licence, Scotland"
+semen_centre_examination:
+  description: "Examination of a bovine semen centre. Officer time is extra: £23 from 1 July 2023 and £28 from 1 July 2024 (SSI 2023/198 schedule 4). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Bovine semen centre examination, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Examinations of the firm's bovine semen centres in Scotland"
+          unit: examination
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Bovine semen centre examination, Scotland in force"
+  amount:
+    description: "Bovine semen centre examination, Scotland."
+    values:
+      2023-07-01:
+        value: 23
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 4"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+      2024-07-01:
+        value: 28
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 4"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Bovine semen centre examination, Scotland"
+bull_routine_examination:
+  description: "Routine examination of an approved bovine animal. Officer time is extra: £31 from 1 July 2023 and £38 from 1 July 2024 (SSI 2023/198 schedule 4). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Routine examination of an approved bull, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Routine examinations of approved bovine animals in Scotland"
+          unit: examination
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Routine examination of an approved bull, Scotland in force"
+  amount:
+    description: "Routine examination of an approved bull, Scotland."
+    values:
+      2023-07-01:
+        value: 31
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 4"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+      2024-07-01:
+        value: 38
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 4"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Routine examination of an approved bull, Scotland"
+boar_approval:
+  description: "Application to approve a boar for the collection of semen: £42 from 1 July 2023 and £53 from 1 July 2024 (SSI 2023/198 schedule 5). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Boar approval for artificial insemination, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Boars put forward for approval in Scotland"
+          unit: boar
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Boar approval for artificial insemination, Scotland in force"
+  amount:
+    description: "Boar approval for artificial insemination, Scotland."
+    values:
+      2023-07-01:
+        value: 42
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 5"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+      2024-07-01:
+        value: 53
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 5"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Boar approval for artificial insemination, Scotland"
+boar_routine_test:
+  description: "Routine testing of a boar at an artificial insemination centre: £31 from 1 July 2023 and £38 from 1 July 2024 (SSI 2023/198 schedule 5). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Routine testing of a boar, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Boars given routine tests at artificial insemination centres in Scotland"
+          unit: boar
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Routine testing of a boar, Scotland in force"
+  amount:
+    description: "Routine testing of a boar, Scotland."
+    values:
+      2023-07-01:
+        value: 31
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 5"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+      2024-07-01:
+        value: 38
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 5"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Routine testing of a boar, Scotland"
+pig_insemination_centre_licence:
+  description: "Application for a pig artificial insemination centre licence or approval. Officer time is extra: £37 from 1 July 2023 and £46 from 1 July 2024 (SSI 2023/198 schedule 5). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Pig artificial insemination centre licence, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Applications for a pig artificial insemination centre licence or approval in Scotland"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Pig artificial insemination centre licence, Scotland in force"
+  amount:
+    description: "Pig artificial insemination centre licence, Scotland."
+    values:
+      2023-07-01:
+        value: 37
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 5"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+      2024-07-01:
+        value: 46
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 5"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Pig artificial insemination centre licence, Scotland"
+pig_insemination_centre_alteration:
+  description: "Application to approve an alteration to licensed or approved premises. Officer time is extra: £34 from 1 July 2023 and £42 from 1 July 2024 (SSI 2023/198 schedule 5). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Pig artificial insemination centre alteration, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Applications to alter a pig artificial insemination centre in Scotland"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Pig artificial insemination centre alteration, Scotland in force"
+  amount:
+    description: "Pig artificial insemination centre alteration, Scotland."
+    values:
+      2023-07-01:
+        value: 34
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 5"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+      2024-07-01:
+        value: 42
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 5"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Pig artificial insemination centre alteration, Scotland"
+pig_insemination_centre_examination:
+  description: "Routine examination of a pig artificial insemination centre. Officer time is extra: £23 from 1 July 2023 and £28 from 1 July 2024 (SSI 2023/198 schedule 5). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Pig artificial insemination centre examination, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Routine examinations of the firm's pig artificial insemination centres in Scotland"
+          unit: examination
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Pig artificial insemination centre examination, Scotland in force"
+  amount:
+    description: "Pig artificial insemination centre examination, Scotland."
+    values:
+      2023-07-01:
+        value: 23
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 5"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+      2024-07-01:
+        value: 28
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 5"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Pig artificial insemination centre examination, Scotland"
+embryo_team_or_store_approval:
+  description: "Application to approve or re-approve a bovine embryo collection, production or transfer team, or a store. Officer time is extra: £38 from 1 July 2023 and £47 from 1 July 2024 (SSI 2023/198 schedule 6). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Bovine embryo team or store approval, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Applications to approve or re-approve bovine embryo teams or stores in Scotland"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Bovine embryo team or store approval, Scotland in force"
+  amount:
+    description: "Bovine embryo team or store approval, Scotland."
+    values:
+      2023-07-01:
+        value: 38
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 6"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+      2024-07-01:
+        value: 47
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 6"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Bovine embryo team or store approval, Scotland"
+embryo_additional_lab_or_store:
+  description: "Application to approve each additional laboratory or store inspected on the same day. Officer time is extra: £13 from 1 July 2023 and £16 from 1 July 2024 (SSI 2023/198 schedule 6). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Additional bovine embryo laboratory or store approval, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Additional bovine embryo laboratories or stores approved on the same day in Scotland"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Additional bovine embryo laboratory or store approval, Scotland in force"
+  amount:
+    description: "Additional bovine embryo laboratory or store approval, Scotland."
+    values:
+      2023-07-01:
+        value: 13
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 6"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+      2024-07-01:
+        value: 16
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 6"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Additional bovine embryo laboratory or store approval, Scotland"
+embryo_alteration_reapproval:
+  description: "Application to re-approve a laboratory or store after alterations. Officer time is extra: £34 from 1 July 2023 and £42 from 1 July 2024 (SSI 2023/198 schedule 6). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Bovine embryo laboratory or store re-approval after alterations, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Applications to re-approve altered bovine embryo laboratories or stores in Scotland"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Bovine embryo laboratory or store re-approval after alterations, Scotland in force"
+  amount:
+    description: "Bovine embryo laboratory or store re-approval after alterations, Scotland."
+    values:
+      2023-07-01:
+        value: 34
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 6"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+      2024-07-01:
+        value: 42
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 6"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Bovine embryo laboratory or store re-approval after alterations, Scotland"
+embryo_team_inspection:
+  description: "Routine inspection of the records of a single team and re-inspection of a laboratory or store. Officer time is extra: £23 from 1 July 2023 and £28 from 1 July 2024 (SSI 2023/198 schedule 6). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Bovine embryo team, routine records inspection, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Routine records inspections of bovine embryo teams in Scotland"
+          unit: inspection
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Bovine embryo team, routine records inspection, Scotland in force"
+  amount:
+    description: "Bovine embryo team, routine records inspection, Scotland."
+    values:
+      2023-07-01:
+        value: 23
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 6"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+      2024-07-01:
+        value: 28
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 6"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Bovine embryo team, routine records inspection, Scotland"
+veterinary_officer_time:
+  description: "Veterinary officer time on poultry health scheme, artificial insemination and embryo work, and travelling for it, for each quarter hour or part. Travel is charged up to £132 a visit, which the row does not apply: £22 from 1 July 2023 (SSI 2023/198 schedules 3 to 6). Earlier sums are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Veterinary officer time, poultry health scheme and breeding centres, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Quarter hours of veterinary officer time on poultry health scheme, artificial insemination and embryo work, and of travel (travel: at most 6 per visit) in Scotland"
+          unit: quarter-hour
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Veterinary officer time, poultry health scheme and breeding centres, Scotland in force"
+  amount:
+    description: "Veterinary officer time, poultry health scheme and breeding centres, Scotland."
+    values:
+      2023-07-01:
+        value: 22
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedules 3 to 6"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Veterinary officer time, poultry health scheme and breeding centres, Scotland"
+live_animal_check_poultry:
+  description: "Official controls at a border control post on a consignment of live animals from a third country, poultry, small game birds and ratites: £53 a consignment from 1 July 2023 (SSI 2023/198 schedule 7 Table 1). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Border check on live animals, poultry, small game birds and ratites, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Consignments checked at a border control post in Scotland: poultry, small game birds and ratites"
+          unit: consignment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Border check on live animals, poultry, small game birds and ratites, Scotland in force"
+  amount:
+    description: "Border check on live animals, poultry, small game birds and ratites, Scotland."
+    values:
+      2023-07-01:
+        value: 53
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 7 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Border check on live animals, poultry, small game birds and ratites, Scotland"
+live_animal_check_captive_birds:
+  description: "Official controls at a border control post on a consignment of live animals from a third country, captive birds: £61 a consignment from 1 July 2023 (SSI 2023/198 schedule 7 Table 1). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Border check on live animals, captive birds, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Consignments checked at a border control post in Scotland: captive birds"
+          unit: consignment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Border check on live animals, captive birds, Scotland in force"
+  amount:
+    description: "Border check on live animals, captive birds, Scotland."
+    values:
+      2023-07-01:
+        value: 61
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 7 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Border check on live animals, captive birds, Scotland"
+live_animal_check_fish:
+  description: "Official controls at a border control post on a consignment of live animals from a third country, live fish and aquatic animals: £48 a consignment from 1 July 2023 (SSI 2023/198 schedule 7 Table 1). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Border check on live animals, live fish and aquatic animals, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Consignments checked at a border control post in Scotland: live fish and aquatic animals"
+          unit: consignment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Border check on live animals, live fish and aquatic animals, Scotland in force"
+  amount:
+    description: "Border check on live animals, live fish and aquatic animals, Scotland."
+    values:
+      2023-07-01:
+        value: 48
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 7 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Border check on live animals, live fish and aquatic animals, Scotland"
+live_animal_check_reptiles_amphibians:
+  description: "Official controls at a border control post on a consignment of live animals from a third country, reptiles and amphibians: £48 a consignment from 1 July 2023 (SSI 2023/198 schedule 7 Table 1). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Border check on live animals, reptiles and amphibians, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Consignments checked at a border control post in Scotland: reptiles and amphibians"
+          unit: consignment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Border check on live animals, reptiles and amphibians, Scotland in force"
+  amount:
+    description: "Border check on live animals, reptiles and amphibians, Scotland."
+    values:
+      2023-07-01:
+        value: 48
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 7 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Border check on live animals, reptiles and amphibians, Scotland"
+live_animal_check_bees_insects:
+  description: "Official controls at a border control post on a consignment of live animals from a third country, bees, other insects and invertebrates: £40 a consignment from 1 July 2023 (SSI 2023/198 schedule 7 Table 1). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Border check on live animals, bees, other insects and invertebrates, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Consignments checked at a border control post in Scotland: bees, other insects and invertebrates"
+          unit: consignment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Border check on live animals, bees, other insects and invertebrates, Scotland in force"
+  amount:
+    description: "Border check on live animals, bees, other insects and invertebrates, Scotland."
+    values:
+      2023-07-01:
+        value: 40
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 7 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Border check on live animals, bees, other insects and invertebrates, Scotland"
+live_animal_check_rabbits_rodents:
+  description: "Official controls at a border control post on a consignment of live animals from a third country, rabbits and rodents: £44 a consignment from 1 July 2023 (SSI 2023/198 schedule 7 Table 1). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Border check on live animals, rabbits and rodents, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Consignments checked at a border control post in Scotland: rabbits and rodents"
+          unit: consignment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Border check on live animals, rabbits and rodents, Scotland in force"
+  amount:
+    description: "Border check on live animals, rabbits and rodents, Scotland."
+    values:
+      2023-07-01:
+        value: 44
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 7 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Border check on live animals, rabbits and rodents, Scotland"
+live_animal_check_pets_no_declaration:
+  description: "Official controls at a border control post on a consignment of live animals from a third country, pets unaccompanied by a declaration: £63 a consignment from 1 July 2023 (SSI 2023/198 schedule 7 Table 1). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Border check on live animals, pets unaccompanied by a declaration, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Consignments checked at a border control post in Scotland: pets unaccompanied by a declaration"
+          unit: consignment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Border check on live animals, pets unaccompanied by a declaration, Scotland in force"
+  amount:
+    description: "Border check on live animals, pets unaccompanied by a declaration, Scotland."
+    values:
+      2023-07-01:
+        value: 63
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 7 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Border check on live animals, pets unaccompanied by a declaration, Scotland"
+live_animal_check_equidae:
+  description: "Official controls at a border control post on a consignment of live animals from a third country, horses and other equidae: £79 a consignment from 1 July 2023 (SSI 2023/198 schedule 7 Table 1). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Border check on live animals, horses and other equidae, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Consignments checked at a border control post in Scotland: horses and other equidae"
+          unit: consignment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Border check on live animals, horses and other equidae, Scotland in force"
+  amount:
+    description: "Border check on live animals, horses and other equidae, Scotland."
+    values:
+      2023-07-01:
+        value: 79
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 7 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Border check on live animals, horses and other equidae, Scotland"
+live_animal_check_farmed_livestock:
+  description: "Official controls at a border control post on a consignment of live animals from a third country, farmed livestock: £190 a consignment from 1 July 2023 (SSI 2023/198 schedule 7 Table 1). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Border check on live animals, farmed livestock, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Consignments checked at a border control post in Scotland: farmed livestock"
+          unit: consignment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Border check on live animals, farmed livestock, Scotland in force"
+  amount:
+    description: "Border check on live animals, farmed livestock, Scotland."
+    values:
+      2023-07-01:
+        value: 190
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 7 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Border check on live animals, farmed livestock, Scotland"
+live_animal_check_other:
+  description: "Official controls at a border control post on a consignment of live animals from a third country, animals in no other category: £50 a consignment from 1 July 2023 (SSI 2023/198 schedule 7 Table 1). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Border check on live animals, animals in no other category, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Consignments checked at a border control post in Scotland: animals in no other category"
+          unit: consignment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Border check on live animals, animals in no other category, Scotland in force"
+  amount:
+    description: "Border check on live animals, animals in no other category, Scotland."
+    values:
+      2023-07-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 7 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Border check on live animals, animals in no other category, Scotland"
+live_animal_check_transhipment:
+  description: "Official controls at a border control post on a consignment of live animals from a third country, document check on animals travelling onward: £79 a consignment from 1 July 2023 (SSI 2023/198 schedule 7 Table 1). Extra checks and out-of-hours loads are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Border check on live animals, document check on animals travelling onward, Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Consignments checked at a border control post in Scotland: document check on animals travelling onward"
+          unit: consignment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-01: true
+    metadata:
+      unit: bool
+      label: "Border check on live animals, document check on animals travelling onward, Scotland in force"
+  amount:
+    description: "Border check on live animals, document check on animals travelling onward, Scotland."
+    values:
+      2023-07-01:
+        value: 79
+        metadata:
+          reference:
+            - title: "Animal By-Products and Animal Health (Miscellaneous Fees) (Scotland) Regulations 2023 schedule 7 Table 1"
+              href: https://www.legislation.gov.uk/ssi/2023/198
+    metadata:
+      unit: currency-GBP
+      label: "Border check on live animals, document check on animals travelling onward, Scotland"
+co2_storage_licence:
+  description: "Fee to apply to the Scottish Ministers for a licence to explore for or store carbon dioxide in waters they license: £2,100 (SSI 2011/24 regulation 3(1)). Licences from the North Sea Transition Authority have their own row. Carried forward, not a forecast."
+  metadata:
+    label: "CO2 storage licence application fee, Scottish waters"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Ministers"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Applications to the Scottish Ministers for a CO2 storage licence"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-04-01: true
+    metadata:
+      unit: bool
+      label: "CO2 storage licence application fee, Scottish waters in force"
+  amount:
+    description: "CO2 storage licence application fee, Scottish waters."
+    values:
+      2011-04-01:
+        value: 2100
+        metadata:
+          reference:
+            - title: "Storage of Carbon Dioxide (Licensing etc.) (Scotland) Regulations 2011 regulation 3(1)"
+              href: https://www.legislation.gov.uk/ssi/2011/24
+    metadata:
+      unit: currency-GBP
+      label: "CO2 storage licence application fee, Scottish waters"

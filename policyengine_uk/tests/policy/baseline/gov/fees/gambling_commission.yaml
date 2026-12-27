@@ -137,3 +137,2789 @@
     firm_national_lottery_good_causes_paid: [2000]
   output:
     firm_fee_body__gambling_commission: [3000]
+
+- name: gambling_commission.annual_fee_casino, one licence at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_casino: [1, 1, 1, 1, 1, 1]
+    firm_gc_casino_licence_yield: [1500000, 3000000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    # SI 2026/828, categories A1, A2, A3, B1, B2, B3. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__annual_fee_casino: [7763, 30806, 102968, 355388, 709489, 951464]
+
+- name: gambling_commission.annual_fee_casino, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_casino: [1, 1, 1, 1, 1, 1]
+    firm_gc_casino_licence_yield: [2997000, 36713250, 129870000, 454545000, 1598400000, 1600000001]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__annual_fee_casino: [7763, 30806, 102968, 355388, 709489, 951464]
+
+- name: gambling_commission.annual_fee_casino, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_casino: [1, 1, 1, 1, 1, 1]
+    firm_gc_casino_licence_yield: [1500000, 3000000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_casino: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_casino, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_casino: [1, 1, 1, 1, 1, 1]
+    firm_gc_casino_licence_yield: [1500000, 3000000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_casino: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_casino_extra, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_casino_extra: [3]
+  output:
+    # 3 x 241,975 = 725,925. SI 2026/828.
+    firm_fee__gambling_commission__annual_fee_casino_extra: [725925]
+
+- name: gambling_commission.annual_fee_casino_extra, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_casino_extra: [3]
+  output:
+    firm_fee__gambling_commission__annual_fee_casino_extra: [0]
+
+- name: gambling_commission.annual_fee_casino_extra, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_casino_extra: [3]
+  output:
+    firm_fee__gambling_commission__annual_fee_casino_extra: [0]
+
+- name: gambling_commission.annual_fee_bingo, one licence at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_bingo: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_bingo_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    # SI 2026/828, categories A1, A2, A3, B1, B2, B3, C1, D1, E1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__annual_fee_bingo: [1200, 1547, 3003, 9619, 31067, 69201, 181350, 280353, 379981]
+
+- name: gambling_commission.annual_fee_bingo, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_bingo: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_bingo_licence_yield: [249750, 874125, 2997000, 10489500, 36713250, 129870000, 454545000, 654345000, 655000001]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__annual_fee_bingo: [1200, 1547, 3003, 9619, 31067, 69201, 181350, 280353, 379981]
+
+- name: gambling_commission.annual_fee_bingo, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_bingo: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_bingo_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_bingo: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_bingo, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_bingo: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_bingo_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_bingo: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_bingo_extra, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_bingo_extra: [3]
+  output:
+    # 3 x 99,628 = 298,884. SI 2026/828.
+    firm_fee__gambling_commission__annual_fee_bingo_extra: [298884]
+
+- name: gambling_commission.annual_fee_bingo_extra, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_bingo_extra: [3]
+  output:
+    firm_fee__gambling_commission__annual_fee_bingo_extra: [0]
+
+- name: gambling_commission.annual_fee_bingo_extra, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_bingo_extra: [3]
+  output:
+    firm_fee__gambling_commission__annual_fee_bingo_extra: [0]
+
+- name: gambling_commission.annual_fee_betting_limited, one licence at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_betting_limited: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_limited_licence_yield: [50000, 100000, 200000, 300000, 400000, 500000, 600000, 700000, 800000, 900000, 1000000, 1100000, 1200000, 1300000]
+  output:
+    # SI 2026/828, categories A1, A2, A3, B1, B2, B3, C1, D1, E1, E2, E3, E4, E5, E6. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__annual_fee_betting_limited: [252, 356, 459, 563, 667, 771, 875, 979, 1083, 1187, 1291, 1395, 1499, 1603]
+
+- name: gambling_commission.annual_fee_betting_limited, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_betting_limited: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_limited_licence_yield: [99900, 199800, 299700, 399600, 499500, 599400, 699300, 799200, 899100, 999000, 1098900, 1198800, 1298700, 1300001]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__annual_fee_betting_limited: [252, 356, 459, 563, 667, 771, 875, 979, 1083, 1187, 1291, 1395, 1499, 1603]
+
+- name: gambling_commission.annual_fee_betting_limited, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_betting_limited: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_limited_licence_yield: [50000, 100000, 200000, 300000, 400000, 500000, 600000, 700000, 800000, 900000, 1000000, 1100000, 1200000, 1300000]
+  output:
+    firm_fee__gambling_commission__annual_fee_betting_limited: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_betting_limited, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_betting_limited: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_limited_licence_yield: [50000, 100000, 200000, 300000, 400000, 500000, 600000, 700000, 800000, 900000, 1000000, 1100000, 1200000, 1300000]
+  output:
+    firm_fee__gambling_commission__annual_fee_betting_limited: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_betting_limited_extra, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_betting_limited_extra: [3]
+  output:
+    # 3 x 104 = 312. SI 2026/828.
+    firm_fee__gambling_commission__annual_fee_betting_limited_extra: [312]
+
+- name: gambling_commission.annual_fee_betting_limited_extra, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_betting_limited_extra: [3]
+  output:
+    firm_fee__gambling_commission__annual_fee_betting_limited_extra: [0]
+
+- name: gambling_commission.annual_fee_betting_limited_extra, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_betting_limited_extra: [3]
+  output:
+    firm_fee__gambling_commission__annual_fee_betting_limited_extra: [0]
+
+- name: gambling_commission.annual_fee_betting_standard, one licence at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_betting_standard: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_standard_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000, 855000000, 1055000000, 1255000000, 1455000000, 1655000000]
+  output:
+    # SI 2026/828, categories A1, A2, A3, B1, B2, B3, C1, D1, E1, E2, E3, E4, E5, E6. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__annual_fee_betting_standard: [1912, 2756, 6781, 16200, 46069, 95881, 255937, 393437, 530937, 668437, 805937, 943437, 1080938, 1220938]
+
+- name: gambling_commission.annual_fee_betting_standard, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_betting_standard: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_standard_licence_yield: [249750, 874125, 2997000, 10489500, 36713250, 129870000, 454545000, 654345000, 854145000, 1053945000, 1253745000, 1453545000, 1653345000, 1655000001]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__annual_fee_betting_standard: [1912, 2756, 6781, 16200, 46069, 95881, 255937, 393437, 530937, 668437, 805937, 943437, 1080938, 1220938]
+
+- name: gambling_commission.annual_fee_betting_standard, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_betting_standard: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_standard_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000, 855000000, 1055000000, 1255000000, 1455000000, 1655000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_betting_standard: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_betting_standard, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_betting_standard: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_standard_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000, 855000000, 1055000000, 1255000000, 1455000000, 1655000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_betting_standard: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_betting_standard_extra, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_betting_standard_extra: [3]
+  output:
+    # 3 x 140,000 = 420,000. SI 2026/828.
+    firm_fee__gambling_commission__annual_fee_betting_standard_extra: [420000]
+
+- name: gambling_commission.annual_fee_betting_standard_extra, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_betting_standard_extra: [3]
+  output:
+    firm_fee__gambling_commission__annual_fee_betting_standard_extra: [0]
+
+- name: gambling_commission.annual_fee_betting_standard_extra, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_betting_standard_extra: [3]
+  output:
+    firm_fee__gambling_commission__annual_fee_betting_standard_extra: [0]
+
+- name: gambling_commission.annual_fee_betting_standard_no_machines, one licence at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_betting_standard_no_machines: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_standard_no_machines_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    # SI 2026/828, categories A1, A2, A3, B1, B2, B3, C1, D1, E1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__annual_fee_betting_standard_no_machines: [1156, 1631, 2616, 6547, 20081, 69201, 237291, 367926, 498674]
+
+- name: gambling_commission.annual_fee_betting_standard_no_machines, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_betting_standard_no_machines: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_standard_no_machines_licence_yield: [249750, 874125, 2997000, 10489500, 36713250, 129870000, 454545000, 654345000, 655000001]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__annual_fee_betting_standard_no_machines: [1156, 1631, 2616, 6547, 20081, 69201, 237291, 367926, 498674]
+
+- name: gambling_commission.annual_fee_betting_standard_no_machines, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_betting_standard_no_machines: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_standard_no_machines_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_betting_standard_no_machines: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_betting_standard_no_machines, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_betting_standard_no_machines: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_standard_no_machines_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_betting_standard_no_machines: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_pool_betting, one licence at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_pool_betting: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_pool_betting_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    # SI 2026/828, categories A1, A2, A3, B1, B2, B3, C1, D1, E1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__annual_fee_pool_betting: [1244, 1519, 2325, 6225, 15356, 50025, 188662, 292447, 396372]
+
+- name: gambling_commission.annual_fee_pool_betting, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_pool_betting: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_pool_betting_licence_yield: [249750, 874125, 2997000, 10489500, 36713250, 129870000, 454545000, 654345000, 655000001]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__annual_fee_pool_betting: [1244, 1519, 2325, 6225, 15356, 50025, 188662, 292447, 396372]
+
+- name: gambling_commission.annual_fee_pool_betting, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_pool_betting: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_pool_betting_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_pool_betting: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_pool_betting, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_pool_betting: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_pool_betting_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_pool_betting: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_pool_betting_extra, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_pool_betting_extra: [3]
+  output:
+    # 3 x 103,925 = 311,775. SI 2026/828.
+    firm_fee__gambling_commission__annual_fee_pool_betting_extra: [311775]
+
+- name: gambling_commission.annual_fee_pool_betting_extra, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_pool_betting_extra: [3]
+  output:
+    firm_fee__gambling_commission__annual_fee_pool_betting_extra: [0]
+
+- name: gambling_commission.annual_fee_pool_betting_extra, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_pool_betting_extra: [3]
+  output:
+    firm_fee__gambling_commission__annual_fee_pool_betting_extra: [0]
+
+- name: gambling_commission.annual_fee_betting_intermediary, one licence at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_betting_intermediary: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_intermediary_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    # SI 2026/828, categories A1, A2, A3, B1, B2, B3, C1, D1, E1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__annual_fee_betting_intermediary: [2216, 4760, 5962, 7290, 9922, 27514, 90000, 139614, 189227]
+
+- name: gambling_commission.annual_fee_betting_intermediary, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_betting_intermediary: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_intermediary_licence_yield: [249750, 874125, 2997000, 10489500, 36713250, 129870000, 454545000, 654345000, 655000001]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__annual_fee_betting_intermediary: [2216, 4760, 5962, 7290, 9922, 27514, 90000, 139614, 189227]
+
+- name: gambling_commission.annual_fee_betting_intermediary, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_betting_intermediary: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_intermediary_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_betting_intermediary: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_betting_intermediary, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_betting_intermediary: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_intermediary_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_betting_intermediary: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_betting_intermediary_extra, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_betting_intermediary_extra: [3]
+  output:
+    # 3 x 49,614 = 148,842. SI 2026/828.
+    firm_fee__gambling_commission__annual_fee_betting_intermediary_extra: [148842]
+
+- name: gambling_commission.annual_fee_betting_intermediary_extra, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_betting_intermediary_extra: [3]
+  output:
+    firm_fee__gambling_commission__annual_fee_betting_intermediary_extra: [0]
+
+- name: gambling_commission.annual_fee_betting_intermediary_extra, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_betting_intermediary_extra: [3]
+  output:
+    firm_fee__gambling_commission__annual_fee_betting_intermediary_extra: [0]
+
+- name: gambling_commission.annual_fee_adult_gaming_centre, one licence at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_adult_gaming_centre: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_adult_gaming_centre_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    # SI 2026/828, categories A1, A2, A3, B1, B2, B3, C1, D1, E1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__annual_fee_adult_gaming_centre: [1262, 1687, 3197, 10462, 33075, 72953, 190710, 295109, 399980]
+
+- name: gambling_commission.annual_fee_adult_gaming_centre, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_adult_gaming_centre: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_adult_gaming_centre_licence_yield: [249750, 874125, 2997000, 10489500, 36713250, 129870000, 454545000, 654345000, 655000001]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__annual_fee_adult_gaming_centre: [1262, 1687, 3197, 10462, 33075, 72953, 190710, 295109, 399980]
+
+- name: gambling_commission.annual_fee_adult_gaming_centre, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_adult_gaming_centre: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_adult_gaming_centre_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_adult_gaming_centre: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_adult_gaming_centre, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_adult_gaming_centre: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_adult_gaming_centre_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_adult_gaming_centre: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_adult_gaming_centre_extra, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_adult_gaming_centre_extra: [3]
+  output:
+    # 3 x 104,871 = 314,613. SI 2026/828.
+    firm_fee__gambling_commission__annual_fee_adult_gaming_centre_extra: [314613]
+
+- name: gambling_commission.annual_fee_adult_gaming_centre_extra, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_adult_gaming_centre_extra: [3]
+  output:
+    firm_fee__gambling_commission__annual_fee_adult_gaming_centre_extra: [0]
+
+- name: gambling_commission.annual_fee_adult_gaming_centre_extra, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_adult_gaming_centre_extra: [3]
+  output:
+    firm_fee__gambling_commission__annual_fee_adult_gaming_centre_extra: [0]
+
+- name: gambling_commission.annual_fee_family_entertainment_centre, one licence at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_family_entertainment_centre: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_family_entertainment_centre_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    # SI 2026/828, categories A1, A2, A3, B1, B2, B3, C1, D1, E1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__annual_fee_family_entertainment_centre: [1187, 1392, 1937, 4185, 12403, 41687, 143325, 221332, 299985]
+
+- name: gambling_commission.annual_fee_family_entertainment_centre, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_family_entertainment_centre: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_family_entertainment_centre_licence_yield: [249750, 874125, 2997000, 10489500, 36713250, 129870000, 454545000, 654345000, 655000001]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__annual_fee_family_entertainment_centre: [1187, 1392, 1937, 4185, 12403, 41687, 143325, 221332, 299985]
+
+- name: gambling_commission.annual_fee_family_entertainment_centre, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_family_entertainment_centre: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_family_entertainment_centre_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_family_entertainment_centre: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_family_entertainment_centre, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_family_entertainment_centre: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_family_entertainment_centre_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_family_entertainment_centre: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_family_entertainment_centre_extra, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_family_entertainment_centre_extra: [3]
+  output:
+    # 3 x 78,653 = 235,959. SI 2026/828.
+    firm_fee__gambling_commission__annual_fee_family_entertainment_centre_extra: [235959]
+
+- name: gambling_commission.annual_fee_family_entertainment_centre_extra, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_family_entertainment_centre_extra: [3]
+  output:
+    firm_fee__gambling_commission__annual_fee_family_entertainment_centre_extra: [0]
+
+- name: gambling_commission.annual_fee_family_entertainment_centre_extra, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_family_entertainment_centre_extra: [3]
+  output:
+    firm_fee__gambling_commission__annual_fee_family_entertainment_centre_extra: [0]
+
+- name: gambling_commission.annual_fee_machine_technical_full, one licence at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_machine_technical_full: [1, 1, 1, 1, 1, 1]
+    firm_gc_machine_technical_full_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    # SI 2026/828, categories A1, A2, A3, B1, B2, B3. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__annual_fee_machine_technical_full: [1334, 3778, 11475, 35403, 104219, 209729]
+
+- name: gambling_commission.annual_fee_machine_technical_full, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_machine_technical_full: [1, 1, 1, 1, 1, 1]
+    firm_gc_machine_technical_full_licence_sales: [874125, 2997000, 10489500, 36713250, 129870000, 130000001]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__annual_fee_machine_technical_full: [1334, 3778, 11475, 35403, 104219, 209729]
+
+- name: gambling_commission.annual_fee_machine_technical_full, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_machine_technical_full: [1, 1, 1, 1, 1, 1]
+    firm_gc_machine_technical_full_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_machine_technical_full: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_machine_technical_full, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_machine_technical_full: [1, 1, 1, 1, 1, 1]
+    firm_gc_machine_technical_full_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_machine_technical_full: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_machine_technical_supplier, one licence at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_machine_technical_supplier: [1, 1, 1, 1, 1, 1]
+    firm_gc_machine_technical_supplier_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    # SI 2026/828, categories A1, A2, A3, B1, B2, B3. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__annual_fee_machine_technical_supplier: [1225, 3294, 9788, 30713, 78890, 156554]
+
+- name: gambling_commission.annual_fee_machine_technical_supplier, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_machine_technical_supplier: [1, 1, 1, 1, 1, 1]
+    firm_gc_machine_technical_supplier_licence_sales: [874125, 2997000, 10489500, 36713250, 129870000, 130000001]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__annual_fee_machine_technical_supplier: [1225, 3294, 9788, 30713, 78890, 156554]
+
+- name: gambling_commission.annual_fee_machine_technical_supplier, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_machine_technical_supplier: [1, 1, 1, 1, 1, 1]
+    firm_gc_machine_technical_supplier_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_machine_technical_supplier: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_machine_technical_supplier, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_machine_technical_supplier: [1, 1, 1, 1, 1, 1]
+    firm_gc_machine_technical_supplier_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_machine_technical_supplier: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_machine_technical_software, one licence at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_machine_technical_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_machine_technical_software_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    # SI 2026/828, categories A1, A2, A3, B1, B2, B3. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__annual_fee_machine_technical_software: [656, 1550, 4050, 9923, 25013, 53586]
+
+- name: gambling_commission.annual_fee_machine_technical_software, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_machine_technical_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_machine_technical_software_licence_sales: [874125, 2997000, 10489500, 36713250, 129870000, 130000001]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__annual_fee_machine_technical_software: [656, 1550, 4050, 9923, 25013, 53586]
+
+- name: gambling_commission.annual_fee_machine_technical_software, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_machine_technical_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_machine_technical_software_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_machine_technical_software: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_machine_technical_software, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_machine_technical_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_machine_technical_software_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_machine_technical_software: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_gambling_software, one licence at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_gambling_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_gambling_software_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    # SI 2026/828, categories A1, A2, A3, B1, B2, B3. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__annual_fee_gambling_software: [1094, 2499, 7425, 18191, 52109, 104285]
+
+- name: gambling_commission.annual_fee_gambling_software, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_gambling_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_gambling_software_licence_sales: [874125, 2997000, 10489500, 36713250, 129870000, 130000001]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__annual_fee_gambling_software: [1094, 2499, 7425, 18191, 52109, 104285]
+
+- name: gambling_commission.annual_fee_gambling_software, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_gambling_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_gambling_software_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_gambling_software: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_gambling_software, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_gambling_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_gambling_software_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_gambling_software: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_external_lottery_manager, one licence at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_external_lottery_manager: [1, 1, 1, 1, 1, 1, 1]
+    firm_gc_external_lottery_manager_licence_proceeds: [275000, 550000, 2500000, 5500000, 10000000, 17500000, 35000000]
+  output:
+    # SI 2026/828, categories A1, B1, C1, D1, E1, E2, E3. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__annual_fee_external_lottery_manager: [2983, 3404, 5813, 9595, 22731, 32535, 43875]
+
+- name: gambling_commission.annual_fee_external_lottery_manager, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_external_lottery_manager: [1, 1, 1, 1, 1, 1, 1]
+    firm_gc_external_lottery_manager_licence_proceeds: [549450, 2497500, 5494500, 9990000, 17482500, 34965000, 35000001]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__annual_fee_external_lottery_manager: [2983, 3404, 5813, 9595, 22731, 32535, 43875]
+
+- name: gambling_commission.annual_fee_external_lottery_manager, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_external_lottery_manager: [1, 1, 1, 1, 1, 1, 1]
+    firm_gc_external_lottery_manager_licence_proceeds: [275000, 550000, 2500000, 5500000, 10000000, 17500000, 35000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_external_lottery_manager: [0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_external_lottery_manager, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_external_lottery_manager: [1, 1, 1, 1, 1, 1, 1]
+    firm_gc_external_lottery_manager_licence_proceeds: [275000, 550000, 2500000, 5500000, 10000000, 17500000, 35000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_external_lottery_manager: [0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_society_lottery, one licence at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_society_lottery: [1, 1, 1, 1, 1, 1]
+    firm_gc_society_lottery_licence_proceeds: [50000, 100000, 500000, 10000000, 20000000, 30000000]
+  output:
+    # SI 2026/828, categories A1, B1, C1, D1, E1, E2. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__annual_fee_society_lottery: [400, 796, 1677, 3350, 5025, 8350]
+
+- name: gambling_commission.annual_fee_society_lottery, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_society_lottery: [1, 1, 1, 1, 1, 1]
+    firm_gc_society_lottery_licence_proceeds: [99900, 499500, 9990000, 19980000, 29970000, 30000001]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__annual_fee_society_lottery: [400, 796, 1677, 3350, 5025, 8350]
+
+- name: gambling_commission.annual_fee_society_lottery, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_society_lottery: [1, 1, 1, 1, 1, 1]
+    firm_gc_society_lottery_licence_proceeds: [50000, 100000, 500000, 10000000, 20000000, 30000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_society_lottery: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_society_lottery, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_society_lottery: [1, 1, 1, 1, 1, 1]
+    firm_gc_society_lottery_licence_proceeds: [50000, 100000, 500000, 10000000, 20000000, 30000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_society_lottery: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_remote_game_host, one licence at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_game_host: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_game_host_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    # SI 2026/828, categories F1, F2, F3, G1, G2, H1, H2, I1, J1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__annual_fee_remote_game_host: [5750, 10406, 15694, 21937, 38981, 89628, 299812, 914475, 1081628]
+
+- name: gambling_commission.annual_fee_remote_game_host, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_game_host: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_game_host_licence_yield: [249750, 874125, 2997000, 10489500, 36713250, 129870000, 454545000, 1598400000, 1600000001]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__annual_fee_remote_game_host: [5750, 10406, 15694, 21937, 38981, 89628, 299812, 914475, 1081628]
+
+- name: gambling_commission.annual_fee_remote_game_host, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_game_host: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_game_host_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_game_host: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_remote_game_host, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_remote_game_host: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_game_host_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_game_host: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_remote_game_host_extra, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_game_host_extra: [3]
+  output:
+    # 3 x 167,153 = 501,459. SI 2026/828.
+    firm_fee__gambling_commission__annual_fee_remote_game_host_extra: [501459]
+
+- name: gambling_commission.annual_fee_remote_game_host_extra, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_game_host_extra: [3]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_game_host_extra: [0]
+
+- name: gambling_commission.annual_fee_remote_game_host_extra, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_remote_game_host_extra: [3]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_game_host_extra: [0]
+
+- name: gambling_commission.annual_fee_remote_betting_real_events, one licence at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_betting_real_events: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_betting_real_events_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    # SI 2026/828, categories F1, F2, F3, G1, G2, H1, H2, I1, J1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__annual_fee_remote_betting_real_events: [5937, 11531, 17244, 24300, 49612, 104219, 365625, 1130250, 1402455]
+
+- name: gambling_commission.annual_fee_remote_betting_real_events, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_betting_real_events: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_betting_real_events_licence_yield: [249750, 874125, 2997000, 10489500, 36713250, 129870000, 454545000, 1598400000, 1600000001]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__annual_fee_remote_betting_real_events: [5937, 11531, 17244, 24300, 49612, 104219, 365625, 1130250, 1402455]
+
+- name: gambling_commission.annual_fee_remote_betting_real_events, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_betting_real_events: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_betting_real_events_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_betting_real_events: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_remote_betting_real_events, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_remote_betting_real_events: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_betting_real_events_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_betting_real_events: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_remote_betting_real_events_extra, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_betting_real_events_extra: [3]
+  output:
+    # 3 x 272,205 = 816,615. SI 2026/828.
+    firm_fee__gambling_commission__annual_fee_remote_betting_real_events_extra: [816615]
+
+- name: gambling_commission.annual_fee_remote_betting_real_events_extra, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_betting_real_events_extra: [3]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_betting_real_events_extra: [0]
+
+- name: gambling_commission.annual_fee_remote_betting_real_events_extra, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_remote_betting_real_events_extra: [3]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_betting_real_events_extra: [0]
+
+- name: gambling_commission.annual_fee_remote_betting_host_real_events, one licence at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_betting_host_real_events: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_betting_host_real_events_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    # SI 2026/828, categories F1, F2, F3, G1, G2, H1, H2, I1, J1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__annual_fee_remote_betting_host_real_events: [4687, 8719, 12981, 17887, 31894, 80457, 267637, 744937, 911844]
+
+- name: gambling_commission.annual_fee_remote_betting_host_real_events, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_betting_host_real_events: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_betting_host_real_events_licence_yield: [249750, 874125, 2997000, 10489500, 36713250, 129870000, 454545000, 1598400000, 1600000001]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__annual_fee_remote_betting_host_real_events: [4687, 8719, 12981, 17887, 31894, 80457, 267637, 744937, 911844]
+
+- name: gambling_commission.annual_fee_remote_betting_host_real_events, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_betting_host_real_events: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_betting_host_real_events_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_betting_host_real_events: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_remote_betting_host_real_events, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_remote_betting_host_real_events: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_betting_host_real_events_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_betting_host_real_events: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_remote_betting_host_real_events_extra, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_betting_host_real_events_extra: [3]
+  output:
+    # 3 x 166,907 = 500,721. SI 2026/828.
+    firm_fee__gambling_commission__annual_fee_remote_betting_host_real_events_extra: [500721]
+
+- name: gambling_commission.annual_fee_remote_betting_host_real_events_extra, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_betting_host_real_events_extra: [3]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_betting_host_real_events_extra: [0]
+
+- name: gambling_commission.annual_fee_remote_betting_host_real_events_extra, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_remote_betting_host_real_events_extra: [3]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_betting_host_real_events_extra: [0]
+
+- name: gambling_commission.annual_fee_remote_pool_betting, one licence at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_pool_betting: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_pool_betting_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    # SI 2026/828, categories F1, F2, F3, G1, G2, H1, H2, I1, J1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__annual_fee_remote_pool_betting: [1250, 1547, 2373, 5400, 16065, 56278, 196706, 693562, 918551]
+
+- name: gambling_commission.annual_fee_remote_pool_betting, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_pool_betting: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_pool_betting_licence_yield: [249750, 874125, 2997000, 10489500, 36713250, 129870000, 454545000, 1598400000, 1600000001]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__annual_fee_remote_pool_betting: [1250, 1547, 2373, 5400, 16065, 56278, 196706, 693562, 918551]
+
+- name: gambling_commission.annual_fee_remote_pool_betting, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_pool_betting: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_pool_betting_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_pool_betting: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_remote_pool_betting, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_remote_pool_betting: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_pool_betting_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_pool_betting: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_remote_pool_betting_extra, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_pool_betting_extra: [3]
+  output:
+    # 3 x 224,989 = 674,967. SI 2026/828.
+    firm_fee__gambling_commission__annual_fee_remote_pool_betting_extra: [674967]
+
+- name: gambling_commission.annual_fee_remote_pool_betting_extra, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_pool_betting_extra: [3]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_pool_betting_extra: [0]
+
+- name: gambling_commission.annual_fee_remote_pool_betting_extra, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_remote_pool_betting_extra: [3]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_pool_betting_extra: [0]
+
+- name: gambling_commission.annual_fee_remote_betting_intermediary, one licence at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_betting_intermediary: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_betting_intermediary_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    # SI 2026/828, categories F1, F2, F3, G1, G2, H1, H2, I1, J1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__annual_fee_remote_betting_intermediary: [5562, 11897, 14919, 18225, 24806, 68784, 225225, 744937, 951056]
+
+- name: gambling_commission.annual_fee_remote_betting_intermediary, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_betting_intermediary: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_betting_intermediary_licence_yield: [249750, 874125, 2997000, 10489500, 36713250, 129870000, 454545000, 1598400000, 1600000001]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__annual_fee_remote_betting_intermediary: [5562, 11897, 14919, 18225, 24806, 68784, 225225, 744937, 951056]
+
+- name: gambling_commission.annual_fee_remote_betting_intermediary, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_betting_intermediary: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_betting_intermediary_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_betting_intermediary: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_remote_betting_intermediary, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_remote_betting_intermediary: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_betting_intermediary_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_betting_intermediary: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_remote_betting_intermediary_extra, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_betting_intermediary_extra: [3]
+  output:
+    # 3 x 206,119 = 618,357. SI 2026/828.
+    firm_fee__gambling_commission__annual_fee_remote_betting_intermediary_extra: [618357]
+
+- name: gambling_commission.annual_fee_remote_betting_intermediary_extra, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_betting_intermediary_extra: [3]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_betting_intermediary_extra: [0]
+
+- name: gambling_commission.annual_fee_remote_betting_intermediary_extra, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_remote_betting_intermediary_extra: [3]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_betting_intermediary_extra: [0]
+
+- name: gambling_commission.annual_fee_remote_trading_room, one licence at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_trading_room: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_trading_room_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    # SI 2026/828, categories F1, F2, F3, G1, G2, H1, H2, I1, J1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__annual_fee_remote_trading_room: [3158, 6782, 8495, 10388, 14140, 39207, 128250, 422362, 539849]
+
+- name: gambling_commission.annual_fee_remote_trading_room, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_trading_room: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_trading_room_licence_yield: [249750, 874125, 2997000, 10489500, 36713250, 129870000, 454545000, 1598400000, 1600000001]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__annual_fee_remote_trading_room: [3158, 6782, 8495, 10388, 14140, 39207, 128250, 422362, 539849]
+
+- name: gambling_commission.annual_fee_remote_trading_room, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_trading_room: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_trading_room_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_trading_room: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_remote_trading_room, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_remote_trading_room: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_trading_room_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_trading_room: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_remote_trading_room_extra, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_trading_room_extra: [3]
+  output:
+    # 3 x 117,488 = 352,464. SI 2026/828.
+    firm_fee__gambling_commission__annual_fee_remote_trading_room_extra: [352464]
+
+- name: gambling_commission.annual_fee_remote_trading_room_extra, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_trading_room_extra: [3]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_trading_room_extra: [0]
+
+- name: gambling_commission.annual_fee_remote_trading_room_extra, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_remote_trading_room_extra: [3]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_trading_room_extra: [0]
+
+- name: gambling_commission.annual_fee_remote_machine_technical_full, one licence at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_machine_technical_full: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_machine_technical_full_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    # SI 2026/828, categories F1, F2, F3, G1, G2, H1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__annual_fee_remote_machine_technical_full: [1509, 4263, 13163, 40871, 120894, 243329]
+
+- name: gambling_commission.annual_fee_remote_machine_technical_full, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_machine_technical_full: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_machine_technical_full_licence_sales: [874125, 2997000, 10489500, 36713250, 129870000, 130000001]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__annual_fee_remote_machine_technical_full: [1509, 4263, 13163, 40871, 120894, 243329]
+
+- name: gambling_commission.annual_fee_remote_machine_technical_full, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_machine_technical_full: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_machine_technical_full_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_machine_technical_full: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_remote_machine_technical_full, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_remote_machine_technical_full: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_machine_technical_full_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_machine_technical_full: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_remote_machine_technical_supplier, one licence at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_machine_technical_supplier: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_machine_technical_supplier_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    # SI 2026/828, categories F1, F2, F3, G1, G2, H1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__annual_fee_remote_machine_technical_supplier: [1334, 3685, 11216, 34586, 90265, 180530]
+
+- name: gambling_commission.annual_fee_remote_machine_technical_supplier, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_machine_technical_supplier: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_machine_technical_supplier_licence_sales: [874125, 2997000, 10489500, 36713250, 129870000, 130000001]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__annual_fee_remote_machine_technical_supplier: [1334, 3685, 11216, 34586, 90265, 180530]
+
+- name: gambling_commission.annual_fee_remote_machine_technical_supplier, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_machine_technical_supplier: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_machine_technical_supplier_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_machine_technical_supplier: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_remote_machine_technical_supplier, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_remote_machine_technical_supplier: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_machine_technical_supplier_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_machine_technical_supplier: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_remote_machine_technical_software, one licence at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_machine_technical_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_machine_technical_software_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    # SI 2026/828, categories F1, F2, F3, G1, G2, H1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__annual_fee_remote_machine_technical_software: [744, 1647, 4388, 11104, 29181, 59540]
+
+- name: gambling_commission.annual_fee_remote_machine_technical_software, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_machine_technical_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_machine_technical_software_licence_sales: [874125, 2997000, 10489500, 36713250, 129870000, 130000001]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__annual_fee_remote_machine_technical_software: [744, 1647, 4388, 11104, 29181, 59540]
+
+- name: gambling_commission.annual_fee_remote_machine_technical_software, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_machine_technical_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_machine_technical_software_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_machine_technical_software: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_remote_machine_technical_software, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_remote_machine_technical_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_machine_technical_software_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_machine_technical_software: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_remote_gambling_software, one licence at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_gambling_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_gambling_software_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    # SI 2026/828, categories F1, F2, F3, G1, G2, H1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__annual_fee_remote_gambling_software: [7394, 13756, 22950, 42525, 97549, 191880]
+
+- name: gambling_commission.annual_fee_remote_gambling_software, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_gambling_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_gambling_software_licence_sales: [874125, 2997000, 10489500, 36713250, 129870000, 130000001]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__annual_fee_remote_gambling_software: [7394, 13756, 22950, 42525, 97549, 191880]
+
+- name: gambling_commission.annual_fee_remote_gambling_software, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_gambling_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_gambling_software_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_gambling_software: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_remote_gambling_software, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_remote_gambling_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_gambling_software_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_gambling_software: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_remote_external_lottery_manager, one licence at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_external_lottery_manager: [1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_external_lottery_manager_licence_proceeds: [275000, 550000, 2500000, 5500000, 10000000, 17500000, 35000000]
+  output:
+    # SI 2026/828, categories F1, G1, H1, I1, J1, K1, L1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__annual_fee_remote_external_lottery_manager: [9725, 27403, 35035, 53196, 70284, 84063, 98563]
+
+- name: gambling_commission.annual_fee_remote_external_lottery_manager, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_external_lottery_manager: [1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_external_lottery_manager_licence_proceeds: [549450, 2497500, 5494500, 9990000, 17482500, 34965000, 35000001]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__annual_fee_remote_external_lottery_manager: [9725, 27403, 35035, 53196, 70284, 84063, 98563]
+
+- name: gambling_commission.annual_fee_remote_external_lottery_manager, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_external_lottery_manager: [1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_external_lottery_manager_licence_proceeds: [275000, 550000, 2500000, 5500000, 10000000, 17500000, 35000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_external_lottery_manager: [0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_remote_external_lottery_manager, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_remote_external_lottery_manager: [1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_external_lottery_manager_licence_proceeds: [275000, 550000, 2500000, 5500000, 10000000, 17500000, 35000000]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_external_lottery_manager: [0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.annual_fee_remote_betting_limited, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_betting_limited: [1]
+  output:
+    # 1 x 2,832 = 2,832. SI 2026/828 regulation 11(b).
+    firm_fee__gambling_commission__annual_fee_remote_betting_limited: [2832]
+
+- name: gambling_commission.annual_fee_remote_betting_limited, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_remote_betting_limited: [1]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_betting_limited: [0]
+
+- name: gambling_commission.annual_fee_remote_betting_limited, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_remote_betting_limited: [1]
+  output:
+    firm_fee__gambling_commission__annual_fee_remote_betting_limited: [0]
+
+- name: gambling_commission.application_fee_remote_betting_limited, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_betting_limited: [1]
+  output:
+    # 1 x 1,068 = 1,068. SI 2026/828 regulation 11(a).
+    firm_fee__gambling_commission__application_fee_remote_betting_limited: [1068]
+
+- name: gambling_commission.application_fee_remote_betting_limited, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_betting_limited: [1]
+  output:
+    firm_fee__gambling_commission__application_fee_remote_betting_limited: [0]
+
+- name: gambling_commission.application_fee_remote_betting_limited, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_remote_betting_limited: [1]
+  output:
+    firm_fee__gambling_commission__application_fee_remote_betting_limited: [0]
+
+- name: gambling_commission.annual_fee_supplementary, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_supplementary: [2]
+  output:
+    # 2 x 469 = 938. SI 2026/828 regulations 7(c) and 12(c).
+    firm_fee__gambling_commission__annual_fee_supplementary: [938]
+
+- name: gambling_commission.annual_fee_supplementary, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__annual_fee_supplementary: [2]
+  output:
+    firm_fee__gambling_commission__annual_fee_supplementary: [0]
+
+- name: gambling_commission.annual_fee_supplementary, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__annual_fee_supplementary: [2]
+  output:
+    firm_fee__gambling_commission__annual_fee_supplementary: [0]
+
+- name: gambling_commission.application_fee_supplementary, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__application_fee_supplementary: [2]
+  output:
+    # 2 x 206 = 412. SI 2026/828 regulations 7(a) and 12(a).
+    firm_fee__gambling_commission__application_fee_supplementary: [412]
+
+- name: gambling_commission.application_fee_supplementary, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__application_fee_supplementary: [2]
+  output:
+    firm_fee__gambling_commission__application_fee_supplementary: [0]
+
+- name: gambling_commission.application_fee_supplementary, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_supplementary: [2]
+  output:
+    firm_fee__gambling_commission__application_fee_supplementary: [0]
+
+- name: gambling_commission.licence_variation_details, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__licence_variation_details: [3]
+  output:
+    # 3 x 50 = 150. SI 2026/828 regulation 18(a).
+    firm_fee__gambling_commission__licence_variation_details: [150]
+
+- name: gambling_commission.licence_variation_details, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__licence_variation_details: [3]
+  output:
+    firm_fee__gambling_commission__licence_variation_details: [0]
+
+- name: gambling_commission.licence_variation_details, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__licence_variation_details: [3]
+  output:
+    firm_fee__gambling_commission__licence_variation_details: [0]
+
+- name: gambling_commission.single_machine_permit, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__single_machine_permit: [3]
+  output:
+    # 3 x 50 = 150. SI 2026/828 regulation 20.
+    firm_fee__gambling_commission__single_machine_permit: [150]
+
+- name: gambling_commission.single_machine_permit, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__gambling_commission__single_machine_permit: [3]
+  output:
+    firm_fee__gambling_commission__single_machine_permit: [0]
+
+- name: gambling_commission.single_machine_permit, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__single_machine_permit: [3]
+  output:
+    firm_fee__gambling_commission__single_machine_permit: [0]
+
+- name: gambling_commission.application_fee_casino, one application at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_casino: [1, 1, 1, 1, 1, 1]
+    firm_gc_casino_licence_yield: [1500000, 3000000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    # SI 2026/828, categories A1, A2, A3, B1, B2, B3. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__application_fee_casino: [7212, 21635, 64904, 97356, 146034, 197145]
+
+- name: gambling_commission.application_fee_casino, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_casino: [1, 1, 1, 1, 1, 1]
+    firm_gc_casino_licence_yield: [2997000, 36713250, 129870000, 454545000, 1598400000, 3200000000]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__application_fee_casino: [7212, 21635, 64904, 97356, 146034, 197145]
+
+- name: gambling_commission.application_fee_casino, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_casino: [1, 1, 1, 1, 1, 1]
+    firm_gc_casino_licence_yield: [1500000, 3000000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__application_fee_casino: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_casino, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_casino: [1, 1, 1, 1, 1, 1]
+    firm_gc_casino_licence_yield: [1500000, 3000000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__application_fee_casino: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_bingo, one application at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_bingo: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_bingo_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    # SI 2026/828, categories A1, A2, A3, B1, B2, B3, C1, D1, E1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__application_fee_bingo: [1392, 1802, 2335, 3125, 4183, 5599, 7494, 9027, 12187]
+
+- name: gambling_commission.application_fee_bingo, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_bingo: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_bingo_licence_yield: [249750, 874125, 2997000, 10489500, 36713250, 129870000, 454545000, 654345000, 1310000000]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__application_fee_bingo: [1392, 1802, 2335, 3125, 4183, 5599, 7494, 9027, 12187]
+
+- name: gambling_commission.application_fee_bingo, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_bingo: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_bingo_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    firm_fee__gambling_commission__application_fee_bingo: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_bingo, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_bingo: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_bingo_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    firm_fee__gambling_commission__application_fee_bingo: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_betting_limited, one application at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_betting_limited: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_limited_licence_yield: [50000, 100000, 200000, 300000, 400000, 500000, 600000, 700000, 800000, 900000, 1000000, 1100000, 1200000, 1300000]
+  output:
+    # SI 2026/828, categories A1, A2, A3, B1, B2, B3, C1, D1, E1, E2, E3, E4, E5, E6. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__application_fee_betting_limited: [315, 444, 574, 704, 833, 963, 1093, 1222, 1352, 1482, 1611, 1741, 1870, 2000]
+
+- name: gambling_commission.application_fee_betting_limited, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_betting_limited: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_limited_licence_yield: [99900, 199800, 299700, 399600, 499500, 599400, 699300, 799200, 899100, 999000, 1098900, 1198800, 1298700, 2600000]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__application_fee_betting_limited: [315, 444, 574, 704, 833, 963, 1093, 1222, 1352, 1482, 1611, 1741, 1870, 2000]
+
+- name: gambling_commission.application_fee_betting_limited, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_betting_limited: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_limited_licence_yield: [50000, 100000, 200000, 300000, 400000, 500000, 600000, 700000, 800000, 900000, 1000000, 1100000, 1200000, 1300000]
+  output:
+    firm_fee__gambling_commission__application_fee_betting_limited: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_betting_limited, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_betting_limited: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_limited_licence_yield: [50000, 100000, 200000, 300000, 400000, 500000, 600000, 700000, 800000, 900000, 1000000, 1100000, 1200000, 1300000]
+  output:
+    firm_fee__gambling_commission__application_fee_betting_limited: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_betting_standard, one application at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_betting_standard: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_standard_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000, 855000000, 1055000000, 1255000000, 1455000000, 1655000000]
+  output:
+    # SI 2026/828, categories A1, A2, A3, B1, B2, B3, C1, D1, E1, E2, E3, E4, E5, E6. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__application_fee_betting_standard: [2178, 3162, 4590, 6885, 10328, 15492, 23238, 31372, 37871, 45716, 55187, 64658, 74128, 100073]
+
+- name: gambling_commission.application_fee_betting_standard, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_betting_standard: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_standard_licence_yield: [249750, 874125, 2997000, 10489500, 36713250, 129870000, 454545000, 654345000, 854145000, 1053945000, 1253745000, 1453545000, 1653345000, 3310000000]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__application_fee_betting_standard: [2178, 3162, 4590, 6885, 10328, 15492, 23238, 31372, 37871, 45716, 55187, 64658, 74128, 100073]
+
+- name: gambling_commission.application_fee_betting_standard, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_betting_standard: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_standard_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000, 855000000, 1055000000, 1255000000, 1455000000, 1655000000]
+  output:
+    firm_fee__gambling_commission__application_fee_betting_standard: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_betting_standard, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_betting_standard: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_standard_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000, 855000000, 1055000000, 1255000000, 1455000000, 1655000000]
+  output:
+    firm_fee__gambling_commission__application_fee_betting_standard: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_betting_standard_no_machines, one application at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_betting_standard_no_machines: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_standard_no_machines_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    # SI 2026/828, categories A1, A2, A3, B1, B2, B3, C1, D1, E1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__application_fee_betting_standard_no_machines: [1351, 1764, 2303, 3108, 4193, 5657, 7631, 9266, 12510]
+
+- name: gambling_commission.application_fee_betting_standard_no_machines, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_betting_standard_no_machines: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_standard_no_machines_licence_yield: [249750, 874125, 2997000, 10489500, 36713250, 129870000, 454545000, 654345000, 1310000000]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__application_fee_betting_standard_no_machines: [1351, 1764, 2303, 3108, 4193, 5657, 7631, 9266, 12510]
+
+- name: gambling_commission.application_fee_betting_standard_no_machines, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_betting_standard_no_machines: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_standard_no_machines_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    firm_fee__gambling_commission__application_fee_betting_standard_no_machines: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_betting_standard_no_machines, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_betting_standard_no_machines: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_standard_no_machines_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    firm_fee__gambling_commission__application_fee_betting_standard_no_machines: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_pool_betting, one application at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_pool_betting: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_pool_betting_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    # SI 2026/828, categories A1, A2, A3, B1, B2, B3, C1, D1, E1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__application_fee_pool_betting: [1457, 1762, 2129, 2660, 3323, 4151, 5185, 5829, 7869]
+
+- name: gambling_commission.application_fee_pool_betting, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_pool_betting: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_pool_betting_licence_yield: [249750, 874125, 2997000, 10489500, 36713250, 129870000, 454545000, 654345000, 1310000000]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__application_fee_pool_betting: [1457, 1762, 2129, 2660, 3323, 4151, 5185, 5829, 7869]
+
+- name: gambling_commission.application_fee_pool_betting, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_pool_betting: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_pool_betting_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    firm_fee__gambling_commission__application_fee_pool_betting: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_pool_betting, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_pool_betting: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_pool_betting_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    firm_fee__gambling_commission__application_fee_pool_betting: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_betting_intermediary, one application at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_betting_intermediary: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_intermediary_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    # SI 2026/828, categories A1, A2, A3, B1, B2, B3, C1, D1, E1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__application_fee_betting_intermediary: [2592, 3246, 4066, 5262, 6811, 8815, 11409, 13290, 17941]
+
+- name: gambling_commission.application_fee_betting_intermediary, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_betting_intermediary: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_intermediary_licence_yield: [249750, 874125, 2997000, 10489500, 36713250, 129870000, 454545000, 654345000, 1310000000]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__application_fee_betting_intermediary: [2592, 3246, 4066, 5262, 6811, 8815, 11409, 13290, 17941]
+
+- name: gambling_commission.application_fee_betting_intermediary, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_betting_intermediary: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_intermediary_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    firm_fee__gambling_commission__application_fee_betting_intermediary: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_betting_intermediary, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_betting_intermediary: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_betting_intermediary_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    firm_fee__gambling_commission__application_fee_betting_intermediary: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_adult_gaming_centre, one application at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_adult_gaming_centre: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_adult_gaming_centre_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    # SI 2026/828, categories A1, A2, A3, B1, B2, B3, C1, D1, E1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__application_fee_adult_gaming_centre: [1465, 1897, 2458, 3290, 4403, 5893, 7888, 9502, 12828]
+
+- name: gambling_commission.application_fee_adult_gaming_centre, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_adult_gaming_centre: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_adult_gaming_centre_licence_yield: [249750, 874125, 2997000, 10489500, 36713250, 129870000, 454545000, 654345000, 1310000000]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__application_fee_adult_gaming_centre: [1465, 1897, 2458, 3290, 4403, 5893, 7888, 9502, 12828]
+
+- name: gambling_commission.application_fee_adult_gaming_centre, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_adult_gaming_centre: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_adult_gaming_centre_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    firm_fee__gambling_commission__application_fee_adult_gaming_centre: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_adult_gaming_centre, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_adult_gaming_centre: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_adult_gaming_centre_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    firm_fee__gambling_commission__application_fee_adult_gaming_centre: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_family_entertainment_centre, one application at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_family_entertainment_centre: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_family_entertainment_centre_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    # SI 2026/828, categories A1, A2, A3, B1, B2, B3, C1, D1, E1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__application_fee_family_entertainment_centre: [1392, 1616, 1876, 2252, 2702, 3242, 3890, 4201, 5672]
+
+- name: gambling_commission.application_fee_family_entertainment_centre, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_family_entertainment_centre: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_family_entertainment_centre_licence_yield: [249750, 874125, 2997000, 10489500, 36713250, 129870000, 454545000, 654345000, 1310000000]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__application_fee_family_entertainment_centre: [1392, 1616, 1876, 2252, 2702, 3242, 3890, 4201, 5672]
+
+- name: gambling_commission.application_fee_family_entertainment_centre, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_family_entertainment_centre: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_family_entertainment_centre_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    firm_fee__gambling_commission__application_fee_family_entertainment_centre: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_family_entertainment_centre, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_family_entertainment_centre: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_family_entertainment_centre_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 655000000]
+  output:
+    firm_fee__gambling_commission__application_fee_family_entertainment_centre: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_machine_technical_full, one application at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_machine_technical_full: [1, 1, 1, 1, 1, 1]
+    firm_gc_machine_technical_full_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    # SI 2026/828, categories A1, A2, A3, B1, B2, B3. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__application_fee_machine_technical_full: [1557, 4450, 13729, 39445, 59168, 79877]
+
+- name: gambling_commission.application_fee_machine_technical_full, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_machine_technical_full: [1, 1, 1, 1, 1, 1]
+    firm_gc_machine_technical_full_licence_sales: [874125, 2997000, 10489500, 36713250, 129870000, 260000000]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__application_fee_machine_technical_full: [1557, 4450, 13729, 39445, 59168, 79877]
+
+- name: gambling_commission.application_fee_machine_technical_full, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_machine_technical_full: [1, 1, 1, 1, 1, 1]
+    firm_gc_machine_technical_full_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__application_fee_machine_technical_full: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_machine_technical_full, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_machine_technical_full: [1, 1, 1, 1, 1, 1]
+    firm_gc_machine_technical_full_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__application_fee_machine_technical_full: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_machine_technical_supplier, one application at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_machine_technical_supplier: [1, 1, 1, 1, 1, 1]
+    firm_gc_machine_technical_supplier_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    # SI 2026/828, categories A1, A2, A3, B1, B2, B3. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__application_fee_machine_technical_supplier: [1402, 4005, 12357, 35501, 53251, 71889]
+
+- name: gambling_commission.application_fee_machine_technical_supplier, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_machine_technical_supplier: [1, 1, 1, 1, 1, 1]
+    firm_gc_machine_technical_supplier_licence_sales: [874125, 2997000, 10489500, 36713250, 129870000, 260000000]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__application_fee_machine_technical_supplier: [1402, 4005, 12357, 35501, 53251, 71889]
+
+- name: gambling_commission.application_fee_machine_technical_supplier, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_machine_technical_supplier: [1, 1, 1, 1, 1, 1]
+    firm_gc_machine_technical_supplier_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__application_fee_machine_technical_supplier: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_machine_technical_supplier, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_machine_technical_supplier: [1, 1, 1, 1, 1, 1]
+    firm_gc_machine_technical_supplier_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__application_fee_machine_technical_supplier: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_machine_technical_software, one application at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_machine_technical_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_machine_technical_software_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    # SI 2026/828, categories A1, A2, A3, B1, B2, B3. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__application_fee_machine_technical_software: [701, 2002, 6178, 17750, 26626, 35945]
+
+- name: gambling_commission.application_fee_machine_technical_software, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_machine_technical_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_machine_technical_software_licence_sales: [874125, 2997000, 10489500, 36713250, 129870000, 260000000]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__application_fee_machine_technical_software: [701, 2002, 6178, 17750, 26626, 35945]
+
+- name: gambling_commission.application_fee_machine_technical_software, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_machine_technical_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_machine_technical_software_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__application_fee_machine_technical_software: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_machine_technical_software, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_machine_technical_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_machine_technical_software_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__application_fee_machine_technical_software: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_gambling_software, one application at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_gambling_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_gambling_software_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    # SI 2026/828, categories A1, A2, A3, B1, B2, B3. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__application_fee_gambling_software: [1265, 2910, 8189, 21250, 31875, 43031]
+
+- name: gambling_commission.application_fee_gambling_software, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_gambling_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_gambling_software_licence_sales: [874125, 2997000, 10489500, 36713250, 129870000, 260000000]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__application_fee_gambling_software: [1265, 2910, 8189, 21250, 31875, 43031]
+
+- name: gambling_commission.application_fee_gambling_software, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_gambling_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_gambling_software_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__application_fee_gambling_software: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_gambling_software, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_gambling_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_gambling_software_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__application_fee_gambling_software: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_external_lottery_manager, one application at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_external_lottery_manager: [1, 1, 1, 1, 1, 1, 1]
+    firm_gc_external_lottery_manager_licence_proceeds: [275000, 550000, 2500000, 5500000, 10000000, 17500000, 35000000]
+  output:
+    # SI 2026/828, categories A1, B1, C1, D1, E1, E2, E3. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__application_fee_external_lottery_manager: [1758, 2928, 3380, 4100, 4548, 8683, 16650]
+
+- name: gambling_commission.application_fee_external_lottery_manager, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_external_lottery_manager: [1, 1, 1, 1, 1, 1, 1]
+    firm_gc_external_lottery_manager_licence_proceeds: [549450, 2497500, 5494500, 9990000, 17482500, 34965000, 70000000]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__application_fee_external_lottery_manager: [1758, 2928, 3380, 4100, 4548, 8683, 16650]
+
+- name: gambling_commission.application_fee_external_lottery_manager, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_external_lottery_manager: [1, 1, 1, 1, 1, 1, 1]
+    firm_gc_external_lottery_manager_licence_proceeds: [275000, 550000, 2500000, 5500000, 10000000, 17500000, 35000000]
+  output:
+    firm_fee__gambling_commission__application_fee_external_lottery_manager: [0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_external_lottery_manager, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_external_lottery_manager: [1, 1, 1, 1, 1, 1, 1]
+    firm_gc_external_lottery_manager_licence_proceeds: [275000, 550000, 2500000, 5500000, 10000000, 17500000, 35000000]
+  output:
+    firm_fee__gambling_commission__application_fee_external_lottery_manager: [0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_society_lottery, one application at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_society_lottery: [1, 1, 1, 1, 1, 1]
+    firm_gc_society_lottery_licence_proceeds: [50000, 100000, 500000, 10000000, 20000000, 30000000]
+  output:
+    # SI 2026/828, categories A1, B1, C1, D1, E1, E2. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__application_fee_society_lottery: [235, 352, 469, 1340, 2233, 3572]
+
+- name: gambling_commission.application_fee_society_lottery, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_society_lottery: [1, 1, 1, 1, 1, 1]
+    firm_gc_society_lottery_licence_proceeds: [99900, 499500, 9990000, 19980000, 29970000, 60000000]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__application_fee_society_lottery: [235, 352, 469, 1340, 2233, 3572]
+
+- name: gambling_commission.application_fee_society_lottery, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_society_lottery: [1, 1, 1, 1, 1, 1]
+    firm_gc_society_lottery_licence_proceeds: [50000, 100000, 500000, 10000000, 20000000, 30000000]
+  output:
+    firm_fee__gambling_commission__application_fee_society_lottery: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_society_lottery, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_society_lottery: [1, 1, 1, 1, 1, 1]
+    firm_gc_society_lottery_licence_proceeds: [50000, 100000, 500000, 10000000, 20000000, 30000000]
+  output:
+    firm_fee__gambling_commission__application_fee_society_lottery: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_remote_casino_bingo_virtual_betting, one application at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_casino_bingo_virtual_betting: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_casino_bingo_licence_ggy: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    # SI 2026/828, categories F1, F2, F3, G1, G2, H1, H2, I1, J1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__application_fee_remote_casino_bingo_virtual_betting: [8185, 14483, 25628, 40475, 55060, 74902, 101895, 122274, 165069]
+
+- name: gambling_commission.application_fee_remote_casino_bingo_virtual_betting, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_casino_bingo_virtual_betting: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_casino_bingo_licence_ggy: [249750, 874125, 2997000, 10489500, 36713250, 129870000, 454545000, 1598400000, 3200000000]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__application_fee_remote_casino_bingo_virtual_betting: [8185, 14483, 25628, 40475, 55060, 74902, 101895, 122274, 165069]
+
+- name: gambling_commission.application_fee_remote_casino_bingo_virtual_betting, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_casino_bingo_virtual_betting: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_casino_bingo_licence_ggy: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__application_fee_remote_casino_bingo_virtual_betting: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_remote_casino_bingo_virtual_betting, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_remote_casino_bingo_virtual_betting: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_casino_bingo_licence_ggy: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__application_fee_remote_casino_bingo_virtual_betting: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_remote_game_host, one application at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_game_host: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_game_host_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    # SI 2026/828, categories F1, F2, F3, G1, G2, H1, H2, I1, J1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__application_fee_remote_game_host: [6711, 11876, 21015, 33189, 45149, 61420, 83554, 100264, 135357]
+
+- name: gambling_commission.application_fee_remote_game_host, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_game_host: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_game_host_licence_yield: [249750, 874125, 2997000, 10489500, 36713250, 129870000, 454545000, 1598400000, 3200000000]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__application_fee_remote_game_host: [6711, 11876, 21015, 33189, 45149, 61420, 83554, 100264, 135357]
+
+- name: gambling_commission.application_fee_remote_game_host, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_game_host: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_game_host_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__application_fee_remote_game_host: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_remote_game_host, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_remote_game_host: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_game_host_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__application_fee_remote_game_host: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_remote_betting_real_events, one application at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_betting_real_events: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_betting_real_events_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    # SI 2026/828, categories F1, F2, F3, G1, G2, H1, H2, I1, J1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__application_fee_remote_betting_real_events: [6535, 12649, 24482, 38368, 45536, 54043, 64138, 67147, 90648]
+
+- name: gambling_commission.application_fee_remote_betting_real_events, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_betting_real_events: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_betting_real_events_licence_yield: [249750, 874125, 2997000, 10489500, 36713250, 129870000, 454545000, 1598400000, 3200000000]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__application_fee_remote_betting_real_events: [6535, 12649, 24482, 38368, 45536, 54043, 64138, 67147, 90648]
+
+- name: gambling_commission.application_fee_remote_betting_real_events, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_betting_real_events: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_betting_real_events_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__application_fee_remote_betting_real_events: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_remote_betting_real_events, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_remote_betting_real_events: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_betting_real_events_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__application_fee_remote_betting_real_events: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_remote_betting_host_real_events, one application at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_betting_host_real_events: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_betting_host_real_events_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    # SI 2026/828, categories F1, F2, F3, G1, G2, H1, H2, I1, J1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__application_fee_remote_betting_host_real_events: [4901, 9487, 18361, 28776, 34152, 40532, 48104, 50360, 67986]
+
+- name: gambling_commission.application_fee_remote_betting_host_real_events, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_betting_host_real_events: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_betting_host_real_events_licence_yield: [249750, 874125, 2997000, 10489500, 36713250, 129870000, 454545000, 1598400000, 3200000000]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__application_fee_remote_betting_host_real_events: [4901, 9487, 18361, 28776, 34152, 40532, 48104, 50360, 67986]
+
+- name: gambling_commission.application_fee_remote_betting_host_real_events, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_betting_host_real_events: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_betting_host_real_events_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__application_fee_remote_betting_host_real_events: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_remote_betting_host_real_events, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_remote_betting_host_real_events: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_betting_host_real_events_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__application_fee_remote_betting_host_real_events: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_remote_pool_betting, one application at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_pool_betting: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_pool_betting_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    # SI 2026/828, categories F1, F2, F3, G1, G2, H1, H2, I1, J1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__application_fee_remote_pool_betting: [1462, 1782, 2173, 3400, 7696, 17419, 24386, 36580, 49383]
+
+- name: gambling_commission.application_fee_remote_pool_betting, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_pool_betting: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_pool_betting_licence_yield: [249750, 874125, 2997000, 10489500, 36713250, 129870000, 454545000, 1598400000, 3200000000]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__application_fee_remote_pool_betting: [1462, 1782, 2173, 3400, 7696, 17419, 24386, 36580, 49383]
+
+- name: gambling_commission.application_fee_remote_pool_betting, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_pool_betting: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_pool_betting_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__application_fee_remote_pool_betting: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_remote_pool_betting, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_remote_pool_betting: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_pool_betting_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__application_fee_remote_pool_betting: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_remote_betting_intermediary, one application at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_betting_intermediary: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_betting_intermediary_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    # SI 2026/828, categories F1, F2, F3, G1, G2, H1, H2, I1, J1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__application_fee_remote_betting_intermediary: [6479, 13914, 29880, 37425, 42375, 47980, 54325, 65904, 88970]
+
+- name: gambling_commission.application_fee_remote_betting_intermediary, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_betting_intermediary: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_betting_intermediary_licence_yield: [249750, 874125, 2997000, 10489500, 36713250, 129870000, 454545000, 1598400000, 3200000000]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__application_fee_remote_betting_intermediary: [6479, 13914, 29880, 37425, 42375, 47980, 54325, 65904, 88970]
+
+- name: gambling_commission.application_fee_remote_betting_intermediary, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_betting_intermediary: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_betting_intermediary_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__application_fee_remote_betting_intermediary: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_remote_betting_intermediary, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_remote_betting_intermediary: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_betting_intermediary_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__application_fee_remote_betting_intermediary: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_remote_trading_room, one application at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_trading_room: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_trading_room_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    # SI 2026/828, categories F1, F2, F3, G1, G2, H1, H2, I1, J1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__application_fee_remote_trading_room: [3693, 7931, 17032, 21332, 24154, 27348, 30965, 37565, 50713]
+
+- name: gambling_commission.application_fee_remote_trading_room, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_trading_room: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_trading_room_licence_yield: [249750, 874125, 2997000, 10489500, 36713250, 129870000, 454545000, 1598400000, 3200000000]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__application_fee_remote_trading_room: [3693, 7931, 17032, 21332, 24154, 27348, 30965, 37565, 50713]
+
+- name: gambling_commission.application_fee_remote_trading_room, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_trading_room: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_trading_room_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__application_fee_remote_trading_room: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_remote_trading_room, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_remote_trading_room: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_trading_room_licence_yield: [125000, 250000, 875000, 3000000, 10500000, 36750000, 130000000, 455000000, 1600000000]
+  output:
+    firm_fee__gambling_commission__application_fee_remote_trading_room: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_remote_machine_technical_full, one application at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_machine_technical_full: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_machine_technical_full_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    # SI 2026/828, categories F1, F2, F3, G1, G2, H1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__application_fee_remote_machine_technical_full: [1731, 4944, 14126, 40585, 60877, 82185]
+
+- name: gambling_commission.application_fee_remote_machine_technical_full, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_machine_technical_full: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_machine_technical_full_licence_sales: [874125, 2997000, 10489500, 36713250, 129870000, 260000000]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__application_fee_remote_machine_technical_full: [1731, 4944, 14126, 40585, 60877, 82185]
+
+- name: gambling_commission.application_fee_remote_machine_technical_full, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_machine_technical_full: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_machine_technical_full_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__application_fee_remote_machine_technical_full: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_remote_machine_technical_full, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_remote_machine_technical_full: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_machine_technical_full_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__application_fee_remote_machine_technical_full: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_remote_machine_technical_supplier, one application at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_machine_technical_supplier: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_machine_technical_supplier_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    # SI 2026/828, categories F1, F2, F3, G1, G2, H1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__application_fee_remote_machine_technical_supplier: [1557, 4450, 12713, 36526, 54790, 73966]
+
+- name: gambling_commission.application_fee_remote_machine_technical_supplier, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_machine_technical_supplier: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_machine_technical_supplier_licence_sales: [874125, 2997000, 10489500, 36713250, 129870000, 260000000]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__application_fee_remote_machine_technical_supplier: [1557, 4450, 12713, 36526, 54790, 73966]
+
+- name: gambling_commission.application_fee_remote_machine_technical_supplier, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_machine_technical_supplier: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_machine_technical_supplier_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__application_fee_remote_machine_technical_supplier: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_remote_machine_technical_supplier, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_remote_machine_technical_supplier: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_machine_technical_supplier_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__application_fee_remote_machine_technical_supplier: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_remote_machine_technical_software, one application at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_machine_technical_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_machine_technical_software_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    # SI 2026/828, categories F1, F2, F3, G1, G2, H1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__application_fee_remote_machine_technical_software: [779, 2225, 6357, 18263, 27395, 36983]
+
+- name: gambling_commission.application_fee_remote_machine_technical_software, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_machine_technical_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_machine_technical_software_licence_sales: [874125, 2997000, 10489500, 36713250, 129870000, 260000000]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__application_fee_remote_machine_technical_software: [779, 2225, 6357, 18263, 27395, 36983]
+
+- name: gambling_commission.application_fee_remote_machine_technical_software, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_machine_technical_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_machine_technical_software_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__application_fee_remote_machine_technical_software: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_remote_machine_technical_software, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_remote_machine_technical_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_machine_technical_software_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__application_fee_remote_machine_technical_software: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_remote_gambling_software, one application at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_gambling_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_gambling_software_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    # SI 2026/828, categories F1, F2, F3, G1, G2, H1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__application_fee_remote_gambling_software: [7212, 13307, 24555, 44198, 66297, 99446]
+
+- name: gambling_commission.application_fee_remote_gambling_software, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_gambling_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_gambling_software_licence_sales: [874125, 2997000, 10489500, 36713250, 129870000, 260000000]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__application_fee_remote_gambling_software: [7212, 13307, 24555, 44198, 66297, 99446]
+
+- name: gambling_commission.application_fee_remote_gambling_software, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_gambling_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_gambling_software_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__application_fee_remote_gambling_software: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_remote_gambling_software, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_remote_gambling_software: [1, 1, 1, 1, 1, 1]
+    firm_gc_remote_gambling_software_licence_sales: [437500, 875000, 3000000, 10500000, 36750000, 130000000]
+  output:
+    firm_fee__gambling_commission__application_fee_remote_gambling_software: [0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_remote_external_lottery_manager, one application at the start of each band in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_external_lottery_manager: [1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_external_lottery_manager_licence_proceeds: [275000, 550000, 2500000, 5500000, 10000000, 17500000, 35000000]
+  output:
+    # SI 2026/828, categories F1, G1, H1, I1, J1, K1, L1. A yield, sales or proceeds figure equal to a band edge falls in the higher band.
+    firm_fee__gambling_commission__application_fee_remote_external_lottery_manager: [1758, 2928, 3383, 4100, 4434, 8683, 16538]
+
+- name: gambling_commission.application_fee_remote_external_lottery_manager, just below each band edge in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_external_lottery_manager: [1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_external_lottery_manager_licence_proceeds: [549450, 2497500, 5494500, 9990000, 17482500, 34965000, 70000000]
+  output:
+    # 0.1% below the next edge stays in the band; the last value is above the last edge.
+    firm_fee__gambling_commission__application_fee_remote_external_lottery_manager: [1758, 2928, 3383, 4100, 4434, 8683, 16538]
+
+- name: gambling_commission.application_fee_remote_external_lottery_manager, nothing in 2026, before it starts on 2026-10-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_fee_units__gambling_commission__application_fee_remote_external_lottery_manager: [1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_external_lottery_manager_licence_proceeds: [275000, 550000, 2500000, 5500000, 10000000, 17500000, 35000000]
+  output:
+    firm_fee__gambling_commission__application_fee_remote_external_lottery_manager: [0, 0, 0, 0, 0, 0, 0]
+
+- name: gambling_commission.application_fee_remote_external_lottery_manager, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__gambling_commission__application_fee_remote_external_lottery_manager: [1, 1, 1, 1, 1, 1, 1]
+    firm_gc_remote_external_lottery_manager_licence_proceeds: [275000, 550000, 2500000, 5500000, 10000000, 17500000, 35000000]
+  output:
+    firm_fee__gambling_commission__application_fee_remote_external_lottery_manager: [0, 0, 0, 0, 0, 0, 0]

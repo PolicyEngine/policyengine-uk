@@ -1,7 +1,7 @@
-description: "Planning application fees and planning obligation payments firms make to Scottish planning authorities."
+description: "Planning application and local review fees and planning obligation payments firms make to Scottish planning authorities."
 metadata:
   label: "Planning authorities (Scotland)"
-# Planning fees from 1 April 2026 (SSI 2026/49), carried forward, not a forecast.
+# Planning fees from 1 April 2026 (SSI 2026/48 and 2026/49), carried forward, not a forecast.
 section_75_obligations:
   description: "Section 75 planning obligation payments (Scotland), supplied by the firm (firm_section_75_payments_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
   metadata:
@@ -794,3 +794,366 @@ listed_building_fixed_penalty_third_or_later_early:
     metadata:
       unit: currency-GBP
       label: "Listed building enforcement notice fixed penalty, third or later notice, paid within 15 days"
+local_review_dwellings_first_10:
+  description: "Planning local review fee (Scotland), each of the first 10 dwellings: £297 from 1 April 2026 (SSI 2025/126 regulation 3 and schedule Table 1, categories 1 and 20, as amended by SSI 2026/48). Each case's fee is capped (£74,210 for these categories), which the row does not apply. The planning authority may waive or reduce the fee under a published charter (regulation 4): enter only cases charged in full. The fee is refunded if the case is rejected as invalidly made. Sums before April 2026 are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Planning local review fee (Scotland), each of the first 10 dwellings"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish planning authorities"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Dwellings in local reviews of planning decisions in Scotland, first 10 in each"
+          unit: dwelling
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning local review fee (Scotland), each of the first 10 dwellings in force"
+  amount:
+    description: "Planning local review fee (Scotland), each of the first 10 dwellings."
+    values:
+      2026-04-01:
+        value: 297
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Fees for Local Reviews) (Scotland) Regulations 2025 regulation 3 and schedule, Table 1, categories 1 and 20, sums from 1 April 2026 (SSI 2026/48)"
+              href: https://www.legislation.gov.uk/ssi/2025/126
+    metadata:
+      unit: currency-GBP
+      label: "Planning local review fee (Scotland), each of the first 10 dwellings"
+local_review_dwellings_11_to_49:
+  description: "Planning local review fee (Scotland), each dwelling from the 11th to the 49th: £222 from 1 April 2026 (SSI 2025/126 regulation 3 and schedule Table 1, categories 1 and 20, as amended by SSI 2026/48). Each case's fee is capped (£74,210 for these categories), which the row does not apply. The planning authority may waive or reduce the fee under a published charter (regulation 4): enter only cases charged in full. The fee is refunded if the case is rejected as invalidly made. Sums before April 2026 are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Planning local review fee (Scotland), each dwelling from the 11th to the 49th"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish planning authorities"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Dwellings in local reviews of planning decisions in Scotland, 11th to 49th in each"
+          unit: dwelling
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning local review fee (Scotland), each dwelling from the 11th to the 49th in force"
+  amount:
+    description: "Planning local review fee (Scotland), each dwelling from the 11th to the 49th."
+    values:
+      2026-04-01:
+        value: 222
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Fees for Local Reviews) (Scotland) Regulations 2025 regulation 3 and schedule, Table 1, categories 1 and 20, sums from 1 April 2026 (SSI 2026/48)"
+              href: https://www.legislation.gov.uk/ssi/2025/126
+    metadata:
+      unit: currency-GBP
+      label: "Planning local review fee (Scotland), each dwelling from the 11th to the 49th"
+local_review_dwellings_over_49:
+  description: "Planning local review fee (Scotland), each dwelling above 49: £124 from 1 April 2026 (SSI 2025/126 regulation 3 and schedule Table 1, categories 1 and 20, as amended by SSI 2026/48). Each case's fee is capped (£74,210 for these categories), which the row does not apply. The planning authority may waive or reduce the fee under a published charter (regulation 4): enter only cases charged in full. The fee is refunded if the case is rejected as invalidly made. Sums before April 2026 are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Planning local review fee (Scotland), each dwelling above 49"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish planning authorities"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Dwellings in local reviews of planning decisions in Scotland, above the 49th in each"
+          unit: dwelling
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning local review fee (Scotland), each dwelling above 49 in force"
+  amount:
+    description: "Planning local review fee (Scotland), each dwelling above 49."
+    values:
+      2026-04-01:
+        value: 124
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Fees for Local Reviews) (Scotland) Regulations 2025 regulation 3 and schedule, Table 1, categories 1 and 20, sums from 1 April 2026 (SSI 2026/48)"
+              href: https://www.legislation.gov.uk/ssi/2025/126
+    metadata:
+      unit: currency-GBP
+      label: "Planning local review fee (Scotland), each dwelling above 49"
+local_review_non_residential_up_to_50_sqm:
+  description: "Planning local review fee (Scotland), non-residential building of up to 50 sq m, or with no new floor space: £149 from 1 April 2026 (SSI 2025/126 regulation 3 and schedule Table 1, category 4, as amended by SSI 2026/48). Each case's fee is capped (£74,210 for these categories), which the row does not apply. The planning authority may waive or reduce the fee under a published charter (regulation 4): enter only cases charged in full. The fee is refunded if the case is rejected as invalidly made. Sums before April 2026 are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Planning local review fee (Scotland), non-residential building of up to 50 sq m, or with no new floor space"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish planning authorities"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Non-residential buildings of up to 50 sq m in local reviews of planning decisions in Scotland"
+          unit: building
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning local review fee (Scotland), non-residential building of up to 50 sq m, or with no new floor space in force"
+  amount:
+    description: "Planning local review fee (Scotland), non-residential building of up to 50 sq m, or with no new floor space."
+    values:
+      2026-04-01:
+        value: 149
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Fees for Local Reviews) (Scotland) Regulations 2025 regulation 3 and schedule, Table 1, category 4, sums from 1 April 2026 (SSI 2026/48)"
+              href: https://www.legislation.gov.uk/ssi/2025/126
+    metadata:
+      unit: currency-GBP
+      label: "Planning local review fee (Scotland), non-residential building of up to 50 sq m, or with no new floor space"
+local_review_non_residential_per_100_sqm:
+  description: "Planning local review fee (Scotland), non-residential floor space above 50 sq m, per 100 sq m up to 4,000 sq m: £297 from 1 April 2026 (SSI 2025/126 regulation 3 and schedule Table 1, category 4, as amended by SSI 2026/48). Each case's fee is capped (£74,210 for these categories), which the row does not apply. The planning authority may waive or reduce the fee under a published charter (regulation 4): enter only cases charged in full. The fee is refunded if the case is rejected as invalidly made. Sums before April 2026 are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Planning local review fee (Scotland), non-residential floor space above 50 sq m, per 100 sq m up to 4,000 sq m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish planning authorities"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Hundreds of square metres of non-residential floor space, up to 4,000 sq m a case, in local reviews of planning decisions in Scotland"
+          unit: 100-square-metres
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning local review fee (Scotland), non-residential floor space above 50 sq m, per 100 sq m up to 4,000 sq m in force"
+  amount:
+    description: "Planning local review fee (Scotland), non-residential floor space above 50 sq m, per 100 sq m up to 4,000 sq m."
+    values:
+      2026-04-01:
+        value: 297
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Fees for Local Reviews) (Scotland) Regulations 2025 regulation 3 and schedule, Table 1, category 4, sums from 1 April 2026 (SSI 2026/48)"
+              href: https://www.legislation.gov.uk/ssi/2025/126
+    metadata:
+      unit: currency-GBP
+      label: "Planning local review fee (Scotland), non-residential floor space above 50 sq m, per 100 sq m up to 4,000 sq m"
+local_review_non_residential_over_4000_sqm:
+  description: "Planning local review fee (Scotland), non-residential floor space above 4,000 sq m, per 100 sq m: £149 from 1 April 2026 (SSI 2025/126 regulation 3 and schedule Table 1, category 4, as amended by SSI 2026/48). Each case's fee is capped (£74,210 for these categories), which the row does not apply. The planning authority may waive or reduce the fee under a published charter (regulation 4): enter only cases charged in full. The fee is refunded if the case is rejected as invalidly made. Sums before April 2026 are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Planning local review fee (Scotland), non-residential floor space above 4,000 sq m, per 100 sq m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish planning authorities"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Hundreds of square metres of non-residential floor space above 4,000 sq m a case in local reviews of planning decisions in Scotland"
+          unit: 100-square-metres
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning local review fee (Scotland), non-residential floor space above 4,000 sq m, per 100 sq m in force"
+  amount:
+    description: "Planning local review fee (Scotland), non-residential floor space above 4,000 sq m, per 100 sq m."
+    values:
+      2026-04-01:
+        value: 149
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Fees for Local Reviews) (Scotland) Regulations 2025 regulation 3 and schedule, Table 1, category 4, sums from 1 April 2026 (SSI 2026/48)"
+              href: https://www.legislation.gov.uk/ssi/2025/126
+    metadata:
+      unit: currency-GBP
+      label: "Planning local review fee (Scotland), non-residential floor space above 4,000 sq m, per 100 sq m"
+local_review_land_change_of_use:
+  description: "Planning local review fee (Scotland), change of use of land, per 0.1 ha: £247 from 1 April 2026 (SSI 2025/126 regulation 3 and schedule Table 1, category 22, as amended by SSI 2026/48). The planning authority may waive or reduce the fee under a published charter (regulation 4): enter only cases charged in full. The fee is refunded if the case is rejected as invalidly made. Sums before April 2026 are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Planning local review fee (Scotland), change of use of land, per 0.1 ha"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish planning authorities"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Tenths of a hectare of land changing use in local reviews of planning decisions in Scotland (at most £2,474 a case)"
+          unit: tenth-hectare
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning local review fee (Scotland), change of use of land, per 0.1 ha in force"
+  amount:
+    description: "Planning local review fee (Scotland), change of use of land, per 0.1 ha."
+    values:
+      2026-04-01:
+        value: 247
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Fees for Local Reviews) (Scotland) Regulations 2025 regulation 3 and schedule, Table 1, category 22, sums from 1 April 2026 (SSI 2026/48)"
+              href: https://www.legislation.gov.uk/ssi/2025/126
+    metadata:
+      unit: currency-GBP
+      label: "Planning local review fee (Scotland), change of use of land, per 0.1 ha"
+local_review_solar_or_hydro:
+  description: "Planning local review fee (Scotland), solar or hydro-electric generating station, per 0.1 ha: £247 from 1 April 2026 (SSI 2025/126 regulation 3 and schedule Table 1, categories 8 and 9, as amended by SSI 2026/48). The planning authority may waive or reduce the fee under a published charter (regulation 4): enter only cases charged in full. The fee is refunded if the case is rejected as invalidly made. Sums before April 2026 are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Planning local review fee (Scotland), solar or hydro-electric generating station, per 0.1 ha"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish planning authorities"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Tenths of a hectare of solar or hydro-electric site in local reviews of planning decisions in Scotland (at most £12,368 a case)"
+          unit: tenth-hectare
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning local review fee (Scotland), solar or hydro-electric generating station, per 0.1 ha in force"
+  amount:
+    description: "Planning local review fee (Scotland), solar or hydro-electric generating station, per 0.1 ha."
+    values:
+      2026-04-01:
+        value: 247
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Fees for Local Reviews) (Scotland) Regulations 2025 regulation 3 and schedule, Table 1, categories 8 and 9, sums from 1 April 2026 (SSI 2026/48)"
+              href: https://www.legislation.gov.uk/ssi/2025/126
+    metadata:
+      unit: currency-GBP
+      label: "Planning local review fee (Scotland), solar or hydro-electric generating station, per 0.1 ha"
+local_review_plant_or_machinery:
+  description: "Planning local review fee (Scotland), plant or machinery, per 0.1 ha up to 5 ha: £247 from 1 April 2026 (SSI 2025/126 regulation 3 and schedule Table 1, category 13, as amended by SSI 2026/48). Each case's fee is capped (£74,210 for these categories), which the row does not apply. The planning authority may waive or reduce the fee under a published charter (regulation 4): enter only cases charged in full. The fee is refunded if the case is rejected as invalidly made. Sums before April 2026 are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Planning local review fee (Scotland), plant or machinery, per 0.1 ha up to 5 ha"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish planning authorities"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Tenths of a hectare of plant or machinery site, up to 5 ha a case, in local reviews of planning decisions in Scotland"
+          unit: tenth-hectare
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning local review fee (Scotland), plant or machinery, per 0.1 ha up to 5 ha in force"
+  amount:
+    description: "Planning local review fee (Scotland), plant or machinery, per 0.1 ha up to 5 ha."
+    values:
+      2026-04-01:
+        value: 247
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Fees for Local Reviews) (Scotland) Regulations 2025 regulation 3 and schedule, Table 1, category 13, sums from 1 April 2026 (SSI 2026/48)"
+              href: https://www.legislation.gov.uk/ssi/2025/126
+    metadata:
+      unit: currency-GBP
+      label: "Planning local review fee (Scotland), plant or machinery, per 0.1 ha up to 5 ha"
+local_review_access_or_car_park:
+  description: "Planning local review fee (Scotland), car park, service road or access for an existing business: £247 from 1 April 2026 (SSI 2025/126 regulation 3 and schedule Table 1, category 14, as amended by SSI 2026/48). The planning authority may waive or reduce the fee under a published charter (regulation 4): enter only cases charged in full. The fee is refunded if the case is rejected as invalidly made. Sums before April 2026 are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Planning local review fee (Scotland), car park, service road or access for an existing business"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish planning authorities"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Car park, service road and access cases in local reviews of planning decisions in Scotland"
+          unit: case
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning local review fee (Scotland), car park, service road or access for an existing business in force"
+  amount:
+    description: "Planning local review fee (Scotland), car park, service road or access for an existing business."
+    values:
+      2026-04-01:
+        value: 247
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Fees for Local Reviews) (Scotland) Regulations 2025 regulation 3 and schedule, Table 1, category 14, sums from 1 April 2026 (SSI 2026/48)"
+              href: https://www.legislation.gov.uk/ssi/2025/126
+    metadata:
+      unit: currency-GBP
+      label: "Planning local review fee (Scotland), car park, service road or access for an existing business"
+local_review_conditions:
+  description: "Planning local review fee (Scotland) in a case about an earlier planning condition (section 42): £149 from 1 April 2026 (SSI 2025/126 regulation 3(3), as amended by SSI 2026/48). The planning authority may waive or reduce the fee under a published charter (regulation 4): enter only cases charged in full. Sums before April 2026 are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Planning local review fee (Scotland), earlier conditions"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish planning authorities"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Local reviews in Scotland of applications to change or drop an earlier planning condition"
+          unit: case
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning local review fee (Scotland), earlier conditions in force"
+  amount:
+    description: "Planning local review fee (Scotland), earlier conditions."
+    values:
+      2026-04-01:
+        value: 149
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Fees for Local Reviews) (Scotland) Regulations 2025 regulation 3(3), sums from 1 April 2026 (SSI 2026/48)"
+              href: https://www.legislation.gov.uk/ssi/2025/126
+    metadata:
+      unit: currency-GBP
+      label: "Planning local review fee (Scotland), earlier conditions"

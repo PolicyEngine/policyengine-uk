@@ -1,0 +1,70 @@
+description: "Controlled drugs licence fees paid to the Department of Health in Northern Ireland."
+metadata:
+  label: "Department of Health (Northern Ireland)"
+# SR 2011/55, carried forward, not a forecast.
+cd_import_export_licence:
+  description: "Fee for a licence to import or export controlled drugs in Northern Ireland: £24 (SR 2011/55 regulation 3). Carried forward, not a forecast."
+  metadata:
+    label: "Controlled drugs import or export licence, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Health (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Controlled drug import or export licences issued in Northern Ireland"
+          unit: licence
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-03-22: true
+    metadata:
+      unit: bool
+      label: "Controlled drugs import or export licence, Northern Ireland in force"
+  amount:
+    description: "Controlled drugs import or export licence, Northern Ireland."
+    values:
+      2011-03-22:
+        value: 24
+        metadata:
+          reference:
+            - title: "Misuse of Drugs (Licence Fees) Regulations (Northern Ireland) 2011 regulation 3"
+              href: https://www.legislation.gov.uk/nisr/2011/55
+    metadata:
+      unit: currency-GBP
+      label: "Controlled drugs import or export licence, Northern Ireland"
+cd_replacement_licence:
+  description: "Fee to re-issue a lost, defaced or damaged import or export licence for controlled drugs in Northern Ireland: £45 (SR 2011/55 regulation 3). Carried forward, not a forecast."
+  metadata:
+    label: "Controlled drugs licence re-issue, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Health (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Controlled drug import or export licences re-issued in Northern Ireland"
+          unit: licence
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-03-22: true
+    metadata:
+      unit: bool
+      label: "Controlled drugs licence re-issue, Northern Ireland in force"
+  amount:
+    description: "Controlled drugs licence re-issue, Northern Ireland."
+    values:
+      2011-03-22:
+        value: 45
+        metadata:
+          reference:
+            - title: "Misuse of Drugs (Licence Fees) Regulations (Northern Ireland) 2011 regulation 3"
+              href: https://www.legislation.gov.uk/nisr/2011/55
+    metadata:
+      unit: currency-GBP
+      label: "Controlled drugs licence re-issue, Northern Ireland"

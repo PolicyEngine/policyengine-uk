@@ -151,3 +151,708 @@
     firm_fee_units__county_courts__underage_functions: [3]
   output:
     firm_fee__county_courts__underage_functions: [0]
+
+- name: county_courts.civil_bill_up_to_1000, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__civil_bill_up_to_1000: [10]
+  output:
+    # 10 x 249 = 2,490. SR 2026/36 Schedule 1 Section I items 6 and 10.
+    firm_fee__county_courts__civil_bill_up_to_1000: [2490]
+
+- name: county_courts.civil_bill_up_to_1000, 10 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__civil_bill_up_to_1000: [10]
+  output:
+    # 10 x 254 = 2,540. SR 2026/36 Schedule 1 Section I items 6 and 10.
+    firm_fee__county_courts__civil_bill_up_to_1000: [2540]
+
+- name: county_courts.civil_bill_up_to_1000, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__civil_bill_up_to_1000: [10]
+  output:
+    firm_fee__county_courts__civil_bill_up_to_1000: [2440]
+
+- name: county_courts.civil_bill_up_to_1000, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__civil_bill_up_to_1000: [10]
+  output:
+    firm_fee__county_courts__civil_bill_up_to_1000: [0]
+
+- name: county_courts.civil_bill_up_to_1000, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__county_courts__civil_bill_up_to_1000: [10]
+  output:
+    firm_fee__county_courts__civil_bill_up_to_1000: [0]
+
+- name: county_courts.civil_bill_1000_to_5000, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__civil_bill_1000_to_5000: [10]
+  output:
+    # 10 x 274 = 2,740. SR 2026/36 Schedule 1 Section I items 6 and 10.
+    firm_fee__county_courts__civil_bill_1000_to_5000: [2740]
+
+- name: county_courts.civil_bill_1000_to_5000, 10 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__civil_bill_1000_to_5000: [10]
+  output:
+    # 10 x 279 = 2,790. SR 2026/36 Schedule 1 Section I items 6 and 10.
+    firm_fee__county_courts__civil_bill_1000_to_5000: [2790]
+
+- name: county_courts.civil_bill_1000_to_5000, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__civil_bill_1000_to_5000: [10]
+  output:
+    firm_fee__county_courts__civil_bill_1000_to_5000: [2690]
+
+- name: county_courts.civil_bill_1000_to_5000, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__civil_bill_1000_to_5000: [10]
+  output:
+    firm_fee__county_courts__civil_bill_1000_to_5000: [0]
+
+- name: county_courts.civil_bill_1000_to_5000, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__county_courts__civil_bill_1000_to_5000: [10]
+  output:
+    firm_fee__county_courts__civil_bill_1000_to_5000: [0]
+
+- name: county_courts.civil_bill_over_5000, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__civil_bill_over_5000: [10]
+  output:
+    # 10 x 308 = 3,080. SR 2026/36 Schedule 1 Section I items 6 and 10.
+    firm_fee__county_courts__civil_bill_over_5000: [3080]
+
+- name: county_courts.civil_bill_over_5000, 10 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__civil_bill_over_5000: [10]
+  output:
+    # 10 x 314 = 3,140. SR 2026/36 Schedule 1 Section I items 6 and 10.
+    firm_fee__county_courts__civil_bill_over_5000: [3140]
+
+- name: county_courts.civil_bill_over_5000, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__civil_bill_over_5000: [10]
+  output:
+    firm_fee__county_courts__civil_bill_over_5000: [3020]
+
+- name: county_courts.civil_bill_over_5000, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__civil_bill_over_5000: [10]
+  output:
+    firm_fee__county_courts__civil_bill_over_5000: [0]
+
+- name: county_courts.civil_bill_over_5000, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__county_courts__civil_bill_over_5000: [10]
+  output:
+    firm_fee__county_courts__civil_bill_over_5000: [0]
+
+- name: county_courts.civil_bill_ejectment_or_other, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__civil_bill_ejectment_or_other: [10]
+  output:
+    # 10 x 249 = 2,490. SR 2026/36 Schedule 1 Section I items 7 and 8.
+    firm_fee__county_courts__civil_bill_ejectment_or_other: [2490]
+
+- name: county_courts.civil_bill_ejectment_or_other, 10 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__civil_bill_ejectment_or_other: [10]
+  output:
+    # 10 x 254 = 2,540. SR 2026/36 Schedule 1 Section I items 7 and 8.
+    firm_fee__county_courts__civil_bill_ejectment_or_other: [2540]
+
+- name: county_courts.civil_bill_ejectment_or_other, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__civil_bill_ejectment_or_other: [10]
+  output:
+    firm_fee__county_courts__civil_bill_ejectment_or_other: [2440]
+
+- name: county_courts.civil_bill_ejectment_or_other, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__civil_bill_ejectment_or_other: [10]
+  output:
+    firm_fee__county_courts__civil_bill_ejectment_or_other: [0]
+
+- name: county_courts.civil_bill_ejectment_or_other, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__county_courts__civil_bill_ejectment_or_other: [10]
+  output:
+    firm_fee__county_courts__civil_bill_ejectment_or_other: [0]
+
+- name: county_courts.decree_or_order, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__decree_or_order: [10]
+  output:
+    # 10 x 125 = 1,250. SR 2026/36 Schedule 1 Section I item 12.
+    firm_fee__county_courts__decree_or_order: [1250]
+
+- name: county_courts.decree_or_order, 10 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__decree_or_order: [10]
+  output:
+    # 10 x 128 = 1,280. SR 2026/36 Schedule 1 Section I item 12.
+    firm_fee__county_courts__decree_or_order: [1280]
+
+- name: county_courts.decree_or_order, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__decree_or_order: [10]
+  output:
+    firm_fee__county_courts__decree_or_order: [1230]
+
+- name: county_courts.decree_or_order, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__decree_or_order: [10]
+  output:
+    firm_fee__county_courts__decree_or_order: [0]
+
+- name: county_courts.decree_or_order, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__county_courts__decree_or_order: [10]
+  output:
+    firm_fee__county_courts__decree_or_order: [0]
+
+- name: county_courts.certificate_of_readiness, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__certificate_of_readiness: [2]
+  output:
+    # 2 x 415 = 830. SR 2026/36 Schedule 1 Section I item 14.
+    firm_fee__county_courts__certificate_of_readiness: [830]
+
+- name: county_courts.certificate_of_readiness, 2 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__certificate_of_readiness: [2]
+  output:
+    # 2 x 423 = 846. SR 2026/36 Schedule 1 Section I item 14.
+    firm_fee__county_courts__certificate_of_readiness: [846]
+
+- name: county_courts.certificate_of_readiness, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__certificate_of_readiness: [2]
+  output:
+    firm_fee__county_courts__certificate_of_readiness: [814]
+
+- name: county_courts.certificate_of_readiness, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__certificate_of_readiness: [2]
+  output:
+    firm_fee__county_courts__certificate_of_readiness: [0]
+
+- name: county_courts.certificate_of_readiness, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__county_courts__certificate_of_readiness: [2]
+  output:
+    firm_fee__county_courts__certificate_of_readiness: [0]
+
+- name: county_courts.notice_of_appeal, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__notice_of_appeal: [2]
+  output:
+    # 2 x 249 = 498. SR 2026/36 Schedule 1 Section I item 15.
+    firm_fee__county_courts__notice_of_appeal: [498]
+
+- name: county_courts.notice_of_appeal, 2 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__notice_of_appeal: [2]
+  output:
+    # 2 x 254 = 508. SR 2026/36 Schedule 1 Section I item 15.
+    firm_fee__county_courts__notice_of_appeal: [508]
+
+- name: county_courts.notice_of_appeal, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__notice_of_appeal: [2]
+  output:
+    firm_fee__county_courts__notice_of_appeal: [488]
+
+- name: county_courts.notice_of_appeal, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__notice_of_appeal: [2]
+  output:
+    firm_fee__county_courts__notice_of_appeal: [0]
+
+- name: county_courts.notice_of_appeal, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__county_courts__notice_of_appeal: [2]
+  output:
+    firm_fee__county_courts__notice_of_appeal: [0]
+
+- name: county_courts.application_to_judge, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__application_to_judge: [10]
+  output:
+    # 10 x 193 = 1,930. SR 2026/36 Schedule 1 Section I items 20 and 21.
+    firm_fee__county_courts__application_to_judge: [1930]
+
+- name: county_courts.application_to_judge, 10 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__application_to_judge: [10]
+  output:
+    # 10 x 197 = 1,970. SR 2026/36 Schedule 1 Section I items 20 and 21.
+    firm_fee__county_courts__application_to_judge: [1970]
+
+- name: county_courts.application_to_judge, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__application_to_judge: [10]
+  output:
+    firm_fee__county_courts__application_to_judge: [1890]
+
+- name: county_courts.application_to_judge, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__application_to_judge: [10]
+  output:
+    firm_fee__county_courts__application_to_judge: [0]
+
+- name: county_courts.application_to_judge, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__county_courts__application_to_judge: [10]
+  output:
+    firm_fee__county_courts__application_to_judge: [0]
+
+- name: county_courts.witness_summons, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__witness_summons: [10]
+  output:
+    # 10 x 50 = 500. SR 2026/36 Schedule 1 Section I item 23.
+    firm_fee__county_courts__witness_summons: [500]
+
+- name: county_courts.witness_summons, 10 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__witness_summons: [10]
+  output:
+    # 10 x 51 = 510. SR 2026/36 Schedule 1 Section I item 23.
+    firm_fee__county_courts__witness_summons: [510]
+
+- name: county_courts.witness_summons, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__witness_summons: [10]
+  output:
+    firm_fee__county_courts__witness_summons: [490]
+
+- name: county_courts.witness_summons, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__witness_summons: [10]
+  output:
+    firm_fee__county_courts__witness_summons: [0]
+
+- name: county_courts.witness_summons, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__county_courts__witness_summons: [10]
+  output:
+    firm_fee__county_courts__witness_summons: [0]
+
+- name: county_courts.small_claim_up_to_300, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__small_claim_up_to_300: [10]
+  output:
+    # 10 x 50 = 500. SR 2026/36 Schedule 1 Section V items 1 and 2.
+    firm_fee__county_courts__small_claim_up_to_300: [500]
+
+- name: county_courts.small_claim_up_to_300, 10 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__small_claim_up_to_300: [10]
+  output:
+    # 10 x 51 = 510. SR 2026/36 Schedule 1 Section V items 1 and 2.
+    firm_fee__county_courts__small_claim_up_to_300: [510]
+
+- name: county_courts.small_claim_up_to_300, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__small_claim_up_to_300: [10]
+  output:
+    firm_fee__county_courts__small_claim_up_to_300: [490]
+
+- name: county_courts.small_claim_up_to_300, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__small_claim_up_to_300: [10]
+  output:
+    firm_fee__county_courts__small_claim_up_to_300: [0]
+
+- name: county_courts.small_claim_up_to_300, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__county_courts__small_claim_up_to_300: [10]
+  output:
+    firm_fee__county_courts__small_claim_up_to_300: [0]
+
+- name: county_courts.small_claim_300_to_500, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__small_claim_300_to_500: [10]
+  output:
+    # 10 x 83 = 830. SR 2026/36 Schedule 1 Section V items 1 and 2.
+    firm_fee__county_courts__small_claim_300_to_500: [830]
+
+- name: county_courts.small_claim_300_to_500, 10 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__small_claim_300_to_500: [10]
+  output:
+    # 10 x 85 = 850. SR 2026/36 Schedule 1 Section V items 1 and 2.
+    firm_fee__county_courts__small_claim_300_to_500: [850]
+
+- name: county_courts.small_claim_300_to_500, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__small_claim_300_to_500: [10]
+  output:
+    firm_fee__county_courts__small_claim_300_to_500: [810]
+
+- name: county_courts.small_claim_300_to_500, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__small_claim_300_to_500: [10]
+  output:
+    firm_fee__county_courts__small_claim_300_to_500: [0]
+
+- name: county_courts.small_claim_300_to_500, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__county_courts__small_claim_300_to_500: [10]
+  output:
+    firm_fee__county_courts__small_claim_300_to_500: [0]
+
+- name: county_courts.small_claim_500_to_1000, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__small_claim_500_to_1000: [10]
+  output:
+    # 10 x 115 = 1,150. SR 2026/36 Schedule 1 Section V items 1 and 2.
+    firm_fee__county_courts__small_claim_500_to_1000: [1150]
+
+- name: county_courts.small_claim_500_to_1000, 10 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__small_claim_500_to_1000: [10]
+  output:
+    # 10 x 117 = 1,170. SR 2026/36 Schedule 1 Section V items 1 and 2.
+    firm_fee__county_courts__small_claim_500_to_1000: [1170]
+
+- name: county_courts.small_claim_500_to_1000, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__small_claim_500_to_1000: [10]
+  output:
+    firm_fee__county_courts__small_claim_500_to_1000: [1130]
+
+- name: county_courts.small_claim_500_to_1000, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__small_claim_500_to_1000: [10]
+  output:
+    firm_fee__county_courts__small_claim_500_to_1000: [0]
+
+- name: county_courts.small_claim_500_to_1000, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__county_courts__small_claim_500_to_1000: [10]
+  output:
+    firm_fee__county_courts__small_claim_500_to_1000: [0]
+
+- name: county_courts.small_claim_1000_to_3000, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__small_claim_1000_to_3000: [10]
+  output:
+    # 10 x 166 = 1,660. SR 2026/36 Schedule 1 Section V items 1 and 2.
+    firm_fee__county_courts__small_claim_1000_to_3000: [1660]
+
+- name: county_courts.small_claim_1000_to_3000, 10 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__small_claim_1000_to_3000: [10]
+  output:
+    # 10 x 169 = 1,690. SR 2026/36 Schedule 1 Section V items 1 and 2.
+    firm_fee__county_courts__small_claim_1000_to_3000: [1690]
+
+- name: county_courts.small_claim_1000_to_3000, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__small_claim_1000_to_3000: [10]
+  output:
+    firm_fee__county_courts__small_claim_1000_to_3000: [1630]
+
+- name: county_courts.small_claim_1000_to_3000, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__small_claim_1000_to_3000: [10]
+  output:
+    firm_fee__county_courts__small_claim_1000_to_3000: [0]
+
+- name: county_courts.small_claim_1000_to_3000, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__county_courts__small_claim_1000_to_3000: [10]
+  output:
+    firm_fee__county_courts__small_claim_1000_to_3000: [0]
+
+- name: county_courts.small_claim_over_3000, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__small_claim_over_3000: [10]
+  output:
+    # 10 x 249 = 2,490. SR 2026/36 Schedule 1 Section V items 1 and 2.
+    firm_fee__county_courts__small_claim_over_3000: [2490]
+
+- name: county_courts.small_claim_over_3000, 10 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__small_claim_over_3000: [10]
+  output:
+    # 10 x 254 = 2,540. SR 2026/36 Schedule 1 Section V items 1 and 2.
+    firm_fee__county_courts__small_claim_over_3000: [2540]
+
+- name: county_courts.small_claim_over_3000, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__small_claim_over_3000: [10]
+  output:
+    firm_fee__county_courts__small_claim_over_3000: [2440]
+
+- name: county_courts.small_claim_over_3000, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__small_claim_over_3000: [10]
+  output:
+    firm_fee__county_courts__small_claim_over_3000: [0]
+
+- name: county_courts.small_claim_over_3000, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__county_courts__small_claim_over_3000: [10]
+  output:
+    firm_fee__county_courts__small_claim_over_3000: [0]
+
+- name: county_courts.small_claim_set_aside, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__small_claim_set_aside: [10]
+  output:
+    # 10 x 26 = 260. SR 2026/36 Schedule 1 Section V item 5.
+    firm_fee__county_courts__small_claim_set_aside: [260]
+
+- name: county_courts.small_claim_set_aside, 10 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__small_claim_set_aside: [10]
+  output:
+    # 10 x 27 = 270. SR 2026/36 Schedule 1 Section V item 5.
+    firm_fee__county_courts__small_claim_set_aside: [270]
+
+- name: county_courts.small_claim_set_aside, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__small_claim_set_aside: [10]
+  output:
+    firm_fee__county_courts__small_claim_set_aside: [250]
+
+- name: county_courts.small_claim_set_aside, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__small_claim_set_aside: [10]
+  output:
+    firm_fee__county_courts__small_claim_set_aside: [0]
+
+- name: county_courts.small_claim_set_aside, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__county_courts__small_claim_set_aside: [10]
+  output:
+    firm_fee__county_courts__small_claim_set_aside: [0]

@@ -1,0 +1,1449 @@
+description: "Fees a party to civil proceedings pays in the sheriff courts, the Sheriff Personal Injury Court, the Sheriff Appeal Court and the Court of Session."
+metadata:
+  label: "Scottish civil courts"
+# Two yearly tables: from 1 April 2026 and from 1 April 2027. Not coded: family, commissary,
+# copying, search and taxation fees, summary warrants (sought by councils) and the
+# shares charged when a hearing is cancelled.
+sheriff_initial_writ:
+  description: "Fee to lodge an initial writ in the sheriff court, where no other line of the table sets a fee: £176 from 1 April 2026 and £182 from 1 April 2027 (SSI 2026/74 schedules 1 and 2, Part 1 para 5). Personal injury court proceedings have their own rows. Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Sheriff court fee, initial writ"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Initial writs lodged in the sheriff court at the general fee"
+          unit: writ
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Sheriff court fee, initial writ in force"
+  amount:
+    description: "Sheriff court fee, initial writ."
+    values:
+      2026-04-01:
+        value: 176
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 1 Part 1 para 5, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+      2027-04-01:
+        value: 182
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 2 Part 1 para 5, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+    metadata:
+      unit: currency-GBP
+      label: "Sheriff court fee, initial writ"
+sheriff_first_defence_writ:
+  description: "Fee for each defender's first writ, or attendance to state a defence, in sheriff court proceedings started by an initial writ at the general fee: £160 from 1 April 2026 and £165 from 1 April 2027 (SSI 2026/74 schedules 1 and 2, Part 1 para 23(a)). Personal injury court proceedings have their own rows. Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Sheriff court fee, defender's first writ"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Defender's first writs or attendances in the sheriff court"
+          unit: writ
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Sheriff court fee, defender's first writ in force"
+  amount:
+    description: "Sheriff court fee, defender's first writ."
+    values:
+      2026-04-01:
+        value: 160
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 1 Part 1 para 23(a), in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+      2027-04-01:
+        value: 165
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 2 Part 1 para 23(a), in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+    metadata:
+      unit: currency-GBP
+      label: "Sheriff court fee, defender's first writ"
+simple_procedure_up_to_300:
+  description: "Fee for a simple procedure claim form or summary cause summons for payment of £300 or less: £23 from 1 April 2026 and £23 from 1 April 2027 (SSI 2026/74 schedules 1 and 2, Part 1 para 16(a)). Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Sheriff court fee, simple procedure claim up to £300"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Simple procedure or summary cause claims for £300 or less"
+          unit: claim
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Sheriff court fee, simple procedure claim up to £300 in force"
+  amount:
+    description: "Sheriff court fee, simple procedure claim up to £300."
+    values:
+      2026-04-01:
+        value: 23
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 1 Part 1 para 16(a), in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+      2027-04-01:
+        value: 23
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 2 Part 1 para 16(a), in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+    metadata:
+      unit: currency-GBP
+      label: "Sheriff court fee, simple procedure claim up to £300"
+simple_procedure_other:
+  description: "Fee for any other simple procedure claim form or summary cause summons: £127 from 1 April 2026 and £131 from 1 April 2027 (SSI 2026/74 schedules 1 and 2, Part 1 para 16(b)). Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Sheriff court fee, other simple procedure claim"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Simple procedure or summary cause claims other than for £300 or less"
+          unit: claim
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Sheriff court fee, other simple procedure claim in force"
+  amount:
+    description: "Sheriff court fee, other simple procedure claim."
+    values:
+      2026-04-01:
+        value: 127
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 1 Part 1 para 16(b), in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+      2027-04-01:
+        value: 131
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 2 Part 1 para 16(b), in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+    metadata:
+      unit: currency-GBP
+      label: "Sheriff court fee, other simple procedure claim"
+simple_procedure_appeal:
+  description: "Fee to mark an appeal, or send an appeal form to the sheriff court, in a simple procedure case or summary cause: £74 from 1 April 2026 and £77 from 1 April 2027 (SSI 2026/74 schedules 1 and 2, Part 1 para 16(c)). Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Sheriff court fee, appeal in a simple procedure case"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Appeals marked in simple procedure cases or summary causes"
+          unit: appeal
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Sheriff court fee, appeal in a simple procedure case in force"
+  amount:
+    description: "Sheriff court fee, appeal in a simple procedure case."
+    values:
+      2026-04-01:
+        value: 74
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 1 Part 1 para 16(c), in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+      2027-04-01:
+        value: 77
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 2 Part 1 para 16(c), in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+    metadata:
+      unit: currency-GBP
+      label: "Sheriff court fee, appeal in a simple procedure case"
+sequestration_petition:
+  description: "Fee for a petition for sequestration of an estate, or to recall an award of sequestration: £143 from 1 April 2026 and £148 from 1 April 2027 (SSI 2026/74 schedules 1 and 2, Part 1 para 11). Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Sheriff court fee, sequestration petition"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Sequestration and recall petitions lodged by the firm"
+          unit: petition
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Sheriff court fee, sequestration petition in force"
+  amount:
+    description: "Sheriff court fee, sequestration petition."
+    values:
+      2026-04-01:
+        value: 143
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 1 Part 1 para 11, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+      2027-04-01:
+        value: 148
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 2 Part 1 para 11, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+    metadata:
+      unit: currency-GBP
+      label: "Sheriff court fee, sequestration petition"
+sheriff_administrator_or_moratorium:
+  description: "Fee to lodge notice of appointment, or of intention to appoint, an administrator out of court, or to file documents for a moratorium, in the sheriff court: £176 from 1 April 2026 and £182 from 1 April 2027 (SSI 2026/74 schedules 1 and 2, Part 1 para 13). Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Sheriff court fee, administrator appointment or moratorium"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Administrator notices and moratorium filings in the sheriff court"
+          unit: filing
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Sheriff court fee, administrator appointment or moratorium in force"
+  amount:
+    description: "Sheriff court fee, administrator appointment or moratorium."
+    values:
+      2026-04-01:
+        value: 176
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 1 Part 1 para 13, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+      2027-04-01:
+        value: 182
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 2 Part 1 para 13, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+    metadata:
+      unit: currency-GBP
+      label: "Sheriff court fee, administrator appointment or moratorium"
+sheriff_caveat:
+  description: "Fee to lodge a caveat in the sheriff court: £60 from 1 April 2026 and £62 from 1 April 2027 (SSI 2026/74 schedules 1 and 2, Part 1 para 20). Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Sheriff court fee, caveat"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Caveats lodged in the sheriff court"
+          unit: caveat
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Sheriff court fee, caveat in force"
+  amount:
+    description: "Sheriff court fee, caveat."
+    values:
+      2026-04-01:
+        value: 60
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 1 Part 1 para 20, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+      2027-04-01:
+        value: 62
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 2 Part 1 para 20, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+    metadata:
+      unit: currency-GBP
+      label: "Sheriff court fee, caveat"
+sheriff_certified_record:
+  description: "Fee for the pursuer to lodge a certified copy record, or a certified closed record under the additional procedure, payable once in a case: £158 from 1 April 2026 and £162 from 1 April 2027 (SSI 2026/74 schedules 1 and 2, Part 1 paras 24 and 25). Personal injury court proceedings have their own rows. Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Sheriff court fee, certified record"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Sheriff court cases in which the firm lodged a certified record"
+          unit: case
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Sheriff court fee, certified record in force"
+  amount:
+    description: "Sheriff court fee, certified record."
+    values:
+      2026-04-01:
+        value: 158
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 1 Part 1 paras 24 and 25, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+      2027-04-01:
+        value: 162
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 2 Part 1 paras 24 and 25, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+    metadata:
+      unit: currency-GBP
+      label: "Sheriff court fee, certified record"
+sheriff_hearing_fixed:
+  description: "Fee for the pursuer when a proof, debate or hearing on the merits is fixed: £68 from 1 April 2026 and £70 from 1 April 2027 (SSI 2026/74 schedules 1 and 2, Part 1 para 26). Personal injury court proceedings have their own rows. Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Sheriff court fee, fixing a proof, debate or hearing"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Sheriff court proofs, debates or hearings fixed"
+          unit: hearing
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Sheriff court fee, fixing a proof, debate or hearing in force"
+  amount:
+    description: "Sheriff court fee, fixing a proof, debate or hearing."
+    values:
+      2026-04-01:
+        value: 68
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 1 Part 1 para 26, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+      2027-04-01:
+        value: 70
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 2 Part 1 para 26, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+    metadata:
+      unit: currency-GBP
+      label: "Sheriff court fee, fixing a proof, debate or hearing"
+sheriff_hearing_day:
+  description: "Fee for the pursuer for each day or part of a day of a proof, debate or hearing on the merits, not payable if it does not go ahead that day: £291 from 1 April 2026 and £299 from 1 April 2027 (SSI 2026/74 schedules 1 and 2, Part 1 para 27). Personal injury court proceedings have their own rows. Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Sheriff court fee, each day of proof, debate or hearing"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Days or part days of sheriff court proof, debate or hearing"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Sheriff court fee, each day of proof, debate or hearing in force"
+  amount:
+    description: "Sheriff court fee, each day of proof, debate or hearing."
+    values:
+      2026-04-01:
+        value: 291
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 1 Part 1 para 27, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+      2027-04-01:
+        value: 299
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 2 Part 1 para 27, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+    metadata:
+      unit: currency-GBP
+      label: "Sheriff court fee, each day of proof, debate or hearing"
+sheriff_motion_or_minute:
+  description: "Fee to lodge a written motion or minute, or written opposition to one, in the sheriff court: £67 from 1 April 2026 and £69 from 1 April 2027 (SSI 2026/74 schedules 1 and 2, Part 1 para 29). A motion lodged with a relevant minute carries no separate fee. Personal injury court proceedings have their own rows. Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Sheriff court fee, motion or minute"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Written motions, minutes and oppositions lodged in the sheriff court"
+          unit: document
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Sheriff court fee, motion or minute in force"
+  amount:
+    description: "Sheriff court fee, motion or minute."
+    values:
+      2026-04-01:
+        value: 67
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 1 Part 1 para 29, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+      2027-04-01:
+        value: 69
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 2 Part 1 para 29, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+    metadata:
+      unit: currency-GBP
+      label: "Sheriff court fee, motion or minute"
+personal_injury_initial_writ:
+  description: "Fee to lodge an initial writ in the Sheriff Personal Injury Court: £273 from 1 April 2026 and £281 from 1 April 2027 (SSI 2026/74 schedules 1 and 2, Part 2 para 5). Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Sheriff Personal Injury Court fee, initial writ"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Initial writs lodged in the Sheriff Personal Injury Court"
+          unit: writ
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Sheriff Personal Injury Court fee, initial writ in force"
+  amount:
+    description: "Sheriff Personal Injury Court fee, initial writ."
+    values:
+      2026-04-01:
+        value: 273
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 1 Part 2 para 5, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+      2027-04-01:
+        value: 281
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 2 Part 2 para 5, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+    metadata:
+      unit: currency-GBP
+      label: "Sheriff Personal Injury Court fee, initial writ"
+personal_injury_defences:
+  description: "Fee for each defender to lodge defences in the Sheriff Personal Injury Court: £273 from 1 April 2026 and £281 from 1 April 2027 (SSI 2026/74 schedules 1 and 2, Part 2 para 6). Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Sheriff Personal Injury Court fee, defences"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Defences lodged in the Sheriff Personal Injury Court"
+          unit: document
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Sheriff Personal Injury Court fee, defences in force"
+  amount:
+    description: "Sheriff Personal Injury Court fee, defences."
+    values:
+      2026-04-01:
+        value: 273
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 1 Part 2 para 6, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+      2027-04-01:
+        value: 281
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 2 Part 2 para 6, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+    metadata:
+      unit: currency-GBP
+      label: "Sheriff Personal Injury Court fee, defences"
+personal_injury_motion_or_minute:
+  description: "Fee to lodge a written motion or minute, or written opposition to one, in the Sheriff Personal Injury Court: £68 from 1 April 2026 and £70 from 1 April 2027 (SSI 2026/74 schedules 1 and 2, Part 2 para 1). A motion lodged with a relevant minute carries no separate fee. Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Sheriff Personal Injury Court fee, motion or minute"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Written motions, minutes and oppositions lodged in the Sheriff Personal Injury Court"
+          unit: document
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Sheriff Personal Injury Court fee, motion or minute in force"
+  amount:
+    description: "Sheriff Personal Injury Court fee, motion or minute."
+    values:
+      2026-04-01:
+        value: 68
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 1 Part 2 para 1, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+      2027-04-01:
+        value: 70
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 2 Part 2 para 1, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+    metadata:
+      unit: currency-GBP
+      label: "Sheriff Personal Injury Court fee, motion or minute"
+personal_injury_hearing_fixed:
+  description: "Fee when a proof, trial, debate or hearing on the merits is fixed in the Sheriff Personal Injury Court: £74 from 1 April 2026 and £77 from 1 April 2027 (SSI 2026/74 schedules 1 and 2, Part 2 para 2). Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Sheriff Personal Injury Court fee, fixing a proof, trial or hearing"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Sheriff Personal Injury Court proofs, trials, debates or hearings fixed"
+          unit: hearing
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Sheriff Personal Injury Court fee, fixing a proof, trial or hearing in force"
+  amount:
+    description: "Sheriff Personal Injury Court fee, fixing a proof, trial or hearing."
+    values:
+      2026-04-01:
+        value: 74
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 1 Part 2 para 2, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+      2027-04-01:
+        value: 77
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 2 Part 2 para 2, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+    metadata:
+      unit: currency-GBP
+      label: "Sheriff Personal Injury Court fee, fixing a proof, trial or hearing"
+personal_injury_hearing_half_hour:
+  description: "Fee for each 30 minutes or part of a hearing in the Sheriff Personal Injury Court: £101 from 1 April 2026 and £104 from 1 April 2027 (SSI 2026/74 schedules 1 and 2, Part 2 para 3). Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Sheriff Personal Injury Court fee, hearing time"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Half hours or part half hours of hearing charged in the Sheriff Personal Injury Court"
+          unit: half-hour
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Sheriff Personal Injury Court fee, hearing time in force"
+  amount:
+    description: "Sheriff Personal Injury Court fee, hearing time."
+    values:
+      2026-04-01:
+        value: 101
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 1 Part 2 para 3, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+      2027-04-01:
+        value: 104
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 2 Part 2 para 3, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+    metadata:
+      unit: currency-GBP
+      label: "Sheriff Personal Injury Court fee, hearing time"
+personal_injury_closed_record:
+  description: "Fee to lodge a certified copy closed record in the Sheriff Personal Injury Court, payable once in a case: £135 from 1 April 2026 and £139 from 1 April 2027 (SSI 2026/74 schedules 1 and 2, Part 2 para 4). Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Sheriff Personal Injury Court fee, closed record"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Sheriff Personal Injury Court cases in which the firm lodged a closed record"
+          unit: case
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Sheriff Personal Injury Court fee, closed record in force"
+  amount:
+    description: "Sheriff Personal Injury Court fee, closed record."
+    values:
+      2026-04-01:
+        value: 135
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 1 Part 2 para 4, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+      2027-04-01:
+        value: 139
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 2 Part 2 para 4, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+    metadata:
+      unit: currency-GBP
+      label: "Sheriff Personal Injury Court fee, closed record"
+personal_injury_jury:
+  description: "Fee to cite a civil jury in the Sheriff Personal Injury Court, payable on lodging a proposed issue for jury trial: £381 from 1 April 2026 and £393 from 1 April 2027 (SSI 2026/74 schedules 1 and 2, Part 2 para 7). Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Sheriff Personal Injury Court fee, civil jury"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Proposed issues for jury trial lodged in the Sheriff Personal Injury Court"
+          unit: case
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Sheriff Personal Injury Court fee, civil jury in force"
+  amount:
+    description: "Sheriff Personal Injury Court fee, civil jury."
+    values:
+      2026-04-01:
+        value: 381
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 1 Part 2 para 7, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+      2027-04-01:
+        value: 393
+        metadata:
+          reference:
+            - title: "Sheriff Court Fees Order 2026 (SSI 2026/74) schedule 2 Part 2 para 7, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/74/made
+    metadata:
+      unit: currency-GBP
+      label: "Sheriff Personal Injury Court fee, civil jury"
+sheriff_appeal_court_appeal:
+  description: "Fee to lodge an appeal (other than in a summary cause or simple procedure case), a cross-appeal, an application under section 69 or 71 of the Courts Reform (Scotland) Act 2014, or an application for permission to appeal to the Court of Session: £143 from 1 April 2026 and £148 from 1 April 2027 (SSI 2026/79 schedules 1 and 2, para 3). Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Sheriff Appeal Court fee, lodging an appeal"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Appeals, cross-appeals and applications lodged in the Sheriff Appeal Court"
+          unit: appeal
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Sheriff Appeal Court fee, lodging an appeal in force"
+  amount:
+    description: "Sheriff Appeal Court fee, lodging an appeal."
+    values:
+      2026-04-01:
+        value: 143
+        metadata:
+          reference:
+            - title: "Sheriff Appeal Court Fees Order 2026 (SSI 2026/79) schedule 1 para 3, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/79/made
+      2027-04-01:
+        value: 148
+        metadata:
+          reference:
+            - title: "Sheriff Appeal Court Fees Order 2026 (SSI 2026/79) schedule 2 para 3, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/79/made
+    metadata:
+      unit: currency-GBP
+      label: "Sheriff Appeal Court fee, lodging an appeal"
+sheriff_appeal_court_motion_or_minute:
+  description: "Fee to lodge a written motion or minute, or written opposition to one, in the Sheriff Appeal Court: £63 from 1 April 2026 and £65 from 1 April 2027 (SSI 2026/79 schedules 1 and 2, para 1). A motion lodged with a relevant minute carries no separate fee. Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Sheriff Appeal Court fee, motion or minute"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Written motions, minutes and oppositions lodged in the Sheriff Appeal Court"
+          unit: document
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Sheriff Appeal Court fee, motion or minute in force"
+  amount:
+    description: "Sheriff Appeal Court fee, motion or minute."
+    values:
+      2026-04-01:
+        value: 63
+        metadata:
+          reference:
+            - title: "Sheriff Appeal Court Fees Order 2026 (SSI 2026/79) schedule 1 para 1, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/79/made
+      2027-04-01:
+        value: 65
+        metadata:
+          reference:
+            - title: "Sheriff Appeal Court Fees Order 2026 (SSI 2026/79) schedule 2 para 1, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/79/made
+    metadata:
+      unit: currency-GBP
+      label: "Sheriff Appeal Court fee, motion or minute"
+sheriff_appeal_court_hearing_fixed:
+  description: "Fee when a hearing is fixed in the Sheriff Appeal Court, payable by the appellant or applicant, or by the respondent in a cross-appeal: £69 from 1 April 2026 and £71 from 1 April 2027 (SSI 2026/79 schedules 1 and 2, para 2). Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Sheriff Appeal Court fee, fixing a hearing"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Sheriff Appeal Court hearings fixed and charged to the firm"
+          unit: hearing
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Sheriff Appeal Court fee, fixing a hearing in force"
+  amount:
+    description: "Sheriff Appeal Court fee, fixing a hearing."
+    values:
+      2026-04-01:
+        value: 69
+        metadata:
+          reference:
+            - title: "Sheriff Appeal Court Fees Order 2026 (SSI 2026/79) schedule 1 para 2, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/79/made
+      2027-04-01:
+        value: 71
+        metadata:
+          reference:
+            - title: "Sheriff Appeal Court Fees Order 2026 (SSI 2026/79) schedule 2 para 2, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/79/made
+    metadata:
+      unit: currency-GBP
+      label: "Sheriff Appeal Court fee, fixing a hearing"
+sheriff_appeal_court_hearing_day_one:
+  description: "Fee for each day or part of a day of a hearing before a bench of one in the Sheriff Appeal Court: £292 from 1 April 2026 and £300 from 1 April 2027 (SSI 2026/79 schedules 1 and 2, para 4). Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Sheriff Appeal Court fee, hearing day before one appeal sheriff"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Days or part days of hearing before one appeal sheriff"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Sheriff Appeal Court fee, hearing day before one appeal sheriff in force"
+  amount:
+    description: "Sheriff Appeal Court fee, hearing day before one appeal sheriff."
+    values:
+      2026-04-01:
+        value: 292
+        metadata:
+          reference:
+            - title: "Sheriff Appeal Court Fees Order 2026 (SSI 2026/79) schedule 1 para 4, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/79/made
+      2027-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Sheriff Appeal Court Fees Order 2026 (SSI 2026/79) schedule 2 para 4, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/79/made
+    metadata:
+      unit: currency-GBP
+      label: "Sheriff Appeal Court fee, hearing day before one appeal sheriff"
+sheriff_appeal_court_hearing_day_three:
+  description: "Fee for each day or part of a day of a hearing before a bench of three or more in the Sheriff Appeal Court: £727 from 1 April 2026 and £749 from 1 April 2027 (SSI 2026/79 schedules 1 and 2, para 5). Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Sheriff Appeal Court fee, hearing day before three appeal sheriffs"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Days or part days of hearing before three or more appeal sheriffs"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Sheriff Appeal Court fee, hearing day before three appeal sheriffs in force"
+  amount:
+    description: "Sheriff Appeal Court fee, hearing day before three appeal sheriffs."
+    values:
+      2026-04-01:
+        value: 727
+        metadata:
+          reference:
+            - title: "Sheriff Appeal Court Fees Order 2026 (SSI 2026/79) schedule 1 para 5, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/79/made
+      2027-04-01:
+        value: 749
+        metadata:
+          reference:
+            - title: "Sheriff Appeal Court Fees Order 2026 (SSI 2026/79) schedule 2 para 5, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/79/made
+    metadata:
+      unit: currency-GBP
+      label: "Sheriff Appeal Court fee, hearing day before three appeal sheriffs"
+court_of_session_originating_writ:
+  description: "Fee for the summons, petition, appeal or other writ that starts a case in the Court of Session, other than a family action or a petition to be admitted as a notary public or solicitor: £384 from 1 April 2026 and £396 from 1 April 2027 (SSI 2026/80 schedules 1 and 2, items B1 and C1). Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Court of Session fee, starting a case"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Summonses, petitions, appeals and other writs that started a Court of Session case"
+          unit: writ
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Court of Session fee, starting a case in force"
+  amount:
+    description: "Court of Session fee, starting a case."
+    values:
+      2026-04-01:
+        value: 384
+        metadata:
+          reference:
+            - title: "Court of Session etc. Fees Order 2026 (SSI 2026/80) schedule 1 items B1 and C1, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/80/made
+      2027-04-01:
+        value: 396
+        metadata:
+          reference:
+            - title: "Court of Session etc. Fees Order 2026 (SSI 2026/80) schedule 2 items B1 and C1, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/80/made
+    metadata:
+      unit: currency-GBP
+      label: "Court of Session fee, starting a case"
+court_of_session_first_appearance:
+  description: "Fee for the defences, answers or other first step by which a party other than the one who started the case first appears, other than in a family action: £384 from 1 April 2026 and £396 from 1 April 2027 (SSI 2026/80 schedules 1 and 2, items B2 and C5). Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Court of Session fee, first appearance by another party"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Court of Session cases in which the firm first appeared as another party"
+          unit: case
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Court of Session fee, first appearance by another party in force"
+  amount:
+    description: "Court of Session fee, first appearance by another party."
+    values:
+      2026-04-01:
+        value: 384
+        metadata:
+          reference:
+            - title: "Court of Session etc. Fees Order 2026 (SSI 2026/80) schedule 1 items B2 and C5, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/80/made
+      2027-04-01:
+        value: 396
+        metadata:
+          reference:
+            - title: "Court of Session etc. Fees Order 2026 (SSI 2026/80) schedule 2 items B2 and C5, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/80/made
+    metadata:
+      unit: currency-GBP
+      label: "Court of Session fee, first appearance by another party"
+court_of_session_reclaiming_motion:
+  description: "Fee for the party that enrols a reclaiming motion (an appeal within the Court of Session): £274 from 1 April 2026 and £282 from 1 April 2027 (SSI 2026/80 schedules 1 and 2, items B13 and C8). Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Court of Session fee, reclaiming motion"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Reclaiming motions enrolled by the firm"
+          unit: motion
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Court of Session fee, reclaiming motion in force"
+  amount:
+    description: "Court of Session fee, reclaiming motion."
+    values:
+      2026-04-01:
+        value: 274
+        metadata:
+          reference:
+            - title: "Court of Session etc. Fees Order 2026 (SSI 2026/80) schedule 1 items B13 and C8, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/80/made
+      2027-04-01:
+        value: 282
+        metadata:
+          reference:
+            - title: "Court of Session etc. Fees Order 2026 (SSI 2026/80) schedule 2 items B13 and C8, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/80/made
+    metadata:
+      unit: currency-GBP
+      label: "Court of Session fee, reclaiming motion"
+court_of_session_closed_record:
+  description: "Fee for each party when the closed record is lodged in an action, or when the way the case will be heard is decided if there is no closed record: £253 from 1 April 2026 and £261 from 1 April 2027 (SSI 2026/80 schedules 1 and 2, item B14). Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Court of Session fee, closed record in an action"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Court of Session actions in which the firm paid the closed record fee"
+          unit: case
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Court of Session fee, closed record in an action in force"
+  amount:
+    description: "Court of Session fee, closed record in an action."
+    values:
+      2026-04-01:
+        value: 253
+        metadata:
+          reference:
+            - title: "Court of Session etc. Fees Order 2026 (SSI 2026/80) schedule 1 item B14, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/80/made
+      2027-04-01:
+        value: 261
+        metadata:
+          reference:
+            - title: "Court of Session etc. Fees Order 2026 (SSI 2026/80) schedule 2 item B14, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/80/made
+    metadata:
+      unit: currency-GBP
+      label: "Court of Session fee, closed record in an action"
+court_of_session_closed_record_petition:
+  description: "Fee for each party when the closed record is lodged in a petition, or when the way the case will be heard is decided if there is no closed record: £256 from 1 April 2026 and £263 from 1 April 2027 (SSI 2026/80 schedules 1 and 2, item C9). Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Court of Session fee, closed record in a petition"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Court of Session petitions in which the firm paid the closed record fee"
+          unit: case
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Court of Session fee, closed record in a petition in force"
+  amount:
+    description: "Court of Session fee, closed record in a petition."
+    values:
+      2026-04-01:
+        value: 256
+        metadata:
+          reference:
+            - title: "Court of Session etc. Fees Order 2026 (SSI 2026/80) schedule 1 item C9, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/80/made
+      2027-04-01:
+        value: 263
+        metadata:
+          reference:
+            - title: "Court of Session etc. Fees Order 2026 (SSI 2026/80) schedule 2 item C9, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/80/made
+    metadata:
+      unit: currency-GBP
+      label: "Court of Session fee, closed record in a petition"
+court_of_session_hearing_allowed:
+  description: "Fee for each party when a proof, jury trial, procedure roll, summar roll or judicial review hearing is allowed: £74 from 1 April 2026 and £77 from 1 April 2027 (SSI 2026/80 schedules 1 and 2, items B15 and C10). Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Court of Session fee, proof or hearing allowed"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Court of Session proofs, trials and hearings allowed and charged to the firm"
+          unit: hearing
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Court of Session fee, proof or hearing allowed in force"
+  amount:
+    description: "Court of Session fee, proof or hearing allowed."
+    values:
+      2026-04-01:
+        value: 74
+        metadata:
+          reference:
+            - title: "Court of Session etc. Fees Order 2026 (SSI 2026/80) schedule 1 items B15 and C10, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/80/made
+      2027-04-01:
+        value: 77
+        metadata:
+          reference:
+            - title: "Court of Session etc. Fees Order 2026 (SSI 2026/80) schedule 2 items B15 and C10, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/80/made
+    metadata:
+      unit: currency-GBP
+      label: "Court of Session fee, proof or hearing allowed"
+court_of_session_hearing_one_or_two_judges:
+  description: "Fee for each party for every 30 minutes or part of a hearing in normal hours before one or two judges: £256 from 1 April 2026 and £263 from 1 April 2027 (SSI 2026/80 schedules 1 and 2, items B16 and C11). The fee does not apply to the first 30 minutes of the hearing of a motion. Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Court of Session fee, hearing before one or two judges"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Half hours or part half hours of Court of Session hearing in normal hours before one or two judges"
+          unit: half-hour
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Court of Session fee, hearing before one or two judges in force"
+  amount:
+    description: "Court of Session fee, hearing before one or two judges."
+    values:
+      2026-04-01:
+        value: 256
+        metadata:
+          reference:
+            - title: "Court of Session etc. Fees Order 2026 (SSI 2026/80) schedule 1 items B16 and C11, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/80/made
+      2027-04-01:
+        value: 263
+        metadata:
+          reference:
+            - title: "Court of Session etc. Fees Order 2026 (SSI 2026/80) schedule 2 items B16 and C11, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/80/made
+    metadata:
+      unit: currency-GBP
+      label: "Court of Session fee, hearing before one or two judges"
+court_of_session_hearing_three_judges:
+  description: "Fee for each party for every 30 minutes or part of a hearing in normal hours before three or more judges: £641 from 1 April 2026 and £660 from 1 April 2027 (SSI 2026/80 schedules 1 and 2, items B17 and C12). The fee does not apply to the first 30 minutes of a hearing on the single bills. Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Court of Session fee, hearing before three or more judges"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Half hours or part half hours of Court of Session hearing in normal hours before three or more judges"
+          unit: half-hour
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Court of Session fee, hearing before three or more judges in force"
+  amount:
+    description: "Court of Session fee, hearing before three or more judges."
+    values:
+      2026-04-01:
+        value: 641
+        metadata:
+          reference:
+            - title: "Court of Session etc. Fees Order 2026 (SSI 2026/80) schedule 1 items B17 and C12, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/80/made
+      2027-04-01:
+        value: 660
+        metadata:
+          reference:
+            - title: "Court of Session etc. Fees Order 2026 (SSI 2026/80) schedule 2 items B17 and C12, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/80/made
+    metadata:
+      unit: currency-GBP
+      label: "Court of Session fee, hearing before three or more judges"
+court_of_session_hearing_one_or_two_judges_out_of_hours:
+  description: "Fee for each party for every 30 minutes or part of a hearing out of hours before one or two judges: £307 from 1 April 2026 and £316 from 1 April 2027 (SSI 2026/80 schedules 1 and 2, items B18 and C13). Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Court of Session fee, out of hours hearing before one or two judges"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Half hours or part half hours of Court of Session hearing out of hours before one or two judges"
+          unit: half-hour
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Court of Session fee, out of hours hearing before one or two judges in force"
+  amount:
+    description: "Court of Session fee, out of hours hearing before one or two judges."
+    values:
+      2026-04-01:
+        value: 307
+        metadata:
+          reference:
+            - title: "Court of Session etc. Fees Order 2026 (SSI 2026/80) schedule 1 items B18 and C13, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/80/made
+      2027-04-01:
+        value: 316
+        metadata:
+          reference:
+            - title: "Court of Session etc. Fees Order 2026 (SSI 2026/80) schedule 2 items B18 and C13, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/80/made
+    metadata:
+      unit: currency-GBP
+      label: "Court of Session fee, out of hours hearing before one or two judges"
+court_of_session_hearing_three_judges_out_of_hours:
+  description: "Fee for each party for every 30 minutes or part of a hearing out of hours before three or more judges: £768 from 1 April 2026 and £792 from 1 April 2027 (SSI 2026/80 schedules 1 and 2, items B19 and C14). Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Court of Session fee, out of hours hearing before three or more judges"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Half hours or part half hours of Court of Session hearing out of hours before three or more judges"
+          unit: half-hour
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Court of Session fee, out of hours hearing before three or more judges in force"
+  amount:
+    description: "Court of Session fee, out of hours hearing before three or more judges."
+    values:
+      2026-04-01:
+        value: 768
+        metadata:
+          reference:
+            - title: "Court of Session etc. Fees Order 2026 (SSI 2026/80) schedule 1 items B19 and C14, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/80/made
+      2027-04-01:
+        value: 792
+        metadata:
+          reference:
+            - title: "Court of Session etc. Fees Order 2026 (SSI 2026/80) schedule 2 items B19 and C14, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/80/made
+    metadata:
+      unit: currency-GBP
+      label: "Court of Session fee, out of hours hearing before three or more judges"
+court_of_session_motion:
+  description: "Fee for a party that enrols, makes or opposes a motion in the Court of Session: £127 from 1 April 2026 and £131 from 1 April 2027 (SSI 2026/80 schedules 1 and 2, items B21 and C16). Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Court of Session fee, motion"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Court of Session motions enrolled, made or opposed by the firm"
+          unit: motion
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Court of Session fee, motion in force"
+  amount:
+    description: "Court of Session fee, motion."
+    values:
+      2026-04-01:
+        value: 127
+        metadata:
+          reference:
+            - title: "Court of Session etc. Fees Order 2026 (SSI 2026/80) schedule 1 items B21 and C16, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/80/made
+      2027-04-01:
+        value: 131
+        metadata:
+          reference:
+            - title: "Court of Session etc. Fees Order 2026 (SSI 2026/80) schedule 2 items B21 and C16, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/80/made
+    metadata:
+      unit: currency-GBP
+      label: "Court of Session fee, motion"
+court_of_session_caveat:
+  description: "Fee to lodge a caveat in the Court of Session: £55 from 1 April 2026 and £56 from 1 April 2027 (SSI 2026/80 schedules 1 and 2, item C6). Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Court of Session fee, caveat"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Caveats lodged in the Court of Session"
+          unit: caveat
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Court of Session fee, caveat in force"
+  amount:
+    description: "Court of Session fee, caveat."
+    values:
+      2026-04-01:
+        value: 55
+        metadata:
+          reference:
+            - title: "Court of Session etc. Fees Order 2026 (SSI 2026/80) schedule 1 item C6, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/80/made
+      2027-04-01:
+        value: 56
+        metadata:
+          reference:
+            - title: "Court of Session etc. Fees Order 2026 (SSI 2026/80) schedule 2 item C6, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/80/made
+    metadata:
+      unit: currency-GBP
+      label: "Court of Session fee, caveat"
+court_of_session_administrator_or_moratorium:
+  description: "Fee to lodge notice of appointment, or of intention to appoint, an administrator out of court, or to file documents for a moratorium, in the Court of Session: £384 from 1 April 2026 and £396 from 1 April 2027 (SSI 2026/80 schedules 1 and 2, item C17). Fees before April 2026 are not coded. Later years carried forward, not a forecast."
+  metadata:
+    label: "Court of Session fee, administrator appointment or moratorium"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Courts and Tribunals Service"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Administrator notices and moratorium filings in the Court of Session"
+          unit: filing
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Court of Session fee, administrator appointment or moratorium in force"
+  amount:
+    description: "Court of Session fee, administrator appointment or moratorium."
+    values:
+      2026-04-01:
+        value: 384
+        metadata:
+          reference:
+            - title: "Court of Session etc. Fees Order 2026 (SSI 2026/80) schedule 1 item C17, in force 1 April 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/80/made
+      2027-04-01:
+        value: 396
+        metadata:
+          reference:
+            - title: "Court of Session etc. Fees Order 2026 (SSI 2026/80) schedule 2 item C17, in force 1 April 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/80/made
+    metadata:
+      unit: currency-GBP
+      label: "Court of Session fee, administrator appointment or moratorium"

@@ -1,18 +1,19 @@
 description: "Penalties under the UK Emissions Trading Scheme."
 metadata:
   label: "UK ETS regulators (civil penalties)"
-# SI 2020/1265 art 52: £100 per allowance not surrendered, uprated by CPI from March 2021 (109.4) to the March before the
-# surrender deadline. Values are £100 x CPI(March 2025, 136.5) / 109.4 = £124.77 for the
-# 30 April 2025 deadline and x 141.0 / 109.4 = £128.88 for 30 April 2026, rounded to the
-# penny (ONS series D7BT); dated by surrender deadline, so model year Y covers the
+# SI 2020/1265 art 52: £100 per allowance not surrendered (£20 where the shortfall comes from
+# understated emissions, art 52(10)), uprated by CPI from March 2021 (109.4) to the March before
+# the surrender deadline. The factor is 136.5 / 109.4 for the 30 April 2025 deadline and
+# 141.0 / 109.4 for 30 April 2026 (ONS series D7BT): £124.77 and £128.88, and £24.95 and
+# £25.78, rounded to the penny. They are dated by surrender deadline, so model year Y covers the
 # allowances due for scheme year Y-1. Earlier years are not coded and read 0. The 2026
 # value is carried forward, not a forecast. The penalty is paid on top of the
 # allowances the firm must still surrender (firm_uk_ets_cost).
-# The £20 penalty per allowance of understated emissions (art 52(10)) is not coded: art
-# 48(1) lets the regulator impose "a non-escalating penalty of an amount lower than the
-# amount referred to", and of the art 52 penalties art 48(3)(a) excludes only the excess emissions penalty. The
-# other civil penalties (arts 54 to 68) are documented, not coded: arts 54, 59 and 65A(a)
-# are formulas on the carbon price, and the rest fall under art 48.
+# Arts 51 to 68: the sums the law states are rows below. Not coded, because they are formulas on
+# the carbon price or costs avoided: arts 50, 53(2)(a), 54, 57(3)(b), 59, 60 and 65A(2)(a). Art 56
+# is £5,000, a row below, plus a sum for each tonne that is not coded: from 1 January 2025 it is
+# £10 times an inflation factor for a different month, whose index was not read, and before
+# then it was the carbon price.
 excess_emissions:
   description: "The penalty per allowance the operator failed to surrender by 30 April."
   metadata:
@@ -56,3 +57,844 @@ excess_emissions:
     metadata:
       unit: currency-GBP
       label: "UK ETS excess emissions penalty"
+understatement:
+  description: "The penalty on an operator, aircraft operator or maritime operator for each allowance not surrendered because its emissions, as determined by the regulator, were more than its verified emissions: £20 times the inflation factor (SI 2020/1265 art 52(4) to (11)). It replaces the £100 penalty for those allowances. The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full."
+  metadata:
+    label: "UK ETS understated emissions penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The UK ETS regulator
+      nations: UK
+      units:
+        input:
+          label: "Allowances of understated emissions"
+          unit: allowance
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-30: true
+    metadata:
+      unit: bool
+      label: "UK ETS understated emissions penalty in force"
+  amount:
+    description: "UK ETS understated emissions penalty."
+    values:
+      2025-04-30:
+        value: 24.95
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265), art 52(10); ONS D7BT"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/52
+            - title: "ONS, CPI index 2015=100 (D7BT), used for the art 52 uprating; rounded to the penny"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+      2026-04-30:
+        value: 25.78
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265), art 52(10); ONS D7BT"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/52
+            - title: "ONS, CPI index 2015=100 (D7BT), used for the art 52 uprating; rounded to the penny"
+              href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS understated emissions penalty"
+permit_condition_failure:
+  description: "UK ETS penalty on an installation operator that does not comply with a permit condition, or with certain requirements of a surrender or revocation notice: £20,000 (SI 2020/1265 art 51(3)(a)). Failures penalised under arts 52, 56 or 57 are not covered (art 51(2)). The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full. In force from 12 November 2020 (art 2(1)). Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS permit condition penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The UK ETS regulator"
+      nations: UK
+      units:
+        input:
+          label: "UK ETS permit condition failures"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-11-12: true
+    metadata:
+      unit: bool
+      label: "UK ETS permit condition penalty in force"
+  amount:
+    description: "UK ETS permit condition penalty."
+    values:
+      2020-11-12:
+        value: 20000
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 51"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/51
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS permit condition penalty"
+permit_condition_failure_daily:
+  description: "UK ETS daily penalty for not complying with a permit condition, from the day of the initial notice: £500 a day, up to £45,000 (SI 2020/1265 art 51(3)(b)). Enter at most 90 days for each failure. The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full. In force from 12 November 2020 (art 2(1)). Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS permit condition daily penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The UK ETS regulator"
+      nations: UK
+      units:
+        input:
+          label: "Days a UK ETS permit condition failure continued after the initial notice"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-11-12: true
+    metadata:
+      unit: bool
+      label: "UK ETS permit condition daily penalty in force"
+  amount:
+    description: "UK ETS permit condition daily penalty."
+    values:
+      2020-11-12:
+        value: 500
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 51"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/51
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS permit condition daily penalty"
+transfer_underreporting_daily:
+  description: "UK ETS daily penalty for not transferring or surrendering allowances where underreporting is found after a permit transfer, from the day of the initial notice: £1,000 a day, with no maximum (SI 2020/1265 art 53(2)(b)). The other part of the penalty, 1.5 times the carbon price for each allowance (art 53(2)(a)), is not coded. The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full. In force from 1 January 2025 (SI 2024/1366). Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS transfer underreporting daily penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The UK ETS regulator"
+      nations: UK
+      units:
+        input:
+          label: "Days allowances were not transferred or surrendered after the initial notice, permit transfer cases"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-01-01: true
+    metadata:
+      unit: bool
+      label: "UK ETS transfer underreporting daily penalty in force"
+  amount:
+    description: "UK ETS transfer underreporting daily penalty."
+    values:
+      2025-01-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 53, art 53(2) substituted 1 January 2025 by SI 2024/1366"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/53
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS transfer underreporting daily penalty"
+small_emitter_penalty_unpaid:
+  description: "UK ETS further penalty on a hospital or small emitter that does not pay its penalty for exceeding its emissions target on time: 10% of the first penalty, the whole sum in its penalty notice (SI 2020/1265 art 55(2)(a)). The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full. In force from 12 November 2020 (art 2(1)). Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS small emitter unpaid penalty surcharge"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "The UK ETS regulator"
+      nations: UK
+      units:
+        input:
+          label: "Hospital or small emitter target penalties (art 54) not paid on time, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-11-12: true
+    metadata:
+      unit: bool
+      label: "UK ETS small emitter unpaid penalty surcharge in force"
+  rate:
+    description: "UK ETS small emitter unpaid penalty surcharge."
+    values:
+      2020-11-12:
+        value: 0.1
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 55"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/55
+    metadata:
+      unit: /1
+      label: "UK ETS small emitter unpaid penalty surcharge"
+small_emitter_penalty_unpaid_daily:
+  description: "UK ETS daily penalty on a hospital or small emitter that does not pay its penalty for exceeding its emissions target, from the day of the initial notice: £150 a day, up to £13,500 (SI 2020/1265 art 55(2)(b)). Enter at most 90 days for each failure. The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full. In force from 12 November 2020 (art 2(1)). Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS small emitter unpaid penalty, each day"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The UK ETS regulator"
+      nations: UK
+      units:
+        input:
+          label: "Days a hospital or small emitter target penalty stayed unpaid after the initial notice"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-11-12: true
+    metadata:
+      unit: bool
+      label: "UK ETS small emitter unpaid penalty, each day in force"
+  amount:
+    description: "UK ETS small emitter unpaid penalty, each day."
+    values:
+      2020-11-12:
+        value: 150
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 55"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/55
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS small emitter unpaid penalty, each day"
+small_emitter_underreporting:
+  description: "UK ETS penalty on a hospital or small emitter with emissions in a scheme year that its emissions report left out and the regulator determined: the flat £5,000 (SI 2020/1265 art 56(2)). The law adds a sum for each tonne not reported, which is not coded: £10 times an inflation factor from 1 January 2025, and the carbon price before then. The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full. In force from 12 November 2020 (art 2(1)). Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS small emitter under-reporting penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The UK ETS regulator"
+      nations: UK
+      units:
+        input:
+          label: "Hospital or small emitter scheme years with unreported emissions"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-11-12: true
+    metadata:
+      unit: bool
+      label: "UK ETS small emitter under-reporting penalty in force"
+  amount:
+    description: "UK ETS small emitter under-reporting penalty."
+    values:
+      2020-11-12:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 56"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/56
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS small emitter under-reporting penalty"
+small_emitter_notice_late:
+  description: "UK ETS penalty on a hospital or small emitter that no longer meets the criteria and gives notice after 31 March but by 31 October of the following year: £2,500 (SI 2020/1265 art 57(2)). The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full. In force from 12 November 2020 (art 2(1)). Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS small emitter late notice penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The UK ETS regulator"
+      nations: UK
+      units:
+        input:
+          label: "Hospital or small emitter notices given after 31 March and by 31 October"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-11-12: true
+    metadata:
+      unit: bool
+      label: "UK ETS small emitter late notice penalty in force"
+  amount:
+    description: "UK ETS small emitter late notice penalty."
+    values:
+      2020-11-12:
+        value: 2500
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 57"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/57
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS small emitter late notice penalty"
+small_emitter_notice_not_given:
+  description: "UK ETS penalty on a hospital or small emitter that no longer meets the criteria and gives no notice by 31 October of the following year, where there is no penalty year: £5,000 from 12 November 2020 and £2,500 from 1 January 2025 (SI 2020/1265 art 57(3)(a); SI 2024/1366 art 22(2)(a)). Where there is a penalty year the sum is a formula on avoided costs (art 57(3)(b)), which is not coded. The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full. In force from 12 November 2020 (art 2(1)). Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS small emitter missing notice penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The UK ETS regulator"
+      nations: UK
+      units:
+        input:
+          label: "Hospital or small emitter notices not given by 31 October, no penalty year"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-11-12: true
+    metadata:
+      unit: bool
+      label: "UK ETS small emitter missing notice penalty in force"
+  amount:
+    description: "UK ETS small emitter missing notice penalty."
+    values:
+      2020-11-12:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 57"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/57
+      2025-01-01:
+        value: 2500
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 57"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/57
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS small emitter missing notice penalty"
+permit_surrender_not_applied:
+  description: "UK ETS penalty on an installation operator that does not apply, or not on time, to surrender its permit: £5,000 (SI 2020/1265 art 58). The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full. In force from 12 November 2020 (art 2(1)). Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS permit surrender penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The UK ETS regulator"
+      nations: UK
+      units:
+        input:
+          label: "UK ETS permit surrender applications not made on time"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-11-12: true
+    metadata:
+      unit: bool
+      label: "UK ETS permit surrender penalty in force"
+  amount:
+    description: "UK ETS permit surrender penalty."
+    values:
+      2020-11-12:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 58"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/58
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS permit surrender penalty"
+installation_information_failure:
+  description: "UK ETS penalty on an installation operator that does not submit the information art 27A requires where no free allocation, small emitter or ultra-small emitter application is made: £5,000 (SI 2020/1265 art 60A(2)(a)). The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full. In force from 1 January 2025 (SI 2024/1366). Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS installation information penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The UK ETS regulator"
+      nations: UK
+      units:
+        input:
+          label: "UK ETS failures to submit art 27A information"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-01-01: true
+    metadata:
+      unit: bool
+      label: "UK ETS installation information penalty in force"
+  amount:
+    description: "UK ETS installation information penalty."
+    values:
+      2025-01-01:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 60A, inserted 1 January 2025 by SI 2024/1366"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/60A
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS installation information penalty"
+installation_information_failure_daily:
+  description: "UK ETS daily penalty for not submitting the information art 27A requires, from the day of the initial notice: £500 a day, up to £45,000 (SI 2020/1265 art 60A(2)(b)). Enter at most 90 days for each failure. The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full. In force from 1 January 2025 (SI 2024/1366). Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS installation information daily penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The UK ETS regulator"
+      nations: UK
+      units:
+        input:
+          label: "Days art 27A information was not submitted after the initial notice"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-01-01: true
+    metadata:
+      unit: bool
+      label: "UK ETS installation information daily penalty in force"
+  amount:
+    description: "UK ETS installation information daily penalty."
+    values:
+      2025-01-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 60A, inserted 1 January 2025 by SI 2024/1366"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/60A
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS installation information daily penalty"
+aviation_failure:
+  description: "UK ETS penalty on an aircraft operator that does not apply for or revise an emissions monitoring plan, breaches a condition of the plan, does not monitor its aviation emissions, or does not submit a verified report: £20,000 for each failure (SI 2020/1265 arts 61(2)(a), 62(2)(a), 63(2)(a) and 64(2)(a)). The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full. In force from 12 November 2020 (art 2(1)). Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS aviation monitoring and reporting penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The UK ETS regulator"
+      nations: UK
+      units:
+        input:
+          label: "UK ETS aviation monitoring plan, monitoring and reporting failures"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-11-12: true
+    metadata:
+      unit: bool
+      label: "UK ETS aviation monitoring and reporting penalty in force"
+  amount:
+    description: "UK ETS aviation monitoring and reporting penalty."
+    values:
+      2020-11-12:
+        value: 20000
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 61 to 64"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/61
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS aviation monitoring and reporting penalty"
+aviation_failure_daily:
+  description: "UK ETS daily penalty on an aircraft operator for a monitoring plan, monitoring or reporting failure, from the day of the initial notice: £500 a day, up to £45,000 (SI 2020/1265 arts 61(2)(b), 62(2)(b), 63(2)(b) and 64(2)(b)). Enter at most 90 days for each failure. The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full. In force from 12 November 2020 (art 2(1)). Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS aviation monitoring and reporting daily penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The UK ETS regulator"
+      nations: UK
+      units:
+        input:
+          label: "Days a UK ETS aviation failure continued after the initial notice"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-11-12: true
+    metadata:
+      unit: bool
+      label: "UK ETS aviation monitoring and reporting daily penalty in force"
+  amount:
+    description: "UK ETS aviation monitoring and reporting daily penalty."
+    values:
+      2020-11-12:
+        value: 500
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 61 to 64"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/61
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS aviation monitoring and reporting daily penalty"
+return_of_allowances_failure:
+  description: "UK ETS penalty on a person that does not comply, or not on time, with a notice to return allowances: £20,000 (SI 2020/1265 art 64A(2)(a)). The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full. In force from 14 April 2022 (SI 2022/454). Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS return of allowances penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The UK ETS regulator"
+      nations: UK
+      units:
+        input:
+          label: "UK ETS notices to return allowances not complied with"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-04-14: true
+    metadata:
+      unit: bool
+      label: "UK ETS return of allowances penalty in force"
+  amount:
+    description: "UK ETS return of allowances penalty."
+    values:
+      2022-04-14:
+        value: 20000
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 64A, inserted 14 April 2022 by SI 2022/454"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/64A
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS return of allowances penalty"
+return_of_allowances_failure_daily:
+  description: "UK ETS daily penalty for not complying with a notice to return allowances, from the day of the initial notice: £1,000 a day, with no maximum (SI 2020/1265 art 64A(2)(b)). The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full. In force from 14 April 2022 (SI 2022/454). Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS return of allowances daily penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The UK ETS regulator"
+      nations: UK
+      units:
+        input:
+          label: "Days a UK ETS notice to return allowances was not complied with after the initial notice"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-04-14: true
+    metadata:
+      unit: bool
+      label: "UK ETS return of allowances daily penalty in force"
+  amount:
+    description: "UK ETS return of allowances daily penalty."
+    values:
+      2022-04-14:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 64A, inserted 14 April 2022 by SI 2022/454"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/64A
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS return of allowances daily penalty"
+maritime_failure:
+  description: "UK ETS penalty on a maritime operator that does not apply for or revise an emissions monitoring plan, breaches a condition of the plan, does not monitor its maritime emissions, or does not submit a verified report: £20,000 for each failure (SI 2020/1265 arts 64B(2)(a), 64C(2)(a), 64D(2)(a) and 64E(2)(a)). The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full. In force from 1 July 2026 (SI 2026/392). Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS maritime monitoring and reporting penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The UK ETS regulator"
+      nations: UK
+      units:
+        input:
+          label: "UK ETS maritime monitoring plan, monitoring and reporting failures"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-01: true
+    metadata:
+      unit: bool
+      label: "UK ETS maritime monitoring and reporting penalty in force"
+  amount:
+    description: "UK ETS maritime monitoring and reporting penalty."
+    values:
+      2026-07-01:
+        value: 20000
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 64B to 64E, inserted 1 July 2026 by SI 2026/392"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/64B
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS maritime monitoring and reporting penalty"
+maritime_failure_daily:
+  description: "UK ETS daily penalty on a maritime operator for a monitoring plan, monitoring or reporting failure, from the day of the initial notice: £500 a day, up to £45,000 (SI 2020/1265 arts 64B to 64E, para (2)). Enter at most 90 days for each failure. The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full. In force from 1 July 2026 (SI 2026/392). Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS maritime monitoring and reporting daily penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The UK ETS regulator"
+      nations: UK
+      units:
+        input:
+          label: "Days a UK ETS maritime failure continued after the initial notice"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-01: true
+    metadata:
+      unit: bool
+      label: "UK ETS maritime monitoring and reporting daily penalty in force"
+  amount:
+    description: "UK ETS maritime monitoring and reporting daily penalty."
+    values:
+      2026-07-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 64B to 64E, inserted 1 July 2026 by SI 2026/392"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/64B
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS maritime monitoring and reporting daily penalty"
+enforcement_notice_failure:
+  description: "UK ETS penalty on a person that does not comply, or not on time, with an enforcement notice: £20,000 (SI 2020/1265 art 65(2)(a)). The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full. In force from 12 November 2020 (art 2(1)). Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS enforcement notice penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The UK ETS regulator"
+      nations: UK
+      units:
+        input:
+          label: "UK ETS enforcement notices not complied with"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-11-12: true
+    metadata:
+      unit: bool
+      label: "UK ETS enforcement notice penalty in force"
+  amount:
+    description: "UK ETS enforcement notice penalty."
+    values:
+      2020-11-12:
+        value: 20000
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 65"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/65
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS enforcement notice penalty"
+enforcement_notice_failure_daily:
+  description: "UK ETS daily penalty for not complying with an enforcement notice, from the day of the initial notice: £1,000 a day, up to £45,000 (SI 2020/1265 art 65(2)(b)). Enter at most 45 days for each failure. The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full. In force from 12 November 2020 (art 2(1)). Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS enforcement notice daily penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The UK ETS regulator"
+      nations: UK
+      units:
+        input:
+          label: "Days a UK ETS enforcement notice was not complied with after the initial notice"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-11-12: true
+    metadata:
+      unit: bool
+      label: "UK ETS enforcement notice daily penalty in force"
+  amount:
+    description: "UK ETS enforcement notice daily penalty."
+    values:
+      2020-11-12:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 65"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/65
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS enforcement notice daily penalty"
+deficit_notice_failure_daily:
+  description: "UK ETS daily penalty for not surrendering the allowances a deficit notice requires, from the day of the initial notice: £1,000 a day, with no maximum (SI 2020/1265 art 65A(2)(b)). The other part of the penalty, 1.5 times the carbon price for each allowance (art 65A(2)(a)), is not coded. The regulator may impose a lower daily rate or no daily penalty (arts 47(2)(d) and 48(1)(b) and (3)(d)). Enter only penalties charged in full. In force from 1 January 2025 (SI 2024/1366). Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS deficit notice daily penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The UK ETS regulator"
+      nations: UK
+      units:
+        input:
+          label: "Days a UK ETS deficit notice was not complied with after the initial notice"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-01-01: true
+    metadata:
+      unit: bool
+      label: "UK ETS deficit notice daily penalty in force"
+  amount:
+    description: "UK ETS deficit notice daily penalty."
+    values:
+      2025-01-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 65A, inserted 1 January 2025 by SI 2024/1366"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/65A
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS deficit notice daily penalty"
+information_notice_failure:
+  description: "UK ETS penalty on a person that does not comply, or not on time, with an information notice: £5,000 (SI 2020/1265 art 66(2)(a)). The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full. In force from 12 November 2020 (art 2(1)). Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS information notice penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The UK ETS regulator"
+      nations: UK
+      units:
+        input:
+          label: "UK ETS information notices not complied with"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-11-12: true
+    metadata:
+      unit: bool
+      label: "UK ETS information notice penalty in force"
+  amount:
+    description: "UK ETS information notice penalty."
+    values:
+      2020-11-12:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 66"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/66
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS information notice penalty"
+information_notice_failure_daily:
+  description: "UK ETS daily penalty for not complying with an information notice, from the day of the initial notice: £500 a day, up to £45,000 (SI 2020/1265 art 66(2)(b)). Enter at most 90 days for each failure. The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full. In force from 12 November 2020 (art 2(1)). Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS information notice daily penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The UK ETS regulator"
+      nations: UK
+      units:
+        input:
+          label: "Days a UK ETS information notice was not complied with after the initial notice"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-11-12: true
+    metadata:
+      unit: bool
+      label: "UK ETS information notice daily penalty in force"
+  amount:
+    description: "UK ETS information notice daily penalty."
+    values:
+      2020-11-12:
+        value: 500
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 66"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/66
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS information notice daily penalty"
+false_information:
+  description: "UK ETS penalty on a person that provides false or misleading information, or a statement false or misleading in a material respect, in an application, notice, report or permit or plan condition: £50,000 (SI 2020/1265 art 67). The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full. In force from 12 November 2020 (art 2(1)). Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS false information penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The UK ETS regulator"
+      nations: UK
+      units:
+        input:
+          label: "UK ETS cases of false or misleading information"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-11-12: true
+    metadata:
+      unit: bool
+      label: "UK ETS false information penalty in force"
+  amount:
+    description: "UK ETS false information penalty."
+    values:
+      2020-11-12:
+        value: 50000
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 67"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/67
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS false information penalty"
+access_refused:
+  description: "UK ETS penalty on a person in control of premises that does not allow the regulator or an authorised person access: £50,000 (SI 2020/1265 art 68). The regulator may impose a lower penalty (art 48(1)) or none (art 47(1)). Enter only penalties charged in full. In force from 12 November 2020 (art 2(1)). Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS access refusal penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The UK ETS regulator"
+      nations: UK
+      units:
+        input:
+          label: "UK ETS refusals of access to premises"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-11-12: true
+    metadata:
+      unit: bool
+      label: "UK ETS access refusal penalty in force"
+  amount:
+    description: "UK ETS access refusal penalty."
+    values:
+      2020-11-12:
+        value: 50000
+        metadata:
+          reference:
+            - title: "Greenhouse Gas Emissions Trading Scheme Order 2020 (SI 2020/1265) arts 47(1), 48(1) and 68"
+              href: https://www.legislation.gov.uk/uksi/2020/1265/article/68
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS access refusal penalty"

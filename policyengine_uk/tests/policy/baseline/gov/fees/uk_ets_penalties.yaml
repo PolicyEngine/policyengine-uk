@@ -1,0 +1,442 @@
+- name: uk_ets_penalties.understatement, 100 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__understatement: [100]
+  output:
+    # 100 x 20 x 141.0 / 109.4, with the factor rounded to the penny: 25.78. SI 2020/1265 art 52(10) and (11).
+    firm_fee__uk_ets_penalties__understatement: [2_578]
+
+- name: uk_ets_penalties.understatement, 100 units in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__understatement: [100]
+  output:
+    # 100 x 24.95 (20 x 136.5 / 109.4).
+    firm_fee__uk_ets_penalties__understatement: [2_495]
+
+- name: uk_ets_penalties.understatement, nothing in 2024, before the first coded deadline.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__understatement: [100]
+  output:
+    firm_fee__uk_ets_penalties__understatement: [0]
+
+- name: uk_ets_penalties.permit_condition_failure, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__permit_condition_failure: [2]
+  output:
+    # 2 x 20,000 = 40,000. SI 2020/1265 art 51(3)(a).
+    firm_fee__uk_ets_penalties__permit_condition_failure: [40_000]
+
+- name: uk_ets_penalties.permit_condition_failure, nothing in 2020, before it starts on 2020-11-12.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__permit_condition_failure: [2]
+  output:
+    firm_fee__uk_ets_penalties__permit_condition_failure: [0]
+
+- name: uk_ets_penalties.permit_condition_failure_daily, 90 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__permit_condition_failure_daily: [90]
+  output:
+    # 90 x 500 = 45,000, the most for one failure. SI 2020/1265 art 51(3)(b).
+    firm_fee__uk_ets_penalties__permit_condition_failure_daily: [45_000]
+
+- name: uk_ets_penalties.permit_condition_failure_daily, nothing in 2020, before it starts on 2020-11-12.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__permit_condition_failure_daily: [90]
+  output:
+    firm_fee__uk_ets_penalties__permit_condition_failure_daily: [0]
+
+- name: uk_ets_penalties.transfer_underreporting_daily, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__transfer_underreporting_daily: [10]
+  output:
+    # 10 x 1,000 = 10,000. SI 2020/1265 art 53(2)(b).
+    firm_fee__uk_ets_penalties__transfer_underreporting_daily: [10_000]
+
+- name: uk_ets_penalties.transfer_underreporting_daily, nothing in 2024, before it starts on 2025-01-01.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__transfer_underreporting_daily: [10]
+  output:
+    firm_fee__uk_ets_penalties__transfer_underreporting_daily: [0]
+
+- name: uk_ets_penalties.small_emitter_penalty_unpaid, 20,000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__small_emitter_penalty_unpaid: [20_000]
+  output:
+    # 10% of 20,000 = 2,000. SI 2020/1265 art 55(2)(a).
+    firm_fee__uk_ets_penalties__small_emitter_penalty_unpaid: [2000]
+
+- name: uk_ets_penalties.small_emitter_penalty_unpaid, nothing in 2020, before it starts on 2020-11-12.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__small_emitter_penalty_unpaid: [20_000]
+  output:
+    firm_fee__uk_ets_penalties__small_emitter_penalty_unpaid: [0]
+
+- name: uk_ets_penalties.small_emitter_penalty_unpaid_daily, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__small_emitter_penalty_unpaid_daily: [10]
+  output:
+    # 10 x 150 = 1,500. SI 2020/1265 art 55(2)(b).
+    firm_fee__uk_ets_penalties__small_emitter_penalty_unpaid_daily: [1_500]
+
+- name: uk_ets_penalties.small_emitter_penalty_unpaid_daily, nothing in 2020, before it starts on 2020-11-12.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__small_emitter_penalty_unpaid_daily: [10]
+  output:
+    firm_fee__uk_ets_penalties__small_emitter_penalty_unpaid_daily: [0]
+
+- name: uk_ets_penalties.small_emitter_notice_late, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__small_emitter_notice_late: [2]
+  output:
+    # 2 x 2,500 = 5,000. SI 2020/1265 art 57(2).
+    firm_fee__uk_ets_penalties__small_emitter_notice_late: [5_000]
+
+- name: uk_ets_penalties.small_emitter_notice_late, nothing in 2020, before it starts on 2020-11-12.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__small_emitter_notice_late: [2]
+  output:
+    firm_fee__uk_ets_penalties__small_emitter_notice_late: [0]
+
+- name: uk_ets_penalties.small_emitter_notice_not_given, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__small_emitter_notice_not_given: [2]
+  output:
+    # 2 x 2,500 = 5,000. SI 2020/1265 art 57(3)(a) as amended from 1 January 2025.
+    firm_fee__uk_ets_penalties__small_emitter_notice_not_given: [5_000]
+
+- name: uk_ets_penalties.small_emitter_notice_not_given, 2 units in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__small_emitter_notice_not_given: [2]
+  output:
+    # 2 x 5,000 = 10,000. SI 2020/1265 art 57(3)(a) as made.
+    firm_fee__uk_ets_penalties__small_emitter_notice_not_given: [10_000]
+
+- name: uk_ets_penalties.small_emitter_notice_not_given, nothing in 2020, before it starts on 2020-11-12.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__small_emitter_notice_not_given: [2]
+  output:
+    firm_fee__uk_ets_penalties__small_emitter_notice_not_given: [0]
+
+- name: uk_ets_penalties.permit_surrender_not_applied, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__permit_surrender_not_applied: [1]
+  output:
+    # 1 x 5,000. SI 2020/1265 art 58.
+    firm_fee__uk_ets_penalties__permit_surrender_not_applied: [5_000]
+
+- name: uk_ets_penalties.permit_surrender_not_applied, nothing in 2020, before it starts on 2020-11-12.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__permit_surrender_not_applied: [1]
+  output:
+    firm_fee__uk_ets_penalties__permit_surrender_not_applied: [0]
+
+- name: uk_ets_penalties.installation_information_failure, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__installation_information_failure: [1]
+  output:
+    # 1 x 5,000. SI 2020/1265 art 60A(2)(a).
+    firm_fee__uk_ets_penalties__installation_information_failure: [5_000]
+
+- name: uk_ets_penalties.installation_information_failure, nothing in 2024, before it starts on 2025-01-01.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__installation_information_failure: [1]
+  output:
+    firm_fee__uk_ets_penalties__installation_information_failure: [0]
+
+- name: uk_ets_penalties.installation_information_failure_daily, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__installation_information_failure_daily: [10]
+  output:
+    # 10 x 500 = 5,000. SI 2020/1265 art 60A(2)(b).
+    firm_fee__uk_ets_penalties__installation_information_failure_daily: [5_000]
+
+- name: uk_ets_penalties.installation_information_failure_daily, nothing in 2024, before it starts on 2025-01-01.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__installation_information_failure_daily: [10]
+  output:
+    firm_fee__uk_ets_penalties__installation_information_failure_daily: [0]
+
+- name: uk_ets_penalties.aviation_failure, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__aviation_failure: [2]
+  output:
+    # 2 x 20,000 = 40,000. SI 2020/1265 arts 61 to 64.
+    firm_fee__uk_ets_penalties__aviation_failure: [40_000]
+
+- name: uk_ets_penalties.aviation_failure, nothing in 2020, before it starts on 2020-11-12.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__aviation_failure: [2]
+  output:
+    firm_fee__uk_ets_penalties__aviation_failure: [0]
+
+- name: uk_ets_penalties.aviation_failure_daily, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__aviation_failure_daily: [10]
+  output:
+    # 10 x 500 = 5,000. SI 2020/1265 arts 61 to 64.
+    firm_fee__uk_ets_penalties__aviation_failure_daily: [5_000]
+
+- name: uk_ets_penalties.aviation_failure_daily, nothing in 2020, before it starts on 2020-11-12.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__aviation_failure_daily: [10]
+  output:
+    firm_fee__uk_ets_penalties__aviation_failure_daily: [0]
+
+- name: uk_ets_penalties.return_of_allowances_failure, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__return_of_allowances_failure: [1]
+  output:
+    # 1 x 20,000. SI 2020/1265 art 64A(2)(a).
+    firm_fee__uk_ets_penalties__return_of_allowances_failure: [20_000]
+
+- name: uk_ets_penalties.return_of_allowances_failure, nothing in 2021, before it starts on 2022-04-14.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__return_of_allowances_failure: [1]
+  output:
+    firm_fee__uk_ets_penalties__return_of_allowances_failure: [0]
+
+- name: uk_ets_penalties.return_of_allowances_failure_daily, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__return_of_allowances_failure_daily: [10]
+  output:
+    # 10 x 1,000 = 10,000. SI 2020/1265 art 64A(2)(b).
+    firm_fee__uk_ets_penalties__return_of_allowances_failure_daily: [10_000]
+
+- name: uk_ets_penalties.return_of_allowances_failure_daily, nothing in 2021, before it starts on 2022-04-14.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__return_of_allowances_failure_daily: [10]
+  output:
+    firm_fee__uk_ets_penalties__return_of_allowances_failure_daily: [0]
+
+- name: uk_ets_penalties.maritime_failure, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__maritime_failure: [2]
+  output:
+    # 2 x 20,000 = 40,000. SI 2020/1265 arts 64B to 64E.
+    firm_fee__uk_ets_penalties__maritime_failure: [40_000]
+
+- name: uk_ets_penalties.maritime_failure, nothing in 2026, before it starts on 2026-07-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__maritime_failure: [2]
+  output:
+    firm_fee__uk_ets_penalties__maritime_failure: [0]
+
+- name: uk_ets_penalties.maritime_failure_daily, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__maritime_failure_daily: [10]
+  output:
+    # 10 x 500 = 5,000. SI 2020/1265 arts 64B to 64E.
+    firm_fee__uk_ets_penalties__maritime_failure_daily: [5_000]
+
+- name: uk_ets_penalties.maritime_failure_daily, nothing in 2026, before it starts on 2026-07-01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__maritime_failure_daily: [10]
+  output:
+    firm_fee__uk_ets_penalties__maritime_failure_daily: [0]
+
+- name: uk_ets_penalties.enforcement_notice_failure, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__enforcement_notice_failure: [1]
+  output:
+    # 1 x 20,000. SI 2020/1265 art 65(2)(a).
+    firm_fee__uk_ets_penalties__enforcement_notice_failure: [20_000]
+
+- name: uk_ets_penalties.enforcement_notice_failure, nothing in 2020, before it starts on 2020-11-12.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__enforcement_notice_failure: [1]
+  output:
+    firm_fee__uk_ets_penalties__enforcement_notice_failure: [0]
+
+- name: uk_ets_penalties.enforcement_notice_failure_daily, 45 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__enforcement_notice_failure_daily: [45]
+  output:
+    # 45 x 1,000 = 45,000, the most for one failure. SI 2020/1265 art 65(2)(b).
+    firm_fee__uk_ets_penalties__enforcement_notice_failure_daily: [45_000]
+
+- name: uk_ets_penalties.enforcement_notice_failure_daily, nothing in 2020, before it starts on 2020-11-12.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__enforcement_notice_failure_daily: [45]
+  output:
+    firm_fee__uk_ets_penalties__enforcement_notice_failure_daily: [0]
+
+- name: uk_ets_penalties.deficit_notice_failure_daily, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__deficit_notice_failure_daily: [10]
+  output:
+    # 10 x 1,000 = 10,000. SI 2020/1265 art 65A(2)(b).
+    firm_fee__uk_ets_penalties__deficit_notice_failure_daily: [10_000]
+
+- name: uk_ets_penalties.deficit_notice_failure_daily, nothing in 2024, before it starts on 2025-01-01.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__deficit_notice_failure_daily: [10]
+  output:
+    firm_fee__uk_ets_penalties__deficit_notice_failure_daily: [0]
+
+- name: uk_ets_penalties.information_notice_failure, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__information_notice_failure: [2]
+  output:
+    # 2 x 5,000 = 10,000. SI 2020/1265 art 66(2)(a).
+    firm_fee__uk_ets_penalties__information_notice_failure: [10_000]
+
+- name: uk_ets_penalties.information_notice_failure, nothing in 2020, before it starts on 2020-11-12.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__information_notice_failure: [2]
+  output:
+    firm_fee__uk_ets_penalties__information_notice_failure: [0]
+
+- name: uk_ets_penalties.information_notice_failure_daily, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__information_notice_failure_daily: [10]
+  output:
+    # 10 x 500 = 5,000. SI 2020/1265 art 66(2)(b).
+    firm_fee__uk_ets_penalties__information_notice_failure_daily: [5_000]
+
+- name: uk_ets_penalties.information_notice_failure_daily, nothing in 2020, before it starts on 2020-11-12.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__information_notice_failure_daily: [10]
+  output:
+    firm_fee__uk_ets_penalties__information_notice_failure_daily: [0]
+
+- name: uk_ets_penalties.false_information, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__false_information: [1]
+  output:
+    # 1 x 50,000. SI 2020/1265 art 67.
+    firm_fee__uk_ets_penalties__false_information: [50_000]
+
+- name: uk_ets_penalties.false_information, nothing in 2020, before it starts on 2020-11-12.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__false_information: [1]
+  output:
+    firm_fee__uk_ets_penalties__false_information: [0]
+
+- name: uk_ets_penalties.access_refused, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__access_refused: [1]
+  output:
+    # 1 x 50,000. SI 2020/1265 art 68.
+    firm_fee__uk_ets_penalties__access_refused: [50_000]
+
+- name: uk_ets_penalties.access_refused, nothing in 2020, before it starts on 2020-11-12.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__access_refused: [1]
+  output:
+    firm_fee__uk_ets_penalties__access_refused: [0]
+
+- name: uk_ets_penalties.small_emitter_underreporting, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__small_emitter_underreporting: [2]
+  output:
+    # 2 x 5,000 = 10,000. SI 2020/1265 art 56(2), the flat part.
+    firm_fee__uk_ets_penalties__small_emitter_underreporting: [10_000]
+
+- name: uk_ets_penalties.small_emitter_underreporting, nothing in 2020, before it starts on 2020-11-12.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_ets_penalties__small_emitter_underreporting: [2]
+  output:
+    firm_fee__uk_ets_penalties__small_emitter_underreporting: [0]

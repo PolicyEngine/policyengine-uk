@@ -1,0 +1,704 @@
+- name: court_of_judicature_ni.originating_process, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__originating_process: [10]
+  output:
+    # 10 x 333 = 3,330. SR 2026/39 Schedule item 1(a), (b), (d) and (e).
+    firm_fee__court_of_judicature_ni__originating_process: [3330]
+
+- name: court_of_judicature_ni.originating_process, 10 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__originating_process: [10]
+  output:
+    # 10 x 340 = 3,400. SR 2026/39 Schedule item 1(a), (b), (d) and (e).
+    firm_fee__court_of_judicature_ni__originating_process: [3400]
+
+- name: court_of_judicature_ni.originating_process, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__originating_process: [10]
+  output:
+    firm_fee__court_of_judicature_ni__originating_process: [3260]
+
+- name: court_of_judicature_ni.originating_process, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__originating_process: [10]
+  output:
+    firm_fee__court_of_judicature_ni__originating_process: [0]
+
+- name: court_of_judicature_ni.originating_process, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__court_of_judicature_ni__originating_process: [10]
+  output:
+    firm_fee__court_of_judicature_ni__originating_process: [0]
+
+- name: court_of_judicature_ni.mortgage_action, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__mortgage_action: [10]
+  output:
+    # 10 x 249 = 2,490. SR 2026/39 Schedule item 1(c).
+    firm_fee__court_of_judicature_ni__mortgage_action: [2490]
+
+- name: court_of_judicature_ni.mortgage_action, 10 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__mortgage_action: [10]
+  output:
+    # 10 x 254 = 2,540. SR 2026/39 Schedule item 1(c).
+    firm_fee__court_of_judicature_ni__mortgage_action: [2540]
+
+- name: court_of_judicature_ni.mortgage_action, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__mortgage_action: [10]
+  output:
+    firm_fee__court_of_judicature_ni__mortgage_action: [2440]
+
+- name: court_of_judicature_ni.mortgage_action, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__mortgage_action: [10]
+  output:
+    firm_fee__court_of_judicature_ni__mortgage_action: [0]
+
+- name: court_of_judicature_ni.mortgage_action, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__court_of_judicature_ni__mortgage_action: [10]
+  output:
+    firm_fee__court_of_judicature_ni__mortgage_action: [0]
+
+- name: court_of_judicature_ni.counterclaim_or_third_party, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__counterclaim_or_third_party: [2]
+  output:
+    # 2 x 333 = 666. SR 2026/39 Schedule item 2(c) and (d).
+    firm_fee__court_of_judicature_ni__counterclaim_or_third_party: [666]
+
+- name: court_of_judicature_ni.counterclaim_or_third_party, 2 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__counterclaim_or_third_party: [2]
+  output:
+    # 2 x 340 = 680. SR 2026/39 Schedule item 2(c) and (d).
+    firm_fee__court_of_judicature_ni__counterclaim_or_third_party: [680]
+
+- name: court_of_judicature_ni.counterclaim_or_third_party, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__counterclaim_or_third_party: [2]
+  output:
+    firm_fee__court_of_judicature_ni__counterclaim_or_third_party: [652]
+
+- name: court_of_judicature_ni.counterclaim_or_third_party, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__counterclaim_or_third_party: [2]
+  output:
+    firm_fee__court_of_judicature_ni__counterclaim_or_third_party: [0]
+
+- name: court_of_judicature_ni.counterclaim_or_third_party, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__court_of_judicature_ni__counterclaim_or_third_party: [2]
+  output:
+    firm_fee__court_of_judicature_ni__counterclaim_or_third_party: [0]
+
+- name: court_of_judicature_ni.interlocutory_application, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__interlocutory_application: [10]
+  output:
+    # 10 x 193 = 1,930. SR 2026/39 Schedule item 4.
+    firm_fee__court_of_judicature_ni__interlocutory_application: [1930]
+
+- name: court_of_judicature_ni.interlocutory_application, 10 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__interlocutory_application: [10]
+  output:
+    # 10 x 197 = 1,970. SR 2026/39 Schedule item 4.
+    firm_fee__court_of_judicature_ni__interlocutory_application: [1970]
+
+- name: court_of_judicature_ni.interlocutory_application, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__interlocutory_application: [10]
+  output:
+    firm_fee__court_of_judicature_ni__interlocutory_application: [1890]
+
+- name: court_of_judicature_ni.interlocutory_application, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__interlocutory_application: [10]
+  output:
+    firm_fee__court_of_judicature_ni__interlocutory_application: [0]
+
+- name: court_of_judicature_ni.interlocutory_application, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__court_of_judicature_ni__interlocutory_application: [10]
+  output:
+    firm_fee__court_of_judicature_ni__interlocutory_application: [0]
+
+- name: court_of_judicature_ni.ex_parte_master, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__ex_parte_master: [2]
+  output:
+    # 2 x 249 = 498. SR 2026/39 Schedule item 5(d)(i).
+    firm_fee__court_of_judicature_ni__ex_parte_master: [498]
+
+- name: court_of_judicature_ni.ex_parte_master, 2 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__ex_parte_master: [2]
+  output:
+    # 2 x 254 = 508. SR 2026/39 Schedule item 5(d)(i).
+    firm_fee__court_of_judicature_ni__ex_parte_master: [508]
+
+- name: court_of_judicature_ni.ex_parte_master, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__ex_parte_master: [2]
+  output:
+    firm_fee__court_of_judicature_ni__ex_parte_master: [488]
+
+- name: court_of_judicature_ni.ex_parte_master, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__ex_parte_master: [2]
+  output:
+    firm_fee__court_of_judicature_ni__ex_parte_master: [0]
+
+- name: court_of_judicature_ni.ex_parte_master, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__court_of_judicature_ni__ex_parte_master: [2]
+  output:
+    firm_fee__court_of_judicature_ni__ex_parte_master: [0]
+
+- name: court_of_judicature_ni.ex_parte_judge, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__ex_parte_judge: [2]
+  output:
+    # 2 x 333 = 666. SR 2026/39 Schedule item 5(a) and (d)(ii).
+    firm_fee__court_of_judicature_ni__ex_parte_judge: [666]
+
+- name: court_of_judicature_ni.ex_parte_judge, 2 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__ex_parte_judge: [2]
+  output:
+    # 2 x 340 = 680. SR 2026/39 Schedule item 5(a) and (d)(ii).
+    firm_fee__court_of_judicature_ni__ex_parte_judge: [680]
+
+- name: court_of_judicature_ni.ex_parte_judge, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__ex_parte_judge: [2]
+  output:
+    firm_fee__court_of_judicature_ni__ex_parte_judge: [652]
+
+- name: court_of_judicature_ni.ex_parte_judge, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__ex_parte_judge: [2]
+  output:
+    firm_fee__court_of_judicature_ni__ex_parte_judge: [0]
+
+- name: court_of_judicature_ni.ex_parte_judge, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__court_of_judicature_ni__ex_parte_judge: [2]
+  output:
+    firm_fee__court_of_judicature_ni__ex_parte_judge: [0]
+
+- name: court_of_judicature_ni.first_review_master, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__first_review_master: [2]
+  output:
+    # 2 x 249 = 498. SR 2026/39 Schedule item 5(e)(i).
+    firm_fee__court_of_judicature_ni__first_review_master: [498]
+
+- name: court_of_judicature_ni.first_review_master, 2 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__first_review_master: [2]
+  output:
+    # 2 x 254 = 508. SR 2026/39 Schedule item 5(e)(i).
+    firm_fee__court_of_judicature_ni__first_review_master: [508]
+
+- name: court_of_judicature_ni.first_review_master, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__first_review_master: [2]
+  output:
+    firm_fee__court_of_judicature_ni__first_review_master: [488]
+
+- name: court_of_judicature_ni.first_review_master, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__first_review_master: [2]
+  output:
+    firm_fee__court_of_judicature_ni__first_review_master: [0]
+
+- name: court_of_judicature_ni.first_review_master, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__court_of_judicature_ni__first_review_master: [2]
+  output:
+    firm_fee__court_of_judicature_ni__first_review_master: [0]
+
+- name: court_of_judicature_ni.first_review_judge, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__first_review_judge: [2]
+  output:
+    # 2 x 333 = 666. SR 2026/39 Schedule item 5(e)(ii).
+    firm_fee__court_of_judicature_ni__first_review_judge: [666]
+
+- name: court_of_judicature_ni.first_review_judge, 2 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__first_review_judge: [2]
+  output:
+    # 2 x 340 = 680. SR 2026/39 Schedule item 5(e)(ii).
+    firm_fee__court_of_judicature_ni__first_review_judge: [680]
+
+- name: court_of_judicature_ni.first_review_judge, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__first_review_judge: [2]
+  output:
+    firm_fee__court_of_judicature_ni__first_review_judge: [652]
+
+- name: court_of_judicature_ni.first_review_judge, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__first_review_judge: [2]
+  output:
+    firm_fee__court_of_judicature_ni__first_review_judge: [0]
+
+- name: court_of_judicature_ni.first_review_judge, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__court_of_judicature_ni__first_review_judge: [2]
+  output:
+    firm_fee__court_of_judicature_ni__first_review_judge: [0]
+
+- name: court_of_judicature_ni.commercial_list_transfer, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__commercial_list_transfer: [2]
+  output:
+    # 2 x 333 = 666. SR 2026/39 Schedule item 6.
+    firm_fee__court_of_judicature_ni__commercial_list_transfer: [666]
+
+- name: court_of_judicature_ni.commercial_list_transfer, 2 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__commercial_list_transfer: [2]
+  output:
+    # 2 x 340 = 680. SR 2026/39 Schedule item 6.
+    firm_fee__court_of_judicature_ni__commercial_list_transfer: [680]
+
+- name: court_of_judicature_ni.commercial_list_transfer, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__commercial_list_transfer: [2]
+  output:
+    firm_fee__court_of_judicature_ni__commercial_list_transfer: [652]
+
+- name: court_of_judicature_ni.commercial_list_transfer, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__commercial_list_transfer: [2]
+  output:
+    firm_fee__court_of_judicature_ni__commercial_list_transfer: [0]
+
+- name: court_of_judicature_ni.commercial_list_transfer, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__court_of_judicature_ni__commercial_list_transfer: [2]
+  output:
+    firm_fee__court_of_judicature_ni__commercial_list_transfer: [0]
+
+- name: court_of_judicature_ni.setting_down_without_jury, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__setting_down_without_jury: [10]
+  output:
+    # 10 x 498 = 4,980. SR 2026/39 Schedule items 7(a) and 8(a).
+    firm_fee__court_of_judicature_ni__setting_down_without_jury: [4980]
+
+- name: court_of_judicature_ni.setting_down_without_jury, 10 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__setting_down_without_jury: [10]
+  output:
+    # 10 x 508 = 5,080. SR 2026/39 Schedule items 7(a) and 8(a).
+    firm_fee__court_of_judicature_ni__setting_down_without_jury: [5080]
+
+- name: court_of_judicature_ni.setting_down_without_jury, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__setting_down_without_jury: [10]
+  output:
+    firm_fee__court_of_judicature_ni__setting_down_without_jury: [4880]
+
+- name: court_of_judicature_ni.setting_down_without_jury, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__setting_down_without_jury: [10]
+  output:
+    firm_fee__court_of_judicature_ni__setting_down_without_jury: [0]
+
+- name: court_of_judicature_ni.setting_down_without_jury, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__court_of_judicature_ni__setting_down_without_jury: [10]
+  output:
+    firm_fee__court_of_judicature_ni__setting_down_without_jury: [0]
+
+- name: court_of_judicature_ni.setting_down_with_jury, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__setting_down_with_jury: [2]
+  output:
+    # 2 x 830 = 1,660. SR 2026/39 Schedule item 7(b).
+    firm_fee__court_of_judicature_ni__setting_down_with_jury: [1660]
+
+- name: court_of_judicature_ni.setting_down_with_jury, 2 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__setting_down_with_jury: [2]
+  output:
+    # 2 x 847 = 1,694. SR 2026/39 Schedule item 7(b).
+    firm_fee__court_of_judicature_ni__setting_down_with_jury: [1694]
+
+- name: court_of_judicature_ni.setting_down_with_jury, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__setting_down_with_jury: [2]
+  output:
+    firm_fee__court_of_judicature_ni__setting_down_with_jury: [1628]
+
+- name: court_of_judicature_ni.setting_down_with_jury, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__setting_down_with_jury: [2]
+  output:
+    firm_fee__court_of_judicature_ni__setting_down_with_jury: [0]
+
+- name: court_of_judicature_ni.setting_down_with_jury, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__court_of_judicature_ni__setting_down_with_jury: [2]
+  output:
+    firm_fee__court_of_judicature_ni__setting_down_with_jury: [0]
+
+- name: court_of_judicature_ni.judgment, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__judgment: [10]
+  output:
+    # 10 x 125 = 1,250. SR 2026/39 Schedule item 12.
+    firm_fee__court_of_judicature_ni__judgment: [1250]
+
+- name: court_of_judicature_ni.judgment, 10 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__judgment: [10]
+  output:
+    # 10 x 128 = 1,280. SR 2026/39 Schedule item 12.
+    firm_fee__court_of_judicature_ni__judgment: [1280]
+
+- name: court_of_judicature_ni.judgment, 10 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__judgment: [10]
+  output:
+    firm_fee__court_of_judicature_ni__judgment: [1230]
+
+- name: court_of_judicature_ni.judgment, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__judgment: [10]
+  output:
+    firm_fee__court_of_judicature_ni__judgment: [0]
+
+- name: court_of_judicature_ni.judgment, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__court_of_judicature_ni__judgment: [10]
+  output:
+    firm_fee__court_of_judicature_ni__judgment: [0]
+
+- name: court_of_judicature_ni.appeal, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__appeal: [2]
+  output:
+    # 2 x 333 = 666. SR 2026/39 Schedule items 13 and 14.
+    firm_fee__court_of_judicature_ni__appeal: [666]
+
+- name: court_of_judicature_ni.appeal, 2 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__appeal: [2]
+  output:
+    # 2 x 340 = 680. SR 2026/39 Schedule items 13 and 14.
+    firm_fee__court_of_judicature_ni__appeal: [680]
+
+- name: court_of_judicature_ni.appeal, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__appeal: [2]
+  output:
+    firm_fee__court_of_judicature_ni__appeal: [652]
+
+- name: court_of_judicature_ni.appeal, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__appeal: [2]
+  output:
+    firm_fee__court_of_judicature_ni__appeal: [0]
+
+- name: court_of_judicature_ni.appeal, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__court_of_judicature_ni__appeal: [2]
+  output:
+    firm_fee__court_of_judicature_ni__appeal: [0]
+
+- name: court_of_judicature_ni.insolvency_petition, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__insolvency_petition: [2]
+  output:
+    # 2 x 249 = 498. SR 2026/39 Schedule item 34(a), (b)(ii) and (c).
+    firm_fee__court_of_judicature_ni__insolvency_petition: [498]
+
+- name: court_of_judicature_ni.insolvency_petition, 2 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__insolvency_petition: [2]
+  output:
+    # 2 x 254 = 508. SR 2026/39 Schedule item 34(a), (b)(ii) and (c).
+    firm_fee__court_of_judicature_ni__insolvency_petition: [508]
+
+- name: court_of_judicature_ni.insolvency_petition, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__insolvency_petition: [2]
+  output:
+    firm_fee__court_of_judicature_ni__insolvency_petition: [488]
+
+- name: court_of_judicature_ni.insolvency_petition, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__insolvency_petition: [2]
+  output:
+    firm_fee__court_of_judicature_ni__insolvency_petition: [0]
+
+- name: court_of_judicature_ni.insolvency_petition, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__court_of_judicature_ni__insolvency_petition: [2]
+  output:
+    firm_fee__court_of_judicature_ni__insolvency_petition: [0]
+
+- name: court_of_judicature_ni.insolvency_application, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__insolvency_application: [2]
+  output:
+    # 2 x 249 = 498. SR 2026/39 Schedule item 35(a).
+    firm_fee__court_of_judicature_ni__insolvency_application: [498]
+
+- name: court_of_judicature_ni.insolvency_application, 2 units in 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__insolvency_application: [2]
+  output:
+    # 2 x 254 = 508. SR 2026/39 Schedule item 35(a).
+    firm_fee__court_of_judicature_ni__insolvency_application: [508]
+
+- name: court_of_judicature_ni.insolvency_application, 2 units in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__insolvency_application: [2]
+  output:
+    firm_fee__court_of_judicature_ni__insolvency_application: [488]
+
+- name: court_of_judicature_ni.insolvency_application, nothing in 2025, before it starts on 2026-04-01.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__court_of_judicature_ni__insolvency_application: [2]
+  output:
+    firm_fee__court_of_judicature_ni__insolvency_application: [0]
+
+- name: court_of_judicature_ni.insolvency_application, nothing for a firm in England.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__court_of_judicature_ni__insolvency_application: [2]
+  output:
+    firm_fee__court_of_judicature_ni__insolvency_application: [0]
