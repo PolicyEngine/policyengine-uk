@@ -742,9 +742,9 @@ def test_an_element_a_reform_gives_is_decided_by_its_value(element):
 
 
 def test_the_rebalancing_adds_no_entry_and_keeps_one():
-    """From 2026 the Universal Credit rebalancing rescales uc_LCWRA_element
-    (scenarios/uc_reform.py). An element it rescales from the model's own
-    formula is not an entry: the claimant's limited capability gives one that
+    """From 2026 the Universal Credit rebalancing sets the amounts of
+    uc_LCWRA_element (scenarios/uc_reform.py). An element the model's own
+    formula gives is not an entry: the claimant's limited capability gives one that
     lifts the cap, and the other member's gives none (reg 27(1)); an element
     entered for the award stays entered."""
     year = 2026
@@ -801,9 +801,8 @@ def element_situation(year, element=None):
 
 def model_owned(year):
     """A simulation of ``element_situation`` for ``year`` holding a positive
-    element stored as the model's own (set_model_value, as the rebalancing
-    stores the amounts it rescales) although only the non-claimant has
-    limited capability. Such an element is not included in the award, so it
+    element stored as the model's own (set_model_value) although only the
+    non-claimant has limited capability. Such an element is not included in the award, so it
     does not lift the cap; an entry of the same amount is, and does."""
     simulation = Simulation(situation=element_situation(year))
     set_model_value(
@@ -860,8 +859,8 @@ def enter_by_rebuilding_from_a_frame(simulation, year, amount):
 )
 def test_an_entry_equal_to_the_model_value_is_an_entry(enter):
     """Reg 83(1)(a): an element entered for the award decides the exception,
-    even one equal to the amount the rebalancing stored as the model's in the
-    same simulation, however it is entered."""
+    even one equal to the amount stored as the model's in the same
+    simulation, however it is entered."""
     year = 2026
     without_entry = model_owned(year)
     assert not without_entry.calculate(UC_SPECIFIED, year)[0]
@@ -913,8 +912,8 @@ def test_clones_and_branches_keep_their_own_record_of_model_values():
 def rebalanced():
     year = 2026
     # The situation gives the non-claimant limited capability for 2026 only,
-    # so the model's own element is stored for that year; later years keep
-    # the formula's nil.
+    # and model_owned stores the model's own element for that year; the
+    # formula gives nil for later years.
     simulation = model_owned(year)
     return simulation, float(simulation.calculate("uc_LCWRA_element", year)[0])
 
@@ -943,8 +942,8 @@ REBALANCED_YEARS = list(REBALANCING_YEARS)
 def test_an_input_makes_the_element_an_entry_only_in_years_it_stores(
     rebalanced, input_period, amount, entered_years
 ):
-    """The rebalancing stores the model's element for each rebalancing year. An input
-    for another period that leaves a year's stored value in place leaves it
+    """The model's own element is stored for 2026 and calculated for later years. An
+    input for another period that leaves a year's own value in place leaves it
     the model's, so the non-claimant's limited capability still does not
     lift the cap that year; an input stored for the year is an entry, even
     the model's own amount."""
@@ -1123,9 +1122,7 @@ def test_internal_lcwra_wrapper_preserves_real_external_formula_origin(
     )
     if when == "after_internal_wrapper":
         Scenario.from_reform(reform).apply(sim)
-    # Origin/formula unit precondition: discard the previously model-owned
-    # award. This does not certify structural-reform public cache invalidation.
-    sim.delete_arrays("uc_LCWRA_element", year)
+    # Both routes put the reform's formula in place after the rebalancing's.
     assert sim.calculate("uc_LCWRA_element", year)[0] == amount
     assert not calculated_by(
         sim.populations["benunit"],
@@ -1136,10 +1133,11 @@ def test_internal_lcwra_wrapper_preserves_real_external_formula_origin(
     assert bool(sim.calculate(UC_SPECIFIED, year)[0]) == (amount > 0)
     add_universal_credit_reform(sim)
     sim.delete_arrays(UC_SPECIFIED, year)
-    # Origin/formula unit precondition: discard the previously model-owned
-    # award. This does not certify structural-reform public cache invalidation.
-    sim.delete_arrays("uc_LCWRA_element", year)
-    assert sim.calculate("uc_LCWRA_element", year)[0] == amount
+    # Applied again, the rebalancing pays its own amount to whoever the reform
+    # gives an element: £429.80 a month for a pre-2026 claimant in 2026-27.
+    assert sim.calculate("uc_LCWRA_element", year)[0] == pytest.approx(
+        429.80 * 12 if year == 2026 and amount else amount
+    )
     assert not calculated_by(
         sim.populations["benunit"],
         "uc_LCWRA_element",
