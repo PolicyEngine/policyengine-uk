@@ -120,6 +120,7 @@ def test_the_smaller_business_is_nominated_when_both_trade(smaller, larger):
         {"is_carer_for_benefits": True},
         {"uc_is_in_pregnancy_or_post_confinement_period": True},
         {"uc_is_student_with_no_work_related_requirements": True},
+        {"uc_is_foster_parent_or_new_friend_or_family_carer": True},
     ],
     ids=lambda fact: next(iter(fact)),
 )
@@ -129,6 +130,28 @@ def test_equal_profits_are_told_apart_by_work_and_the_floor(fact):
     results = in_every_order(people, [NOMINEE, AWARD])
     assert all(nominee(result) == ["second"] for result in results)
     assert [r[AWARD] for r in results] == pytest.approx([results[0][AWARD]] * 3)
+
+
+@pytest.mark.parametrize("child_age, childcare", [(1, 0), (2, 3_382)])
+def test_the_only_foster_parent_may_leave_the_nomination_to_the_partner(
+    child_age, childcare
+):
+    """Reg. 85: the only foster parent is responsible without a nomination.
+
+    So the couple can nominate the partner for their own child, and no floor
+    applies: 11,650.92 - 55% x (12,000 - 8,520) = 9,736.92.
+    """
+    foster = "uc_is_responsible_foster_parent_of_child_under_one"
+    trader = {"self_employment_income": 6_000}
+    targeted = "targeted_childcare_entitlement"
+    people = family({**trader, foster: True}, trader, child_age=child_age)
+    for result in in_every_order(people, [AWARD]):
+        assert result[AWARD] == pytest.approx(5_124.60, abs=0.02)
+    people["first"][NOMINEE] = False
+    people["second"][NOMINEE] = True
+    for result in in_every_order(people, [AWARD, targeted]):
+        assert result[AWARD] == pytest.approx(9_736.92, abs=0.02)
+        assert result[targeted]["child"] == pytest.approx(childcare, abs=0.01)
 
 
 def test_a_marginal_rise_in_pay_does_not_move_the_nomination():

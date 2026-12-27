@@ -21,7 +21,13 @@ class targeted_childcare_eligible_child(Variable):
         adopter = claimants(person, period) & person(
             "uc_is_adopter_in_first_year", period
         )
-        assumed = (person("age", period) < 4) & person.benunit.any(adopter)
+        # Where a child is marked as placed for adoption, that is the adopted one.
+        placed = person("is_placed_for_adoption", period)
+        assumed = (
+            (person("age", period) < 4)
+            & person.benunit.any(adopter)
+            & (placed | ~person.benunit.any(placed))
+        )
         left_care = (status == status.possible_values.YES) | (
             (status == status.possible_values.UNKNOWN) & assumed
         )
