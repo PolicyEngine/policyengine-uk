@@ -139,3 +139,17 @@
     # First: EII 0.5 plus BICS 1 x (1 - 0.5) = 1, so 0. Second: EII 0.2 plus
     # BICS 0.5 x 0.8 = 0.4, so 0.6 excluded: 40 x 0.369 x 69.34 = 1,023.4584.
     firm_renewables_obligation_borne: [0, 1_023.46]
+
+- name: Case 14, the BICS tier is tested on the electricity left after the EII certificate.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_electricity_kwh: [100_000]
+    firm_eii_excluded_electricity_share: [0.5]
+    firm_bics_relevant_electricity_share: [0.25]
+  output:
+    # 25 of the remaining 50 MWh is 50%, the full tier, so no Renewables
+    # Obligation. The operational costs levies on 50 MWh, 50 x 0.1714 = 8.57
+    # and 50 x 0.0068 = 0.34, and AAHEDC on 100 MWh, 44.269, remain: 53.179.
+    firm_renewables_obligation_borne: [0]
+    firm_energy_levies_borne: [53.18]
