@@ -1,12 +1,21 @@
 description: The Department for the Economy sets this number of Renewables Obligation Certificates per megawatt hour of electricity supplied in Northern Ireland under the Renewables Obligation program.
 # The obligation period runs from 1 April to 31 March and the level is read at
-# 30 April. The model starts in 2019-20, with the Great Britain levels, and
+# 30 April. The model starts in 2015-16, with the Great Britain levels, and
 # states a zero before then. Northern Ireland has no exemption for
 # energy-intensive industries (Renewables Obligation Order (Northern Ireland)
 # 2009 art. 5). Later years carry the 2027-28 level forward; that is not a
 # forecast.
 values:
   0000-01-01: 0
+  2015-04-01: 0.119
+  2016-04-01: 0.142
+  2017-04-01: 0.167
+  2018-04-01:
+    value: 0.185
+    metadata:
+      reference:
+        - title: Ofgem, Renewables Obligation total obligation for 2018/19
+          href: https://www.ofgem.gov.uk/guidance/renewables-obligation-total-obligation-201819
   2019-04-01:
     value: 0.190
     metadata:

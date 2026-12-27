@@ -12,3 +12,24 @@
     firm_energy_levies_borne: [0, 0]
     firm_borne_tax: [0, 0]
     firm_tax: [0, 0]
+
+- name: Case 2, the obligation is a whole number of certificates, halves rounded up.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, SCOTLAND, NORTHERN_IRELAND, LONDON, LONDON]
+    firm_electricity_supplied_to_customers_kwh: [100_000, 100_000, 100_000, 62_500, 1_000]
+  output:
+    # GB: 47.2 rounds to 47 x 69.34 = 3,258.98. NI: 18.4 rounds to 18 x 69.34
+    # = 1,248.12. 62.5 x 0.472 = 29.5 rounds up to 30 x 69.34 = 2,080.20, and
+    # 0.472 of a certificate rounds to none.
+    firm_supplier_obligation_renewables_obligation: [3_258.98, 3_258.98, 1_248.12, 2_080.2, 0]
+
+- name: Case 3, the customer's share of the cost is not rounded.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_electricity_kwh: [100_000]
+  output:
+    # 47.2 x 69.34 = 3,272.848.
+    firm_renewables_obligation_borne: [3_272.85]
