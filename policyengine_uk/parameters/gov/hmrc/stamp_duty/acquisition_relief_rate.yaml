@@ -1,0 +1,22 @@
+description: Stamp Duty Land Tax on a land transaction with acquisition relief is limited to this share of the chargeable consideration. Only the firm variable firm_stamp_duty_land_tax reads it.
+values:
+  # As enacted, Finance Act 2003 Sch 7 para 8(1) limited "the rate of tax" to
+  # 0.5%; it now limits the tax to "an amount equal to 0.5% of the chargeable
+  # consideration". The two give the same tax on the consideration other than
+  # rent, which is all the model applies the relief to.
+  2003-07-10:
+    value: 0.005
+    metadata:
+      reference:
+        - title: Finance Act 2003 Sch 7 para 8(1), as enacted
+          href: https://www.legislation.gov.uk/ukpga/2003/14/schedule/7/paragraph/8/enacted
+metadata:
+  unit: /1
+  period: year
+  economy: false
+  label: Stamp Duty Land Tax acquisition relief rate
+  reference:
+    - title: Finance Act 2003 Sch 7 para 8(1)
+      href: https://www.legislation.gov.uk/ukpga/2003/14/schedule/7/paragraph/8
+    - title: HMRC Stamp Duty Land Tax Manual SDLTM23220, acquisition relief
+      href: https://www.gov.uk/hmrc-internal-manuals/stamp-duty-land-tax-manual/sdltm23220

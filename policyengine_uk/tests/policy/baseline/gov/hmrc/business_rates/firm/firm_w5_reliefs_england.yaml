@@ -1,0 +1,227 @@
+# W5 business rates reliefs in England: improvement, partly occupied,
+# small business rate relief grace period, heat networks, public lavatories,
+# rural, electric vehicle charging points, and the green plant memo.
+# 2026-27 multipliers: small business 0.432, standard 0.48, small business
+# RHL 0.382. 2024-25: small business 0.499. Margin 0.1 for float32 bills.
+
+- name: Improvement relief, 6 months of a quarter of the value, 2026-27
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_rateable_value: [40_000, 40_000, 40_000]
+    firm_improvement_relief_rateable_value: [10_000, 10_000, 10_000]
+    firm_improvement_relief_months: [6, 0, 6]
+    firm_property_occupied: [true, true, false]
+  output:
+    # Gross 40,000 x 0.432 = 17,280.
+    # Qualifies: 17,280 x (10,000 / 40,000) x 6 / 12 = 2,160; rates 15,120.
+    # Default months 0: no relief, rates 17,280.
+    # Unoccupied: no improvement relief (the occupier must stay in
+    # occupation); the empty exemption gives 3 of 12 months:
+    # 17,280 x 9 / 12 = 12,960.
+    firm_improvement_rates_relief: [2_160, 0, 0]
+    firm_business_rates: [15_120, 17_280, 12_960]
+
+- name: Improvement relief runs to 2028-29 and stops in 2029-30
+  period: 2028
+  absolute_error_margin: 0.1
+  input:
+    firm_rateable_value: [40_000]
+    firm_improvement_relief_rateable_value: [10_000]
+    firm_improvement_relief_months: [12]
+  output:
+    # 2027-28 small multiplier 0.447 carries to 2028-29: 40,000 x 0.447 =
+    # 17,880; relief 17,880 x 0.25 = 4,470.
+    firm_improvement_rates_relief: [4_470]
+    firm_business_rates: [13_410]
+
+- name: No improvement relief from 2029-30
+  period: 2029
+  absolute_error_margin: 0.1
+  input:
+    firm_rateable_value: [40_000]
+    firm_improvement_relief_rateable_value: [10_000]
+    firm_improvement_relief_months: [12]
+  output:
+    firm_improvement_rates_relief: [0]
+
+- name: Partly occupied property relief, capped at the empty exemption period
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_rateable_value: [40_000, 40_000, 40_000, 40_000]
+    firm_partly_occupied_unoccupied_share: [0.5, 0.5, 0.5, 0]
+    firm_partly_occupied_months: [12, 12, 2, 12]
+    firm_is_industrial_property: [false, true, false, false]
+  output:
+    # Gross 17,280.
+    # 3 months (12 capped at 3): 17,280 x 0.5 x 3 / 12 = 2,160.
+    # Industrial, 6 months: 17,280 x 0.5 x 6 / 12 = 4,320.
+    # 2 months: 17,280 x 0.5 x 2 / 12 = 1,440.
+    # Share 0 (default): none.
+    firm_partly_occupied_rates_relief: [2_160, 4_320, 1_440, 0]
+    firm_business_rates: [15_120, 12_960, 15_840, 17_280]
+
+- name: Small business rate relief grace period on the main property
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [NORTH_WEST, NORTH_WEST, NORTH_WEST]
+    firm_rateable_value: [20_000, 20_000, 20_000]
+    firm_n_properties: [2, 2, 2]
+    firm_largest_property_rateable_value: [11_000, 11_000, 0]
+    firm_small_business_rate_relief_grace_months: [6, 0, 6]
+  output:
+    # Main 11,000 x 0.432 = 4,752; second 9,000 x 0.432 = 3,888; whole
+    # 8,640. The second property is above £2,899, so no ordinary SBRR.
+    # Grace, 6 months: main property at 11,000 gets 100%:
+    # 4,752 x (8,640 / 8,640) x 6 / 12 = 2,376; rates 6,264.
+    # Months 0 (default): none, rates 8,640.
+    # Largest not given: the main property is unknown, so none.
+    firm_small_business_rate_relief: [0, 0, 0]
+    firm_small_business_rate_relief_grace_period: [2_376, 0, 0]
+    firm_business_rates: [6_264, 8_640, 8_640]
+
+- name: Heat network and public lavatories are full reliefs from 2024-25
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_rateable_value: [100_000, 100_000, 100_000, 100_000]
+    firm_is_low_carbon_heat_network: [true, false, true, false]
+    firm_is_public_lavatory: [false, true, false, false]
+    firm_is_charity: [false, false, true, false]
+  output:
+    # Gross 100,000 x 0.48 = 48,000.
+    # Heat network: all 48,000. Lavatories: all 48,000.
+    # Charity heat network: charitable relief 80% = 38,400 first in the
+    # model, the heat network relief takes the remaining 9,600; bill 0.
+    # Neither: rates 48,000.
+    firm_heat_network_rates_relief: [48_000, 0, 9_600, 0]
+    firm_public_lavatories_rates_relief: [0, 48_000, 0, 0]
+    firm_business_rates_reliefs: [48_000, 48_000, 48_000, 0]
+    firm_business_rates: [0, 0, 0, 48_000]
+
+- name: Heat network relief is not encoded before 2024-25
+  period: 2023
+  absolute_error_margin: 0.1
+  input:
+    firm_rateable_value: [100_000]
+    firm_is_low_carbon_heat_network: [true]
+  output:
+    # 2023-24 standard multiplier 0.512: 51,200.
+    firm_heat_network_rates_relief: [0]
+    firm_business_rates: [51_200]
+
+- name: Rural rate relief for a village pub, with small business and pubs relief first
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_rateable_value: [12_500, 12_501]
+    firm_is_rhl_property: [true, true]
+    firm_is_pub_or_live_music_venue: [true, true]
+    firm_rural_rate_relief_use: [PUB_OR_PETROL_STATION, PUB_OR_PETROL_STATION]
+  output:
+    # 12,500 x 0.382 = 4,775. SBRR: E = 3,000 / 500 = 6, relief 4,775 x 5/6
+    # = 3,979.1667; left 795.8333; pubs 15% = 119.375; left 676.4583, which
+    # rural relief takes (limit £12,500). Bill 0, reliefs = gross.
+    # 12,501 is above the limit: no rural relief. 12,501 x 0.382 =
+    # 4,775.382; E = round(3,000 / 501, 3) = 5.988; 4,775.382 / 5.988 =
+    # 797.4920; less 15% pubs relief = 677.8682.
+    firm_rural_rate_relief: [676.4583, 0]
+    firm_business_rates: [0, 677.8682]
+
+- name: Rural rate relief limits for a general store, and one property only
+  period: 2024
+  absolute_error_margin: 0.1
+  input:
+    firm_rateable_value: [12_500, 8_500, 8_500]
+    firm_n_properties: [1, 1, 2]
+    firm_rural_rate_relief_use:
+      [PUB_OR_PETROL_STATION, GENERAL_STORE_FOOD_STORE_OR_POST_OFFICE, GENERAL_STORE_FOOD_STORE_OR_POST_OFFICE]
+  output:
+    # Pub: 12,500 x 0.499 = 6,237.5; SBRR 5/6 = 5,197.9167; rural takes
+    # 1,039.5833; bill 0.
+    # Store at 8,500: SBRR is 100% already, so nothing is left.
+    # Two properties (no largest given): no SBRR and no rural relief:
+    # 8,500 x 0.499 = 4,241.5.
+    firm_rural_rate_relief: [1_039.5833, 0, 0]
+    firm_business_rates: [0, 0, 4_241.5]
+
+- name: Rural rate relief is not encoded before 2024-25
+  period: 2023
+  absolute_error_margin: 0.1
+  input:
+    firm_rateable_value: [12_500]
+    firm_rural_rate_relief_use: [PUB_OR_PETROL_STATION]
+  output:
+    # 6,237.5 / 6 = 1,039.5833 left after SBRR.
+    firm_rural_rate_relief: [0]
+    firm_business_rates: [1_039.5833]
+
+- name: Electric vehicle charging point relief from 2026-27
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_rateable_value: [100_000, 100_000, 100_000]
+    firm_is_ev_charging_point: [true, true, false]
+    firm_property_occupied: [true, false, true]
+  output:
+    # Gross 48,000; relief takes all. Unoccupied: no relief, empty
+    # exemption 3 months: 48,000 x 9 / 12 = 36,000.
+    firm_ev_charging_point_rates_relief: [48_000, 0, 0]
+    firm_business_rates: [0, 36_000, 48_000]
+
+- name: No charging point relief in 2025-26 (backdating not modelled)
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_rateable_value: [100_000]
+    firm_is_ev_charging_point: [true]
+  output:
+    # 100,000 x 0.555 = 55,500.
+    firm_ev_charging_point_rates_relief: [0]
+    firm_business_rates: [55_500]
+
+- name: Green plant exemption is a memo line only
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_rateable_value: [40_000, 40_000]
+    firm_green_plant_exempt_rateable_value: [10_000, 0]
+  output:
+    # 10,000 x 0.432 = 4,320, not taken off the bill (already netted in
+    # the rateable value).
+    firm_green_plant_rates_exemption: [4_320, 0]
+    firm_business_rates: [17_280, 17_280]
+
+- name: Green plant memo ends on 1 April 2035
+  period: 2035
+  absolute_error_margin: 0.1
+  input:
+    firm_rateable_value: [40_000]
+    firm_green_plant_exempt_rateable_value: [10_000]
+  output:
+    firm_green_plant_rates_exemption: [0]
+
+- name: Freeport relief and charging point relief come after the new reliefs
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [WEST_MIDLANDS, WEST_MIDLANDS]
+    firm_rateable_value: [40_000, 100_000]
+    firm_special_tax_site: [ENGLAND_FREEPORT, ENGLAND_FREEPORT]
+    firm_special_tax_site_rates_relief_share: [0.4, 0.4]
+    firm_improvement_relief_rateable_value: [10_000, 0]
+    firm_improvement_relief_months: [12, 0]
+    firm_is_ev_charging_point: [false, true]
+  output:
+    # 1: gross 17,280; improvement relief 17,280 x 0.25 = 4,320; left
+    #    12,960; freeport relief 40% of what is left = 5,184; reliefs
+    #    9,504; rates 7,776.
+    # 2: gross 100,000 x 0.48 = 48,000; freeport 40% = 19,200; charging
+    #    point relief takes the 28,800 left; rates 0.
+    firm_improvement_rates_relief: [4_320, 0]
+    firm_special_tax_site_rates_relief: [5_184, 19_200]
+    firm_ev_charging_point_rates_relief: [0, 28_800]
+    firm_business_rates_reliefs: [9_504, 48_000]
+    firm_business_rates: [7_776, 0]

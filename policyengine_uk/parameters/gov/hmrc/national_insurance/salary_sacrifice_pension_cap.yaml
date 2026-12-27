@@ -4,12 +4,14 @@
 description: The annual cap on salary sacrifice pension contributions that are exempt from employee and employer National Insurance contributions.
 values:
   2010-01-01: .inf  # Default: no cap (scheme inactive)
-  2029-04-06: 2000  # Autumn Budget 2025: £2,000 cap from April 2029
+  2029-04-06: 2000  # £2,000 from 6 April 2029: 2026 Act s.1(4). The limit applies through regulations, not yet made at 22 December 2026.
 metadata:
   unit: currency-GBP
   label: Salary sacrifice pension NI exemption cap
   period: year
   reference:
+    - title: National Insurance Contributions (Employer Pensions Contributions) Act 2026 (c.15) s.1 (has effect for 2029-30 onwards; the first regulations must set £2,000)
+      href: https://www.legislation.gov.uk/ukpga/2026/15/section/1/enacted
     - title: Changes to salary sacrifice for pensions from April 2029
       href: https://www.gov.uk/government/publications/changes-to-salary-sacrifice-for-pensions-from-april-2029
     - title: Budget 2025 (HTML)

@@ -8,7 +8,7 @@ purchase_charged_on_whole_price`` switches between the two.
 """
 
 import numpy as np
-from policyengine_core.model_api import ArrayLike, max_, where
+from policyengine_core.model_api import ArrayLike, max_, min_, where
 
 
 def whole_price_tax(scale, price: ArrayLike) -> np.ndarray:
@@ -58,6 +58,7 @@ def firm_transaction_tax(
     rent_scale,
     premium_scale=None,
     premium_nil_band_rent_limit=None,
+    acquisition_relief=None,
 ) -> np.ndarray:
     """A firm's tax on its non-residential land transactions in the year.
 
@@ -76,11 +77,71 @@ def firm_transaction_tax(
     charged on ``premium_scale`` with its nil band treated as part of the next
     band. Left as None, as for Stamp Duty Land Tax, the rent does not affect
     the tax on the consideration.
+
+    Reliefs. Some of the n transactions may be relieved, and their amounts are
+    part of the totals:
+
+    - ``firm_n_group_relief_transactions`` transactions, with consideration
+      ``firm_group_relief_consideration`` and rent net present value
+      ``firm_group_relief_lease_npv``, are exempt (group or reconstruction
+      relief) and pay nothing, and so do ``firm_n_other_exempt_transactions``
+      transactions with ``firm_other_exempt_consideration`` and
+      ``firm_other_exempt_lease_npv`` (charities relief, special tax site
+      relief and other full exemptions);
+    - ``firm_n_acquisition_relief_transactions`` transactions, with
+      consideration ``firm_acquisition_relief_consideration``, pay
+      ``acquisition_relief(consideration per transaction, tax per
+      transaction)`` on that consideration instead of the tax.
+
+    Relieved amounts are capped at the totals they are part of, and a
+    relieved amount with a count below 1 counts as one transaction. The other
+    transactions share what is left of the totals, with the count floored at
+    1: tax = m x tax(rest / m). The relevant rent test uses the average over
+    all n transactions. With the relief inputs at their default of 0 the
+    result is exactly the tax above.
     """
     n = max_(firm("firm_n_non_residential_purchases", period), 1)
     consideration = max_(firm("firm_non_residential_consideration", period), 0)
     lease_npv = max_(firm("firm_non_residential_lease_npv", period), 0)
-    consideration_per_transaction = consideration / n
+    n_exempt = max_(firm("firm_n_group_relief_transactions", period), 0) + max_(
+        firm("firm_n_other_exempt_transactions", period), 0
+    )
+    exempt_consideration = max_(
+        firm("firm_group_relief_consideration", period), 0
+    ) + max_(firm("firm_other_exempt_consideration", period), 0)
+    exempt_lease_npv = max_(firm("firm_group_relief_lease_npv", period), 0) + max_(
+        firm("firm_other_exempt_lease_npv", period), 0
+    )
+    n_acquisition = max_(firm("firm_n_acquisition_relief_transactions", period), 0)
+    acquisition_consideration = max_(
+        firm("firm_acquisition_relief_consideration", period), 0
+    )
+    if acquisition_relief is None:
+        acquisition_consideration = acquisition_consideration * 0
+    # Relieved amounts cannot exceed the totals they are part of: the exempt
+    # amounts are capped at the totals, and the acquisition relief amount at
+    # what the exempt amounts leave.
+    exempt_consideration = min_(exempt_consideration, consideration)
+    exempt_lease_npv = min_(exempt_lease_npv, lease_npv)
+    acquisition_consideration = min_(
+        acquisition_consideration, consideration - exempt_consideration
+    )
+    # A relieved amount with a count below 1 counts as one transaction.
+    n_exempt = where(
+        (exempt_consideration > 0) | (exempt_lease_npv > 0),
+        max_(n_exempt, 1),
+        n_exempt,
+    )
+    n_acquisition = where(
+        acquisition_consideration > 0, max_(n_acquisition, 1), n_acquisition
+    )
+    # Transactions charged in full share what the reliefs leave.
+    m = max_(n - n_exempt - n_acquisition, 1)
+    charged_consideration = (
+        consideration - exempt_consideration - acquisition_consideration
+    )
+    charged_lease_npv = lease_npv - exempt_lease_npv
+    consideration_per_transaction = charged_consideration / m
     consideration_tax = purchase(consideration_per_transaction)
     if premium_nil_band_rent_limit is not None:
         relevant_rent = max_(firm("firm_non_residential_lease_annual_rent", period), 0)
@@ -90,7 +151,14 @@ def firm_transaction_tax(
             slice_tax_without_nil_band(premium_scale, consideration_per_transaction),
             consideration_tax,
         )
-    return n * (consideration_tax + rent_scale.calc(lease_npv / n))
+    tax = m * (consideration_tax + rent_scale.calc(charged_lease_npv / m))
+    if acquisition_relief is not None:
+        k = max_(n_acquisition, 1)
+        acquisition_per_transaction = acquisition_consideration / k
+        tax = tax + k * acquisition_relief(
+            acquisition_per_transaction, purchase(acquisition_per_transaction)
+        )
+    return tax
 
 
 def firm_dwelling_transaction_tax(firm, period, purchase, flat_rate=0) -> np.ndarray:

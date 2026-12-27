@@ -1,0 +1,45 @@
+description: England limits the rural rate relief to property in a rural settlement with rateable value at or below this amount, by use (firm_rural_rate_relief_use).
+NONE:
+  values:
+    2010-04-01: 0
+  metadata:
+    label: England rural rate relief rateable value limit, no qualifying use
+    unit: currency-GBP
+    period: year
+    reference:
+      - title: LGFA 1988 Schedule 4ZA paragraph 8 (only the listed uses qualify)
+        href: https://www.legislation.gov.uk/ukpga/1988/41/schedule/4ZA
+GENERAL_STORE_FOOD_STORE_OR_POST_OFFICE:
+  values:
+    2010-04-01: 8_500
+  metadata:
+    label: England rural rate relief rateable value limit, general store, food store or post office
+    unit: currency-GBP
+    period: year
+    reference:
+      - title: The Non-Domestic Rating (Rural Settlements) (England) (Amendment) Order 2009 (SI 2009/3176) art 2(b) (£8,500 for any other hereditament, lists compiled on or after 1 April 2010)
+        href: https://www.legislation.gov.uk/uksi/2009/3176/made
+      - title: GOV.UK, Rural rate relief (village general store, food shop or post office with rateable value up to £8,500)
+        href: https://www.gov.uk/apply-for-business-rate-relief/rural-rate-relief
+PUB_OR_PETROL_STATION:
+  values:
+    2010-04-01: 12_500
+  metadata:
+    label: England rural rate relief rateable value limit, public house or petrol station
+    unit: currency-GBP
+    period: year
+    reference:
+      - title: The Non-Domestic Rating (Rural Settlements) (England) (Amendment) Order 2009 (SI 2009/3176) art 2(a) (£12,500 for a filling station or public house)
+        href: https://www.legislation.gov.uk/uksi/2009/3176/made
+      - title: GOV.UK, Rural rate relief (public house or petrol station with rateable value up to £12,500)
+        href: https://www.gov.uk/apply-for-business-rate-relief/rural-rate-relief
+SMALL_HOTEL:
+  values:
+    2010-04-01: 0
+  metadata:
+    label: England rural rate relief rateable value limit, small hotel
+    unit: currency-GBP
+    period: year
+    reference:
+      - title: LGFA 1988 Schedule 4ZA paragraph 8 (hotels are not a qualifying use in England)
+        href: https://www.legislation.gov.uk/ukpga/1988/41/schedule/4ZA

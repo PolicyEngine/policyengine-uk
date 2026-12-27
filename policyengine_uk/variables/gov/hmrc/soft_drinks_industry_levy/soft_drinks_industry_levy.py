@@ -14,9 +14,14 @@ class soft_drinks_industry_levy(Variable):
         "whose and whose connected persons' chargeable drinks do not exceed "
         "1 million litres in the year, is exempt (ss.37-38); the test is "
         "applied to the firm's year. Rates are read at 30 April, so the "
-        "rates from 1 April apply to the whole year. Not modelled: the "
-        "milk-based drinks exemption and the reliefs for exports and "
-        "dilution."
+        "rates from 1 April apply to the whole year. Exempt soft drinks, "
+        "milk-based and milk substitute drinks among them (s.30), are not in "
+        "the litres inputs. The credit for drinks exported, lost or destroyed "
+        "after the levy was charged (s.39) is firm_sdil_credit, which is not "
+        "taken off here. Not modelled: the dilution of concentrates beyond "
+        "the litres supplied, and the end of the milk drinks exemptions and "
+        "the 4.5 gram threshold from 1 January 2028 (Finance Bill 2026-27, "
+        "not yet law)."
     )
     definition_period = YEAR
     unit = GBP

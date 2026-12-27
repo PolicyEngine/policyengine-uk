@@ -1,0 +1,47 @@
+# Vans at the reduced light goods vehicle rate (Vehicle Excise and
+# Registration Act 1994 Sch 1 para 1J(b)): £140 from 1 April 2013.
+- name: Case 1, standard and reduced-rate vans, 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_light_goods_vehicles: 10
+    firm_light_goods_vehicles_reduced_rate: 5
+  output:
+    # 10 x 360 + 5 x 140 = 3,600 + 700 = 4,300.
+    firm_vehicle_excise_duty: 4_300
+
+- name: Case 2, the reduced-rate count at its default gives the old result.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_light_goods_vehicles: 10
+  output:
+    # 10 x 360 = 3,600.
+    firm_vehicle_excise_duty: 3_600
+
+- name: Case 3, 2027-28 (standard rate announced, reduced rate unchanged).
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_light_goods_vehicles: 10
+    firm_light_goods_vehicles_reduced_rate: 5
+  output:
+    # 10 x 375 + 5 x 140 = 3,750 + 700 = 4,450.
+    firm_vehicle_excise_duty: 4_450
+
+- name: Case 4, boundary, a van kept half the year, and 2023-24.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_light_goods_vehicles_reduced_rate: [0.5, 1]
+  output:
+    # 0.5 x 140 = 70; 1 x 140 = 140.
+    firm_vehicle_excise_duty: [70, 140]
+
+- name: Case 5, years before 2023-24 are not modelled; negative counts count as 0.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_light_goods_vehicles_reduced_rate: [5, -5]
+  output:
+    firm_vehicle_excise_duty: [0, 0]

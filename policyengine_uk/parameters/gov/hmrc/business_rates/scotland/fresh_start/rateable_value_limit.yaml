@@ -1,0 +1,12 @@
+description: Scotland gives Fresh Start relief only to property with rateable value at or below this amount.
+values:
+  2026-04-01: 100_000
+metadata:
+  label: Scotland Fresh Start relief rateable value limit
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: SSI 2026/68 reg 7(2)(a) (rateable value of £100,000 or less)
+      href: https://www.legislation.gov.uk/ssi/2026/68/made
+    - title: Local government finance circular 7/2026, Annex A, Fresh start relief
+      href: https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/non-domestic-rates-relief-information-for-scottish-local-authorities/

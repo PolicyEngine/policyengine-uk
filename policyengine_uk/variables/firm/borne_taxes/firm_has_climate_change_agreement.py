@@ -11,8 +11,9 @@ class firm_has_climate_change_agreement(Variable):
         "reduced-rate supplies, to a facility covered by a climate change "
         "agreement, which bear a percentage of the main rates (Finance Act 2000"
         " Sch. 6 para. 42(1)(ba) to (c)). It applies to all the firm's "
-        "supplies: a firm with some facilities in an agreement and some not "
-        "should be split. Defaults to false."
+        "supplies. A firm with some facilities in an agreement and some not "
+        "leaves it false and gives the agreement facilities' supplies in the "
+        "firm_ccl_reduced_rate_ inputs. Defaults to false."
     )
     definition_period = YEAR
     hidden_input = True

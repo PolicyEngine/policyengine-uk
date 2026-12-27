@@ -1,0 +1,26 @@
+description: Wales relieves this share of the bill of a property meeting the post office conditions, by rateable value. Each band includes its upper limit.
+metadata:
+  type: single_amount
+  threshold_unit: currency-GBP
+  amount_unit: /1
+  label: Wales post office rates relief rate
+  reference:
+    - title: WSI 2017/1229 art 11(2) table (post office, 0 to 9,000, E = 5,000,000; 9,001 to 12,000, E = 2), as made, with effect from 1 April 2018 (WSI 2018/1192 changed only the child care rows); earlier Welsh orders are not encoded
+      href: https://www.legislation.gov.uk/wsi/2017/1229/article/11
+    - title: Business Wales, Non-domestic rates small business rates relief (100% up to £9,000; 50% from £9,001 to £12,000)
+      href: https://businesswales.gov.wales/non-domestic-rates-small-business-rates-relief
+brackets:
+  - threshold:
+      2000-01-01: -.inf
+    amount:
+      2000-01-01: 0
+      2018-04-01: 1
+  - threshold:
+      2000-01-01: 9_000
+    amount:
+      2000-01-01: 0
+      2018-04-01: 0.5
+  - threshold:
+      2000-01-01: 12_000
+    amount:
+      2000-01-01: 0

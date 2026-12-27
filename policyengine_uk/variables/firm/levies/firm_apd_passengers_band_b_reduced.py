@@ -24,11 +24,18 @@ class firm_apd_passengers_band_b_reduced(Variable):
         "April 2027. Air passenger duty stops applying there only from a day "
         "the Treasury appoint by regulations (Scotland Act 2016 s.17(7)); if "
         "that day is later, keep those passengers in these inputs until it, "
-        "and out of the air departure tax inputs. Defaults to 0."
+        "and out of the air departure tax inputs. "
+        "Crew and staff carried at the operator's expense for their duties on "
+        "the flight, and passengers on military and other excluded flights, "
+        "are not chargeable either (HMRC, Exemptions from air passenger duty). "
+        "Children exempt under s.31(4ZA) may be supplied, for a memo line "
+        "only, in firm_apd_exempt_child_passengers_band_b. "
+        "Defaults to 0."
     )
     definition_period = YEAR
     hidden_input = True
     reference = (
         "https://www.legislation.gov.uk/ukpga/1994/9/section/30",
         "https://www.legislation.gov.uk/ukpga/1994/9/section/31",
+        "https://www.gov.uk/guidance/exemptions-from-air-passenger-duty",
     )

@@ -1,0 +1,18 @@
+description: A certified flat-rate farmer's certificate is cancelled when the value of its taxable supplies in the relevant part of its business (its designated farming activities) in the year to a certification anniversary is more than this amount. There was no such limit before 1 January 2021, when admission instead turned on the flat rate additions not exceeding the farmer's input tax by £3,000 or more, which is not modelled.
+values:
+  1993-01-01: .inf
+  2021-01-01:
+    value: 230_000
+    metadata:
+      reference:
+        - title: The Value Added Tax (Amendment) Regulations 2020 (SI 2020/1384), regulation 2(4)(a)(i), substituting regulation 206(1)(i) to (ib) from 1 January 2021
+          href: https://www.legislation.gov.uk/uksi/1995/2518/regulation/206/2021-07-31
+metadata:
+  unit: currency-GBP
+  period: year
+  label: VAT agricultural flat rate scheme leaving threshold
+  reference:
+    - title: Value Added Tax Regulations 1995, regulation 206(1)(i) and (ia)
+      href: https://www.legislation.gov.uk/uksi/1995/2518/regulation/206
+    - title: VAT Notice 700/46, sections 7.2 and 7.3
+      href: https://www.gov.uk/government/publications/vat-notice-70046-agricultural-flat-rate-scheme/vat-notice-70046-agricultural-flat-rate-scheme

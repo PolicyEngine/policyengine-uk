@@ -1,0 +1,172 @@
+# Second-hand margin scheme (VATA 1994 s.50A): VAT is the VAT fraction of the
+# standard rate (20% / 120% = 1/6) of the margin, selling price less purchase
+# price, floored at 0. The full selling price counts for registration
+# (VATREG02400). 2025: registration threshold £90,000.
+
+- name: Case 1, a dealer pays VAT on its margin only.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_margin_scheme_sales: 120_000
+    firm_margin_scheme_purchases: 60_000
+  output:
+    # (120,000 - 60,000) / 6 = 10,000
+    firm_margin_scheme_vat: 10_000
+    firm_output_vat: 0
+    # The full selling price: 120,000 > 90,000
+    firm_vat_registration_turnover: 120_000
+    firm_vat_registered: true
+    firm_vat: 10_000
+
+- name: Case 2, a small dealer below the threshold is not registered.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_margin_scheme_sales: 60_000
+    firm_margin_scheme_purchases: 30_000
+  output:
+    # (60,000 - 30,000) / 6 = 5,000
+    firm_margin_scheme_vat: 5_000
+    firm_vat_registration_turnover: 60_000
+    firm_vat_registered: false
+    firm_vat_liability_if_registered: 5_000
+    firm_vat: 0
+
+- name: Case 3, selling price exactly at the threshold and at cost.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_margin_scheme_sales: 90_000
+    firm_margin_scheme_purchases: 90_000
+  output:
+    # Margin 0, so no VAT; 90,000 is not more than 90,000
+    firm_margin_scheme_vat: 0
+    firm_vat_registration_turnover: 90_000
+    firm_vat_registered: false
+
+- name: Case 4, a negative margin gives no VAT and does not reduce other VAT.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: 50_000
+    firm_margin_scheme_sales: 100_000
+    firm_margin_scheme_purchases: 120_000
+  output:
+    firm_margin_scheme_vat: 0
+    # 50,000 + 100,000 = 150,000
+    firm_vat_registration_turnover: 150_000
+    # 50,000 * 0.2 = 10,000
+    firm_vat: 10_000
+
+- name: Case 5, a firm selling under the margin scheme cannot use the flat rate scheme.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: 50_000
+    firm_margin_scheme_sales: 70_000
+    firm_margin_scheme_purchases: 40_000
+    firm_uses_flat_rate_scheme: true
+  output:
+    firm_flat_rate_scheme_eligible: false
+    # 50,000 * 0.2 + 30,000 / 6 = 10,000 + 5,000 = 15,000
+    firm_vat: 15_000
+
+- name: Case 6, with the new inputs at their defaults the result is unchanged.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: 100_000
+    firm_input_vat: 5_000
+  output:
+    firm_margin_scheme_vat: 0
+    firm_tour_operators_margin_scheme_vat: 0
+    firm_reverse_charge_vat: 0
+    firm_import_vat: 0
+    firm_vat_bad_debt_relief: 0
+    firm_vat_input_tax: 5_000
+    firm_vat_registration_turnover: 100_000
+    firm_agricultural_flat_rate_scheme_member: false
+    # 100,000 * 0.2 - 5,000 = 15,000
+    firm_vat: 15_000
+
+# Tour operators' margin scheme (VATA 1994 s.53; VAT Notice 709/5 section 9).
+# Margin = selling prices less bought-in costs; the UK share by costs is
+# standard-rated at the VAT fraction 1/6; the rest is zero-rated. For
+# registration the margin excluding VAT counts (section 4.1).
+
+- name: Case 7, a tour operator pays VAT on the UK part of its margin.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_tour_operators_margin_scheme_sales: 240_000
+    firm_tour_operators_margin_scheme_uk_costs: 120_000
+    firm_tour_operators_margin_scheme_non_uk_costs: 60_000
+  output:
+    # 240,000 - 120,000 - 60,000 = 60,000
+    firm_tour_operators_margin_scheme_margin: 60_000
+    # 60,000 * 120,000 / 180,000 = 40,000; 40,000 / 6 = 6,666.67
+    firm_tour_operators_margin_scheme_vat: 6_666.67
+    # 60,000 - 6,666.67 = 53,333.33, under 90,000
+    firm_vat_registration_turnover: 53_333.33
+    firm_vat_registered: false
+    firm_vat_liability_if_registered: 6_666.67
+    firm_vat: 0
+
+- name: Case 8, with other supplies the tour operator is registered.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: 50_000
+    firm_tour_operators_margin_scheme_sales: 240_000
+    firm_tour_operators_margin_scheme_uk_costs: 120_000
+    firm_tour_operators_margin_scheme_non_uk_costs: 60_000
+  output:
+    # 50,000 + 53,333.33 = 103,333.33
+    firm_vat_registration_turnover: 103_333.33
+    firm_vat_registered: true
+    # 50,000 * 0.2 + 6,666.67 = 16,666.67
+    firm_vat: 16_666.67
+
+- name: Case 9, a negative total margin gives no VAT.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_tour_operators_margin_scheme_sales: 100_000
+    firm_tour_operators_margin_scheme_uk_costs: 110_000
+  output:
+    firm_tour_operators_margin_scheme_margin: -10_000
+    firm_tour_operators_margin_scheme_vat: 0
+    firm_vat_registration_turnover: 0
+
+- name: Case 10, the margin on travel enjoyed outside the UK is zero-rated.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_tour_operators_margin_scheme_sales: 120_000
+    firm_tour_operators_margin_scheme_non_uk_costs: 90_000
+  output:
+    firm_tour_operators_margin_scheme_margin: 30_000
+    firm_tour_operators_margin_scheme_vat: 0
+    # The zero-rated margin still counts for registration
+    firm_vat_registration_turnover: 30_000
+
+- name: Case 11, with no costs the whole margin is taken as standard-rated.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_tour_operators_margin_scheme_sales: 12_000
+  output:
+    # 12,000 / 6 = 2,000
+    firm_tour_operators_margin_scheme_vat: 2_000
+
+- name: Case 12, a tour operator cannot use the flat rate scheme.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: 100_000
+    firm_tour_operators_margin_scheme_sales: 12_000
+    firm_uses_flat_rate_scheme: true
+  output:
+    firm_flat_rate_scheme_eligible: false
+    # 100,000 * 0.2 + 2,000 = 22,000
+    firm_vat: 22_000

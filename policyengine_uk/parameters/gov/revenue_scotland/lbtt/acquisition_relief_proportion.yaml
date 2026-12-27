@@ -1,0 +1,22 @@
+description: Land and Buildings Transaction Tax on a land transaction with acquisition relief is this proportion of the tax that would otherwise be chargeable. Only the firm variable firm_land_and_buildings_transaction_tax reads it.
+values:
+  # Land and Buildings Transaction Tax starts on 1 April 2015. Before then the
+  # proportion is 1, so the rule changes nothing; the LBTT scales are empty
+  # then, and Stamp Duty Land Tax in Scotland is not modelled.
+  2003-07-10: 1
+  2015-04-01:
+    value: 0.125
+    metadata:
+      reference:
+        - title: The Land and Buildings Transaction Tax (Prescribed Proportions) (Scotland) Order 2014 (SSI 2014/350) article 3
+          href: https://www.legislation.gov.uk/ssi/2014/350/article/3
+metadata:
+  unit: /1
+  period: year
+  economy: false
+  label: LBTT acquisition relief proportion
+  reference:
+    - title: Land and Buildings Transaction Tax (Scotland) Act 2013 Sch 11 para 6
+      href: https://www.legislation.gov.uk/asp/2013/11/schedule/11
+    - title: The Land and Buildings Transaction Tax (Prescribed Proportions) (Scotland) Order 2014 (SSI 2014/350) article 3
+      href: https://www.legislation.gov.uk/ssi/2014/350/article/3

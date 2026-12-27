@@ -11,7 +11,10 @@ class firm_low_paid_hours(Variable):
         "wage (the national living wage). firm_low_paid_paybill is the pay "
         "for these hours. Workers aged under 21 and apprentices on the "
         "apprenticeship rate have their own blocks, such as "
-        "firm_low_paid_18_to_20_hours. Defaults to 0."
+        "firm_low_paid_18_to_20_hours. In years when the adult rate starts "
+        "above 21, workers aged 21 to 22 and 23 to 24 also have their own "
+        "blocks (firm_low_paid_21_to_22_hours and "
+        "firm_low_paid_23_to_24_hours) and are left out here. Defaults to 0."
     )
     definition_period = YEAR
     hidden_input = True

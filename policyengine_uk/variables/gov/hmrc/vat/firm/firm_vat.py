@@ -5,8 +5,12 @@ from policyengine_uk.entities import Firm
 class firm_vat(Variable):
     label = "Firm VAT"
     documentation = (
-        "Net VAT the firm pays to HMRC in the year; negative for a repayment. "
-        "Zero for a firm that is not registered."
+        "Net VAT the firm pays to HMRC in the year; negative for a repayment: "
+        "firm_vat_liability_if_registered if it is registered, which "
+        "includes import VAT and its recovery as input tax; otherwise the "
+        "import VAT it pays (firm_import_vat), which every importer pays, "
+        "registered or not. Zero for a firm that is not registered and "
+        "imports nothing."
     )
     entity = Firm
     definition_period = YEAR
@@ -19,4 +23,5 @@ class firm_vat(Variable):
         # policyengine_uk/variables/contrib/policyengine/firm/firm_tax_change_total.py.
         registered = firm("firm_vat_registered", period)
         liability = firm("firm_vat_liability_if_registered", period)
-        return where(registered, liability, 0)
+        import_vat = firm("firm_import_vat", period)
+        return where(registered, liability, import_vat)

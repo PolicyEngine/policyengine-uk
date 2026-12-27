@@ -34,6 +34,13 @@ BORNE_INPUTS = (
     "firm_rebated_gas_oil_litres",
     "firm_lpg_kg",
     "firm_natural_gas_kg",
+    "firm_fuel_duty_heating_kerosene_litres",
+    "firm_fuel_duty_aviation_turbine_fuel_litres",
+    "firm_fuel_duty_aviation_gasoline_litres",
+    "firm_fuel_duty_aqua_methanol_litres",
+    "firm_fuel_duty_rural_relief_litres",
+    "firm_fuel_duty_horticultural_relief_litres",
+    "firm_fuel_duty_marine_voyage_litres",
     "firm_ipt_standard_rate_premiums",
     "firm_ipt_higher_rate_premiums",
 )

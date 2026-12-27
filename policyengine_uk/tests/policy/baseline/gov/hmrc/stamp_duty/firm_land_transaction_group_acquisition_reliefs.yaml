@@ -1,0 +1,242 @@
+# Group, reconstruction and acquisition reliefs on firm non-residential land
+# transactions: Finance Act 2003 Sch 7 (SDLT), Land and Buildings Transaction
+# Tax (Scotland) Act 2013 Schs 10 and 11 (LBTT), Land Transaction Tax and
+# Anti-avoidance of Devolved Taxes (Wales) Act 2017 Schs 16 and 17 (LTT).
+# Scales in 2026: SDLT Table B 0% to £150,000, 2% to £250,000, 5% above; SDLT
+# rent 0% to £150,000, 1% to £5 million; LBTT 0% to £150,000, 1% to £250,000,
+# 5% above; LTT 0% to £225,000, 1% to £250,000, 5% to £1 million, 6% above.
+- name: Group relief exempts one of three English purchases; the rest share the totals.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON]
+    firm_non_residential_consideration: [1_500_000, 1_500_000]
+    firm_n_non_residential_purchases: [3, 3]
+    firm_group_relief_consideration: [1_000_000, 0]
+    firm_n_group_relief_transactions: [1, 0]
+  output:
+    # Firm 1: two charged purchases share 500,000: 250,000 each, 2% x 100,000
+    # = 2,000 each, 4,000 in all. Firm 2, no relief: 3 x tax(500,000) =
+    # 3 x (2,000 + 5% x 250,000) = 3 x 14,500 = 43,500.
+    firm_stamp_duty_land_tax: [4_000, 43_500]
+    firm_property_transaction_tax: [4_000, 43_500]
+
+- name: Group relief covers the rent on an intra-group lease.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SOUTH_EAST, SOUTH_EAST]
+    firm_non_residential_lease_npv: [6_000_000, 6_000_000]
+    firm_n_non_residential_purchases: [2, 2]
+    firm_group_relief_lease_npv: [3_000_000, 0]
+    firm_n_group_relief_transactions: [1, 0]
+  output:
+    # Firm 1: one charged lease of 3,000,000: 1% x 2,850,000 = 28,500.
+    # Firm 2: two leases of 3,000,000: 2 x 28,500 = 57,000.
+    firm_stamp_duty_land_tax: [28_500, 57_000]
+
+- name: Every transaction exempt leaves no tax.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_non_residential_consideration: [2_000_000]
+    firm_non_residential_lease_npv: [1_000_000]
+    firm_n_non_residential_purchases: [2]
+    firm_group_relief_consideration: [2_000_000]
+    firm_group_relief_lease_npv: [1_000_000]
+    firm_n_group_relief_transactions: [2]
+  output:
+    firm_stamp_duty_land_tax: [0]
+
+- name: With the relief inputs at their defaults the tax is unchanged.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, SCOTLAND, WALES]
+    firm_non_residential_consideration: [1_000_000, 1_000_000, 1_000_000]
+    firm_non_residential_lease_npv: [1_000_000, 0, 0]
+    firm_n_non_residential_purchases: [4, 1, 1]
+  output:
+    # As firm_stamp_duty_land_tax.yaml Case 4 firm 1 with a 2,000,000 total
+    # replaced by 1,000,000: four purchases of 250,000 (2,000 each) and four
+    # leases of 250,000 NPV (1,000 each) = 12,000.
+    # LBTT: 1% x 100,000 + 5% x 750,000 = 38,500.
+    # LTT: 1% x 25,000 + 5% x 750,000 = 37,750.
+    firm_stamp_duty_land_tax: [12_000, 0, 0]
+    firm_land_and_buildings_transaction_tax: [0, 38_500, 0]
+    firm_land_transaction_tax: [0, 0, 37_750]
+
+- name: SDLT acquisition relief limits the tax to 0.5% of the consideration, with boundaries.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON]
+    firm_non_residential_consideration: [150_000, 200_000, 1_000_000, 1_000_000]
+    firm_acquisition_relief_consideration: [150_000, 200_000, 1_000_000, 0]
+    firm_n_acquisition_relief_transactions: [1, 1, 1, 0]
+  output:
+    # 150,000: tax 0, below 0.5% x 150,000 = 750, so 0.
+    # 200,000: tax 2% x 50,000 = 1,000, equal to 0.5% x 200,000 = 1,000.
+    # 1,000,000: tax 39,500, limited to 0.5% x 1,000,000 = 5,000.
+    # No relief: 39,500.
+    firm_stamp_duty_land_tax: [0, 1_000, 5_000, 39_500]
+
+- name: Group, acquisition and ordinary transactions in one English firm.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_non_residential_consideration: [2_000_000]
+    firm_non_residential_lease_npv: [400_000]
+    firm_n_non_residential_purchases: [4]
+    firm_group_relief_consideration: [500_000]
+    firm_n_group_relief_transactions: [1]
+    firm_acquisition_relief_consideration: [1_000_000]
+    firm_n_acquisition_relief_transactions: [1]
+  output:
+    # Two ordinary transactions share 500,000 and the 400,000 NPV: each
+    # 250,000 (2,000) and 200,000 NPV (1% x 50,000 = 500): 2 x 2,500 = 5,000.
+    # Acquisition relief on 1,000,000: 5,000. Total 10,000.
+    firm_stamp_duty_land_tax: [10_000]
+
+- name: Before 17 March 2016 acquisition relief limits the whole-price charge.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_non_residential_consideration: [1_000_000]
+    firm_acquisition_relief_consideration: [1_000_000]
+    firm_n_acquisition_relief_transactions: [1]
+  output:
+    # 4% x 1,000,000 = 40,000 on the whole price, limited to 0.5% = 5,000.
+    firm_stamp_duty_land_tax: [5_000]
+
+- name: LBTT group relief and acquisition relief at 12.5% of the tax.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND]
+    firm_non_residential_consideration: [1_000_000, 1_500_000]
+    firm_n_non_residential_purchases: [1, 2]
+    firm_acquisition_relief_consideration: [1_000_000, 0]
+    firm_n_acquisition_relief_transactions: [1, 0]
+    firm_group_relief_consideration: [0, 1_000_000]
+    firm_n_group_relief_transactions: [0, 1]
+  output:
+    # Firm 1: 12.5% x 38,500 = 4,812.50.
+    # Firm 2: one charged purchase of 500,000: 1,000 + 5% x 250,000 = 13,500.
+    firm_land_and_buildings_transaction_tax: [4_812.5, 13_500]
+
+- name: LTT group relief and acquisition relief at 0.5% of the consideration.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, WALES]
+    firm_non_residential_consideration: [1_000_000, 1_000_000]
+    firm_n_non_residential_purchases: [1, 2]
+    firm_acquisition_relief_consideration: [1_000_000, 0]
+    firm_n_acquisition_relief_transactions: [1, 0]
+    firm_group_relief_consideration: [0, 600_000]
+    firm_n_group_relief_transactions: [0, 1]
+  output:
+    # Firm 1: tax 37,750, limited to 0.5% x 1,000,000 = 5,000.
+    # Firm 2: one charged purchase of 400,000: 1% x 25,000 + 5% x 150,000
+    # = 7,750.
+    firm_land_transaction_tax: [5_000, 7_750]
+
+- name: A firm outside the three nations gets nothing from the relief inputs; withdrawal tax is added in its nation.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [UNKNOWN, LONDON, SCOTLAND, WALES]
+    firm_non_residential_consideration: [1_000_000, 0, 0, 0]
+    firm_acquisition_relief_consideration: [1_000_000, 0, 0, 0]
+    firm_n_acquisition_relief_transactions: [1, 0, 0, 0]
+    firm_land_transaction_relief_withdrawal_tax: [10_000, 10_000, 20_000, -5]
+  output:
+    firm_stamp_duty_land_tax: [0, 10_000, 0, 0]
+    firm_land_and_buildings_transaction_tax: [0, 0, 20_000, 0]
+    firm_land_transaction_tax: [0, 0, 0, 0]
+    firm_property_transaction_tax: [0, 10_000, 20_000, 0]
+
+- name: Abolishing Stamp Duty Land Tax removes the withdrawal charge too.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.stamp_duty.abolish: true
+    firm_region: [LONDON]
+    firm_land_transaction_relief_withdrawal_tax: [10_000]
+  output:
+    firm_stamp_duty_land_tax: [0]
+
+- name: Charities and other full exemptions work as group relief does, in each nation.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, SCOTLAND, WALES]
+    firm_non_residential_consideration: [1_500_000, 1_500_000, 1_000_000]
+    firm_non_residential_lease_npv: [300_000, 0, 0]
+    firm_n_non_residential_purchases: [3, 2, 2]
+    firm_other_exempt_consideration: [500_000, 1_000_000, 600_000]
+    firm_other_exempt_lease_npv: [300_000, 0, 0]
+    firm_n_other_exempt_transactions: [1, 1, 1]
+    firm_group_relief_consideration: [500_000, 0, 0]
+    firm_n_group_relief_transactions: [1, 0, 0]
+  output:
+    # England: one charged purchase of 500,000: 14,500; its rent is exempt.
+    # Scotland: one charged purchase of 500,000: 13,500.
+    # Wales: one charged purchase of 400,000: 7,750.
+    firm_stamp_duty_land_tax: [14_500, 0, 0]
+    firm_land_and_buildings_transaction_tax: [0, 13_500, 0]
+    firm_land_transaction_tax: [0, 0, 7_750]
+
+- name: Scottish three-yearly lease review adds tax on the recalculated rent, less tax paid.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND, LONDON]
+    firm_lbtt_lease_review_npv: [1_150_000, 4_300_000, 150_000, 1_150_000]
+    firm_n_lbtt_lease_reviews: [1, 2, 1, 1]
+    firm_lbtt_lease_review_tax_paid: [8_000, 30_000, 500, 8_000]
+  output:
+    # LBTT Table C: 0% to 150,000, 1% to 2 million, 2% above.
+    # Firm 1: 1% x 1,000,000 = 10,000, less 8,000 paid = 2,000.
+    # Firm 2: two leases of 2,150,000: 1% x 1,850,000 + 2% x 150,000 = 21,500
+    # each, 43,000, less 30,000 = 13,000.
+    # Firm 3: 150,000 is in the nil band: 0 less 500 paid = -500, a repayment.
+    # Firm 4: not in Scotland.
+    firm_land_and_buildings_transaction_tax: [2_000, 13_000, -500, 0]
+    firm_stamp_duty_land_tax: [0, 0, 0, 0]
+
+- name: Relieved amounts are capped at the totals, and a relieved amount with no count is one transaction.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON]
+    firm_non_residential_consideration: [1_500_000, 0, 500_000]
+    firm_n_non_residential_purchases: [2, 1, 2]
+    firm_acquisition_relief_consideration: [1_000_000, 1_000_000, 0]
+    firm_n_acquisition_relief_transactions: [0, 1, 0]
+    firm_group_relief_consideration: [0, 0, 800_000]
+    firm_n_group_relief_transactions: [0, 0, 1]
+  output:
+    # Firm 1: the acquisition count of 0 counts as 1, so one ordinary
+    # purchase of 500,000 (14,500) plus 0.5% x 1,000,000 = 5,000: 19,500.
+    # Firm 2: no total, so the acquisition amount is capped at 0: 0.
+    # Firm 3: the exempt amount is capped at the 500,000 total: 0.
+    firm_stamp_duty_land_tax: [19_500, 0, 0]
+
+- name: Because the bands apply to the average, removing a small exempt transaction can raise the tax.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON]
+    firm_non_residential_consideration: [400_000, 400_000]
+    firm_n_non_residential_purchases: [2, 2]
+    firm_other_exempt_consideration: [50_000, 0]
+    firm_n_other_exempt_transactions: [1, 0]
+  output:
+    # Firm 1: one charged purchase of 350,000: 2,000 + 5% x 100,000 = 7,000.
+    # Firm 2: two purchases of 200,000: 2 x 2% x 50,000 = 2,000.
+    firm_stamp_duty_land_tax: [7_000, 2_000]

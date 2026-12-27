@@ -1,0 +1,12 @@
+description: "Whether the green plant and machinery exemption applies in England: renewable generation and storage plant, and storage and transmission plant for electric vehicle charging points, is left out of rateable value on days before 1 April 2035."
+values:
+  2000-01-01: false
+  2022-04-01: true
+  2035-04-01: false
+metadata:
+  label: Green plant and machinery exemption in effect, England
+  unit: bool
+  period: year
+  reference:
+    - title: The Valuation for Rating (Plant and Machinery) (England) (Amendment) Regulations 2022 (SI 2022/405), in force 1 April 2022, reg 2 (excepted renewables and EVCP plant, days before 1 April 2035)
+      href: https://www.legislation.gov.uk/uksi/2022/405/made

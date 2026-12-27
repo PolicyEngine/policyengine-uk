@@ -1,0 +1,14 @@
+description: "Whether electric vehicle charging point relief applies in England: 100% of the chargeable amount for a separately assessed charging point or EV-only forecourt (special category code 718), for chargeable days in 2026-27 to 2035-36. Councils may backdate it to 1 April 2023; the backdated years are not encoded."
+values:
+  2000-01-01: false
+  2026-04-01: true
+  2036-04-01: false
+metadata:
+  label: Electric vehicle charging point relief in effect, England
+  unit: bool
+  period: year
+  reference:
+    - title: MHCLG, Business rates electric vehicle charging points relief, local authority guidance (6 July 2026)
+      href: https://www.gov.uk/government/publications/business-rates-electric-vehicle-charging-points-relief-local-authority-guidance/business-rates-electric-vehicle-charging-points-relief-local-authority-guidance
+    - title: Business Rates Information Letter 6/2026, Electric vehicle charging point relief local authority guidance
+      href: https://www.gov.uk/government/publications/62026-electric-vehicle-charging-point-relief-local-authority-guidance/62026-electric-vehicle-charging-point-relief-local-authority-guidance

@@ -69,7 +69,8 @@ values:
   # Budget 2025 scheduled steps on 1 September 2026, 1 December 2026 and
   # 1 March 2027. SI 2026/555 removed the September step and moved the
   # December step to 1 January 2027. Budget 2026 then cancelled the January
-  # and March 2027 steps, keeping the 5p cut to 1 July 2027.
+  # and March 2027 steps, keeping the 5p cut to 1 July 2027, and SI 2026/1299
+  # (made 9 December 2026) continues the cut to the end of 30 June 2027.
   2026-03-23:
     value: 0.5295
     metadata:
@@ -83,8 +84,10 @@ values:
   2027-01-01:
     value: 0.5295
     metadata:
-      note: Budget 2026 policy, not yet law. The 5p cut runs to 1 July 2027 in place of SI 2026/164's steps to 55.95p on 1 January 2027 and 57.95p on 1 March 2027.
+      note: Law since SI 2026/1299 (made 9 December 2026), which continues the 2022 Order and its 5p cut to the end of 30 June 2027 in place of SI 2026/164's step to 55.95p on 1 January 2027.
       reference:
+        - title: SI 2026/1299, articles 2 and 3 (made 9 December 2026; 2022 Order continued to the end of 30 June 2027, SI 2026/164's 1 January 2027 adjustments omitted)
+          href: https://www.legislation.gov.uk/uksi/2026/1299/made
         - title: Budget 2026, paragraph 6.211 (cut extended to 1 July 2027)
           href: https://assets.publishing.service.gov.uk/media/6ae1ec57bdb574cf1c9b3f12/E03668986_HMT_Budget_2026_ELAY__2_.pdf#page=138
         - title: Budget 2026 policy costings, page 13

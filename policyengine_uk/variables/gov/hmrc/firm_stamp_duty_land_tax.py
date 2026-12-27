@@ -28,7 +28,18 @@ class firm_stamp_duty_land_tax(Variable):
         "firm_n_non_residential_purchases transactions. Zero when a reform "
         "sets gov.hmrc.stamp_duty.abolish. The household corporate_sdlt "
         "spreads HMRC's non-residential receipts from non-natural persons "
-        "over households; a reform should move this or that, not both."
+        "over households; a reform should move this or that, not both. "
+        "Reliefs: transactions exempt under group or reconstruction relief "
+        "(Sch 7 paras 1 and 7; firm_group_relief_consideration, "
+        "firm_group_relief_lease_npv, firm_n_group_relief_transactions) pay "
+        "nothing, and the other transactions share the rest of the totals. "
+        "Transactions with acquisition relief (para 8; "
+        "firm_acquisition_relief_consideration, "
+        "firm_n_acquisition_relief_transactions) pay the lower of the tax and "
+        "gov.hmrc.stamp_duty.acquisition_relief_rate of their consideration. "
+        "Tax on the withdrawal of those reliefs "
+        "(firm_land_transaction_relief_withdrawal_tax) is supplied and added. "
+        "With those inputs at 0 the tax is as without them."
     )
     definition_period = YEAR
     unit = GBP
@@ -44,6 +55,10 @@ class firm_stamp_duty_land_tax(Variable):
         dict(
             title="Finance Act 2003 Sch 5 para 2",
             href="https://www.legislation.gov.uk/ukpga/2003/14/schedule/5/paragraph/2",
+        ),
+        dict(
+            title="Finance Act 2003 Sch 7 (group, reconstruction and acquisition reliefs)",
+            href="https://www.legislation.gov.uk/ukpga/2003/14/schedule/7",
         ),
     ]
 
@@ -80,5 +95,11 @@ class firm_stamp_duty_land_tax(Variable):
                 non_residential.purchase_charged_on_whole_price,
             ),
             non_residential.rent,
+            acquisition_relief=lambda price, tax: min_(
+                tax, stamp_duty.acquisition_relief_rate * price
+            ),
         )
-        return where(liable, tax, 0)
+        withdrawal = max_(
+            firm("firm_land_transaction_relief_withdrawal_tax", period), 0
+        )
+        return where(liable, tax + withdrawal, 0)

@@ -9,7 +9,10 @@ class firm_vehicle_excise_duty(Variable):
     documentation = (
         "Vehicle excise duty on the vans registered in the firm's name: "
         "firm_light_goods_vehicles times the annual rate for a light goods "
-        "vehicle (Vehicle Excise and Registration Act 1994 Sch 1 para 1J(a)). "
+        "vehicle (Vehicle Excise and Registration Act 1994 Sch 1 para 1J(a)), "
+        "plus firm_light_goods_vehicles_reduced_rate times the reduced rate "
+        "for lower-emission and pre-2011 electric vans (para 1J(b)), £140 from "
+        "1 April 2013. "
         "Vans only. The licence is taken out by the registered person or, if "
         "someone else keeps the vehicle, by either of them (s.1(1C)); the model "
         "charges the registered person, so a leased van registered to the "
@@ -19,9 +22,8 @@ class firm_vehicle_excise_duty(Variable):
         "fraction for a van kept part of the year approximates the duty net of "
         "the refund for unused months. The 2027-28 rate is announced, not yet "
         "law. Years before 2023-24 are not modelled and give 0. Not modelled: "
-        "the vans firm_light_goods_vehicles leaves out (at the reduced rate for "
-        "lower-emission and pre-2011 electric vans, or registered before March "
-        "2001); the higher cost of six-month licences and the 5% addition for "
+        "vans first registered before March 2001, which pay by engine size; "
+        "the higher cost of six-month licences and the 5% addition for "
         "paying by instalments (s.4); business cars, including first-year rates "
         "and the expensive car supplement; heavy goods vehicles, including the "
         "£1 rate on goods vehicle licences taken out from 1 July 2026 to 30 "
@@ -41,5 +43,10 @@ class firm_vehicle_excise_duty(Variable):
     )
 
     def formula_2023(firm, period, parameters):
-        rate = parameters(period).gov.dft.vehicle_excise_duty.light_goods_vehicle_rate
-        return max_(firm("firm_light_goods_vehicles", period), 0) * rate
+        p = parameters(period).gov.dft.vehicle_excise_duty
+        standard = max_(firm("firm_light_goods_vehicles", period), 0)
+        reduced = max_(firm("firm_light_goods_vehicles_reduced_rate", period), 0)
+        return (
+            standard * p.light_goods_vehicle_rate
+            + reduced * p.light_goods_vehicle_reduced_rate
+        )

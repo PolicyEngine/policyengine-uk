@@ -11,7 +11,12 @@ class firm_ccl_electricity_kwh(Variable):
         "taxable supplies for climate change levy: business use, not domestic "
         "or charity non-business use, and not electricity exempt from the levy."
         " The supplier is liable and the firm bears the levy through its bill "
-        "(Finance Act 2000 Sch. 6 paras. 40 and 42). Defaults to 0."
+        "(Finance Act 2000 Sch. 6 paras. 40 and 42). Exempt and excluded supplies are left out; give those used in "
+        "transport, mineralogical or metallurgical processes or other "
+        "than as fuel in firm_ccl_exempt_electricity_kwh (a memo line only), "
+        "and supplies to facilities in a climate change agreement, for "
+        "a firm without the flag, in firm_ccl_reduced_rate_electricity_kwh. "
+        "Defaults to 0."
     )
     definition_period = YEAR
     hidden_input = True

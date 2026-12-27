@@ -8,7 +8,10 @@ class firm_petrol_diesel_litres(Variable):
         "Litres of road petrol and diesel the firm buys in the year, on "
         "which it bears fuel duty at the full rate through the price "
         "(Hydrocarbon Oil Duties Act 1979 s.6). Litres, not spend: divide "
-        "spend by a pump price before supplying it. Defaults to 0."
+        "spend by a pump price before supplying it. Litres bought in a rural "
+        "fuel duty relief area stay here and are also given in "
+        "firm_fuel_duty_rural_relief_litres. Aviation gasoline and aqua "
+        "methanol have their own inputs. Defaults to 0."
     )
     entity = Firm
     definition_period = YEAR

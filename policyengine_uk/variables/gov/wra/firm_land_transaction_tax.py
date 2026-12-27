@@ -20,7 +20,19 @@ class firm_land_transaction_tax(Variable):
         "zero rate band does not apply to the consideration other than rent, "
         "which is charged from the next band (Sch 6 para 34 of the 2017 "
         "Act). The bands and the rent limit apply to the average of "
-        "firm_n_non_residential_purchases transactions."
+        "firm_n_non_residential_purchases transactions. Reliefs: "
+        "transactions relieved under group relief (Sch 16 para 2) or "
+        "reconstruction relief (Sch 17 para 2) "
+        "(firm_group_relief_consideration, firm_group_relief_lease_npv, "
+        "firm_n_group_relief_transactions) pay nothing, and the other "
+        "transactions share the rest of the totals. Transactions with "
+        "acquisition relief (Sch 17 para 3; "
+        "firm_acquisition_relief_consideration, "
+        "firm_n_acquisition_relief_transactions) pay the lower of the tax and "
+        "gov.wra.land_transaction_tax.acquisition_relief_rate of their "
+        "consideration. Tax on the withdrawal of those reliefs "
+        "(firm_land_transaction_relief_withdrawal_tax) is supplied and added. "
+        "With those inputs at 0 the tax is as without them."
     )
     definition_period = YEAR
     unit = GBP
@@ -32,6 +44,14 @@ class firm_land_transaction_tax(Variable):
         dict(
             title="Land Transaction Tax and Anti-avoidance of Devolved Taxes (Wales) Act 2017 Sch 6 para 34",
             href="https://www.legislation.gov.uk/anaw/2017/1/schedule/6/paragraph/34",
+        ),
+        dict(
+            title="Land Transaction Tax and Anti-avoidance of Devolved Taxes (Wales) Act 2017 Sch 16 (group relief)",
+            href="https://www.legislation.gov.uk/anaw/2017/1/schedule/16",
+        ),
+        dict(
+            title="Land Transaction Tax and Anti-avoidance of Devolved Taxes (Wales) Act 2017 Sch 17 (reconstruction and acquisition reliefs)",
+            href="https://www.legislation.gov.uk/anaw/2017/1/schedule/17",
         ),
     ]
 
@@ -48,5 +68,11 @@ class firm_land_transaction_tax(Variable):
             ltt.rent,
             premium_scale=ltt.non_residential,
             premium_nil_band_rent_limit=ltt.lease_premium_nil_band_rent_limit,
+            acquisition_relief=lambda price, tax: min_(
+                tax, ltt.acquisition_relief_rate * price
+            ),
         )
-        return where(liable, tax, 0)
+        withdrawal = max_(
+            firm("firm_land_transaction_relief_withdrawal_tax", period), 0
+        )
+        return where(liable, tax + withdrawal, 0)

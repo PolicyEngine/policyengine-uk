@@ -1,0 +1,13 @@
+description: "Whether rural rate relief applies in England as a full (100%) relief under Schedule 4ZA paragraph 8. Encoded from 1 April 2024; before then the law gave 50% mandatory relief with a discretionary top-up, which is not encoded."
+values:
+  2000-01-01: false
+  2024-04-01: true
+metadata:
+  label: Rural rate relief in effect, England
+  unit: bool
+  period: year
+  reference:
+    - title: LGFA 1988 Schedule 4ZA paragraphs 5 and 8 (rural rate relief, a full relief, England only)
+      href: https://www.legislation.gov.uk/ukpga/1988/41/schedule/4ZA
+    - title: GOV.UK, Rural rate relief (you will not pay business rates if eligible)
+      href: https://www.gov.uk/apply-for-business-rate-relief/rural-rate-relief

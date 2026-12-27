@@ -16,9 +16,11 @@ class firm_pubs_and_live_music_venues_rate_relief(Variable):
         "Relief for occupied pubs and live music venues in England: 15% in "
         "2026-27 and 35% in 2027-28 and 2028-29, except that live music "
         "venues (not pubs) with rateable value of £1m or more stay at 15%. "
-        "The model applies it to the bill left after all other reliefs (the "
-        "order is an assumption). Social clubs, covered from 2027-28, are not "
-        "separately flagged."
+        "The model applies it to the bill left after charitable, small "
+        "business, Supporting Small Business and RHL relief (the order is an "
+        "assumption); the reliefs in RESIDUAL_RELIEFS come after it, which "
+        "gives the same total while they are shares of the bill. Social "
+        "clubs, covered from 2027-28, use firm_is_pub_or_live_music_venue."
     )
     definition_period = YEAR
     unit = GBP

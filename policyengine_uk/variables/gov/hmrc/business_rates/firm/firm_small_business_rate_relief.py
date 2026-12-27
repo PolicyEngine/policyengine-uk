@@ -32,9 +32,9 @@ class firm_small_business_rate_relief(Variable):
         "below £2,899 and all of them together at or below £19,999 (£27,999 "
         "in London; £29,999 everywhere in 2027-28 and 2028-29, announced). "
         "This needs firm_largest_property_rateable_value; without it, a firm "
-        "with several properties gets none. Not modelled: the grace period "
-        "after taking on a second property, so relief is understated for "
-        "growing firms, and the exclusion of vape shops."
+        "with several properties gets none. The grace period after taking on "
+        "another property is firm_small_business_rate_relief_grace_period. "
+        "Not modelled: the exclusion of vape shops."
     )
     definition_period = YEAR
     unit = GBP

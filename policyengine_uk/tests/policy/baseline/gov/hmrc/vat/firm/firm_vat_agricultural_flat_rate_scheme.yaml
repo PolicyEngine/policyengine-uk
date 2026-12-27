@@ -1,0 +1,120 @@
+# Agricultural flat rate scheme (VATA 1994 s.54; VAT Regulations 1995 regs
+# 203 to 211; Notice 700/46). A certified farmer is not registered; its
+# designated supplies are disregarded for registration (s.54(2)); its
+# certificate is cancelled above £230,000 of those supplies (reg 206(1)(i),
+# from 1 January 2021). It keeps a 4% addition (SI 1992/3221) on sales to
+# registered customers, a memo line.
+
+- name: Case 1, a certified farmer is not registered and keeps the addition.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_zero_rated_supplies: 120_000
+    firm_agricultural_flat_rate_scheme_certified: true
+    firm_agricultural_flat_rate_relevant_supplies: 120_000
+    firm_agricultural_flat_rate_sales_to_registered_buyers: 100_000
+  output:
+    firm_agricultural_flat_rate_scheme_member: true
+    firm_vat_registered: false
+    # 100,000 * 0.04 = 4,000
+    firm_agricultural_flat_rate_addition: 4_000
+    firm_vat: 0
+
+- name: Case 2, farming supplies of exactly £230,000 keep the certificate.
+  period: 2025
+  input:
+    firm_zero_rated_supplies: 230_000
+    firm_agricultural_flat_rate_scheme_certified: true
+    firm_agricultural_flat_rate_relevant_supplies: 230_000
+  output:
+    firm_agricultural_flat_rate_scheme_member: true
+    firm_vat_registered: false
+
+- name: Case 3, farming supplies over £230,000 cancel the certificate.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_zero_rated_supplies: 231_000
+    firm_agricultural_flat_rate_scheme_certified: true
+    firm_agricultural_flat_rate_relevant_supplies: 231_000
+    firm_agricultural_flat_rate_sales_to_registered_buyers: 100_000
+  output:
+    firm_agricultural_flat_rate_scheme_member: false
+    firm_vat_registered: true
+    firm_agricultural_flat_rate_addition: 0
+
+- name: Case 4, other supplies over the threshold make the farmer register.
+  period: 2025
+  input:
+    firm_standard_rated_supplies: 95_000
+    firm_zero_rated_supplies: 50_000
+    firm_agricultural_flat_rate_scheme_certified: true
+    firm_agricultural_flat_rate_relevant_supplies: 50_000
+  output:
+    # 145,000 - 50,000 = 95,000 > 90,000
+    firm_agricultural_flat_rate_scheme_member: false
+    firm_vat_registered: true
+
+- name: Case 5, before 2021 there was no turnover limit.
+  period: 2020
+  input:
+    firm_zero_rated_supplies: 300_000
+    firm_agricultural_flat_rate_scheme_certified: true
+    firm_agricultural_flat_rate_relevant_supplies: 300_000
+  output:
+    firm_agricultural_flat_rate_scheme_member: true
+    firm_vat_registered: false
+
+- name: Case 6, a farmer that is not certified is registered as usual.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_zero_rated_supplies: 120_000
+    firm_agricultural_flat_rate_relevant_supplies: 120_000
+    firm_agricultural_flat_rate_sales_to_registered_buyers: 100_000
+  output:
+    firm_agricultural_flat_rate_scheme_member: false
+    firm_vat_registered: true
+    firm_agricultural_flat_rate_addition: 0
+
+- name: Case 7, a voluntarily registered firm is not a member.
+  period: 2025
+  input:
+    firm_zero_rated_supplies: 50_000
+    firm_vat_voluntarily_registered: true
+    firm_agricultural_flat_rate_scheme_certified: true
+    firm_agricultural_flat_rate_relevant_supplies: 50_000
+  output:
+    firm_agricultural_flat_rate_scheme_member: false
+    firm_vat_registered: true
+
+# Qualifying donations of goods to charity (VATA 1994 Sch 4 paras 5(2)(c)
+# and 5A, from 1 April 2026): a memo line of the output VAT no longer due.
+
+- name: Case 8, donation relief is a memo line from 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: 100_000
+    firm_charitable_donations_of_goods: 1_000
+  output:
+    # 1,000 * 0.2 = 200
+    firm_vat_charitable_donations_relief: 200
+    # Unchanged: 100,000 * 0.2 = 20,000
+    firm_vat: 20_000
+
+- name: Case 9, no donation relief before April 2026.
+  period: 2025
+  input:
+    firm_standard_rated_supplies: 100_000
+    firm_charitable_donations_of_goods: 1_000
+  output:
+    firm_vat_charitable_donations_relief: 0
+
+- name: Case 10, no donation relief for a firm that is not registered.
+  period: 2026
+  input:
+    firm_standard_rated_supplies: 50_000
+    firm_charitable_donations_of_goods: 1_000
+  output:
+    firm_vat_charitable_donations_relief: 0

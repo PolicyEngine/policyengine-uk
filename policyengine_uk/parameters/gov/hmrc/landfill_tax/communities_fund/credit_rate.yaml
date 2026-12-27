@@ -1,0 +1,17 @@
+description: Share of each qualifying contribution to an approved environmental body that a person registered for UK landfill tax may claim as a credit against the tax.
+# Stored from 1 April 2017, when the model's landfill communities fund credit
+# starts; earlier years are not modelled.
+values:
+  2017-04-01:
+    value: 0.9
+    metadata:
+      reference:
+        - title: The Landfill Tax Regulations 1996 reg.31(2)
+          href: https://www.legislation.gov.uk/uksi/1996/1527/regulation/31
+metadata:
+  unit: /1
+  period: year
+  label: Landfill communities fund credit rate
+  reference:
+    - title: The Landfill Tax Regulations 1996 reg.31(2)
+      href: https://www.legislation.gov.uk/uksi/1996/1527/regulation/31

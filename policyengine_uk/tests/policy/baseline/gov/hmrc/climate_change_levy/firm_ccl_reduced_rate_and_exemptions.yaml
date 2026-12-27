@@ -1,0 +1,92 @@
+# Climate change levy: reduced-rate supplies to facilities in a climate
+# change agreement, given beside the firm's other supplies, and the memo line
+# on exempt supplies (W5, ENERGY rows gap49, s195 and s196). 2026-27 main
+# rates: electricity and gas 0.801p a kWh, LPG 2.175p and other commodities
+# 6.264p a kg. Reduced-rate shares: 8%, 11%, 23% and 11%.
+- name: A firm with some facilities in an agreement and some not.
+  # Flag false. 100,000 kWh at the main rate = 801.00; 100,000 kWh of
+  # reduced-rate supplies at 8% = 100,000 x 0.00801 x 0.08 = 64.08.
+  # 801.00 + 64.08 = 865.08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ccl_electricity_kwh: [100_000]
+    firm_ccl_reduced_rate_electricity_kwh: [100_000]
+  output:
+    firm_climate_change_levy_borne: [865.08]
+
+- name: Reduced-rate supplies bear the reduced rate whatever the flag says.
+  # Flag true: 100,000 kWh x 0.00801 x 8% = 64.08 on each input, 128.16.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_has_climate_change_agreement: [true]
+    firm_ccl_electricity_kwh: [100_000]
+    firm_ccl_reduced_rate_electricity_kwh: [100_000]
+  output:
+    firm_climate_change_levy_borne: [128.16]
+
+- name: Reduced-rate gas, LPG and other commodities.
+  # 100,000 x 0.00801 x 11% = 88.11; 1,000 x 0.02175 x 23% = 5.0025;
+  # 1,000 x 0.06264 x 11% = 6.8904. Total 100.0029.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ccl_reduced_rate_gas_kwh: [100_000]
+    firm_ccl_reduced_rate_lpg_kg: [1_000]
+    firm_ccl_reduced_rate_other_kg: [1_000]
+  output:
+    firm_climate_change_levy_borne: [100.0029]
+
+- name: Exempt supplies give a memo line and take nothing off the levy.
+  # Firm 1, no agreement: 100,000 x 0.00801 + 50,000 x 0.00801
+  # + 1,000 x 0.02175 + 10,000 x 0.06264 = 801 + 400.50 + 21.75 + 626.40
+  # = 1,849.65. Firm 2, with an agreement: 801 x 8% + 400.50 x 11%
+  # + 21.75 x 23% + 626.40 x 11% = 64.08 + 44.055 + 5.0025 + 68.904
+  # = 182.0415. Neither firm has taxable supplies, so neither bears levy.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_has_climate_change_agreement: [false, true]
+    firm_ccl_exempt_electricity_kwh: [100_000, 100_000]
+    firm_ccl_exempt_gas_kwh: [50_000, 50_000]
+    firm_ccl_exempt_lpg_kg: [1_000, 1_000]
+    firm_ccl_exempt_other_kg: [10_000, 10_000]
+  output:
+    firm_ccl_exemption_relief: [1_849.65, 182.0415]
+    firm_climate_change_levy_borne: [0, 0]
+
+- name: Exempt supplies beside taxable ones leave the levy unchanged.
+  # 2027-28 rate 0.827p. Levy on the 100,000 taxable kWh = 827.00, the same
+  # as without the exempt kWh. Memo on the 100,000 exempt kWh = 827.00.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_ccl_electricity_kwh: [100_000]
+    firm_ccl_exempt_electricity_kwh: [100_000]
+  output:
+    firm_climate_change_levy_borne: [827]
+    firm_ccl_exemption_relief: [827]
+
+- name: With every new input at its default the levy is as before.
+  # Same as firm_climate_change_levy_borne.yaml case 1: 1,686.39.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ccl_electricity_kwh: [100_000]
+    firm_ccl_gas_kwh: [100_000]
+    firm_ccl_lpg_kg: [1_000]
+    firm_ccl_other_kg: [1_000]
+  output:
+    firm_climate_change_levy_borne: [1_686.39]
+    firm_ccl_exemption_relief: [0]
+
+- name: Negative new inputs count as 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ccl_reduced_rate_gas_kwh: [-100_000]
+    firm_ccl_exempt_gas_kwh: [-100_000]
+  output:
+    firm_climate_change_levy_borne: [0]
+    firm_ccl_exemption_relief: [0]

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.firm_employer_ni import class_1a_percentage
 
 
 class firm_class_1a_ni(Variable):
@@ -30,10 +31,5 @@ class firm_class_1a_ni(Variable):
     ]
 
     def formula(firm, period, parameters):
-        ni = parameters(period).gov.hmrc.national_insurance
-        fixed = ni.class_1a.percentage_2022_23
-        if fixed.in_effect:
-            rate = fixed.rate
-        else:
-            rate = ni.class_1.employer_scale.components[1].rate
+        rate = class_1a_percentage(parameters(period))
         return rate * firm("firm_class_1a_benefits", period)

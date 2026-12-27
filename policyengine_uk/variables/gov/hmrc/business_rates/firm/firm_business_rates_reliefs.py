@@ -9,8 +9,9 @@ class firm_business_rates_reliefs(Variable):
         "Total business rates reliefs and exemptions of the firm: those in "
         "firm_business_rates_reliefs_before_special_tax_site, and then "
         "freeport and investment zone relief on what is left of the bill "
-        "(firm_special_tax_site_rates_relief), and last film studios relief "
-        "(firm_film_studio_rates_relief)."
+        "(firm_special_tax_site_rates_relief), then film studios relief "
+        "(firm_film_studio_rates_relief), and last electric vehicle "
+        "charging point relief (firm_ev_charging_point_rates_relief)."
     )
     definition_period = YEAR
     unit = GBP
@@ -18,4 +19,5 @@ class firm_business_rates_reliefs(Variable):
         "firm_business_rates_reliefs_before_special_tax_site",
         "firm_special_tax_site_rates_relief",
         "firm_film_studio_rates_relief",
+        "firm_ev_charging_point_rates_relief",
     ]

@@ -1,0 +1,11 @@
+description: "Whether mandatory rural relief (100%) applies in Scotland to the only such property in a settlement on the council's rural settlement list. Encoded from 2026-27, the year the circular read describes; earlier years are not encoded."
+values:
+  2000-01-01: false
+  2026-04-01: true
+metadata:
+  label: Scotland rural relief in effect
+  unit: bool
+  period: year
+  reference:
+    - title: Local government finance circular 7/2026, Annex A, Rural relief (mandatory relief of 100%; not time-limited)
+      href: https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/non-domestic-rates-relief-information-for-scottish-local-authorities/

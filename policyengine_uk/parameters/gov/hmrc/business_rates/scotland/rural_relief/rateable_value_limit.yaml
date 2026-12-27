@@ -1,0 +1,41 @@
+description: Scotland limits mandatory rural relief to property with rateable value at or below this amount, by use (firm_rural_rate_relief_use).
+NONE:
+  values:
+    2026-04-01: 0
+  metadata:
+    label: Scotland rural relief rateable value limit, no qualifying use
+    unit: currency-GBP
+    period: year
+    reference:
+      - title: Local government finance circular 7/2026, Annex A, Rural relief, Table 2
+        href: https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/non-domestic-rates-relief-information-for-scottish-local-authorities/
+GENERAL_STORE_FOOD_STORE_OR_POST_OFFICE:
+  values:
+    2026-04-01: 8_500
+  metadata:
+    label: Scotland rural relief rateable value limit, small food shop, general store or post office
+    unit: currency-GBP
+    period: year
+    reference:
+      - title: Local government finance circular 7/2026, Annex A, Rural relief, Table 2 (£8,500)
+        href: https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/non-domestic-rates-relief-information-for-scottish-local-authorities/
+PUB_OR_PETROL_STATION:
+  values:
+    2026-04-01: 12_750
+  metadata:
+    label: Scotland rural relief rateable value limit, petrol filling station or public house
+    unit: currency-GBP
+    period: year
+    reference:
+      - title: Local government finance circular 7/2026, Annex A, Rural relief, Table 2 (£12,750)
+        href: https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/non-domestic-rates-relief-information-for-scottish-local-authorities/
+SMALL_HOTEL:
+  values:
+    2026-04-01: 12_750
+  metadata:
+    label: Scotland rural relief rateable value limit, small hotel
+    unit: currency-GBP
+    period: year
+    reference:
+      - title: Local government finance circular 7/2026, Annex A, Rural relief, Table 2 (£12,750)
+        href: https://www.gov.scot/publications/local-government-finance-circular-7-2026-non-domestic-rates-relief-guidance/pages/non-domestic-rates-relief-information-for-scottish-local-authorities/

@@ -1,0 +1,63 @@
+# Memo line for the air passenger duty child exemption (Finance Act 1994
+# s.31(4ZA)): exempt child counts times the band's reduced rate. It never
+# changes air_passenger_duty.
+- name: Case 1, children in every band, 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_apd_exempt_child_passengers_domestic: 100
+    firm_apd_exempt_child_passengers_band_a: 100
+    firm_apd_exempt_child_passengers_band_b: 10
+    firm_apd_exempt_child_passengers_band_c: 10
+  output:
+    # 100 x 8 + 100 x 15 + 10 x 102 + 10 x 106 = 800 + 1,500 + 1,020 + 1,060
+    # = 4,380.
+    air_passenger_duty_child_exemption: 4_380
+    air_passenger_duty: 0
+
+- name: Case 2, the duty on chargeable passengers is unchanged by the children.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_apd_passengers_band_a_reduced: [1_000, 1_000]
+    firm_apd_exempt_child_passengers_band_a: [0, 500]
+  output:
+    # 500 x 15 = 7,500 for the memo; duty 1,000 x 15 = 15,000 in both.
+    air_passenger_duty_child_exemption: [0, 7_500]
+    air_passenger_duty: [15_000, 15_000]
+
+- name: Case 3, 2027-28 enacted rates.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_apd_exempt_child_passengers_domestic: 100
+    firm_apd_exempt_child_passengers_band_c: 10
+  output:
+    # 100 x 8.26 + 10 x 109.46 = 826 + 1,094.60 = 1,920.60.
+    air_passenger_duty_child_exemption: 1_920.6
+
+- name: Case 4, boundary, before 2015-16 the rates and the memo are 0.
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    firm_apd_exempt_child_passengers_band_a: 100
+  output:
+    air_passenger_duty_child_exemption: 0
+
+- name: Case 5, 2022-23 domestic reads the band A rate.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_apd_exempt_child_passengers_domestic: 10
+    firm_apd_exempt_child_passengers_band_a: 10
+  output:
+    # Both at the band A reduced rate, £13: 20 x 13 = 260.
+    air_passenger_duty_child_exemption: 260
+
+- name: Case 6, inputs at their default, and negative counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_apd_exempt_child_passengers_band_b: [0, -10]
+  output:
+    air_passenger_duty_child_exemption: [0, 0]

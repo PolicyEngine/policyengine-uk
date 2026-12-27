@@ -1,0 +1,61 @@
+# Bad debt relief (VATA 1994 s.36; VAT Notice 700/18): the VAT fraction of the
+# VAT-inclusive consideration written off, 1/6 at 20% and 1/21 at 5%. It
+# reduces the liability on normal accounting and on the flat rate scheme
+# (Notice 733 section 14.1).
+
+- name: Case 1, relief on standard- and reduced-rated debts.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: 100_000
+    firm_input_vat: 5_000
+    firm_vat_bad_debts_standard_rated: 6_000
+    firm_vat_bad_debts_reduced_rated: 2_100
+  output:
+    # 6,000 / 6 + 2,100 / 21 = 1,000 + 100 = 1,100
+    firm_vat_bad_debt_relief: 1_100
+    # 100,000 * 0.2 - 5,000 - 1,100 = 13,900
+    firm_vat: 13_900
+
+- name: Case 2, Notice 700/18 example of £605 at 20%.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_vat_bad_debts_standard_rated: 605
+  output:
+    # 605 / 6 = 100.83
+    firm_vat_bad_debt_relief: 100.83
+
+- name: Case 3, an unregistered firm gets no relief.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: 50_000
+    firm_vat_bad_debts_standard_rated: 6_000
+  output:
+    firm_vat_registered: false
+    # 50,000 * 0.2 - 1,000 = 9,000
+    firm_vat_liability_if_registered: 9_000
+    firm_vat: 0
+
+- name: Case 4, a flat rate member claims at the VAT fraction.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: 100_000
+    firm_uses_flat_rate_scheme: true
+    firm_vat_bad_debts_standard_rated: 1_200
+  output:
+    firm_flat_rate_scheme_eligible: true
+    # 120,000 * 0.12 = 14,400; 14,400 - 1,200 / 6 = 14,200
+    firm_vat: 14_200
+
+- name: Case 5, negative debts are read as 0.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: 100_000
+    firm_vat_bad_debts_standard_rated: -6_000
+  output:
+    firm_vat_bad_debt_relief: 0
+    firm_vat: 20_000

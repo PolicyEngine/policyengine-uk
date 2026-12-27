@@ -1,0 +1,44 @@
+description: The UK levies fuel duty on aqua methanol used as fuel at this rate per litre.
+# Hydrocarbon Oil Duties Act 1979 s.6AG(3)(a) sets the rate on aqua methanol
+# for use as fuel. As in petrol_and_diesel.yaml, each value takes effect on its
+# date and `fiscal_year_blend` day-weights the schedule across each fiscal
+# year (6 April to 5 April). The rate before 1 January 2021 is left out, as
+# in lpg.yaml. Budget 2026 gives no rate after 1 July 2027, so 8.26p carries
+# forward; it is not uprated.
+values:
+  2021-01-01:
+    value: 0.0790
+    metadata:
+      reference:
+        - title: Hydrocarbon Oil Duties Act 1979, section 6AG(3)(a)
+          href: https://www.legislation.gov.uk/ukpga/1979/5/section/6AG
+  2022-03-23:
+    value: 0.0722
+    metadata:
+      reference:
+        - title: SI 2022/365, article 3, Table A (aqua methanol, from 6pm on 23 March 2022)
+          href: https://www.legislation.gov.uk/uksi/2022/365/made
+        - title: HMRC, Excise Duty hydrocarbon oils rates (aqua methanol 7.22p)
+          href: https://www.gov.uk/government/publications/rates-and-allowances-excise-duty-hydrocarbon-oils/excise-duty-hydrocarbon-oils-rates
+  2027-01-01:
+    value: 0.0722
+    metadata:
+      note: SI 2026/1299 (made 9 December 2026) continues the 2022 Order to the end of 30 June 2027 and omits SI 2026/164's adjustment to 7.63p from 1 January 2027, so the 2022 rate holds.
+      reference:
+        - title: SI 2026/1299, articles 2 and 3 (made 9 December 2026; 2022 Order continued to the end of 30 June 2027, SI 2026/164's 1 January 2027 adjustments omitted)
+          href: https://www.legislation.gov.uk/uksi/2026/1299/made
+  2027-07-01:
+    value: 0.0826
+    metadata:
+      note: Projected, not yet law. HM Treasury's rate from 1 July 2027 for aqua methanol set aside for road use; the page says separate legislation will set it. Under current law the 2022 Order lapses after 30 June 2027 and the Act rate, 7.90p (s.6AG(3)(a)), applies.
+      reference:
+        - title: HMRC, Extension to the cut in Fuel Duty rates to July 2027 (10 December 2026), rates table
+          href: https://www.gov.uk/government/publications/fuel-duty-extension-to-the-cut-in-rates-to-july-2027/extension-to-the-cut-in-fuel-duty-rates-to-july-2027
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Fuel duty rate on aqua methanol
+  fiscal_year_blend: true
+  reference:
+    - title: Hydrocarbon Oil Duties Act 1979, section 6AG
+      href: https://www.legislation.gov.uk/ukpga/1979/5/section/6AG

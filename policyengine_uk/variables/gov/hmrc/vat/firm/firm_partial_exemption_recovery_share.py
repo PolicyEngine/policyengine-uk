@@ -13,7 +13,11 @@ class firm_partial_exemption_recovery_share(Variable):
         "with no supplies recovers all of its input VAT. The ratio is applied "
         "to residual input tax, which is all input VAT unless parts are "
         "supplied as directly attributable to taxable or exempt supplies, "
-        "and the £400,000 test reads residual input tax (reg 101(5)). The "
+        "and the £400,000 test reads residual input tax (reg 101(5)). Input "
+        "tax is firm_vat_input_tax, which adds reverse charge and import VAT "
+        "to firm_input_vat. Reverse charge services are left out of the "
+        "proportion (VATA 1994 s.8(3)); so, as a simplification, are sales "
+        "under the second-hand and tour operators' margin schemes. The "
         "de minimis tests are in firm_recoverable_input_vat. Special methods "
         "are not modelled; supply a value to override the default. "
         "Supplies are stored in single precision, so above about £16.7m a "
@@ -39,7 +43,7 @@ class firm_partial_exemption_recovery_share(Variable):
         # ratio that is a whole percentage in exact arithmetic is not pushed
         # up by float error.
         p = parameters(period).gov.hmrc.vat.partial_exemption
-        input_vat = firm("firm_input_vat", period)
+        input_vat = firm("firm_vat_input_tax", period)
         taxable_direct = min_(
             max_(firm("firm_input_vat_attributable_to_taxable_supplies", period), 0),
             max_(input_vat, 0),
