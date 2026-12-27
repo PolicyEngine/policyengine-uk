@@ -3,6 +3,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
     ctr_applicant_is_uc_claimant,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    counts_floor_in_universal_credit_income,
     uses_pre_2022_scottish_ctr,
     uses_pre_appendix_3_oxford_ctr,
 )
@@ -27,7 +28,12 @@ class council_tax_reduction_universal_credit_award(Variable):
         "reduced to zero by a sanction and one whose entitlement ended after "
         "a nil award due to earnings but is treated as reclaimed (SSI "
         "2021/249 reg 10A); both cases require information beyond the award "
-        "amount. Working-age award readers apply their scheme's own income "
+        "amount. In Wales, Merton, Newham, Westminster and Kingston upon "
+        "Thames, a family with an award only while the minimum income floor "
+        "is suspended for part of the year has none for the rest of it. The "
+        "model assesses that family without an award here and counts the "
+        "suspended months apart (_suspended_floor). "
+        "Working-age award readers apply their scheme's own income "
         "and capital rules."
     )
     definition_period = YEAR
@@ -52,4 +58,7 @@ class council_tax_reduction_universal_credit_award(Variable):
             ~benunit("council_tax_reduction_head_applies_alone", period),
             ctr_applicant_is_uc_claimant(benunit, period),
         )
-        return (paid | entitled_claimant) & applicant_owns_award
+        award_ends = counts_floor_in_universal_credit_income(benunit, period) & benunit(
+            "council_tax_reduction_uc_award_only_in_suspended_months", period
+        )
+        return (paid | entitled_claimant) & applicant_owns_award & ~award_ends
