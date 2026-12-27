@@ -1,20 +1,28 @@
 description: Weekly non-dependant deduction schedule under the Merton Council Tax Support scheme.
 brackets:
   - threshold:
+      2025-04-01: 0
       2026-04-01: 0
     amount:
+      2025-04-01: 5.00
       2026-04-01: 5.20
   - threshold:
+      2025-04-01: 266
       2026-04-01: 279
     amount:
+      2025-04-01: 10.20
       2026-04-01: 10.60
   - threshold:
+      2025-04-01: 463
       2026-04-01: 485
     amount:
+      2025-04-01: 12.80
       2026-04-01: 13.30
   - threshold:
+      2025-04-01: 577
       2026-04-01: 605
     amount:
+      2025-04-01: 15.35
       2026-04-01: 15.95
 metadata:
   amount_unit: currency-GBP

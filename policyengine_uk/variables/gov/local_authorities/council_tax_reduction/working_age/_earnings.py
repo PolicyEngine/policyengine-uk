@@ -144,6 +144,24 @@ def _keep_estimated_tax(person, period, parameters):
     # Kingston also awards the enhanced premium for either daily living rate.
     kingston = is_kingston_upon_thames_working_age(area, country, pensioner)
     unresolved = unresolved | (kingston & (person("pip_dl", period) > 0))
+    # Schedule 3 paragraph 10: a benefit in payment or blindness gives the
+    # ordinary disability premium; the model reads only the indicator.
+    benefits = [
+        "attendance_allowance",
+        "dla",
+        "pip",
+        "armed_forces_independence_payment",
+        "sda",
+        "incapacity_benefit",
+    ]
+    counted = (
+        person("is_disabled_for_benefits", period)
+        | (person("adult_disability_payment", period) > 0)
+        | (person("child_disability_payment", period) > 0)
+    )
+    unresolved = unresolved | (
+        ((add(person, period, benefits) > 0) | person("is_blind", period)) & ~counted
+    )
     keep = keep | family.any(member & unresolved)
 
     # ESA regs 45(4) and 95(2)(b): annual payroll cannot separate leave weeks.
