@@ -1,0 +1,142 @@
+# Stamp Duty Land Tax paid by firms on non-residential land (Finance Act 2003
+# s.55(1B) Table B: 0% to £150,000, 2% to £250,000, 5% above; Sch 5 para 2(3)
+# Table B on lease NPV: 0% to £150,000, 1% to £5 million, 2% above). Firm
+# variables are given directly, one array position per firm.
+- name: Case 1, purchases by slice at £150,000, £250,000 and £1 million.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, NORTH_WEST, NORTHERN_IRELAND]
+    firm_non_residential_consideration: [150_000, 250_000, 1_000_000]
+  output:
+    # 0; 2% x 100,000 = 2,000; 2,000 + 5% x 750,000 = 39,500.
+    firm_stamp_duty_land_tax: [0, 2_000, 39_500]
+    firm_property_transaction_tax: [0, 2_000, 39_500]
+
+- name: Case 2, a lease with rent worth £6 million.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SOUTH_EAST]
+    firm_non_residential_lease_npv: [6_000_000]
+  output:
+    # 1% x (5,000,000 - 150,000) = 48,500, plus 2% x 1,000,000 = 20,000.
+    firm_stamp_duty_land_tax: [68_500]
+
+- name: Case 3, a premium and rent are taxed separately and added.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_non_residential_consideration: [500_000]
+    firm_non_residential_lease_npv: [1_000_000]
+  output:
+    # Premium: 2% x 100,000 + 5% x 250,000 = 14,500.
+    # Rent: 1% x 850,000 = 8,500. Total 23,000.
+    firm_stamp_duty_land_tax: [23_000]
+
+- name: Case 4, the bands apply to the average of several purchases.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON]
+    firm_non_residential_consideration: [2_000_000, 2_000_000, 1_000_000]
+    firm_non_residential_lease_npv: [1_000_000, 0, 0]
+    firm_n_non_residential_purchases: [4, 1, 0]
+  output:
+    # Firm 1: four purchases of 500,000 (14,500 each) and four leases of
+    # 250,000 NPV (1% x 100,000 = 1,000 each): 4 x 15,500 = 62,000.
+    # Firm 2: one purchase of 2,000,000: 2,000 + 5% x 1,750,000 = 89,500.
+    # Firm 3: a count below 1 counts as 1: 39,500.
+    firm_stamp_duty_land_tax: [62_000, 89_500, 39_500]
+
+- name: Case 5, before 17 March 2016 the whole price is charged at one rate.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON]
+    firm_non_residential_consideration: [150_000, 250_000, 1_000_000]
+  output:
+    # Table B as at 30 April 2015: 0% to £150,000, 1% to £250,000, 3% to
+    # £500,000, 4% above, on the whole price. 0; 1% x 250,000 = 2,500;
+    # 4% x 1,000,000 = 40,000.
+    firm_stamp_duty_land_tax: [0, 2_500, 40_000]
+
+- name: Case 6, only firms in England, Northern Ireland and (before April 2018) Wales pay.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, WALES, UNKNOWN]
+    firm_non_residential_consideration: [1_000_000, 1_000_000, 1_000_000]
+  output:
+    firm_stamp_duty_land_tax: [0, 0, 0]
+
+- name: Case 7, a Welsh firm paid Stamp Duty Land Tax before April 2018.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_non_residential_consideration: [1_500_000]
+  output:
+    # 2% x 100,000 + 5% x 1,250,000 = 64,500.
+    firm_stamp_duty_land_tax: [64_500]
+    firm_land_transaction_tax: [0]
+    firm_property_transaction_tax: [64_500]
+
+- name: Case 8, abolishing Stamp Duty Land Tax removes the firm charge.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.stamp_duty.abolish: true
+    firm_region: [LONDON]
+    firm_non_residential_consideration: [1_000_000]
+  output:
+    firm_stamp_duty_land_tax: [0]
+
+- name: Case 9, a firm with no land transaction inputs pays nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, SCOTLAND, WALES]
+  output:
+    firm_stamp_duty_land_tax: [0, 0, 0]
+    firm_land_and_buildings_transaction_tax: [0, 0, 0]
+    firm_land_transaction_tax: [0, 0, 0]
+    firm_property_transaction_tax: [0, 0, 0]
+    firm_tax: [0, 0, 0]
+    firm_only_tax: [0, 0, 0]
+
+- name: Case 10, negative inputs count as 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_non_residential_consideration: [-1_000_000]
+    firm_non_residential_lease_npv: [-6_000_000]
+  output:
+    firm_stamp_duty_land_tax: [0]
+
+- name: Case 11, the land transaction taxes are in the firm totals.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, SCOTLAND, WALES]
+    firm_non_residential_consideration: [1_000_000, 1_000_000, 1_000_000]
+  output:
+    # SDLT 39,500; LBTT 1% x 100,000 + 5% x 750,000 = 38,500;
+    # LTT 1% x 25,000 + 5% x 750,000 = 37,750.
+    firm_property_transaction_tax: [39_500, 38_500, 37_750]
+    firm_tax: [39_500, 38_500, 37_750]
+    firm_only_tax: [39_500, 38_500, 37_750]
+
+- name: Case 12, lease rent does not remove the 0% band from a premium.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON]
+    firm_non_residential_consideration: [100_000, 200_000]
+    firm_non_residential_lease_annual_rent: [25_000, 25_000]
+  output:
+    # Sch 5 para 9A was omitted from 17 March 2016 (Finance Act 2016
+    # s.127(11)-(12)): 0, and 2% x 50,000 = 1,000.
+    firm_stamp_duty_land_tax: [0, 1_000]
