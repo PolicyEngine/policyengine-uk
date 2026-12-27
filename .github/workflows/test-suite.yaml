@@ -153,6 +153,11 @@ jobs:
     #
     # conftest.py balances slow tests and dataset files by CI time from
     # shard_durations.toml. New tests still have a shard by stable hash.
+    #
+    # The 90-minute limit is for a hung job, not a slow one. Runners differ in
+    # speed, and with ten shards the slowest took 66 minutes (run 52098733748).
+    # An earlier 75-minute limit cancelled a shard with its tests at 99% (run
+    # 41191216150).
     name: Python ${{ matrix.shard }}/${{ strategy.job-total }}
     if: ${{ !inputs.skip }}
     runs-on: ${{ vars.CI_RUNNER_ARM != '' && (vars.CI_RUNNER_EVENTS == '' || contains(format(',{0},', vars.CI_RUNNER_EVENTS), format(',{0},', github.event_name))) && vars.CI_RUNNER_ARM || 'ubuntu-24.04-arm' }}
@@ -215,10 +220,14 @@ jobs:
             sleep 60
           done) &
           monitor=$!
+          # The report must not decide the job: exit as the tests did.
           report_peak() {
+            status=$?
+            set +e
             kill "$monitor" 2>/dev/null || true
             peak=$(awk '$2 > max { max = $2 } END { print max }' "$samples")
             echo "Python $SHARD took ${SECONDS}s, peak sampled memory $peak MiB" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit "$status"
           }
           trap report_peak EXIT
           coverage=()

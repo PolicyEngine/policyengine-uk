@@ -10,7 +10,7 @@ import tomllib
 import weakref
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Mapping, Optional
+from typing import Iterable, Mapping, Optional
 
 import pytest
 from policyengine_core.taxbenefitsystems import TaxBenefitSystem
@@ -258,33 +258,45 @@ def shard_of(nodeid: str, shards: int) -> int:
     return int.from_bytes(digest[:8], "big") % shards + 1
 
 
-def dataset_file_shards(shards: int) -> dict[str, int]:
-    """Reserve the first dataset shard for the costliest module fixture."""
-    times = read_shard_durations(table="dataset_seconds")
+# Seconds for a dataset file the table does not name yet: about the median of
+# the files it names. Above zero, so that no dataset shard stays empty while
+# another has two files.
+NEW_DATASET_FILE_SECONDS = 100.0
+
+
+def dataset_file_shards(files: Iterable[str], shards: int) -> dict[str, int]:
+    """Deal the collected dataset files to shards, the longest on its own.
+
+    Only files in the collection count. An entry for a file since renamed or
+    removed would otherwise hold a shard with no tests, and pytest fails when
+    it collects none.
+    """
+    recorded = read_shard_durations(table="dataset_seconds")
+    times = {path: recorded.get(path, NEW_DATASET_FILE_SECONDS) for path in files}
     if not times or shards == 1:
-        return {}
+        return dict.fromkeys(times, 1)
     longest = min(times, key=lambda path: (-times[path], path))
     del times[longest]
     placed = balanced_shards(times, shards - 1)
     return {longest: 1, **{path: k + 1 for path, k in placed.items()}}
 
 
-def item_shard(item, shards: int, dataset_shards: int = 1) -> int:
-    """Place ordinary tests by node id and dataset tests by file."""
+def collection_shards(items, shards: int, dataset_shards: int = 1) -> list[int]:
+    """Each test's shard: ordinary tests by node id, dataset tests by file.
+
+    Every runner collects the same tests, so every runner gets the same answer.
+    """
     if shards == 1:
-        return 1
+        return [1] * len(items)
     ordinary = shards - dataset_shards
-    if not needs_data(item):
-        return shard_of(item.nodeid, ordinary)
-    if dataset_shards == 1:
-        return shards
-    path = item.nodeid.partition("::")[0]
-    files = dataset_file_shards(dataset_shards)
-    if path in files:
-        return ordinary + files[path]
-    # A new file belongs on a dataset runner too. Leave the longest alone.
-    reserved = int(bool(files))
-    return ordinary + reserved + shard_of(path, dataset_shards - reserved)
+    paths = [item.nodeid.partition("::")[0] for item in items]
+    files = dataset_file_shards(
+        {path for item, path in zip(items, paths) if needs_data(item)}, dataset_shards
+    )
+    return [
+        ordinary + files[path] if needs_data(item) else shard_of(item.nodeid, ordinary)
+        for item, path in zip(items, paths)
+    ]
 
 
 def parse_shard(value: str) -> tuple[int, int]:
@@ -325,7 +337,8 @@ def check_shard_workers(config):
     k, n = shard
     workers = config.getoption("numprocesses", default=None)
     expected = 1 if k > n - count else 4
-    if workers and workers != expected:
+    # -n 0 runs without xdist, so it is a mismatch too. None: no -n given.
+    if workers is not None and workers != expected:
         raise pytest.UsageError(
             f"shard {k}/{n} with {count} dataset shards needs -n {expected}, got -n {workers}"
         )
@@ -338,8 +351,9 @@ def pytest_collection_modifyitems(config, items):
         this_shard, shards = shard
         dataset_shards = config.getoption("dataset_shards", default=None) or 1
         selected, deselected = [], []
-        for item in items:
-            if item_shard(item, shards, dataset_shards) == this_shard:
+        placed = collection_shards(items, shards, dataset_shards)
+        for item, item_shard in zip(items, placed):
+            if item_shard == this_shard:
                 selected.append(item)
             else:
                 deselected.append(item)
