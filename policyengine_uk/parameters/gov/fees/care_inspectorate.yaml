@@ -1,0 +1,1564 @@
+description: "Registration and annual continuation fees the Care Inspectorate charges care services in Scotland."
+metadata:
+  label: "Care Inspectorate"
+# Fees as on the Care Inspectorate page updated 20 November 2026, dated from 1 April 2026.
+care_home_application:
+  description: "Care Inspectorate application fee, care home: £3,849. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate application fee, care home"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registration applications for a care home service"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate application fee, care home in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate application fee, care home."
+    values:
+      2026-04-01:
+        value: 3849
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate application fee, care home"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+care_home_continuation:
+  description: "Care Inspectorate annual continuation fee, care home (per registered place): £157. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate annual continuation fee, care home (per registered place)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registered places in the firm's care home services"
+          unit: place
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate annual continuation fee, care home (per registered place) in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate annual continuation fee, care home (per registered place)."
+    values:
+      2026-04-01:
+        value: 157
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate annual continuation fee, care home (per registered place)"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+secure_accommodation_application:
+  description: "Care Inspectorate application fee, secure accommodation: £5,544. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate application fee, secure accommodation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registration applications for a secure accommodation service"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate application fee, secure accommodation in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate application fee, secure accommodation."
+    values:
+      2026-04-01:
+        value: 5544
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate application fee, secure accommodation"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+secure_accommodation_continuation:
+  description: "Care Inspectorate annual continuation fee, secure accommodation (per registered place): £221. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate annual continuation fee, secure accommodation (per registered place)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registered places in the firm's secure accommodation services"
+          unit: place
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate annual continuation fee, secure accommodation (per registered place) in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate annual continuation fee, secure accommodation (per registered place)."
+    values:
+      2026-04-01:
+        value: 221
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate annual continuation fee, secure accommodation (per registered place)"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+offender_accommodation_application:
+  description: "Care Inspectorate application fee, offender accommodation: £4,510. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate application fee, offender accommodation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registration applications for a offender accommodation service"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate application fee, offender accommodation in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate application fee, offender accommodation."
+    values:
+      2026-04-01:
+        value: 4510
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate application fee, offender accommodation"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+offender_accommodation_continuation:
+  description: "Care Inspectorate annual continuation fee, offender accommodation (per registered place): £180. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate annual continuation fee, offender accommodation (per registered place)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registered places in the firm's offender accommodation services"
+          unit: place
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate annual continuation fee, offender accommodation (per registered place) in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate annual continuation fee, offender accommodation (per registered place)."
+    values:
+      2026-04-01:
+        value: 180
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate annual continuation fee, offender accommodation (per registered place)"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+care_at_home_small_application:
+  description: "Care Inspectorate application fee, care at home and housing support, small: £1,261. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate application fee, care at home and housing support, small"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registration applications for a care at home and housing support, small service"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate application fee, care at home and housing support, small in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate application fee, care at home and housing support, small."
+    values:
+      2026-04-01:
+        value: 1261
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate application fee, care at home and housing support, small"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+care_at_home_small_continuation:
+  description: "Care Inspectorate annual continuation fee, care at home and housing support, small: £676. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate annual continuation fee, care at home and housing support, small"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registered care at home and housing support, small services"
+          unit: service
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate annual continuation fee, care at home and housing support, small in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate annual continuation fee, care at home and housing support, small."
+    values:
+      2026-04-01:
+        value: 676
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate annual continuation fee, care at home and housing support, small"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+care_at_home_medium_application:
+  description: "Care Inspectorate application fee, care at home and housing support, medium: £2,050. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate application fee, care at home and housing support, medium"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registration applications for a care at home and housing support, medium service"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate application fee, care at home and housing support, medium in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate application fee, care at home and housing support, medium."
+    values:
+      2026-04-01:
+        value: 2050
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate application fee, care at home and housing support, medium"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+care_at_home_medium_continuation:
+  description: "Care Inspectorate annual continuation fee, care at home and housing support, medium: £1,476. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate annual continuation fee, care at home and housing support, medium"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registered care at home and housing support, medium services"
+          unit: service
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate annual continuation fee, care at home and housing support, medium in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate annual continuation fee, care at home and housing support, medium."
+    values:
+      2026-04-01:
+        value: 1476
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate annual continuation fee, care at home and housing support, medium"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+care_at_home_other_application:
+  description: "Care Inspectorate application fee, care at home and housing support, other: £2,798. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate application fee, care at home and housing support, other"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registration applications for a care at home and housing support, other service"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate application fee, care at home and housing support, other in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate application fee, care at home and housing support, other."
+    values:
+      2026-04-01:
+        value: 2798
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate application fee, care at home and housing support, other"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+care_at_home_other_continuation:
+  description: "Care Inspectorate annual continuation fee, care at home and housing support, other: £2,255. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate annual continuation fee, care at home and housing support, other"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registered care at home and housing support, other services"
+          unit: service
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate annual continuation fee, care at home and housing support, other in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate annual continuation fee, care at home and housing support, other."
+    values:
+      2026-04-01:
+        value: 2255
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate annual continuation fee, care at home and housing support, other"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+fostering_adoption_small_application:
+  description: "Care Inspectorate application fee, fostering, adoption or adult placement, small: £2,112. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate application fee, fostering, adoption or adult placement, small"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registration applications for a fostering, adoption or adult placement, small service"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate application fee, fostering, adoption or adult placement, small in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate application fee, fostering, adoption or adult placement, small."
+    values:
+      2026-04-01:
+        value: 2112
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate application fee, fostering, adoption or adult placement, small"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+fostering_adoption_small_continuation:
+  description: "Care Inspectorate annual continuation fee, fostering, adoption or adult placement, small: £1,250. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate annual continuation fee, fostering, adoption or adult placement, small"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registered fostering, adoption or adult placement, small services"
+          unit: service
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate annual continuation fee, fostering, adoption or adult placement, small in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate annual continuation fee, fostering, adoption or adult placement, small."
+    values:
+      2026-04-01:
+        value: 1250
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate annual continuation fee, fostering, adoption or adult placement, small"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+fostering_adoption_medium_application:
+  description: "Care Inspectorate application fee, fostering, adoption or adult placement, medium: £3,516. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate application fee, fostering, adoption or adult placement, medium"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registration applications for a fostering, adoption or adult placement, medium service"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate application fee, fostering, adoption or adult placement, medium in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate application fee, fostering, adoption or adult placement, medium."
+    values:
+      2026-04-01:
+        value: 3516
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate application fee, fostering, adoption or adult placement, medium"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+fostering_adoption_medium_continuation:
+  description: "Care Inspectorate annual continuation fee, fostering, adoption or adult placement, medium: £3,126. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate annual continuation fee, fostering, adoption or adult placement, medium"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registered fostering, adoption or adult placement, medium services"
+          unit: service
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate annual continuation fee, fostering, adoption or adult placement, medium in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate annual continuation fee, fostering, adoption or adult placement, medium."
+    values:
+      2026-04-01:
+        value: 3126
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate annual continuation fee, fostering, adoption or adult placement, medium"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+fostering_adoption_other_application:
+  description: "Care Inspectorate application fee, fostering, adoption or adult placement, other: £4,449. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate application fee, fostering, adoption or adult placement, other"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registration applications for a fostering, adoption or adult placement, other service"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate application fee, fostering, adoption or adult placement, other in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate application fee, fostering, adoption or adult placement, other."
+    values:
+      2026-04-01:
+        value: 4449
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate application fee, fostering, adoption or adult placement, other"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+fostering_adoption_other_continuation:
+  description: "Care Inspectorate annual continuation fee, fostering, adoption or adult placement, other: £4,372. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate annual continuation fee, fostering, adoption or adult placement, other"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registered fostering, adoption or adult placement, other services"
+          unit: service
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate annual continuation fee, fostering, adoption or adult placement, other in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate annual continuation fee, fostering, adoption or adult placement, other."
+    values:
+      2026-04-01:
+        value: 4372
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate annual continuation fee, fostering, adoption or adult placement, other"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+day_care_children_small_application:
+  description: "Care Inspectorate application fee, day care of children, small: £28. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate application fee, day care of children, small"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registration applications for a day care of children, small service"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate application fee, day care of children, small in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate application fee, day care of children, small."
+    values:
+      2026-04-01:
+        value: 28
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate application fee, day care of children, small"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+day_care_children_small_continuation:
+  description: "Care Inspectorate annual continuation fee, day care of children, small: £17. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate annual continuation fee, day care of children, small"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registered day care of children, small services"
+          unit: service
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate annual continuation fee, day care of children, small in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate annual continuation fee, day care of children, small."
+    values:
+      2026-04-01:
+        value: 17
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate annual continuation fee, day care of children, small"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+day_care_children_other_application:
+  description: "Care Inspectorate application fee, day care of children, other: £220. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate application fee, day care of children, other"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registration applications for a day care of children, other service"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate application fee, day care of children, other in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate application fee, day care of children, other."
+    values:
+      2026-04-01:
+        value: 220
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate application fee, day care of children, other"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+day_care_children_other_continuation:
+  description: "Care Inspectorate annual continuation fee, day care of children, other: £165. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate annual continuation fee, day care of children, other"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registered day care of children, other services"
+          unit: service
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate annual continuation fee, day care of children, other in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate annual continuation fee, day care of children, other."
+    values:
+      2026-04-01:
+        value: 165
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate annual continuation fee, day care of children, other"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+childminding_application:
+  description: "Care Inspectorate application fee, childminding: £28. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate application fee, childminding"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registration applications for a childminding service"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate application fee, childminding in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate application fee, childminding."
+    values:
+      2026-04-01:
+        value: 28
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate application fee, childminding"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+childminding_continuation:
+  description: "Care Inspectorate annual continuation fee, childminding: £17. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate annual continuation fee, childminding"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registered childminding services"
+          unit: service
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate annual continuation fee, childminding in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate annual continuation fee, childminding."
+    values:
+      2026-04-01:
+        value: 17
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate annual continuation fee, childminding"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+nurse_agency_application:
+  description: "Care Inspectorate application fee, nurse agency: £1,399. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate application fee, nurse agency"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registration applications for a nurse agency service"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate application fee, nurse agency in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate application fee, nurse agency."
+    values:
+      2026-04-01:
+        value: 1399
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate application fee, nurse agency"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+nurse_agency_continuation:
+  description: "Care Inspectorate annual continuation fee, nurse agency: £699. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate annual continuation fee, nurse agency"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registered nurse agency services"
+          unit: service
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate annual continuation fee, nurse agency in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate annual continuation fee, nurse agency."
+    values:
+      2026-04-01:
+        value: 699
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate annual continuation fee, nurse agency"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+support_day_care_small_application:
+  description: "Care Inspectorate application fee, support service day care, small: £1,711. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate application fee, support service day care, small"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registration applications for a support service day care, small service"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate application fee, support service day care, small in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate application fee, support service day care, small."
+    values:
+      2026-04-01:
+        value: 1711
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate application fee, support service day care, small"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+support_day_care_small_continuation:
+  description: "Care Inspectorate annual continuation fee, support service day care, small: £856. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate annual continuation fee, support service day care, small"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registered support service day care, small services"
+          unit: service
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate annual continuation fee, support service day care, small in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate annual continuation fee, support service day care, small."
+    values:
+      2026-04-01:
+        value: 856
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate annual continuation fee, support service day care, small"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+support_day_care_other_application:
+  description: "Care Inspectorate application fee, support service day care, other: £3,422. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate application fee, support service day care, other"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registration applications for a support service day care, other service"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate application fee, support service day care, other in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate application fee, support service day care, other."
+    values:
+      2026-04-01:
+        value: 3422
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate application fee, support service day care, other"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+support_day_care_other_continuation:
+  description: "Care Inspectorate annual continuation fee, support service day care, other: £1,711. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate annual continuation fee, support service day care, other"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registered support service day care, other services"
+          unit: service
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate annual continuation fee, support service day care, other in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate annual continuation fee, support service day care, other."
+    values:
+      2026-04-01:
+        value: 1711
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate annual continuation fee, support service day care, other"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+child_care_agency_small_application:
+  description: "Care Inspectorate application fee, child care agency, small: £1,087. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate application fee, child care agency, small"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registration applications for a child care agency, small service"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate application fee, child care agency, small in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate application fee, child care agency, small."
+    values:
+      2026-04-01:
+        value: 1087
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate application fee, child care agency, small"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+child_care_agency_small_continuation:
+  description: "Care Inspectorate annual continuation fee, child care agency, small: £676. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate annual continuation fee, child care agency, small"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registered child care agency, small services"
+          unit: service
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate annual continuation fee, child care agency, small in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate annual continuation fee, child care agency, small."
+    values:
+      2026-04-01:
+        value: 676
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate annual continuation fee, child care agency, small"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+child_care_agency_other_application:
+  description: "Care Inspectorate application fee, child care agency, other: £2,624. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate application fee, child care agency, other"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registration applications for a child care agency, other service"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate application fee, child care agency, other in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate application fee, child care agency, other."
+    values:
+      2026-04-01:
+        value: 2624
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate application fee, child care agency, other"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+child_care_agency_other_continuation:
+  description: "Care Inspectorate annual continuation fee, child care agency, other: £2,255. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate annual continuation fee, child care agency, other"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registered child care agency, other services"
+          unit: service
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate annual continuation fee, child care agency, other in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate annual continuation fee, child care agency, other."
+    values:
+      2026-04-01:
+        value: 2255
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate annual continuation fee, child care agency, other"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+school_care_small_application:
+  description: "Care Inspectorate application fee, school care accommodation, small: £4,340. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate application fee, school care accommodation, small"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registration applications for a school care accommodation, small service"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate application fee, school care accommodation, small in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate application fee, school care accommodation, small."
+    values:
+      2026-04-01:
+        value: 4340
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate application fee, school care accommodation, small"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+school_care_small_continuation:
+  description: "Care Inspectorate annual continuation fee, school care accommodation, small: £3,472. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate annual continuation fee, school care accommodation, small"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registered school care accommodation, small services"
+          unit: service
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate annual continuation fee, school care accommodation, small in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate annual continuation fee, school care accommodation, small."
+    values:
+      2026-04-01:
+        value: 3472
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate annual continuation fee, school care accommodation, small"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+school_care_medium_application:
+  description: "Care Inspectorate application fee, school care accommodation, medium: £5,952. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate application fee, school care accommodation, medium"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registration applications for a school care accommodation, medium service"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate application fee, school care accommodation, medium in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate application fee, school care accommodation, medium."
+    values:
+      2026-04-01:
+        value: 5952
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate application fee, school care accommodation, medium"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+school_care_medium_continuation:
+  description: "Care Inspectorate annual continuation fee, school care accommodation, medium: £4,920. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate annual continuation fee, school care accommodation, medium"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registered school care accommodation, medium services"
+          unit: service
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate annual continuation fee, school care accommodation, medium in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate annual continuation fee, school care accommodation, medium."
+    values:
+      2026-04-01:
+        value: 4920
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate annual continuation fee, school care accommodation, medium"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+school_care_other_application:
+  description: "Care Inspectorate application fee, school care accommodation, other: £8,841. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate application fee, school care accommodation, other"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registration applications for a school care accommodation, other service"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate application fee, school care accommodation, other in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate application fee, school care accommodation, other."
+    values:
+      2026-04-01:
+        value: 8841
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate application fee, school care accommodation, other"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+school_care_other_continuation:
+  description: "Care Inspectorate annual continuation fee, school care accommodation, other: £7,688. Amounts on the Care Inspectorate page last updated 20 November 2026, which gives no start date; they are dated from 1 April 2026, the first value year read. The 2027-28 fees are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Care Inspectorate annual continuation fee, school care accommodation, other"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Care Inspectorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registered school care accommodation, other services"
+          unit: service
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Care Inspectorate annual continuation fee, school care accommodation, other in force"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+  amount:
+    description: "Care Inspectorate annual continuation fee, school care accommodation, other."
+    values:
+      2026-04-01:
+        value: 7688
+        metadata:
+          reference:
+            - title: "Care Inspectorate, registration fees"
+              href: https://www.careinspectorate.scot/for-providers/registration/fees/fees
+    metadata:
+      unit: currency-GBP
+      label: "Care Inspectorate annual continuation fee, school care accommodation, other"
+      reference:
+        - title: "Care Inspectorate, registration fees"
+          href: https://www.careinspectorate.scot/for-providers/registration/fees/fees

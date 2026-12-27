@@ -1,0 +1,259 @@
+# Worked cases for the Forestry Commission (England) or Scottish Forestry rows of the fee table.
+
+# No 'nothing before' case for rows whose year before in force is earlier than 2015
+# (wood_physical_check (from 2015-04-06), wood_physical_check_extra_m3 (from 2015-04-06),
+# bark_physical_check (from 2015-04-06), bark_physical_check_extra_tonne (from
+# 2015-04-06), documentary_check (from 2015-04-06), identity_check (from 2015-04-06),
+# identity_check_bulk (from 2015-04-06), approved_place_inspection (from 2015-04-06),
+# licence_application (from 2015-04-06), licence_variation_technical (from 2015-04-06),
+# licence_simple_extension (from 2015-04-06), licence_inspection_first_hour (from
+# 2015-04-06), licence_inspection_quarter_hour (from 2015-04-06)): the model backdates
+# parameters only to 2015, so before such a date the amount has no value and the fee table
+# formula, which reads the amount before checking in_force, raises an error.
+
+- name: Case 1, Physical check of wood, per consignment up to 100 m3, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__forestry_commission__wood_physical_check: [3]
+  output:
+    # 3 x 31.2 = 93.6.
+    firm_fee__forestry_commission__wood_physical_check: [93.6]
+
+- name: Case 2, Physical check of wood, per consignment up to 100 m3, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__forestry_commission__wood_physical_check: [3]
+  output:
+    firm_fee__forestry_commission__wood_physical_check: [0]
+
+- name: Case 3, Physical check of wood, each extra m3 over 100, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__forestry_commission__wood_physical_check_extra_m3: [3]
+  output:
+    # 3 x 0.25 = 0.75.
+    firm_fee__forestry_commission__wood_physical_check_extra_m3: [0.75]
+
+- name: Case 4, Physical check of wood, each extra m3 over 100, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__forestry_commission__wood_physical_check_extra_m3: [3]
+  output:
+    firm_fee__forestry_commission__wood_physical_check_extra_m3: [0]
+
+- name: Case 5, Physical check of bark, chips or sawdust, per consignment up to 25,000 kg, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__forestry_commission__bark_physical_check: [3]
+  output:
+    # 3 x 31.2 = 93.6.
+    firm_fee__forestry_commission__bark_physical_check: [93.6]
+
+- name: Case 6, Physical check of bark, chips or sawdust, per consignment up to 25,000 kg, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__forestry_commission__bark_physical_check: [3]
+  output:
+    firm_fee__forestry_commission__bark_physical_check: [0]
+
+- name: Case 7, Physical check of bark, chips or sawdust, each extra 1,000 kg, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__forestry_commission__bark_physical_check_extra_tonne: [3]
+  output:
+    # 3 x 0.49 = 1.47.
+    firm_fee__forestry_commission__bark_physical_check_extra_tonne: [1.47]
+
+- name: Case 8, Physical check of bark, chips or sawdust, each extra 1,000 kg, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__forestry_commission__bark_physical_check_extra_tonne: [3]
+  output:
+    firm_fee__forestry_commission__bark_physical_check_extra_tonne: [0]
+
+- name: Case 9, Documentary check of controlled wood or bark, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__forestry_commission__documentary_check: [3]
+  output:
+    # 3 x 7.2 = 21.6.
+    firm_fee__forestry_commission__documentary_check: [21.6]
+
+- name: Case 10, Documentary check of controlled wood or bark, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__forestry_commission__documentary_check: [3]
+  output:
+    firm_fee__forestry_commission__documentary_check: [0]
+
+- name: Case 11, Identity check of controlled wood or bark, per load, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__forestry_commission__identity_check: [3]
+  output:
+    # 3 x 7.2 = 21.6.
+    firm_fee__forestry_commission__identity_check: [21.6]
+
+- name: Case 12, Identity check of controlled wood or bark, per load, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__forestry_commission__identity_check: [3]
+  output:
+    firm_fee__forestry_commission__identity_check: [0]
+
+- name: Case 13, Identity check, bulk load of 100 m3 or more, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__forestry_commission__identity_check_bulk: [3]
+  output:
+    # 3 x 14.4 = 43.2.
+    firm_fee__forestry_commission__identity_check_bulk: [43.2]
+
+- name: Case 14, Identity check, bulk load of 100 m3 or more, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__forestry_commission__identity_check_bulk: [3]
+  output:
+    firm_fee__forestry_commission__identity_check_bulk: [0]
+
+- name: Case 15, Inspection at an approved place, per visit, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__forestry_commission__approved_place_inspection: [3]
+  output:
+    # 3 x 30 = 90.
+    firm_fee__forestry_commission__approved_place_inspection: [90]
+
+- name: Case 16, Inspection at an approved place, per visit, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__forestry_commission__approved_place_inspection: [3]
+  output:
+    firm_fee__forestry_commission__approved_place_inspection: [0]
+
+- name: Case 17, Forestry plant health licence application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__forestry_commission__licence_application: [3]
+  output:
+    # 3 x 305 = 915.
+    firm_fee__forestry_commission__licence_application: [915]
+
+- name: Case 18, Forestry plant health licence application, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__forestry_commission__licence_application: [3]
+  output:
+    firm_fee__forestry_commission__licence_application: [0]
+
+- name: Case 19, Forestry plant health licence variation with technical assessment, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__forestry_commission__licence_variation_technical: [3]
+  output:
+    # 3 x 100 = 300.
+    firm_fee__forestry_commission__licence_variation_technical: [300]
+
+- name: Case 20, Forestry plant health licence variation with technical assessment, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__forestry_commission__licence_variation_technical: [3]
+  output:
+    firm_fee__forestry_commission__licence_variation_technical: [0]
+
+- name: Case 21, Forestry plant health licence simple extension, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__forestry_commission__licence_simple_extension: [3]
+  output:
+    # 3 x 12 = 36.
+    firm_fee__forestry_commission__licence_simple_extension: [36]
+
+- name: Case 22, Forestry plant health licence simple extension, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__forestry_commission__licence_simple_extension: [3]
+  output:
+    firm_fee__forestry_commission__licence_simple_extension: [0]
+
+- name: Case 23, Forestry plant health licence inspection, first hour, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__forestry_commission__licence_inspection_first_hour: [3]
+  output:
+    # 3 x 37 = 111.
+    firm_fee__forestry_commission__licence_inspection_first_hour: [111]
+
+- name: Case 24, Forestry plant health licence inspection, first hour, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__forestry_commission__licence_inspection_first_hour: [3]
+  output:
+    firm_fee__forestry_commission__licence_inspection_first_hour: [0]
+
+- name: Case 25, Forestry plant health licence inspection, each further 15 minutes, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__forestry_commission__licence_inspection_quarter_hour: [3]
+  output:
+    # 3 x 9.25 = 27.75.
+    firm_fee__forestry_commission__licence_inspection_quarter_hour: [27.75]
+
+- name: Case 26, Forestry plant health licence inspection, each further 15 minutes, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__forestry_commission__licence_inspection_quarter_hour: [3]
+  output:
+    firm_fee__forestry_commission__licence_inspection_quarter_hour: [0]

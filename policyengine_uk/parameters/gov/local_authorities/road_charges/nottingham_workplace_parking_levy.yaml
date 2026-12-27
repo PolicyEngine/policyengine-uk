@@ -1,0 +1,31 @@
+description: Nottingham Workplace Parking Levy, the licence charge per liable workplace parking place for a licensing year (1 April to 31 March), under the Nottingham City Council Workplace Parking Levy Order (Transport Act 2000 Part 3 Chapter 2).
+metadata:
+  label: Nottingham Workplace Parking Levy
+charge_per_place:
+  description: Workplace Parking Levy charge per liable workplace parking place for a licensing year.
+  # £592 for 2026/27 (uprated by 3.8% RPI from 1 April 2026). The council
+  # confirms each year's charge before 1 January; no 2027/28 charge was
+  # published at 22 December 2026, so 2027 carries £592 forward (carried
+  # forward, not a forecast). Annual parameters are read at 30 April, so each
+  # model year gets the licensing year that starts that April. Earlier
+  # charges were not read; earlier years read £592.
+  values:
+    2026-04-01: 592
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Workplace Parking Levy charge per liable place
+    reference:
+      - title: Nottingham City Council, Cost of a WPL licence (read 22 December 2026), "The cost, per place, for the 2026/27 WPL licensing period is confirmed as £592"
+        href: https://www.nottinghamcity.gov.uk/information-for-residents/transport-parking-and-streets/workplace-parking-levy/cost-of-a-wpl-licence/
+small_employer_discounted_places:
+  description: Largest number of liable workplace parking places for which an employer receives a 100% discount; an employer with more liable places pays on every place.
+  values:
+    2026-04-01: 10
+  metadata:
+    unit: /1
+    period: year
+    label: Workplace Parking Levy places fully discounted for small employers
+    reference:
+      - title: Nottingham City Council, Cost of a WPL licence (read 22 December 2026), "Employers with 10 or less liable workplace parking places ... will receive a 100% discount on those 10 places"
+        href: https://www.nottinghamcity.gov.uk/information-for-residents/transport-parking-and-streets/workplace-parking-levy/cost-of-a-wpl-licence/

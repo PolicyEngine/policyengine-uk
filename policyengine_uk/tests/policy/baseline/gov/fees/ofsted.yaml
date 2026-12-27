@@ -1,0 +1,1317 @@
+# Worked cases for the Ofsted rows of the fee table.
+
+- name: Case 1, Ofsted registration fee, childminder (Early Years Register or both), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__childminder_early_years: [3]
+  output:
+    # 3 x 35 = 105.
+    firm_fee__ofsted__childminder_early_years: [105]
+
+- name: Case 2, Ofsted registration fee, childminder (Early Years Register or both), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__childminder_early_years: [3]
+  output:
+    firm_fee__ofsted__childminder_early_years: [0]
+
+- name: Case 3, Ofsted registration fee, childminder (Early Years Register or both), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__childminder_early_years: [3]
+  output:
+    firm_fee__ofsted__childminder_early_years: [0]
+
+- name: Case 4, Ofsted registration fee, childminder (General Childcare Register only), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__childminder_childcare_only: [3]
+  output:
+    # 3 x 103 = 309.
+    firm_fee__ofsted__childminder_childcare_only: [309]
+
+- name: Case 5, Ofsted registration fee, childminder (General Childcare Register only), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__childminder_childcare_only: [3]
+  output:
+    firm_fee__ofsted__childminder_childcare_only: [0]
+
+- name: Case 6, Ofsted registration fee, childminder (General Childcare Register only), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__childminder_childcare_only: [3]
+  output:
+    firm_fee__ofsted__childminder_childcare_only: [0]
+
+- name: Case 7, Ofsted registration fee, childcare on premises (Early Years Register or both), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__childcare_premises_early_years: [3]
+  output:
+    # 3 x 220 = 660.
+    firm_fee__ofsted__childcare_premises_early_years: [660]
+
+- name: Case 8, Ofsted registration fee, childcare on premises (Early Years Register or both), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__childcare_premises_early_years: [3]
+  output:
+    firm_fee__ofsted__childcare_premises_early_years: [0]
+
+- name: Case 9, Ofsted registration fee, childcare on premises (Early Years Register or both), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__childcare_premises_early_years: [3]
+  output:
+    firm_fee__ofsted__childcare_premises_early_years: [0]
+
+- name: Case 10, Ofsted registration fee, childcare on premises (General Childcare Register only), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__childcare_premises_childcare_only: [3]
+  output:
+    # 3 x 114 = 342.
+    firm_fee__ofsted__childcare_premises_childcare_only: [342]
+
+- name: Case 11, Ofsted registration fee, childcare on premises (General Childcare Register only), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__childcare_premises_childcare_only: [3]
+  output:
+    firm_fee__ofsted__childcare_premises_childcare_only: [0]
+
+- name: Case 12, Ofsted registration fee, childcare on premises (General Childcare Register only), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__childcare_premises_childcare_only: [3]
+  output:
+    firm_fee__ofsted__childcare_premises_childcare_only: [0]
+
+- name: Case 13, Ofsted registration fee, home childcarer or nanny, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__nanny: [3]
+  output:
+    # 3 x 103 = 309.
+    firm_fee__ofsted__nanny: [309]
+
+- name: Case 14, Ofsted registration fee, home childcarer or nanny, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__nanny: [3]
+  output:
+    firm_fee__ofsted__nanny: [0]
+
+- name: Case 15, Ofsted registration fee, home childcarer or nanny, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__nanny: [3]
+  output:
+    firm_fee__ofsted__nanny: [0]
+
+- name: Case 16, Ofsted registration fee, childcare premises at the reduced rate, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__childcare_premises_reduced: [3]
+  output:
+    # 3 x 35 = 105.
+    firm_fee__ofsted__childcare_premises_reduced: [105]
+
+- name: Case 17, Ofsted registration fee, childcare premises at the reduced rate, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__childcare_premises_reduced: [3]
+  output:
+    firm_fee__ofsted__childcare_premises_reduced: [0]
+
+- name: Case 18, Ofsted registration fee, childcare premises at the reduced rate, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__childcare_premises_reduced: [3]
+  output:
+    firm_fee__ofsted__childcare_premises_reduced: [0]
+
+- name: Case 19, Children's home annual fee, up to 8 places (base), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__childrens_home_up_to_8: [3]
+  output:
+    # 3 x 5,390 = 16,170.
+    firm_fee__ofsted__childrens_home_up_to_8: [16_170]
+
+- name: Case 20, Children's home annual fee, up to 8 places (base), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__childrens_home_up_to_8: [3]
+  output:
+    firm_fee__ofsted__childrens_home_up_to_8: [0]
+
+- name: Case 21, Children's home annual fee, up to 8 places (base), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__childrens_home_up_to_8: [3]
+  output:
+    firm_fee__ofsted__childrens_home_up_to_8: [0]
+
+- name: Case 22, Children's home annual fee, each place from the 4th to the 8th, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__childrens_home_places_4_to_8: [3]
+  output:
+    # 3 x 536 = 1,608.
+    firm_fee__ofsted__childrens_home_places_4_to_8: [1608]
+
+- name: Case 23, Children's home annual fee, each place from the 4th to the 8th, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__childrens_home_places_4_to_8: [3]
+  output:
+    firm_fee__ofsted__childrens_home_places_4_to_8: [0]
+
+- name: Case 24, Children's home annual fee, each place from the 4th to the 8th, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__childrens_home_places_4_to_8: [3]
+  output:
+    firm_fee__ofsted__childrens_home_places_4_to_8: [0]
+
+- name: Case 25, Children's home annual fee, 9 or more places, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__childrens_home_9_plus: [3]
+  output:
+    # 3 x 8,267 = 24,801.
+    firm_fee__ofsted__childrens_home_9_plus: [24_801]
+
+- name: Case 26, Children's home annual fee, 9 or more places, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__childrens_home_9_plus: [3]
+  output:
+    firm_fee__ofsted__childrens_home_9_plus: [0]
+
+- name: Case 27, Children's home annual fee, 9 or more places, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__childrens_home_9_plus: [3]
+  output:
+    firm_fee__ofsted__childrens_home_9_plus: [0]
+
+- name: Case 28, Multi-building children's home annual fee, up to 6 places (base), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__multi_building_home_up_to_6: [3]
+  output:
+    # 3 x 8,085 = 24,255.
+    firm_fee__ofsted__multi_building_home_up_to_6: [24_255]
+
+- name: Case 29, Multi-building children's home annual fee, up to 6 places (base), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__multi_building_home_up_to_6: [3]
+  output:
+    firm_fee__ofsted__multi_building_home_up_to_6: [0]
+
+- name: Case 30, Multi-building children's home annual fee, up to 6 places (base), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__multi_building_home_up_to_6: [3]
+  output:
+    firm_fee__ofsted__multi_building_home_up_to_6: [0]
+
+- name: Case 31, Multi-building children's home annual fee, each place from the 4th to the 6th, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__multi_building_home_places_4_to_6: [3]
+  output:
+    # 3 x 536 = 1,608.
+    firm_fee__ofsted__multi_building_home_places_4_to_6: [1608]
+
+- name: Case 32, Multi-building children's home annual fee, each place from the 4th to the 6th, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__multi_building_home_places_4_to_6: [3]
+  output:
+    firm_fee__ofsted__multi_building_home_places_4_to_6: [0]
+
+- name: Case 33, Multi-building children's home annual fee, each place from the 4th to the 6th, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__multi_building_home_places_4_to_6: [3]
+  output:
+    firm_fee__ofsted__multi_building_home_places_4_to_6: [0]
+
+- name: Case 34, Residential family centre annual fee, up to 3 places, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__residential_family_centre_up_to_3: [3]
+  output:
+    # 3 x 2,078 = 6,234.
+    firm_fee__ofsted__residential_family_centre_up_to_3: [6234]
+
+- name: Case 35, Residential family centre annual fee, up to 3 places, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__residential_family_centre_up_to_3: [3]
+  output:
+    firm_fee__ofsted__residential_family_centre_up_to_3: [0]
+
+- name: Case 36, Residential family centre annual fee, up to 3 places, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__residential_family_centre_up_to_3: [3]
+  output:
+    firm_fee__ofsted__residential_family_centre_up_to_3: [0]
+
+- name: Case 37, Residential family centre annual fee, 4 or more places, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__residential_family_centre_4_plus: [3]
+  output:
+    # 3 x 2,104 = 6,312.
+    firm_fee__ofsted__residential_family_centre_4_plus: [6312]
+
+- name: Case 38, Residential family centre annual fee, 4 or more places, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__residential_family_centre_4_plus: [3]
+  output:
+    firm_fee__ofsted__residential_family_centre_4_plus: [0]
+
+- name: Case 39, Residential family centre annual fee, 4 or more places, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__residential_family_centre_4_plus: [3]
+  output:
+    firm_fee__ofsted__residential_family_centre_4_plus: [0]
+
+- name: Case 40, Boarding school annual fee, up to 12 places (base), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__boarding_school_up_to_12: [3]
+  output:
+    # 3 x 1,760 = 5,280.
+    firm_fee__ofsted__boarding_school_up_to_12: [5280]
+
+- name: Case 41, Boarding school annual fee, up to 12 places (base), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__boarding_school_up_to_12: [3]
+  output:
+    firm_fee__ofsted__boarding_school_up_to_12: [0]
+
+- name: Case 42, Boarding school annual fee, up to 12 places (base), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__boarding_school_up_to_12: [3]
+  output:
+    firm_fee__ofsted__boarding_school_up_to_12: [0]
+
+- name: Case 43, Boarding school annual fee, each place from the 4th to the 12th, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__boarding_school_places_4_to_12: [3]
+  output:
+    # 3 x 105 = 315.
+    firm_fee__ofsted__boarding_school_places_4_to_12: [315]
+
+- name: Case 44, Boarding school annual fee, each place from the 4th to the 12th, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__boarding_school_places_4_to_12: [3]
+  output:
+    firm_fee__ofsted__boarding_school_places_4_to_12: [0]
+
+- name: Case 45, Boarding school annual fee, each place from the 4th to the 12th, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__boarding_school_places_4_to_12: [3]
+  output:
+    firm_fee__ofsted__boarding_school_places_4_to_12: [0]
+
+- name: Case 46, Boarding school annual fee, 13 to 50 places, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__boarding_school_13_to_50: [3]
+  output:
+    # 3 x 2,766 = 8,298.
+    firm_fee__ofsted__boarding_school_13_to_50: [8298]
+
+- name: Case 47, Boarding school annual fee, 13 to 50 places, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__boarding_school_13_to_50: [3]
+  output:
+    firm_fee__ofsted__boarding_school_13_to_50: [0]
+
+- name: Case 48, Boarding school annual fee, 13 to 50 places, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__boarding_school_13_to_50: [3]
+  output:
+    firm_fee__ofsted__boarding_school_13_to_50: [0]
+
+- name: Case 49, Boarding school annual fee, 51 to 500 places, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__boarding_school_51_to_500: [3]
+  output:
+    # 3 x 3,870 = 11,610.
+    firm_fee__ofsted__boarding_school_51_to_500: [11_610]
+
+- name: Case 50, Boarding school annual fee, 51 to 500 places, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__boarding_school_51_to_500: [3]
+  output:
+    firm_fee__ofsted__boarding_school_51_to_500: [0]
+
+- name: Case 51, Boarding school annual fee, 51 to 500 places, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__boarding_school_51_to_500: [3]
+  output:
+    firm_fee__ofsted__boarding_school_51_to_500: [0]
+
+- name: Case 52, Boarding school annual fee, over 500 places, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__boarding_school_over_500: [3]
+  output:
+    # 3 x 3,930 = 11,790.
+    firm_fee__ofsted__boarding_school_over_500: [11_790]
+
+- name: Case 53, Boarding school annual fee, over 500 places, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__boarding_school_over_500: [3]
+  output:
+    firm_fee__ofsted__boarding_school_over_500: [0]
+
+- name: Case 54, Boarding school annual fee, over 500 places, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__boarding_school_over_500: [3]
+  output:
+    firm_fee__ofsted__boarding_school_over_500: [0]
+
+- name: Case 55, Residential college annual fee, up to 8 places (base), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__residential_college_up_to_8: [3]
+  output:
+    # 3 x 2,342 = 7,026.
+    firm_fee__ofsted__residential_college_up_to_8: [7026]
+
+- name: Case 56, Residential college annual fee, up to 8 places (base), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__residential_college_up_to_8: [3]
+  output:
+    firm_fee__ofsted__residential_college_up_to_8: [0]
+
+- name: Case 57, Residential college annual fee, up to 8 places (base), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__residential_college_up_to_8: [3]
+  output:
+    firm_fee__ofsted__residential_college_up_to_8: [0]
+
+- name: Case 58, Residential college annual fee, each place from the 4th to the 8th, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__residential_college_places_4_to_8: [3]
+  output:
+    # 3 x 144 = 432.
+    firm_fee__ofsted__residential_college_places_4_to_8: [432]
+
+- name: Case 59, Residential college annual fee, each place from the 4th to the 8th, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__residential_college_places_4_to_8: [3]
+  output:
+    firm_fee__ofsted__residential_college_places_4_to_8: [0]
+
+- name: Case 60, Residential college annual fee, each place from the 4th to the 8th, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__residential_college_places_4_to_8: [3]
+  output:
+    firm_fee__ofsted__residential_college_places_4_to_8: [0]
+
+- name: Case 61, Residential college annual fee, 9 or more places, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__residential_college_9_plus: [3]
+  output:
+    # 3 x 3,123 = 9,369.
+    firm_fee__ofsted__residential_college_9_plus: [9369]
+
+- name: Case 62, Residential college annual fee, 9 or more places, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__residential_college_9_plus: [3]
+  output:
+    firm_fee__ofsted__residential_college_9_plus: [0]
+
+- name: Case 63, Residential college annual fee, 9 or more places, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__residential_college_9_plus: [3]
+  output:
+    firm_fee__ofsted__residential_college_9_plus: [0]
+
+- name: Case 64, Residential special school annual fee, up to 6 places (base), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__residential_special_school_up_to_6: [3]
+  output:
+    # 3 x 4,309 = 12,927.
+    firm_fee__ofsted__residential_special_school_up_to_6: [12_927]
+
+- name: Case 65, Residential special school annual fee, up to 6 places (base), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__residential_special_school_up_to_6: [3]
+  output:
+    firm_fee__ofsted__residential_special_school_up_to_6: [0]
+
+- name: Case 66, Residential special school annual fee, up to 6 places (base), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__residential_special_school_up_to_6: [3]
+  output:
+    firm_fee__ofsted__residential_special_school_up_to_6: [0]
+
+- name: Case 67, Residential special school annual fee, each place from the 4th to the 6th, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__residential_special_school_places_4_to_6: [3]
+  output:
+    # 3 x 429 = 1,287.
+    firm_fee__ofsted__residential_special_school_places_4_to_6: [1287]
+
+- name: Case 68, Residential special school annual fee, each place from the 4th to the 6th, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__residential_special_school_places_4_to_6: [3]
+  output:
+    firm_fee__ofsted__residential_special_school_places_4_to_6: [0]
+
+- name: Case 69, Residential special school annual fee, each place from the 4th to the 6th, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__residential_special_school_places_4_to_6: [3]
+  output:
+    firm_fee__ofsted__residential_special_school_places_4_to_6: [0]
+
+- name: Case 70, Residential special school annual fee, 7 or more places, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__residential_special_school_7_plus: [3]
+  output:
+    # 3 x 5,995 = 17,985.
+    firm_fee__ofsted__residential_special_school_7_plus: [17_985]
+
+- name: Case 71, Residential special school annual fee, 7 or more places, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__residential_special_school_7_plus: [3]
+  output:
+    firm_fee__ofsted__residential_special_school_7_plus: [0]
+
+- name: Case 72, Residential special school annual fee, 7 or more places, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__residential_special_school_7_plus: [3]
+  output:
+    firm_fee__ofsted__residential_special_school_7_plus: [0]
+
+- name: Case 73, Independent fostering agency annual fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__independent_fostering_agency: [3]
+  output:
+    # 3 x 3,658 = 10,974.
+    firm_fee__ofsted__independent_fostering_agency: [10_974]
+
+- name: Case 74, Independent fostering agency annual fee, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__independent_fostering_agency: [3]
+  output:
+    firm_fee__ofsted__independent_fostering_agency: [0]
+
+- name: Case 75, Independent fostering agency annual fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__independent_fostering_agency: [3]
+  output:
+    firm_fee__ofsted__independent_fostering_agency: [0]
+
+- name: Case 76, Adoption support agency annual fee, large, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__adoption_support_agency_large: [3]
+  output:
+    # 3 x 1,648 = 4,944.
+    firm_fee__ofsted__adoption_support_agency_large: [4944]
+
+- name: Case 77, Adoption support agency annual fee, large, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__adoption_support_agency_large: [3]
+  output:
+    firm_fee__ofsted__adoption_support_agency_large: [0]
+
+- name: Case 78, Adoption support agency annual fee, large, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__adoption_support_agency_large: [3]
+  output:
+    firm_fee__ofsted__adoption_support_agency_large: [0]
+
+- name: Case 79, Adoption support agency annual fee, small, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__adoption_support_agency_small: [3]
+  output:
+    # 3 x 1,554 = 4,662.
+    firm_fee__ofsted__adoption_support_agency_small: [4662]
+
+- name: Case 80, Adoption support agency annual fee, small, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__adoption_support_agency_small: [3]
+  output:
+    firm_fee__ofsted__adoption_support_agency_small: [0]
+
+- name: Case 81, Adoption support agency annual fee, small, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__adoption_support_agency_small: [3]
+  output:
+    firm_fee__ofsted__adoption_support_agency_small: [0]
+
+- name: Case 82, Voluntary adoption agency annual fee, large, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__voluntary_adoption_agency_large: [3]
+  output:
+    # 3 x 3,069 = 9,207.
+    firm_fee__ofsted__voluntary_adoption_agency_large: [9207]
+
+- name: Case 83, Voluntary adoption agency annual fee, large, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__voluntary_adoption_agency_large: [3]
+  output:
+    firm_fee__ofsted__voluntary_adoption_agency_large: [0]
+
+- name: Case 84, Voluntary adoption agency annual fee, large, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__voluntary_adoption_agency_large: [3]
+  output:
+    firm_fee__ofsted__voluntary_adoption_agency_large: [0]
+
+- name: Case 85, Voluntary adoption agency annual fee, small, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__voluntary_adoption_agency_small: [3]
+  output:
+    # 3 x 1,873 = 5,619.
+    firm_fee__ofsted__voluntary_adoption_agency_small: [5619]
+
+- name: Case 86, Voluntary adoption agency annual fee, small, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__voluntary_adoption_agency_small: [3]
+  output:
+    firm_fee__ofsted__voluntary_adoption_agency_small: [0]
+
+- name: Case 87, Voluntary adoption agency annual fee, small, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__voluntary_adoption_agency_small: [3]
+  output:
+    firm_fee__ofsted__voluntary_adoption_agency_small: [0]
+
+- name: Case 88, Holiday scheme for disabled children annual fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__holiday_scheme_disabled_children: [3]
+  output:
+    # 3 x 500 = 1,500.
+    firm_fee__ofsted__holiday_scheme_disabled_children: [1500]
+
+- name: Case 89, Holiday scheme for disabled children annual fee, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__holiday_scheme_disabled_children: [3]
+  output:
+    firm_fee__ofsted__holiday_scheme_disabled_children: [0]
+
+- name: Case 90, Holiday scheme for disabled children annual fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__holiday_scheme_disabled_children: [3]
+  output:
+    firm_fee__ofsted__holiday_scheme_disabled_children: [0]
+
+- name: Case 91, Supported accommodation annual fee, up to 9 places, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__supported_accommodation_up_to_9: [3]
+  output:
+    # 3 x 3,888 = 11,664.
+    firm_fee__ofsted__supported_accommodation_up_to_9: [11_664]
+
+- name: Case 92, Supported accommodation annual fee, up to 9 places, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__supported_accommodation_up_to_9: [3]
+  output:
+    firm_fee__ofsted__supported_accommodation_up_to_9: [0]
+
+- name: Case 93, Supported accommodation annual fee, up to 9 places, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__supported_accommodation_up_to_9: [3]
+  output:
+    firm_fee__ofsted__supported_accommodation_up_to_9: [0]
+
+- name: Case 94, Supported accommodation annual fee, 10 or more places, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__supported_accommodation_10_plus: [3]
+  output:
+    # 3 x 4,320 = 12,960.
+    firm_fee__ofsted__supported_accommodation_10_plus: [12_960]
+
+- name: Case 95, Supported accommodation annual fee, 10 or more places, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__supported_accommodation_10_plus: [3]
+  output:
+    firm_fee__ofsted__supported_accommodation_10_plus: [0]
+
+- name: Case 96, Supported accommodation annual fee, 10 or more places, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__supported_accommodation_10_plus: [3]
+  output:
+    firm_fee__ofsted__supported_accommodation_10_plus: [0]
+
+- name: Case 97, Independent school standard inspection fee, fewer than 100 students (base), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__standard_under_100: [3]
+  output:
+    # 3 x 1,215 = 3,645.
+    firm_fee__ofsted__standard_under_100: [3645]
+
+- name: Case 98, Independent school standard inspection fee, fewer than 100 students (base), nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__standard_under_100: [3]
+  output:
+    firm_fee__ofsted__standard_under_100: [0]
+
+- name: Case 99, Independent school standard inspection fee, fewer than 100 students (base), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__standard_under_100: [3]
+  output:
+    firm_fee__ofsted__standard_under_100: [0]
+
+- name: Case 100, Independent school standard inspection fee, fewer than 100 students, per student, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__standard_under_100_per_student: [3]
+  output:
+    # 3 x 51 = 153.
+    firm_fee__ofsted__standard_under_100_per_student: [153]
+
+- name: Case 101, Independent school standard inspection fee, fewer than 100 students, per student, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__standard_under_100_per_student: [3]
+  output:
+    firm_fee__ofsted__standard_under_100_per_student: [0]
+
+- name: Case 102, Independent school standard inspection fee, fewer than 100 students, per student, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__standard_under_100_per_student: [3]
+  output:
+    firm_fee__ofsted__standard_under_100_per_student: [0]
+
+- name: Case 103, Independent school standard inspection fee, 100 to 120 students, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__standard_100_to_120: [3]
+  output:
+    # 3 x 7,260 = 21,780.
+    firm_fee__ofsted__standard_100_to_120: [21_780]
+
+- name: Case 104, Independent school standard inspection fee, 100 to 120 students, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__standard_100_to_120: [3]
+  output:
+    firm_fee__ofsted__standard_100_to_120: [0]
+
+- name: Case 105, Independent school standard inspection fee, 100 to 120 students, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__standard_100_to_120: [3]
+  output:
+    firm_fee__ofsted__standard_100_to_120: [0]
+
+- name: Case 106, Independent school standard inspection fee, 121 to 149 students (base), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__standard_121_to_149: [3]
+  output:
+    # 3 x 7,260 = 21,780.
+    firm_fee__ofsted__standard_121_to_149: [21_780]
+
+- name: Case 107, Independent school standard inspection fee, 121 to 149 students (base), nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__standard_121_to_149: [3]
+  output:
+    firm_fee__ofsted__standard_121_to_149: [0]
+
+- name: Case 108, Independent school standard inspection fee, 121 to 149 students (base), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__standard_121_to_149: [3]
+  output:
+    firm_fee__ofsted__standard_121_to_149: [0]
+
+- name: Case 109, Independent school standard inspection fee, 121 to 149 students, per student above 120, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__standard_121_to_149_per_student: [3]
+  output:
+    # 3 x 24 = 72.
+    firm_fee__ofsted__standard_121_to_149_per_student: [72]
+
+- name: Case 110, Independent school standard inspection fee, 121 to 149 students, per student above 120, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__standard_121_to_149_per_student: [3]
+  output:
+    firm_fee__ofsted__standard_121_to_149_per_student: [0]
+
+- name: Case 111, Independent school standard inspection fee, 121 to 149 students, per student above 120, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__standard_121_to_149_per_student: [3]
+  output:
+    firm_fee__ofsted__standard_121_to_149_per_student: [0]
+
+- name: Case 112, Independent school standard inspection fee, 150 to 399 students, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__standard_150_to_399: [3]
+  output:
+    # 3 x 7,980 = 23,940.
+    firm_fee__ofsted__standard_150_to_399: [23_940]
+
+- name: Case 113, Independent school standard inspection fee, 150 to 399 students, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__standard_150_to_399: [3]
+  output:
+    firm_fee__ofsted__standard_150_to_399: [0]
+
+- name: Case 114, Independent school standard inspection fee, 150 to 399 students, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__standard_150_to_399: [3]
+  output:
+    firm_fee__ofsted__standard_150_to_399: [0]
+
+- name: Case 115, Independent school standard inspection fee, 400 to 599 students, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__standard_400_to_599: [3]
+  output:
+    # 3 x 8,700 = 26,100.
+    firm_fee__ofsted__standard_400_to_599: [26_100]
+
+- name: Case 116, Independent school standard inspection fee, 400 to 599 students, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__standard_400_to_599: [3]
+  output:
+    firm_fee__ofsted__standard_400_to_599: [0]
+
+- name: Case 117, Independent school standard inspection fee, 400 to 599 students, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__standard_400_to_599: [3]
+  output:
+    firm_fee__ofsted__standard_400_to_599: [0]
+
+- name: Case 118, Independent school standard inspection fee, 600 or more students, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__standard_600_plus: [3]
+  output:
+    # 3 x 9,180 = 27,540.
+    firm_fee__ofsted__standard_600_plus: [27_540]
+
+- name: Case 119, Independent school standard inspection fee, 600 or more students, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__standard_600_plus: [3]
+  output:
+    firm_fee__ofsted__standard_600_plus: [0]
+
+- name: Case 120, Independent school standard inspection fee, 600 or more students, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__standard_600_plus: [3]
+  output:
+    firm_fee__ofsted__standard_600_plus: [0]
+
+- name: Case 121, Independent school pre-registration inspection fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__pre_registration: [3]
+  output:
+    # 3 x 6,000 = 18,000.
+    firm_fee__ofsted__pre_registration: [18_000]
+
+- name: Case 122, Independent school pre-registration inspection fee, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__pre_registration: [3]
+  output:
+    firm_fee__ofsted__pre_registration: [0]
+
+- name: Case 123, Independent school pre-registration inspection fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__pre_registration: [3]
+  output:
+    firm_fee__ofsted__pre_registration: [0]
+
+- name: Case 124, Independent school first progress monitoring inspection, fewer than 151 students (base), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__pmi_first_under_151: [3]
+  output:
+    # 3 x 376 = 1,128.
+    firm_fee__ofsted__pmi_first_under_151: [1128]
+
+- name: Case 125, Independent school first progress monitoring inspection, fewer than 151 students (base), nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__pmi_first_under_151: [3]
+  output:
+    firm_fee__ofsted__pmi_first_under_151: [0]
+
+- name: Case 126, Independent school first progress monitoring inspection, fewer than 151 students (base), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__pmi_first_under_151: [3]
+  output:
+    firm_fee__ofsted__pmi_first_under_151: [0]
+
+- name: Case 127, Independent school first progress monitoring inspection, fewer than 151 students, per student, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__pmi_first_under_151_per_student: [3]
+  output:
+    # 3 x 11 = 33.
+    firm_fee__ofsted__pmi_first_under_151_per_student: [33]
+
+- name: Case 128, Independent school first progress monitoring inspection, fewer than 151 students, per student, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__pmi_first_under_151_per_student: [3]
+  output:
+    firm_fee__ofsted__pmi_first_under_151_per_student: [0]
+
+- name: Case 129, Independent school first progress monitoring inspection, fewer than 151 students, per student, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__pmi_first_under_151_per_student: [3]
+  output:
+    firm_fee__ofsted__pmi_first_under_151_per_student: [0]
+
+- name: Case 130, Independent school first progress monitoring inspection, 151 or more students, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__pmi_first_151_plus: [3]
+  output:
+    # 3 x 2,440 = 7,320.
+    firm_fee__ofsted__pmi_first_151_plus: [7320]
+
+- name: Case 131, Independent school first progress monitoring inspection, 151 or more students, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__pmi_first_151_plus: [3]
+  output:
+    firm_fee__ofsted__pmi_first_151_plus: [0]
+
+- name: Case 132, Independent school first progress monitoring inspection, 151 or more students, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__pmi_first_151_plus: [3]
+  output:
+    firm_fee__ofsted__pmi_first_151_plus: [0]
+
+- name: Case 133, Independent school follow-up progress monitoring inspection, fewer than 151 students (base), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__pmi_follow_up_under_151: [3]
+  output:
+    # 3 x 500 = 1,500.
+    firm_fee__ofsted__pmi_follow_up_under_151: [1500]
+
+- name: Case 134, Independent school follow-up progress monitoring inspection, fewer than 151 students (base), nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__pmi_follow_up_under_151: [3]
+  output:
+    firm_fee__ofsted__pmi_follow_up_under_151: [0]
+
+- name: Case 135, Independent school follow-up progress monitoring inspection, fewer than 151 students (base), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__pmi_follow_up_under_151: [3]
+  output:
+    firm_fee__ofsted__pmi_follow_up_under_151: [0]
+
+- name: Case 136, Independent school follow-up progress monitoring inspection, fewer than 151 students, per student, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__pmi_follow_up_under_151_per_student: [3]
+  output:
+    # 3 x 19 = 57.
+    firm_fee__ofsted__pmi_follow_up_under_151_per_student: [57]
+
+- name: Case 137, Independent school follow-up progress monitoring inspection, fewer than 151 students, per student, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__pmi_follow_up_under_151_per_student: [3]
+  output:
+    firm_fee__ofsted__pmi_follow_up_under_151_per_student: [0]
+
+- name: Case 138, Independent school follow-up progress monitoring inspection, fewer than 151 students, per student, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__pmi_follow_up_under_151_per_student: [3]
+  output:
+    firm_fee__ofsted__pmi_follow_up_under_151_per_student: [0]
+
+- name: Case 139, Independent school follow-up progress monitoring inspection, 151 or more students, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__pmi_follow_up_151_plus: [3]
+  output:
+    # 3 x 3,660 = 10,980.
+    firm_fee__ofsted__pmi_follow_up_151_plus: [10_980]
+
+- name: Case 140, Independent school follow-up progress monitoring inspection, 151 or more students, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__ofsted__pmi_follow_up_151_plus: [3]
+  output:
+    firm_fee__ofsted__pmi_follow_up_151_plus: [0]
+
+- name: Case 141, Independent school follow-up progress monitoring inspection, 151 or more students, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofsted__pmi_follow_up_151_plus: [3]
+  output:
+    firm_fee__ofsted__pmi_follow_up_151_plus: [0]

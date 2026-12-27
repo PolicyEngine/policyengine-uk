@@ -1,0 +1,121 @@
+description: "Criminal record check fees in Northern Ireland."
+metadata:
+  label: "AccessNI"
+# Carried forward, not a forecast.
+basic_check:
+  description: "AccessNI basic check: £16. Current at 22 December 2026 (start date not shown, so dated from 2026-27); standard and enhanced checks are free for qualifying volunteers. Carried forward, not a forecast."
+  metadata:
+    label: "AccessNI basic check"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "AccessNI"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Basic checks the employer pays for"
+          unit: check
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "AccessNI basic check in force"
+      reference:
+        - title: "nidirect, AccessNI costs and turnaround times"
+          href: https://www.nidirect.gov.uk/articles/costs-and-turnaround-times
+  amount:
+    description: "AccessNI basic check."
+    values:
+      2026-04-01:
+        value: 16
+        metadata:
+          reference:
+            - title: "nidirect, AccessNI costs and turnaround times"
+              href: https://www.nidirect.gov.uk/articles/costs-and-turnaround-times
+    metadata:
+      unit: currency-GBP
+      label: "AccessNI basic check"
+      reference:
+        - title: "nidirect, AccessNI costs and turnaround times"
+          href: https://www.nidirect.gov.uk/articles/costs-and-turnaround-times
+standard_check:
+  description: "AccessNI standard check: £16. Current at 22 December 2026 (start date not shown, so dated from 2026-27); standard and enhanced checks are free for qualifying volunteers. Carried forward, not a forecast."
+  metadata:
+    label: "AccessNI standard check"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "AccessNI"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Standard checks the employer pays for"
+          unit: check
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "AccessNI standard check in force"
+      reference:
+        - title: "nidirect, AccessNI costs and turnaround times"
+          href: https://www.nidirect.gov.uk/articles/costs-and-turnaround-times
+  amount:
+    description: "AccessNI standard check."
+    values:
+      2026-04-01:
+        value: 16
+        metadata:
+          reference:
+            - title: "nidirect, AccessNI costs and turnaround times"
+              href: https://www.nidirect.gov.uk/articles/costs-and-turnaround-times
+    metadata:
+      unit: currency-GBP
+      label: "AccessNI standard check"
+      reference:
+        - title: "nidirect, AccessNI costs and turnaround times"
+          href: https://www.nidirect.gov.uk/articles/costs-and-turnaround-times
+enhanced_check:
+  description: "AccessNI enhanced check: £32. Current at 22 December 2026 (start date not shown, so dated from 2026-27); standard and enhanced checks are free for qualifying volunteers. Carried forward, not a forecast."
+  metadata:
+    label: "AccessNI enhanced check"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "AccessNI"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Enhanced checks the employer pays for"
+          unit: check
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "AccessNI enhanced check in force"
+      reference:
+        - title: "nidirect, AccessNI costs and turnaround times"
+          href: https://www.nidirect.gov.uk/articles/costs-and-turnaround-times
+  amount:
+    description: "AccessNI enhanced check."
+    values:
+      2026-04-01:
+        value: 32
+        metadata:
+          reference:
+            - title: "nidirect, AccessNI costs and turnaround times"
+              href: https://www.nidirect.gov.uk/articles/costs-and-turnaround-times
+    metadata:
+      unit: currency-GBP
+      label: "AccessNI enhanced check"
+      reference:
+        - title: "nidirect, AccessNI costs and turnaround times"
+          href: https://www.nidirect.gov.uk/articles/costs-and-turnaround-times

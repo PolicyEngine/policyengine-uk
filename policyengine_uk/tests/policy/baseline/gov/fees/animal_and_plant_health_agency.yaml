@@ -1,0 +1,3220 @@
+# Worked cases for the Animal and Plant Health Agency rows of the fee table.
+
+# No 'nothing before' case for rows whose year before in force is earlier than 2015
+# (poultry_compartment_first_day (from 2010-03-15), poultry_compartment_extra_day (from
+# 2010-03-15), poultry_compartment_production_site (from 2010-03-15)): the model backdates
+# parameters only to 2015, so before such a date the amount has no value and the fee table
+# formula, which reads the amount before checking in_force, raises an error.
+
+- name: Case 1, Animal by-products approval application, rendering plant, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__abp_approval_rendering: [3]
+  output:
+    # 3 x 2,484 = 7,452.
+    firm_fee__animal_and_plant_health_agency__abp_approval_rendering: [7452]
+
+- name: Case 2, Animal by-products approval application, rendering plant, nothing before 8 Nov 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__abp_approval_rendering: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__abp_approval_rendering: [0]
+
+- name: Case 3, Animal by-products approval application, rendering plant, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__abp_approval_rendering: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__abp_approval_rendering: [0]
+
+- name: Case 4, Animal by-products approval application, compost or biogas plant, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__abp_approval_compost_biogas: [3]
+  output:
+    # 3 x 1,343 = 4,029.
+    firm_fee__animal_and_plant_health_agency__abp_approval_compost_biogas: [4029]
+
+- name: Case 5, Animal by-products approval application, compost or biogas plant, nothing before 8 Nov 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__abp_approval_compost_biogas: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__abp_approval_compost_biogas: [0]
+
+- name: Case 6, Animal by-products approval application, compost or biogas plant, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__abp_approval_compost_biogas: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__abp_approval_compost_biogas: [0]
+
+- name: Case 7, Animal by-products approval application, handling or storage plant, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__abp_approval_handling_storage: [3]
+  output:
+    # 3 x 687 = 2,061.
+    firm_fee__animal_and_plant_health_agency__abp_approval_handling_storage: [2061]
+
+- name: Case 8, Animal by-products approval application, handling or storage plant, nothing before 8 Nov 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__abp_approval_handling_storage: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__abp_approval_handling_storage: [0]
+
+- name: Case 9, Animal by-products approval application, handling or storage plant, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__abp_approval_handling_storage: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__abp_approval_handling_storage: [0]
+
+- name: Case 10, Animal by-products approval application, incinerator or pet food plant, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__abp_approval_incinerator_pet_food: [3]
+  output:
+    # 3 x 557 = 1,671.
+    firm_fee__animal_and_plant_health_agency__abp_approval_incinerator_pet_food: [1671]
+
+- name: Case 11, Animal by-products approval application, incinerator or pet food plant, nothing before 8 Nov 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__abp_approval_incinerator_pet_food: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__abp_approval_incinerator_pet_food: [0]
+
+- name: Case 12, Animal by-products approval application, incinerator or pet food plant, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__abp_approval_incinerator_pet_food: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__abp_approval_incinerator_pet_food: [0]
+
+- name: Case 13, Animal by-products annual or biennial inspection, first 30 minutes, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__abp_inspection_first_30_minutes: [3]
+  output:
+    # 3 x 219 = 657.
+    firm_fee__animal_and_plant_health_agency__abp_inspection_first_30_minutes: [657]
+
+- name: Case 14, Animal by-products annual or biennial inspection, first 30 minutes, nothing before 8 Nov 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__abp_inspection_first_30_minutes: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__abp_inspection_first_30_minutes: [0]
+
+- name: Case 15, Animal by-products annual or biennial inspection, first 30 minutes, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__abp_inspection_first_30_minutes: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__abp_inspection_first_30_minutes: [0]
+
+- name: Case 16, Animal by-products annual fee for quarterly inspection visits, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__abp_inspection_quarterly: [3]
+  output:
+    # 3 x 876 = 2,628.
+    firm_fee__animal_and_plant_health_agency__abp_inspection_quarterly: [2628]
+
+- name: Case 17, Animal by-products annual fee for quarterly inspection visits, nothing before 8 Nov 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__abp_inspection_quarterly: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__abp_inspection_quarterly: [0]
+
+- name: Case 18, Animal by-products annual fee for quarterly inspection visits, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__abp_inspection_quarterly: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__abp_inspection_quarterly: [0]
+
+- name: Case 19, Animal by-products annual fee for monthly inspection visits, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__abp_inspection_monthly: [3]
+  output:
+    # 3 x 2,628 = 7,884.
+    firm_fee__animal_and_plant_health_agency__abp_inspection_monthly: [7884]
+
+- name: Case 20, Animal by-products annual fee for monthly inspection visits, nothing before 8 Nov 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__abp_inspection_monthly: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__abp_inspection_monthly: [0]
+
+- name: Case 21, Animal by-products annual fee for monthly inspection visits, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__abp_inspection_monthly: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__abp_inspection_monthly: [0]
+
+- name: Case 22, Animal by-products extra inspection time, veterinary officer, per 15 minutes, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__abp_extra_time_vet: [3]
+  output:
+    # 3 x 22 = 66.
+    firm_fee__animal_and_plant_health_agency__abp_extra_time_vet: [66]
+
+- name: Case 23, Animal by-products extra inspection time, veterinary officer, per 15 minutes, nothing before 8 Nov 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__abp_extra_time_vet: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__abp_extra_time_vet: [0]
+
+- name: Case 24, Animal by-products extra inspection time, veterinary officer, per 15 minutes, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__abp_extra_time_vet: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__abp_extra_time_vet: [0]
+
+- name: Case 25, Animal by-products extra inspection time, technical officer, per 15 minutes, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__abp_extra_time_technical: [3]
+  output:
+    # 3 x 12 = 36.
+    firm_fee__animal_and_plant_health_agency__abp_extra_time_technical: [36]
+
+- name: Case 26, Animal by-products extra inspection time, technical officer, per 15 minutes, nothing before 8 Nov 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__abp_extra_time_technical: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__abp_extra_time_technical: [0]
+
+- name: Case 27, Animal by-products extra inspection time, technical officer, per 15 minutes, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__abp_extra_time_technical: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__abp_extra_time_technical: [0]
+
+- name: Case 28, Animal by-products invoice administration fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__abp_invoice_admin: [3]
+  output:
+    # 3 x 21 = 63.
+    firm_fee__animal_and_plant_health_agency__abp_invoice_admin: [63]
+
+- name: Case 29, Animal by-products invoice administration fee, nothing before 8 Nov 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__abp_invoice_admin: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__abp_invoice_admin: [0]
+
+- name: Case 30, Animal by-products invoice administration fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__abp_invoice_admin: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__abp_invoice_admin: [0]
+
+- name: Case 31, Plant health import physical check, plants for planting and cuttings, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__plant_import_planting_physical: [3]
+  output:
+    # 3 x 32.15 = 96.45.
+    firm_fee__animal_and_plant_health_agency__plant_import_planting_physical: [96.45]
+
+- name: Case 32, Plant health import physical check, plants for planting and cuttings, nothing before 15 Jun 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__plant_import_planting_physical: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__plant_import_planting_physical: [0]
+
+- name: Case 33, Plant health import physical check, plants for planting and cuttings, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__plant_import_planting_physical: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__plant_import_planting_physical: [0]
+
+- name: Case 34, Plant health import identity check, plants for planting and cuttings, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__plant_import_planting_identity: [3]
+  output:
+    # 3 x 1.57 = 4.71.
+    firm_fee__animal_and_plant_health_agency__plant_import_planting_identity: [4.71]
+
+- name: Case 35, Plant health import identity check, plants for planting and cuttings, nothing before 15 Jun 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__plant_import_planting_identity: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__plant_import_planting_identity: [0]
+
+- name: Case 36, Plant health import identity check, plants for planting and cuttings, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__plant_import_planting_identity: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__plant_import_planting_identity: [0]
+
+- name: Case 37, Plant health import documentary check, plants for planting and cuttings, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__plant_import_planting_documentary: [3]
+  output:
+    # 3 x 5.25 = 15.75.
+    firm_fee__animal_and_plant_health_agency__plant_import_planting_documentary: [15.75]
+
+- name: Case 38, Plant health import documentary check, plants for planting and cuttings, nothing before 15 Jun 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__plant_import_planting_documentary: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__plant_import_planting_documentary: [0]
+
+- name: Case 39, Plant health import documentary check, plants for planting and cuttings, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__plant_import_planting_documentary: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__plant_import_planting_documentary: [0]
+
+- name: Case 40, Plant health import physical check, seed potatoes, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__plant_import_seed_potatoes_physical: [3]
+  output:
+    # 3 x 156.69 = 470.07.
+    firm_fee__animal_and_plant_health_agency__plant_import_seed_potatoes_physical: [470.07]
+
+- name: Case 41, Plant health import physical check, seed potatoes, nothing before 15 Jun 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__plant_import_seed_potatoes_physical: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__plant_import_seed_potatoes_physical: [0]
+
+- name: Case 42, Plant health import physical check, seed potatoes, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__plant_import_seed_potatoes_physical: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__plant_import_seed_potatoes_physical: [0]
+
+- name: Case 43, Phytosanitary export certificate fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__export_certificate: [3]
+  output:
+    # 3 x 25.52 = 76.56.
+    firm_fee__animal_and_plant_health_agency__export_certificate: [76.56]
+
+- name: Case 44, Phytosanitary export certificate fee, nothing before 14 Dec 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__export_certificate: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__export_certificate: [0]
+
+- name: Case 45, Phytosanitary export certificate fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__export_certificate: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__export_certificate: [0]
+
+- name: Case 46, Phytosanitary export certificate fee, small exporter, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__export_certificate_small: [3]
+  output:
+    # 3 x 12.76 = 38.28.
+    firm_fee__animal_and_plant_health_agency__export_certificate_small: [38.28]
+
+- name: Case 47, Phytosanitary export certificate fee, small exporter, nothing before 14 Dec 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__export_certificate_small: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__export_certificate_small: [0]
+
+- name: Case 48, Phytosanitary export certificate fee, small exporter, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__export_certificate_small: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__export_certificate_small: [0]
+
+- name: Case 49, Phytosanitary certificate amendment fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__export_certificate_amendment: [3]
+  output:
+    # 3 x 15.76 = 47.28.
+    firm_fee__animal_and_plant_health_agency__export_certificate_amendment: [47.28]
+
+- name: Case 50, Phytosanitary certificate amendment fee, nothing before 14 Dec 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__export_certificate_amendment: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__export_certificate_amendment: [0]
+
+- name: Case 51, Phytosanitary certificate amendment fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__export_certificate_amendment: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__export_certificate_amendment: [0]
+
+- name: Case 52, Phytosanitary certificate amendment fee, small exporter, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__export_certificate_amendment_small: [3]
+  output:
+    # 3 x 7.88 = 23.64.
+    firm_fee__animal_and_plant_health_agency__export_certificate_amendment_small: [23.64]
+
+- name: Case 53, Phytosanitary certificate amendment fee, small exporter, nothing before 14 Dec 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__export_certificate_amendment_small: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__export_certificate_amendment_small: [0]
+
+- name: Case 54, Phytosanitary certificate amendment fee, small exporter, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__export_certificate_amendment_small: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__export_certificate_amendment_small: [0]
+
+- name: Case 55, Plant health export laboratory examination, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__export_lab_examination: [3]
+  output:
+    # 3 x 33.56 = 100.68.
+    firm_fee__animal_and_plant_health_agency__export_lab_examination: [100.68]
+
+- name: Case 56, Plant health export laboratory examination, nothing before 14 Dec 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__export_lab_examination: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__export_lab_examination: [0]
+
+- name: Case 57, Plant health export laboratory examination, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__export_lab_examination: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__export_lab_examination: [0]
+
+- name: Case 58, Plant health export laboratory examination, small exporter, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__export_lab_examination_small: [3]
+  output:
+    # 3 x 16.78 = 50.34.
+    firm_fee__animal_and_plant_health_agency__export_lab_examination_small: [50.34]
+
+- name: Case 59, Plant health export laboratory examination, small exporter, nothing before 14 Dec 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__export_lab_examination_small: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__export_lab_examination_small: [0]
+
+- name: Case 60, Plant health export laboratory examination, small exporter, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__export_lab_examination_small: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__export_lab_examination_small: [0]
+
+- name: Case 61, Plant health export consignment inspection, per 15 minutes, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__export_inspection: [3]
+  output:
+    # 3 x 63.8 = 191.4.
+    firm_fee__animal_and_plant_health_agency__export_inspection: [191.4]
+
+- name: Case 62, Plant health export consignment inspection, per 15 minutes, nothing before 14 Dec 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__export_inspection: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__export_inspection: [0]
+
+- name: Case 63, Plant health export consignment inspection, per 15 minutes, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__export_inspection: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__export_inspection: [0]
+
+- name: Case 64, Plant health export consignment inspection, small exporter, per 15 minutes, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__export_inspection_small: [3]
+  output:
+    # 3 x 31.9 = 95.7.
+    firm_fee__animal_and_plant_health_agency__export_inspection_small: [95.7]
+
+- name: Case 65, Plant health export consignment inspection, small exporter, per 15 minutes, nothing before 14 Dec 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__export_inspection_small: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__export_inspection_small: [0]
+
+- name: Case 66, Plant health export consignment inspection, small exporter, per 15 minutes, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__export_inspection_small: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__export_inspection_small: [0]
+
+- name: Case 67, Plant health audit of grain inspection, per 15 minutes, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__export_grain_audit: [3]
+  output:
+    # 3 x 26.4 = 79.2.
+    firm_fee__animal_and_plant_health_agency__export_grain_audit: [79.2]
+
+- name: Case 68, Plant health audit of grain inspection, per 15 minutes, nothing before 14 Dec 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__export_grain_audit: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__export_grain_audit: [0]
+
+- name: Case 69, Plant health audit of grain inspection, per 15 minutes, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__export_grain_audit: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__export_grain_audit: [0]
+
+- name: Case 70, Plant health audit of grain inspection, small exporter, per 15 minutes, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__export_grain_audit_small: [3]
+  output:
+    # 3 x 13.2 = 39.6.
+    firm_fee__animal_and_plant_health_agency__export_grain_audit_small: [39.6]
+
+- name: Case 71, Plant health audit of grain inspection, small exporter, per 15 minutes, nothing before 14 Dec 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__export_grain_audit_small: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__export_grain_audit_small: [0]
+
+- name: Case 72, Plant health audit of grain inspection, small exporter, per 15 minutes, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__export_grain_audit_small: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__export_grain_audit_small: [0]
+
+- name: Case 73, Plant health scientific or trial licence, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__plant_licence_scientific: [3]
+  output:
+    # 3 x 995.36 = 2,986.08.
+    firm_fee__animal_and_plant_health_agency__plant_licence_scientific: [2986.08]
+
+- name: Case 74, Plant health scientific or trial licence, nothing before 1 Oct 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__plant_licence_scientific: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__plant_licence_scientific: [0]
+
+- name: Case 75, Plant health scientific or trial licence, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__plant_licence_scientific: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__plant_licence_scientific: [0]
+
+- name: Case 76, Plant health soil analysis licence, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__plant_licence_soil_analysis: [3]
+  output:
+    # 3 x 745.41 = 2,236.23.
+    firm_fee__animal_and_plant_health_agency__plant_licence_soil_analysis: [2236.23]
+
+- name: Case 77, Plant health soil analysis licence, nothing before 1 Oct 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__plant_licence_soil_analysis: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__plant_licence_soil_analysis: [0]
+
+- name: Case 78, Plant health soil analysis licence, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__plant_licence_soil_analysis: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__plant_licence_soil_analysis: [0]
+
+- name: Case 79, Plant health scientific or soil licence, each item over 5, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__plant_licence_extra_item: [3]
+  output:
+    # 3 x 52.45 = 157.35.
+    firm_fee__animal_and_plant_health_agency__plant_licence_extra_item: [157.35]
+
+- name: Case 80, Plant health scientific or soil licence, each item over 5, nothing before 1 Oct 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__plant_licence_extra_item: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__plant_licence_extra_item: [0]
+
+- name: Case 81, Plant health scientific or soil licence, each item over 5, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__plant_licence_extra_item: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__plant_licence_extra_item: [0]
+
+- name: Case 82, Plant health licence variation needing assessment, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__plant_licence_variation: [3]
+  output:
+    # 3 x 380.25 = 1,140.75.
+    firm_fee__animal_and_plant_health_agency__plant_licence_variation: [1140.75]
+
+- name: Case 83, Plant health licence variation needing assessment, nothing before 1 Oct 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__plant_licence_variation: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__plant_licence_variation: [0]
+
+- name: Case 84, Plant health licence variation needing assessment, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__plant_licence_variation: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__plant_licence_variation: [0]
+
+- name: Case 85, Plant health licence, any other licence, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__plant_licence_other: [3]
+  output:
+    # 3 x 42.5 = 127.5.
+    firm_fee__animal_and_plant_health_agency__plant_licence_other: [127.5]
+
+- name: Case 86, Plant health licence, any other licence, nothing before 1 Oct 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__plant_licence_other: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__plant_licence_other: [0]
+
+- name: Case 87, Plant health licence, any other licence, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__plant_licence_other: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__plant_licence_other: [0]
+
+- name: Case 88, Plant health annual letter of authority, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__plant_letter_of_authority: [3]
+  output:
+    # 3 x 42.5 = 127.5.
+    firm_fee__animal_and_plant_health_agency__plant_letter_of_authority: [127.5]
+
+- name: Case 89, Plant health annual letter of authority, nothing before 1 Oct 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__plant_letter_of_authority: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__plant_letter_of_authority: [0]
+
+- name: Case 90, Plant health annual letter of authority, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__plant_letter_of_authority: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__plant_letter_of_authority: [0]
+
+- name: Case 91, Seed potato potato cyst nematode soil test, per hectare, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_potato_pcn_soil_test: [3]
+  output:
+    # 3 x 24.75 = 74.25.
+    firm_fee__animal_and_plant_health_agency__seed_potato_pcn_soil_test: [74.25]
+
+- name: Case 92, Seed potato potato cyst nematode soil test, per hectare, nothing before 1 Oct 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_potato_pcn_soil_test: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_potato_pcn_soil_test: [0]
+
+- name: Case 93, Seed potato potato cyst nematode soil test, per hectare, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__seed_potato_pcn_soil_test: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_potato_pcn_soil_test: [0]
+
+- name: Case 94, Seed potato crop inspection, pre-basic (PB), per 0.1 ha, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_potato_crop_inspection_pb: [3]
+  output:
+    # 3 x 12.16 = 36.48.
+    firm_fee__animal_and_plant_health_agency__seed_potato_crop_inspection_pb: [36.48]
+
+- name: Case 95, Seed potato crop inspection, pre-basic (PB), per 0.1 ha, nothing before 1 Oct 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_potato_crop_inspection_pb: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_potato_crop_inspection_pb: [0]
+
+- name: Case 96, Seed potato crop inspection, pre-basic (PB), per 0.1 ha, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__seed_potato_crop_inspection_pb: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_potato_crop_inspection_pb: [0]
+
+- name: Case 97, Seed potato crop inspection, grades S and SE, per 0.1 ha, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_potato_crop_inspection_s_se: [3]
+  output:
+    # 3 x 10.57 = 31.71.
+    firm_fee__animal_and_plant_health_agency__seed_potato_crop_inspection_s_se: [31.71]
+
+- name: Case 98, Seed potato crop inspection, grades S and SE, per 0.1 ha, nothing before 1 Oct 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_potato_crop_inspection_s_se: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_potato_crop_inspection_s_se: [0]
+
+- name: Case 99, Seed potato crop inspection, grades S and SE, per 0.1 ha, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__seed_potato_crop_inspection_s_se: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_potato_crop_inspection_s_se: [0]
+
+- name: Case 100, Seed potato crop inspection, grade E, per 0.1 ha, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_potato_crop_inspection_e: [3]
+  output:
+    # 3 x 10.33 = 30.99.
+    firm_fee__animal_and_plant_health_agency__seed_potato_crop_inspection_e: [30.99]
+
+- name: Case 101, Seed potato crop inspection, grade E, per 0.1 ha, nothing before 1 Oct 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_potato_crop_inspection_e: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_potato_crop_inspection_e: [0]
+
+- name: Case 102, Seed potato crop inspection, grade E, per 0.1 ha, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__seed_potato_crop_inspection_e: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_potato_crop_inspection_e: [0]
+
+- name: Case 103, Seed potato crop inspection, grades A and B, per 0.1 ha, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_potato_crop_inspection_a_b: [3]
+  output:
+    # 3 x 9.39 = 28.17.
+    firm_fee__animal_and_plant_health_agency__seed_potato_crop_inspection_a_b: [28.17]
+
+- name: Case 104, Seed potato crop inspection, grades A and B, per 0.1 ha, nothing before 1 Oct 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_potato_crop_inspection_a_b: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_potato_crop_inspection_a_b: [0]
+
+- name: Case 105, Seed potato crop inspection, grades A and B, per 0.1 ha, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__seed_potato_crop_inspection_a_b: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_potato_crop_inspection_a_b: [0]
+
+- name: Case 106, Seed potato pre-basic tissue culture inspection, per 15 minutes, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_potato_pbtc: [3]
+  output:
+    # 3 x 30.39 = 91.17.
+    firm_fee__animal_and_plant_health_agency__seed_potato_pbtc: [91.17]
+
+- name: Case 107, Seed potato pre-basic tissue culture inspection, per 15 minutes, nothing before 1 Oct 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_potato_pbtc: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_potato_pbtc: [0]
+
+- name: Case 108, Seed potato pre-basic tissue culture inspection, per 15 minutes, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__seed_potato_pbtc: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_potato_pbtc: [0]
+
+- name: Case 109, Seed potato tuber inspection, per 15 minutes, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_potato_tuber_inspection: [3]
+  output:
+    # 3 x 40.55 = 121.65.
+    firm_fee__animal_and_plant_health_agency__seed_potato_tuber_inspection: [121.65]
+
+- name: Case 110, Seed potato tuber inspection, per 15 minutes, nothing before 1 Oct 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_potato_tuber_inspection: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_potato_tuber_inspection: [0]
+
+- name: Case 111, Seed potato tuber inspection, per 15 minutes, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__seed_potato_tuber_inspection: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_potato_tuber_inspection: [0]
+
+- name: Case 112, Fruit plant certification, per 15 minutes, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__fruit_plant_certification: [3]
+  output:
+    # 3 x 26 = 78.
+    firm_fee__animal_and_plant_health_agency__fruit_plant_certification: [78]
+
+- name: Case 113, Fruit plant certification, per 15 minutes, nothing before 1 Oct 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__fruit_plant_certification: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__fruit_plant_certification: [0]
+
+- name: Case 114, Fruit plant certification, per 15 minutes, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__fruit_plant_certification: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__fruit_plant_certification: [0]
+
+- name: Case 115, Variety listing or plant breeders' rights application administration fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__variety_application_admin: [3]
+  output:
+    # 3 x 769 = 2,307.
+    firm_fee__animal_and_plant_health_agency__variety_application_admin: [2307]
+
+- name: Case 116, Variety listing or plant breeders' rights application administration fee, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__variety_application_admin: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__variety_application_admin: [0]
+
+- name: Case 117, Conservation variety application fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__variety_conservation: [3]
+  output:
+    # 3 x 175 = 525.
+    firm_fee__animal_and_plant_health_agency__variety_conservation: [525]
+
+- name: Case 118, Conservation variety application fee, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__variety_conservation: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__variety_conservation: [0]
+
+- name: Case 119, Amateur vegetable variety application fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__variety_amateur_vegetable: [3]
+  output:
+    # 3 x 100 = 300.
+    firm_fee__animal_and_plant_health_agency__variety_amateur_vegetable: [300]
+
+- name: Case 120, Amateur vegetable variety application fee, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__variety_amateur_vegetable: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__variety_amateur_vegetable: [0]
+
+- name: Case 121, VCU technical management fee, per year of testing, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__vcu_technical_management: [3]
+  output:
+    # 3 x 256 = 768.
+    firm_fee__animal_and_plant_health_agency__vcu_technical_management: [768]
+
+- name: Case 122, VCU technical management fee, per year of testing, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__vcu_technical_management: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__vcu_technical_management: [0]
+
+- name: Case 123, DUS test fee, wheat, barley or oats, per variety per year, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__dus_test_wheat_barley_oats: [3]
+  output:
+    # 3 x 1,196.18 = 3,588.54.
+    firm_fee__animal_and_plant_health_agency__dus_test_wheat_barley_oats: [3588.54]
+
+- name: Case 124, DUS test fee, wheat, barley or oats, per variety per year, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__dus_test_wheat_barley_oats: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__dus_test_wheat_barley_oats: [0]
+
+- name: Case 125, DUS test fee, winter oilseed rape, fodder rape and kale, per variety per year, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__dus_test_winter_oilseed_rape: [3]
+  output:
+    # 3 x 2,315.27 = 6,945.81.
+    firm_fee__animal_and_plant_health_agency__dus_test_winter_oilseed_rape: [6945.81]
+
+- name: Case 126, DUS test fee, winter oilseed rape, fodder rape and kale, per variety per year, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__dus_test_winter_oilseed_rape: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__dus_test_winter_oilseed_rape: [0]
+
+- name: Case 127, DUS test fee, sugar beet, per variety per year, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__dus_test_sugar_beet: [3]
+  output:
+    # 3 x 727.66 = 2,182.98.
+    firm_fee__animal_and_plant_health_agency__dus_test_sugar_beet: [2182.98]
+
+- name: Case 128, DUS test fee, sugar beet, per variety per year, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__dus_test_sugar_beet: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__dus_test_sugar_beet: [0]
+
+- name: Case 129, DUS test fee, potatoes, per variety per year, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__dus_test_potatoes: [3]
+  output:
+    # 3 x 1,199.98 = 3,599.94.
+    firm_fee__animal_and_plant_health_agency__dus_test_potatoes: [3599.94]
+
+- name: Case 130, DUS test fee, potatoes, per variety per year, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__dus_test_potatoes: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__dus_test_potatoes: [0]
+
+- name: Case 131, DUS test fee, herbage, per variety per year, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__dus_test_herbage: [3]
+  output:
+    # 3 x 1,091 = 3,273.
+    firm_fee__animal_and_plant_health_agency__dus_test_herbage: [3273]
+
+- name: Case 132, DUS test fee, herbage, per variety per year, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__dus_test_herbage: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__dus_test_herbage: [0]
+
+- name: Case 133, DUS test fee, swede, per variety per year, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__dus_test_swede: [3]
+  output:
+    # 3 x 1,466.55 = 4,399.65.
+    firm_fee__animal_and_plant_health_agency__dus_test_swede: [4399.65]
+
+- name: Case 134, DUS test fee, swede, per variety per year, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__dus_test_swede: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__dus_test_swede: [0]
+
+- name: Case 135, DUS test fee, field peas, per variety per year, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__dus_test_field_peas: [3]
+  output:
+    # 3 x 1,749.83 = 5,249.49.
+    firm_fee__animal_and_plant_health_agency__dus_test_field_peas: [5249.49]
+
+- name: Case 136, DUS test fee, field peas, per variety per year, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__dus_test_field_peas: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__dus_test_field_peas: [0]
+
+- name: Case 137, DUS test fee, field beans, per variety per year, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__dus_test_field_beans: [3]
+  output:
+    # 3 x 1,929.87 = 5,789.61.
+    firm_fee__animal_and_plant_health_agency__dus_test_field_beans: [5789.61]
+
+- name: Case 138, DUS test fee, field beans, per variety per year, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__dus_test_field_beans: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__dus_test_field_beans: [0]
+
+- name: Case 139, DUS test fee, vegetable pea, per variety per year, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__dus_test_vegetable_pea: [3]
+  output:
+    # 3 x 1,683.17 = 5,049.51.
+    firm_fee__animal_and_plant_health_agency__dus_test_vegetable_pea: [5049.51]
+
+- name: Case 140, DUS test fee, vegetable pea, per variety per year, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__dus_test_vegetable_pea: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__dus_test_vegetable_pea: [0]
+
+- name: Case 141, DUS test fee, turnip rape, per variety per year, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__dus_test_turnip_rape: [3]
+  output:
+    # 3 x 1,733.16 = 5,199.48.
+    firm_fee__animal_and_plant_health_agency__dus_test_turnip_rape: [5199.48]
+
+- name: Case 142, DUS test fee, turnip rape, per variety per year, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__dus_test_turnip_rape: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__dus_test_turnip_rape: [0]
+
+- name: Case 143, DUS test fee, other vegetables, per variety per year, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__dus_test_other_vegetables: [3]
+  output:
+    # 3 x 1,525 = 4,575.
+    firm_fee__animal_and_plant_health_agency__dus_test_other_vegetables: [4575]
+
+- name: Case 144, DUS test fee, other vegetables, per variety per year, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__dus_test_other_vegetables: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__dus_test_other_vegetables: [0]
+
+- name: Case 145, VCU trials fee, SASA, per variety per year, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__vcu_trials_sasa: [3]
+  output:
+    # 3 x 2,286.44 = 6,859.32.
+    firm_fee__animal_and_plant_health_agency__vcu_trials_sasa: [6859.32]
+
+- name: Case 146, VCU trials fee, SASA, per variety per year, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__vcu_trials_sasa: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__vcu_trials_sasa: [0]
+
+- name: Case 147, VCU trials fee, NIAB, per variety per year, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__vcu_trials_niab: [3]
+  output:
+    # 3 x 1,032 = 3,096.
+    firm_fee__animal_and_plant_health_agency__vcu_trials_niab: [3096]
+
+- name: Case 148, VCU trials fee, NIAB, per variety per year, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__vcu_trials_niab: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__vcu_trials_niab: [0]
+
+- name: Case 149, VCU trials fee, SASA and NIAB combined, per variety per year, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__vcu_trials_combined: [3]
+  output:
+    # 3 x 3,318.44 = 9,955.32.
+    firm_fee__animal_and_plant_health_agency__vcu_trials_combined: [9955.32]
+
+- name: Case 150, VCU trials fee, SASA and NIAB combined, per variety per year, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__vcu_trials_combined: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__vcu_trials_combined: [0]
+
+- name: Case 151, Reference collection annual fee, potatoes, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__reference_collection_potatoes: [3]
+  output:
+    # 3 x 261.09 = 783.27.
+    firm_fee__animal_and_plant_health_agency__reference_collection_potatoes: [783.27]
+
+- name: Case 152, Reference collection annual fee, potatoes, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__reference_collection_potatoes: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__reference_collection_potatoes: [0]
+
+- name: Case 153, Reference collection annual fee, herbage, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__reference_collection_herbage: [3]
+  output:
+    # 3 x 584 = 1,752.
+    firm_fee__animal_and_plant_health_agency__reference_collection_herbage: [1752]
+
+- name: Case 154, Reference collection annual fee, herbage, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__reference_collection_herbage: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__reference_collection_herbage: [0]
+
+- name: Case 155, Reference collection annual fee, swede, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__reference_collection_swede: [3]
+  output:
+    # 3 x 199.98 = 599.94.
+    firm_fee__animal_and_plant_health_agency__reference_collection_swede: [599.94]
+
+- name: Case 156, Reference collection annual fee, swede, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__animal_and_plant_health_agency__reference_collection_swede: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__reference_collection_swede: [0]
+
+- name: Case 157, CITES import permit, animals, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_import_animals: [3]
+  output:
+    # 3 x 67 = 201.
+    firm_fee__animal_and_plant_health_agency__cites_import_animals: [201]
+
+- name: Case 158, CITES import permit, animals, nothing before 8 Oct 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_import_animals: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_import_animals: [0]
+
+- name: Case 159, CITES import permit, animals, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__cites_import_animals: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_import_animals: [0]
+
+- name: Case 160, CITES import permit, plants, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_import_plants: [3]
+  output:
+    # 3 x 74 = 222.
+    firm_fee__animal_and_plant_health_agency__cites_import_plants: [222]
+
+- name: Case 161, CITES import permit, plants, nothing before 8 Oct 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_import_plants: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_import_plants: [0]
+
+- name: Case 162, CITES import permit, plants, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__cites_import_plants: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_import_plants: [0]
+
+- name: Case 163, CITES export permit, animals, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_export_animals: [3]
+  output:
+    # 3 x 63 = 189.
+    firm_fee__animal_and_plant_health_agency__cites_export_animals: [189]
+
+- name: Case 164, CITES export permit, animals, nothing before 8 Oct 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_export_animals: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_export_animals: [0]
+
+- name: Case 165, CITES export permit, animals, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__cites_export_animals: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_export_animals: [0]
+
+- name: Case 166, CITES export permit, plants, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_export_plants: [3]
+  output:
+    # 3 x 74 = 222.
+    firm_fee__animal_and_plant_health_agency__cites_export_plants: [222]
+
+- name: Case 167, CITES export permit, plants, nothing before 8 Oct 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_export_plants: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_export_plants: [0]
+
+- name: Case 168, CITES export permit, plants, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__cites_export_plants: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_export_plants: [0]
+
+- name: Case 169, CITES re-export certificate, animals, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_re_export_animals: [3]
+  output:
+    # 3 x 37 = 111.
+    firm_fee__animal_and_plant_health_agency__cites_re_export_animals: [111]
+
+- name: Case 170, CITES re-export certificate, animals, nothing before 8 Oct 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_re_export_animals: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_re_export_animals: [0]
+
+- name: Case 171, CITES re-export certificate, animals, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__cites_re_export_animals: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_re_export_animals: [0]
+
+- name: Case 172, CITES re-export certificate, plants, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_re_export_plants: [3]
+  output:
+    # 3 x 59 = 177.
+    firm_fee__animal_and_plant_health_agency__cites_re_export_plants: [177]
+
+- name: Case 173, CITES re-export certificate, plants, nothing before 8 Oct 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_re_export_plants: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_re_export_plants: [0]
+
+- name: Case 174, CITES re-export certificate, plants, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__cites_re_export_plants: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_re_export_plants: [0]
+
+- name: Case 175, CITES Article 10 (commercial use) certificate, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_article_10: [3]
+  output:
+    # 3 x 31 = 93.
+    firm_fee__animal_and_plant_health_agency__cites_article_10: [93]
+
+- name: Case 176, CITES Article 10 (commercial use) certificate, nothing before 8 Oct 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_article_10: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_article_10: [0]
+
+- name: Case 177, CITES Article 10 (commercial use) certificate, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__cites_article_10: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_article_10: [0]
+
+- name: Case 178, CITES certificate of origin, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_certificate_of_origin: [3]
+  output:
+    # 3 x 31 = 93.
+    firm_fee__animal_and_plant_health_agency__cites_certificate_of_origin: [93]
+
+- name: Case 179, CITES certificate of origin, nothing before 8 Oct 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_certificate_of_origin: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_certificate_of_origin: [0]
+
+- name: Case 180, CITES certificate of origin, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__cites_certificate_of_origin: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_certificate_of_origin: [0]
+
+- name: Case 181, CITES movement certificate, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_movement_certificate: [3]
+  output:
+    # 3 x 88 = 264.
+    firm_fee__animal_and_plant_health_agency__cites_movement_certificate: [264]
+
+- name: Case 182, CITES movement certificate, nothing before 8 Oct 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_movement_certificate: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_movement_certificate: [0]
+
+- name: Case 183, CITES movement certificate, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__cites_movement_certificate: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_movement_certificate: [0]
+
+- name: Case 184, CITES pre-issued export permit, animals, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_pre_issued_export_animals: [3]
+  output:
+    # 3 x 72 = 216.
+    firm_fee__animal_and_plant_health_agency__cites_pre_issued_export_animals: [216]
+
+- name: Case 185, CITES pre-issued export permit, animals, nothing before 8 Oct 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_pre_issued_export_animals: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_pre_issued_export_animals: [0]
+
+- name: Case 186, CITES pre-issued export permit, animals, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__cites_pre_issued_export_animals: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_pre_issued_export_animals: [0]
+
+- name: Case 187, CITES pre-issued export permit, plants, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_pre_issued_export_plants: [3]
+  output:
+    # 3 x 74 = 222.
+    firm_fee__animal_and_plant_health_agency__cites_pre_issued_export_plants: [222]
+
+- name: Case 188, CITES pre-issued export permit, plants, nothing before 8 Oct 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_pre_issued_export_plants: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_pre_issued_export_plants: [0]
+
+- name: Case 189, CITES pre-issued export permit, plants, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__cites_pre_issued_export_plants: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_pre_issued_export_plants: [0]
+
+- name: Case 190, CITES pre-issued re-export certificate, animals, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_pre_issued_re_export_animals: [3]
+  output:
+    # 3 x 44 = 132.
+    firm_fee__animal_and_plant_health_agency__cites_pre_issued_re_export_animals: [132]
+
+- name: Case 191, CITES pre-issued re-export certificate, animals, nothing before 8 Oct 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_pre_issued_re_export_animals: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_pre_issued_re_export_animals: [0]
+
+- name: Case 192, CITES pre-issued re-export certificate, animals, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__cites_pre_issued_re_export_animals: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_pre_issued_re_export_animals: [0]
+
+- name: Case 193, CITES pre-issued re-export certificate, plants, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_pre_issued_re_export_plants: [3]
+  output:
+    # 3 x 59 = 177.
+    firm_fee__animal_and_plant_health_agency__cites_pre_issued_re_export_plants: [177]
+
+- name: Case 194, CITES pre-issued re-export certificate, plants, nothing before 8 Oct 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_pre_issued_re_export_plants: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_pre_issued_re_export_plants: [0]
+
+- name: Case 195, CITES pre-issued re-export certificate, plants, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__cites_pre_issued_re_export_plants: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_pre_issued_re_export_plants: [0]
+
+- name: Case 196, CITES nursery permit (plants), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_nursery_permit: [3]
+  output:
+    # 3 x 74 = 222.
+    firm_fee__animal_and_plant_health_agency__cites_nursery_permit: [222]
+
+- name: Case 197, CITES nursery permit (plants), nothing before 8 Oct 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_nursery_permit: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_nursery_permit: [0]
+
+- name: Case 198, CITES nursery permit (plants), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__cites_nursery_permit: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_nursery_permit: [0]
+
+- name: Case 199, CITES personal ownership, travelling exhibition or sample collection certificate, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_exhibition_sample_certificate: [3]
+  output:
+    # 3 x 74 = 222.
+    firm_fee__animal_and_plant_health_agency__cites_exhibition_sample_certificate: [222]
+
+- name: Case 200, CITES personal ownership, travelling exhibition or sample collection certificate, nothing before 8 Oct 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_exhibition_sample_certificate: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_exhibition_sample_certificate: [0]
+
+- name: Case 201, CITES personal ownership, travelling exhibition or sample collection certificate, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__cites_exhibition_sample_certificate: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_exhibition_sample_certificate: [0]
+
+- name: Case 202, CITES scientific institution certificate, animals, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_scientific_institution_animals: [3]
+  output:
+    # 3 x 146 = 438.
+    firm_fee__animal_and_plant_health_agency__cites_scientific_institution_animals: [438]
+
+- name: Case 203, CITES scientific institution certificate, animals, nothing before 8 Oct 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_scientific_institution_animals: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_scientific_institution_animals: [0]
+
+- name: Case 204, CITES scientific institution certificate, animals, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__cites_scientific_institution_animals: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_scientific_institution_animals: [0]
+
+- name: Case 205, CITES scientific institution certificate, plants, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_scientific_institution_plants: [3]
+  output:
+    # 3 x 195 = 585.
+    firm_fee__animal_and_plant_health_agency__cites_scientific_institution_plants: [585]
+
+- name: Case 206, CITES scientific institution certificate, plants, nothing before 8 Oct 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_scientific_institution_plants: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_scientific_institution_plants: [0]
+
+- name: Case 207, CITES scientific institution certificate, plants, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__cites_scientific_institution_plants: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_scientific_institution_plants: [0]
+
+- name: Case 208, CITES registration, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_registration: [3]
+  output:
+    # 3 x 221 = 663.
+    firm_fee__animal_and_plant_health_agency__cites_registration: [663]
+
+- name: Case 209, CITES registration, nothing before 8 Oct 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_registration: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_registration: [0]
+
+- name: Case 210, CITES registration, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__cites_registration: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_registration: [0]
+
+- name: Case 211, CITES each additional permit or certificate on one application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_additional_document: [3]
+  output:
+    # 3 x 1.5 = 4.5.
+    firm_fee__animal_and_plant_health_agency__cites_additional_document: [4.5]
+
+- name: Case 212, CITES each additional permit or certificate on one application, nothing before 8 Oct 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__animal_and_plant_health_agency__cites_additional_document: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_additional_document: [0]
+
+- name: Case 213, CITES each additional permit or certificate on one application, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__cites_additional_document: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__cites_additional_document: [0]
+
+- name: Case 214, Salmonella national control programme official sample, laying flock, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__salmonella_sample_laying: [3]
+  output:
+    # 3 x 49 = 147.
+    firm_fee__animal_and_plant_health_agency__salmonella_sample_laying: [147]
+
+- name: Case 215, Salmonella national control programme official sample, laying flock, nothing before 1 Jul 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__salmonella_sample_laying: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__salmonella_sample_laying: [0]
+
+- name: Case 216, Salmonella national control programme official sample, laying flock, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__salmonella_sample_laying: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__salmonella_sample_laying: [0]
+
+- name: Case 217, Salmonella national control programme official sample, breeding flock, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__salmonella_sample_breeding: [3]
+  output:
+    # 3 x 83 = 249.
+    firm_fee__animal_and_plant_health_agency__salmonella_sample_breeding: [249]
+
+- name: Case 218, Salmonella national control programme official sample, breeding flock, nothing before 1 Jul 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__salmonella_sample_breeding: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__salmonella_sample_breeding: [0]
+
+- name: Case 219, Salmonella national control programme official sample, breeding flock, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__salmonella_sample_breeding: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__salmonella_sample_breeding: [0]
+
+- name: Case 220, Salmonella national control programme official sample, broiler or turkey fattening flock, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__salmonella_sample_fattening: [3]
+  output:
+    # 3 x 117 = 351.
+    firm_fee__animal_and_plant_health_agency__salmonella_sample_fattening: [351]
+
+- name: Case 221, Salmonella national control programme official sample, broiler or turkey fattening flock, nothing before 1 Jul 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__salmonella_sample_fattening: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__salmonella_sample_fattening: [0]
+
+- name: Case 222, Salmonella national control programme official sample, broiler or turkey fattening flock, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__salmonella_sample_fattening: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__salmonella_sample_fattening: [0]
+
+- name: Case 223, Salmonella control officer time, per quarter hour, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__salmonella_officer_time: [3]
+  output:
+    # 3 x 12 = 36.
+    firm_fee__animal_and_plant_health_agency__salmonella_officer_time: [36]
+
+- name: Case 224, Salmonella control officer time, per quarter hour, nothing before 1 Jul 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__salmonella_officer_time: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__salmonella_officer_time: [0]
+
+- name: Case 225, Salmonella control officer time, per quarter hour, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__salmonella_officer_time: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__salmonella_officer_time: [0]
+
+- name: Case 226, Poultry health scheme annual registration, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__poultry_health_scheme_registration: [3]
+  output:
+    # 3 x 108 = 324.
+    firm_fee__animal_and_plant_health_agency__poultry_health_scheme_registration: [324]
+
+- name: Case 227, Poultry health scheme annual registration, nothing before 1 Jul 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__poultry_health_scheme_registration: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__poultry_health_scheme_registration: [0]
+
+- name: Case 228, Poultry health scheme annual registration, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__poultry_health_scheme_registration: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__poultry_health_scheme_registration: [0]
+
+- name: Case 229, Poultry health scheme first-year approval, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__poultry_health_scheme_first_approval: [3]
+  output:
+    # 3 x 71 = 213.
+    firm_fee__animal_and_plant_health_agency__poultry_health_scheme_first_approval: [213]
+
+- name: Case 230, Poultry health scheme first-year approval, nothing before 1 Jul 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__poultry_health_scheme_first_approval: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__poultry_health_scheme_first_approval: [0]
+
+- name: Case 231, Poultry health scheme first-year approval, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__poultry_health_scheme_first_approval: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__poultry_health_scheme_first_approval: [0]
+
+- name: Case 232, Poultry health scheme veterinary time, per quarter hour, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__poultry_health_scheme_vet_time: [3]
+  output:
+    # 3 x 22 = 66.
+    firm_fee__animal_and_plant_health_agency__poultry_health_scheme_vet_time: [66]
+
+- name: Case 233, Poultry health scheme veterinary time, per quarter hour, nothing before 1 Jul 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__poultry_health_scheme_vet_time: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__poultry_health_scheme_vet_time: [0]
+
+- name: Case 234, Poultry health scheme veterinary time, per quarter hour, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__poultry_health_scheme_vet_time: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__poultry_health_scheme_vet_time: [0]
+
+- name: Case 235, Live animal border control post check, poultry, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__live_animal_bcp_poultry: [3]
+  output:
+    # 3 x 53 = 159.
+    firm_fee__animal_and_plant_health_agency__live_animal_bcp_poultry: [159]
+
+- name: Case 236, Live animal border control post check, poultry, nothing before 1 Jul 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__live_animal_bcp_poultry: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__live_animal_bcp_poultry: [0]
+
+- name: Case 237, Live animal border control post check, poultry, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__live_animal_bcp_poultry: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__live_animal_bcp_poultry: [0]
+
+- name: Case 238, Live animal border control post check, captive birds, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__live_animal_bcp_captive_birds: [3]
+  output:
+    # 3 x 61 = 183.
+    firm_fee__animal_and_plant_health_agency__live_animal_bcp_captive_birds: [183]
+
+- name: Case 239, Live animal border control post check, captive birds, nothing before 1 Jul 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__live_animal_bcp_captive_birds: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__live_animal_bcp_captive_birds: [0]
+
+- name: Case 240, Live animal border control post check, captive birds, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__live_animal_bcp_captive_birds: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__live_animal_bcp_captive_birds: [0]
+
+- name: Case 241, Live animal border control post check, fish, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__live_animal_bcp_fish: [3]
+  output:
+    # 3 x 48 = 144.
+    firm_fee__animal_and_plant_health_agency__live_animal_bcp_fish: [144]
+
+- name: Case 242, Live animal border control post check, fish, nothing before 1 Jul 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__live_animal_bcp_fish: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__live_animal_bcp_fish: [0]
+
+- name: Case 243, Live animal border control post check, fish, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__live_animal_bcp_fish: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__live_animal_bcp_fish: [0]
+
+- name: Case 244, Live animal border control post check, equidae, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__live_animal_bcp_equidae: [3]
+  output:
+    # 3 x 79 = 237.
+    firm_fee__animal_and_plant_health_agency__live_animal_bcp_equidae: [237]
+
+- name: Case 245, Live animal border control post check, equidae, nothing before 1 Jul 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__live_animal_bcp_equidae: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__live_animal_bcp_equidae: [0]
+
+- name: Case 246, Live animal border control post check, equidae, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__live_animal_bcp_equidae: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__live_animal_bcp_equidae: [0]
+
+- name: Case 247, Live animal border control post check, farmed livestock, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__live_animal_bcp_farmed_livestock: [3]
+  output:
+    # 3 x 190 = 570.
+    firm_fee__animal_and_plant_health_agency__live_animal_bcp_farmed_livestock: [570]
+
+- name: Case 248, Live animal border control post check, farmed livestock, nothing before 1 Jul 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__live_animal_bcp_farmed_livestock: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__live_animal_bcp_farmed_livestock: [0]
+
+- name: Case 249, Live animal border control post check, farmed livestock, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__live_animal_bcp_farmed_livestock: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__live_animal_bcp_farmed_livestock: [0]
+
+- name: Case 250, Live animal border control post check, other animals, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__live_animal_bcp_other: [3]
+  output:
+    # 3 x 50 = 150.
+    firm_fee__animal_and_plant_health_agency__live_animal_bcp_other: [150]
+
+- name: Case 251, Live animal border control post check, other animals, nothing before 1 Jul 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__live_animal_bcp_other: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__live_animal_bcp_other: [0]
+
+- name: Case 252, Live animal border control post check, other animals, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__live_animal_bcp_other: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__live_animal_bcp_other: [0]
+
+- name: Case 253, Live animal onward-travel documentary check, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__live_animal_onward_travel_check: [3]
+  output:
+    # 3 x 79 = 237.
+    firm_fee__animal_and_plant_health_agency__live_animal_onward_travel_check: [237]
+
+- name: Case 254, Live animal onward-travel documentary check, nothing before 1 Jul 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__live_animal_onward_travel_check: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__live_animal_onward_travel_check: [0]
+
+- name: Case 255, Live animal onward-travel documentary check, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__live_animal_onward_travel_check: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__live_animal_onward_travel_check: [0]
+
+- name: Case 256, Seed crop entry, licensed inspection, per hectare, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_crop_licensed_inspection: [3]
+  output:
+    # 3 x 8.41 = 25.23.
+    firm_fee__animal_and_plant_health_agency__seed_crop_licensed_inspection: [25.23]
+
+- name: Case 257, Seed crop entry, licensed inspection, per hectare, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_crop_licensed_inspection: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_crop_licensed_inspection: [0]
+
+- name: Case 258, Seed crop entry, licensed inspection, per hectare, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__seed_crop_licensed_inspection: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_crop_licensed_inspection: [0]
+
+- name: Case 259, Seed crop entry, official inspection of cereals, pulses, linseed and herbage, per hectare, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_crop_official_cereals: [3]
+  output:
+    # 3 x 112.08 = 336.24.
+    firm_fee__animal_and_plant_health_agency__seed_crop_official_cereals: [336.24]
+
+- name: Case 260, Seed crop entry, official inspection of cereals, pulses, linseed and herbage, per hectare, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_crop_official_cereals: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_crop_official_cereals: [0]
+
+- name: Case 261, Seed crop entry, official inspection of cereals, pulses, linseed and herbage, per hectare, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__seed_crop_official_cereals: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_crop_official_cereals: [0]
+
+- name: Case 262, Seed crop entry, official inspection of beet, oilseed rape, mustard, fodder rape and kale, per hectare, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_crop_official_beet_oilseed: [3]
+  output:
+    # 3 x 177.47 = 532.41.
+    firm_fee__animal_and_plant_health_agency__seed_crop_official_beet_oilseed: [532.41]
+
+- name: Case 263, Seed crop entry, official inspection of beet, oilseed rape, mustard, fodder rape and kale, per hectare, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_crop_official_beet_oilseed: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_crop_official_beet_oilseed: [0]
+
+- name: Case 264, Seed crop entry, official inspection of beet, oilseed rape, mustard, fodder rape and kale, per hectare, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__seed_crop_official_beet_oilseed: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_crop_official_beet_oilseed: [0]
+
+- name: Case 265, Seed crop entry, official inspection of hybrid rape, per hectare, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_crop_official_hybrid_rape: [3]
+  output:
+    # 3 x 242.87 = 728.61.
+    firm_fee__animal_and_plant_health_agency__seed_crop_official_hybrid_rape: [728.61]
+
+- name: Case 266, Seed crop entry, official inspection of hybrid rape, per hectare, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_crop_official_hybrid_rape: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_crop_official_hybrid_rape: [0]
+
+- name: Case 267, Seed crop entry, official inspection of hybrid rape, per hectare, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__seed_crop_official_hybrid_rape: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_crop_official_hybrid_rape: [0]
+
+- name: Case 268, Seed crop additional official inspection, all species, per hectare, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_crop_additional_inspection: [3]
+  output:
+    # 3 x 65.38 = 196.14.
+    firm_fee__animal_and_plant_health_agency__seed_crop_additional_inspection: [196.14]
+
+- name: Case 269, Seed crop additional official inspection, all species, per hectare, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_crop_additional_inspection: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_crop_additional_inspection: [0]
+
+- name: Case 270, Seed crop additional official inspection, all species, per hectare, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__seed_crop_additional_inspection: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_crop_additional_inspection: [0]
+
+- name: Case 271, Seed crop entry, temporary experiment, PB and B crops inspected by higher licensed inspectors, per hectare, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_crop_temporary_experiment: [3]
+  output:
+    # 3 x 29.89 = 89.67.
+    firm_fee__animal_and_plant_health_agency__seed_crop_temporary_experiment: [89.67]
+
+- name: Case 272, Seed crop entry, temporary experiment, PB and B crops inspected by higher licensed inspectors, per hectare, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_crop_temporary_experiment: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_crop_temporary_experiment: [0]
+
+- name: Case 273, Seed crop entry, temporary experiment, PB and B crops inspected by higher licensed inspectors, per hectare, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__seed_crop_temporary_experiment: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_crop_temporary_experiment: [0]
+
+- name: Case 274, Seed lot fee, final generation (2H, 2L, CH, CL, C2, C3), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_lot_final_generation: [3]
+  output:
+    # 3 x 63.52 = 190.56.
+    firm_fee__animal_and_plant_health_agency__seed_lot_final_generation: [190.56]
+
+- name: Case 275, Seed lot fee, final generation (2H, 2L, CH, CL, C2, C3), nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_lot_final_generation: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_lot_final_generation: [0]
+
+- name: Case 276, Seed lot fee, final generation (2H, 2L, CH, CL, C2, C3), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__seed_lot_final_generation: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_lot_final_generation: [0]
+
+- name: Case 277, Seed lot fee, multiplication (PB, B, 1H, 1L, C1, C2), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_lot_multiplication: [3]
+  output:
+    # 3 x 289.55 = 868.65.
+    firm_fee__animal_and_plant_health_agency__seed_lot_multiplication: [868.65]
+
+- name: Case 278, Seed lot fee, multiplication (PB, B, 1H, 1L, C1, C2), nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__seed_lot_multiplication: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_lot_multiplication: [0]
+
+- name: Case 279, Seed lot fee, multiplication (PB, B, 1H, 1L, C1, C2), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__seed_lot_multiplication: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__seed_lot_multiplication: [0]
+
+- name: Case 280, Approved disinfectant annual fee, per approved purpose, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_annual_fee: [3]
+  output:
+    # 3 x 677 = 2,031.
+    firm_fee__animal_and_plant_health_agency__disinfectant_annual_fee: [2031]
+
+- name: Case 281, Approved disinfectant annual fee, per approved purpose, the amount read in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_annual_fee: [3]
+  output:
+    # 3 x 590 = 1,770.
+    firm_fee__animal_and_plant_health_agency__disinfectant_annual_fee: [1770]
+
+- name: Case 282, Approved disinfectant annual fee, per approved purpose, nothing before 1 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_annual_fee: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__disinfectant_annual_fee: [0]
+
+- name: Case 283, Approved disinfectant annual fee, per approved purpose, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_annual_fee: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__disinfectant_annual_fee: [0]
+
+- name: Case 284, Approved disinfectant testing fee, poultry diseases, one dilution, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_testing_poultry_1: [3]
+  output:
+    # 3 x 4,630 = 13,890.
+    firm_fee__animal_and_plant_health_agency__disinfectant_testing_poultry_1: [13_890]
+
+- name: Case 285, Approved disinfectant testing fee, poultry diseases, one dilution, nothing before 1 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_testing_poultry_1: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__disinfectant_testing_poultry_1: [0]
+
+- name: Case 286, Approved disinfectant testing fee, poultry diseases, one dilution, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_testing_poultry_1: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__disinfectant_testing_poultry_1: [0]
+
+- name: Case 287, Approved disinfectant testing fee, poultry diseases, three dilutions, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_testing_poultry_3: [3]
+  output:
+    # 3 x 5,002 = 15,006.
+    firm_fee__animal_and_plant_health_agency__disinfectant_testing_poultry_3: [15_006]
+
+- name: Case 288, Approved disinfectant testing fee, poultry diseases, three dilutions, nothing before 1 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_testing_poultry_3: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__disinfectant_testing_poultry_3: [0]
+
+- name: Case 289, Approved disinfectant testing fee, poultry diseases, three dilutions, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_testing_poultry_3: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__disinfectant_testing_poultry_3: [0]
+
+- name: Case 290, Approved disinfectant testing fee, tuberculosis, one dilution, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_testing_tb_1: [3]
+  output:
+    # 3 x 2,478 = 7,434.
+    firm_fee__animal_and_plant_health_agency__disinfectant_testing_tb_1: [7434]
+
+- name: Case 291, Approved disinfectant testing fee, tuberculosis, one dilution, nothing before 1 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_testing_tb_1: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__disinfectant_testing_tb_1: [0]
+
+- name: Case 292, Approved disinfectant testing fee, tuberculosis, one dilution, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_testing_tb_1: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__disinfectant_testing_tb_1: [0]
+
+- name: Case 293, Approved disinfectant testing fee, tuberculosis, three dilutions, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_testing_tb_3: [3]
+  output:
+    # 3 x 2,656 = 7,968.
+    firm_fee__animal_and_plant_health_agency__disinfectant_testing_tb_3: [7968]
+
+- name: Case 294, Approved disinfectant testing fee, tuberculosis, three dilutions, nothing before 1 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_testing_tb_3: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__disinfectant_testing_tb_3: [0]
+
+- name: Case 295, Approved disinfectant testing fee, tuberculosis, three dilutions, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_testing_tb_3: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__disinfectant_testing_tb_3: [0]
+
+- name: Case 296, Approved disinfectant testing fee, foot-and-mouth disease, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_testing_fmd: [3]
+  output:
+    # 3 x 4,705 = 14,115.
+    firm_fee__animal_and_plant_health_agency__disinfectant_testing_fmd: [14_115]
+
+- name: Case 297, Approved disinfectant testing fee, foot-and-mouth disease, nothing before 1 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_testing_fmd: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__disinfectant_testing_fmd: [0]
+
+- name: Case 298, Approved disinfectant testing fee, foot-and-mouth disease, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_testing_fmd: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__disinfectant_testing_fmd: [0]
+
+- name: Case 299, Approved disinfectant testing fee, swine vesicular disease, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_testing_svd: [3]
+  output:
+    # 3 x 4,705 = 14,115.
+    firm_fee__animal_and_plant_health_agency__disinfectant_testing_svd: [14_115]
+
+- name: Case 300, Approved disinfectant testing fee, swine vesicular disease, nothing before 1 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_testing_svd: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__disinfectant_testing_svd: [0]
+
+- name: Case 301, Approved disinfectant testing fee, swine vesicular disease, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_testing_svd: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__disinfectant_testing_svd: [0]
+
+- name: Case 302, Approved disinfectant testing fee, other legislative uses, one dilution, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_testing_other_1: [3]
+  output:
+    # 3 x 1,605 = 4,815.
+    firm_fee__animal_and_plant_health_agency__disinfectant_testing_other_1: [4815]
+
+- name: Case 303, Approved disinfectant testing fee, other legislative uses, one dilution, nothing before 1 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_testing_other_1: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__disinfectant_testing_other_1: [0]
+
+- name: Case 304, Approved disinfectant testing fee, other legislative uses, one dilution, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_testing_other_1: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__disinfectant_testing_other_1: [0]
+
+- name: Case 305, Approved disinfectant testing fee, other legislative uses, three dilutions, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_testing_other_3: [3]
+  output:
+    # 3 x 1,711 = 5,133.
+    firm_fee__animal_and_plant_health_agency__disinfectant_testing_other_3: [5133]
+
+- name: Case 306, Approved disinfectant testing fee, other legislative uses, three dilutions, nothing before 1 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_testing_other_3: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__disinfectant_testing_other_3: [0]
+
+- name: Case 307, Approved disinfectant testing fee, other legislative uses, three dilutions, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_testing_other_3: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__disinfectant_testing_other_3: [0]
+
+- name: Case 308, Animal gathering (sale or collection centre) new licence, low risk, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__gathering_new_low_risk: [3]
+  output:
+    # 3 x 433 = 1,299.
+    firm_fee__animal_and_plant_health_agency__gathering_new_low_risk: [1299]
+
+- name: Case 309, Animal gathering (sale or collection centre) new licence, low risk, nothing before 1 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__gathering_new_low_risk: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__gathering_new_low_risk: [0]
+
+- name: Case 310, Animal gathering (sale or collection centre) new licence, low risk, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__gathering_new_low_risk: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__gathering_new_low_risk: [0]
+
+- name: Case 311, Animal gathering (sale or collection centre) new licence, higher risk, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__gathering_new_higher_risk: [3]
+  output:
+    # 3 x 780 = 2,340.
+    firm_fee__animal_and_plant_health_agency__gathering_new_higher_risk: [2340]
+
+- name: Case 312, Animal gathering (sale or collection centre) new licence, higher risk, nothing before 1 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__gathering_new_higher_risk: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__gathering_new_higher_risk: [0]
+
+- name: Case 313, Animal gathering (sale or collection centre) new licence, higher risk, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__gathering_new_higher_risk: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__gathering_new_higher_risk: [0]
+
+- name: Case 314, Animal gathering (sale or collection centre) annual renewal, low risk, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__gathering_renewal_low_risk: [3]
+  output:
+    # 3 x 387 = 1,161.
+    firm_fee__animal_and_plant_health_agency__gathering_renewal_low_risk: [1161]
+
+- name: Case 315, Animal gathering (sale or collection centre) annual renewal, low risk, nothing before 1 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__gathering_renewal_low_risk: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__gathering_renewal_low_risk: [0]
+
+- name: Case 316, Animal gathering (sale or collection centre) annual renewal, low risk, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__gathering_renewal_low_risk: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__gathering_renewal_low_risk: [0]
+
+- name: Case 317, Animal gathering (sale or collection centre) annual renewal, higher risk, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__gathering_renewal_higher_risk: [3]
+  output:
+    # 3 x 550 = 1,650.
+    firm_fee__animal_and_plant_health_agency__gathering_renewal_higher_risk: [1650]
+
+- name: Case 318, Animal gathering (sale or collection centre) annual renewal, higher risk, nothing before 1 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__gathering_renewal_higher_risk: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__gathering_renewal_higher_risk: [0]
+
+- name: Case 319, Animal gathering (sale or collection centre) annual renewal, higher risk, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__gathering_renewal_higher_risk: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__gathering_renewal_higher_risk: [0]
+
+- name: Case 320, Show or exhibition new licence, low risk, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__show_new_low_risk: [3]
+  output:
+    # 3 x 283 = 849.
+    firm_fee__animal_and_plant_health_agency__show_new_low_risk: [849]
+
+- name: Case 321, Show or exhibition new licence, low risk, nothing before 1 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__show_new_low_risk: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__show_new_low_risk: [0]
+
+- name: Case 322, Show or exhibition new licence, low risk, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__show_new_low_risk: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__show_new_low_risk: [0]
+
+- name: Case 323, Show or exhibition new licence, higher risk, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__show_new_higher_risk: [3]
+  output:
+    # 3 x 467 = 1,401.
+    firm_fee__animal_and_plant_health_agency__show_new_higher_risk: [1401]
+
+- name: Case 324, Show or exhibition new licence, higher risk, nothing before 1 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__show_new_higher_risk: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__show_new_higher_risk: [0]
+
+- name: Case 325, Show or exhibition new licence, higher risk, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__show_new_higher_risk: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__show_new_higher_risk: [0]
+
+- name: Case 326, Show or exhibition annual renewal, no visit, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__show_renewal_no_visit: [3]
+  output:
+    # 3 x 201 = 603.
+    firm_fee__animal_and_plant_health_agency__show_renewal_no_visit: [603]
+
+- name: Case 327, Show or exhibition annual renewal, no visit, nothing before 1 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__show_renewal_no_visit: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__show_renewal_no_visit: [0]
+
+- name: Case 328, Show or exhibition annual renewal, no visit, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__show_renewal_no_visit: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__show_renewal_no_visit: [0]
+
+- name: Case 329, Show or exhibition annual renewal, with a visit, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__show_renewal_with_visit: [3]
+  output:
+    # 3 x 329 = 987.
+    firm_fee__animal_and_plant_health_agency__show_renewal_with_visit: [987]
+
+- name: Case 330, Show or exhibition annual renewal, with a visit, nothing before 1 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__show_renewal_with_visit: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__show_renewal_with_visit: [0]
+
+- name: Case 331, Show or exhibition annual renewal, with a visit, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__show_renewal_with_visit: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__show_renewal_with_visit: [0]
+
+- name: Case 332, Animal gathering extra veterinary visit, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__gathering_extra_vet_visit: [3]
+  output:
+    # 3 x 362 = 1,086.
+    firm_fee__animal_and_plant_health_agency__gathering_extra_vet_visit: [1086]
+
+- name: Case 333, Animal gathering extra veterinary visit, nothing before 1 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__gathering_extra_vet_visit: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__gathering_extra_vet_visit: [0]
+
+- name: Case 334, Animal gathering extra veterinary visit, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__gathering_extra_vet_visit: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__gathering_extra_vet_visit: [0]
+
+- name: Case 335, Animal gathering excess inspection or travel time, per quarter hour, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__gathering_excess_time: [3]
+  output:
+    # 3 x 24 = 72.
+    firm_fee__animal_and_plant_health_agency__gathering_excess_time: [72]
+
+- name: Case 336, Animal gathering excess inspection or travel time, per quarter hour, nothing before 1 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__gathering_excess_time: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__gathering_excess_time: [0]
+
+- name: Case 337, Animal gathering excess inspection or travel time, per quarter hour, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__gathering_excess_time: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__gathering_excess_time: [0]
+
+- name: Case 338, Approved disinfectant application administration fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_application_admin: [3]
+  output:
+    # 3 x 1,399 = 4,197.
+    firm_fee__animal_and_plant_health_agency__disinfectant_application_admin: [4197]
+
+- name: Case 339, Approved disinfectant application administration fee, nothing before 1 Dec 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_application_admin: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__disinfectant_application_admin: [0]
+
+- name: Case 340, Approved disinfectant application administration fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__disinfectant_application_admin: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__disinfectant_application_admin: [0]
+
+- name: Case 341, Poultry compartment approval, first day of inspection at the administrative site, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__poultry_compartment_first_day: [3]
+  output:
+    # 3 x 1,400 = 4,200.
+    firm_fee__animal_and_plant_health_agency__poultry_compartment_first_day: [4200]
+
+- name: Case 342, Poultry compartment approval, first day of inspection at the administrative site, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__poultry_compartment_first_day: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__poultry_compartment_first_day: [0]
+
+- name: Case 343, Poultry compartment approval, each additional day at the administrative site, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__poultry_compartment_extra_day: [3]
+  output:
+    # 3 x 1,000 = 3,000.
+    firm_fee__animal_and_plant_health_agency__poultry_compartment_extra_day: [3000]
+
+- name: Case 344, Poultry compartment approval, each additional day at the administrative site, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__poultry_compartment_extra_day: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__poultry_compartment_extra_day: [0]
+
+- name: Case 345, Poultry compartment approval, each production site inspection, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__animal_and_plant_health_agency__poultry_compartment_production_site: [3]
+  output:
+    # 3 x 1,000 = 3,000.
+    firm_fee__animal_and_plant_health_agency__poultry_compartment_production_site: [3000]
+
+- name: Case 346, Poultry compartment approval, each production site inspection, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__animal_and_plant_health_agency__poultry_compartment_production_site: [3]
+  output:
+    firm_fee__animal_and_plant_health_agency__poultry_compartment_production_site: [0]
+
+- name: Case 347, the variable row puts firm_apha_fees_other_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_apha_fees_other_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 348, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_apha_fees_other_paid: [1000]
+  output:
+    firm_fee_body__animal_and_plant_health_agency: [1000]

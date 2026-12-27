@@ -1,0 +1,558 @@
+# Worked cases for the District councils rows of the fee table.
+
+- name: Case 1, Northern Ireland building control fee, other work costing up to £2,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__building_control_up_to_2000: [3]
+  output:
+    # 3 x 60 = 180.
+    firm_fee__district_councils__building_control_up_to_2000: [180]
+
+- name: Case 2, Northern Ireland building control fee, other work costing up to £2,000, nothing before 1 Apr 2022.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__building_control_up_to_2000: [3]
+  output:
+    firm_fee__district_councils__building_control_up_to_2000: [0]
+
+- name: Case 3, Northern Ireland building control fee, other work costing up to £2,000, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils__building_control_up_to_2000: [3]
+  output:
+    firm_fee__district_councils__building_control_up_to_2000: [0]
+
+- name: Case 4, Northern Ireland building control fee, other work costing £2,000 to £5,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__building_control_2000_to_5000: [3]
+  output:
+    # 3 x 150 = 450.
+    firm_fee__district_councils__building_control_2000_to_5000: [450]
+
+- name: Case 5, Northern Ireland building control fee, other work costing £2,000 to £5,000, nothing before 1 Apr 2022.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__building_control_2000_to_5000: [3]
+  output:
+    firm_fee__district_councils__building_control_2000_to_5000: [0]
+
+- name: Case 6, Northern Ireland building control fee, other work costing £2,000 to £5,000, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils__building_control_2000_to_5000: [3]
+  output:
+    firm_fee__district_councils__building_control_2000_to_5000: [0]
+
+- name: Case 7, Northern Ireland indoor entertainment licence, capacity up to 100, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_indoor_up_to_100: [3]
+  output:
+    # 3 x 100 = 300.
+    firm_fee__district_councils__entertainment_indoor_up_to_100: [300]
+
+- name: Case 8, Northern Ireland indoor entertainment licence, capacity up to 100, nothing before 6 Apr 2023.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_indoor_up_to_100: [3]
+  output:
+    firm_fee__district_councils__entertainment_indoor_up_to_100: [0]
+
+- name: Case 9, Northern Ireland indoor entertainment licence, capacity up to 100, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils__entertainment_indoor_up_to_100: [3]
+  output:
+    firm_fee__district_councils__entertainment_indoor_up_to_100: [0]
+
+- name: Case 10, Northern Ireland indoor entertainment licence, capacity 101 to 200, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_indoor_101_to_200: [3]
+  output:
+    # 3 x 150 = 450.
+    firm_fee__district_councils__entertainment_indoor_101_to_200: [450]
+
+- name: Case 11, Northern Ireland indoor entertainment licence, capacity 101 to 200, nothing before 6 Apr 2023.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_indoor_101_to_200: [3]
+  output:
+    firm_fee__district_councils__entertainment_indoor_101_to_200: [0]
+
+- name: Case 12, Northern Ireland indoor entertainment licence, capacity 101 to 200, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils__entertainment_indoor_101_to_200: [3]
+  output:
+    firm_fee__district_councils__entertainment_indoor_101_to_200: [0]
+
+- name: Case 13, Northern Ireland indoor entertainment licence, capacity 201 to 300, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_indoor_201_to_300: [3]
+  output:
+    # 3 x 250 = 750.
+    firm_fee__district_councils__entertainment_indoor_201_to_300: [750]
+
+- name: Case 14, Northern Ireland indoor entertainment licence, capacity 201 to 300, nothing before 6 Apr 2023.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_indoor_201_to_300: [3]
+  output:
+    firm_fee__district_councils__entertainment_indoor_201_to_300: [0]
+
+- name: Case 15, Northern Ireland indoor entertainment licence, capacity 201 to 300, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils__entertainment_indoor_201_to_300: [3]
+  output:
+    firm_fee__district_councils__entertainment_indoor_201_to_300: [0]
+
+- name: Case 16, Northern Ireland indoor entertainment licence, capacity 301 to 500, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_indoor_301_to_500: [3]
+  output:
+    # 3 x 400 = 1,200.
+    firm_fee__district_councils__entertainment_indoor_301_to_500: [1200]
+
+- name: Case 17, Northern Ireland indoor entertainment licence, capacity 301 to 500, nothing before 6 Apr 2023.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_indoor_301_to_500: [3]
+  output:
+    firm_fee__district_councils__entertainment_indoor_301_to_500: [0]
+
+- name: Case 18, Northern Ireland indoor entertainment licence, capacity 301 to 500, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils__entertainment_indoor_301_to_500: [3]
+  output:
+    firm_fee__district_councils__entertainment_indoor_301_to_500: [0]
+
+- name: Case 19, Northern Ireland indoor entertainment licence, capacity 501 to 1,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_indoor_501_to_1000: [3]
+  output:
+    # 3 x 750 = 2,250.
+    firm_fee__district_councils__entertainment_indoor_501_to_1000: [2250]
+
+- name: Case 20, Northern Ireland indoor entertainment licence, capacity 501 to 1,000, nothing before 6 Apr 2023.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_indoor_501_to_1000: [3]
+  output:
+    firm_fee__district_councils__entertainment_indoor_501_to_1000: [0]
+
+- name: Case 21, Northern Ireland indoor entertainment licence, capacity 501 to 1,000, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils__entertainment_indoor_501_to_1000: [3]
+  output:
+    firm_fee__district_councils__entertainment_indoor_501_to_1000: [0]
+
+- name: Case 22, Northern Ireland indoor entertainment licence, capacity over 1,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_indoor_over_1000: [3]
+  output:
+    # 3 x 1,000 = 3,000.
+    firm_fee__district_councils__entertainment_indoor_over_1000: [3000]
+
+- name: Case 23, Northern Ireland indoor entertainment licence, capacity over 1,000, nothing before 6 Apr 2023.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_indoor_over_1000: [3]
+  output:
+    firm_fee__district_councils__entertainment_indoor_over_1000: [0]
+
+- name: Case 24, Northern Ireland indoor entertainment licence, capacity over 1,000, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils__entertainment_indoor_over_1000: [3]
+  output:
+    firm_fee__district_councils__entertainment_indoor_over_1000: [0]
+
+- name: Case 25, Northern Ireland occasional indoor entertainment licence, capacity up to 100, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_occasional_up_to_100: [3]
+  output:
+    # 3 x 50 = 150.
+    firm_fee__district_councils__entertainment_occasional_up_to_100: [150]
+
+- name: Case 26, Northern Ireland occasional indoor entertainment licence, capacity up to 100, nothing before 6 Apr 2023.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_occasional_up_to_100: [3]
+  output:
+    firm_fee__district_councils__entertainment_occasional_up_to_100: [0]
+
+- name: Case 27, Northern Ireland occasional indoor entertainment licence, capacity up to 100, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils__entertainment_occasional_up_to_100: [3]
+  output:
+    firm_fee__district_councils__entertainment_occasional_up_to_100: [0]
+
+- name: Case 28, Northern Ireland occasional indoor entertainment licence, capacity 101 to 200, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_occasional_101_to_200: [3]
+  output:
+    # 3 x 75 = 225.
+    firm_fee__district_councils__entertainment_occasional_101_to_200: [225]
+
+- name: Case 29, Northern Ireland occasional indoor entertainment licence, capacity 101 to 200, nothing before 6 Apr 2023.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_occasional_101_to_200: [3]
+  output:
+    firm_fee__district_councils__entertainment_occasional_101_to_200: [0]
+
+- name: Case 30, Northern Ireland occasional indoor entertainment licence, capacity 101 to 200, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils__entertainment_occasional_101_to_200: [3]
+  output:
+    firm_fee__district_councils__entertainment_occasional_101_to_200: [0]
+
+- name: Case 31, Northern Ireland occasional indoor entertainment licence, capacity 201 to 300, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_occasional_201_to_300: [3]
+  output:
+    # 3 x 125 = 375.
+    firm_fee__district_councils__entertainment_occasional_201_to_300: [375]
+
+- name: Case 32, Northern Ireland occasional indoor entertainment licence, capacity 201 to 300, nothing before 6 Apr 2023.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_occasional_201_to_300: [3]
+  output:
+    firm_fee__district_councils__entertainment_occasional_201_to_300: [0]
+
+- name: Case 33, Northern Ireland occasional indoor entertainment licence, capacity 201 to 300, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils__entertainment_occasional_201_to_300: [3]
+  output:
+    firm_fee__district_councils__entertainment_occasional_201_to_300: [0]
+
+- name: Case 34, Northern Ireland occasional indoor entertainment licence, capacity 301 to 500, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_occasional_301_to_500: [3]
+  output:
+    # 3 x 200 = 600.
+    firm_fee__district_councils__entertainment_occasional_301_to_500: [600]
+
+- name: Case 35, Northern Ireland occasional indoor entertainment licence, capacity 301 to 500, nothing before 6 Apr 2023.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_occasional_301_to_500: [3]
+  output:
+    firm_fee__district_councils__entertainment_occasional_301_to_500: [0]
+
+- name: Case 36, Northern Ireland occasional indoor entertainment licence, capacity 301 to 500, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils__entertainment_occasional_301_to_500: [3]
+  output:
+    firm_fee__district_councils__entertainment_occasional_301_to_500: [0]
+
+- name: Case 37, Northern Ireland occasional indoor entertainment licence, capacity 501 to 1,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_occasional_501_to_1000: [3]
+  output:
+    # 3 x 375 = 1,125.
+    firm_fee__district_councils__entertainment_occasional_501_to_1000: [1125]
+
+- name: Case 38, Northern Ireland occasional indoor entertainment licence, capacity 501 to 1,000, nothing before 6 Apr 2023.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_occasional_501_to_1000: [3]
+  output:
+    firm_fee__district_councils__entertainment_occasional_501_to_1000: [0]
+
+- name: Case 39, Northern Ireland occasional indoor entertainment licence, capacity 501 to 1,000, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils__entertainment_occasional_501_to_1000: [3]
+  output:
+    firm_fee__district_councils__entertainment_occasional_501_to_1000: [0]
+
+- name: Case 40, Northern Ireland occasional indoor entertainment licence, capacity over 1,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_occasional_over_1000: [3]
+  output:
+    # 3 x 500 = 1,500.
+    firm_fee__district_councils__entertainment_occasional_over_1000: [1500]
+
+- name: Case 41, Northern Ireland occasional indoor entertainment licence, capacity over 1,000, nothing before 6 Apr 2023.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_occasional_over_1000: [3]
+  output:
+    firm_fee__district_councils__entertainment_occasional_over_1000: [0]
+
+- name: Case 42, Northern Ireland occasional indoor entertainment licence, capacity over 1,000, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils__entertainment_occasional_over_1000: [3]
+  output:
+    firm_fee__district_councils__entertainment_occasional_over_1000: [0]
+
+- name: Case 43, Northern Ireland outdoor entertainment licence, capacity up to 500, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_outdoor_up_to_500: [3]
+  output:
+    # 3 x 1,000 = 3,000.
+    firm_fee__district_councils__entertainment_outdoor_up_to_500: [3000]
+
+- name: Case 44, Northern Ireland outdoor entertainment licence, capacity up to 500, nothing before 6 Apr 2023.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_outdoor_up_to_500: [3]
+  output:
+    firm_fee__district_councils__entertainment_outdoor_up_to_500: [0]
+
+- name: Case 45, Northern Ireland outdoor entertainment licence, capacity up to 500, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils__entertainment_outdoor_up_to_500: [3]
+  output:
+    firm_fee__district_councils__entertainment_outdoor_up_to_500: [0]
+
+- name: Case 46, Northern Ireland outdoor entertainment licence, capacity over 500, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_outdoor_over_500: [3]
+  output:
+    # 3 x 2,000 = 6,000.
+    firm_fee__district_councils__entertainment_outdoor_over_500: [6000]
+
+- name: Case 47, Northern Ireland outdoor entertainment licence, capacity over 500, nothing before 6 Apr 2023.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_outdoor_over_500: [3]
+  output:
+    firm_fee__district_councils__entertainment_outdoor_over_500: [0]
+
+- name: Case 48, Northern Ireland outdoor entertainment licence, capacity over 500, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils__entertainment_outdoor_over_500: [3]
+  output:
+    firm_fee__district_councils__entertainment_outdoor_over_500: [0]
+
+- name: Case 49, Northern Ireland entertainment licence variation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_variation: [3]
+  output:
+    # 3 x 80 = 240.
+    firm_fee__district_councils__entertainment_variation: [240]
+
+- name: Case 50, Northern Ireland entertainment licence variation, nothing before 6 Apr 2023.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_variation: [3]
+  output:
+    firm_fee__district_councils__entertainment_variation: [0]
+
+- name: Case 51, Northern Ireland entertainment licence variation, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils__entertainment_variation: [3]
+  output:
+    firm_fee__district_councils__entertainment_variation: [0]
+
+- name: Case 52, Northern Ireland entertainment licence, amusement or billiards premises, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_amusement_premises: [3]
+  output:
+    # 3 x 100 = 300.
+    firm_fee__district_councils__entertainment_amusement_premises: [300]
+
+- name: Case 53, Northern Ireland entertainment licence, amusement or billiards premises, nothing before 6 Apr 2023.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_amusement_premises: [3]
+  output:
+    firm_fee__district_councils__entertainment_amusement_premises: [0]
+
+- name: Case 54, Northern Ireland entertainment licence, amusement or billiards premises, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils__entertainment_amusement_premises: [3]
+  output:
+    firm_fee__district_councils__entertainment_amusement_premises: [0]
+
+- name: Case 55, Northern Ireland entertainment licence, indoor circus, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_indoor_circus: [3]
+  output:
+    # 3 x 50 = 150.
+    firm_fee__district_councils__entertainment_indoor_circus: [150]
+
+- name: Case 56, Northern Ireland entertainment licence, indoor circus, nothing before 6 Apr 2023.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils__entertainment_indoor_circus: [3]
+  output:
+    firm_fee__district_councils__entertainment_indoor_circus: [0]
+
+- name: Case 57, Northern Ireland entertainment licence, indoor circus, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils__entertainment_indoor_circus: [3]
+  output:
+    firm_fee__district_councils__entertainment_indoor_circus: [0]
+
+- name: Case 58, the variable rows put firm_ni_building_control_fees_other_paid, firm_taxi_private_hire_licence_fees_paid, firm_ni_hmo_licence_fees_paid, firm_ni_pavement_cafe_licence_fees_paid, firm_ni_street_trading_licence_fees_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_building_control_fees_other_paid: [1000]
+    firm_taxi_private_hire_licence_fees_paid: [2000]
+    firm_ni_hmo_licence_fees_paid: [3000]
+    firm_ni_pavement_cafe_licence_fees_paid: [4000]
+    firm_ni_street_trading_licence_fees_paid: [5000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [15_000]
+
+- name: Case 59, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_building_control_fees_other_paid: [1000]
+    firm_taxi_private_hire_licence_fees_paid: [2000]
+    firm_ni_hmo_licence_fees_paid: [3000]
+    firm_ni_pavement_cafe_licence_fees_paid: [4000]
+    firm_ni_street_trading_licence_fees_paid: [5000]
+  output:
+    firm_fee_body__district_councils: [15_000]

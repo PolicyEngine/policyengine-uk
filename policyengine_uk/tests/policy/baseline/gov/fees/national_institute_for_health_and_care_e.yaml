@@ -1,0 +1,305 @@
+# Worked cases for the National Institute for Health and Care Excellence rows of the fee table.
+
+- name: Case 1, NICE charge, single technology or highly specialised technology appraisal, large company, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__national_institute_for_health_and_care_e__sta_hst_large: [3]
+  output:
+    # 3 x 204,300 = 612,900.
+    firm_fee__national_institute_for_health_and_care_e__sta_hst_large: [612_900]
+
+- name: Case 2, NICE charge, single technology or highly specialised technology appraisal, large company, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__national_institute_for_health_and_care_e__sta_hst_large: [3]
+  output:
+    # 3 x 186,100 = 558,300.
+    firm_fee__national_institute_for_health_and_care_e__sta_hst_large: [558_300]
+
+- name: Case 3, NICE charge, single technology or highly specialised technology appraisal, large company, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__national_institute_for_health_and_care_e__sta_hst_large: [3]
+  output:
+    firm_fee__national_institute_for_health_and_care_e__sta_hst_large: [0]
+
+- name: Case 4, NICE charge, single technology or highly specialised technology appraisal, large company, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__national_institute_for_health_and_care_e__sta_hst_large: [3]
+  output:
+    firm_fee__national_institute_for_health_and_care_e__sta_hst_large: [0]
+
+- name: Case 5, NICE charge, single technology or highly specialised technology appraisal, small company, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__national_institute_for_health_and_care_e__sta_hst_small: [3]
+  output:
+    # 3 x 51,075 = 153,225.
+    firm_fee__national_institute_for_health_and_care_e__sta_hst_small: [153_225]
+
+- name: Case 6, NICE charge, single technology or highly specialised technology appraisal, small company, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__national_institute_for_health_and_care_e__sta_hst_small: [3]
+  output:
+    # 3 x 46,525 = 139,575.
+    firm_fee__national_institute_for_health_and_care_e__sta_hst_small: [139_575]
+
+- name: Case 7, NICE charge, single technology or highly specialised technology appraisal, small company, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__national_institute_for_health_and_care_e__sta_hst_small: [3]
+  output:
+    firm_fee__national_institute_for_health_and_care_e__sta_hst_small: [0]
+
+- name: Case 8, NICE charge, single technology or highly specialised technology appraisal, small company, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__national_institute_for_health_and_care_e__sta_hst_small: [3]
+  output:
+    firm_fee__national_institute_for_health_and_care_e__sta_hst_small: [0]
+
+- name: Case 9, NICE charge, cost comparison or rapid review, large company, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__national_institute_for_health_and_care_e__cost_comparison_large: [3]
+  output:
+    # 3 x 143,000 = 429,000.
+    firm_fee__national_institute_for_health_and_care_e__cost_comparison_large: [429_000]
+
+- name: Case 10, NICE charge, cost comparison or rapid review, large company, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__national_institute_for_health_and_care_e__cost_comparison_large: [3]
+  output:
+    # 3 x 130,300 = 390,900.
+    firm_fee__national_institute_for_health_and_care_e__cost_comparison_large: [390_900]
+
+- name: Case 11, NICE charge, cost comparison or rapid review, large company, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__national_institute_for_health_and_care_e__cost_comparison_large: [3]
+  output:
+    firm_fee__national_institute_for_health_and_care_e__cost_comparison_large: [0]
+
+- name: Case 12, NICE charge, cost comparison or rapid review, large company, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__national_institute_for_health_and_care_e__cost_comparison_large: [3]
+  output:
+    firm_fee__national_institute_for_health_and_care_e__cost_comparison_large: [0]
+
+- name: Case 13, NICE charge, cost comparison or rapid review, small company, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__national_institute_for_health_and_care_e__cost_comparison_small: [3]
+  output:
+    # 3 x 35,750 = 107,250.
+    firm_fee__national_institute_for_health_and_care_e__cost_comparison_small: [107_250]
+
+- name: Case 14, NICE charge, cost comparison or rapid review, small company, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__national_institute_for_health_and_care_e__cost_comparison_small: [3]
+  output:
+    # 3 x 32,575 = 97,725.
+    firm_fee__national_institute_for_health_and_care_e__cost_comparison_small: [97_725]
+
+- name: Case 15, NICE charge, cost comparison or rapid review, small company, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__national_institute_for_health_and_care_e__cost_comparison_small: [3]
+  output:
+    firm_fee__national_institute_for_health_and_care_e__cost_comparison_small: [0]
+
+- name: Case 16, NICE charge, cost comparison or rapid review, small company, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__national_institute_for_health_and_care_e__cost_comparison_small: [3]
+  output:
+    firm_fee__national_institute_for_health_and_care_e__cost_comparison_small: [0]
+
+- name: Case 17, NICE charge, change fee, large company, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__national_institute_for_health_and_care_e__change_fee_large: [3]
+  output:
+    # 3 x 10,215 = 30,645.
+    firm_fee__national_institute_for_health_and_care_e__change_fee_large: [30_645]
+
+- name: Case 18, NICE charge, change fee, large company, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__national_institute_for_health_and_care_e__change_fee_large: [3]
+  output:
+    # 3 x 9,305 = 27,915.
+    firm_fee__national_institute_for_health_and_care_e__change_fee_large: [27_915]
+
+- name: Case 19, NICE charge, change fee, large company, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__national_institute_for_health_and_care_e__change_fee_large: [3]
+  output:
+    firm_fee__national_institute_for_health_and_care_e__change_fee_large: [0]
+
+- name: Case 20, NICE charge, change fee, large company, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__national_institute_for_health_and_care_e__change_fee_large: [3]
+  output:
+    firm_fee__national_institute_for_health_and_care_e__change_fee_large: [0]
+
+- name: Case 21, NICE charge, change fee, small company, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__national_institute_for_health_and_care_e__change_fee_small: [3]
+  output:
+    # 3 x 2,554 = 7,662.
+    firm_fee__national_institute_for_health_and_care_e__change_fee_small: [7662]
+
+- name: Case 22, NICE charge, change fee, small company, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__national_institute_for_health_and_care_e__change_fee_small: [3]
+  output:
+    # 3 x 2,326 = 6,978.
+    firm_fee__national_institute_for_health_and_care_e__change_fee_small: [6978]
+
+- name: Case 23, NICE charge, change fee, small company, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__national_institute_for_health_and_care_e__change_fee_small: [3]
+  output:
+    firm_fee__national_institute_for_health_and_care_e__change_fee_small: [0]
+
+- name: Case 24, NICE charge, change fee, small company, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__national_institute_for_health_and_care_e__change_fee_small: [3]
+  output:
+    firm_fee__national_institute_for_health_and_care_e__change_fee_small: [0]
+
+- name: Case 25, NICE charge, multiple technology appraisal, standard (up to 3 technologies), split between companies, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__national_institute_for_health_and_care_e__mta_standard: [3]
+  output:
+    # 3 x 306,500 = 919,500.
+    firm_fee__national_institute_for_health_and_care_e__mta_standard: [919_500]
+
+- name: Case 26, NICE charge, multiple technology appraisal, standard (up to 3 technologies), split between companies, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__national_institute_for_health_and_care_e__mta_standard: [3]
+  output:
+    # 3 x 279,200 = 837,600.
+    firm_fee__national_institute_for_health_and_care_e__mta_standard: [837_600]
+
+- name: Case 27, NICE charge, multiple technology appraisal, standard (up to 3 technologies), split between companies, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__national_institute_for_health_and_care_e__mta_standard: [3]
+  output:
+    firm_fee__national_institute_for_health_and_care_e__mta_standard: [0]
+
+- name: Case 28, NICE charge, multiple technology appraisal, standard (up to 3 technologies), split between companies, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__national_institute_for_health_and_care_e__mta_standard: [3]
+  output:
+    firm_fee__national_institute_for_health_and_care_e__mta_standard: [0]
+
+- name: Case 29, NICE charge, multiple technology appraisal, complex, split between companies, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__national_institute_for_health_and_care_e__mta_complex: [3]
+  output:
+    # 3 x 408,600 = 1,225,800.
+    firm_fee__national_institute_for_health_and_care_e__mta_complex: [1_225_800]
+
+- name: Case 30, NICE charge, multiple technology appraisal, complex, split between companies, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__national_institute_for_health_and_care_e__mta_complex: [3]
+  output:
+    # 3 x 372,200 = 1,116,600.
+    firm_fee__national_institute_for_health_and_care_e__mta_complex: [1_116_600]
+
+- name: Case 31, NICE charge, multiple technology appraisal, complex, split between companies, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__national_institute_for_health_and_care_e__mta_complex: [3]
+  output:
+    firm_fee__national_institute_for_health_and_care_e__mta_complex: [0]
+
+- name: Case 32, NICE charge, multiple technology appraisal, complex, split between companies, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__national_institute_for_health_and_care_e__mta_complex: [3]
+  output:
+    firm_fee__national_institute_for_health_and_care_e__mta_complex: [0]

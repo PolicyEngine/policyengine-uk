@@ -1,0 +1,13 @@
+description: 'Total FSCS levy payable by firms for 2026/27 (memo: read by no rule). The split by funding class is only in the FSCS Outlook PDF, so the model takes each firm''s levy as an input.'
+values:
+  2026-04-01: 247_000_000
+metadata:
+  unit: currency-GBP
+  period: year
+  label: 'FSCS total levy'
+  reference:
+    - title: 'FSCS, FSCS spring forecast sets levy at £247m for 2026/27 (May 2026)'
+      href: https://protected.fscs.org.uk/media/press/2026/may/fscs-spring-forecast-sets-levy-at-247m-for-202627/
+    - title: 'FSCS, Outlook November 2026: the 2026/27 levy remains unchanged at £247m'
+      href: https://www.fscs.org.uk/industry-resources/other-publications/outlook-november-2026/
+  economy: false

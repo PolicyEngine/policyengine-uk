@@ -1,0 +1,645 @@
+# Worked cases for the Scottish Ministers rows of the fee table.
+
+- name: Case 1, Section 36 consent application, not EIA development, up to 10 MW, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_up_to_10mw: [3]
+  output:
+    # 3 x 7,800 = 23,400.
+    firm_fee__scottish_ministers__s36_up_to_10mw: [23_400]
+
+- name: Case 2, Section 36 consent application, not EIA development, up to 10 MW, nothing before 13 Dec 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_up_to_10mw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_up_to_10mw: [0]
+
+- name: Case 3, Section 36 consent application, not EIA development, up to 10 MW, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_ministers__s36_up_to_10mw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_up_to_10mw: [0]
+
+- name: Case 4, Section 36 consent application, not EIA development, 10 to 50 MW, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_10_to_50mw: [3]
+  output:
+    # 3 x 30,000 = 90,000.
+    firm_fee__scottish_ministers__s36_10_to_50mw: [90_000]
+
+- name: Case 5, Section 36 consent application, not EIA development, 10 to 50 MW, nothing before 13 Dec 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_10_to_50mw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_10_to_50mw: [0]
+
+- name: Case 6, Section 36 consent application, not EIA development, 10 to 50 MW, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_ministers__s36_10_to_50mw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_10_to_50mw: [0]
+
+- name: Case 7, Section 36 consent application, not EIA development, 50 to 100 MW, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_50_to_100mw: [3]
+  output:
+    # 3 x 84,000 = 252,000.
+    firm_fee__scottish_ministers__s36_50_to_100mw: [252_000]
+
+- name: Case 8, Section 36 consent application, not EIA development, 50 to 100 MW, nothing before 13 Dec 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_50_to_100mw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_50_to_100mw: [0]
+
+- name: Case 9, Section 36 consent application, not EIA development, 50 to 100 MW, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_ministers__s36_50_to_100mw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_50_to_100mw: [0]
+
+- name: Case 10, Section 36 consent application, not EIA development, 100 to 300 MW, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_100_to_300mw: [3]
+  output:
+    # 3 x 120,000 = 360,000.
+    firm_fee__scottish_ministers__s36_100_to_300mw: [360_000]
+
+- name: Case 11, Section 36 consent application, not EIA development, 100 to 300 MW, nothing before 13 Dec 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_100_to_300mw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_100_to_300mw: [0]
+
+- name: Case 12, Section 36 consent application, not EIA development, 100 to 300 MW, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_ministers__s36_100_to_300mw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_100_to_300mw: [0]
+
+- name: Case 13, Section 36 consent application, not EIA development, 300 to 500 MW, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_300_to_500mw: [3]
+  output:
+    # 3 x 180,000 = 540,000.
+    firm_fee__scottish_ministers__s36_300_to_500mw: [540_000]
+
+- name: Case 14, Section 36 consent application, not EIA development, 300 to 500 MW, nothing before 13 Dec 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_300_to_500mw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_300_to_500mw: [0]
+
+- name: Case 15, Section 36 consent application, not EIA development, 300 to 500 MW, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_ministers__s36_300_to_500mw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_300_to_500mw: [0]
+
+- name: Case 16, Section 36 consent application, not EIA development, 500 to 750 MW, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_500_to_750mw: [3]
+  output:
+    # 3 x 216,000 = 648,000.
+    firm_fee__scottish_ministers__s36_500_to_750mw: [648_000]
+
+- name: Case 17, Section 36 consent application, not EIA development, 500 to 750 MW, nothing before 13 Dec 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_500_to_750mw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_500_to_750mw: [0]
+
+- name: Case 18, Section 36 consent application, not EIA development, 500 to 750 MW, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_ministers__s36_500_to_750mw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_500_to_750mw: [0]
+
+- name: Case 19, Section 36 consent application, not EIA development, 750 MW to 1 GW, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_750mw_to_1gw: [3]
+  output:
+    # 3 x 264,000 = 792,000.
+    firm_fee__scottish_ministers__s36_750mw_to_1gw: [792_000]
+
+- name: Case 20, Section 36 consent application, not EIA development, 750 MW to 1 GW, nothing before 13 Dec 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_750mw_to_1gw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_750mw_to_1gw: [0]
+
+- name: Case 21, Section 36 consent application, not EIA development, 750 MW to 1 GW, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_ministers__s36_750mw_to_1gw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_750mw_to_1gw: [0]
+
+- name: Case 22, Section 36 consent application, not EIA development, over 1 GW (base), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_over_1gw: [3]
+  output:
+    # 3 x 264,000 = 792,000.
+    firm_fee__scottish_ministers__s36_over_1gw: [792_000]
+
+- name: Case 23, Section 36 consent application, not EIA development, over 1 GW (base), nothing before 13 Dec 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_over_1gw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_over_1gw: [0]
+
+- name: Case 24, Section 36 consent application, not EIA development, over 1 GW (base), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_ministers__s36_over_1gw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_over_1gw: [0]
+
+- name: Case 25, Section 36 consent application, not EIA development, each extra 500 MW over 1 GW, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_each_500mw_over_1gw: [3]
+  output:
+    # 3 x 15,000 = 45,000.
+    firm_fee__scottish_ministers__s36_each_500mw_over_1gw: [45_000]
+
+- name: Case 26, Section 36 consent application, not EIA development, each extra 500 MW over 1 GW, nothing before 13 Dec 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_each_500mw_over_1gw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_each_500mw_over_1gw: [0]
+
+- name: Case 27, Section 36 consent application, not EIA development, each extra 500 MW over 1 GW, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_ministers__s36_each_500mw_over_1gw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_each_500mw_over_1gw: [0]
+
+- name: Case 28, Section 36 consent application, EIA development, up to 10 MW, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_eia_up_to_10mw: [3]
+  output:
+    # 3 x 8,400 = 25,200.
+    firm_fee__scottish_ministers__s36_eia_up_to_10mw: [25_200]
+
+- name: Case 29, Section 36 consent application, EIA development, up to 10 MW, nothing before 13 Dec 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_eia_up_to_10mw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_eia_up_to_10mw: [0]
+
+- name: Case 30, Section 36 consent application, EIA development, up to 10 MW, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_ministers__s36_eia_up_to_10mw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_eia_up_to_10mw: [0]
+
+- name: Case 31, Section 36 consent application, EIA development, 10 to 50 MW, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_eia_10_to_50mw: [3]
+  output:
+    # 3 x 42,000 = 126,000.
+    firm_fee__scottish_ministers__s36_eia_10_to_50mw: [126_000]
+
+- name: Case 32, Section 36 consent application, EIA development, 10 to 50 MW, nothing before 13 Dec 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_eia_10_to_50mw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_eia_10_to_50mw: [0]
+
+- name: Case 33, Section 36 consent application, EIA development, 10 to 50 MW, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_ministers__s36_eia_10_to_50mw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_eia_10_to_50mw: [0]
+
+- name: Case 34, Section 36 consent application, EIA development, 50 to 100 MW, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_eia_50_to_100mw: [3]
+  output:
+    # 3 x 150,000 = 450,000.
+    firm_fee__scottish_ministers__s36_eia_50_to_100mw: [450_000]
+
+- name: Case 35, Section 36 consent application, EIA development, 50 to 100 MW, nothing before 13 Dec 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_eia_50_to_100mw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_eia_50_to_100mw: [0]
+
+- name: Case 36, Section 36 consent application, EIA development, 50 to 100 MW, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_ministers__s36_eia_50_to_100mw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_eia_50_to_100mw: [0]
+
+- name: Case 37, Section 36 consent application, EIA development, 100 to 300 MW, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_eia_100_to_300mw: [3]
+  output:
+    # 3 x 216,000 = 648,000.
+    firm_fee__scottish_ministers__s36_eia_100_to_300mw: [648_000]
+
+- name: Case 38, Section 36 consent application, EIA development, 100 to 300 MW, nothing before 13 Dec 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_eia_100_to_300mw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_eia_100_to_300mw: [0]
+
+- name: Case 39, Section 36 consent application, EIA development, 100 to 300 MW, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_ministers__s36_eia_100_to_300mw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_eia_100_to_300mw: [0]
+
+- name: Case 40, Section 36 consent application, EIA development, 300 to 500 MW, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_eia_300_to_500mw: [3]
+  output:
+    # 3 x 336,000 = 1,008,000.
+    firm_fee__scottish_ministers__s36_eia_300_to_500mw: [1_008_000]
+
+- name: Case 41, Section 36 consent application, EIA development, 300 to 500 MW, nothing before 13 Dec 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_eia_300_to_500mw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_eia_300_to_500mw: [0]
+
+- name: Case 42, Section 36 consent application, EIA development, 300 to 500 MW, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_ministers__s36_eia_300_to_500mw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_eia_300_to_500mw: [0]
+
+- name: Case 43, Section 36 consent application, EIA development, 500 to 750 MW, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_eia_500_to_750mw: [3]
+  output:
+    # 3 x 437,000 = 1,311,000.
+    firm_fee__scottish_ministers__s36_eia_500_to_750mw: [1_311_000]
+
+- name: Case 44, Section 36 consent application, EIA development, 500 to 750 MW, nothing before 13 Dec 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_eia_500_to_750mw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_eia_500_to_750mw: [0]
+
+- name: Case 45, Section 36 consent application, EIA development, 500 to 750 MW, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_ministers__s36_eia_500_to_750mw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_eia_500_to_750mw: [0]
+
+- name: Case 46, Section 36 consent application, EIA development, 750 MW to 1 GW, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_eia_750mw_to_1gw: [3]
+  output:
+    # 3 x 548,000 = 1,644,000.
+    firm_fee__scottish_ministers__s36_eia_750mw_to_1gw: [1_644_000]
+
+- name: Case 47, Section 36 consent application, EIA development, 750 MW to 1 GW, nothing before 13 Dec 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_eia_750mw_to_1gw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_eia_750mw_to_1gw: [0]
+
+- name: Case 48, Section 36 consent application, EIA development, 750 MW to 1 GW, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_ministers__s36_eia_750mw_to_1gw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_eia_750mw_to_1gw: [0]
+
+- name: Case 49, Section 36 consent application, EIA development, over 1 GW (base), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_eia_over_1gw: [3]
+  output:
+    # 3 x 548,000 = 1,644,000.
+    firm_fee__scottish_ministers__s36_eia_over_1gw: [1_644_000]
+
+- name: Case 50, Section 36 consent application, EIA development, over 1 GW (base), nothing before 13 Dec 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_eia_over_1gw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_eia_over_1gw: [0]
+
+- name: Case 51, Section 36 consent application, EIA development, over 1 GW (base), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_ministers__s36_eia_over_1gw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_eia_over_1gw: [0]
+
+- name: Case 52, Section 36 consent application, EIA development, each extra 500 MW over 1 GW, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_eia_each_500mw_over_1gw: [3]
+  output:
+    # 3 x 30,000 = 90,000.
+    firm_fee__scottish_ministers__s36_eia_each_500mw_over_1gw: [90_000]
+
+- name: Case 53, Section 36 consent application, EIA development, each extra 500 MW over 1 GW, nothing before 13 Dec 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s36_eia_each_500mw_over_1gw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_eia_each_500mw_over_1gw: [0]
+
+- name: Case 54, Section 36 consent application, EIA development, each extra 500 MW over 1 GW, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_ministers__s36_eia_each_500mw_over_1gw: [3]
+  output:
+    firm_fee__scottish_ministers__s36_eia_each_500mw_over_1gw: [0]
+
+- name: Case 55, Section 37 overhead line consent, not EIA, up to 500 m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s37_up_to_500m: [3]
+  output:
+    # 3 x 430 = 1,290.
+    firm_fee__scottish_ministers__s37_up_to_500m: [1290]
+
+- name: Case 56, Section 37 overhead line consent, not EIA, up to 500 m, nothing before 13 Dec 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s37_up_to_500m: [3]
+  output:
+    firm_fee__scottish_ministers__s37_up_to_500m: [0]
+
+- name: Case 57, Section 37 overhead line consent, not EIA, up to 500 m, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_ministers__s37_up_to_500m: [3]
+  output:
+    firm_fee__scottish_ministers__s37_up_to_500m: [0]
+
+- name: Case 58, Section 37 overhead line consent, not EIA, per km (lines over 500 m), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s37_per_km: [3]
+  output:
+    # 3 x 720 = 2,160.
+    firm_fee__scottish_ministers__s37_per_km: [2160]
+
+- name: Case 59, Section 37 overhead line consent, not EIA, per km (lines over 500 m), nothing before 13 Dec 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s37_per_km: [3]
+  output:
+    firm_fee__scottish_ministers__s37_per_km: [0]
+
+- name: Case 60, Section 37 overhead line consent, not EIA, per km (lines over 500 m), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_ministers__s37_per_km: [3]
+  output:
+    firm_fee__scottish_ministers__s37_per_km: [0]
+
+- name: Case 61, Section 37 overhead line consent, not EIA, over 15 km (base), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s37_over_15km: [3]
+  output:
+    # 3 x 10,800 = 32,400.
+    firm_fee__scottish_ministers__s37_over_15km: [32_400]
+
+- name: Case 62, Section 37 overhead line consent, not EIA, over 15 km (base), nothing before 13 Dec 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s37_over_15km: [3]
+  output:
+    firm_fee__scottish_ministers__s37_over_15km: [0]
+
+- name: Case 63, Section 37 overhead line consent, not EIA, over 15 km (base), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_ministers__s37_over_15km: [3]
+  output:
+    firm_fee__scottish_ministers__s37_over_15km: [0]
+
+- name: Case 64, Section 37 overhead line consent, EIA, up to 1 km, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s37_eia_up_to_1km: [3]
+  output:
+    # 3 x 1,800 = 5,400.
+    firm_fee__scottish_ministers__s37_eia_up_to_1km: [5400]
+
+- name: Case 65, Section 37 overhead line consent, EIA, up to 1 km, nothing before 13 Dec 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s37_eia_up_to_1km: [3]
+  output:
+    firm_fee__scottish_ministers__s37_eia_up_to_1km: [0]
+
+- name: Case 66, Section 37 overhead line consent, EIA, up to 1 km, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_ministers__s37_eia_up_to_1km: [3]
+  output:
+    firm_fee__scottish_ministers__s37_eia_up_to_1km: [0]
+
+- name: Case 67, Section 37 overhead line consent, EIA, per km (lines over 1 km), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s37_eia_per_km: [3]
+  output:
+    # 3 x 1,800 = 5,400.
+    firm_fee__scottish_ministers__s37_eia_per_km: [5400]
+
+- name: Case 68, Section 37 overhead line consent, EIA, per km (lines over 1 km), nothing before 13 Dec 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__s37_eia_per_km: [3]
+  output:
+    firm_fee__scottish_ministers__s37_eia_per_km: [0]
+
+- name: Case 69, Section 37 overhead line consent, EIA, per km (lines over 1 km), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_ministers__s37_eia_per_km: [3]
+  output:
+    firm_fee__scottish_ministers__s37_eia_per_km: [0]

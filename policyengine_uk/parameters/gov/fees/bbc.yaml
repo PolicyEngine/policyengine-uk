@@ -1,0 +1,157 @@
+description: "The television licence fee on business premises."
+metadata:
+  label: "BBC"
+# 2026-27 licence fee, carried forward, not a forecast.
+tv_licence_colour:
+  description: "TV licence, colour, per business premises: £180.00. From 1 April 2026 (SI 2026/104). A CPI rise in April 2027 is announced but its amount is not set, so carried forward, not a forecast."
+  metadata:
+    label: "TV licence, colour, per business premises"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "BBC"
+      nations: UK
+      units:
+        input:
+          label: "Business premises, vehicles, vessels or caravans where live TV or iPlayer is watched (colour), counting a hotel or mobile-unit licence covering up to 15 units as one"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "TV licence, colour, per business premises in force"
+      reference:
+        - title: "The Communications (Television Licensing) Regulations 2004 (SI 2004/692), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2004/692/schedule/1
+        - title: "SI 2004/692, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2004/692/schedule/5
+        - title: "GOV.UK, cost of TV licence fee set for 2026/27"
+          href: https://www.gov.uk/government/news/cost-of-tv-licence-fee-set-for-202627
+  amount:
+    description: "TV licence, colour, per business premises."
+    values:
+      2026-04-01:
+        value: 180
+        metadata:
+          reference:
+            - title: "The Communications (Television Licensing) Regulations 2004 (SI 2004/692), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2004/692/schedule/1
+            - title: "SI 2004/692, Schedule 5"
+              href: https://www.legislation.gov.uk/uksi/2004/692/schedule/5
+            - title: "GOV.UK, cost of TV licence fee set for 2026/27"
+              href: https://www.gov.uk/government/news/cost-of-tv-licence-fee-set-for-202627
+    metadata:
+      unit: currency-GBP
+      label: "TV licence, colour, per business premises"
+      reference:
+        - title: "The Communications (Television Licensing) Regulations 2004 (SI 2004/692), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2004/692/schedule/1
+        - title: "SI 2004/692, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2004/692/schedule/5
+        - title: "GOV.UK, cost of TV licence fee set for 2026/27"
+          href: https://www.gov.uk/government/news/cost-of-tv-licence-fee-set-for-202627
+tv_licence_black_and_white:
+  description: "TV licence, black and white, per business premises: £60.50. From 1 April 2026 (SI 2026/104). A CPI rise in April 2027 is announced but its amount is not set, so carried forward, not a forecast."
+  metadata:
+    label: "TV licence, black and white, per business premises"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "BBC"
+      nations: UK
+      units:
+        input:
+          label: "Business premises with black and white TV only"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "TV licence, black and white, per business premises in force"
+      reference:
+        - title: "The Communications (Television Licensing) Regulations 2004 (SI 2004/692), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2004/692/schedule/1
+        - title: "SI 2004/692, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2004/692/schedule/5
+        - title: "GOV.UK, cost of TV licence fee set for 2026/27"
+          href: https://www.gov.uk/government/news/cost-of-tv-licence-fee-set-for-202627
+  amount:
+    description: "TV licence, black and white, per business premises."
+    values:
+      2026-04-01:
+        value: 60.5
+        metadata:
+          reference:
+            - title: "The Communications (Television Licensing) Regulations 2004 (SI 2004/692), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2004/692/schedule/1
+            - title: "SI 2004/692, Schedule 5"
+              href: https://www.legislation.gov.uk/uksi/2004/692/schedule/5
+            - title: "GOV.UK, cost of TV licence fee set for 2026/27"
+              href: https://www.gov.uk/government/news/cost-of-tv-licence-fee-set-for-202627
+    metadata:
+      unit: currency-GBP
+      label: "TV licence, black and white, per business premises"
+      reference:
+        - title: "The Communications (Television Licensing) Regulations 2004 (SI 2004/692), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2004/692/schedule/1
+        - title: "SI 2004/692, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2004/692/schedule/5
+        - title: "GOV.UK, cost of TV licence fee set for 2026/27"
+          href: https://www.gov.uk/government/news/cost-of-tv-licence-fee-set-for-202627
+tv_licence_hotel_extra_units:
+  description: "TV licence, hotels and mobile units, each further 5 units: £180.00. From 1 April 2026 (SI 2026/104). A CPI rise in April 2027 is announced but its amount is not set, so carried forward, not a forecast."
+  metadata:
+    label: "TV licence, hotels and mobile units, each further 5 units"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "BBC"
+      nations: UK
+      units:
+        input:
+          label: "Blocks of 5 units (or part) with TV above the first 15 in a hotel, hospitality area or mobile-unit licence"
+          unit: block
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "TV licence, hotels and mobile units, each further 5 units in force"
+      reference:
+        - title: "The Communications (Television Licensing) Regulations 2004 (SI 2004/692), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2004/692/schedule/1
+        - title: "SI 2004/692, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2004/692/schedule/5
+        - title: "GOV.UK, cost of TV licence fee set for 2026/27"
+          href: https://www.gov.uk/government/news/cost-of-tv-licence-fee-set-for-202627
+  amount:
+    description: "TV licence, hotels and mobile units, each further 5 units."
+    values:
+      2026-04-01:
+        value: 180
+        metadata:
+          reference:
+            - title: "The Communications (Television Licensing) Regulations 2004 (SI 2004/692), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2004/692/schedule/1
+            - title: "SI 2004/692, Schedule 5"
+              href: https://www.legislation.gov.uk/uksi/2004/692/schedule/5
+            - title: "GOV.UK, cost of TV licence fee set for 2026/27"
+              href: https://www.gov.uk/government/news/cost-of-tv-licence-fee-set-for-202627
+    metadata:
+      unit: currency-GBP
+      label: "TV licence, hotels and mobile units, each further 5 units"
+      reference:
+        - title: "The Communications (Television Licensing) Regulations 2004 (SI 2004/692), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2004/692/schedule/1
+        - title: "SI 2004/692, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2004/692/schedule/5
+        - title: "GOV.UK, cost of TV licence fee set for 2026/27"
+          href: https://www.gov.uk/government/news/cost-of-tv-licence-fee-set-for-202627

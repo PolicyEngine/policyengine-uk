@@ -1,0 +1,57 @@
+# Worked cases for the Drinking Water Inspectorate rows of the fee table.
+
+- name: Case 1, DWI fee per group of 100 water sample results, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__drinking_water_inspectorate__sample_results: [3]
+  output:
+    # 3 x 55 = 165.
+    firm_fee__drinking_water_inspectorate__sample_results: [165]
+
+- name: Case 2, DWI fee per group of 100 water sample results, nothing before 1 Apr 2016.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__drinking_water_inspectorate__sample_results: [3]
+  output:
+    firm_fee__drinking_water_inspectorate__sample_results: [0]
+
+- name: Case 3, DWI fee per group of 100 water sample results, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__drinking_water_inspectorate__sample_results: [3]
+  output:
+    firm_fee__drinking_water_inspectorate__sample_results: [0]
+
+- name: Case 4, DWI fee per complete inspector hour, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__drinking_water_inspectorate__inspector_hour: [3]
+  output:
+    # 3 x 65 = 195.
+    firm_fee__drinking_water_inspectorate__inspector_hour: [195]
+
+- name: Case 5, DWI fee per complete inspector hour, nothing before 1 Apr 2016.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__drinking_water_inspectorate__inspector_hour: [3]
+  output:
+    firm_fee__drinking_water_inspectorate__inspector_hour: [0]
+
+- name: Case 6, DWI fee per complete inspector hour, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__drinking_water_inspectorate__inspector_hour: [3]
+  output:
+    firm_fee__drinking_water_inspectorate__inspector_hour: [0]

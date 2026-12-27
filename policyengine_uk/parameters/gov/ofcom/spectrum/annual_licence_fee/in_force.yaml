@@ -1,0 +1,16 @@
+description: Whether the mobile spectrum annual licence fees are modelled for the year.
+# Each fee is paid on 31 October; model year Y holds the payment of 31
+# October Y (firm rules are read at 30 April, so values are dated 1 April of
+# the year of payment). The first payment under SI 2025/967 is 31 October
+# 2025. Earlier payments under SI 2018/1368 (900 and 1800 MHz) and SI
+# 2021/1412 (2100 MHz) are not encoded, so earlier years give 0.
+values:
+  2015-01-01: false
+  2025-04-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Mobile spectrum annual licence fees in force
+  reference:
+    - title: SI 2025/967 regs 3 and 4 (first payment 31 October 2025)
+      href: https://www.legislation.gov.uk/uksi/2025/967/made

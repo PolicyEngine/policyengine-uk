@@ -74,3 +74,122 @@
   output:
     # The confirmation statement replaced the annual return on 30 June 2016.
     firm_fee__companies_house__confirmation_statement: [0]
+
+- name: Case 8, Register of Overseas Entities registration, online, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__companies_house__roe_registration: [3]
+  output:
+    # 3 x 250 = 750.
+    firm_fee__companies_house__roe_registration: [750]
+
+- name: Case 9, Register of Overseas Entities registration, online, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__companies_house__roe_registration: [3]
+  output:
+    firm_fee__companies_house__roe_registration: [0]
+
+- name: Case 10, Register of Overseas Entities registration, paper, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__companies_house__roe_registration_paper: [3]
+  output:
+    # 3 x 528 = 1,584.
+    firm_fee__companies_house__roe_registration_paper: [1584]
+
+- name: Case 11, Register of Overseas Entities registration, paper, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__companies_house__roe_registration_paper: [3]
+  output:
+    firm_fee__companies_house__roe_registration_paper: [0]
+
+- name: Case 12, Register of Overseas Entities annual update statement, online, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__companies_house__roe_update: [3]
+  output:
+    # 3 x 134 = 402.
+    firm_fee__companies_house__roe_update: [402]
+
+- name: Case 13, Register of Overseas Entities annual update statement, online, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__companies_house__roe_update: [3]
+  output:
+    firm_fee__companies_house__roe_update: [0]
+
+- name: Case 14, Register of Overseas Entities annual update statement, paper, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__companies_house__roe_update_paper: [3]
+  output:
+    # 3 x 268 = 804.
+    firm_fee__companies_house__roe_update_paper: [804]
+
+- name: Case 15, Register of Overseas Entities annual update statement, paper, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__companies_house__roe_update_paper: [3]
+  output:
+    firm_fee__companies_house__roe_update_paper: [0]
+
+- name: Case 16, Register of Overseas Entities removal, online, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__companies_house__roe_removal: [3]
+  output:
+    # 3 x 301 = 903.
+    firm_fee__companies_house__roe_removal: [903]
+
+- name: Case 17, Register of Overseas Entities removal, online, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__companies_house__roe_removal: [3]
+  output:
+    firm_fee__companies_house__roe_removal: [0]
+
+- name: Case 18, Register of Overseas Entities removal, paper, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__companies_house__roe_removal_paper: [3]
+  output:
+    # 3 x 602 = 1,806.
+    firm_fee__companies_house__roe_removal_paper: [1806]
+
+- name: Case 19, Register of Overseas Entities removal, paper, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__companies_house__roe_removal_paper: [3]
+  output:
+    firm_fee__companies_house__roe_removal_paper: [0]
+
+- name: Case 20, Register of Overseas Entities trust information application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__companies_house__roe_trust_information: [3]
+  output:
+    # 3 x 55 = 165.
+    firm_fee__companies_house__roe_trust_information: [165]
+
+- name: Case 21, Register of Overseas Entities trust information application, nothing before 1 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__companies_house__roe_trust_information: [3]
+  output:
+    firm_fee__companies_house__roe_trust_information: [0]

@@ -1,0 +1,52 @@
+# Worked cases for the Chartered Trading Standards Institute rows of the fee table.
+
+- name: Case 1, ADR provider accreditation application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__chartered_trading_standards_institute__adr_accreditation_application: [3]
+  output:
+    # 3 x 6,151 = 18,453.
+    firm_fee__chartered_trading_standards_institute__adr_accreditation_application: [18_453]
+
+- name: Case 2, ADR provider accreditation application, nothing before 6 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__chartered_trading_standards_institute__adr_accreditation_application: [3]
+  output:
+    firm_fee__chartered_trading_standards_institute__adr_accreditation_application: [0]
+
+- name: Case 3, ADR provider application to vary accreditation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__chartered_trading_standards_institute__adr_variation_application: [3]
+  output:
+    # 3 x 950 = 2,850.
+    firm_fee__chartered_trading_standards_institute__adr_variation_application: [2850]
+
+- name: Case 4, ADR provider application to vary accreditation, nothing before 6 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__chartered_trading_standards_institute__adr_variation_application: [3]
+  output:
+    firm_fee__chartered_trading_standards_institute__adr_variation_application: [0]
+
+- name: Case 5, ADR provider periodic fee, per six months, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__chartered_trading_standards_institute__adr_periodic_fee: [3]
+  output:
+    # 3 x 1,318 = 3,954.
+    firm_fee__chartered_trading_standards_institute__adr_periodic_fee: [3954]
+
+- name: Case 6, ADR provider periodic fee, per six months, nothing before 6 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__chartered_trading_standards_institute__adr_periodic_fee: [3]
+  output:
+    firm_fee__chartered_trading_standards_institute__adr_periodic_fee: [0]

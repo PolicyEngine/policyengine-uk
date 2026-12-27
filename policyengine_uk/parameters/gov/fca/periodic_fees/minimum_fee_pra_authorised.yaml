@@ -1,0 +1,10 @@
+description: 'FCA A.0 minimum fee payable by a PRA-authorised person, other than a credit union or a small non-directive friendly society (FEES 4 Annex 2A Part 2(b)).'
+values:
+  2026-04-01: 1100
+metadata:
+  unit: currency-GBP
+  period: year
+  label: 'FCA minimum fee, PRA-authorised persons'
+  reference:
+    - title: 'FCA Handbook FEES 4 Annex 2A, FCA fee rates for the period from 1 April 2026 to 31 March 2027'
+      href: https://handbook.fca.org.uk/handbook/fees4/fees4s20

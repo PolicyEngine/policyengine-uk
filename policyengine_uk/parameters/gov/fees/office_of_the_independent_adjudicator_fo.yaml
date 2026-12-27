@@ -1,0 +1,466 @@
+description: "Subscriptions higher education providers pay to the Office of the Independent Adjudicator."
+metadata:
+  label: "Office of the Independent Adjudicator for Higher Education"
+# 2026 and 2027 calendar-year rates; later years carried forward, not a forecast.
+core_subscription:
+  description: "The OIA core subscription by student band, from £572 (AA) to £143,409 (I) in 2026 and £586 to £146,994 in 2027, set by the OIA Board as the designated operator. Calendar-year subscriptions: 2026 rates from 1 January 2026 and 2027 rates from 1 January 2027; later years carried forward, not a forecast."
+  metadata:
+    label: "OIA core subscription"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Office of the Independent Adjudicator for Higher Education"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Higher education providers that are OIA members (1 if so; HE in FE members pay 30% less, enter 0.7)"
+          unit: member
+      tiers:
+        measures:
+          students: firm_oia_student_numbers
+        combine: lowest
+        upper_inclusive: true
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-01-01: true
+    metadata:
+      unit: bool
+      label: "OIA core subscription in force"
+      reference:
+        - title: "OIA, our subscriptions"
+          href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+        - title: "OIA, subscriptions 2026"
+          href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+  tier:
+    students:
+      description: "The OIA subscription band by student numbers: AA up to 200; A 201 to 500; B 501 to 1,500; C 1,501 to 6,000; D 6,001 to 12,000; E 12,001 to 20,000; F 20,001 to 30,000; G 30,001 to 50,000; H 50,001 to 100,000; I over 100,000."
+      metadata:
+        type: single_amount
+        threshold_unit: person
+        amount_unit: /1
+        label: "OIA core subscription tier by students"
+        reference:
+          - title: "OIA, our subscriptions"
+            href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+          - title: "OIA, subscriptions 2026"
+            href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+      brackets:
+        - threshold:
+            2026-01-01: -.inf
+          amount:
+            2026-01-01: 1
+        - threshold:
+            2026-01-01: 200
+          amount:
+            2026-01-01: 2
+        - threshold:
+            2026-01-01: 500
+          amount:
+            2026-01-01: 3
+        - threshold:
+            2026-01-01: 1500
+          amount:
+            2026-01-01: 4
+        - threshold:
+            2026-01-01: 6000
+          amount:
+            2026-01-01: 5
+        - threshold:
+            2026-01-01: 12_000
+          amount:
+            2026-01-01: 6
+        - threshold:
+            2026-01-01: 20_000
+          amount:
+            2026-01-01: 7
+        - threshold:
+            2026-01-01: 30_000
+          amount:
+            2026-01-01: 8
+        - threshold:
+            2026-01-01: 50_000
+          amount:
+            2026-01-01: 9
+        - threshold:
+            2026-01-01: 100_000
+          amount:
+            2026-01-01: 10
+  amount:
+    tier_1:
+      description: "Band AA up to 200."
+      values:
+        2026-01-01:
+          value: 572
+          metadata:
+            reference:
+              - title: "OIA, our subscriptions"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+              - title: "OIA, subscriptions 2026"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+        2027-01-01:
+          value: 586
+          metadata:
+            reference:
+              - title: "OIA, our subscriptions"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+              - title: "OIA, subscriptions 2026"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+      metadata:
+        unit: currency-GBP
+        label: "OIA core subscription, tier 1"
+        reference:
+          - title: "OIA, our subscriptions"
+            href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+          - title: "OIA, subscriptions 2026"
+            href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+    tier_2:
+      description: "Band A 201 to 500."
+      values:
+        2026-01-01:
+          value: 1180
+          metadata:
+            reference:
+              - title: "OIA, our subscriptions"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+              - title: "OIA, subscriptions 2026"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+        2027-01-01:
+          value: 1210
+          metadata:
+            reference:
+              - title: "OIA, our subscriptions"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+              - title: "OIA, subscriptions 2026"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+      metadata:
+        unit: currency-GBP
+        label: "OIA core subscription, tier 2"
+        reference:
+          - title: "OIA, our subscriptions"
+            href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+          - title: "OIA, subscriptions 2026"
+            href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+    tier_3:
+      description: "Band B 501 to 1,500."
+      values:
+        2026-01-01:
+          value: 2382
+          metadata:
+            reference:
+              - title: "OIA, our subscriptions"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+              - title: "OIA, subscriptions 2026"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+        2027-01-01:
+          value: 2442
+          metadata:
+            reference:
+              - title: "OIA, our subscriptions"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+              - title: "OIA, subscriptions 2026"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+      metadata:
+        unit: currency-GBP
+        label: "OIA core subscription, tier 3"
+        reference:
+          - title: "OIA, our subscriptions"
+            href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+          - title: "OIA, subscriptions 2026"
+            href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+    tier_4:
+      description: "Band C 1,501 to 6,000."
+      values:
+        2026-01-01:
+          value: 12_804
+          metadata:
+            reference:
+              - title: "OIA, our subscriptions"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+              - title: "OIA, subscriptions 2026"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+        2027-01-01:
+          value: 13_124
+          metadata:
+            reference:
+              - title: "OIA, our subscriptions"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+              - title: "OIA, subscriptions 2026"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+      metadata:
+        unit: currency-GBP
+        label: "OIA core subscription, tier 4"
+        reference:
+          - title: "OIA, our subscriptions"
+            href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+          - title: "OIA, subscriptions 2026"
+            href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+    tier_5:
+      description: "Band D 6,001 to 12,000."
+      values:
+        2026-01-01:
+          value: 25_404
+          metadata:
+            reference:
+              - title: "OIA, our subscriptions"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+              - title: "OIA, subscriptions 2026"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+        2027-01-01:
+          value: 26_039
+          metadata:
+            reference:
+              - title: "OIA, our subscriptions"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+              - title: "OIA, subscriptions 2026"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+      metadata:
+        unit: currency-GBP
+        label: "OIA core subscription, tier 5"
+        reference:
+          - title: "OIA, our subscriptions"
+            href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+          - title: "OIA, subscriptions 2026"
+            href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+    tier_6:
+      description: "Band E 12,001 to 20,000."
+      values:
+        2026-01-01:
+          value: 42_225
+          metadata:
+            reference:
+              - title: "OIA, our subscriptions"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+              - title: "OIA, subscriptions 2026"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+        2027-01-01:
+          value: 43_281
+          metadata:
+            reference:
+              - title: "OIA, our subscriptions"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+              - title: "OIA, subscriptions 2026"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+      metadata:
+        unit: currency-GBP
+        label: "OIA core subscription, tier 6"
+        reference:
+          - title: "OIA, our subscriptions"
+            href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+          - title: "OIA, subscriptions 2026"
+            href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+    tier_7:
+      description: "Band F 20,001 to 30,000."
+      values:
+        2026-01-01:
+          value: 63_827
+          metadata:
+            reference:
+              - title: "OIA, our subscriptions"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+              - title: "OIA, subscriptions 2026"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+        2027-01-01:
+          value: 65_423
+          metadata:
+            reference:
+              - title: "OIA, our subscriptions"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+              - title: "OIA, subscriptions 2026"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+      metadata:
+        unit: currency-GBP
+        label: "OIA core subscription, tier 7"
+        reference:
+          - title: "OIA, our subscriptions"
+            href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+          - title: "OIA, subscriptions 2026"
+            href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+    tier_8:
+      description: "Band G 30,001 to 50,000."
+      values:
+        2026-01-01:
+          value: 75_850
+          metadata:
+            reference:
+              - title: "OIA, our subscriptions"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+              - title: "OIA, subscriptions 2026"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+        2027-01-01:
+          value: 77_746
+          metadata:
+            reference:
+              - title: "OIA, our subscriptions"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+              - title: "OIA, subscriptions 2026"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+      metadata:
+        unit: currency-GBP
+        label: "OIA core subscription, tier 8"
+        reference:
+          - title: "OIA, our subscriptions"
+            href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+          - title: "OIA, subscriptions 2026"
+            href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+    tier_9:
+      description: "Band H 50,001 to 100,000."
+      values:
+        2026-01-01:
+          value: 93_339
+          metadata:
+            reference:
+              - title: "OIA, our subscriptions"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+              - title: "OIA, subscriptions 2026"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+        2027-01-01:
+          value: 95_672
+          metadata:
+            reference:
+              - title: "OIA, our subscriptions"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+              - title: "OIA, subscriptions 2026"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+      metadata:
+        unit: currency-GBP
+        label: "OIA core subscription, tier 9"
+        reference:
+          - title: "OIA, our subscriptions"
+            href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+          - title: "OIA, subscriptions 2026"
+            href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+    tier_10:
+      description: "Band I over 100,000."
+      values:
+        2026-01-01:
+          value: 143_409
+          metadata:
+            reference:
+              - title: "OIA, our subscriptions"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+              - title: "OIA, subscriptions 2026"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+        2027-01-01:
+          value: 146_994
+          metadata:
+            reference:
+              - title: "OIA, our subscriptions"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+              - title: "OIA, subscriptions 2026"
+                href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+      metadata:
+        unit: currency-GBP
+        label: "OIA core subscription, tier 10"
+        reference:
+          - title: "OIA, our subscriptions"
+            href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+          - title: "OIA, subscriptions 2026"
+            href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+case_element:
+  description: "The OIA case element: £260 (2026) or £265 (2027) for each complaint point above the band threshold. Calendar-year subscriptions: 2026 rates from 1 January 2026 and 2027 rates from 1 January 2027; later years carried forward, not a forecast."
+  metadata:
+    label: "OIA case element per point over the band threshold"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Office of the Independent Adjudicator for Higher Education"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Complaint points above the member's band threshold (1 point ineligible, 2 settled, 5 full review; thresholds AA/A 6, B 7, C 11, D 24, E 43, F 65, G 89, H 166, I 462)"
+          unit: point
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-01-01: true
+    metadata:
+      unit: bool
+      label: "OIA case element per point over the band threshold in force"
+      reference:
+        - title: "OIA, our subscriptions"
+          href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+        - title: "OIA, subscriptions 2026"
+          href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+  amount:
+    description: "OIA case element per point over the band threshold."
+    values:
+      2026-01-01:
+        value: 260
+        metadata:
+          reference:
+            - title: "OIA, our subscriptions"
+              href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+            - title: "OIA, subscriptions 2026"
+              href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+      2027-01-01:
+        value: 265
+        metadata:
+          reference:
+            - title: "OIA, our subscriptions"
+              href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+            - title: "OIA, subscriptions 2026"
+              href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+    metadata:
+      unit: currency-GBP
+      label: "OIA case element per point over the band threshold"
+      reference:
+        - title: "OIA, our subscriptions"
+          href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+        - title: "OIA, subscriptions 2026"
+          href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+scitt_subscription:
+  description: "The OIA subscription for a SCITT: £333 in 2026 and £341 in 2027. Calendar-year subscriptions: 2026 rates from 1 January 2026 and 2027 rates from 1 January 2027; later years carried forward, not a forecast."
+  metadata:
+    label: "OIA subscription, SCITT"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Office of the Independent Adjudicator for Higher Education"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "School-centred initial teacher training providers that are OIA members"
+          unit: member
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-01-01: true
+    metadata:
+      unit: bool
+      label: "OIA subscription, SCITT in force"
+      reference:
+        - title: "OIA, our subscriptions"
+          href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+        - title: "OIA, subscriptions 2026"
+          href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+  amount:
+    description: "OIA subscription, SCITT."
+    values:
+      2026-01-01:
+        value: 333
+        metadata:
+          reference:
+            - title: "OIA, our subscriptions"
+              href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+            - title: "OIA, subscriptions 2026"
+              href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+      2027-01-01:
+        value: 341
+        metadata:
+          reference:
+            - title: "OIA, our subscriptions"
+              href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+            - title: "OIA, subscriptions 2026"
+              href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/
+    metadata:
+      unit: currency-GBP
+      label: "OIA subscription, SCITT"
+      reference:
+        - title: "OIA, our subscriptions"
+          href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/
+        - title: "OIA, subscriptions 2026"
+          href: https://www.oiahe.org.uk/about-us/our-scheme/our-subscriptions/oia-subscriptions-2026/

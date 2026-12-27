@@ -1,0 +1,13 @@
+description: Number of nights of a stay on which the City of Edinburgh Council visitor levy is charged (the first 5). Reference only; the firm supplies its chargeable accommodation charges within this cap.
+# Set by the council under s7 of the Visitor Levy (Scotland) Act 2024.
+values:
+  2026-07-24: 5
+metadata:
+  unit: /1
+  period: year
+  label: Edinburgh visitor levy maximum nights
+  reference:
+    - title: City of Edinburgh Council, Visitor Levy Edinburgh (business guidance)
+      href: https://www.edinburgh.gov.uk/business/visitor-levy-edinburgh
+    - title: Visitor Levy (Scotland) Act 2024 section 7, latest available revised text
+      href: https://www.legislation.gov.uk/asp/2024/8/section/7

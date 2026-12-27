@@ -1,0 +1,897 @@
+# Worked cases for the Healthcare Inspectorate Wales rows of the fee table.
+
+- name: Case 1, Annual fee, non-acute hospital (base), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__non_acute_hospital: [3]
+  output:
+    # 3 x 1,500 = 4,500.
+    firm_fee__healthcare_inspectorate_wales__non_acute_hospital: [4500]
+
+- name: Case 2, Annual fee, non-acute hospital (base), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__non_acute_hospital: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__non_acute_hospital: [0]
+
+- name: Case 3, Annual fee, non-acute hospital (base), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__non_acute_hospital: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__non_acute_hospital: [0]
+
+- name: Case 4, Annual fee, non-acute hospital, per bed 1 to 25, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__non_acute_beds_1_to_25: [3]
+  output:
+    # 3 x 200 = 600.
+    firm_fee__healthcare_inspectorate_wales__non_acute_beds_1_to_25: [600]
+
+- name: Case 5, Annual fee, non-acute hospital, per bed 1 to 25, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__non_acute_beds_1_to_25: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__non_acute_beds_1_to_25: [0]
+
+- name: Case 6, Annual fee, non-acute hospital, per bed 1 to 25, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__non_acute_beds_1_to_25: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__non_acute_beds_1_to_25: [0]
+
+- name: Case 7, Annual fee, non-acute hospital, per bed from 26, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__non_acute_beds_26_plus: [3]
+  output:
+    # 3 x 100 = 300.
+    firm_fee__healthcare_inspectorate_wales__non_acute_beds_26_plus: [300]
+
+- name: Case 8, Annual fee, non-acute hospital, per bed from 26, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__non_acute_beds_26_plus: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__non_acute_beds_26_plus: [0]
+
+- name: Case 9, Annual fee, non-acute hospital, per bed from 26, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__non_acute_beds_26_plus: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__non_acute_beds_26_plus: [0]
+
+- name: Case 10, Annual fee, acute or mental health hospital (base), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__acute_or_mental_health_hospital: [3]
+  output:
+    # 3 x 2,000 = 6,000.
+    firm_fee__healthcare_inspectorate_wales__acute_or_mental_health_hospital: [6000]
+
+- name: Case 11, Annual fee, acute or mental health hospital (base), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__acute_or_mental_health_hospital: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__acute_or_mental_health_hospital: [0]
+
+- name: Case 12, Annual fee, acute or mental health hospital (base), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__acute_or_mental_health_hospital: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__acute_or_mental_health_hospital: [0]
+
+- name: Case 13, Annual fee, acute or mental health hospital, per bed 1 to 25, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__acute_beds_1_to_25: [3]
+  output:
+    # 3 x 200 = 600.
+    firm_fee__healthcare_inspectorate_wales__acute_beds_1_to_25: [600]
+
+- name: Case 14, Annual fee, acute or mental health hospital, per bed 1 to 25, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__acute_beds_1_to_25: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__acute_beds_1_to_25: [0]
+
+- name: Case 15, Annual fee, acute or mental health hospital, per bed 1 to 25, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__acute_beds_1_to_25: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__acute_beds_1_to_25: [0]
+
+- name: Case 16, Annual fee, acute or mental health hospital, per bed 26 to 59, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__acute_beds_26_to_59: [3]
+  output:
+    # 3 x 100 = 300.
+    firm_fee__healthcare_inspectorate_wales__acute_beds_26_to_59: [300]
+
+- name: Case 17, Annual fee, acute or mental health hospital, per bed 26 to 59, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__acute_beds_26_to_59: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__acute_beds_26_to_59: [0]
+
+- name: Case 18, Annual fee, acute or mental health hospital, per bed 26 to 59, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__acute_beds_26_to_59: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__acute_beds_26_to_59: [0]
+
+- name: Case 19, Annual fee, acute or mental health hospital, per bed 60 to 99, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__acute_beds_60_to_99: [3]
+  output:
+    # 3 x 50 = 150.
+    firm_fee__healthcare_inspectorate_wales__acute_beds_60_to_99: [150]
+
+- name: Case 20, Annual fee, acute or mental health hospital, per bed 60 to 99, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__acute_beds_60_to_99: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__acute_beds_60_to_99: [0]
+
+- name: Case 21, Annual fee, acute or mental health hospital, per bed 60 to 99, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__acute_beds_60_to_99: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__acute_beds_60_to_99: [0]
+
+- name: Case 22, Annual fee, acute or mental health hospital, per bed from 100, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__acute_beds_100_plus: [3]
+  output:
+    # 3 x 25 = 75.
+    firm_fee__healthcare_inspectorate_wales__acute_beds_100_plus: [75]
+
+- name: Case 23, Annual fee, acute or mental health hospital, per bed from 100, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__acute_beds_100_plus: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__acute_beds_100_plus: [0]
+
+- name: Case 24, Annual fee, acute or mental health hospital, per bed from 100, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__acute_beds_100_plus: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__acute_beds_100_plus: [0]
+
+- name: Case 25, Annual fee, maternity hospital (base), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__maternity_hospital: [3]
+  output:
+    # 3 x 2,000 = 6,000.
+    firm_fee__healthcare_inspectorate_wales__maternity_hospital: [6000]
+
+- name: Case 26, Annual fee, maternity hospital (base), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__maternity_hospital: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__maternity_hospital: [0]
+
+- name: Case 27, Annual fee, maternity hospital (base), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__maternity_hospital: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__maternity_hospital: [0]
+
+- name: Case 28, Annual fee, maternity hospital, per bed 1 to 25, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__maternity_beds_1_to_25: [3]
+  output:
+    # 3 x 200 = 600.
+    firm_fee__healthcare_inspectorate_wales__maternity_beds_1_to_25: [600]
+
+- name: Case 29, Annual fee, maternity hospital, per bed 1 to 25, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__maternity_beds_1_to_25: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__maternity_beds_1_to_25: [0]
+
+- name: Case 30, Annual fee, maternity hospital, per bed 1 to 25, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__maternity_beds_1_to_25: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__maternity_beds_1_to_25: [0]
+
+- name: Case 31, Annual fee, maternity hospital, per bed from 26, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__maternity_beds_26_plus: [3]
+  output:
+    # 3 x 100 = 300.
+    firm_fee__healthcare_inspectorate_wales__maternity_beds_26_plus: [300]
+
+- name: Case 32, Annual fee, maternity hospital, per bed from 26, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__maternity_beds_26_plus: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__maternity_beds_26_plus: [0]
+
+- name: Case 33, Annual fee, maternity hospital, per bed from 26, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__maternity_beds_26_plus: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__maternity_beds_26_plus: [0]
+
+- name: Case 34, Annual fee, cosmetic surgery hospital (base), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__cosmetic_surgery_hospital: [3]
+  output:
+    # 3 x 2,000 = 6,000.
+    firm_fee__healthcare_inspectorate_wales__cosmetic_surgery_hospital: [6000]
+
+- name: Case 35, Annual fee, cosmetic surgery hospital (base), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__cosmetic_surgery_hospital: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__cosmetic_surgery_hospital: [0]
+
+- name: Case 36, Annual fee, cosmetic surgery hospital (base), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__cosmetic_surgery_hospital: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__cosmetic_surgery_hospital: [0]
+
+- name: Case 37, Annual fee, cosmetic surgery hospital, per bed 1 to 25, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__cosmetic_beds_1_to_25: [3]
+  output:
+    # 3 x 200 = 600.
+    firm_fee__healthcare_inspectorate_wales__cosmetic_beds_1_to_25: [600]
+
+- name: Case 38, Annual fee, cosmetic surgery hospital, per bed 1 to 25, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__cosmetic_beds_1_to_25: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__cosmetic_beds_1_to_25: [0]
+
+- name: Case 39, Annual fee, cosmetic surgery hospital, per bed 1 to 25, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__cosmetic_beds_1_to_25: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__cosmetic_beds_1_to_25: [0]
+
+- name: Case 40, Annual fee, cosmetic surgery hospital, per bed from 26, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__cosmetic_beds_26_plus: [3]
+  output:
+    # 3 x 50 = 150.
+    firm_fee__healthcare_inspectorate_wales__cosmetic_beds_26_plus: [150]
+
+- name: Case 41, Annual fee, cosmetic surgery hospital, per bed from 26, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__cosmetic_beds_26_plus: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__cosmetic_beds_26_plus: [0]
+
+- name: Case 42, Annual fee, cosmetic surgery hospital, per bed from 26, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__cosmetic_beds_26_plus: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__cosmetic_beds_26_plus: [0]
+
+- name: Case 43, Annual fee, termination of pregnancy service, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__termination_of_pregnancy: [3]
+  output:
+    # 3 x 1,500 = 4,500.
+    firm_fee__healthcare_inspectorate_wales__termination_of_pregnancy: [4500]
+
+- name: Case 44, Annual fee, termination of pregnancy service, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__termination_of_pregnancy: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__termination_of_pregnancy: [0]
+
+- name: Case 45, Annual fee, termination of pregnancy service, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__termination_of_pregnancy: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__termination_of_pregnancy: [0]
+
+- name: Case 46, Annual fee, treatment under local anaesthesia, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__local_anaesthesia_treatment: [3]
+  output:
+    # 3 x 750 = 2,250.
+    firm_fee__healthcare_inspectorate_wales__local_anaesthesia_treatment: [2250]
+
+- name: Case 47, Annual fee, treatment under local anaesthesia, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__local_anaesthesia_treatment: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__local_anaesthesia_treatment: [0]
+
+- name: Case 48, Annual fee, treatment under local anaesthesia, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__local_anaesthesia_treatment: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__local_anaesthesia_treatment: [0]
+
+- name: Case 49, Annual fee, dental treatment under general anaesthesia, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__dental_under_general_anaesthesia: [3]
+  output:
+    # 3 x 1,500 = 4,500.
+    firm_fee__healthcare_inspectorate_wales__dental_under_general_anaesthesia: [4500]
+
+- name: Case 50, Annual fee, dental treatment under general anaesthesia, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__dental_under_general_anaesthesia: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__dental_under_general_anaesthesia: [0]
+
+- name: Case 51, Annual fee, dental treatment under general anaesthesia, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__dental_under_general_anaesthesia: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__dental_under_general_anaesthesia: [0]
+
+- name: Case 52, Annual fee, IVF, dialysis, endoscopy or hyperbaric service, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__ivf_dialysis_endoscopy_hyperbaric: [3]
+  output:
+    # 3 x 1,500 = 4,500.
+    firm_fee__healthcare_inspectorate_wales__ivf_dialysis_endoscopy_hyperbaric: [4500]
+
+- name: Case 53, Annual fee, IVF, dialysis, endoscopy or hyperbaric service, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__ivf_dialysis_endoscopy_hyperbaric: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__ivf_dialysis_endoscopy_hyperbaric: [0]
+
+- name: Case 54, Annual fee, IVF, dialysis, endoscopy or hyperbaric service, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__ivf_dialysis_endoscopy_hyperbaric: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__ivf_dialysis_endoscopy_hyperbaric: [0]
+
+- name: Case 55, Annual fee, non-surgical laser, IPL or male circumcision service, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__laser_ipl_circumcision: [3]
+  output:
+    # 3 x 500 = 1,500.
+    firm_fee__healthcare_inspectorate_wales__laser_ipl_circumcision: [1500]
+
+- name: Case 56, Annual fee, non-surgical laser, IPL or male circumcision service, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__laser_ipl_circumcision: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__laser_ipl_circumcision: [0]
+
+- name: Case 57, Annual fee, non-surgical laser, IPL or male circumcision service, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__laser_ipl_circumcision: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__laser_ipl_circumcision: [0]
+
+- name: Case 58, Annual fee, surgical laser service, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__laser_surgical: [3]
+  output:
+    # 3 x 750 = 2,250.
+    firm_fee__healthcare_inspectorate_wales__laser_surgical: [2250]
+
+- name: Case 59, Annual fee, surgical laser service, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__laser_surgical: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__laser_surgical: [0]
+
+- name: Case 60, Annual fee, surgical laser service, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__laser_surgical: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__laser_surgical: [0]
+
+- name: Case 61, Annual fee, independent clinic, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__independent_clinic: [3]
+  output:
+    # 3 x 500 = 1,500.
+    firm_fee__healthcare_inspectorate_wales__independent_clinic: [1500]
+
+- name: Case 62, Annual fee, independent clinic, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__independent_clinic: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__independent_clinic: [0]
+
+- name: Case 63, Annual fee, independent clinic, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__independent_clinic: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__independent_clinic: [0]
+
+- name: Case 64, Annual fee, independent medical agency, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__medical_agency: [3]
+  output:
+    # 3 x 500 = 1,500.
+    firm_fee__healthcare_inspectorate_wales__medical_agency: [1500]
+
+- name: Case 65, Annual fee, independent medical agency, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__medical_agency: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__medical_agency: [0]
+
+- name: Case 66, Annual fee, independent medical agency, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__medical_agency: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__medical_agency: [0]
+
+- name: Case 67, Application fee per registered manager, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__manager_application: [3]
+  output:
+    # 3 x 100 = 300.
+    firm_fee__healthcare_inspectorate_wales__manager_application: [300]
+
+- name: Case 68, Application fee per registered manager, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__manager_application: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__manager_application: [0]
+
+- name: Case 69, Application fee per registered manager, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__manager_application: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__manager_application: [0]
+
+- name: Case 70, Variation of registration, minor, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__variation_minor: [3]
+  output:
+    # 3 x 250 = 750.
+    firm_fee__healthcare_inspectorate_wales__variation_minor: [750]
+
+- name: Case 71, Variation of registration, minor, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__variation_minor: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__variation_minor: [0]
+
+- name: Case 72, Variation of registration, minor, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__variation_minor: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__variation_minor: [0]
+
+- name: Case 73, Variation of registration, major, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__variation_major: [3]
+  output:
+    # 3 x 500 = 1,500.
+    firm_fee__healthcare_inspectorate_wales__variation_major: [1500]
+
+- name: Case 74, Variation of registration, major, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__variation_major: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__variation_major: [0]
+
+- name: Case 75, Variation of registration, major, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__variation_major: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__variation_major: [0]
+
+- name: Case 76, Variation to remove a condition, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__remove_condition: [3]
+  output:
+    # 3 x 50 = 150.
+    firm_fee__healthcare_inspectorate_wales__remove_condition: [150]
+
+- name: Case 77, Variation to remove a condition, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__remove_condition: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__remove_condition: [0]
+
+- name: Case 78, Variation to remove a condition, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__remove_condition: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__remove_condition: [0]
+
+- name: Case 79, Private dental practice annual fee, private only, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__dental_private_only: [3]
+  output:
+    # 3 x 500 = 1,500.
+    firm_fee__healthcare_inspectorate_wales__dental_private_only: [1500]
+
+- name: Case 80, Private dental practice annual fee, private only, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__dental_private_only: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__dental_private_only: [0]
+
+- name: Case 81, Private dental practice annual fee, private only, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__dental_private_only: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__dental_private_only: [0]
+
+- name: Case 82, Private dental practice annual fee, NHS and private, two or more dentists, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__dental_mixed_two_or_more_dentists: [3]
+  output:
+    # 3 x 500 = 1,500.
+    firm_fee__healthcare_inspectorate_wales__dental_mixed_two_or_more_dentists: [1500]
+
+- name: Case 83, Private dental practice annual fee, NHS and private, two or more dentists, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__dental_mixed_two_or_more_dentists: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__dental_mixed_two_or_more_dentists: [0]
+
+- name: Case 84, Private dental practice annual fee, NHS and private, two or more dentists, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__dental_mixed_two_or_more_dentists: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__dental_mixed_two_or_more_dentists: [0]
+
+- name: Case 85, Private dental practice annual fee, NHS and private, no more than one dentist, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__dental_mixed_one_dentist: [3]
+  output:
+    # 3 x 300 = 900.
+    firm_fee__healthcare_inspectorate_wales__dental_mixed_one_dentist: [900]
+
+- name: Case 86, Private dental practice annual fee, NHS and private, no more than one dentist, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__dental_mixed_one_dentist: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__dental_mixed_one_dentist: [0]
+
+- name: Case 87, Private dental practice annual fee, NHS and private, no more than one dentist, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__dental_mixed_one_dentist: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__dental_mixed_one_dentist: [0]
+
+- name: Case 88, Private dental practice variation, minor, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__dental_variation_minor: [3]
+  output:
+    # 3 x 250 = 750.
+    firm_fee__healthcare_inspectorate_wales__dental_variation_minor: [750]
+
+- name: Case 89, Private dental practice variation, minor, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__dental_variation_minor: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__dental_variation_minor: [0]
+
+- name: Case 90, Private dental practice variation, minor, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__dental_variation_minor: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__dental_variation_minor: [0]
+
+- name: Case 91, Private dental practice variation, major, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__dental_variation_major: [3]
+  output:
+    # 3 x 500 = 1,500.
+    firm_fee__healthcare_inspectorate_wales__dental_variation_major: [1500]
+
+- name: Case 92, Private dental practice variation, major, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__dental_variation_major: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__dental_variation_major: [0]
+
+- name: Case 93, Private dental practice variation, major, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__dental_variation_major: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__dental_variation_major: [0]
+
+- name: Case 94, Private dental practice variation to remove a condition, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__dental_remove_condition: [3]
+  output:
+    # 3 x 50 = 150.
+    firm_fee__healthcare_inspectorate_wales__dental_remove_condition: [150]
+
+- name: Case 95, Private dental practice variation to remove a condition, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__healthcare_inspectorate_wales__dental_remove_condition: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__dental_remove_condition: [0]
+
+- name: Case 96, Private dental practice variation to remove a condition, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_inspectorate_wales__dental_remove_condition: [3]
+  output:
+    firm_fee__healthcare_inspectorate_wales__dental_remove_condition: [0]

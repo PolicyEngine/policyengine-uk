@@ -1,0 +1,29 @@
+description: 'FCA periodic fee, fee block A.2 home finance providers and administrators: fee per mortgage or home finance transaction above 50 (FEES 4 Annex 2A Part 1).'
+metadata:
+  label: 'FCA periodic fee rate, A2 (per transaction)'
+  threshold_unit: /1
+  rate_unit: currency-GBP
+  reference:
+    - title: 'FCA Handbook FEES 4 Annex 2A, FCA fee rates for the period from 1 April 2026 to 31 March 2027'
+      href: https://handbook.fca.org.uk/handbook/fees4/fees4s20
+brackets:
+  - threshold:
+      values:
+        2026-04-01: 0
+      metadata:
+        unit: /1
+    rate:
+      values:
+        2026-04-01: 0
+      metadata:
+        unit: currency-GBP
+  - threshold:
+      values:
+        2026-04-01: 50
+      metadata:
+        unit: /1
+    rate:
+      values:
+        2026-04-01: 3.805
+      metadata:
+        unit: currency-GBP

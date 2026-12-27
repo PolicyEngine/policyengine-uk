@@ -1,0 +1,900 @@
+description: "Explosives and fireworks storage licence fees councils charge."
+metadata:
+  label: "Explosives licensing authorities (councils)"
+new_distance_1_year:
+  description: "Explosives storage licence, new licence, separation distance over 0 m, 1 year: £202. SI 2022/1378 Schedule 7 Part 3 as substituted by SI 2024/322, from 1 April 2024."
+  metadata:
+    label: "Explosives storage licence, new licence, separation distance over 0 m, 1 year"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority under SI 2014/1638 Sch 1 para 1 (council or fire authority)"
+      nations: GB
+      units:
+        input:
+          label: "Explosives storage licences (new licence, separation distance over 0 m) for 1 year"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Explosives storage licence, new licence, separation distance over 0 m, 1 year in force"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+  amount:
+    description: "Explosives storage licence, new licence, separation distance over 0 m, 1 year."
+    values:
+      2024-04-01:
+        value: 202
+        metadata:
+          reference:
+            - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Explosives storage licence, new licence, separation distance over 0 m, 1 year"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+new_distance_2_year:
+  description: "Explosives storage licence, new licence, separation distance over 0 m, 2 years: £266. SI 2022/1378 Schedule 7 Part 3 as substituted by SI 2024/322, from 1 April 2024."
+  metadata:
+    label: "Explosives storage licence, new licence, separation distance over 0 m, 2 years"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority under SI 2014/1638 Sch 1 para 1 (council or fire authority)"
+      nations: GB
+      units:
+        input:
+          label: "Explosives storage licences (new licence, separation distance over 0 m) for 2 years"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Explosives storage licence, new licence, separation distance over 0 m, 2 years in force"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+  amount:
+    description: "Explosives storage licence, new licence, separation distance over 0 m, 2 years."
+    values:
+      2024-04-01:
+        value: 266
+        metadata:
+          reference:
+            - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Explosives storage licence, new licence, separation distance over 0 m, 2 years"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+new_distance_3_year:
+  description: "Explosives storage licence, new licence, separation distance over 0 m, 3 years: £333. SI 2022/1378 Schedule 7 Part 3 as substituted by SI 2024/322, from 1 April 2024."
+  metadata:
+    label: "Explosives storage licence, new licence, separation distance over 0 m, 3 years"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority under SI 2014/1638 Sch 1 para 1 (council or fire authority)"
+      nations: GB
+      units:
+        input:
+          label: "Explosives storage licences (new licence, separation distance over 0 m) for 3 years"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Explosives storage licence, new licence, separation distance over 0 m, 3 years in force"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+  amount:
+    description: "Explosives storage licence, new licence, separation distance over 0 m, 3 years."
+    values:
+      2024-04-01:
+        value: 333
+        metadata:
+          reference:
+            - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Explosives storage licence, new licence, separation distance over 0 m, 3 years"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+new_distance_4_year:
+  description: "Explosives storage licence, new licence, separation distance over 0 m, 4 years: £409. SI 2022/1378 Schedule 7 Part 3 as substituted by SI 2024/322, from 1 April 2024."
+  metadata:
+    label: "Explosives storage licence, new licence, separation distance over 0 m, 4 years"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority under SI 2014/1638 Sch 1 para 1 (council or fire authority)"
+      nations: GB
+      units:
+        input:
+          label: "Explosives storage licences (new licence, separation distance over 0 m) for 4 years"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Explosives storage licence, new licence, separation distance over 0 m, 4 years in force"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+  amount:
+    description: "Explosives storage licence, new licence, separation distance over 0 m, 4 years."
+    values:
+      2024-04-01:
+        value: 409
+        metadata:
+          reference:
+            - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Explosives storage licence, new licence, separation distance over 0 m, 4 years"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+new_distance_5_year:
+  description: "Explosives storage licence, new licence, separation distance over 0 m, 5 years: £463. SI 2022/1378 Schedule 7 Part 3 as substituted by SI 2024/322, from 1 April 2024."
+  metadata:
+    label: "Explosives storage licence, new licence, separation distance over 0 m, 5 years"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority under SI 2014/1638 Sch 1 para 1 (council or fire authority)"
+      nations: GB
+      units:
+        input:
+          label: "Explosives storage licences (new licence, separation distance over 0 m) for 5 years"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Explosives storage licence, new licence, separation distance over 0 m, 5 years in force"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+  amount:
+    description: "Explosives storage licence, new licence, separation distance over 0 m, 5 years."
+    values:
+      2024-04-01:
+        value: 463
+        metadata:
+          reference:
+            - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Explosives storage licence, new licence, separation distance over 0 m, 5 years"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+new_no_distance_1_year:
+  description: "Explosives storage licence, new licence, no or 0 m separation distance, 1 year: £119. SI 2022/1378 Schedule 7 Part 3 as substituted by SI 2024/322, from 1 April 2024."
+  metadata:
+    label: "Explosives storage licence, new licence, no or 0 m separation distance, 1 year"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority under SI 2014/1638 Sch 1 para 1 (council or fire authority)"
+      nations: GB
+      units:
+        input:
+          label: "Explosives storage licences (new licence, no or 0 m separation distance) for 1 year"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Explosives storage licence, new licence, no or 0 m separation distance, 1 year in force"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+  amount:
+    description: "Explosives storage licence, new licence, no or 0 m separation distance, 1 year."
+    values:
+      2024-04-01:
+        value: 119
+        metadata:
+          reference:
+            - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Explosives storage licence, new licence, no or 0 m separation distance, 1 year"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+new_no_distance_2_year:
+  description: "Explosives storage licence, new licence, no or 0 m separation distance, 2 years: £154. SI 2022/1378 Schedule 7 Part 3 as substituted by SI 2024/322, from 1 April 2024."
+  metadata:
+    label: "Explosives storage licence, new licence, no or 0 m separation distance, 2 years"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority under SI 2014/1638 Sch 1 para 1 (council or fire authority)"
+      nations: GB
+      units:
+        input:
+          label: "Explosives storage licences (new licence, no or 0 m separation distance) for 2 years"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Explosives storage licence, new licence, no or 0 m separation distance, 2 years in force"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+  amount:
+    description: "Explosives storage licence, new licence, no or 0 m separation distance, 2 years."
+    values:
+      2024-04-01:
+        value: 154
+        metadata:
+          reference:
+            - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Explosives storage licence, new licence, no or 0 m separation distance, 2 years"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+new_no_distance_3_year:
+  description: "Explosives storage licence, new licence, no or 0 m separation distance, 3 years: £190. SI 2022/1378 Schedule 7 Part 3 as substituted by SI 2024/322, from 1 April 2024."
+  metadata:
+    label: "Explosives storage licence, new licence, no or 0 m separation distance, 3 years"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority under SI 2014/1638 Sch 1 para 1 (council or fire authority)"
+      nations: GB
+      units:
+        input:
+          label: "Explosives storage licences (new licence, no or 0 m separation distance) for 3 years"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Explosives storage licence, new licence, no or 0 m separation distance, 3 years in force"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+  amount:
+    description: "Explosives storage licence, new licence, no or 0 m separation distance, 3 years."
+    values:
+      2024-04-01:
+        value: 190
+        metadata:
+          reference:
+            - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Explosives storage licence, new licence, no or 0 m separation distance, 3 years"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+new_no_distance_4_year:
+  description: "Explosives storage licence, new licence, no or 0 m separation distance, 4 years: £226. SI 2022/1378 Schedule 7 Part 3 as substituted by SI 2024/322, from 1 April 2024."
+  metadata:
+    label: "Explosives storage licence, new licence, no or 0 m separation distance, 4 years"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority under SI 2014/1638 Sch 1 para 1 (council or fire authority)"
+      nations: GB
+      units:
+        input:
+          label: "Explosives storage licences (new licence, no or 0 m separation distance) for 4 years"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Explosives storage licence, new licence, no or 0 m separation distance, 4 years in force"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+  amount:
+    description: "Explosives storage licence, new licence, no or 0 m separation distance, 4 years."
+    values:
+      2024-04-01:
+        value: 226
+        metadata:
+          reference:
+            - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Explosives storage licence, new licence, no or 0 m separation distance, 4 years"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+new_no_distance_5_year:
+  description: "Explosives storage licence, new licence, no or 0 m separation distance, 5 years: £260. SI 2022/1378 Schedule 7 Part 3 as substituted by SI 2024/322, from 1 April 2024."
+  metadata:
+    label: "Explosives storage licence, new licence, no or 0 m separation distance, 5 years"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority under SI 2014/1638 Sch 1 para 1 (council or fire authority)"
+      nations: GB
+      units:
+        input:
+          label: "Explosives storage licences (new licence, no or 0 m separation distance) for 5 years"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Explosives storage licence, new licence, no or 0 m separation distance, 5 years in force"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+  amount:
+    description: "Explosives storage licence, new licence, no or 0 m separation distance, 5 years."
+    values:
+      2024-04-01:
+        value: 260
+        metadata:
+          reference:
+            - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Explosives storage licence, new licence, no or 0 m separation distance, 5 years"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+renewal_distance_1_year:
+  description: "Explosives storage licence, renewal, separation distance over 0 m, 1 year: £94. SI 2022/1378 Schedule 7 Part 3 as substituted by SI 2024/322, from 1 April 2024."
+  metadata:
+    label: "Explosives storage licence, renewal, separation distance over 0 m, 1 year"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority under SI 2014/1638 Sch 1 para 1 (council or fire authority)"
+      nations: GB
+      units:
+        input:
+          label: "Explosives storage licences (renewal, separation distance over 0 m) for 1 year"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Explosives storage licence, renewal, separation distance over 0 m, 1 year in force"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+  amount:
+    description: "Explosives storage licence, renewal, separation distance over 0 m, 1 year."
+    values:
+      2024-04-01:
+        value: 94
+        metadata:
+          reference:
+            - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Explosives storage licence, renewal, separation distance over 0 m, 1 year"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+renewal_distance_2_year:
+  description: "Explosives storage licence, renewal, separation distance over 0 m, 2 years: £161. SI 2022/1378 Schedule 7 Part 3 as substituted by SI 2024/322, from 1 April 2024."
+  metadata:
+    label: "Explosives storage licence, renewal, separation distance over 0 m, 2 years"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority under SI 2014/1638 Sch 1 para 1 (council or fire authority)"
+      nations: GB
+      units:
+        input:
+          label: "Explosives storage licences (renewal, separation distance over 0 m) for 2 years"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Explosives storage licence, renewal, separation distance over 0 m, 2 years in force"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+  amount:
+    description: "Explosives storage licence, renewal, separation distance over 0 m, 2 years."
+    values:
+      2024-04-01:
+        value: 161
+        metadata:
+          reference:
+            - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Explosives storage licence, renewal, separation distance over 0 m, 2 years"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+renewal_distance_3_year:
+  description: "Explosives storage licence, renewal, separation distance over 0 m, 3 years: £226. SI 2022/1378 Schedule 7 Part 3 as substituted by SI 2024/322, from 1 April 2024."
+  metadata:
+    label: "Explosives storage licence, renewal, separation distance over 0 m, 3 years"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority under SI 2014/1638 Sch 1 para 1 (council or fire authority)"
+      nations: GB
+      units:
+        input:
+          label: "Explosives storage licences (renewal, separation distance over 0 m) for 3 years"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Explosives storage licence, renewal, separation distance over 0 m, 3 years in force"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+  amount:
+    description: "Explosives storage licence, renewal, separation distance over 0 m, 3 years."
+    values:
+      2024-04-01:
+        value: 226
+        metadata:
+          reference:
+            - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Explosives storage licence, renewal, separation distance over 0 m, 3 years"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+renewal_distance_4_year:
+  description: "Explosives storage licence, renewal, separation distance over 0 m, 4 years: £291. SI 2022/1378 Schedule 7 Part 3 as substituted by SI 2024/322, from 1 April 2024."
+  metadata:
+    label: "Explosives storage licence, renewal, separation distance over 0 m, 4 years"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority under SI 2014/1638 Sch 1 para 1 (council or fire authority)"
+      nations: GB
+      units:
+        input:
+          label: "Explosives storage licences (renewal, separation distance over 0 m) for 4 years"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Explosives storage licence, renewal, separation distance over 0 m, 4 years in force"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+  amount:
+    description: "Explosives storage licence, renewal, separation distance over 0 m, 4 years."
+    values:
+      2024-04-01:
+        value: 291
+        metadata:
+          reference:
+            - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Explosives storage licence, renewal, separation distance over 0 m, 4 years"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+renewal_distance_5_year:
+  description: "Explosives storage licence, renewal, separation distance over 0 m, 5 years: £357. SI 2022/1378 Schedule 7 Part 3 as substituted by SI 2024/322, from 1 April 2024."
+  metadata:
+    label: "Explosives storage licence, renewal, separation distance over 0 m, 5 years"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority under SI 2014/1638 Sch 1 para 1 (council or fire authority)"
+      nations: GB
+      units:
+        input:
+          label: "Explosives storage licences (renewal, separation distance over 0 m) for 5 years"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Explosives storage licence, renewal, separation distance over 0 m, 5 years in force"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+  amount:
+    description: "Explosives storage licence, renewal, separation distance over 0 m, 5 years."
+    values:
+      2024-04-01:
+        value: 357
+        metadata:
+          reference:
+            - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Explosives storage licence, renewal, separation distance over 0 m, 5 years"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+renewal_no_distance_1_year:
+  description: "Explosives storage licence, renewal, no or 0 m separation distance, 1 year: £59. SI 2022/1378 Schedule 7 Part 3 as substituted by SI 2024/322, from 1 April 2024."
+  metadata:
+    label: "Explosives storage licence, renewal, no or 0 m separation distance, 1 year"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority under SI 2014/1638 Sch 1 para 1 (council or fire authority)"
+      nations: GB
+      units:
+        input:
+          label: "Explosives storage licences (renewal, no or 0 m separation distance) for 1 year"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Explosives storage licence, renewal, no or 0 m separation distance, 1 year in force"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+  amount:
+    description: "Explosives storage licence, renewal, no or 0 m separation distance, 1 year."
+    values:
+      2024-04-01:
+        value: 59
+        metadata:
+          reference:
+            - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Explosives storage licence, renewal, no or 0 m separation distance, 1 year"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+renewal_no_distance_2_year:
+  description: "Explosives storage licence, renewal, no or 0 m separation distance, 2 years: £94. SI 2022/1378 Schedule 7 Part 3 as substituted by SI 2024/322, from 1 April 2024."
+  metadata:
+    label: "Explosives storage licence, renewal, no or 0 m separation distance, 2 years"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority under SI 2014/1638 Sch 1 para 1 (council or fire authority)"
+      nations: GB
+      units:
+        input:
+          label: "Explosives storage licences (renewal, no or 0 m separation distance) for 2 years"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Explosives storage licence, renewal, no or 0 m separation distance, 2 years in force"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+  amount:
+    description: "Explosives storage licence, renewal, no or 0 m separation distance, 2 years."
+    values:
+      2024-04-01:
+        value: 94
+        metadata:
+          reference:
+            - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Explosives storage licence, renewal, no or 0 m separation distance, 2 years"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+renewal_no_distance_3_year:
+  description: "Explosives storage licence, renewal, no or 0 m separation distance, 3 years: £132. SI 2022/1378 Schedule 7 Part 3 as substituted by SI 2024/322, from 1 April 2024."
+  metadata:
+    label: "Explosives storage licence, renewal, no or 0 m separation distance, 3 years"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority under SI 2014/1638 Sch 1 para 1 (council or fire authority)"
+      nations: GB
+      units:
+        input:
+          label: "Explosives storage licences (renewal, no or 0 m separation distance) for 3 years"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Explosives storage licence, renewal, no or 0 m separation distance, 3 years in force"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+  amount:
+    description: "Explosives storage licence, renewal, no or 0 m separation distance, 3 years."
+    values:
+      2024-04-01:
+        value: 132
+        metadata:
+          reference:
+            - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Explosives storage licence, renewal, no or 0 m separation distance, 3 years"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+renewal_no_distance_4_year:
+  description: "Explosives storage licence, renewal, no or 0 m separation distance, 4 years: £166. SI 2022/1378 Schedule 7 Part 3 as substituted by SI 2024/322, from 1 April 2024."
+  metadata:
+    label: "Explosives storage licence, renewal, no or 0 m separation distance, 4 years"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority under SI 2014/1638 Sch 1 para 1 (council or fire authority)"
+      nations: GB
+      units:
+        input:
+          label: "Explosives storage licences (renewal, no or 0 m separation distance) for 4 years"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Explosives storage licence, renewal, no or 0 m separation distance, 4 years in force"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+  amount:
+    description: "Explosives storage licence, renewal, no or 0 m separation distance, 4 years."
+    values:
+      2024-04-01:
+        value: 166
+        metadata:
+          reference:
+            - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Explosives storage licence, renewal, no or 0 m separation distance, 4 years"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+renewal_no_distance_5_year:
+  description: "Explosives storage licence, renewal, no or 0 m separation distance, 5 years: £202. SI 2022/1378 Schedule 7 Part 3 as substituted by SI 2024/322, from 1 April 2024."
+  metadata:
+    label: "Explosives storage licence, renewal, no or 0 m separation distance, 5 years"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority under SI 2014/1638 Sch 1 para 1 (council or fire authority)"
+      nations: GB
+      units:
+        input:
+          label: "Explosives storage licences (renewal, no or 0 m separation distance) for 5 years"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Explosives storage licence, renewal, no or 0 m separation distance, 5 years in force"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+  amount:
+    description: "Explosives storage licence, renewal, no or 0 m separation distance, 5 years."
+    values:
+      2024-04-01:
+        value: 202
+        metadata:
+          reference:
+            - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Explosives storage licence, renewal, no or 0 m separation distance, 5 years"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+variation_name_or_address:
+  description: "Explosives storage licence, variation of name or address: £40. SI 2022/1378 Schedule 7 Part 3 as substituted by SI 2024/322, from 1 April 2024."
+  metadata:
+    label: "Explosives storage licence, variation of name or address"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority under SI 2014/1638 Sch 1 para 1 (council or fire authority)"
+      nations: GB
+      units:
+        input:
+          label: "Name or address variations"
+          unit: variation
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Explosives storage licence, variation of name or address in force"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+  amount:
+    description: "Explosives storage licence, variation of name or address."
+    values:
+      2024-04-01:
+        value: 40
+        metadata:
+          reference:
+            - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Explosives storage licence, variation of name or address"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+transfer:
+  description: "Explosives storage licence transfer: £40. SI 2022/1378 Schedule 7 Part 3 as substituted by SI 2024/322, from 1 April 2024."
+  metadata:
+    label: "Explosives storage licence transfer"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority under SI 2014/1638 Sch 1 para 1 (council or fire authority)"
+      nations: GB
+      units:
+        input:
+          label: "Licence transfers"
+          unit: transfer
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Explosives storage licence transfer in force"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+  amount:
+    description: "Explosives storage licence transfer."
+    values:
+      2024-04-01:
+        value: 40
+        metadata:
+          reference:
+            - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Explosives storage licence transfer"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+replacement:
+  description: "Explosives storage licence replacement: £40. SI 2022/1378 Schedule 7 Part 3 as substituted by SI 2024/322, from 1 April 2024."
+  metadata:
+    label: "Explosives storage licence replacement"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority under SI 2014/1638 Sch 1 para 1 (council or fire authority)"
+      nations: GB
+      units:
+        input:
+          label: "Replacement licences"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Explosives storage licence replacement in force"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+  amount:
+    description: "Explosives storage licence replacement."
+    values:
+      2024-04-01:
+        value: 40
+        metadata:
+          reference:
+            - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Explosives storage licence replacement"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7

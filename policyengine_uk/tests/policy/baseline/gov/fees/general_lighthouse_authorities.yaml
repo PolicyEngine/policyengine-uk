@@ -1,0 +1,78 @@
+# Worked cases for the General Lighthouse Authorities (General Lighthouse Fund) rows of the fee table.
+
+- name: Case 1, Light dues per registered ton per voyage, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__general_lighthouse_authorities__voyage_tonnage: [3]
+  output:
+    # 3 x 0.47 = 1.41.
+    firm_fee__general_lighthouse_authorities__voyage_tonnage: [1.41]
+
+- name: Case 2, Light dues per registered ton per voyage, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__general_lighthouse_authorities__voyage_tonnage: [3]
+  output:
+    # 3 x 0.46 = 1.38.
+    firm_fee__general_lighthouse_authorities__voyage_tonnage: [1.38]
+
+- name: Case 3, Light dues per registered ton per voyage, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__general_lighthouse_authorities__voyage_tonnage: [3]
+  output:
+    firm_fee__general_lighthouse_authorities__voyage_tonnage: [0]
+
+- name: Case 4, Light dues, tug or fishing vessel, yearly, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__general_lighthouse_authorities__tug_or_fishing_vessel: [3]
+  output:
+    # 3 x 190 = 570.
+    firm_fee__general_lighthouse_authorities__tug_or_fishing_vessel: [570]
+
+- name: Case 5, Light dues, tug or fishing vessel, yearly, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__general_lighthouse_authorities__tug_or_fishing_vessel: [3]
+  output:
+    firm_fee__general_lighthouse_authorities__tug_or_fishing_vessel: [0]
+
+- name: Case 6, Light dues, tug or fishing vessel, per metre over 10 m, yearly, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__general_lighthouse_authorities__tug_or_fishing_per_metre: [3]
+  output:
+    # 3 x 20 = 60.
+    firm_fee__general_lighthouse_authorities__tug_or_fishing_per_metre: [60]
+
+- name: Case 7, Light dues, tug or fishing vessel, per metre over 10 m, yearly, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__general_lighthouse_authorities__tug_or_fishing_per_metre: [3]
+  output:
+    firm_fee__general_lighthouse_authorities__tug_or_fishing_per_metre: [0]
+
+- name: Case 8, Light dues, pleasure vessel, yearly, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__general_lighthouse_authorities__pleasure_vessel: [3]
+  output:
+    # 3 x 77 = 231.
+    firm_fee__general_lighthouse_authorities__pleasure_vessel: [231]
+
+- name: Case 9, Light dues, pleasure vessel, yearly, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__general_lighthouse_authorities__pleasure_vessel: [3]
+  output:
+    firm_fee__general_lighthouse_authorities__pleasure_vessel: [0]

@@ -1,0 +1,52 @@
+# Worked cases for the Maritime and Coastguard Agency rows of the fee table.
+
+- name: Case 1, MCA standard hourly rate for surveyor time, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__maritime_and_coastguard_agency__surveyor_hours: [3]
+  output:
+    # 3 x 147 = 441.
+    firm_fee__maritime_and_coastguard_agency__surveyor_hours: [441]
+
+- name: Case 2, MCA standard hourly rate for surveyor time, nothing before 13 Nov 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__maritime_and_coastguard_agency__surveyor_hours: [3]
+  output:
+    firm_fee__maritime_and_coastguard_agency__surveyor_hours: [0]
+
+- name: Case 3, Hovercraft registration fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__maritime_and_coastguard_agency__hovercraft_registration: [3]
+  output:
+    # 3 x 153 = 459.
+    firm_fee__maritime_and_coastguard_agency__hovercraft_registration: [459]
+
+- name: Case 4, Hovercraft registration fee, nothing before 10 Nov 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__maritime_and_coastguard_agency__hovercraft_registration: [3]
+  output:
+    firm_fee__maritime_and_coastguard_agency__hovercraft_registration: [0]
+
+- name: Case 5, the variable row puts firm_mca_fees_other_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_mca_fees_other_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 6, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_mca_fees_other_paid: [1000]
+  output:
+    firm_fee_body__maritime_and_coastguard_agency: [1000]

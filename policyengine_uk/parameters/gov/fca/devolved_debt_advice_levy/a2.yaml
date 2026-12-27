@@ -1,0 +1,19 @@
+description: 'Devolved authorities debt advice levy, fee block A.2 home finance providers and administrators: per £ million or part £ million of secured debt.'
+metadata:
+  label: 'Devolved authorities debt advice levy rate, A2 (per £m of secured debt)'
+  threshold_unit: /1
+  rate_unit: currency-GBP
+  reference:
+    - title: 'FCA Handbook FEES 7B Annex 1R Part 4, DA levy for the period from 1 April 2026 to 31 March 2027'
+      href: https://handbook.fca.org.uk/handbook/fees7b/fees7bs3
+brackets:
+  - threshold:
+      values:
+        2026-04-01: 0
+      metadata:
+        unit: /1
+    rate:
+      values:
+        2026-04-01: 5.43
+      metadata:
+        unit: currency-GBP

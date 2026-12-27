@@ -1,0 +1,57 @@
+# Worked cases for the The Pensions Regulator rows of the fee table.
+
+- name: Case 1, Master trust authorisation application fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__pensions_regulator__master_trust_authorisation: [3]
+  output:
+    # 3 x 23,000 = 69,000.
+    firm_fee__pensions_regulator__master_trust_authorisation: [69_000]
+
+- name: Case 2, Master trust authorisation application fee, nothing before 1 Oct 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__pensions_regulator__master_trust_authorisation: [3]
+  output:
+    firm_fee__pensions_regulator__master_trust_authorisation: [0]
+
+- name: Case 3, Master trust authorisation application fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__pensions_regulator__master_trust_authorisation: [3]
+  output:
+    firm_fee__pensions_regulator__master_trust_authorisation: [0]
+
+- name: Case 4, Collective defined contribution scheme authorisation fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__pensions_regulator__cdc_authorisation: [3]
+  output:
+    # 3 x 77,000 = 231,000.
+    firm_fee__pensions_regulator__cdc_authorisation: [231_000]
+
+- name: Case 5, Collective defined contribution scheme authorisation fee, nothing before 1 Aug 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__pensions_regulator__cdc_authorisation: [3]
+  output:
+    firm_fee__pensions_regulator__cdc_authorisation: [0]
+
+- name: Case 6, Collective defined contribution scheme authorisation fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__pensions_regulator__cdc_authorisation: [3]
+  output:
+    firm_fee__pensions_regulator__cdc_authorisation: [0]

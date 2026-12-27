@@ -1,0 +1,9 @@
+description: The statutory scheme to control the cost of branded health service medicines (Branded Health Service Medicines (Costs) Regulations 2018, SI 2018/345).
+metadata:
+  label: Statutory scheme for branded medicines
+  # The payment percentages change on 1 July in 2025 and 2026. The formula
+  # reads them at 1 January and 1 July of the model (calendar) year and weights
+  # the two by the firm's share of sales in each half, so the leaves keep
+  # their legal dates instead of the 30 April annualisation.
+  preserve_calendar_dates: true
+  propagate_metadata_to_children: true

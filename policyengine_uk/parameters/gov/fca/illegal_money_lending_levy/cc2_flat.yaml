@@ -1,0 +1,10 @@
+description: 'Illegal money lending levy for a fully authorised firm (fee block CC2): flat amount, payable at every level of consumer credit income.'
+values:
+  2026-04-01: 10
+metadata:
+  unit: currency-GBP
+  period: year
+  label: 'Illegal money lending levy, CC2 flat amount'
+  reference:
+    - title: 'FCA Handbook FEES 13 Annex 1R, Illegal money lending (IML) levy for 2026/27'
+      href: https://handbook.fca.org.uk/handbook/fees13/fees13s3

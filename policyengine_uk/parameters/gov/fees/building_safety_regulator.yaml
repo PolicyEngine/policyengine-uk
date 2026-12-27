@@ -1,0 +1,555 @@
+description: "Charges the Building Safety Regulator makes for building control profession registration and higher-risk building work in England."
+metadata:
+  label: "Building Safety Regulator"
+# Charging scheme 2026 to 2027, from 1 April 2026. Hourly charges are £ an hour times
+# the hours charged, which the firm supplies. The scheme for 2027-28 is not
+# published, so the amounts carry forward (carried forward, not a forecast).
+inspector_registration:
+  description: "Registered building inspector application (England): £336. Building Safety Regulator charging scheme 2026 to 2027, from 1 April 2026. The 2027-28 scheme is not published, so the amount carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Registered building inspector application (England)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Building Safety Regulator"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Building inspector registration applications (4-year term)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Registered building inspector application (England) in force"
+      reference:
+        - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+          href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+  amount:
+    description: "Registered building inspector application (England)."
+    values:
+      2026-04-01:
+        value: 336
+        metadata:
+          reference:
+            - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+              href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+    metadata:
+      unit: currency-GBP
+      label: "Registered building inspector application (England)"
+      reference:
+        - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+          href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+inspector_annual_maintenance:
+  description: "Registered building inspector annual maintenance charge (England): £216. Building Safety Regulator charging scheme 2026 to 2027, from 1 April 2026. The 2027-28 scheme is not published, so the amount carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Registered building inspector annual maintenance charge (England)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Building Safety Regulator"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Registered building inspectors in their second or later year"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Registered building inspector annual maintenance charge (England) in force"
+      reference:
+        - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+          href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+  amount:
+    description: "Registered building inspector annual maintenance charge (England)."
+    values:
+      2026-04-01:
+        value: 216
+        metadata:
+          reference:
+            - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+              href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+    metadata:
+      unit: currency-GBP
+      label: "Registered building inspector annual maintenance charge (England)"
+      reference:
+        - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+          href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+approver_registration:
+  description: "Registered building control approver application (England): £4,494. Building Safety Regulator charging scheme 2026 to 2027, from 1 April 2026. The 2027-28 scheme is not published, so the amount carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Registered building control approver application (England)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Building Safety Regulator"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Building control approver registration applications (5-year term)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Registered building control approver application (England) in force"
+      reference:
+        - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+          href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+  amount:
+    description: "Registered building control approver application (England)."
+    values:
+      2026-04-01:
+        value: 4494
+        metadata:
+          reference:
+            - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+              href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+    metadata:
+      unit: currency-GBP
+      label: "Registered building control approver application (England)"
+      reference:
+        - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+          href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+approver_assessment_hours:
+  description: "Building control approver assessment, per BSR hour (England): £134. Building Safety Regulator charging scheme 2026 to 2027, from 1 April 2026. The 2027-28 scheme is not published, so the amount carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Building control approver assessment, per BSR hour (England)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Building Safety Regulator"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Hours of BSR assessment of approver applications"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Building control approver assessment, per BSR hour (England) in force"
+      reference:
+        - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+          href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+  amount:
+    description: "Building control approver assessment, per BSR hour (England)."
+    values:
+      2026-04-01:
+        value: 134
+        metadata:
+          reference:
+            - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+              href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+    metadata:
+      unit: currency-GBP
+      label: "Building control approver assessment, per BSR hour (England)"
+      reference:
+        - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+          href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+approver_annual_maintenance:
+  description: "Registered building control approver annual maintenance charge (England): £3,439. Building Safety Regulator charging scheme 2026 to 2027, from 1 April 2026. The 2027-28 scheme is not published, so the amount carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Registered building control approver annual maintenance charge (England)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Building Safety Regulator"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Registered approvers in their second or later year"
+          unit: approver
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Registered building control approver annual maintenance charge (England) in force"
+      reference:
+        - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+          href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+  amount:
+    description: "Registered building control approver annual maintenance charge (England)."
+    values:
+      2026-04-01:
+        value: 3439
+        metadata:
+          reference:
+            - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+              href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+    metadata:
+      unit: currency-GBP
+      label: "Registered building control approver annual maintenance charge (England)"
+      reference:
+        - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+          href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+oversight_hours:
+  description: "Inspections, audits and misconduct investigations of building control bodies, per BSR hour: £134. Building Safety Regulator charging scheme 2026 to 2027, from 1 April 2026. The 2027-28 scheme is not published, so the amount carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Inspections, audits and misconduct investigations of building control bodies, per BSR hour"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Building Safety Regulator"
+      nations: ENGLAND
+      units:
+        input:
+          label: "BSR staff hours on audits, inspections or investigations of the firm"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Inspections, audits and misconduct investigations of building control bodies, per BSR hour in force"
+      reference:
+        - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+          href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+  amount:
+    description: "Inspections, audits and misconduct investigations of building control bodies, per BSR hour."
+    values:
+      2026-04-01:
+        value: 134
+        metadata:
+          reference:
+            - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+              href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+    metadata:
+      unit: currency-GBP
+      label: "Inspections, audits and misconduct investigations of building control bodies, per BSR hour"
+      reference:
+        - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+          href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+staff_hours:
+  description: "Building Safety Regulator hourly charge: £156. Building Safety Regulator charging scheme 2026 to 2027, from 1 April 2026. The 2027-28 scheme is not published, so the amount carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Building Safety Regulator hourly charge"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Building Safety Regulator"
+      nations: ENGLAND
+      units:
+        input:
+          label: "BSR staff hours charged on the firm's applications and cases (other than approver assessment and oversight)"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Building Safety Regulator hourly charge in force"
+      reference:
+        - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+          href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+        - title: "The Building Safety (Regulator's Charges) Regulations 2023 (SI 2023/965)"
+          href: https://www.legislation.gov.uk/uksi/2023/965
+  amount:
+    description: "Building Safety Regulator hourly charge."
+    values:
+      2026-04-01:
+        value: 156
+        metadata:
+          reference:
+            - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+              href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+            - title: "The Building Safety (Regulator's Charges) Regulations 2023 (SI 2023/965)"
+              href: https://www.legislation.gov.uk/uksi/2023/965
+    metadata:
+      unit: currency-GBP
+      label: "Building Safety Regulator hourly charge"
+      reference:
+        - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+          href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+        - title: "The Building Safety (Regulator's Charges) Regulations 2023 (SI 2023/965)"
+          href: https://www.legislation.gov.uk/uksi/2023/965
+building_control_application:
+  description: "Higher-risk building control approval or change control application: £195. Building Safety Regulator charging scheme 2026 to 2027, from 1 April 2026. The 2027-28 scheme is not published, so the amount carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Higher-risk building control approval or change control application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Building Safety Regulator"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Building control approval or change control applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Higher-risk building control approval or change control application in force"
+      reference:
+        - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+          href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+        - title: "The Building Safety (Regulator's Charges) Regulations 2023 (SI 2023/965)"
+          href: https://www.legislation.gov.uk/uksi/2023/965
+  amount:
+    description: "Higher-risk building control approval or change control application."
+    values:
+      2026-04-01:
+        value: 195
+        metadata:
+          reference:
+            - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+              href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+            - title: "The Building Safety (Regulator's Charges) Regulations 2023 (SI 2023/965)"
+              href: https://www.legislation.gov.uk/uksi/2023/965
+    metadata:
+      unit: currency-GBP
+      label: "Higher-risk building control approval or change control application"
+      reference:
+        - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+          href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+        - title: "The Building Safety (Regulator's Charges) Regulations 2023 (SI 2023/965)"
+          href: https://www.legislation.gov.uk/uksi/2023/965
+notification:
+  description: "Building Safety Regulator notification: £116. Building Safety Regulator charging scheme 2026 to 2027, from 1 April 2026. The 2027-28 scheme is not published, so the amount carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Building Safety Regulator notification"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Building Safety Regulator"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Notifications to the BSR"
+          unit: notification
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Building Safety Regulator notification in force"
+      reference:
+        - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+          href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+        - title: "The Building Safety (Regulator's Charges) Regulations 2023 (SI 2023/965)"
+          href: https://www.legislation.gov.uk/uksi/2023/965
+  amount:
+    description: "Building Safety Regulator notification."
+    values:
+      2026-04-01:
+        value: 116
+        metadata:
+          reference:
+            - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+              href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+            - title: "The Building Safety (Regulator's Charges) Regulations 2023 (SI 2023/965)"
+              href: https://www.legislation.gov.uk/uksi/2023/965
+    metadata:
+      unit: currency-GBP
+      label: "Building Safety Regulator notification"
+      reference:
+        - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+          href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+        - title: "The Building Safety (Regulator's Charges) Regulations 2023 (SI 2023/965)"
+          href: https://www.legislation.gov.uk/uksi/2023/965
+completion_certificate:
+  description: "Completion or partial completion certificate application: £234. Building Safety Regulator charging scheme 2026 to 2027, from 1 April 2026. The 2027-28 scheme is not published, so the amount carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Completion or partial completion certificate application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Building Safety Regulator"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Completion or partial completion certificate applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Completion or partial completion certificate application in force"
+      reference:
+        - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+          href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+        - title: "The Building Safety (Regulator's Charges) Regulations 2023 (SI 2023/965)"
+          href: https://www.legislation.gov.uk/uksi/2023/965
+  amount:
+    description: "Completion or partial completion certificate application."
+    values:
+      2026-04-01:
+        value: 234
+        metadata:
+          reference:
+            - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+              href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+            - title: "The Building Safety (Regulator's Charges) Regulations 2023 (SI 2023/965)"
+              href: https://www.legislation.gov.uk/uksi/2023/965
+    metadata:
+      unit: currency-GBP
+      label: "Completion or partial completion certificate application"
+      reference:
+        - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+          href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+        - title: "The Building Safety (Regulator's Charges) Regulations 2023 (SI 2023/965)"
+          href: https://www.legislation.gov.uk/uksi/2023/965
+hrb_registration:
+  description: "Higher-risk building registration: £251. Building Safety Regulator charging scheme 2026 to 2027, from 1 April 2026. The 2027-28 scheme is not published, so the amount carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Higher-risk building registration"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Building Safety Regulator"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Higher-risk buildings registered"
+          unit: building
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Higher-risk building registration in force"
+      reference:
+        - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+          href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+        - title: "The Building Safety (Regulator's Charges) Regulations 2023 (SI 2023/965)"
+          href: https://www.legislation.gov.uk/uksi/2023/965
+  amount:
+    description: "Higher-risk building registration."
+    values:
+      2026-04-01:
+        value: 251
+        metadata:
+          reference:
+            - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+              href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+            - title: "The Building Safety (Regulator's Charges) Regulations 2023 (SI 2023/965)"
+              href: https://www.legislation.gov.uk/uksi/2023/965
+    metadata:
+      unit: currency-GBP
+      label: "Higher-risk building registration"
+      reference:
+        - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+          href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+        - title: "The Building Safety (Regulator's Charges) Regulations 2023 (SI 2023/965)"
+          href: https://www.legislation.gov.uk/uksi/2023/965
+building_assessment_certificate:
+  description: "Building assessment certificate application: £312. Building Safety Regulator charging scheme 2026 to 2027, from 1 April 2026. The 2027-28 scheme is not published, so the amount carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Building assessment certificate application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Building Safety Regulator"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Building assessment certificate applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Building assessment certificate application in force"
+      reference:
+        - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+          href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+        - title: "The Building Safety (Regulator's Charges) Regulations 2023 (SI 2023/965)"
+          href: https://www.legislation.gov.uk/uksi/2023/965
+  amount:
+    description: "Building assessment certificate application."
+    values:
+      2026-04-01:
+        value: 312
+        metadata:
+          reference:
+            - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+              href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+            - title: "The Building Safety (Regulator's Charges) Regulations 2023 (SI 2023/965)"
+              href: https://www.legislation.gov.uk/uksi/2023/965
+    metadata:
+      unit: currency-GBP
+      label: "Building assessment certificate application"
+      reference:
+        - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+          href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+        - title: "The Building Safety (Regulator's Charges) Regulations 2023 (SI 2023/965)"
+          href: https://www.legislation.gov.uk/uksi/2023/965
+review_or_appeal:
+  description: "Review or appeal request: £312. Building Safety Regulator charging scheme 2026 to 2027, from 1 April 2026. The 2027-28 scheme is not published, so the amount carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Review or appeal request"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Building Safety Regulator"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Review or appeal requests"
+          unit: request
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Review or appeal request in force"
+      reference:
+        - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+          href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+        - title: "The Building Safety (Regulator's Charges) Regulations 2023 (SI 2023/965)"
+          href: https://www.legislation.gov.uk/uksi/2023/965
+  amount:
+    description: "Review or appeal request."
+    values:
+      2026-04-01:
+        value: 312
+        metadata:
+          reference:
+            - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+              href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+            - title: "The Building Safety (Regulator's Charges) Regulations 2023 (SI 2023/965)"
+              href: https://www.legislation.gov.uk/uksi/2023/965
+    metadata:
+      unit: currency-GBP
+      label: "Review or appeal request"
+      reference:
+        - title: "GOV.UK, Building Safety Regulator charging scheme 2026 to 2027"
+          href: https://www.gov.uk/government/publications/building-safety-regulator-charging-scheme/building-safety-regulator-charging-scheme-2026-to-2027
+        - title: "The Building Safety (Regulator's Charges) Regulations 2023 (SI 2023/965)"
+          href: https://www.legislation.gov.uk/uksi/2023/965

@@ -1,0 +1,27 @@
+description: "Council tax premiums on empty and second homes in Wales."
+metadata:
+  label: "Welsh billing authorities"
+# Supplied by the firm.
+council_tax_premium:
+  description: "Council tax premium on empty and second homes (Wales), supplied by the firm (firm_wales_council_tax_premium_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_levies."
+  metadata:
+    label: "Council tax premium on empty and second homes (Wales)"
+    fee:
+      shape: variable
+      variable: firm_wales_council_tax_premium_paid
+      total: firm_statutory_levies
+      payee: "Welsh billing authorities"
+      nations: WALES
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Council tax premium on empty and second homes (Wales) in force"
+      reference:
+        - title: "Local Government Finance Act 1992, section 12A"
+          href: https://www.legislation.gov.uk/ukpga/1992/14/section/12A
+        - title: "Local Government Finance Act 1992, section 12B"
+          href: https://www.legislation.gov.uk/ukpga/1992/14/section/12B

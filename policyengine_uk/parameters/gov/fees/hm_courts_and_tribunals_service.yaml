@@ -1,0 +1,634 @@
+description: "Civil court issue fees in England and Wales."
+metadata:
+  label: "HM Courts and Tribunals Service"
+# Sums from 13 July 2026, carried forward, not a forecast.
+money_claim_up_to_300:
+  description: "Money claim issue fee, claim up to £300: £35. Sums from 13 July 2026 (SI 2026/642 as amended by SI 2026/665); no later change published, so carried forward, not a forecast."
+  metadata:
+    label: "Money claim issue fee, claim up to £300"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Money claims issued for up to £300"
+          unit: claim
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Money claim issue fee, claim up to £300 in force"
+      reference:
+        - title: "HMCTS, civil court fees (EX50)"
+          href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+        - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+  amount:
+    description: "Money claim issue fee, claim up to £300."
+    values:
+      2026-07-13:
+        value: 35
+        metadata:
+          reference:
+            - title: "HMCTS, civil court fees (EX50)"
+              href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+            - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Money claim issue fee, claim up to £300"
+      reference:
+        - title: "HMCTS, civil court fees (EX50)"
+          href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+        - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+money_claim_300_to_500:
+  description: "Money claim issue fee, £300.01 to £500: £50. Sums from 13 July 2026 (SI 2026/642 as amended by SI 2026/665); no later change published, so carried forward, not a forecast."
+  metadata:
+    label: "Money claim issue fee, £300.01 to £500"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Money claims for £300.01 to £500"
+          unit: claim
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Money claim issue fee, £300.01 to £500 in force"
+      reference:
+        - title: "HMCTS, civil court fees (EX50)"
+          href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+        - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+  amount:
+    description: "Money claim issue fee, £300.01 to £500."
+    values:
+      2026-07-13:
+        value: 50
+        metadata:
+          reference:
+            - title: "HMCTS, civil court fees (EX50)"
+              href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+            - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Money claim issue fee, £300.01 to £500"
+      reference:
+        - title: "HMCTS, civil court fees (EX50)"
+          href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+        - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+money_claim_500_to_1000:
+  description: "Money claim issue fee, £500.01 to £1,000: £70. Sums from 13 July 2026 (SI 2026/642 as amended by SI 2026/665); no later change published, so carried forward, not a forecast."
+  metadata:
+    label: "Money claim issue fee, £500.01 to £1,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Money claims for £500.01 to £1,000"
+          unit: claim
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Money claim issue fee, £500.01 to £1,000 in force"
+      reference:
+        - title: "HMCTS, civil court fees (EX50)"
+          href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+        - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+  amount:
+    description: "Money claim issue fee, £500.01 to £1,000."
+    values:
+      2026-07-13:
+        value: 70
+        metadata:
+          reference:
+            - title: "HMCTS, civil court fees (EX50)"
+              href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+            - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Money claim issue fee, £500.01 to £1,000"
+      reference:
+        - title: "HMCTS, civil court fees (EX50)"
+          href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+        - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+money_claim_1000_to_1500:
+  description: "Money claim issue fee, £1,000.01 to £1,500: £80. Sums from 13 July 2026 (SI 2026/642 as amended by SI 2026/665); no later change published, so carried forward, not a forecast."
+  metadata:
+    label: "Money claim issue fee, £1,000.01 to £1,500"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Money claims for £1,000.01 to £1,500"
+          unit: claim
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Money claim issue fee, £1,000.01 to £1,500 in force"
+      reference:
+        - title: "HMCTS, civil court fees (EX50)"
+          href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+        - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+  amount:
+    description: "Money claim issue fee, £1,000.01 to £1,500."
+    values:
+      2026-07-13:
+        value: 80
+        metadata:
+          reference:
+            - title: "HMCTS, civil court fees (EX50)"
+              href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+            - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Money claim issue fee, £1,000.01 to £1,500"
+      reference:
+        - title: "HMCTS, civil court fees (EX50)"
+          href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+        - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+money_claim_1500_to_3000:
+  description: "Money claim issue fee, £1,500.01 to £3,000: £115. Sums from 13 July 2026 (SI 2026/642 as amended by SI 2026/665); no later change published, so carried forward, not a forecast."
+  metadata:
+    label: "Money claim issue fee, £1,500.01 to £3,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Money claims for £1,500.01 to £3,000"
+          unit: claim
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Money claim issue fee, £1,500.01 to £3,000 in force"
+      reference:
+        - title: "HMCTS, civil court fees (EX50)"
+          href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+        - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+  amount:
+    description: "Money claim issue fee, £1,500.01 to £3,000."
+    values:
+      2026-07-13:
+        value: 115
+        metadata:
+          reference:
+            - title: "HMCTS, civil court fees (EX50)"
+              href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+            - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Money claim issue fee, £1,500.01 to £3,000"
+      reference:
+        - title: "HMCTS, civil court fees (EX50)"
+          href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+        - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+money_claim_3000_to_5000:
+  description: "Money claim issue fee, £3,000.01 to £5,000: £205. Sums from 13 July 2026 (SI 2026/642 as amended by SI 2026/665); no later change published, so carried forward, not a forecast."
+  metadata:
+    label: "Money claim issue fee, £3,000.01 to £5,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Money claims for £3,000.01 to £5,000"
+          unit: claim
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Money claim issue fee, £3,000.01 to £5,000 in force"
+      reference:
+        - title: "HMCTS, civil court fees (EX50)"
+          href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+        - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+  amount:
+    description: "Money claim issue fee, £3,000.01 to £5,000."
+    values:
+      2026-07-13:
+        value: 205
+        metadata:
+          reference:
+            - title: "HMCTS, civil court fees (EX50)"
+              href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+            - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Money claim issue fee, £3,000.01 to £5,000"
+      reference:
+        - title: "HMCTS, civil court fees (EX50)"
+          href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+        - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+money_claim_5000_to_10000:
+  description: "Money claim issue fee, £5,000.01 to £10,000: £455. Sums from 13 July 2026 (SI 2026/642 as amended by SI 2026/665); no later change published, so carried forward, not a forecast."
+  metadata:
+    label: "Money claim issue fee, £5,000.01 to £10,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Money claims for £5,000.01 to £10,000"
+          unit: claim
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Money claim issue fee, £5,000.01 to £10,000 in force"
+      reference:
+        - title: "HMCTS, civil court fees (EX50)"
+          href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+        - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+  amount:
+    description: "Money claim issue fee, £5,000.01 to £10,000."
+    values:
+      2026-07-13:
+        value: 455
+        metadata:
+          reference:
+            - title: "HMCTS, civil court fees (EX50)"
+              href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+            - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Money claim issue fee, £5,000.01 to £10,000"
+      reference:
+        - title: "HMCTS, civil court fees (EX50)"
+          href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+        - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+money_claim_over_200000:
+  description: "Money claim issue fee, over £200,000 or unlimited: £10,000. Sums from 13 July 2026 (SI 2026/642 as amended by SI 2026/665); no later change published, so carried forward, not a forecast."
+  metadata:
+    label: "Money claim issue fee, over £200,000 or unlimited"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Money claims for over £200,000 or unlimited"
+          unit: claim
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Money claim issue fee, over £200,000 or unlimited in force"
+      reference:
+        - title: "HMCTS, civil court fees (EX50)"
+          href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+        - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+  amount:
+    description: "Money claim issue fee, over £200,000 or unlimited."
+    values:
+      2026-07-13:
+        value: 10_000
+        metadata:
+          reference:
+            - title: "HMCTS, civil court fees (EX50)"
+              href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+            - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Money claim issue fee, over £200,000 or unlimited"
+      reference:
+        - title: "HMCTS, civil court fees (EX50)"
+          href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+        - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+possession_claim_high_court:
+  description: "Possession claim issue fee, High Court: £559. Sums from 13 July 2026 (SI 2026/642 as amended by SI 2026/665); no later change published, so carried forward, not a forecast."
+  metadata:
+    label: "Possession claim issue fee, High Court"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Possession claims issued in the High Court"
+          unit: claim
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Possession claim issue fee, High Court in force"
+      reference:
+        - title: "HMCTS, civil court fees (EX50)"
+          href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+        - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+  amount:
+    description: "Possession claim issue fee, High Court."
+    values:
+      2026-07-13:
+        value: 559
+        metadata:
+          reference:
+            - title: "HMCTS, civil court fees (EX50)"
+              href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+            - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Possession claim issue fee, High Court"
+      reference:
+        - title: "HMCTS, civil court fees (EX50)"
+          href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+        - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+possession_claim_county_court:
+  description: "Possession claim issue fee, county court: £415. Sums from 13 July 2026 (SI 2026/642 as amended by SI 2026/665); no later change published, so carried forward, not a forecast."
+  metadata:
+    label: "Possession claim issue fee, county court"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Possession claims issued in the county court"
+          unit: claim
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Possession claim issue fee, county court in force"
+      reference:
+        - title: "HMCTS, civil court fees (EX50)"
+          href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+        - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+  amount:
+    description: "Possession claim issue fee, county court."
+    values:
+      2026-07-13:
+        value: 415
+        metadata:
+          reference:
+            - title: "HMCTS, civil court fees (EX50)"
+              href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+            - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Possession claim issue fee, county court"
+      reference:
+        - title: "HMCTS, civil court fees (EX50)"
+          href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+        - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+non_money_claim_high_court:
+  description: "Other non-money claim issue fee, High Court: £663. Sums from 13 July 2026 (SI 2026/642 as amended by SI 2026/665); no later change published, so carried forward, not a forecast."
+  metadata:
+    label: "Other non-money claim issue fee, High Court"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Other non-money claims issued in the High Court"
+          unit: claim
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Other non-money claim issue fee, High Court in force"
+      reference:
+        - title: "HMCTS, civil court fees (EX50)"
+          href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+        - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+  amount:
+    description: "Other non-money claim issue fee, High Court."
+    values:
+      2026-07-13:
+        value: 663
+        metadata:
+          reference:
+            - title: "HMCTS, civil court fees (EX50)"
+              href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+            - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Other non-money claim issue fee, High Court"
+      reference:
+        - title: "HMCTS, civil court fees (EX50)"
+          href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+        - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+non_money_claim_county_court:
+  description: "Other non-money claim issue fee, county court: £387. Sums from 13 July 2026 (SI 2026/642 as amended by SI 2026/665); no later change published, so carried forward, not a forecast."
+  metadata:
+    label: "Other non-money claim issue fee, county court"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Other non-money claims issued in the county court"
+          unit: claim
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Other non-money claim issue fee, county court in force"
+      reference:
+        - title: "HMCTS, civil court fees (EX50)"
+          href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+        - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+  amount:
+    description: "Other non-money claim issue fee, county court."
+    values:
+      2026-07-13:
+        value: 387
+        metadata:
+          reference:
+            - title: "HMCTS, civil court fees (EX50)"
+              href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+            - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Other non-money claim issue fee, county court"
+      reference:
+        - title: "HMCTS, civil court fees (EX50)"
+          href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+        - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+insolvency_petition:
+  description: "Winding-up, creditor's bankruptcy or administration petition fee: £352. Sums from 13 July 2026 (SI 2026/642 as amended by SI 2026/665); no later change published, so carried forward, not a forecast."
+  metadata:
+    label: "Winding-up, creditor's bankruptcy or administration petition fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Winding-up, creditor's bankruptcy or administration petitions"
+          unit: petition
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Winding-up, creditor's bankruptcy or administration petition fee in force"
+      reference:
+        - title: "HMCTS, civil court fees (EX50)"
+          href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+        - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+  amount:
+    description: "Winding-up, creditor's bankruptcy or administration petition fee."
+    values:
+      2026-07-13:
+        value: 352
+        metadata:
+          reference:
+            - title: "HMCTS, civil court fees (EX50)"
+              href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+            - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Winding-up, creditor's bankruptcy or administration petition fee"
+      reference:
+        - title: "HMCTS, civil court fees (EX50)"
+          href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+        - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+money_claim_10000_to_200000:
+  description: "The 5% issue fee on a money claim for more than £10,000 and up to £200,000. Sums from 13 July 2026 (SI 2026/642 as amended by SI 2026/665); no later change published, so carried forward, not a forecast."
+  metadata:
+    label: "Money claim issue fee, £10,000.01 to £200,000"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "HM Courts and Tribunals Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Sums claimed in money claims for £10,000.01 to £200,000"
+          unit: currency-GBP
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "Money claim issue fee, £10,000.01 to £200,000 in force"
+      reference:
+        - title: "HMCTS, civil court fees (EX50)"
+          href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+        - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+  rate:
+    description: "Money claim issue fee, £10,000.01 to £200,000."
+    values:
+      2026-07-13:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "HMCTS, civil court fees (EX50)"
+              href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+            - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1
+    metadata:
+      unit: /1
+      label: "Money claim issue fee, £10,000.01 to £200,000 rate"
+      reference:
+        - title: "HMCTS, civil court fees (EX50)"
+          href: https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50
+        - title: "The Civil Proceedings Fees Order 2008 (SI 2008/1053), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2008/1053/schedule/1

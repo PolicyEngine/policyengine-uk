@@ -1,0 +1,386 @@
+description: "Road user charges, tolls and licence fees Transport for London charges firms."
+metadata:
+  label: "Transport for London"
+# The congestion charge, ULEZ, LEZ and Blackwall and Silvertown tunnel charges are
+# variable rows (policyengine_uk/variables/firm/sector_levies/roads); the licence
+# fees for private hire are an amount the firm supplies. Variable rows are not
+# switched by in_force or nations. The pedicab rows are flat fees from 9 March
+# 2026 (SI 2026/137); driver licence fees are a person's and are left out. The
+# model has no London nation, so the rows say ENGLAND.
+congestion_charge:
+  description: "London Congestion Charge, computed by firm_london_congestion_charge. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "London Congestion Charge"
+    fee:
+      shape: variable
+      variable: firm_london_congestion_charge
+      total: firm_statutory_fees
+      payee: "Transport for London"
+      nations: ENGLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2025-01-01: true
+    metadata:
+      unit: bool
+      label: "London Congestion Charge in force"
+      reference:
+        - title: "TfL, Congestion Charge"
+          href: https://tfl.gov.uk/modes/driving/congestion-charge
+        - title: "Mayor of London, MD3442 changes to the congestion charging scheme"
+          href: https://www.london.gov.uk/md3442-changes-congestion-charging-scheme
+ulez:
+  description: "Ultra Low Emission Zone charge, computed by firm_ulez_charge. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Ultra Low Emission Zone charge"
+    fee:
+      shape: variable
+      variable: firm_ulez_charge
+      total: firm_statutory_fees
+      payee: "Transport for London"
+      nations: ENGLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2025-01-01: true
+    metadata:
+      unit: bool
+      label: "Ultra Low Emission Zone charge in force"
+      reference:
+        - title: "TfL, Ultra Low Emission Zone"
+          href: https://tfl.gov.uk/modes/driving/ultra-low-emission-zone
+lez:
+  description: "London Low Emission Zone charge (heavy vehicles), computed by firm_london_lez_charge. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "London Low Emission Zone charge (heavy vehicles)"
+    fee:
+      shape: variable
+      variable: firm_london_lez_charge
+      total: firm_statutory_fees
+      payee: "Transport for London"
+      nations: ENGLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2021-03-01: true
+    metadata:
+      unit: bool
+      label: "London Low Emission Zone charge (heavy vehicles) in force"
+      reference:
+        - title: "TfL, Low Emission Zone, make a payment"
+          href: https://tfl.gov.uk/modes/driving/low-emission-zone/make-a-payment
+blackwall_silvertown_tunnels:
+  description: "Blackwall and Silvertown tunnels user charge, computed by firm_blackwall_silvertown_tunnels_charge. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Blackwall and Silvertown tunnels user charge"
+    fee:
+      shape: variable
+      variable: firm_blackwall_silvertown_tunnels_charge
+      total: firm_statutory_fees
+      payee: "Transport for London"
+      nations: ENGLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2025-04-07: true
+    metadata:
+      unit: bool
+      label: "Blackwall and Silvertown tunnels user charge in force"
+      reference:
+        - title: "TfL, paying Blackwall and Silvertown tunnel charges"
+          href: https://tfl.gov.uk/modes/driving/silvertown-blackwall-tunnels-charge/paying-blackwall-and-silvertown-tunnel-charges
+private_hire_licence_fees:
+  description: "London private hire and taxi licence fees paid to TfL, supplied by the firm (firm_tfl_private_hire_licence_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "London private hire and taxi licence fees paid to TfL"
+    fee:
+      shape: variable
+      variable: firm_tfl_private_hire_licence_fees_paid
+      total: firm_statutory_fees
+      payee: "Transport for London"
+      nations: ENGLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "London private hire and taxi licence fees paid to TfL in force"
+      reference:
+        - title: "TfL, private hire operator licence"
+          href: https://tfl.gov.uk/info-for/taxis-and-private-hire/licensing/private-hire-operator-licence
+pedicab_vehicle_licence_application:
+  description: "Pedicab vehicle licence application fee (SI 2026/137 Schedule 1), from 9 March 2026. Pedicabs are licensed in London only."
+  metadata:
+    label: "Pedicab vehicle licence application fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Transport for London"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Pedicab vehicle licence applications the firm makes"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-09: true
+    metadata:
+      unit: bool
+      label: "Pedicab vehicle licence application fee in force"
+      reference:
+        - title: "The Pedicabs (London) (Fares and Fees) Regulations 2026 (SI 2026/137), reg 13 and Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/137
+        - title: "The Pedicab Vehicles (London) Regulations 2026 (SI 2026/136), reg 4"
+          href: https://www.legislation.gov.uk/uksi/2026/136/regulation/4
+  amount:
+    description: "Pedicab vehicle licence application fee."
+    values:
+      2026-03-09:
+        value: 60
+        metadata:
+          reference:
+            - title: "The Pedicabs (London) (Fares and Fees) Regulations 2026 (SI 2026/137), reg 13 and Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/137
+            - title: "The Pedicab Vehicles (London) Regulations 2026 (SI 2026/136), reg 4"
+              href: https://www.legislation.gov.uk/uksi/2026/136/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Pedicab vehicle licence application fee"
+      reference:
+        - title: "The Pedicabs (London) (Fares and Fees) Regulations 2026 (SI 2026/137), reg 13 and Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/137
+        - title: "The Pedicab Vehicles (London) Regulations 2026 (SI 2026/136), reg 4"
+          href: https://www.legislation.gov.uk/uksi/2026/136/regulation/4
+pedicab_vehicle_licence_grant:
+  description: "Pedicab vehicle licence grant fee (SI 2026/137 Schedule 1), from 9 March 2026. Pedicabs are licensed in London only."
+  metadata:
+    label: "Pedicab vehicle licence grant fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Transport for London"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Pedicab vehicle licences granted to the firm"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-09: true
+    metadata:
+      unit: bool
+      label: "Pedicab vehicle licence grant fee in force"
+      reference:
+        - title: "The Pedicabs (London) (Fares and Fees) Regulations 2026 (SI 2026/137), reg 13 and Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/137
+        - title: "The Pedicab Vehicles (London) Regulations 2026 (SI 2026/136), reg 4"
+          href: https://www.legislation.gov.uk/uksi/2026/136/regulation/4
+  amount:
+    description: "Pedicab vehicle licence grant fee."
+    values:
+      2026-03-09:
+        value: 40
+        metadata:
+          reference:
+            - title: "The Pedicabs (London) (Fares and Fees) Regulations 2026 (SI 2026/137), reg 13 and Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/137
+            - title: "The Pedicab Vehicles (London) Regulations 2026 (SI 2026/136), reg 4"
+              href: https://www.legislation.gov.uk/uksi/2026/136/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Pedicab vehicle licence grant fee"
+      reference:
+        - title: "The Pedicabs (London) (Fares and Fees) Regulations 2026 (SI 2026/137), reg 13 and Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/137
+        - title: "The Pedicab Vehicles (London) Regulations 2026 (SI 2026/136), reg 4"
+          href: https://www.legislation.gov.uk/uksi/2026/136/regulation/4
+pedicab_operator_licence_application:
+  description: "Pedicab operator licence application fee (SI 2026/137 Schedule 1), from 9 March 2026. Pedicabs are licensed in London only."
+  metadata:
+    label: "Pedicab operator licence application fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Transport for London"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Pedicab operator licence applications the firm makes"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-09: true
+    metadata:
+      unit: bool
+      label: "Pedicab operator licence application fee in force"
+      reference:
+        - title: "The Pedicabs (London) (Fares and Fees) Regulations 2026 (SI 2026/137), reg 13 and Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/137
+        - title: "The Pedicab Vehicles (London) Regulations 2026 (SI 2026/136), reg 4"
+          href: https://www.legislation.gov.uk/uksi/2026/136/regulation/4
+  amount:
+    description: "Pedicab operator licence application fee."
+    values:
+      2026-03-09:
+        value: 300
+        metadata:
+          reference:
+            - title: "The Pedicabs (London) (Fares and Fees) Regulations 2026 (SI 2026/137), reg 13 and Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/137
+            - title: "The Pedicab Vehicles (London) Regulations 2026 (SI 2026/136), reg 4"
+              href: https://www.legislation.gov.uk/uksi/2026/136/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Pedicab operator licence application fee"
+      reference:
+        - title: "The Pedicabs (London) (Fares and Fees) Regulations 2026 (SI 2026/137), reg 13 and Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/137
+        - title: "The Pedicab Vehicles (London) Regulations 2026 (SI 2026/136), reg 4"
+          href: https://www.legislation.gov.uk/uksi/2026/136/regulation/4
+pedicab_operator_licence_grant:
+  description: "Pedicab operator licence grant fee (SI 2026/137 Schedule 1), from 9 March 2026. Pedicabs are licensed in London only."
+  metadata:
+    label: "Pedicab operator licence grant fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Transport for London"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Pedicab operator licences granted to the firm"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-09: true
+    metadata:
+      unit: bool
+      label: "Pedicab operator licence grant fee in force"
+      reference:
+        - title: "The Pedicabs (London) (Fares and Fees) Regulations 2026 (SI 2026/137), reg 13 and Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/137
+        - title: "The Pedicab Vehicles (London) Regulations 2026 (SI 2026/136), reg 4"
+          href: https://www.legislation.gov.uk/uksi/2026/136/regulation/4
+  amount:
+    description: "Pedicab operator licence grant fee."
+    values:
+      2026-03-09:
+        value: 450
+        metadata:
+          reference:
+            - title: "The Pedicabs (London) (Fares and Fees) Regulations 2026 (SI 2026/137), reg 13 and Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/137
+            - title: "The Pedicab Vehicles (London) Regulations 2026 (SI 2026/136), reg 4"
+              href: https://www.legislation.gov.uk/uksi/2026/136/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Pedicab operator licence grant fee"
+      reference:
+        - title: "The Pedicabs (London) (Fares and Fees) Regulations 2026 (SI 2026/137), reg 13 and Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/137
+        - title: "The Pedicab Vehicles (London) Regulations 2026 (SI 2026/136), reg 4"
+          href: https://www.legislation.gov.uk/uksi/2026/136/regulation/4
+pedicab_operating_centre_variation:
+  description: "Pedicab operator licence variation fee (change or add an operating centre) (SI 2026/137 Schedule 1), from 9 March 2026. Pedicabs are licensed in London only."
+  metadata:
+    label: "Pedicab operator licence variation fee (change or add an operating centre)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Transport for London"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Variations to change or add a pedicab operating centre"
+          unit: variation
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-09: true
+    metadata:
+      unit: bool
+      label: "Pedicab operator licence variation fee (change or add an operating centre) in force"
+      reference:
+        - title: "The Pedicabs (London) (Fares and Fees) Regulations 2026 (SI 2026/137), reg 13 and Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/137
+        - title: "The Pedicab Vehicles (London) Regulations 2026 (SI 2026/136), reg 4"
+          href: https://www.legislation.gov.uk/uksi/2026/136/regulation/4
+  amount:
+    description: "Pedicab operator licence variation fee (change or add an operating centre)."
+    values:
+      2026-03-09:
+        value: 300
+        metadata:
+          reference:
+            - title: "The Pedicabs (London) (Fares and Fees) Regulations 2026 (SI 2026/137), reg 13 and Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/137
+            - title: "The Pedicab Vehicles (London) Regulations 2026 (SI 2026/136), reg 4"
+              href: https://www.legislation.gov.uk/uksi/2026/136/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Pedicab operator licence variation fee (change or add an operating centre)"
+      reference:
+        - title: "The Pedicabs (London) (Fares and Fees) Regulations 2026 (SI 2026/137), reg 13 and Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/137
+        - title: "The Pedicab Vehicles (London) Regulations 2026 (SI 2026/136), reg 4"
+          href: https://www.legislation.gov.uk/uksi/2026/136/regulation/4
+pedicab_operating_centre_removal:
+  description: "Pedicab operator licence variation fee (remove an operating centre) (SI 2026/137 Schedule 1), from 9 March 2026. Pedicabs are licensed in London only."
+  metadata:
+    label: "Pedicab operator licence variation fee (remove an operating centre)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Transport for London"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Variations to remove a pedicab operating centre"
+          unit: variation
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-09: true
+    metadata:
+      unit: bool
+      label: "Pedicab operator licence variation fee (remove an operating centre) in force"
+      reference:
+        - title: "The Pedicabs (London) (Fares and Fees) Regulations 2026 (SI 2026/137), reg 13 and Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/137
+        - title: "The Pedicab Vehicles (London) Regulations 2026 (SI 2026/136), reg 4"
+          href: https://www.legislation.gov.uk/uksi/2026/136/regulation/4
+  amount:
+    description: "Pedicab operator licence variation fee (remove an operating centre)."
+    values:
+      2026-03-09:
+        value: 50
+        metadata:
+          reference:
+            - title: "The Pedicabs (London) (Fares and Fees) Regulations 2026 (SI 2026/137), reg 13 and Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2026/137
+            - title: "The Pedicab Vehicles (London) Regulations 2026 (SI 2026/136), reg 4"
+              href: https://www.legislation.gov.uk/uksi/2026/136/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Pedicab operator licence variation fee (remove an operating centre)"
+      reference:
+        - title: "The Pedicabs (London) (Fares and Fees) Regulations 2026 (SI 2026/137), reg 13 and Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2026/137
+        - title: "The Pedicab Vehicles (London) Regulations 2026 (SI 2026/136), reg 4"
+          href: https://www.legislation.gov.uk/uksi/2026/136/regulation/4

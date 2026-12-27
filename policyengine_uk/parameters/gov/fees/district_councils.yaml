@@ -1,0 +1,973 @@
+description: "Fees district councils in Northern Ireland, and licensing councils in England and Wales, charge firms."
+metadata:
+  label: "District councils"
+# Northern Ireland building control (SR 1997/482) and entertainment licence fees (DfC
+# determination from 6 April 2023) are national amounts, carried forward, not a forecast.
+# Council-set fees are amounts supplied by the firm, with any national cap in the documentation.
+# Supplied rows: in_force dated 2026-04-01 where the ledger gives no start date (first value year).
+building_control_up_to_2000:
+  description: "Northern Ireland building control fee, other work costing up to £2,000: £60. SR 1997/482 Schedule 3, revised text with no outstanding effects; no later change found, so carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland building control fee, other work costing up to £2,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland), or the council that licenses (England and Wales)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Building control applications (plan fee or building notice) for non-domestic work estimated to cost up to £2,000"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland building control fee, other work costing up to £2,000 in force"
+      reference:
+        - title: "The Building (Prescribed Fees) Regulations (Northern Ireland) 1997 (SR 1997/482), Schedule 3"
+          href: https://www.legislation.gov.uk/nisr/1997/482/schedule/3
+        - title: "SR 2022/70, Schedules"
+          href: https://www.legislation.gov.uk/nisr/2022/70/schedules/made
+  amount:
+    description: "Northern Ireland building control fee, other work costing up to £2,000."
+    values:
+      2022-04-01:
+        value: 60
+        metadata:
+          reference:
+            - title: "The Building (Prescribed Fees) Regulations (Northern Ireland) 1997 (SR 1997/482), Schedule 3"
+              href: https://www.legislation.gov.uk/nisr/1997/482/schedule/3
+            - title: "SR 2022/70, Schedules"
+              href: https://www.legislation.gov.uk/nisr/2022/70/schedules/made
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland building control fee, other work costing up to £2,000"
+      reference:
+        - title: "The Building (Prescribed Fees) Regulations (Northern Ireland) 1997 (SR 1997/482), Schedule 3"
+          href: https://www.legislation.gov.uk/nisr/1997/482/schedule/3
+        - title: "SR 2022/70, Schedules"
+          href: https://www.legislation.gov.uk/nisr/2022/70/schedules/made
+building_control_2000_to_5000:
+  description: "Northern Ireland building control fee, other work costing £2,000 to £5,000: £150. SR 1997/482 Schedule 3, revised text with no outstanding effects; no later change found, so carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland building control fee, other work costing £2,000 to £5,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland), or the council that licenses (England and Wales)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Building control applications for non-domestic work estimated to cost over £2,000 and up to £5,000"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland building control fee, other work costing £2,000 to £5,000 in force"
+      reference:
+        - title: "The Building (Prescribed Fees) Regulations (Northern Ireland) 1997 (SR 1997/482), Schedule 3"
+          href: https://www.legislation.gov.uk/nisr/1997/482/schedule/3
+        - title: "SR 2022/70, Schedules"
+          href: https://www.legislation.gov.uk/nisr/2022/70/schedules/made
+  amount:
+    description: "Northern Ireland building control fee, other work costing £2,000 to £5,000."
+    values:
+      2022-04-01:
+        value: 150
+        metadata:
+          reference:
+            - title: "The Building (Prescribed Fees) Regulations (Northern Ireland) 1997 (SR 1997/482), Schedule 3"
+              href: https://www.legislation.gov.uk/nisr/1997/482/schedule/3
+            - title: "SR 2022/70, Schedules"
+              href: https://www.legislation.gov.uk/nisr/2022/70/schedules/made
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland building control fee, other work costing £2,000 to £5,000"
+      reference:
+        - title: "The Building (Prescribed Fees) Regulations (Northern Ireland) 1997 (SR 1997/482), Schedule 3"
+          href: https://www.legislation.gov.uk/nisr/1997/482/schedule/3
+        - title: "SR 2022/70, Schedules"
+          href: https://www.legislation.gov.uk/nisr/2022/70/schedules/made
+building_control_other:
+  description: "Northern Ireland building control fees not computed by a row, supplied by the firm (firm_ni_building_control_fees_other_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Northern Ireland building control fees not computed by a row"
+    fee:
+      shape: variable
+      variable: firm_ni_building_control_fees_other_paid
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland), or the council that licenses (England and Wales)"
+      nations: NORTHERN_IRELAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland building control fees not computed by a row in force"
+      reference:
+        - title: "The Building (Prescribed Fees) Regulations (Northern Ireland) 1997 (SR 1997/482), Schedule 3"
+          href: https://www.legislation.gov.uk/nisr/1997/482/schedule/3
+        - title: "SR 2022/70, Schedules"
+          href: https://www.legislation.gov.uk/nisr/2022/70/schedules/made
+entertainment_indoor_up_to_100:
+  description: "Northern Ireland indoor entertainment licence, capacity up to 100: £100. Department for Communities determination (Circular LG 19/2022) from 6 April 2023, read on the Ards and North Down council page; no later determination found, so carried forward, not a forecast. Fees are set by the Department, so the same in every council."
+  metadata:
+    label: "Northern Ireland indoor entertainment licence, capacity up to 100"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland), or the council that licenses (England and Wales)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Full indoor entertainment licences for venues of capacity up to 100"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland indoor entertainment licence, capacity up to 100 in force"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+  amount:
+    description: "Northern Ireland indoor entertainment licence, capacity up to 100."
+    values:
+      2023-04-06:
+        value: 100
+        metadata:
+          reference:
+            - title: "Ards and North Down Borough Council, entertainment licences"
+              href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+            - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+              href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland indoor entertainment licence, capacity up to 100"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+entertainment_indoor_101_to_200:
+  description: "Northern Ireland indoor entertainment licence, capacity 101 to 200: £150. Department for Communities determination (Circular LG 19/2022) from 6 April 2023, read on the Ards and North Down council page; no later determination found, so carried forward, not a forecast. Fees are set by the Department, so the same in every council."
+  metadata:
+    label: "Northern Ireland indoor entertainment licence, capacity 101 to 200"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland), or the council that licenses (England and Wales)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Full indoor entertainment licences, capacity 101 to 200"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland indoor entertainment licence, capacity 101 to 200 in force"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+  amount:
+    description: "Northern Ireland indoor entertainment licence, capacity 101 to 200."
+    values:
+      2023-04-06:
+        value: 150
+        metadata:
+          reference:
+            - title: "Ards and North Down Borough Council, entertainment licences"
+              href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+            - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+              href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland indoor entertainment licence, capacity 101 to 200"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+entertainment_indoor_201_to_300:
+  description: "Northern Ireland indoor entertainment licence, capacity 201 to 300: £250. Department for Communities determination (Circular LG 19/2022) from 6 April 2023, read on the Ards and North Down council page; no later determination found, so carried forward, not a forecast. Fees are set by the Department, so the same in every council."
+  metadata:
+    label: "Northern Ireland indoor entertainment licence, capacity 201 to 300"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland), or the council that licenses (England and Wales)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Full indoor entertainment licences, capacity 201 to 300"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland indoor entertainment licence, capacity 201 to 300 in force"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+  amount:
+    description: "Northern Ireland indoor entertainment licence, capacity 201 to 300."
+    values:
+      2023-04-06:
+        value: 250
+        metadata:
+          reference:
+            - title: "Ards and North Down Borough Council, entertainment licences"
+              href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+            - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+              href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland indoor entertainment licence, capacity 201 to 300"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+entertainment_indoor_301_to_500:
+  description: "Northern Ireland indoor entertainment licence, capacity 301 to 500: £400. Department for Communities determination (Circular LG 19/2022) from 6 April 2023, read on the Ards and North Down council page; no later determination found, so carried forward, not a forecast. Fees are set by the Department, so the same in every council."
+  metadata:
+    label: "Northern Ireland indoor entertainment licence, capacity 301 to 500"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland), or the council that licenses (England and Wales)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Full indoor entertainment licences, capacity 301 to 500"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland indoor entertainment licence, capacity 301 to 500 in force"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+  amount:
+    description: "Northern Ireland indoor entertainment licence, capacity 301 to 500."
+    values:
+      2023-04-06:
+        value: 400
+        metadata:
+          reference:
+            - title: "Ards and North Down Borough Council, entertainment licences"
+              href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+            - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+              href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland indoor entertainment licence, capacity 301 to 500"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+entertainment_indoor_501_to_1000:
+  description: "Northern Ireland indoor entertainment licence, capacity 501 to 1,000: £750. Department for Communities determination (Circular LG 19/2022) from 6 April 2023, read on the Ards and North Down council page; no later determination found, so carried forward, not a forecast. Fees are set by the Department, so the same in every council."
+  metadata:
+    label: "Northern Ireland indoor entertainment licence, capacity 501 to 1,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland), or the council that licenses (England and Wales)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Full indoor entertainment licences, capacity 501 to 1,000"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland indoor entertainment licence, capacity 501 to 1,000 in force"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+  amount:
+    description: "Northern Ireland indoor entertainment licence, capacity 501 to 1,000."
+    values:
+      2023-04-06:
+        value: 750
+        metadata:
+          reference:
+            - title: "Ards and North Down Borough Council, entertainment licences"
+              href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+            - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+              href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland indoor entertainment licence, capacity 501 to 1,000"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+entertainment_indoor_over_1000:
+  description: "Northern Ireland indoor entertainment licence, capacity over 1,000: £1,000. Department for Communities determination (Circular LG 19/2022) from 6 April 2023, read on the Ards and North Down council page; no later determination found, so carried forward, not a forecast. Fees are set by the Department, so the same in every council."
+  metadata:
+    label: "Northern Ireland indoor entertainment licence, capacity over 1,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland), or the council that licenses (England and Wales)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Full indoor entertainment licences, capacity over 1,000"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland indoor entertainment licence, capacity over 1,000 in force"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+  amount:
+    description: "Northern Ireland indoor entertainment licence, capacity over 1,000."
+    values:
+      2023-04-06:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Ards and North Down Borough Council, entertainment licences"
+              href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+            - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+              href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland indoor entertainment licence, capacity over 1,000"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+entertainment_occasional_up_to_100:
+  description: "Northern Ireland occasional indoor entertainment licence, capacity up to 100: £50. Department for Communities determination (Circular LG 19/2022) from 6 April 2023, read on the Ards and North Down council page; no later determination found, so carried forward, not a forecast. Fees are set by the Department, so the same in every council."
+  metadata:
+    label: "Northern Ireland occasional indoor entertainment licence, capacity up to 100"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland), or the council that licenses (England and Wales)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Occasional indoor entertainment licences, capacity up to 100"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland occasional indoor entertainment licence, capacity up to 100 in force"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+  amount:
+    description: "Northern Ireland occasional indoor entertainment licence, capacity up to 100."
+    values:
+      2023-04-06:
+        value: 50
+        metadata:
+          reference:
+            - title: "Ards and North Down Borough Council, entertainment licences"
+              href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+            - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+              href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland occasional indoor entertainment licence, capacity up to 100"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+entertainment_occasional_101_to_200:
+  description: "Northern Ireland occasional indoor entertainment licence, capacity 101 to 200: £75. Department for Communities determination (Circular LG 19/2022) from 6 April 2023, read on the Ards and North Down council page; no later determination found, so carried forward, not a forecast. Fees are set by the Department, so the same in every council."
+  metadata:
+    label: "Northern Ireland occasional indoor entertainment licence, capacity 101 to 200"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland), or the council that licenses (England and Wales)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Occasional indoor entertainment licences, capacity 101 to 200"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland occasional indoor entertainment licence, capacity 101 to 200 in force"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+  amount:
+    description: "Northern Ireland occasional indoor entertainment licence, capacity 101 to 200."
+    values:
+      2023-04-06:
+        value: 75
+        metadata:
+          reference:
+            - title: "Ards and North Down Borough Council, entertainment licences"
+              href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+            - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+              href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland occasional indoor entertainment licence, capacity 101 to 200"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+entertainment_occasional_201_to_300:
+  description: "Northern Ireland occasional indoor entertainment licence, capacity 201 to 300: £125. Department for Communities determination (Circular LG 19/2022) from 6 April 2023, read on the Ards and North Down council page; no later determination found, so carried forward, not a forecast. Fees are set by the Department, so the same in every council."
+  metadata:
+    label: "Northern Ireland occasional indoor entertainment licence, capacity 201 to 300"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland), or the council that licenses (England and Wales)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Occasional indoor entertainment licences, capacity 201 to 300"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland occasional indoor entertainment licence, capacity 201 to 300 in force"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+  amount:
+    description: "Northern Ireland occasional indoor entertainment licence, capacity 201 to 300."
+    values:
+      2023-04-06:
+        value: 125
+        metadata:
+          reference:
+            - title: "Ards and North Down Borough Council, entertainment licences"
+              href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+            - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+              href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland occasional indoor entertainment licence, capacity 201 to 300"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+entertainment_occasional_301_to_500:
+  description: "Northern Ireland occasional indoor entertainment licence, capacity 301 to 500: £200. Department for Communities determination (Circular LG 19/2022) from 6 April 2023, read on the Ards and North Down council page; no later determination found, so carried forward, not a forecast. Fees are set by the Department, so the same in every council."
+  metadata:
+    label: "Northern Ireland occasional indoor entertainment licence, capacity 301 to 500"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland), or the council that licenses (England and Wales)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Occasional indoor entertainment licences, capacity 301 to 500"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland occasional indoor entertainment licence, capacity 301 to 500 in force"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+  amount:
+    description: "Northern Ireland occasional indoor entertainment licence, capacity 301 to 500."
+    values:
+      2023-04-06:
+        value: 200
+        metadata:
+          reference:
+            - title: "Ards and North Down Borough Council, entertainment licences"
+              href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+            - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+              href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland occasional indoor entertainment licence, capacity 301 to 500"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+entertainment_occasional_501_to_1000:
+  description: "Northern Ireland occasional indoor entertainment licence, capacity 501 to 1,000: £375. Department for Communities determination (Circular LG 19/2022) from 6 April 2023, read on the Ards and North Down council page; no later determination found, so carried forward, not a forecast. Fees are set by the Department, so the same in every council."
+  metadata:
+    label: "Northern Ireland occasional indoor entertainment licence, capacity 501 to 1,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland), or the council that licenses (England and Wales)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Occasional indoor entertainment licences, capacity 501 to 1,000"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland occasional indoor entertainment licence, capacity 501 to 1,000 in force"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+  amount:
+    description: "Northern Ireland occasional indoor entertainment licence, capacity 501 to 1,000."
+    values:
+      2023-04-06:
+        value: 375
+        metadata:
+          reference:
+            - title: "Ards and North Down Borough Council, entertainment licences"
+              href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+            - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+              href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland occasional indoor entertainment licence, capacity 501 to 1,000"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+entertainment_occasional_over_1000:
+  description: "Northern Ireland occasional indoor entertainment licence, capacity over 1,000: £500. Department for Communities determination (Circular LG 19/2022) from 6 April 2023, read on the Ards and North Down council page; no later determination found, so carried forward, not a forecast. Fees are set by the Department, so the same in every council."
+  metadata:
+    label: "Northern Ireland occasional indoor entertainment licence, capacity over 1,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland), or the council that licenses (England and Wales)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Occasional indoor entertainment licences, capacity over 1,000"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland occasional indoor entertainment licence, capacity over 1,000 in force"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+  amount:
+    description: "Northern Ireland occasional indoor entertainment licence, capacity over 1,000."
+    values:
+      2023-04-06:
+        value: 500
+        metadata:
+          reference:
+            - title: "Ards and North Down Borough Council, entertainment licences"
+              href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+            - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+              href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland occasional indoor entertainment licence, capacity over 1,000"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+entertainment_outdoor_up_to_500:
+  description: "Northern Ireland outdoor entertainment licence, capacity up to 500: £1,000. Department for Communities determination (Circular LG 19/2022) from 6 April 2023, read on the Ards and North Down council page; no later determination found, so carried forward, not a forecast. Fees are set by the Department, so the same in every council."
+  metadata:
+    label: "Northern Ireland outdoor entertainment licence, capacity up to 500"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland), or the council that licenses (England and Wales)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Outdoor entertainment licences, capacity up to 500"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland outdoor entertainment licence, capacity up to 500 in force"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+  amount:
+    description: "Northern Ireland outdoor entertainment licence, capacity up to 500."
+    values:
+      2023-04-06:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Ards and North Down Borough Council, entertainment licences"
+              href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+            - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+              href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland outdoor entertainment licence, capacity up to 500"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+entertainment_outdoor_over_500:
+  description: "Northern Ireland outdoor entertainment licence, capacity over 500: £2,000. Department for Communities determination (Circular LG 19/2022) from 6 April 2023, read on the Ards and North Down council page; no later determination found, so carried forward, not a forecast. Fees are set by the Department, so the same in every council."
+  metadata:
+    label: "Northern Ireland outdoor entertainment licence, capacity over 500"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland), or the council that licenses (England and Wales)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Outdoor entertainment licences, capacity over 500"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland outdoor entertainment licence, capacity over 500 in force"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+  amount:
+    description: "Northern Ireland outdoor entertainment licence, capacity over 500."
+    values:
+      2023-04-06:
+        value: 2000
+        metadata:
+          reference:
+            - title: "Ards and North Down Borough Council, entertainment licences"
+              href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+            - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+              href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland outdoor entertainment licence, capacity over 500"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+entertainment_variation:
+  description: "Northern Ireland entertainment licence variation: £80. Department for Communities determination (Circular LG 19/2022) from 6 April 2023, read on the Ards and North Down council page; no later determination found, so carried forward, not a forecast. Fees are set by the Department, so the same in every council."
+  metadata:
+    label: "Northern Ireland entertainment licence variation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland), or the council that licenses (England and Wales)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Entertainment licence variations"
+          unit: variation
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland entertainment licence variation in force"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+  amount:
+    description: "Northern Ireland entertainment licence variation."
+    values:
+      2023-04-06:
+        value: 80
+        metadata:
+          reference:
+            - title: "Ards and North Down Borough Council, entertainment licences"
+              href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+            - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+              href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland entertainment licence variation"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+entertainment_amusement_premises:
+  description: "Northern Ireland entertainment licence, amusement or billiards premises: £100. Department for Communities determination (Circular LG 19/2022) from 6 April 2023, read on the Ards and North Down council page; no later determination found, so carried forward, not a forecast. Fees are set by the Department, so the same in every council."
+  metadata:
+    label: "Northern Ireland entertainment licence, amusement or billiards premises"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland), or the council that licenses (England and Wales)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Entertainment licences for amusement or billiards premises"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland entertainment licence, amusement or billiards premises in force"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+  amount:
+    description: "Northern Ireland entertainment licence, amusement or billiards premises."
+    values:
+      2023-04-06:
+        value: 100
+        metadata:
+          reference:
+            - title: "Ards and North Down Borough Council, entertainment licences"
+              href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+            - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+              href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland entertainment licence, amusement or billiards premises"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+entertainment_indoor_circus:
+  description: "Northern Ireland entertainment licence, indoor circus: £50. Department for Communities determination (Circular LG 19/2022) from 6 April 2023, read on the Ards and North Down council page; no later determination found, so carried forward, not a forecast. Fees are set by the Department, so the same in every council."
+  metadata:
+    label: "Northern Ireland entertainment licence, indoor circus"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland), or the council that licenses (England and Wales)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Entertainment licences for an indoor circus"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-04-06: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland entertainment licence, indoor circus in force"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+  amount:
+    description: "Northern Ireland entertainment licence, indoor circus."
+    values:
+      2023-04-06:
+        value: 50
+        metadata:
+          reference:
+            - title: "Ards and North Down Borough Council, entertainment licences"
+              href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+            - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+              href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland entertainment licence, indoor circus"
+      reference:
+        - title: "Ards and North Down Borough Council, entertainment licences"
+          href: https://www.ardsandnorthdown.gov.uk/article/1191/Entertainment-licences
+        - title: "Department for Communities, Circular LG 19/2022, fees for entertainment licences determination effective 6 April 2023"
+          href: https://www.communities-ni.gov.uk/publications/circular-lg-192022-fees-entertainment-licences-determination-effective-6-april-2023
+taxi_private_hire_licences:
+  description: "Taxi, private hire vehicle and operator licence fees (England and Wales outside London), supplied by the firm (firm_taxi_private_hire_licence_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Taxi, private hire vehicle and operator licence fees (England and Wales outside London)"
+    fee:
+      shape: variable
+      variable: firm_taxi_private_hire_licence_fees_paid
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland), or the council that licenses (England and Wales)"
+      nations: [ENGLAND, WALES]
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Taxi, private hire vehicle and operator licence fees (England and Wales outside London) in force"
+      reference:
+        - title: "Local Government (Miscellaneous Provisions) Act 1976, section 70"
+          href: https://www.legislation.gov.uk/ukpga/1976/57/section/70
+        - title: "Local Government (Miscellaneous Provisions) Act 1976, section 53"
+          href: https://www.legislation.gov.uk/ukpga/1976/57/section/53
+ni_hmo_licence:
+  description: "Northern Ireland HMO licence fees, supplied by the firm (firm_ni_hmo_licence_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Northern Ireland HMO licence fees"
+    fee:
+      shape: variable
+      variable: firm_ni_hmo_licence_fees_paid
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland), or the council that licenses (England and Wales)"
+      nations: NORTHERN_IRELAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2025-08-01: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland HMO licence fees in force"
+      reference:
+        - title: "SR 2025/124"
+          href: https://www.legislation.gov.uk/nisr/2025/124/made
+        - title: "Belfast City Council, applying for an HMO licence"
+          href: https://www.belfastcity.gov.uk/Community/Houses-in-Multiple-Occupation/Applying-for-a-HMO-Licence
+ni_pavement_cafe_licence:
+  description: "Northern Ireland pavement cafe licence fees, supplied by the firm (firm_ni_pavement_cafe_licence_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Northern Ireland pavement cafe licence fees"
+    fee:
+      shape: variable
+      variable: firm_ni_pavement_cafe_licence_fees_paid
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland), or the council that licenses (England and Wales)"
+      nations: NORTHERN_IRELAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland pavement cafe licence fees in force"
+      reference:
+        - title: "Licensing of Pavement Cafés Act (Northern Ireland) 2014, section 12"
+          href: https://www.legislation.gov.uk/nia/2014/9/section/12
+ni_street_trading_licence:
+  description: "Northern Ireland street trading licence fees, supplied by the firm (firm_ni_street_trading_licence_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Northern Ireland street trading licence fees"
+    fee:
+      shape: variable
+      variable: firm_ni_street_trading_licence_fees_paid
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland), or the council that licenses (England and Wales)"
+      nations: NORTHERN_IRELAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland street trading licence fees in force"
+      reference:
+        - title: "Street Trading Act (Northern Ireland) 2001, section 15"
+          href: https://www.legislation.gov.uk/nia/2001/8/section/15

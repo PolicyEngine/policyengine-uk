@@ -1,0 +1,18 @@
+# Worked cases for the Highway authorities with a permit scheme rows of the fee table.
+
+- name: Case 1, the variable row puts firm_street_works_permit_fees_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_street_works_permit_fees_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 2, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_street_works_permit_fees_paid: [1000]
+  output:
+    firm_fee_body__highway_authorities_with_a_permit_scheme: [1000]

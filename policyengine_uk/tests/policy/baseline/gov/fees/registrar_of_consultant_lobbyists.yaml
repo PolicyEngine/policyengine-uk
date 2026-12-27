@@ -1,0 +1,52 @@
+# Worked cases for the Registrar of Consultant Lobbyists rows of the fee table.
+
+- name: Case 1, Consultant lobbyist registration fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__registrar_of_consultant_lobbyists__registration_fee: [3]
+  output:
+    # 3 x 950 = 2,850.
+    firm_fee__registrar_of_consultant_lobbyists__registration_fee: [2850]
+
+- name: Case 2, Consultant lobbyist registration fee, nothing before 1 Jan 2016.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__registrar_of_consultant_lobbyists__registration_fee: [3]
+  output:
+    firm_fee__registrar_of_consultant_lobbyists__registration_fee: [0]
+
+- name: Case 3, Consultant lobbyist application fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__registrar_of_consultant_lobbyists__application_fee: [3]
+  output:
+    # 3 x 12.5 = 37.5.
+    firm_fee__registrar_of_consultant_lobbyists__application_fee: [37.5]
+
+- name: Case 4, Consultant lobbyist application fee, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__registrar_of_consultant_lobbyists__application_fee: [3]
+  output:
+    firm_fee__registrar_of_consultant_lobbyists__application_fee: [0]
+
+- name: Case 5, Consultant lobbyist quarterly information return fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__registrar_of_consultant_lobbyists__quarterly_return_fee: [3]
+  output:
+    # 3 x 12.5 = 37.5.
+    firm_fee__registrar_of_consultant_lobbyists__quarterly_return_fee: [37.5]
+
+- name: Case 6, Consultant lobbyist quarterly information return fee, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__registrar_of_consultant_lobbyists__quarterly_return_fee: [3]
+  output:
+    firm_fee__registrar_of_consultant_lobbyists__quarterly_return_fee: [0]

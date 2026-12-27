@@ -1,0 +1,833 @@
+# Worked cases for the Scottish Environment Protection Agency rows of the fee table.
+
+# No 'nothing before' case for rows whose year before in force is earlier than 2015
+# (batteries_small_producer (from 2015-04-01), batteries_scheme_application (from
+# 2015-04-01), batteries_scheme_subsistence (from 2015-04-01), batteries_scheme_member
+# (from 2015-04-01), batteries_treatment_site_undertaking (from 2015-04-01),
+# batteries_treatment_site (from 2015-04-01), batteries_exporter_undertaking (from
+# 2015-04-01), batteries_exporter (from 2015-04-01), batteries_approval_extension (from
+# 2015-04-01)): the model backdates parameters only to 2015, so before such a date the
+# amount has no value and the fee table formula, which reads the amount before checking
+# in_force, raises an error.
+
+- name: Case 1, SEPA UK ETS installation subsistence charge, no free allocation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_fee_units__sepa__ets_installation_subsistence: [1, 1, 1]
+    firm_sepa_ets_permit_estimated_emissions: [10_000, 50_000, 600_000]
+  output:
+    # tier 1: 1 x 4,229.86 = 4,229.86; tier 2: 1 x 5,498.16 = 5,498.16; tier 3: 1 x 6,772.92 = 6,772.92.
+    firm_fee__sepa__ets_installation_subsistence: [4229.86, 5498.16, 6772.92]
+
+- name: Case 2, SEPA UK ETS installation subsistence charge, no free allocation, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_fee_units__sepa__ets_installation_subsistence: [1, 1, 1]
+    firm_sepa_ets_permit_estimated_emissions: [10_000, 50_000, 600_000]
+  output:
+    firm_fee__sepa__ets_installation_subsistence: [0, 0, 0]
+
+- name: Case 3, SEPA UK ETS installation subsistence charge, no free allocation, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__sepa__ets_installation_subsistence: [1, 1, 1]
+    firm_sepa_ets_permit_estimated_emissions: [10_000, 50_000, 600_000]
+  output:
+    firm_fee__sepa__ets_installation_subsistence: [0, 0, 0]
+
+- name: Case 4, SEPA UK ETS installation subsistence charge, with free allocation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_fee_units__sepa__ets_installation_subsistence_free_allocation: [1, 1, 1]
+    firm_sepa_ets_permit_estimated_emissions: [10_000, 200_000, 600_000]
+  output:
+    # tier 1: 1 x 5,721.32 = 5,721.32; tier 2: 1 x 6,989.85 = 6,989.85; tier 3: 1 x 8,264.83 = 8,264.83.
+    firm_fee__sepa__ets_installation_subsistence_free_allocation: [5721.32, 6989.85, 8264.83]
+
+- name: Case 5, SEPA UK ETS installation subsistence charge, with free allocation, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_fee_units__sepa__ets_installation_subsistence_free_allocation: [1, 1, 1]
+    firm_sepa_ets_permit_estimated_emissions: [10_000, 200_000, 600_000]
+  output:
+    firm_fee__sepa__ets_installation_subsistence_free_allocation: [0, 0, 0]
+
+- name: Case 6, SEPA UK ETS installation subsistence charge, with free allocation, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__sepa__ets_installation_subsistence_free_allocation: [1, 1, 1]
+    firm_sepa_ets_permit_estimated_emissions: [10_000, 200_000, 600_000]
+  output:
+    firm_fee__sepa__ets_installation_subsistence_free_allocation: [0, 0, 0]
+
+- name: Case 7, SEPA UK ETS hospital or small emitter subsistence charge, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__ets_hospital_small_emitter_subsistence: [3]
+  output:
+    # 3 x 1,976.5 = 5,929.5.
+    firm_fee__sepa__ets_hospital_small_emitter_subsistence: [5929.5]
+
+- name: Case 8, SEPA UK ETS hospital or small emitter subsistence charge, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__ets_hospital_small_emitter_subsistence: [3]
+  output:
+    firm_fee__sepa__ets_hospital_small_emitter_subsistence: [0]
+
+- name: Case 9, SEPA UK ETS hospital or small emitter subsistence charge, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__sepa__ets_hospital_small_emitter_subsistence: [3]
+  output:
+    firm_fee__sepa__ets_hospital_small_emitter_subsistence: [0]
+
+- name: Case 10, SEPA UK ETS maritime operator subsistence charge, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__ets_maritime_subsistence: [3]
+  output:
+    # 3 x 4,493.5 = 13,480.5.
+    firm_fee__sepa__ets_maritime_subsistence: [13480.5]
+
+- name: Case 11, SEPA UK ETS maritime operator subsistence charge, nothing before 1 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__ets_maritime_subsistence: [3]
+  output:
+    firm_fee__sepa__ets_maritime_subsistence: [0]
+
+- name: Case 12, SEPA UK ETS maritime operator subsistence charge, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__sepa__ets_maritime_subsistence: [3]
+  output:
+    firm_fee__sepa__ets_maritime_subsistence: [0]
+
+- name: Case 13, SEPA reservoir subsistence charge, high-risk reservoir, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__reservoir_subsistence_high: [3]
+  output:
+    # 3 x 781.3 = 2,343.9.
+    firm_fee__sepa__reservoir_subsistence_high: [2343.9]
+
+- name: Case 14, SEPA reservoir subsistence charge, high-risk reservoir, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__reservoir_subsistence_high: [3]
+  output:
+    firm_fee__sepa__reservoir_subsistence_high: [0]
+
+- name: Case 15, SEPA reservoir subsistence charge, high-risk reservoir, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__sepa__reservoir_subsistence_high: [3]
+  output:
+    firm_fee__sepa__reservoir_subsistence_high: [0]
+
+- name: Case 16, SEPA reservoir subsistence charge, medium-risk reservoir, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__reservoir_subsistence_medium: [3]
+  output:
+    # 3 x 523.74 = 1,571.22.
+    firm_fee__sepa__reservoir_subsistence_medium: [1571.22]
+
+- name: Case 17, SEPA reservoir subsistence charge, medium-risk reservoir, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__reservoir_subsistence_medium: [3]
+  output:
+    firm_fee__sepa__reservoir_subsistence_medium: [0]
+
+- name: Case 18, SEPA reservoir subsistence charge, medium-risk reservoir, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__sepa__reservoir_subsistence_medium: [3]
+  output:
+    firm_fee__sepa__reservoir_subsistence_medium: [0]
+
+- name: Case 19, SEPA reservoir subsistence charge, low-risk reservoir, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__reservoir_subsistence_low: [3]
+  output:
+    # 3 x 317.68 = 953.04.
+    firm_fee__sepa__reservoir_subsistence_low: [953.04]
+
+- name: Case 20, SEPA reservoir subsistence charge, low-risk reservoir, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__reservoir_subsistence_low: [3]
+  output:
+    firm_fee__sepa__reservoir_subsistence_low: [0]
+
+- name: Case 21, SEPA reservoir subsistence charge, low-risk reservoir, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__sepa__reservoir_subsistence_low: [3]
+  output:
+    firm_fee__sepa__reservoir_subsistence_low: [0]
+
+- name: Case 22, SEPA reservoir registration fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__reservoir_registration: [3]
+  output:
+    # 3 x 859.87 = 2,579.61.
+    firm_fee__sepa__reservoir_registration: [2579.61]
+
+- name: Case 23, SEPA reservoir registration fee, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__reservoir_registration: [3]
+  output:
+    firm_fee__sepa__reservoir_registration: [0]
+
+- name: Case 24, SEPA reservoir registration fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__sepa__reservoir_registration: [3]
+  output:
+    firm_fee__sepa__reservoir_registration: [0]
+
+- name: Case 25, SEPA reservoir risk designation review application fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__reservoir_designation_review: [3]
+  output:
+    # 3 x 547.94 = 1,643.82.
+    firm_fee__sepa__reservoir_designation_review: [1643.82]
+
+- name: Case 26, SEPA reservoir risk designation review application fee, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__reservoir_designation_review: [3]
+  output:
+    firm_fee__sepa__reservoir_designation_review: [0]
+
+- name: Case 27, SEPA reservoir risk designation review application fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__sepa__reservoir_designation_review: [3]
+  output:
+    firm_fee__sepa__reservoir_designation_review: [0]
+
+- name: Case 28, SEPA waste shipment notification from Scotland for recovery (non-interim), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_fee_units__sepa__waste_shipment_recovery: [1, 1, 1, 1]
+    firm_sepa_waste_shipments_per_notification: [1, 5, 6, 600]
+  output:
+    # tier 1: 1 x 3,037.58 = 3,037.58; tier 2: 1 x 3,271.25 = 3,271.25; tier 3: 1 x 4,322.72 = 4,322.72; tier 6: 1 x 17,968.48 = 17,968.48.
+    firm_fee__sepa__waste_shipment_recovery: [3037.58, 3271.25, 4322.72, 17968.48]
+
+- name: Case 29, SEPA waste shipment notification from Scotland for recovery (non-interim), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_fee_units__sepa__waste_shipment_recovery: [1, 1, 1, 1]
+    firm_sepa_waste_shipments_per_notification: [1, 5, 6, 600]
+  output:
+    firm_fee__sepa__waste_shipment_recovery: [0, 0, 0, 0]
+
+- name: Case 30, SEPA waste shipment notification from Scotland for recovery (non-interim), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__sepa__waste_shipment_recovery: [1, 1, 1, 1]
+    firm_sepa_waste_shipments_per_notification: [1, 5, 6, 600]
+  output:
+    firm_fee__sepa__waste_shipment_recovery: [0, 0, 0, 0]
+
+- name: Case 31, SEPA waste shipment notification from Scotland for recovery (interim), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_fee_units__sepa__waste_shipment_recovery_interim: [1, 1, 1, 1]
+    firm_sepa_waste_shipments_per_notification: [1, 5, 6, 600]
+  output:
+    # tier 1: 1 x 3,621.74 = 3,621.74; tier 2: 1 x 3,855.4 = 3,855.4; tier 3: 1 x 5,491.02 = 5,491.02; tier 6: 1 x 19,136.78 = 19,136.78.
+    firm_fee__sepa__waste_shipment_recovery_interim: [3621.74, 3855.4, 5491.02, 19136.78]
+
+- name: Case 32, SEPA waste shipment notification from Scotland for recovery (interim), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_fee_units__sepa__waste_shipment_recovery_interim: [1, 1, 1, 1]
+    firm_sepa_waste_shipments_per_notification: [1, 5, 6, 600]
+  output:
+    firm_fee__sepa__waste_shipment_recovery_interim: [0, 0, 0, 0]
+
+- name: Case 33, SEPA waste shipment notification from Scotland for recovery (interim), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__sepa__waste_shipment_recovery_interim: [1, 1, 1, 1]
+    firm_sepa_waste_shipments_per_notification: [1, 5, 6, 600]
+  output:
+    firm_fee__sepa__waste_shipment_recovery_interim: [0, 0, 0, 0]
+
+- name: Case 34, SEPA waste shipment notification from Scotland for non-interim disposal, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_fee_units__sepa__waste_shipment_disposal: [1, 1, 1, 1]
+    firm_sepa_waste_shipments_per_notification: [1, 5, 6, 600]
+  output:
+    # tier 1: 1 x 3,271.25 = 3,271.25; tier 2: 1 x 3,504.91 = 3,504.91; tier 3: 1 x 5,058.75 = 5,058.75; tier 6: 1 x 23,950.19 = 23,950.19.
+    firm_fee__sepa__waste_shipment_disposal: [3271.25, 3504.91, 5058.75, 23950.19]
+
+- name: Case 35, SEPA waste shipment notification from Scotland for non-interim disposal, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_fee_units__sepa__waste_shipment_disposal: [1, 1, 1, 1]
+    firm_sepa_waste_shipments_per_notification: [1, 5, 6, 600]
+  output:
+    firm_fee__sepa__waste_shipment_disposal: [0, 0, 0, 0]
+
+- name: Case 36, SEPA waste shipment notification from Scotland for non-interim disposal, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__sepa__waste_shipment_disposal: [1, 1, 1, 1]
+    firm_sepa_waste_shipments_per_notification: [1, 5, 6, 600]
+  output:
+    firm_fee__sepa__waste_shipment_disposal: [0, 0, 0, 0]
+
+- name: Case 37, SEPA waste shipment notification from Scotland, including interim disposal, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_fee_units__sepa__waste_shipment_disposal_interim: [1, 1, 1, 1]
+    firm_sepa_waste_shipments_per_notification: [1, 5, 6, 600]
+  output:
+    # tier 1: 1 x 3,504.91 = 3,504.91; tier 2: 1 x 3,738.57 = 3,738.57; tier 3: 1 x 5,058.75 = 5,058.75; tier 6: 1 x 29,207.55 = 29,207.55.
+    firm_fee__sepa__waste_shipment_disposal_interim: [3504.91, 3738.57, 5058.75, 29207.55]
+
+- name: Case 38, SEPA waste shipment notification from Scotland, including interim disposal, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    firm_fee_units__sepa__waste_shipment_disposal_interim: [1, 1, 1, 1]
+    firm_sepa_waste_shipments_per_notification: [1, 5, 6, 600]
+  output:
+    firm_fee__sepa__waste_shipment_disposal_interim: [0, 0, 0, 0]
+
+- name: Case 39, SEPA waste shipment notification from Scotland, including interim disposal, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__sepa__waste_shipment_disposal_interim: [1, 1, 1, 1]
+    firm_sepa_waste_shipments_per_notification: [1, 5, 6, 600]
+  output:
+    firm_fee__sepa__waste_shipment_disposal_interim: [0, 0, 0, 0]
+
+- name: Case 40, Special waste consignment code fee (SA, Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__special_waste_consignment: [3]
+  output:
+    # 3 x 15 = 45.
+    firm_fee__sepa__special_waste_consignment: [45]
+
+- name: Case 41, Special waste consignment code fee (SA, Scotland), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__special_waste_consignment: [3]
+  output:
+    firm_fee__sepa__special_waste_consignment: [0]
+
+- name: Case 42, Special waste consignment code fee (SA, Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__sepa__special_waste_consignment: [3]
+  output:
+    firm_fee__sepa__special_waste_consignment: [0]
+
+- name: Case 43, Special waste consignment code fee (SB, lead acid motor vehicle batteries, Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__special_waste_consignment_batteries: [3]
+  output:
+    # 3 x 10 = 30.
+    firm_fee__sepa__special_waste_consignment_batteries: [30]
+
+- name: Case 44, Special waste consignment code fee (SB, lead acid motor vehicle batteries, Scotland), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__special_waste_consignment_batteries: [3]
+  output:
+    firm_fee__sepa__special_waste_consignment_batteries: [0]
+
+- name: Case 45, Special waste consignment code fee (SB, lead acid motor vehicle batteries, Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__sepa__special_waste_consignment_batteries: [3]
+  output:
+    firm_fee__sepa__special_waste_consignment_batteries: [0]
+
+- name: Case 46, SEPA WEEE producer charge, small or non-VAT-registered member, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__weee_member_small: [3]
+  output:
+    # 3 x 30 = 90.
+    firm_fee__sepa__weee_member_small: [90]
+
+- name: Case 47, SEPA WEEE producer charge, small or non-VAT-registered member, nothing before 9 Dec 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__weee_member_small: [3]
+  output:
+    firm_fee__sepa__weee_member_small: [0]
+
+- name: Case 48, SEPA WEEE producer charge, small or non-VAT-registered member, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__sepa__weee_member_small: [3]
+  output:
+    firm_fee__sepa__weee_member_small: [0]
+
+- name: Case 49, SEPA WEEE producer charge, VAT-registered member with turnover up to £1m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__weee_member_up_to_1m: [3]
+  output:
+    # 3 x 210 = 630.
+    firm_fee__sepa__weee_member_up_to_1m: [630]
+
+- name: Case 50, SEPA WEEE producer charge, VAT-registered member with turnover up to £1m, nothing before 9 Dec 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__weee_member_up_to_1m: [3]
+  output:
+    firm_fee__sepa__weee_member_up_to_1m: [0]
+
+- name: Case 51, SEPA WEEE producer charge, VAT-registered member with turnover up to £1m, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__sepa__weee_member_up_to_1m: [3]
+  output:
+    firm_fee__sepa__weee_member_up_to_1m: [0]
+
+- name: Case 52, SEPA WEEE producer charge, member with turnover above £1m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__weee_member_over_1m: [3]
+  output:
+    # 3 x 445 = 1,335.
+    firm_fee__sepa__weee_member_over_1m: [1335]
+
+- name: Case 53, SEPA WEEE producer charge, member with turnover above £1m, nothing before 9 Dec 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__weee_member_over_1m: [3]
+  output:
+    firm_fee__sepa__weee_member_over_1m: [0]
+
+- name: Case 54, SEPA WEEE producer charge, member with turnover above £1m, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__sepa__weee_member_over_1m: [3]
+  output:
+    firm_fee__sepa__weee_member_over_1m: [0]
+
+- name: Case 55, SEPA WEEE compliance scheme approval application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__weee_scheme_approval: [3]
+  output:
+    # 3 x 12,150 = 36,450.
+    firm_fee__sepa__weee_scheme_approval: [36_450]
+
+- name: Case 56, SEPA WEEE compliance scheme approval application, nothing before 9 Dec 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__weee_scheme_approval: [3]
+  output:
+    firm_fee__sepa__weee_scheme_approval: [0]
+
+- name: Case 57, SEPA WEEE compliance scheme approval application, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__sepa__weee_scheme_approval: [3]
+  output:
+    firm_fee__sepa__weee_scheme_approval: [0]
+
+- name: Case 58, SEPA WEEE treatment facility or exporter approval application, reg 65(1)(a), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__weee_atf_exporter_approval_undertaking: [3]
+  output:
+    # 3 x 500 = 1,500.
+    firm_fee__sepa__weee_atf_exporter_approval_undertaking: [1500]
+
+- name: Case 59, SEPA WEEE treatment facility or exporter approval application, reg 65(1)(a), nothing before 9 Dec 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__weee_atf_exporter_approval_undertaking: [3]
+  output:
+    firm_fee__sepa__weee_atf_exporter_approval_undertaking: [0]
+
+- name: Case 60, SEPA WEEE treatment facility or exporter approval application, reg 65(1)(a), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__sepa__weee_atf_exporter_approval_undertaking: [3]
+  output:
+    firm_fee__sepa__weee_atf_exporter_approval_undertaking: [0]
+
+- name: Case 61, SEPA WEEE treatment facility or exporter approval application, reg 65(1)(b), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__weee_atf_exporter_approval: [3]
+  output:
+    # 3 x 2,570 = 7,710.
+    firm_fee__sepa__weee_atf_exporter_approval: [7710]
+
+- name: Case 62, SEPA WEEE treatment facility or exporter approval application, reg 65(1)(b), nothing before 9 Dec 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__weee_atf_exporter_approval: [3]
+  output:
+    firm_fee__sepa__weee_atf_exporter_approval: [0]
+
+- name: Case 63, SEPA WEEE treatment facility or exporter approval application, reg 65(1)(b), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__sepa__weee_atf_exporter_approval: [3]
+  output:
+    firm_fee__sepa__weee_atf_exporter_approval: [0]
+
+- name: Case 64, SEPA WEEE extension of approval, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__weee_approval_extension: [3]
+  output:
+    # 3 x 110 = 330.
+    firm_fee__sepa__weee_approval_extension: [330]
+
+- name: Case 65, SEPA WEEE extension of approval, nothing before 9 Dec 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__weee_approval_extension: [3]
+  output:
+    firm_fee__sepa__weee_approval_extension: [0]
+
+- name: Case 66, SEPA WEEE extension of approval, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__sepa__weee_approval_extension: [3]
+  output:
+    firm_fee__sepa__weee_approval_extension: [0]
+
+- name: Case 67, SEPA batteries small producer charge, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__batteries_small_producer: [3]
+  output:
+    # 3 x 30 = 90.
+    firm_fee__sepa__batteries_small_producer: [90]
+
+- name: Case 68, SEPA batteries small producer charge, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__sepa__batteries_small_producer: [3]
+  output:
+    firm_fee__sepa__batteries_small_producer: [0]
+
+- name: Case 69, SEPA battery compliance scheme application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__batteries_scheme_application: [3]
+  output:
+    # 3 x 17,000 = 51,000.
+    firm_fee__sepa__batteries_scheme_application: [51_000]
+
+- name: Case 70, SEPA battery compliance scheme application, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__sepa__batteries_scheme_application: [3]
+  output:
+    firm_fee__sepa__batteries_scheme_application: [0]
+
+- name: Case 71, SEPA battery compliance scheme annual subsistence, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__batteries_scheme_subsistence: [3]
+  output:
+    # 3 x 90,000 = 270,000.
+    firm_fee__sepa__batteries_scheme_subsistence: [270_000]
+
+- name: Case 72, SEPA battery compliance scheme annual subsistence, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__sepa__batteries_scheme_subsistence: [3]
+  output:
+    firm_fee__sepa__batteries_scheme_subsistence: [0]
+
+- name: Case 73, SEPA battery compliance scheme charge per member, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__batteries_scheme_member: [3]
+  output:
+    # 3 x 600 = 1,800.
+    firm_fee__sepa__batteries_scheme_member: [1800]
+
+- name: Case 74, SEPA battery compliance scheme charge per member, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__sepa__batteries_scheme_member: [3]
+  output:
+    firm_fee__sepa__batteries_scheme_member: [0]
+
+- name: Case 75, SEPA battery treatment operator application per site, with undertaking, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__batteries_treatment_site_undertaking: [3]
+  output:
+    # 3 x 500 = 1,500.
+    firm_fee__sepa__batteries_treatment_site_undertaking: [1500]
+
+- name: Case 76, SEPA battery treatment operator application per site, with undertaking, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__sepa__batteries_treatment_site_undertaking: [3]
+  output:
+    firm_fee__sepa__batteries_treatment_site_undertaking: [0]
+
+- name: Case 77, SEPA battery treatment operator application per site, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__batteries_treatment_site: [3]
+  output:
+    # 3 x 2,570 = 7,710.
+    firm_fee__sepa__batteries_treatment_site: [7710]
+
+- name: Case 78, SEPA battery treatment operator application per site, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__sepa__batteries_treatment_site: [3]
+  output:
+    firm_fee__sepa__batteries_treatment_site: [0]
+
+- name: Case 79, SEPA battery exporter application, with undertaking, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__batteries_exporter_undertaking: [3]
+  output:
+    # 3 x 500 = 1,500.
+    firm_fee__sepa__batteries_exporter_undertaking: [1500]
+
+- name: Case 80, SEPA battery exporter application, with undertaking, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__sepa__batteries_exporter_undertaking: [3]
+  output:
+    firm_fee__sepa__batteries_exporter_undertaking: [0]
+
+- name: Case 81, SEPA battery exporter application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__batteries_exporter: [3]
+  output:
+    # 3 x 2,570 = 7,710.
+    firm_fee__sepa__batteries_exporter: [7710]
+
+- name: Case 82, SEPA battery exporter application, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__sepa__batteries_exporter: [3]
+  output:
+    firm_fee__sepa__batteries_exporter: [0]
+
+- name: Case 83, SEPA battery approval extension, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__sepa__batteries_approval_extension: [3]
+  output:
+    # 3 x 110 = 330.
+    firm_fee__sepa__batteries_approval_extension: [330]
+
+- name: Case 84, SEPA battery approval extension, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__sepa__batteries_approval_extension: [3]
+  output:
+    firm_fee__sepa__batteries_approval_extension: [0]
+
+- name: Case 85, the variable row puts firm_sepa_charges_other_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_sepa_charges_other_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 86, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_sepa_charges_other_paid: [1000]
+  output:
+    firm_fee_body__sepa: [1000]

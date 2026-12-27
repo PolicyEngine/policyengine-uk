@@ -1,0 +1,122 @@
+# Worked cases for the Solicitors Regulation Authority rows of the fee table.
+
+- name: Case 1, SRA periodic fee per overseas branch, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__solicitors_regulation_authority__overseas_branch: [3]
+  output:
+    # 3 x 200 = 600.
+    firm_fee__solicitors_regulation_authority__overseas_branch: [600]
+
+- name: Case 2, SRA periodic fee per overseas branch, nothing before 1 Nov 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__solicitors_regulation_authority__overseas_branch: [3]
+  output:
+    firm_fee__solicitors_regulation_authority__overseas_branch: [0]
+
+- name: Case 3, SRA periodic fee per overseas branch, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__solicitors_regulation_authority__overseas_branch: [3]
+  output:
+    firm_fee__solicitors_regulation_authority__overseas_branch: [0]
+
+- name: Case 4, SRA compensation fund contribution per firm, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__solicitors_regulation_authority__compensation_fund_firm: [3]
+  output:
+    # 3 x 2,170 = 6,510.
+    firm_fee__solicitors_regulation_authority__compensation_fund_firm: [6510]
+
+- name: Case 5, SRA compensation fund contribution per firm, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__solicitors_regulation_authority__compensation_fund_firm: [3]
+  output:
+    # 3 x 1,950 = 5,850.
+    firm_fee__solicitors_regulation_authority__compensation_fund_firm: [5850]
+
+- name: Case 6, SRA compensation fund contribution per firm, nothing before 1 Nov 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__solicitors_regulation_authority__compensation_fund_firm: [3]
+  output:
+    firm_fee__solicitors_regulation_authority__compensation_fund_firm: [0]
+
+- name: Case 7, SRA compensation fund contribution per firm, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__solicitors_regulation_authority__compensation_fund_firm: [3]
+  output:
+    firm_fee__solicitors_regulation_authority__compensation_fund_firm: [0]
+
+- name: Case 8, SRA compensation fund contribution per solicitor, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__solicitors_regulation_authority__compensation_fund_solicitor: [3]
+  output:
+    # 3 x 170 = 510.
+    firm_fee__solicitors_regulation_authority__compensation_fund_solicitor: [510]
+
+- name: Case 9, SRA compensation fund contribution per solicitor, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__solicitors_regulation_authority__compensation_fund_solicitor: [3]
+  output:
+    # 3 x 70 = 210.
+    firm_fee__solicitors_regulation_authority__compensation_fund_solicitor: [210]
+
+- name: Case 10, SRA compensation fund contribution per solicitor, nothing before 1 Nov 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__solicitors_regulation_authority__compensation_fund_solicitor: [3]
+  output:
+    firm_fee__solicitors_regulation_authority__compensation_fund_solicitor: [0]
+
+- name: Case 11, SRA compensation fund contribution per solicitor, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__solicitors_regulation_authority__compensation_fund_solicitor: [3]
+  output:
+    firm_fee__solicitors_regulation_authority__compensation_fund_solicitor: [0]
+
+- name: Case 12, the variable row puts firm_sra_periodic_fee_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_sra_periodic_fee_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 13, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_sra_periodic_fee_paid: [1000]
+  output:
+    firm_fee_body__solicitors_regulation_authority: [1000]

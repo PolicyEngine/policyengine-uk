@@ -1,0 +1,85 @@
+# Worked cases for the Petroleum enforcement authorities rows of the fee table.
+
+- name: Case 1, Petroleum storage certificate, up to 2,500 litres, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__petroleum_enforcement_authorities__storage_up_to_2500l: [3]
+  output:
+    # 3 x 48 = 144.
+    firm_fee__petroleum_enforcement_authorities__storage_up_to_2500l: [144]
+
+- name: Case 2, Petroleum storage certificate, up to 2,500 litres, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__petroleum_enforcement_authorities__storage_up_to_2500l: [3]
+  output:
+    firm_fee__petroleum_enforcement_authorities__storage_up_to_2500l: [0]
+
+- name: Case 3, Petroleum storage certificate, up to 2,500 litres, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__petroleum_enforcement_authorities__storage_up_to_2500l: [3]
+  output:
+    firm_fee__petroleum_enforcement_authorities__storage_up_to_2500l: [0]
+
+- name: Case 4, Petroleum storage certificate, 2,501 to 50,000 litres, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__petroleum_enforcement_authorities__storage_2501_to_50000l: [3]
+  output:
+    # 3 x 65 = 195.
+    firm_fee__petroleum_enforcement_authorities__storage_2501_to_50000l: [195]
+
+- name: Case 5, Petroleum storage certificate, 2,501 to 50,000 litres, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__petroleum_enforcement_authorities__storage_2501_to_50000l: [3]
+  output:
+    firm_fee__petroleum_enforcement_authorities__storage_2501_to_50000l: [0]
+
+- name: Case 6, Petroleum storage certificate, 2,501 to 50,000 litres, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__petroleum_enforcement_authorities__storage_2501_to_50000l: [3]
+  output:
+    firm_fee__petroleum_enforcement_authorities__storage_2501_to_50000l: [0]
+
+- name: Case 7, Petroleum storage certificate, above 50,000 litres, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__petroleum_enforcement_authorities__storage_over_50000l: [3]
+  output:
+    # 3 x 137 = 411.
+    firm_fee__petroleum_enforcement_authorities__storage_over_50000l: [411]
+
+- name: Case 8, Petroleum storage certificate, above 50,000 litres, nothing before 1 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__petroleum_enforcement_authorities__storage_over_50000l: [3]
+  output:
+    firm_fee__petroleum_enforcement_authorities__storage_over_50000l: [0]
+
+- name: Case 9, Petroleum storage certificate, above 50,000 litres, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__petroleum_enforcement_authorities__storage_over_50000l: [3]
+  output:
+    firm_fee__petroleum_enforcement_authorities__storage_over_50000l: [0]

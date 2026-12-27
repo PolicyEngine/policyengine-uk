@@ -1,0 +1,263 @@
+# Worked cases for the Highway authorities rows of the fee table.
+
+# No 'nothing before' case for rows whose year before in force is earlier than 2015
+# (overrun_traffic_sensitive_first_3_days (from 2012-10-01),
+# overrun_traffic_sensitive_after_3_days (from 2012-10-01), overrun_other_street (from
+# 2012-10-01), overrun_traffic_sensitive_category_2_first_3_days (from 2012-10-01),
+# overrun_traffic_sensitive_category_2_after_3_days (from 2012-10-01),
+# overrun_other_category_2 (from 2012-10-01), overrun_traffic_sensitive_category_3_4 (from
+# 2012-10-01), overrun_other_category_3_4 (from 2012-10-01), overrun_off_carriageway (from
+# 2012-10-01), overrun_off_carriageway_category_2 (from 2012-10-01),
+# overrun_off_carriageway_category_3_4 (from 2012-10-01), overrun_signing_only (from
+# 2012-10-01)): the model backdates parameters only to 2015, so before such a date the
+# amount has no value and the fee table formula, which reads the amount before checking
+# in_force, raises an error.
+
+- name: Case 1, Street works overrun charge, carriageway of a traffic-sensitive or protected street not in category 2 to 4, first 3 days, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__highway_authorities__overrun_traffic_sensitive_first_3_days: [3]
+  output:
+    # 3 x 5,000 = 15,000.
+    firm_fee__highway_authorities__overrun_traffic_sensitive_first_3_days: [15_000]
+
+- name: Case 2, Street works overrun charge, carriageway of a traffic-sensitive or protected street not in category 2 to 4, first 3 days, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__highway_authorities__overrun_traffic_sensitive_first_3_days: [3]
+  output:
+    firm_fee__highway_authorities__overrun_traffic_sensitive_first_3_days: [0]
+
+- name: Case 3, Street works overrun charge, carriageway of a traffic-sensitive or protected street not in category 2 to 4, after 3 days, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__highway_authorities__overrun_traffic_sensitive_after_3_days: [3]
+  output:
+    # 3 x 10,000 = 30,000.
+    firm_fee__highway_authorities__overrun_traffic_sensitive_after_3_days: [30_000]
+
+- name: Case 4, Street works overrun charge, carriageway of a traffic-sensitive or protected street not in category 2 to 4, after 3 days, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__highway_authorities__overrun_traffic_sensitive_after_3_days: [3]
+  output:
+    firm_fee__highway_authorities__overrun_traffic_sensitive_after_3_days: [0]
+
+- name: Case 5, Street works overrun charge, carriageway of another street not in category 2 to 4, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__highway_authorities__overrun_other_street: [3]
+  output:
+    # 3 x 2,500 = 7,500.
+    firm_fee__highway_authorities__overrun_other_street: [7500]
+
+- name: Case 6, Street works overrun charge, carriageway of another street not in category 2 to 4, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__highway_authorities__overrun_other_street: [3]
+  output:
+    firm_fee__highway_authorities__overrun_other_street: [0]
+
+- name: Case 7, Street works overrun charge, carriageway of a traffic-sensitive or protected category 2 street, first 3 days, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__highway_authorities__overrun_traffic_sensitive_category_2_first_3_days: [3]
+  output:
+    # 3 x 3,000 = 9,000.
+    firm_fee__highway_authorities__overrun_traffic_sensitive_category_2_first_3_days: [9000]
+
+- name: Case 8, Street works overrun charge, carriageway of a traffic-sensitive or protected category 2 street, first 3 days, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__highway_authorities__overrun_traffic_sensitive_category_2_first_3_days: [3]
+  output:
+    firm_fee__highway_authorities__overrun_traffic_sensitive_category_2_first_3_days: [0]
+
+- name: Case 9, Street works overrun charge, carriageway of a traffic-sensitive or protected category 2 street, after 3 days, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__highway_authorities__overrun_traffic_sensitive_category_2_after_3_days: [3]
+  output:
+    # 3 x 8,000 = 24,000.
+    firm_fee__highway_authorities__overrun_traffic_sensitive_category_2_after_3_days: [24_000]
+
+- name: Case 10, Street works overrun charge, carriageway of a traffic-sensitive or protected category 2 street, after 3 days, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__highway_authorities__overrun_traffic_sensitive_category_2_after_3_days: [3]
+  output:
+    firm_fee__highway_authorities__overrun_traffic_sensitive_category_2_after_3_days: [0]
+
+- name: Case 11, Street works overrun charge, carriageway of another category 2 street, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__highway_authorities__overrun_other_category_2: [3]
+  output:
+    # 3 x 2,000 = 6,000.
+    firm_fee__highway_authorities__overrun_other_category_2: [6000]
+
+- name: Case 12, Street works overrun charge, carriageway of another category 2 street, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__highway_authorities__overrun_other_category_2: [3]
+  output:
+    firm_fee__highway_authorities__overrun_other_category_2: [0]
+
+- name: Case 13, Street works overrun charge, carriageway of a traffic-sensitive or protected category 3 or 4 street, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__highway_authorities__overrun_traffic_sensitive_category_3_4: [3]
+  output:
+    # 3 x 750 = 2,250.
+    firm_fee__highway_authorities__overrun_traffic_sensitive_category_3_4: [2250]
+
+- name: Case 14, Street works overrun charge, carriageway of a traffic-sensitive or protected category 3 or 4 street, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__highway_authorities__overrun_traffic_sensitive_category_3_4: [3]
+  output:
+    firm_fee__highway_authorities__overrun_traffic_sensitive_category_3_4: [0]
+
+- name: Case 15, Street works overrun charge, carriageway of another category 3 or 4 street, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__highway_authorities__overrun_other_category_3_4: [3]
+  output:
+    # 3 x 250 = 750.
+    firm_fee__highway_authorities__overrun_other_category_3_4: [750]
+
+- name: Case 16, Street works overrun charge, carriageway of another category 3 or 4 street, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__highway_authorities__overrun_other_category_3_4: [3]
+  output:
+    firm_fee__highway_authorities__overrun_other_category_3_4: [0]
+
+- name: Case 17, Street works overrun charge, off the carriageway, street not in category 2 to 4, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__highway_authorities__overrun_off_carriageway: [3]
+  output:
+    # 3 x 2,500 = 7,500.
+    firm_fee__highway_authorities__overrun_off_carriageway: [7500]
+
+- name: Case 18, Street works overrun charge, off the carriageway, street not in category 2 to 4, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__highway_authorities__overrun_off_carriageway: [3]
+  output:
+    firm_fee__highway_authorities__overrun_off_carriageway: [0]
+
+- name: Case 19, Street works overrun charge, off the carriageway, category 2 street, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__highway_authorities__overrun_off_carriageway_category_2: [3]
+  output:
+    # 3 x 2,000 = 6,000.
+    firm_fee__highway_authorities__overrun_off_carriageway_category_2: [6000]
+
+- name: Case 20, Street works overrun charge, off the carriageway, category 2 street, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__highway_authorities__overrun_off_carriageway_category_2: [3]
+  output:
+    firm_fee__highway_authorities__overrun_off_carriageway_category_2: [0]
+
+- name: Case 21, Street works overrun charge, off the carriageway, category 3 or 4 street, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__highway_authorities__overrun_off_carriageway_category_3_4: [3]
+  output:
+    # 3 x 250 = 750.
+    firm_fee__highway_authorities__overrun_off_carriageway_category_3_4: [750]
+
+- name: Case 22, Street works overrun charge, off the carriageway, category 3 or 4 street, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__highway_authorities__overrun_off_carriageway_category_3_4: [3]
+  output:
+    firm_fee__highway_authorities__overrun_off_carriageway_category_3_4: [0]
+
+- name: Case 23, Street works overrun single charge where only up to 5 signing items remain, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__highway_authorities__overrun_signing_only: [3]
+  output:
+    # 3 x 100 = 300.
+    firm_fee__highway_authorities__overrun_signing_only: [300]
+
+- name: Case 24, Street works overrun single charge where only up to 5 signing items remain, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__highway_authorities__overrun_signing_only: [3]
+  output:
+    firm_fee__highway_authorities__overrun_signing_only: [0]
+
+- name: Case 25, the variable rows put firm_section_278_highway_works_paid, firm_skip_permission_fees_paid, firm_scaffolding_licence_fees_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_section_278_highway_works_paid: [1000]
+    firm_skip_permission_fees_paid: [2000]
+    firm_scaffolding_licence_fees_paid: [3000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [6000]
+
+- name: Case 26, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_section_278_highway_works_paid: [1000]
+    firm_skip_permission_fees_paid: [2000]
+    firm_scaffolding_licence_fees_paid: [3000]
+  output:
+    firm_fee_body__highway_authorities: [6000]

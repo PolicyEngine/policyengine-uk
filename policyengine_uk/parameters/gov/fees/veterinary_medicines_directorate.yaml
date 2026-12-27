@@ -1,0 +1,1513 @@
+description: "Veterinary medicine authorisation fees and residues surveillance charges."
+metadata:
+  label: "Veterinary Medicines Directorate"
+# GB authorisation fees from 17 May 2024; residues surveillance charges from each nation's 2026 start
+# and 1 April 2027. Carried forward, not a forecast.
+manufacturing_authorisation:
+  description: "VMD annual fee, manufacturing authorisation: £575. GB amounts substituted from 17 May 2024 (SI 2024/567); no change published, so carried forward, not a forecast."
+  metadata:
+    label: "VMD annual fee, manufacturing authorisation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: GB
+      units:
+        input:
+          label: "Veterinary manufacturing authorisations held in GB"
+          unit: authorisation
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-05-17: true
+    metadata:
+      unit: bool
+      label: "VMD annual fee, manufacturing authorisation in force"
+      reference:
+        - title: "The Veterinary Medicines Regulations 2013 (SI 2013/2033), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2013/2033/schedule/7
+        - title: "VMD, how we are funded"
+          href: https://www.gov.uk/government/publications/how-we-are-funded/how-we-are-funded
+  amount:
+    description: "VMD annual fee, manufacturing authorisation."
+    values:
+      2024-05-17:
+        value: 575
+        metadata:
+          reference:
+            - title: "The Veterinary Medicines Regulations 2013 (SI 2013/2033), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2013/2033/schedule/7
+            - title: "VMD, how we are funded"
+              href: https://www.gov.uk/government/publications/how-we-are-funded/how-we-are-funded
+    metadata:
+      unit: currency-GBP
+      label: "VMD annual fee, manufacturing authorisation"
+      reference:
+        - title: "The Veterinary Medicines Regulations 2013 (SI 2013/2033), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2013/2033/schedule/7
+        - title: "VMD, how we are funded"
+          href: https://www.gov.uk/government/publications/how-we-are-funded/how-we-are-funded
+wholesale_dealer_authorisation:
+  description: "VMD annual fee, wholesale dealer's authorisation: £427. GB amounts substituted from 17 May 2024 (SI 2024/567); no change published, so carried forward, not a forecast."
+  metadata:
+    label: "VMD annual fee, wholesale dealer's authorisation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: GB
+      units:
+        input:
+          label: "Veterinary wholesale dealer's authorisations held in GB"
+          unit: authorisation
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-05-17: true
+    metadata:
+      unit: bool
+      label: "VMD annual fee, wholesale dealer's authorisation in force"
+      reference:
+        - title: "The Veterinary Medicines Regulations 2013 (SI 2013/2033), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2013/2033/schedule/7
+        - title: "VMD, how we are funded"
+          href: https://www.gov.uk/government/publications/how-we-are-funded/how-we-are-funded
+  amount:
+    description: "VMD annual fee, wholesale dealer's authorisation."
+    values:
+      2024-05-17:
+        value: 427
+        metadata:
+          reference:
+            - title: "The Veterinary Medicines Regulations 2013 (SI 2013/2033), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2013/2033/schedule/7
+            - title: "VMD, how we are funded"
+              href: https://www.gov.uk/government/publications/how-we-are-funded/how-we-are-funded
+    metadata:
+      unit: currency-GBP
+      label: "VMD annual fee, wholesale dealer's authorisation"
+      reference:
+        - title: "The Veterinary Medicines Regulations 2013 (SI 2013/2033), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2013/2033/schedule/7
+        - title: "VMD, how we are funded"
+          href: https://www.gov.uk/government/publications/how-we-are-funded/how-we-are-funded
+feedingstuffs_authorisation:
+  description: "VMD annual fee, feedingstuffs authorisation: £122. GB amounts substituted from 17 May 2024 (SI 2024/567); no change published, so carried forward, not a forecast."
+  metadata:
+    label: "VMD annual fee, feedingstuffs authorisation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: GB
+      units:
+        input:
+          label: "Feedingstuffs authorisations held in GB"
+          unit: authorisation
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-05-17: true
+    metadata:
+      unit: bool
+      label: "VMD annual fee, feedingstuffs authorisation in force"
+      reference:
+        - title: "The Veterinary Medicines Regulations 2013 (SI 2013/2033), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2013/2033/schedule/7
+        - title: "VMD, how we are funded"
+          href: https://www.gov.uk/government/publications/how-we-are-funded/how-we-are-funded
+  amount:
+    description: "VMD annual fee, feedingstuffs authorisation."
+    values:
+      2024-05-17:
+        value: 122
+        metadata:
+          reference:
+            - title: "The Veterinary Medicines Regulations 2013 (SI 2013/2033), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2013/2033/schedule/7
+            - title: "VMD, how we are funded"
+              href: https://www.gov.uk/government/publications/how-we-are-funded/how-we-are-funded
+    metadata:
+      unit: currency-GBP
+      label: "VMD annual fee, feedingstuffs authorisation"
+      reference:
+        - title: "The Veterinary Medicines Regulations 2013 (SI 2013/2033), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2013/2033/schedule/7
+        - title: "VMD, how we are funded"
+          href: https://www.gov.uk/government/publications/how-we-are-funded/how-we-are-funded
+ma_annual_fee:
+  description: "VMD marketing authorisation holder annual fee and other fees, supplied by the firm (firm_vmd_ma_annual_fee_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "VMD marketing authorisation holder annual fee and other fees"
+    fee:
+      shape: variable
+      variable: firm_vmd_ma_annual_fee_paid
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: UK
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2024-05-17: true
+    metadata:
+      unit: bool
+      label: "VMD marketing authorisation holder annual fee and other fees in force"
+      reference:
+        - title: "The Veterinary Medicines Regulations 2013 (SI 2013/2033), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2013/2033/schedule/7
+        - title: "VMD, how we are funded"
+          href: https://www.gov.uk/government/publications/how-we-are-funded/how-we-are-funded
+residues_bovine_england:
+  description: "The residues surveillance charge for bovine animals in England: £0.9964 from 2026-06-01 and £1.0216 from 1 April 2027 (SI 2026/493; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, bovine animals, England"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Carcases of bovine animals slaughtered in England"
+          unit: carcase
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-06-01: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, bovine animals, England in force"
+      reference:
+        - title: "SI 2026/493"
+          href: https://www.legislation.gov.uk/uksi/2026/493/made
+  rate:
+    description: "Residues surveillance charge, bovine animals, England."
+    values:
+      2026-06-01:
+        value: 0.9964
+        metadata:
+          reference:
+            - title: "SI 2026/493"
+              href: https://www.legislation.gov.uk/uksi/2026/493/made
+      2027-04-01:
+        value: 1.0216
+        metadata:
+          reference:
+            - title: "SI 2026/493"
+              href: https://www.legislation.gov.uk/uksi/2026/493/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, bovine animals, England rate"
+      reference:
+        - title: "SI 2026/493"
+          href: https://www.legislation.gov.uk/uksi/2026/493/made
+residues_sheep_goats_england:
+  description: "The residues surveillance charge for sheep and goats in England: £0.0864 from 2026-06-01 and £0.0886 from 1 April 2027 (SI 2026/493; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, sheep and goats, England"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Carcases of sheep and goats slaughtered in England"
+          unit: carcase
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-06-01: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, sheep and goats, England in force"
+      reference:
+        - title: "SI 2026/493"
+          href: https://www.legislation.gov.uk/uksi/2026/493/made
+  rate:
+    description: "Residues surveillance charge, sheep and goats, England."
+    values:
+      2026-06-01:
+        value: 0.0864
+        metadata:
+          reference:
+            - title: "SI 2026/493"
+              href: https://www.legislation.gov.uk/uksi/2026/493/made
+      2027-04-01:
+        value: 0.0886
+        metadata:
+          reference:
+            - title: "SI 2026/493"
+              href: https://www.legislation.gov.uk/uksi/2026/493/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, sheep and goats, England rate"
+      reference:
+        - title: "SI 2026/493"
+          href: https://www.legislation.gov.uk/uksi/2026/493/made
+residues_solipeds_england:
+  description: "The residues surveillance charge for solipeds in England: £0.5359 from 2026-06-01 and £0.5495 from 1 April 2027 (SI 2026/493; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, solipeds, England"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Carcases of solipeds slaughtered in England"
+          unit: carcase
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-06-01: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, solipeds, England in force"
+      reference:
+        - title: "SI 2026/493"
+          href: https://www.legislation.gov.uk/uksi/2026/493/made
+  rate:
+    description: "Residues surveillance charge, solipeds, England."
+    values:
+      2026-06-01:
+        value: 0.5359
+        metadata:
+          reference:
+            - title: "SI 2026/493"
+              href: https://www.legislation.gov.uk/uksi/2026/493/made
+      2027-04-01:
+        value: 0.5495
+        metadata:
+          reference:
+            - title: "SI 2026/493"
+              href: https://www.legislation.gov.uk/uksi/2026/493/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, solipeds, England rate"
+      reference:
+        - title: "SI 2026/493"
+          href: https://www.legislation.gov.uk/uksi/2026/493/made
+residues_swine_england:
+  description: "The residues surveillance charge for swine in England: £0.0845 from 2026-06-01 and £0.0867 from 1 April 2027 (SI 2026/493; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, swine, England"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Carcases of swine slaughtered in England"
+          unit: carcase
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-06-01: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, swine, England in force"
+      reference:
+        - title: "SI 2026/493"
+          href: https://www.legislation.gov.uk/uksi/2026/493/made
+  rate:
+    description: "Residues surveillance charge, swine, England."
+    values:
+      2026-06-01:
+        value: 0.0845
+        metadata:
+          reference:
+            - title: "SI 2026/493"
+              href: https://www.legislation.gov.uk/uksi/2026/493/made
+      2027-04-01:
+        value: 0.0867
+        metadata:
+          reference:
+            - title: "SI 2026/493"
+              href: https://www.legislation.gov.uk/uksi/2026/493/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, swine, England rate"
+      reference:
+        - title: "SI 2026/493"
+          href: https://www.legislation.gov.uk/uksi/2026/493/made
+residues_game_england:
+  description: "The residues surveillance charge for game (per tonne) in England: £1.0461 from 2026-06-01 and £1.0461 from 1 April 2027 (SI 2026/493; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, game (per tonne), England"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Tonnes of game in England"
+          unit: tonne
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-06-01: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, game (per tonne), England in force"
+      reference:
+        - title: "SI 2026/493"
+          href: https://www.legislation.gov.uk/uksi/2026/493/made
+  rate:
+    description: "Residues surveillance charge, game (per tonne), England."
+    values:
+      2026-06-01:
+        value: 1.0461
+        metadata:
+          reference:
+            - title: "SI 2026/493"
+              href: https://www.legislation.gov.uk/uksi/2026/493/made
+      2027-04-01:
+        value: 1.0461
+        metadata:
+          reference:
+            - title: "SI 2026/493"
+              href: https://www.legislation.gov.uk/uksi/2026/493/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, game (per tonne), England rate"
+      reference:
+        - title: "SI 2026/493"
+          href: https://www.legislation.gov.uk/uksi/2026/493/made
+residues_poultry_england:
+  description: "The residues surveillance charge for poultry (per tonne) in England: £0.7397 from 2026-06-01 and £0.7584 from 1 April 2027 (SI 2026/493; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, poultry (per tonne), England"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Tonnes of poultry in England"
+          unit: tonne
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-06-01: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, poultry (per tonne), England in force"
+      reference:
+        - title: "SI 2026/493"
+          href: https://www.legislation.gov.uk/uksi/2026/493/made
+  rate:
+    description: "Residues surveillance charge, poultry (per tonne), England."
+    values:
+      2026-06-01:
+        value: 0.7397
+        metadata:
+          reference:
+            - title: "SI 2026/493"
+              href: https://www.legislation.gov.uk/uksi/2026/493/made
+      2027-04-01:
+        value: 0.7584
+        metadata:
+          reference:
+            - title: "SI 2026/493"
+              href: https://www.legislation.gov.uk/uksi/2026/493/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, poultry (per tonne), England rate"
+      reference:
+        - title: "SI 2026/493"
+          href: https://www.legislation.gov.uk/uksi/2026/493/made
+residues_eggs_england:
+  description: "The residues surveillance charge for eggs (per case of 360) in England: £0.0237 from 2026-06-01 and £0.0243 from 1 April 2027 (SI 2026/493; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, eggs (per case of 360), England"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Cases of 360 eggs packed in England"
+          unit: case
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-06-01: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, eggs (per case of 360), England in force"
+      reference:
+        - title: "SI 2026/493"
+          href: https://www.legislation.gov.uk/uksi/2026/493/made
+  rate:
+    description: "Residues surveillance charge, eggs (per case of 360), England."
+    values:
+      2026-06-01:
+        value: 0.0237
+        metadata:
+          reference:
+            - title: "SI 2026/493"
+              href: https://www.legislation.gov.uk/uksi/2026/493/made
+      2027-04-01:
+        value: 0.0243
+        metadata:
+          reference:
+            - title: "SI 2026/493"
+              href: https://www.legislation.gov.uk/uksi/2026/493/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, eggs (per case of 360), England rate"
+      reference:
+        - title: "SI 2026/493"
+          href: https://www.legislation.gov.uk/uksi/2026/493/made
+residues_milk_england:
+  description: "The residues surveillance charge for milk (per 1,000 litres) in England: £0.0466 from 2026-06-01 and £0.0478 from 1 April 2027 (SI 2026/493; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, milk (per 1,000 litres), England"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Thousands of litres of milk bought in England"
+          unit: 1,000 litres
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-06-01: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, milk (per 1,000 litres), England in force"
+      reference:
+        - title: "SI 2026/493"
+          href: https://www.legislation.gov.uk/uksi/2026/493/made
+  rate:
+    description: "Residues surveillance charge, milk (per 1,000 litres), England."
+    values:
+      2026-06-01:
+        value: 0.0466
+        metadata:
+          reference:
+            - title: "SI 2026/493"
+              href: https://www.legislation.gov.uk/uksi/2026/493/made
+      2027-04-01:
+        value: 0.0478
+        metadata:
+          reference:
+            - title: "SI 2026/493"
+              href: https://www.legislation.gov.uk/uksi/2026/493/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, milk (per 1,000 litres), England rate"
+      reference:
+        - title: "SI 2026/493"
+          href: https://www.legislation.gov.uk/uksi/2026/493/made
+residues_fish_england:
+  description: "The residues surveillance charge for fish other than trout (per tonne marketed) in England: £2.7078 from 2026-06-01 and £2.7764 from 1 April 2027 (SI 2026/493; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, fish other than trout (per tonne marketed), England"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Tonnes of fish other than trout in England"
+          unit: tonne
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-06-01: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, fish other than trout (per tonne marketed), England in force"
+      reference:
+        - title: "SI 2026/493"
+          href: https://www.legislation.gov.uk/uksi/2026/493/made
+  rate:
+    description: "Residues surveillance charge, fish other than trout (per tonne marketed), England."
+    values:
+      2026-06-01:
+        value: 2.7078
+        metadata:
+          reference:
+            - title: "SI 2026/493"
+              href: https://www.legislation.gov.uk/uksi/2026/493/made
+      2027-04-01:
+        value: 2.7764
+        metadata:
+          reference:
+            - title: "SI 2026/493"
+              href: https://www.legislation.gov.uk/uksi/2026/493/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, fish other than trout (per tonne marketed), England rate"
+      reference:
+        - title: "SI 2026/493"
+          href: https://www.legislation.gov.uk/uksi/2026/493/made
+residues_trout_england:
+  description: "The residues surveillance charge for trout (per tonne of fish food) in England: £3.2455 from 2026-06-01 and £3.3278 from 1 April 2027 (SI 2026/493; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, trout (per tonne of fish food), England"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Tonnes of trout in England"
+          unit: tonne
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-06-01: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, trout (per tonne of fish food), England in force"
+      reference:
+        - title: "SI 2026/493"
+          href: https://www.legislation.gov.uk/uksi/2026/493/made
+  rate:
+    description: "Residues surveillance charge, trout (per tonne of fish food), England."
+    values:
+      2026-06-01:
+        value: 3.2455
+        metadata:
+          reference:
+            - title: "SI 2026/493"
+              href: https://www.legislation.gov.uk/uksi/2026/493/made
+      2027-04-01:
+        value: 3.3278
+        metadata:
+          reference:
+            - title: "SI 2026/493"
+              href: https://www.legislation.gov.uk/uksi/2026/493/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, trout (per tonne of fish food), England rate"
+      reference:
+        - title: "SI 2026/493"
+          href: https://www.legislation.gov.uk/uksi/2026/493/made
+residues_bovine_wales:
+  description: "The residues surveillance charge for bovine animals in Wales: £0.9964 from 2026-04-01 and £1.0216 from 1 April 2027 (WSI 2026/57; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, bovine animals, Wales"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: WALES
+      units:
+        input:
+          label: "Carcases of bovine animals slaughtered in Wales"
+          unit: carcase
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, bovine animals, Wales in force"
+      reference:
+        - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+          href: https://www.legislation.gov.uk/wsi/2026/57/made
+  rate:
+    description: "Residues surveillance charge, bovine animals, Wales."
+    values:
+      2026-04-01:
+        value: 0.9964
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+              href: https://www.legislation.gov.uk/wsi/2026/57/made
+      2027-04-01:
+        value: 1.0216
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+              href: https://www.legislation.gov.uk/wsi/2026/57/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, bovine animals, Wales rate"
+      reference:
+        - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+          href: https://www.legislation.gov.uk/wsi/2026/57/made
+residues_sheep_goats_wales:
+  description: "The residues surveillance charge for sheep and goats in Wales: £0.0864 from 2026-04-01 and £0.0886 from 1 April 2027 (WSI 2026/57; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, sheep and goats, Wales"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: WALES
+      units:
+        input:
+          label: "Carcases of sheep and goats slaughtered in Wales"
+          unit: carcase
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, sheep and goats, Wales in force"
+      reference:
+        - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+          href: https://www.legislation.gov.uk/wsi/2026/57/made
+  rate:
+    description: "Residues surveillance charge, sheep and goats, Wales."
+    values:
+      2026-04-01:
+        value: 0.0864
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+              href: https://www.legislation.gov.uk/wsi/2026/57/made
+      2027-04-01:
+        value: 0.0886
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+              href: https://www.legislation.gov.uk/wsi/2026/57/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, sheep and goats, Wales rate"
+      reference:
+        - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+          href: https://www.legislation.gov.uk/wsi/2026/57/made
+residues_solipeds_wales:
+  description: "The residues surveillance charge for solipeds in Wales: £0.5359 from 2026-04-01 and £0.5495 from 1 April 2027 (WSI 2026/57; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, solipeds, Wales"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: WALES
+      units:
+        input:
+          label: "Carcases of solipeds slaughtered in Wales"
+          unit: carcase
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, solipeds, Wales in force"
+      reference:
+        - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+          href: https://www.legislation.gov.uk/wsi/2026/57/made
+  rate:
+    description: "Residues surveillance charge, solipeds, Wales."
+    values:
+      2026-04-01:
+        value: 0.5359
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+              href: https://www.legislation.gov.uk/wsi/2026/57/made
+      2027-04-01:
+        value: 0.5495
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+              href: https://www.legislation.gov.uk/wsi/2026/57/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, solipeds, Wales rate"
+      reference:
+        - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+          href: https://www.legislation.gov.uk/wsi/2026/57/made
+residues_swine_wales:
+  description: "The residues surveillance charge for swine in Wales: £0.0845 from 2026-04-01 and £0.0867 from 1 April 2027 (WSI 2026/57; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, swine, Wales"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: WALES
+      units:
+        input:
+          label: "Carcases of swine slaughtered in Wales"
+          unit: carcase
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, swine, Wales in force"
+      reference:
+        - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+          href: https://www.legislation.gov.uk/wsi/2026/57/made
+  rate:
+    description: "Residues surveillance charge, swine, Wales."
+    values:
+      2026-04-01:
+        value: 0.0845
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+              href: https://www.legislation.gov.uk/wsi/2026/57/made
+      2027-04-01:
+        value: 0.0867
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+              href: https://www.legislation.gov.uk/wsi/2026/57/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, swine, Wales rate"
+      reference:
+        - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+          href: https://www.legislation.gov.uk/wsi/2026/57/made
+residues_game_wales:
+  description: "The residues surveillance charge for game (per tonne) in Wales: £1.0461 from 2026-04-01 and £1.0461 from 1 April 2027 (WSI 2026/57; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, game (per tonne), Wales"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: WALES
+      units:
+        input:
+          label: "Tonnes of game in Wales"
+          unit: tonne
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, game (per tonne), Wales in force"
+      reference:
+        - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+          href: https://www.legislation.gov.uk/wsi/2026/57/made
+  rate:
+    description: "Residues surveillance charge, game (per tonne), Wales."
+    values:
+      2026-04-01:
+        value: 1.0461
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+              href: https://www.legislation.gov.uk/wsi/2026/57/made
+      2027-04-01:
+        value: 1.0461
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+              href: https://www.legislation.gov.uk/wsi/2026/57/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, game (per tonne), Wales rate"
+      reference:
+        - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+          href: https://www.legislation.gov.uk/wsi/2026/57/made
+residues_poultry_wales:
+  description: "The residues surveillance charge for poultry (per tonne) in Wales: £0.7397 from 2026-04-01 and £0.7584 from 1 April 2027 (WSI 2026/57; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, poultry (per tonne), Wales"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: WALES
+      units:
+        input:
+          label: "Tonnes of poultry in Wales"
+          unit: tonne
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, poultry (per tonne), Wales in force"
+      reference:
+        - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+          href: https://www.legislation.gov.uk/wsi/2026/57/made
+  rate:
+    description: "Residues surveillance charge, poultry (per tonne), Wales."
+    values:
+      2026-04-01:
+        value: 0.7397
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+              href: https://www.legislation.gov.uk/wsi/2026/57/made
+      2027-04-01:
+        value: 0.7584
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+              href: https://www.legislation.gov.uk/wsi/2026/57/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, poultry (per tonne), Wales rate"
+      reference:
+        - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+          href: https://www.legislation.gov.uk/wsi/2026/57/made
+residues_eggs_wales:
+  description: "The residues surveillance charge for eggs (per case of 360) in Wales: £0.0237 from 2026-04-01 and £0.0243 from 1 April 2027 (WSI 2026/57; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, eggs (per case of 360), Wales"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: WALES
+      units:
+        input:
+          label: "Cases of 360 eggs packed in Wales"
+          unit: case
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, eggs (per case of 360), Wales in force"
+      reference:
+        - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+          href: https://www.legislation.gov.uk/wsi/2026/57/made
+  rate:
+    description: "Residues surveillance charge, eggs (per case of 360), Wales."
+    values:
+      2026-04-01:
+        value: 0.0237
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+              href: https://www.legislation.gov.uk/wsi/2026/57/made
+      2027-04-01:
+        value: 0.0243
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+              href: https://www.legislation.gov.uk/wsi/2026/57/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, eggs (per case of 360), Wales rate"
+      reference:
+        - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+          href: https://www.legislation.gov.uk/wsi/2026/57/made
+residues_milk_wales:
+  description: "The residues surveillance charge for milk (per 1,000 litres) in Wales: £0.0466 from 2026-04-01 and £0.0478 from 1 April 2027 (WSI 2026/57; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, milk (per 1,000 litres), Wales"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: WALES
+      units:
+        input:
+          label: "Thousands of litres of milk bought in Wales"
+          unit: 1,000 litres
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, milk (per 1,000 litres), Wales in force"
+      reference:
+        - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+          href: https://www.legislation.gov.uk/wsi/2026/57/made
+  rate:
+    description: "Residues surveillance charge, milk (per 1,000 litres), Wales."
+    values:
+      2026-04-01:
+        value: 0.0466
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+              href: https://www.legislation.gov.uk/wsi/2026/57/made
+      2027-04-01:
+        value: 0.0478
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+              href: https://www.legislation.gov.uk/wsi/2026/57/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, milk (per 1,000 litres), Wales rate"
+      reference:
+        - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+          href: https://www.legislation.gov.uk/wsi/2026/57/made
+residues_fish_wales:
+  description: "The residues surveillance charge for fish other than trout (per tonne marketed) in Wales: £2.7078 from 2026-04-01 and £2.7764 from 1 April 2027 (WSI 2026/57; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, fish other than trout (per tonne marketed), Wales"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: WALES
+      units:
+        input:
+          label: "Tonnes of fish other than trout in Wales"
+          unit: tonne
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, fish other than trout (per tonne marketed), Wales in force"
+      reference:
+        - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+          href: https://www.legislation.gov.uk/wsi/2026/57/made
+  rate:
+    description: "Residues surveillance charge, fish other than trout (per tonne marketed), Wales."
+    values:
+      2026-04-01:
+        value: 2.7078
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+              href: https://www.legislation.gov.uk/wsi/2026/57/made
+      2027-04-01:
+        value: 2.7764
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+              href: https://www.legislation.gov.uk/wsi/2026/57/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, fish other than trout (per tonne marketed), Wales rate"
+      reference:
+        - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+          href: https://www.legislation.gov.uk/wsi/2026/57/made
+residues_trout_wales:
+  description: "The residues surveillance charge for trout (per tonne of fish food) in Wales: £3.2455 from 2026-04-01 and £3.3278 from 1 April 2027 (WSI 2026/57; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, trout (per tonne of fish food), Wales"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: WALES
+      units:
+        input:
+          label: "Tonnes of trout in Wales"
+          unit: tonne
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, trout (per tonne of fish food), Wales in force"
+      reference:
+        - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+          href: https://www.legislation.gov.uk/wsi/2026/57/made
+  rate:
+    description: "Residues surveillance charge, trout (per tonne of fish food), Wales."
+    values:
+      2026-04-01:
+        value: 3.2455
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+              href: https://www.legislation.gov.uk/wsi/2026/57/made
+      2027-04-01:
+        value: 3.3278
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+              href: https://www.legislation.gov.uk/wsi/2026/57/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, trout (per tonne of fish food), Wales rate"
+      reference:
+        - title: "The Charges for Residues Surveillance (Amendment) (Wales) Regulations 2026 (WSI 2026/57)"
+          href: https://www.legislation.gov.uk/wsi/2026/57/made
+residues_bovine_scotland:
+  description: "The residues surveillance charge for bovine animals in Scotland: £0.9964 from 2026-10-29 and £1.0216 from 1 April 2027 (SSI 2026/249; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, bovine animals, Scotland"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Carcases of bovine animals slaughtered in Scotland"
+          unit: carcase
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-29: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, bovine animals, Scotland in force"
+      reference:
+        - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+          href: https://www.legislation.gov.uk/ssi/2026/249/made
+  rate:
+    description: "Residues surveillance charge, bovine animals, Scotland."
+    values:
+      2026-10-29:
+        value: 0.9964
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+              href: https://www.legislation.gov.uk/ssi/2026/249/made
+      2027-04-01:
+        value: 1.0216
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+              href: https://www.legislation.gov.uk/ssi/2026/249/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, bovine animals, Scotland rate"
+      reference:
+        - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+          href: https://www.legislation.gov.uk/ssi/2026/249/made
+residues_sheep_goats_scotland:
+  description: "The residues surveillance charge for sheep and goats in Scotland: £0.0864 from 2026-10-29 and £0.0886 from 1 April 2027 (SSI 2026/249; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, sheep and goats, Scotland"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Carcases of sheep and goats slaughtered in Scotland"
+          unit: carcase
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-29: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, sheep and goats, Scotland in force"
+      reference:
+        - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+          href: https://www.legislation.gov.uk/ssi/2026/249/made
+  rate:
+    description: "Residues surveillance charge, sheep and goats, Scotland."
+    values:
+      2026-10-29:
+        value: 0.0864
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+              href: https://www.legislation.gov.uk/ssi/2026/249/made
+      2027-04-01:
+        value: 0.0886
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+              href: https://www.legislation.gov.uk/ssi/2026/249/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, sheep and goats, Scotland rate"
+      reference:
+        - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+          href: https://www.legislation.gov.uk/ssi/2026/249/made
+residues_solipeds_scotland:
+  description: "The residues surveillance charge for solipeds in Scotland: £0.5359 from 2026-10-29 and £0.5495 from 1 April 2027 (SSI 2026/249; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, solipeds, Scotland"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Carcases of solipeds slaughtered in Scotland"
+          unit: carcase
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-29: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, solipeds, Scotland in force"
+      reference:
+        - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+          href: https://www.legislation.gov.uk/ssi/2026/249/made
+  rate:
+    description: "Residues surveillance charge, solipeds, Scotland."
+    values:
+      2026-10-29:
+        value: 0.5359
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+              href: https://www.legislation.gov.uk/ssi/2026/249/made
+      2027-04-01:
+        value: 0.5495
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+              href: https://www.legislation.gov.uk/ssi/2026/249/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, solipeds, Scotland rate"
+      reference:
+        - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+          href: https://www.legislation.gov.uk/ssi/2026/249/made
+residues_swine_scotland:
+  description: "The residues surveillance charge for swine in Scotland: £0.0845 from 2026-10-29 and £0.0867 from 1 April 2027 (SSI 2026/249; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, swine, Scotland"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Carcases of swine slaughtered in Scotland"
+          unit: carcase
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-29: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, swine, Scotland in force"
+      reference:
+        - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+          href: https://www.legislation.gov.uk/ssi/2026/249/made
+  rate:
+    description: "Residues surveillance charge, swine, Scotland."
+    values:
+      2026-10-29:
+        value: 0.0845
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+              href: https://www.legislation.gov.uk/ssi/2026/249/made
+      2027-04-01:
+        value: 0.0867
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+              href: https://www.legislation.gov.uk/ssi/2026/249/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, swine, Scotland rate"
+      reference:
+        - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+          href: https://www.legislation.gov.uk/ssi/2026/249/made
+residues_game_scotland:
+  description: "The residues surveillance charge for game (per tonne) in Scotland: £1.0461 from 2026-10-29 and £1.0461 from 1 April 2027 (SSI 2026/249; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, game (per tonne), Scotland"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Tonnes of game in Scotland"
+          unit: tonne
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-29: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, game (per tonne), Scotland in force"
+      reference:
+        - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+          href: https://www.legislation.gov.uk/ssi/2026/249/made
+  rate:
+    description: "Residues surveillance charge, game (per tonne), Scotland."
+    values:
+      2026-10-29:
+        value: 1.0461
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+              href: https://www.legislation.gov.uk/ssi/2026/249/made
+      2027-04-01:
+        value: 1.0461
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+              href: https://www.legislation.gov.uk/ssi/2026/249/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, game (per tonne), Scotland rate"
+      reference:
+        - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+          href: https://www.legislation.gov.uk/ssi/2026/249/made
+residues_poultry_scotland:
+  description: "The residues surveillance charge for poultry (per tonne) in Scotland: £0.7397 from 2026-10-29 and £0.7584 from 1 April 2027 (SSI 2026/249; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, poultry (per tonne), Scotland"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Tonnes of poultry in Scotland"
+          unit: tonne
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-29: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, poultry (per tonne), Scotland in force"
+      reference:
+        - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+          href: https://www.legislation.gov.uk/ssi/2026/249/made
+  rate:
+    description: "Residues surveillance charge, poultry (per tonne), Scotland."
+    values:
+      2026-10-29:
+        value: 0.7397
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+              href: https://www.legislation.gov.uk/ssi/2026/249/made
+      2027-04-01:
+        value: 0.7584
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+              href: https://www.legislation.gov.uk/ssi/2026/249/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, poultry (per tonne), Scotland rate"
+      reference:
+        - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+          href: https://www.legislation.gov.uk/ssi/2026/249/made
+residues_eggs_scotland:
+  description: "The residues surveillance charge for eggs (per case of 360) in Scotland: £0.0237 from 2026-10-29 and £0.0243 from 1 April 2027 (SSI 2026/249; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, eggs (per case of 360), Scotland"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Cases of 360 eggs packed in Scotland"
+          unit: case
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-29: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, eggs (per case of 360), Scotland in force"
+      reference:
+        - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+          href: https://www.legislation.gov.uk/ssi/2026/249/made
+  rate:
+    description: "Residues surveillance charge, eggs (per case of 360), Scotland."
+    values:
+      2026-10-29:
+        value: 0.0237
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+              href: https://www.legislation.gov.uk/ssi/2026/249/made
+      2027-04-01:
+        value: 0.0243
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+              href: https://www.legislation.gov.uk/ssi/2026/249/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, eggs (per case of 360), Scotland rate"
+      reference:
+        - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+          href: https://www.legislation.gov.uk/ssi/2026/249/made
+residues_milk_scotland:
+  description: "The residues surveillance charge for milk (per 1,000 litres) in Scotland: £0.0466 from 2026-10-29 and £0.0478 from 1 April 2027 (SSI 2026/249; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, milk (per 1,000 litres), Scotland"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Thousands of litres of milk bought in Scotland"
+          unit: 1,000 litres
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-29: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, milk (per 1,000 litres), Scotland in force"
+      reference:
+        - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+          href: https://www.legislation.gov.uk/ssi/2026/249/made
+  rate:
+    description: "Residues surveillance charge, milk (per 1,000 litres), Scotland."
+    values:
+      2026-10-29:
+        value: 0.0466
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+              href: https://www.legislation.gov.uk/ssi/2026/249/made
+      2027-04-01:
+        value: 0.0478
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+              href: https://www.legislation.gov.uk/ssi/2026/249/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, milk (per 1,000 litres), Scotland rate"
+      reference:
+        - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+          href: https://www.legislation.gov.uk/ssi/2026/249/made
+residues_fish_scotland:
+  description: "The residues surveillance charge for fish other than trout (per tonne marketed) in Scotland: £2.7078 from 2026-10-29 and £2.7764 from 1 April 2027 (SSI 2026/249; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, fish other than trout (per tonne marketed), Scotland"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Tonnes of fish other than trout in Scotland"
+          unit: tonne
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-29: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, fish other than trout (per tonne marketed), Scotland in force"
+      reference:
+        - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+          href: https://www.legislation.gov.uk/ssi/2026/249/made
+  rate:
+    description: "Residues surveillance charge, fish other than trout (per tonne marketed), Scotland."
+    values:
+      2026-10-29:
+        value: 2.7078
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+              href: https://www.legislation.gov.uk/ssi/2026/249/made
+      2027-04-01:
+        value: 2.7764
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+              href: https://www.legislation.gov.uk/ssi/2026/249/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, fish other than trout (per tonne marketed), Scotland rate"
+      reference:
+        - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+          href: https://www.legislation.gov.uk/ssi/2026/249/made
+residues_trout_scotland:
+  description: "The residues surveillance charge for trout (per tonne of fish food) in Scotland: £3.2455 from 2026-10-29 and £3.3278 from 1 April 2027 (SSI 2026/249; the three nations' rate tables are identical). The earlier rates are not coded. Carried forward after 2027-28, not a forecast."
+  metadata:
+    label: "Residues surveillance charge, trout (per tonne of fish food), Scotland"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Veterinary Medicines Directorate"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Tonnes of trout in Scotland"
+          unit: tonne
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-29: true
+    metadata:
+      unit: bool
+      label: "Residues surveillance charge, trout (per tonne of fish food), Scotland in force"
+      reference:
+        - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+          href: https://www.legislation.gov.uk/ssi/2026/249/made
+  rate:
+    description: "Residues surveillance charge, trout (per tonne of fish food), Scotland."
+    values:
+      2026-10-29:
+        value: 3.2455
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+              href: https://www.legislation.gov.uk/ssi/2026/249/made
+      2027-04-01:
+        value: 3.3278
+        metadata:
+          reference:
+            - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+              href: https://www.legislation.gov.uk/ssi/2026/249/made
+    metadata:
+      unit: currency-GBP
+      label: "Residues surveillance charge, trout (per tonne of fish food), Scotland rate"
+      reference:
+        - title: "The Charges for Residues Surveillance Amendment (Scotland) Regulations 2026 (SSI 2026/249)"
+          href: https://www.legislation.gov.uk/ssi/2026/249/made

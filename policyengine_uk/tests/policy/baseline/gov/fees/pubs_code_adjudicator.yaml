@@ -1,0 +1,57 @@
+# Worked cases for the Pubs Code Adjudicator rows of the fee table.
+
+- name: Case 1, Pubs Code Adjudicator levy, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__pubs_code_adjudicator__levy: [0.25]
+  output:
+    # 2,640,000 x 0.25 / 1 = 660,000.
+    firm_fee__pubs_code_adjudicator__levy: [660_000]
+
+- name: Case 2, Pubs Code Adjudicator levy, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__pubs_code_adjudicator__levy: [0.25]
+  output:
+    firm_fee__pubs_code_adjudicator__levy: [0]
+
+- name: Case 3, Pubs Code Adjudicator levy, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__pubs_code_adjudicator__levy: [0.25]
+  output:
+    firm_fee__pubs_code_adjudicator__levy: [0]
+
+- name: Case 4, Pubs Code arbitration referral fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__pubs_code_adjudicator__arbitration_referral_fee: [3]
+  output:
+    # 3 x 200 = 600.
+    firm_fee__pubs_code_adjudicator__arbitration_referral_fee: [600]
+
+- name: Case 5, Pubs Code arbitration referral fee, nothing before 21 Jul 2016.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__pubs_code_adjudicator__arbitration_referral_fee: [3]
+  output:
+    firm_fee__pubs_code_adjudicator__arbitration_referral_fee: [0]
+
+- name: Case 6, Pubs Code arbitration referral fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__pubs_code_adjudicator__arbitration_referral_fee: [3]
+  output:
+    firm_fee__pubs_code_adjudicator__arbitration_referral_fee: [0]

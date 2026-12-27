@@ -1,0 +1,18 @@
+# Worked cases for the Air Travel Trust rows of the fee table.
+
+- name: Case 1, ATOL Protection Contribution, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__air_travel_trust__atol_protection_contribution: [3]
+  output:
+    # 3 x 2.5 = 7.5.
+    firm_fee__air_travel_trust__atol_protection_contribution: [7.5]
+
+- name: Case 2, ATOL Protection Contribution, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__air_travel_trust__atol_protection_contribution: [3]
+  output:
+    firm_fee__air_travel_trust__atol_protection_contribution: [0]

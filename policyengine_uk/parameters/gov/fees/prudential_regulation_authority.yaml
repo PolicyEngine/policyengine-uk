@@ -1,0 +1,323 @@
+description: "The periodic and one-off fees the Prudential Regulation Authority charges the firms it authorises."
+metadata:
+  label: "Prudential Regulation Authority"
+# Periodic fees are computed by firm_pra_periodic_fees (variables/firm/sector_levies/finance).
+# One-off fees: PRA Rulebook Fees Part from 13 July 2026, carried forward, not a forecast.
+# check_recheck b1 disagrees with the ledger on the Future Banking Data fee base (Table IIA: periodic fees
+# excluding the minimum, A1 and A10 blocks, credit unions excluded); the checked base is the one to use, and
+# it lives in firm_pra_periodic_fees, not in this row.
+periodic_fees:
+  description: "PRA periodic fees, computed by firm_pra_periodic_fees. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "PRA periodic fees"
+    fee:
+      shape: variable
+      variable: firm_pra_periodic_fees
+      total: firm_statutory_fees
+      payee: "Prudential Regulation Authority"
+      nations: UK
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-03-01: true
+    metadata:
+      unit: bool
+      label: "PRA periodic fees in force"
+      reference:
+        - title: "PRA Rulebook, Fees Part, Periodic Fees Schedule (version of 13 July 2026)"
+          href: https://www.prarulebook.co.uk/pra-rules/fees/periodic-fees-schedule-fee-rates-and-modifications-for-the-period-from-1-march-2023-to-29-february-2/13-07-2026?p=1
+authorisation_type_2:
+  description: "PRA new authorisation fee, Type 2 (insurance special purpose vehicle or Lloyd's managing agent): £5,000. PRA Rulebook Fees Part, as amended from 13 July 2026 (PS17/26); the 1 January 2027 version shows the same amounts, so they carry forward, not a forecast. Earlier amounts were not read."
+  metadata:
+    label: "PRA new authorisation fee, Type 2 (insurance special purpose vehicle or Lloyd's managing agent)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Prudential Regulation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Type 2 applications for PRA authorisation"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "PRA new authorisation fee, Type 2 (insurance special purpose vehicle or Lloyd's managing agent) in force"
+      reference:
+        - title: "PRA Rulebook, Fees Part (version of 13 July 2026; the 1 January 2027 version has the same amounts)"
+          href: https://www.prarulebook.co.uk/pra-rules/fees
+  amount:
+    description: "PRA new authorisation fee, Type 2 (insurance special purpose vehicle or Lloyd's managing agent)."
+    values:
+      2026-07-13:
+        value: 5000
+        metadata:
+          reference:
+            - title: "PRA Rulebook, Fees Part (version of 13 July 2026; the 1 January 2027 version has the same amounts)"
+              href: https://www.prarulebook.co.uk/pra-rules/fees
+    metadata:
+      unit: currency-GBP
+      label: "PRA new authorisation fee, Type 2 (insurance special purpose vehicle or Lloyd's managing agent)"
+      reference:
+        - title: "PRA Rulebook, Fees Part (version of 13 July 2026; the 1 January 2027 version has the same amounts)"
+          href: https://www.prarulebook.co.uk/pra-rules/fees
+authorisation_type_3:
+  description: "PRA new authorisation fee, Type 3 (deposit-taker or insurer): £28,150. PRA Rulebook Fees Part, as amended from 13 July 2026 (PS17/26); the 1 January 2027 version shows the same amounts, so they carry forward, not a forecast. Earlier amounts were not read."
+  metadata:
+    label: "PRA new authorisation fee, Type 3 (deposit-taker or insurer)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Prudential Regulation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Type 3 applications for PRA authorisation (count a simple change of legal status as a half)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "PRA new authorisation fee, Type 3 (deposit-taker or insurer) in force"
+      reference:
+        - title: "PRA Rulebook, Fees Part (version of 13 July 2026; the 1 January 2027 version has the same amounts)"
+          href: https://www.prarulebook.co.uk/pra-rules/fees
+  amount:
+    description: "PRA new authorisation fee, Type 3 (deposit-taker or insurer)."
+    values:
+      2026-07-13:
+        value: 28_150
+        metadata:
+          reference:
+            - title: "PRA Rulebook, Fees Part (version of 13 July 2026; the 1 January 2027 version has the same amounts)"
+              href: https://www.prarulebook.co.uk/pra-rules/fees
+    metadata:
+      unit: currency-GBP
+      label: "PRA new authorisation fee, Type 3 (deposit-taker or insurer)"
+      reference:
+        - title: "PRA Rulebook, Fees Part (version of 13 July 2026; the 1 January 2027 version has the same amounts)"
+          href: https://www.prarulebook.co.uk/pra-rules/fees
+variation_of_permission:
+  description: "PRA fee to vary a Part 4A permission to add a PRA-regulated activity: £25,000. PRA Rulebook Fees Part, as amended from 13 July 2026 (PS17/26); the 1 January 2027 version shows the same amounts, so they carry forward, not a forecast. Earlier amounts were not read."
+  metadata:
+    label: "PRA fee to vary a Part 4A permission to add a PRA-regulated activity"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Prudential Regulation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Applications to vary a Part 4A permission, other than by a credit union, friendly society, ISPV or managing agent"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "PRA fee to vary a Part 4A permission to add a PRA-regulated activity in force"
+      reference:
+        - title: "PRA Rulebook, Fees Part (version of 13 July 2026; the 1 January 2027 version has the same amounts)"
+          href: https://www.prarulebook.co.uk/pra-rules/fees
+  amount:
+    description: "PRA fee to vary a Part 4A permission to add a PRA-regulated activity."
+    values:
+      2026-07-13:
+        value: 25_000
+        metadata:
+          reference:
+            - title: "PRA Rulebook, Fees Part (version of 13 July 2026; the 1 January 2027 version has the same amounts)"
+              href: https://www.prarulebook.co.uk/pra-rules/fees
+    metadata:
+      unit: currency-GBP
+      label: "PRA fee to vary a Part 4A permission to add a PRA-regulated activity"
+      reference:
+        - title: "PRA Rulebook, Fees Part (version of 13 July 2026; the 1 January 2027 version has the same amounts)"
+          href: https://www.prarulebook.co.uk/pra-rules/fees
+variation_of_permission_credit_union:
+  description: "PRA variation of permission fee, credit union or friendly society: £1,500. PRA Rulebook Fees Part, as amended from 13 July 2026 (PS17/26); the 1 January 2027 version shows the same amounts, so they carry forward, not a forecast. Earlier amounts were not read."
+  metadata:
+    label: "PRA variation of permission fee, credit union or friendly society"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Prudential Regulation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Variation of permission applications by a credit union or friendly society"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "PRA variation of permission fee, credit union or friendly society in force"
+      reference:
+        - title: "PRA Rulebook, Fees Part (version of 13 July 2026; the 1 January 2027 version has the same amounts)"
+          href: https://www.prarulebook.co.uk/pra-rules/fees
+  amount:
+    description: "PRA variation of permission fee, credit union or friendly society."
+    values:
+      2026-07-13:
+        value: 1500
+        metadata:
+          reference:
+            - title: "PRA Rulebook, Fees Part (version of 13 July 2026; the 1 January 2027 version has the same amounts)"
+              href: https://www.prarulebook.co.uk/pra-rules/fees
+    metadata:
+      unit: currency-GBP
+      label: "PRA variation of permission fee, credit union or friendly society"
+      reference:
+        - title: "PRA Rulebook, Fees Part (version of 13 July 2026; the 1 January 2027 version has the same amounts)"
+          href: https://www.prarulebook.co.uk/pra-rules/fees
+variation_of_permission_ispv:
+  description: "PRA variation of permission fee, ISPV or Lloyd's managing agent: £5,000. PRA Rulebook Fees Part, as amended from 13 July 2026 (PS17/26); the 1 January 2027 version shows the same amounts, so they carry forward, not a forecast. Earlier amounts were not read."
+  metadata:
+    label: "PRA variation of permission fee, ISPV or Lloyd's managing agent"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Prudential Regulation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Variation of permission applications by an ISPV or Lloyd's managing agent"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "PRA variation of permission fee, ISPV or Lloyd's managing agent in force"
+      reference:
+        - title: "PRA Rulebook, Fees Part (version of 13 July 2026; the 1 January 2027 version has the same amounts)"
+          href: https://www.prarulebook.co.uk/pra-rules/fees
+  amount:
+    description: "PRA variation of permission fee, ISPV or Lloyd's managing agent."
+    values:
+      2026-07-13:
+        value: 5000
+        metadata:
+          reference:
+            - title: "PRA Rulebook, Fees Part (version of 13 July 2026; the 1 January 2027 version has the same amounts)"
+              href: https://www.prarulebook.co.uk/pra-rules/fees
+    metadata:
+      unit: currency-GBP
+      label: "PRA variation of permission fee, ISPV or Lloyd's managing agent"
+      reference:
+        - title: "PRA Rulebook, Fees Part (version of 13 July 2026; the 1 January 2027 version has the same amounts)"
+          href: https://www.prarulebook.co.uk/pra-rules/fees
+insurance_business_transfer:
+  description: "PRA fee for a Part VII insurance business transfer: £25,000. PRA Rulebook Fees Part, as amended from 13 July 2026 (PS17/26); the 1 January 2027 version shows the same amounts, so they carry forward, not a forecast. Earlier amounts were not read."
+  metadata:
+    label: "PRA fee for a Part VII insurance business transfer"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Prudential Regulation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Part VII insurance business transfers"
+          unit: transfer
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "PRA fee for a Part VII insurance business transfer in force"
+      reference:
+        - title: "PRA Rulebook, Fees Part (version of 13 July 2026; the 1 January 2027 version has the same amounts)"
+          href: https://www.prarulebook.co.uk/pra-rules/fees
+  amount:
+    description: "PRA fee for a Part VII insurance business transfer."
+    values:
+      2026-07-13:
+        value: 25_000
+        metadata:
+          reference:
+            - title: "PRA Rulebook, Fees Part (version of 13 July 2026; the 1 January 2027 version has the same amounts)"
+              href: https://www.prarulebook.co.uk/pra-rules/fees
+    metadata:
+      unit: currency-GBP
+      label: "PRA fee for a Part VII insurance business transfer"
+      reference:
+        - title: "PRA Rulebook, Fees Part (version of 13 July 2026; the 1 January 2027 version has the same amounts)"
+          href: https://www.prarulebook.co.uk/pra-rules/fees
+holding_company_approval:
+  description: "PRA fee for a section 192Q holding company approval: £2,500. PRA Rulebook Fees Part, as amended from 13 July 2026 (PS17/26); the 1 January 2027 version shows the same amounts, so they carry forward, not a forecast. Earlier amounts were not read."
+  metadata:
+    label: "PRA fee for a section 192Q holding company approval"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Prudential Regulation Authority"
+      nations: UK
+      units:
+        input:
+          label: "Section 192Q holding company approval applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "PRA fee for a section 192Q holding company approval in force"
+      reference:
+        - title: "PRA Rulebook, Fees Part (version of 13 July 2026; the 1 January 2027 version has the same amounts)"
+          href: https://www.prarulebook.co.uk/pra-rules/fees
+  amount:
+    description: "PRA fee for a section 192Q holding company approval."
+    values:
+      2026-07-13:
+        value: 2500
+        metadata:
+          reference:
+            - title: "PRA Rulebook, Fees Part (version of 13 July 2026; the 1 January 2027 version has the same amounts)"
+              href: https://www.prarulebook.co.uk/pra-rules/fees
+    metadata:
+      unit: currency-GBP
+      label: "PRA fee for a section 192Q holding company approval"
+      reference:
+        - title: "PRA Rulebook, Fees Part (version of 13 July 2026; the 1 January 2027 version has the same amounts)"
+          href: https://www.prarulebook.co.uk/pra-rules/fees
+one_off_fees_other:
+  description: "PRA one-off fees not computed by a row, supplied by the firm (firm_pra_one_off_fees_other_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "PRA one-off fees not computed by a row"
+    fee:
+      shape: variable
+      variable: firm_pra_one_off_fees_other_paid
+      total: firm_statutory_fees
+      payee: "Prudential Regulation Authority"
+      nations: UK
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-07-13: true
+    metadata:
+      unit: bool
+      label: "PRA one-off fees not computed by a row in force"
+      reference:
+        - title: "PRA Rulebook, Fees Part (version of 13 July 2026; the 1 January 2027 version has the same amounts)"
+          href: https://www.prarulebook.co.uk/pra-rules/fees

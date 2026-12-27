@@ -1,0 +1,12 @@
+description: 'FCA AP.0 fee, payable by an FCA-authorised person: an amount per £1 of the periodic fees it pays in blocks A.2, A.7 to A.19, A.21, A.23 and CC2 (FEES 4 Annex 2A Part 2(a)). A PRA-authorised person does not pay it.'
+values:
+  2026-04-01: 0.10094
+metadata:
+  unit: /1
+  period: year
+  label: 'FCA AP.0 fee rate'
+  reference:
+    - title: 'FCA Handbook FEES 4 Annex 2A, FCA fee rates for the period from 1 April 2026 to 31 March 2027'
+      href: https://handbook.fca.org.uk/handbook/fees4/fees4s20
+    - title: 'FCA 2026/34, Periodic Fees (2026/2027) and Other Fees Instrument 2026, FEES 4 Annex 2A Part 2, pages 12 to 13'
+      href: https://api-handbook.fca.org.uk/files/instrument/FEES/FCA%202026/34-2026-07-02.pdf

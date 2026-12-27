@@ -1,0 +1,19 @@
+description: Percentage of a manufacturer's new van registrations for which VRTS allowances are allocated (the share that may be non-zero-emission), by scheme year. The ZEV target is one minus this share. Documentation and reform lever only; the payment uses the firm-supplied shortfall.
+# The schedule ends with the 2030 scheme year (trading period ends 31 December 2030).
+values:
+  2024-01-01: 0.90
+  2025-01-01: 0.84
+  2026-01-01: 0.76
+  2027-01-01: 0.66
+  2028-01-01: 0.54
+  2029-01-01: 0.42
+  2030-01-01: 0.30
+metadata:
+  unit: /1
+  period: year
+  label: ZEV mandate non-ZEV van allowance share
+  reference:
+    - title: The Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394), latest available revised text
+      href: https://www.legislation.gov.uk/uksi/2023/1394
+    - title: SI 2023/1394 Schedule 6 Part 2 (percentage of van registrations for VRTS allowances)
+      href: https://www.legislation.gov.uk/uksi/2023/1394/schedule/6

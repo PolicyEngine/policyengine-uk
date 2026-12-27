@@ -1,0 +1,154 @@
+# Worked cases for the Packaging regulators (EA, SEPA, NRW, NIEA) rows of the fee table.
+
+- name: Case 1, Packaging registration fee, large producer registering directly, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency_sepa_natural_resource__large_producer_direct: [3]
+  output:
+    # 3 x 2,842 = 8,526.
+    firm_fee__environment_agency_sepa_natural_resource__large_producer_direct: [8526]
+
+- name: Case 2, Packaging registration fee, large producer registering directly, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency_sepa_natural_resource__large_producer_direct: [3]
+  output:
+    firm_fee__environment_agency_sepa_natural_resource__large_producer_direct: [0]
+
+- name: Case 3, Packaging registration fee, large producer via a compliance scheme, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency_sepa_natural_resource__large_producer_scheme: [3]
+  output:
+    # 3 x 1,803 = 5,409.
+    firm_fee__environment_agency_sepa_natural_resource__large_producer_scheme: [5409]
+
+- name: Case 4, Packaging registration fee, large producer via a compliance scheme, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency_sepa_natural_resource__large_producer_scheme: [3]
+  output:
+    firm_fee__environment_agency_sepa_natural_resource__large_producer_scheme: [0]
+
+- name: Case 5, Packaging registration fee, small producer registering directly, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency_sepa_natural_resource__small_producer_direct: [3]
+  output:
+    # 3 x 1,303 = 3,909.
+    firm_fee__environment_agency_sepa_natural_resource__small_producer_direct: [3909]
+
+- name: Case 6, Packaging registration fee, small producer registering directly, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency_sepa_natural_resource__small_producer_direct: [3]
+  output:
+    firm_fee__environment_agency_sepa_natural_resource__small_producer_direct: [0]
+
+- name: Case 7, Packaging registration fee, small producer via a compliance scheme, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency_sepa_natural_resource__small_producer_scheme: [3]
+  output:
+    # 3 x 696 = 2,088.
+    firm_fee__environment_agency_sepa_natural_resource__small_producer_scheme: [2088]
+
+- name: Case 8, Packaging registration fee, small producer via a compliance scheme, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency_sepa_natural_resource__small_producer_scheme: [3]
+  output:
+    firm_fee__environment_agency_sepa_natural_resource__small_producer_scheme: [0]
+
+- name: Case 9, Packaging group registration, per subsidiary (first 20), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency_sepa_natural_resource__group_subsidiary_first_20: [3]
+  output:
+    # 3 x 690 = 2,070.
+    firm_fee__environment_agency_sepa_natural_resource__group_subsidiary_first_20: [2070]
+
+- name: Case 10, Packaging group registration, per subsidiary (first 20), nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency_sepa_natural_resource__group_subsidiary_first_20: [3]
+  output:
+    firm_fee__environment_agency_sepa_natural_resource__group_subsidiary_first_20: [0]
+
+- name: Case 11, Packaging group registration, per subsidiary (21 to 100), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency_sepa_natural_resource__group_subsidiary_21_to_100: [3]
+  output:
+    # 3 x 172 = 516.
+    firm_fee__environment_agency_sepa_natural_resource__group_subsidiary_21_to_100: [516]
+
+- name: Case 12, Packaging group registration, per subsidiary (21 to 100), nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency_sepa_natural_resource__group_subsidiary_21_to_100: [3]
+  output:
+    firm_fee__environment_agency_sepa_natural_resource__group_subsidiary_21_to_100: [0]
+
+- name: Case 13, Packaging registration, online marketplace extra fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency_sepa_natural_resource__online_marketplace: [3]
+  output:
+    # 3 x 2,885 = 8,655.
+    firm_fee__environment_agency_sepa_natural_resource__online_marketplace: [8655]
+
+- name: Case 14, Packaging registration, online marketplace extra fee, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency_sepa_natural_resource__online_marketplace: [3]
+  output:
+    firm_fee__environment_agency_sepa_natural_resource__online_marketplace: [0]
+
+- name: Case 15, Packaging registration, closed loop data extra fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency_sepa_natural_resource__closed_loop: [3]
+  output:
+    # 3 x 2,548 = 7,644.
+    firm_fee__environment_agency_sepa_natural_resource__closed_loop: [7644]
+
+- name: Case 16, Packaging registration, closed loop data extra fee, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency_sepa_natural_resource__closed_loop: [3]
+  output:
+    firm_fee__environment_agency_sepa_natural_resource__closed_loop: [0]
+
+- name: Case 17, Packaging registration late fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency_sepa_natural_resource__late_registration: [3]
+  output:
+    # 3 x 386 = 1,158.
+    firm_fee__environment_agency_sepa_natural_resource__late_registration: [1158]
+
+- name: Case 18, Packaging registration late fee, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency_sepa_natural_resource__late_registration: [3]
+  output:
+    firm_fee__environment_agency_sepa_natural_resource__late_registration: [0]

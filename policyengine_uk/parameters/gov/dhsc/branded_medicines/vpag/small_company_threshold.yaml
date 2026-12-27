@@ -1,0 +1,15 @@
+description: Net NHS sales of branded medicines below which all of a VPAG member's sales are exempt from scheme payments.
+# The scheme tests the member's sales in the previous year. The exemption of
+# up to £6m of non-NAS sales for members with sales of £6m to £30m is not
+# modelled (its split between newer and older sales is in the scheme PDF).
+values:
+  2024-01-01: 6_000_000
+metadata:
+  unit: currency-GBP
+  period: year
+  label: VPAG small company exemption threshold
+  reference:
+    - title: 2024 VPAG - summary of the heads of agreement (small and medium sized companies)
+      href: https://www.gov.uk/government/publications/2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-summary-of-the-heads-of-agreement/2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-summary-of-the-heads-of-agreement
+    - title: VPAG payment percentage for 2027 (small company sales threshold of £6 million)
+      href: https://www.gov.uk/government/publications/the-2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-payment-percentage-for-2027/the-2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-payment-percentage-for-2027

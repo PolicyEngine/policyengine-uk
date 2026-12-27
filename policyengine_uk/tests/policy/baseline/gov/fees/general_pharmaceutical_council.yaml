@@ -1,0 +1,29 @@
+# Worked cases for the General Pharmaceutical Council rows of the fee table.
+
+- name: Case 1, Pharmacy premises registration renewal fee (Great Britain), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__general_pharmaceutical_council__premises_renewal: [3]
+  output:
+    # 3 x 440 = 1,320.
+    firm_fee__general_pharmaceutical_council__premises_renewal: [1320]
+
+- name: Case 2, Pharmacy premises registration renewal fee (Great Britain), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__general_pharmaceutical_council__premises_renewal: [3]
+  output:
+    firm_fee__general_pharmaceutical_council__premises_renewal: [0]
+
+- name: Case 3, Pharmacy premises registration renewal fee (Great Britain), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__general_pharmaceutical_council__premises_renewal: [3]
+  output:
+    firm_fee__general_pharmaceutical_council__premises_renewal: [0]

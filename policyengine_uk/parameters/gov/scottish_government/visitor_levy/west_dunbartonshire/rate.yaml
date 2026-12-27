@@ -1,0 +1,18 @@
+description: Percentage rate of the West Dunbartonshire Council visitor levy on accommodation charges, year-round and for the whole stay, read by firm_visitor_levy_west_dunbartonshire.
+# Set by the council under s6 of the Visitor Levy (Scotland) Act 2024
+# (decision of 12 November 2025), for stays from 1 July 2027. Zero before
+# the scheme began. Read at 30 April: first shows in model year 2028. No end
+# date ("in force indefinitely" per the council): carried forward, not a
+# forecast.
+values:
+  2000-01-01: 0
+  2027-07-01: 0.05
+metadata:
+  unit: /1
+  period: year
+  label: West Dunbartonshire visitor levy rate
+  reference:
+    - title: West Dunbartonshire Council, West Dunbartonshire visitor levy scheme
+      href: https://www.west-dunbarton.gov.uk/business/visitor-levy/west-dunbartonshire-visitor-levy-scheme
+    - title: West Dunbartonshire Council, timeline for the levy
+      href: https://www.west-dunbarton.gov.uk/business/visitor-levy/timeline-for-levy

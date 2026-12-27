@@ -1,0 +1,290 @@
+# Worked cases for the The Panel on Takeovers and Mergers rows of the fee table.
+
+- name: Case 1, Takeover offer document charge, offer value £5m to £10m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__offer_document_5m_to_10m: [3]
+  output:
+    # 3 x 7,500 = 22,500.
+    firm_fee__panel_on_takeovers_and_mergers__offer_document_5m_to_10m: [22_500]
+
+- name: Case 2, Takeover offer document charge, offer value £5m to £10m, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__offer_document_5m_to_10m: [3]
+  output:
+    firm_fee__panel_on_takeovers_and_mergers__offer_document_5m_to_10m: [0]
+
+- name: Case 3, Takeover offer document charge, offer value over £10m to £25m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__offer_document_10m_to_25m: [3]
+  output:
+    # 3 x 14,000 = 42,000.
+    firm_fee__panel_on_takeovers_and_mergers__offer_document_10m_to_25m: [42_000]
+
+- name: Case 4, Takeover offer document charge, offer value over £10m to £25m, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__offer_document_10m_to_25m: [3]
+  output:
+    firm_fee__panel_on_takeovers_and_mergers__offer_document_10m_to_25m: [0]
+
+- name: Case 5, Takeover offer document charge, offer value over £25m to £50m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__offer_document_25m_to_50m: [3]
+  output:
+    # 3 x 27,500 = 82,500.
+    firm_fee__panel_on_takeovers_and_mergers__offer_document_25m_to_50m: [82_500]
+
+- name: Case 6, Takeover offer document charge, offer value over £25m to £50m, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__offer_document_25m_to_50m: [3]
+  output:
+    firm_fee__panel_on_takeovers_and_mergers__offer_document_25m_to_50m: [0]
+
+- name: Case 7, Takeover offer document charge, offer value over £50m to £100m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__offer_document_50m_to_100m: [3]
+  output:
+    # 3 x 50,000 = 150,000.
+    firm_fee__panel_on_takeovers_and_mergers__offer_document_50m_to_100m: [150_000]
+
+- name: Case 8, Takeover offer document charge, offer value over £50m to £100m, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__offer_document_50m_to_100m: [3]
+  output:
+    firm_fee__panel_on_takeovers_and_mergers__offer_document_50m_to_100m: [0]
+
+- name: Case 9, Takeover offer document charge, offer value over £100m to £250m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__offer_document_100m_to_250m: [3]
+  output:
+    # 3 x 75,000 = 225,000.
+    firm_fee__panel_on_takeovers_and_mergers__offer_document_100m_to_250m: [225_000]
+
+- name: Case 10, Takeover offer document charge, offer value over £100m to £250m, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__offer_document_100m_to_250m: [3]
+  output:
+    firm_fee__panel_on_takeovers_and_mergers__offer_document_100m_to_250m: [0]
+
+- name: Case 11, Takeover offer document charge, offer value over £250m to £500m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__offer_document_250m_to_500m: [3]
+  output:
+    # 3 x 100,000 = 300,000.
+    firm_fee__panel_on_takeovers_and_mergers__offer_document_250m_to_500m: [300_000]
+
+- name: Case 12, Takeover offer document charge, offer value over £250m to £500m, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__offer_document_250m_to_500m: [3]
+  output:
+    firm_fee__panel_on_takeovers_and_mergers__offer_document_250m_to_500m: [0]
+
+- name: Case 13, Takeover offer document charge, offer value over £500m to £1bn, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__offer_document_500m_to_1bn: [3]
+  output:
+    # 3 x 125,000 = 375,000.
+    firm_fee__panel_on_takeovers_and_mergers__offer_document_500m_to_1bn: [375_000]
+
+- name: Case 14, Takeover offer document charge, offer value over £500m to £1bn, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__offer_document_500m_to_1bn: [3]
+  output:
+    firm_fee__panel_on_takeovers_and_mergers__offer_document_500m_to_1bn: [0]
+
+- name: Case 15, Takeover offer document charge, offer value over £1bn to £2.5bn, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__offer_document_1bn_to_2_5bn: [3]
+  output:
+    # 3 x 175,000 = 525,000.
+    firm_fee__panel_on_takeovers_and_mergers__offer_document_1bn_to_2_5bn: [525_000]
+
+- name: Case 16, Takeover offer document charge, offer value over £1bn to £2.5bn, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__offer_document_1bn_to_2_5bn: [3]
+  output:
+    firm_fee__panel_on_takeovers_and_mergers__offer_document_1bn_to_2_5bn: [0]
+
+- name: Case 17, Takeover offer document charge, offer value over £2.5bn to £5bn, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__offer_document_2_5bn_to_5bn: [3]
+  output:
+    # 3 x 250,000 = 750,000.
+    firm_fee__panel_on_takeovers_and_mergers__offer_document_2_5bn_to_5bn: [750_000]
+
+- name: Case 18, Takeover offer document charge, offer value over £2.5bn to £5bn, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__offer_document_2_5bn_to_5bn: [3]
+  output:
+    firm_fee__panel_on_takeovers_and_mergers__offer_document_2_5bn_to_5bn: [0]
+
+- name: Case 19, Takeover offer document charge, offer value over £5bn, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__offer_document_over_5bn: [3]
+  output:
+    # 3 x 350,000 = 1,050,000.
+    firm_fee__panel_on_takeovers_and_mergers__offer_document_over_5bn: [1_050_000]
+
+- name: Case 20, Takeover offer document charge, offer value over £5bn, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__offer_document_over_5bn: [3]
+  output:
+    firm_fee__panel_on_takeovers_and_mergers__offer_document_over_5bn: [0]
+
+- name: Case 21, Rule 9 waiver circular charge, value £5m to £10m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__rule_9_waiver_5m_to_10m: [3]
+  output:
+    # 3 x 5,000 = 15,000.
+    firm_fee__panel_on_takeovers_and_mergers__rule_9_waiver_5m_to_10m: [15_000]
+
+- name: Case 22, Rule 9 waiver circular charge, value £5m to £10m, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__rule_9_waiver_5m_to_10m: [3]
+  output:
+    firm_fee__panel_on_takeovers_and_mergers__rule_9_waiver_5m_to_10m: [0]
+
+- name: Case 23, Rule 9 waiver circular charge, value over £10m to £25m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__rule_9_waiver_10m_to_25m: [3]
+  output:
+    # 3 x 10,000 = 30,000.
+    firm_fee__panel_on_takeovers_and_mergers__rule_9_waiver_10m_to_25m: [30_000]
+
+- name: Case 24, Rule 9 waiver circular charge, value over £10m to £25m, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__rule_9_waiver_10m_to_25m: [3]
+  output:
+    firm_fee__panel_on_takeovers_and_mergers__rule_9_waiver_10m_to_25m: [0]
+
+- name: Case 25, Rule 9 waiver circular charge, value over £25m to £50m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__rule_9_waiver_25m_to_50m: [3]
+  output:
+    # 3 x 20,000 = 60,000.
+    firm_fee__panel_on_takeovers_and_mergers__rule_9_waiver_25m_to_50m: [60_000]
+
+- name: Case 26, Rule 9 waiver circular charge, value over £25m to £50m, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__rule_9_waiver_25m_to_50m: [3]
+  output:
+    firm_fee__panel_on_takeovers_and_mergers__rule_9_waiver_25m_to_50m: [0]
+
+- name: Case 27, Rule 9 waiver circular charge, value over £50m to £100m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__rule_9_waiver_50m_to_100m: [3]
+  output:
+    # 3 x 30,000 = 90,000.
+    firm_fee__panel_on_takeovers_and_mergers__rule_9_waiver_50m_to_100m: [90_000]
+
+- name: Case 28, Rule 9 waiver circular charge, value over £50m to £100m, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__rule_9_waiver_50m_to_100m: [3]
+  output:
+    firm_fee__panel_on_takeovers_and_mergers__rule_9_waiver_50m_to_100m: [0]
+
+- name: Case 29, Rule 9 waiver circular charge, value over £100m to £250m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__rule_9_waiver_100m_to_250m: [3]
+  output:
+    # 3 x 40,000 = 120,000.
+    firm_fee__panel_on_takeovers_and_mergers__rule_9_waiver_100m_to_250m: [120_000]
+
+- name: Case 30, Rule 9 waiver circular charge, value over £100m to £250m, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__rule_9_waiver_100m_to_250m: [3]
+  output:
+    firm_fee__panel_on_takeovers_and_mergers__rule_9_waiver_100m_to_250m: [0]
+
+- name: Case 31, Rule 9 waiver circular charge, value over £250m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__rule_9_waiver_over_250m: [3]
+  output:
+    # 3 x 50,000 = 150,000.
+    firm_fee__panel_on_takeovers_and_mergers__rule_9_waiver_over_250m: [150_000]
+
+- name: Case 32, Rule 9 waiver circular charge, value over £250m, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__rule_9_waiver_over_250m: [3]
+  output:
+    firm_fee__panel_on_takeovers_and_mergers__rule_9_waiver_over_250m: [0]
+
+- name: Case 33, Exempt or recognised intermediary status approval or review, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__exempt_or_intermediary_status: [3]
+  output:
+    # 3 x 7,500 = 22,500.
+    firm_fee__panel_on_takeovers_and_mergers__exempt_or_intermediary_status: [22_500]
+
+- name: Case 34, Exempt or recognised intermediary status approval or review, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__panel_on_takeovers_and_mergers__exempt_or_intermediary_status: [3]
+  output:
+    firm_fee__panel_on_takeovers_and_mergers__exempt_or_intermediary_status: [0]

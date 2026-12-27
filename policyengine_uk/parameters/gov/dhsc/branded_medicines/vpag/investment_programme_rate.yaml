@@ -1,0 +1,25 @@
+description: VPAG Life Sciences Investment Programme premium payment rate on a scheme member's eligible sales of newer and older medicines.
+# Scheme text, May 2026 update: para 5.3
+# sets these premium rates on Eligible Sales (non-exempt sales of newer and older
+# medicines) for the five years of the scheme, as funding "on top of" the
+# Chapter 4 payments; para 4.3 says the programme payments are "in addition to"
+# them; the glossary entry for the Ceiling says they stay payable when the 15%
+# ceiling is reached. Para 5.18: no programme funding beyond 2028, so 0 from 2029.
+values:
+  2024-01-01: 0.0003
+  2025-01-01: 0.006
+  2026-01-01: 0.01
+  2027-01-01: 0.009
+  2028-01-01: 0.003
+  2029-01-01: 0
+metadata:
+  unit: /1
+  period: year
+  label: VPAG investment programme premium rate
+  reference:
+    - title: The 2024 voluntary scheme for branded medicines pricing, access and growth, May 2026 update, paragraphs 4.3, 5.3 and 5.18 and the glossary (Ceiling)
+      href: https://assets.publishing.service.gov.uk/media/69f9d311a96f4d06cda76fd8/2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-may-2026-update.pdf
+    - title: 2024 VPAG - summary of the heads of agreement (investment facility)
+      href: https://www.gov.uk/government/publications/2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-summary-of-the-heads-of-agreement/2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-summary-of-the-heads-of-agreement
+    - title: Voluntary scheme aggregate net sales and payment information, November 2026 (table 2A)
+      href: https://www.gov.uk/government/publications/voluntary-scheme-aggregate-net-sales-and-payment-information-november-2026/aggregate-net-sales-and-payment-information-november-2026

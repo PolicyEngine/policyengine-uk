@@ -1,0 +1,293 @@
+description: "The annual registration fee the Office for Students charges registered higher education providers."
+metadata:
+  label: "Office for Students"
+# 2026-27 bands, carried forward, not a forecast.
+registration_fee:
+  description: "The OfS annual registration fee by FTE higher education students, from £14,775 (band A) to £222,850 (band M), 2026-27 (the same as 2025-26). Micro-providers (300 or fewer FTE and a micro-entity) pay nothing; new providers' phased discount is not modelled. Dated from 2026-27, the first value year; 2027-28 is not published (a new fee model is consulted on), so carried forward, not a forecast."
+  metadata:
+    label: "Office for Students annual registration fee"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Office for Students"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Registered higher education providers (1 if so; 0 for a micro-provider with the 100% discount)"
+          unit: provider
+      tiers:
+        measures:
+          fte: firm_ofs_fte_students
+        combine: lowest
+        upper_inclusive: true
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Office for Students annual registration fee in force"
+      reference:
+        - title: "OfS, registration fee bands"
+          href: https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/ofs-registration-fees/fee-bands/
+  tier:
+    fte:
+      description: "The OfS fee band by full-time equivalent higher education students: A up to 25, B 26 to 50, C 51 to 75, D 76 to 100, E 101 to 300, F 301 to 500, G 501 to 1,000, H 1,001 to 1,500, I 1,501 to 2,500, J 2,501 to 5,000, K 5,001 to 10,000, L 10,001 to 20,000, M over 20,000."
+      metadata:
+        type: single_amount
+        threshold_unit: person
+        amount_unit: /1
+        label: "Office for Students annual registration fee tier by fte"
+        reference:
+          - title: "OfS, registration fee bands"
+            href: https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/ofs-registration-fees/fee-bands/
+      brackets:
+        - threshold:
+            2026-04-01: -.inf
+          amount:
+            2026-04-01: 1
+        - threshold:
+            2026-04-01: 25
+          amount:
+            2026-04-01: 2
+        - threshold:
+            2026-04-01: 50
+          amount:
+            2026-04-01: 3
+        - threshold:
+            2026-04-01: 75
+          amount:
+            2026-04-01: 4
+        - threshold:
+            2026-04-01: 100
+          amount:
+            2026-04-01: 5
+        - threshold:
+            2026-04-01: 300
+          amount:
+            2026-04-01: 6
+        - threshold:
+            2026-04-01: 500
+          amount:
+            2026-04-01: 7
+        - threshold:
+            2026-04-01: 1000
+          amount:
+            2026-04-01: 8
+        - threshold:
+            2026-04-01: 1500
+          amount:
+            2026-04-01: 9
+        - threshold:
+            2026-04-01: 2500
+          amount:
+            2026-04-01: 10
+        - threshold:
+            2026-04-01: 5000
+          amount:
+            2026-04-01: 11
+        - threshold:
+            2026-04-01: 10_000
+          amount:
+            2026-04-01: 12
+        - threshold:
+            2026-04-01: 20_000
+          amount:
+            2026-04-01: 13
+  amount:
+    tier_1:
+      description: "Band A: up to 25 FTE."
+      values:
+        2026-04-01:
+          value: 14_775
+          metadata:
+            reference:
+              - title: "OfS, registration fee bands"
+                href: https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/ofs-registration-fees/fee-bands/
+      metadata:
+        unit: currency-GBP
+        label: "Office for Students annual registration fee, tier 1"
+        reference:
+          - title: "OfS, registration fee bands"
+            href: https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/ofs-registration-fees/fee-bands/
+    tier_2:
+      description: "Band B: 26 to 50 FTE."
+      values:
+        2026-04-01:
+          value: 18_283
+          metadata:
+            reference:
+              - title: "OfS, registration fee bands"
+                href: https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/ofs-registration-fees/fee-bands/
+      metadata:
+        unit: currency-GBP
+        label: "Office for Students annual registration fee, tier 2"
+        reference:
+          - title: "OfS, registration fee bands"
+            href: https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/ofs-registration-fees/fee-bands/
+    tier_3:
+      description: "Band C: 51 to 75 FTE."
+      values:
+        2026-04-01:
+          value: 22_901
+          metadata:
+            reference:
+              - title: "OfS, registration fee bands"
+                href: https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/ofs-registration-fees/fee-bands/
+      metadata:
+        unit: currency-GBP
+        label: "Office for Students annual registration fee, tier 3"
+        reference:
+          - title: "OfS, registration fee bands"
+            href: https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/ofs-registration-fees/fee-bands/
+    tier_4:
+      description: "Band D: 76 to 100 FTE."
+      values:
+        2026-04-01:
+          value: 28_688
+          metadata:
+            reference:
+              - title: "OfS, registration fee bands"
+                href: https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/ofs-registration-fees/fee-bands/
+      metadata:
+        unit: currency-GBP
+        label: "Office for Students annual registration fee, tier 4"
+        reference:
+          - title: "OfS, registration fee bands"
+            href: https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/ofs-registration-fees/fee-bands/
+    tier_5:
+      description: "Band E: 101 to 300 FTE."
+      values:
+        2026-04-01:
+          value: 35_890
+          metadata:
+            reference:
+              - title: "OfS, registration fee bands"
+                href: https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/ofs-registration-fees/fee-bands/
+      metadata:
+        unit: currency-GBP
+        label: "Office for Students annual registration fee, tier 5"
+        reference:
+          - title: "OfS, registration fee bands"
+            href: https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/ofs-registration-fees/fee-bands/
+    tier_6:
+      description: "Band F: 301 to 500 FTE."
+      values:
+        2026-04-01:
+          value: 45_001
+          metadata:
+            reference:
+              - title: "OfS, registration fee bands"
+                href: https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/ofs-registration-fees/fee-bands/
+      metadata:
+        unit: currency-GBP
+        label: "Office for Students annual registration fee, tier 6"
+        reference:
+          - title: "OfS, registration fee bands"
+            href: https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/ofs-registration-fees/fee-bands/
+    tier_7:
+      description: "Band G: 501 to 1,000 FTE."
+      values:
+        2026-04-01:
+          value: 56_451
+          metadata:
+            reference:
+              - title: "OfS, registration fee bands"
+                href: https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/ofs-registration-fees/fee-bands/
+      metadata:
+        unit: currency-GBP
+        label: "Office for Students annual registration fee, tier 7"
+        reference:
+          - title: "OfS, registration fee bands"
+            href: https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/ofs-registration-fees/fee-bands/
+    tier_8:
+      description: "Band H: 1,001 to 1,500 FTE."
+      values:
+        2026-04-01:
+          value: 70_857
+          metadata:
+            reference:
+              - title: "OfS, registration fee bands"
+                href: https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/ofs-registration-fees/fee-bands/
+      metadata:
+        unit: currency-GBP
+        label: "Office for Students annual registration fee, tier 8"
+        reference:
+          - title: "OfS, registration fee bands"
+            href: https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/ofs-registration-fees/fee-bands/
+    tier_9:
+      description: "Band I: 1,501 to 2,500 FTE."
+      values:
+        2026-04-01:
+          value: 88_955
+          metadata:
+            reference:
+              - title: "OfS, registration fee bands"
+                href: https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/ofs-registration-fees/fee-bands/
+      metadata:
+        unit: currency-GBP
+        label: "Office for Students annual registration fee, tier 9"
+        reference:
+          - title: "OfS, registration fee bands"
+            href: https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/ofs-registration-fees/fee-bands/
+    tier_10:
+      description: "Band J: 2,501 to 5,000 FTE."
+      values:
+        2026-04-01:
+          value: 111_794
+          metadata:
+            reference:
+              - title: "OfS, registration fee bands"
+                href: https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/ofs-registration-fees/fee-bands/
+      metadata:
+        unit: currency-GBP
+        label: "Office for Students annual registration fee, tier 10"
+        reference:
+          - title: "OfS, registration fee bands"
+            href: https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/ofs-registration-fees/fee-bands/
+    tier_11:
+      description: "Band K: 5,001 to 10,000 FTE."
+      values:
+        2026-04-01:
+          value: 140_605
+          metadata:
+            reference:
+              - title: "OfS, registration fee bands"
+                href: https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/ofs-registration-fees/fee-bands/
+      metadata:
+        unit: currency-GBP
+        label: "Office for Students annual registration fee, tier 11"
+        reference:
+          - title: "OfS, registration fee bands"
+            href: https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/ofs-registration-fees/fee-bands/
+    tier_12:
+      description: "Band L: 10,001 to 20,000 FTE."
+      values:
+        2026-04-01:
+          value: 176_987
+          metadata:
+            reference:
+              - title: "OfS, registration fee bands"
+                href: https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/ofs-registration-fees/fee-bands/
+      metadata:
+        unit: currency-GBP
+        label: "Office for Students annual registration fee, tier 12"
+        reference:
+          - title: "OfS, registration fee bands"
+            href: https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/ofs-registration-fees/fee-bands/
+    tier_13:
+      description: "Band M: over 20,000 FTE."
+      values:
+        2026-04-01:
+          value: 222_850
+          metadata:
+            reference:
+              - title: "OfS, registration fee bands"
+                href: https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/ofs-registration-fees/fee-bands/
+      metadata:
+        unit: currency-GBP
+        label: "Office for Students annual registration fee, tier 13"
+        reference:
+          - title: "OfS, registration fee bands"
+            href: https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/ofs-registration-fees/fee-bands/

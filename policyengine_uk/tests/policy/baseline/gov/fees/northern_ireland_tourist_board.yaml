@@ -1,0 +1,253 @@
+# Worked cases for the Northern Ireland Tourist Board rows of the fee table.
+
+- name: Case 1, NI statutory inspection fee, hotel, per bedroom, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_tourist_board__statutory_hotel: [3]
+  output:
+    # 3 x 20 = 60.
+    firm_fee__northern_ireland_tourist_board__statutory_hotel: [60]
+
+- name: Case 2, NI statutory inspection fee, hotel, per bedroom, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_tourist_board__statutory_hotel: [3]
+  output:
+    firm_fee__northern_ireland_tourist_board__statutory_hotel: [0]
+
+- name: Case 3, NI statutory inspection fee, hotel, per bedroom, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__northern_ireland_tourist_board__statutory_hotel: [3]
+  output:
+    firm_fee__northern_ireland_tourist_board__statutory_hotel: [0]
+
+- name: Case 4, NI statutory inspection fee, guest house, B&B, guest accommodation or campus, per bedroom, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_tourist_board__statutory_guest_house: [3]
+  output:
+    # 3 x 20 = 60.
+    firm_fee__northern_ireland_tourist_board__statutory_guest_house: [60]
+
+- name: Case 5, NI statutory inspection fee, guest house, B&B, guest accommodation or campus, per bedroom, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_tourist_board__statutory_guest_house: [3]
+  output:
+    firm_fee__northern_ireland_tourist_board__statutory_guest_house: [0]
+
+- name: Case 6, NI statutory inspection fee, guest house, B&B, guest accommodation or campus, per bedroom, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__northern_ireland_tourist_board__statutory_guest_house: [3]
+  output:
+    firm_fee__northern_ireland_tourist_board__statutory_guest_house: [0]
+
+- name: Case 7, NI statutory inspection fee, self-catering, per unit, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_tourist_board__statutory_self_catering: [3]
+  output:
+    # 3 x 40 = 120.
+    firm_fee__northern_ireland_tourist_board__statutory_self_catering: [120]
+
+- name: Case 8, NI statutory inspection fee, self-catering, per unit, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_tourist_board__statutory_self_catering: [3]
+  output:
+    firm_fee__northern_ireland_tourist_board__statutory_self_catering: [0]
+
+- name: Case 9, NI statutory inspection fee, self-catering, per unit, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__northern_ireland_tourist_board__statutory_self_catering: [3]
+  output:
+    firm_fee__northern_ireland_tourist_board__statutory_self_catering: [0]
+
+- name: Case 10, NI statutory inspection fee, hostel or bunkhouse, per bed, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_tourist_board__statutory_hostel: [3]
+  output:
+    # 3 x 2 = 6.
+    firm_fee__northern_ireland_tourist_board__statutory_hostel: [6]
+
+- name: Case 11, NI statutory inspection fee, hostel or bunkhouse, per bed, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_tourist_board__statutory_hostel: [3]
+  output:
+    firm_fee__northern_ireland_tourist_board__statutory_hostel: [0]
+
+- name: Case 12, NI statutory inspection fee, hostel or bunkhouse, per bed, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__northern_ireland_tourist_board__statutory_hostel: [3]
+  output:
+    firm_fee__northern_ireland_tourist_board__statutory_hostel: [0]
+
+- name: Case 13, NI grading inspection fee, hotel, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_tourist_board__grading_hotel: [3]
+  output:
+    # 3 x 191 = 573.
+    firm_fee__northern_ireland_tourist_board__grading_hotel: [573]
+
+- name: Case 14, NI grading inspection fee, hotel, nothing before 15 Aug 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_tourist_board__grading_hotel: [3]
+  output:
+    firm_fee__northern_ireland_tourist_board__grading_hotel: [0]
+
+- name: Case 15, NI grading inspection fee, hotel, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__northern_ireland_tourist_board__grading_hotel: [3]
+  output:
+    firm_fee__northern_ireland_tourist_board__grading_hotel: [0]
+
+- name: Case 16, NI grading inspection fee, guest house, B&B or guest accommodation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_tourist_board__grading_guest_house: [3]
+  output:
+    # 3 x 156 = 468.
+    firm_fee__northern_ireland_tourist_board__grading_guest_house: [468]
+
+- name: Case 17, NI grading inspection fee, guest house, B&B or guest accommodation, nothing before 15 Aug 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_tourist_board__grading_guest_house: [3]
+  output:
+    firm_fee__northern_ireland_tourist_board__grading_guest_house: [0]
+
+- name: Case 18, NI grading inspection fee, guest house, B&B or guest accommodation, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__northern_ireland_tourist_board__grading_guest_house: [3]
+  output:
+    firm_fee__northern_ireland_tourist_board__grading_guest_house: [0]
+
+- name: Case 19, NI grading inspection fee, hostel or campus, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_tourist_board__grading_hostel_campus: [3]
+  output:
+    # 3 x 158 = 474.
+    firm_fee__northern_ireland_tourist_board__grading_hostel_campus: [474]
+
+- name: Case 20, NI grading inspection fee, hostel or campus, nothing before 15 Aug 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_tourist_board__grading_hostel_campus: [3]
+  output:
+    firm_fee__northern_ireland_tourist_board__grading_hostel_campus: [0]
+
+- name: Case 21, NI grading inspection fee, hostel or campus, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__northern_ireland_tourist_board__grading_hostel_campus: [3]
+  output:
+    firm_fee__northern_ireland_tourist_board__grading_hostel_campus: [0]
+
+- name: Case 22, NI grading inspection fee, self-catering, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_tourist_board__grading_self_catering: [3]
+  output:
+    # 3 x 80 = 240.
+    firm_fee__northern_ireland_tourist_board__grading_self_catering: [240]
+
+- name: Case 23, NI grading inspection fee, self-catering, nothing before 15 Aug 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_tourist_board__grading_self_catering: [3]
+  output:
+    firm_fee__northern_ireland_tourist_board__grading_self_catering: [0]
+
+- name: Case 24, NI grading inspection fee, self-catering, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__northern_ireland_tourist_board__grading_self_catering: [3]
+  output:
+    firm_fee__northern_ireland_tourist_board__grading_self_catering: [0]
+
+- name: Case 25, NI grading inspection fee, each extra self-catering unit within 5 miles, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_tourist_board__grading_self_catering_extra_unit: [3]
+  output:
+    # 3 x 25 = 75.
+    firm_fee__northern_ireland_tourist_board__grading_self_catering_extra_unit: [75]
+
+- name: Case 26, NI grading inspection fee, each extra self-catering unit within 5 miles, nothing before 15 Aug 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__northern_ireland_tourist_board__grading_self_catering_extra_unit: [3]
+  output:
+    firm_fee__northern_ireland_tourist_board__grading_self_catering_extra_unit: [0]
+
+- name: Case 27, NI grading inspection fee, each extra self-catering unit within 5 miles, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__northern_ireland_tourist_board__grading_self_catering_extra_unit: [3]
+  output:
+    firm_fee__northern_ireland_tourist_board__grading_self_catering_extra_unit: [0]

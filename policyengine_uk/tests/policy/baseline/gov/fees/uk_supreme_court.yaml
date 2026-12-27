@@ -1,0 +1,188 @@
+# Worked cases for the The Supreme Court of the United Kingdom rows of the fee table.
+
+- name: Case 1, Supreme Court application for permission to appeal, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_supreme_court__permission_to_appeal: [3]
+  output:
+    # 3 x 1,470 = 4,410.
+    firm_fee__uk_supreme_court__permission_to_appeal: [4410]
+
+- name: Case 2, Supreme Court application for permission to appeal, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_supreme_court__permission_to_appeal: [3]
+  output:
+    firm_fee__uk_supreme_court__permission_to_appeal: [0]
+
+- name: Case 3, Supreme Court objection to permission, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_supreme_court__objection_to_permission: [3]
+  output:
+    # 3 x 230 = 690.
+    firm_fee__uk_supreme_court__objection_to_permission: [690]
+
+- name: Case 4, Supreme Court objection to permission, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_supreme_court__objection_to_permission: [3]
+  output:
+    firm_fee__uk_supreme_court__objection_to_permission: [0]
+
+- name: Case 5, Supreme Court notice of intention to proceed, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_supreme_court__notice_to_proceed: [3]
+  output:
+    # 3 x 8,315 = 24,945.
+    firm_fee__uk_supreme_court__notice_to_proceed: [24_945]
+
+- name: Case 6, Supreme Court notice of intention to proceed, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_supreme_court__notice_to_proceed: [3]
+  output:
+    firm_fee__uk_supreme_court__notice_to_proceed: [0]
+
+- name: Case 7, Supreme Court notice of appeal, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_supreme_court__notice_of_appeal: [3]
+  output:
+    # 3 x 9,500 = 28,500.
+    firm_fee__uk_supreme_court__notice_of_appeal: [28_500]
+
+- name: Case 8, Supreme Court notice of appeal, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_supreme_court__notice_of_appeal: [3]
+  output:
+    firm_fee__uk_supreme_court__notice_of_appeal: [0]
+
+- name: Case 9, Supreme Court reference, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_supreme_court__reference_application: [3]
+  output:
+    # 3 x 7,425 = 22,275.
+    firm_fee__uk_supreme_court__reference_application: [22_275]
+
+- name: Case 10, Supreme Court reference, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_supreme_court__reference_application: [3]
+  output:
+    firm_fee__uk_supreme_court__reference_application: [0]
+
+- name: Case 11, Supreme Court respondent's acknowledgement, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_supreme_court__respondent_acknowledgement: [3]
+  output:
+    # 3 x 470 = 1,410.
+    firm_fee__uk_supreme_court__respondent_acknowledgement: [1410]
+
+- name: Case 12, Supreme Court respondent's acknowledgement, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_supreme_court__respondent_acknowledgement: [3]
+  output:
+    firm_fee__uk_supreme_court__respondent_acknowledgement: [0]
+
+- name: Case 13, Supreme Court review of a Registrar's decision, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_supreme_court__registrar_review: [3]
+  output:
+    # 3 x 2,215 = 6,645.
+    firm_fee__uk_supreme_court__registrar_review: [6645]
+
+- name: Case 14, Supreme Court review of a Registrar's decision, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_supreme_court__registrar_review: [3]
+  output:
+    firm_fee__uk_supreme_court__registrar_review: [0]
+
+- name: Case 15, Supreme Court application for permission to intervene, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_supreme_court__permission_to_intervene: [3]
+  output:
+    # 3 x 1,180 = 3,540.
+    firm_fee__uk_supreme_court__permission_to_intervene: [3540]
+
+- name: Case 16, Supreme Court application for permission to intervene, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_supreme_court__permission_to_intervene: [3]
+  output:
+    firm_fee__uk_supreme_court__permission_to_intervene: [0]
+
+- name: Case 17, Supreme Court other procedural application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_supreme_court__procedural_application: [3]
+  output:
+    # 3 x 510 = 1,530.
+    firm_fee__uk_supreme_court__procedural_application: [1530]
+
+- name: Case 18, Supreme Court other procedural application, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_supreme_court__procedural_application: [3]
+  output:
+    firm_fee__uk_supreme_court__procedural_application: [0]
+
+- name: Case 19, Supreme Court objection to a procedural application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_supreme_court__procedural_objection: [3]
+  output:
+    # 3 x 215 = 645.
+    firm_fee__uk_supreme_court__procedural_objection: [645]
+
+- name: Case 20, Supreme Court objection to a procedural application, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_supreme_court__procedural_objection: [3]
+  output:
+    firm_fee__uk_supreme_court__procedural_objection: [0]
+
+- name: Case 21, Supreme Court fee on a claim for costs, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_supreme_court__claim_for_costs: [1_000_000]
+  output:
+    # 1,000,000 x 0.04 = 40,000.
+    firm_fee__uk_supreme_court__claim_for_costs: [40_000]
+
+- name: Case 22, Supreme Court fee on a claim for costs, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__uk_supreme_court__claim_for_costs: [1_000_000]
+  output:
+    firm_fee__uk_supreme_court__claim_for_costs: [0]

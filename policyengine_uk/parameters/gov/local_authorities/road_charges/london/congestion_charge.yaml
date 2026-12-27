@@ -1,0 +1,39 @@
+description: London Congestion Charge (central zone), per vehicle per charging day.
+metadata:
+  label: London Congestion Charge
+daily_charge:
+  description: Congestion Charge for a vehicle driven in the central zone on a charging day, paid on the day or in advance.
+  # £18 from 2 January 2026 (Greater London (Central Zone) Congestion Charging
+  # (Variation) Order 2025, confirmed by Mayoral Decision MD3442, 11 Nov 2025),
+  # up from £15. The date the £15 charge began (2020) was not read: the £15
+  # value is dated 1 January 2025, the first model year it is relied on, and
+  # earlier years read it. No later change published at 22 December 2026, so
+  # 2027 carries £18 forward (carried forward, not a forecast).
+  values:
+    2025-01-01: 15
+    2026-01-02: 18
+  metadata:
+    unit: currency-GBP
+    period: day
+    label: Congestion Charge daily charge
+    reference:
+      - title: TfL, Congestion Charge (read 22 December 2026), "£18 daily charge (if paid on the day or in advance)"
+        href: https://tfl.gov.uk/modes/driving/congestion-charge
+      - title: Mayor of London, MD3442 Changes to the Congestion Charging Scheme (charge from £15 to £18 from 2 January 2026)
+        href: https://www.london.gov.uk/md3442-changes-congestion-charging-scheme
+late_payment_daily_charge:
+  description: Congestion Charge for a charging day paid by midnight on the third charging day after travel.
+  # £21 from 2 January 2026, up from £17.50 (MD3442). The £17.50 start date was
+  # not read; dated as for the daily charge. Carried forward to 2027.
+  values:
+    2025-01-01: 17.5
+    2026-01-02: 21
+  metadata:
+    unit: currency-GBP
+    period: day
+    label: Congestion Charge daily charge paid after the day of travel
+    reference:
+      - title: TfL, Congestion Charge (read 22 December 2026), "£21 (if paid by midnight of the third day after travel)"
+        href: https://tfl.gov.uk/modes/driving/congestion-charge
+      - title: Mayor of London, MD3442 Changes to the Congestion Charging Scheme (from £17.50 to £21)
+        href: https://www.london.gov.uk/md3442-changes-congestion-charging-scheme

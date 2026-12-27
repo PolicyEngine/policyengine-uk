@@ -1,0 +1,319 @@
+description: "Charges Food Standards Scotland makes for official controls in approved meat establishments."
+metadata:
+  label: "Food Standards Scotland"
+# Hourly rates for 2026-27, gross of the discount by livestock units.
+official_veterinarian_hours:
+  description: "FSS official veterinarian time, standard: £63.78 an hour. FSS hourly rates for 30 March 2026 to 28 March 2027, gross of the time-charge discount by livestock units. The 2027-28 rates are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "FSS official veterinarian time, standard"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Food Standards Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Official veterinarian hours at the standard rate"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-30: true
+    metadata:
+      unit: bool
+      label: "FSS official veterinarian time, standard in force"
+      reference:
+        - title: "Food Standards Scotland, charges for official controls in approved meat establishments 2026-27, section 3"
+          href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-3
+        - title: "Food Standards Scotland, charges 2026-27, section 2"
+          href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-2
+  amount:
+    description: "FSS official veterinarian time, standard."
+    values:
+      2026-03-30:
+        value: 63.78
+        metadata:
+          reference:
+            - title: "Food Standards Scotland, charges for official controls in approved meat establishments 2026-27, section 3"
+              href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-3
+            - title: "Food Standards Scotland, charges 2026-27, section 2"
+              href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-2
+    metadata:
+      unit: currency-GBP
+      label: "FSS official veterinarian time, standard"
+      reference:
+        - title: "Food Standards Scotland, charges for official controls in approved meat establishments 2026-27, section 3"
+          href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-3
+        - title: "Food Standards Scotland, charges 2026-27, section 2"
+          href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-2
+official_veterinarian_double_time_hours:
+  description: "FSS official veterinarian time, double time: £127.56 an hour. FSS hourly rates for 30 March 2026 to 28 March 2027, gross of the time-charge discount by livestock units. The 2027-28 rates are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "FSS official veterinarian time, double time"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Food Standards Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Official veterinarian hours at double time"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-30: true
+    metadata:
+      unit: bool
+      label: "FSS official veterinarian time, double time in force"
+      reference:
+        - title: "Food Standards Scotland, charges for official controls in approved meat establishments 2026-27, section 3"
+          href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-3
+        - title: "Food Standards Scotland, charges 2026-27, section 2"
+          href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-2
+  amount:
+    description: "FSS official veterinarian time, double time."
+    values:
+      2026-03-30:
+        value: 127.56
+        metadata:
+          reference:
+            - title: "Food Standards Scotland, charges for official controls in approved meat establishments 2026-27, section 3"
+              href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-3
+            - title: "Food Standards Scotland, charges 2026-27, section 2"
+              href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-2
+    metadata:
+      unit: currency-GBP
+      label: "FSS official veterinarian time, double time"
+      reference:
+        - title: "Food Standards Scotland, charges for official controls in approved meat establishments 2026-27, section 3"
+          href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-3
+        - title: "Food Standards Scotland, charges 2026-27, section 2"
+          href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-2
+official_veterinarian_public_holiday_hours:
+  description: "FSS official veterinarian time, public holidays: £191.34 an hour. FSS hourly rates for 30 March 2026 to 28 March 2027, gross of the time-charge discount by livestock units. The 2027-28 rates are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "FSS official veterinarian time, public holidays"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Food Standards Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Official veterinarian hours on public holidays"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-30: true
+    metadata:
+      unit: bool
+      label: "FSS official veterinarian time, public holidays in force"
+      reference:
+        - title: "Food Standards Scotland, charges for official controls in approved meat establishments 2026-27, section 3"
+          href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-3
+        - title: "Food Standards Scotland, charges 2026-27, section 2"
+          href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-2
+  amount:
+    description: "FSS official veterinarian time, public holidays."
+    values:
+      2026-03-30:
+        value: 191.34
+        metadata:
+          reference:
+            - title: "Food Standards Scotland, charges for official controls in approved meat establishments 2026-27, section 3"
+              href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-3
+            - title: "Food Standards Scotland, charges 2026-27, section 2"
+              href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-2
+    metadata:
+      unit: currency-GBP
+      label: "FSS official veterinarian time, public holidays"
+      reference:
+        - title: "Food Standards Scotland, charges for official controls in approved meat establishments 2026-27, section 3"
+          href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-3
+        - title: "Food Standards Scotland, charges 2026-27, section 2"
+          href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-2
+meat_hygiene_inspector_hours:
+  description: "FSS meat hygiene inspector time, standard: £49.14 an hour. FSS hourly rates for 30 March 2026 to 28 March 2027, gross of the time-charge discount by livestock units. The 2027-28 rates are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "FSS meat hygiene inspector time, standard"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Food Standards Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Meat hygiene inspector hours at the standard rate"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-30: true
+    metadata:
+      unit: bool
+      label: "FSS meat hygiene inspector time, standard in force"
+      reference:
+        - title: "Food Standards Scotland, charges for official controls in approved meat establishments 2026-27, section 3"
+          href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-3
+        - title: "Food Standards Scotland, charges 2026-27, section 2"
+          href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-2
+  amount:
+    description: "FSS meat hygiene inspector time, standard."
+    values:
+      2026-03-30:
+        value: 49.14
+        metadata:
+          reference:
+            - title: "Food Standards Scotland, charges for official controls in approved meat establishments 2026-27, section 3"
+              href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-3
+            - title: "Food Standards Scotland, charges 2026-27, section 2"
+              href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-2
+    metadata:
+      unit: currency-GBP
+      label: "FSS meat hygiene inspector time, standard"
+      reference:
+        - title: "Food Standards Scotland, charges for official controls in approved meat establishments 2026-27, section 3"
+          href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-3
+        - title: "Food Standards Scotland, charges 2026-27, section 2"
+          href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-2
+meat_hygiene_inspector_double_time_hours:
+  description: "FSS meat hygiene inspector time, double time: £98.28 an hour. FSS hourly rates for 30 March 2026 to 28 March 2027, gross of the time-charge discount by livestock units. The 2027-28 rates are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "FSS meat hygiene inspector time, double time"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Food Standards Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Meat hygiene inspector hours at double time"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-30: true
+    metadata:
+      unit: bool
+      label: "FSS meat hygiene inspector time, double time in force"
+      reference:
+        - title: "Food Standards Scotland, charges for official controls in approved meat establishments 2026-27, section 3"
+          href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-3
+        - title: "Food Standards Scotland, charges 2026-27, section 2"
+          href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-2
+  amount:
+    description: "FSS meat hygiene inspector time, double time."
+    values:
+      2026-03-30:
+        value: 98.28
+        metadata:
+          reference:
+            - title: "Food Standards Scotland, charges for official controls in approved meat establishments 2026-27, section 3"
+              href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-3
+            - title: "Food Standards Scotland, charges 2026-27, section 2"
+              href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-2
+    metadata:
+      unit: currency-GBP
+      label: "FSS meat hygiene inspector time, double time"
+      reference:
+        - title: "Food Standards Scotland, charges for official controls in approved meat establishments 2026-27, section 3"
+          href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-3
+        - title: "Food Standards Scotland, charges 2026-27, section 2"
+          href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-2
+meat_hygiene_inspector_public_holiday_hours:
+  description: "FSS meat hygiene inspector time, public holidays: £147.42 an hour. FSS hourly rates for 30 March 2026 to 28 March 2027, gross of the time-charge discount by livestock units. The 2027-28 rates are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "FSS meat hygiene inspector time, public holidays"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Food Standards Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Meat hygiene inspector hours on public holidays"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-30: true
+    metadata:
+      unit: bool
+      label: "FSS meat hygiene inspector time, public holidays in force"
+      reference:
+        - title: "Food Standards Scotland, charges for official controls in approved meat establishments 2026-27, section 3"
+          href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-3
+        - title: "Food Standards Scotland, charges 2026-27, section 2"
+          href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-2
+  amount:
+    description: "FSS meat hygiene inspector time, public holidays."
+    values:
+      2026-03-30:
+        value: 147.42
+        metadata:
+          reference:
+            - title: "Food Standards Scotland, charges for official controls in approved meat establishments 2026-27, section 3"
+              href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-3
+            - title: "Food Standards Scotland, charges 2026-27, section 2"
+              href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-2
+    metadata:
+      unit: currency-GBP
+      label: "FSS meat hygiene inspector time, public holidays"
+      reference:
+        - title: "Food Standards Scotland, charges for official controls in approved meat establishments 2026-27, section 3"
+          href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-3
+        - title: "Food Standards Scotland, charges 2026-27, section 2"
+          href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-2
+approvals_and_audit_hours:
+  description: "FSS approvals and audit time: £113.54 an hour. FSS hourly rates for 30 March 2026 to 28 March 2027, gross of the time-charge discount by livestock units. The 2027-28 rates are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "FSS approvals and audit time"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Food Standards Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Hours of approvals and audit work"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-30: true
+    metadata:
+      unit: bool
+      label: "FSS approvals and audit time in force"
+      reference:
+        - title: "Food Standards Scotland, charges for official controls in approved meat establishments 2026-27, section 3"
+          href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-3
+        - title: "Food Standards Scotland, charges 2026-27, section 2"
+          href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-2
+  amount:
+    description: "FSS approvals and audit time."
+    values:
+      2026-03-30:
+        value: 113.54
+        metadata:
+          reference:
+            - title: "Food Standards Scotland, charges for official controls in approved meat establishments 2026-27, section 3"
+              href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-3
+            - title: "Food Standards Scotland, charges 2026-27, section 2"
+              href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-2
+    metadata:
+      unit: currency-GBP
+      label: "FSS approvals and audit time"
+      reference:
+        - title: "Food Standards Scotland, charges for official controls in approved meat establishments 2026-27, section 3"
+          href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-3
+        - title: "Food Standards Scotland, charges 2026-27, section 2"
+          href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-2

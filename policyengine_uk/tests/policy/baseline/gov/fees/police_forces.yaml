@@ -1,0 +1,57 @@
+# Worked cases for the Police forces rows of the fee table.
+
+- name: Case 1, Firearms dealer registration, grant or renewal, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__police_forces__firearms_dealer_registration: [3]
+  output:
+    # 3 x 480 = 1,440.
+    firm_fee__police_forces__firearms_dealer_registration: [1440]
+
+- name: Case 2, Firearms dealer registration, grant or renewal, nothing before 4 Jun 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__police_forces__firearms_dealer_registration: [3]
+  output:
+    firm_fee__police_forces__firearms_dealer_registration: [0]
+
+- name: Case 3, Firearms dealer registration, grant or renewal, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__police_forces__firearms_dealer_registration: [3]
+  output:
+    firm_fee__police_forces__firearms_dealer_registration: [0]
+
+- name: Case 4, Firearms dealer registration for a game fair or similar event, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__police_forces__firearms_dealer_event_registration: [3]
+  output:
+    # 3 x 31 = 93.
+    firm_fee__police_forces__firearms_dealer_event_registration: [93]
+
+- name: Case 5, Firearms dealer registration for a game fair or similar event, nothing before 4 Jun 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__police_forces__firearms_dealer_event_registration: [3]
+  output:
+    firm_fee__police_forces__firearms_dealer_event_registration: [0]
+
+- name: Case 6, Firearms dealer registration for a game fair or similar event, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__police_forces__firearms_dealer_event_registration: [3]
+  output:
+    firm_fee__police_forces__firearms_dealer_event_registration: [0]

@@ -1,0 +1,119 @@
+description: Blackwall and Silvertown tunnels user charge, per crossing in either direction, 06:00 to 22:00 every day except Christmas Day.
+metadata:
+  label: Blackwall and Silvertown tunnels charge
+# No charge before the Silvertown Tunnel opened and charging began on 7 April
+# 2025. Rates rose on 21 September 2026 and rise again on 1 March 2027. Annual
+# parameters are read at 30 April, so model year 2026 has the opening rates
+# and 2027 the March 2027 rates; the September 2026 rates are stored but no
+# model year reads them. Later years carry the March 2027 rates forward
+# (carried forward, not a forecast). Motorcycles are not modelled.
+peak:
+  description: Peak-rate charge per crossing. Auto Pay customers pay it 06:00-10:00 northbound and 16:00-19:00 southbound on weekdays; every crossing paid by phone or online pays it.
+  metadata:
+    label: Blackwall and Silvertown tunnels peak charge
+  car_or_small_van:
+    description: Peak-rate charge per crossing for cars and small vans.
+    values:
+      2000-01-01: 0
+      2025-04-07: 4.00
+      2026-09-21: 4.20
+      2027-03-01: 4.30
+    metadata:
+      unit: currency-GBP
+      label: Blackwall and Silvertown tunnels peak charge, cars and small vans
+      reference:
+        - title: TfL, Paying the Blackwall and Silvertown tunnels charge (read 22 December 2026), current charges and future charges from 1 March 2027
+          href: https://tfl.gov.uk/modes/driving/silvertown-blackwall-tunnels-charge/paying-blackwall-and-silvertown-tunnel-charges
+        - title: TfL, same page as archived 30 July 2026 (charges before 21 September 2026, "Tunnel charges will increase from 21 September 2026")
+          href: https://web.archive.org/web/20260730011555/https://tfl.gov.uk/modes/driving/silvertown-blackwall-tunnels-charge/paying-blackwall-and-silvertown-tunnel-charges
+        - title: TfL, Silvertown Tunnel ("opened on 7 April 2025")
+          href: https://tfl.gov.uk/modes/driving/silvertown-blackwall-tunnels-charge/new-silvertown-tunnel
+  large_van:
+    description: Peak-rate charge per crossing for large vans.
+    values:
+      2000-01-01: 0
+      2025-04-07: 6.50
+      2026-09-21: 6.80
+      2027-03-01: 6.95
+    metadata:
+      unit: currency-GBP
+      label: Blackwall and Silvertown tunnels peak charge, large vans
+      reference:
+        - title: TfL, Paying the Blackwall and Silvertown tunnels charge (read 22 December 2026), current charges and future charges from 1 March 2027
+          href: https://tfl.gov.uk/modes/driving/silvertown-blackwall-tunnels-charge/paying-blackwall-and-silvertown-tunnel-charges
+        - title: TfL, same page as archived 30 July 2026 (charges before 21 September 2026, "Tunnel charges will increase from 21 September 2026")
+          href: https://web.archive.org/web/20260730011555/https://tfl.gov.uk/modes/driving/silvertown-blackwall-tunnels-charge/paying-blackwall-and-silvertown-tunnel-charges
+        - title: TfL, Silvertown Tunnel ("opened on 7 April 2025")
+          href: https://tfl.gov.uk/modes/driving/silvertown-blackwall-tunnels-charge/new-silvertown-tunnel
+  hgv:
+    description: Peak-rate charge per crossing for heavy goods vehicles.
+    values:
+      2000-01-01: 0
+      2025-04-07: 10.00
+      2026-09-21: 10.50
+      2027-03-01: 10.70
+    metadata:
+      unit: currency-GBP
+      label: Blackwall and Silvertown tunnels peak charge, heavy goods vehicles
+      reference:
+        - title: TfL, Paying the Blackwall and Silvertown tunnels charge (read 22 December 2026), current charges and future charges from 1 March 2027
+          href: https://tfl.gov.uk/modes/driving/silvertown-blackwall-tunnels-charge/paying-blackwall-and-silvertown-tunnel-charges
+        - title: TfL, same page as archived 30 July 2026 (charges before 21 September 2026, "Tunnel charges will increase from 21 September 2026")
+          href: https://web.archive.org/web/20260730011555/https://tfl.gov.uk/modes/driving/silvertown-blackwall-tunnels-charge/paying-blackwall-and-silvertown-tunnel-charges
+        - title: TfL, Silvertown Tunnel ("opened on 7 April 2025")
+          href: https://tfl.gov.uk/modes/driving/silvertown-blackwall-tunnels-charge/new-silvertown-tunnel
+off_peak:
+  description: Off-peak charge per crossing, for Auto Pay customers only, at all other charging times including weekends.
+  metadata:
+    label: Blackwall and Silvertown tunnels off-peak charge
+  car_or_small_van:
+    description: Off-peak Auto Pay charge per crossing for cars and small vans.
+    values:
+      2000-01-01: 0
+      2025-04-07: 1.50
+      2026-09-21: 1.55
+      2027-03-01: 1.60
+    metadata:
+      unit: currency-GBP
+      label: Blackwall and Silvertown tunnels off-peak charge, cars and small vans
+      reference:
+        - title: TfL, Paying the Blackwall and Silvertown tunnels charge (read 22 December 2026), current charges and future charges from 1 March 2027
+          href: https://tfl.gov.uk/modes/driving/silvertown-blackwall-tunnels-charge/paying-blackwall-and-silvertown-tunnel-charges
+        - title: TfL, same page as archived 30 July 2026 (charges before 21 September 2026, "Tunnel charges will increase from 21 September 2026")
+          href: https://web.archive.org/web/20260730011555/https://tfl.gov.uk/modes/driving/silvertown-blackwall-tunnels-charge/paying-blackwall-and-silvertown-tunnel-charges
+        - title: TfL, Silvertown Tunnel ("opened on 7 April 2025")
+          href: https://tfl.gov.uk/modes/driving/silvertown-blackwall-tunnels-charge/new-silvertown-tunnel
+  large_van:
+    description: Off-peak Auto Pay charge per crossing for large vans.
+    values:
+      2000-01-01: 0
+      2025-04-07: 2.50
+      2026-09-21: 2.60
+      2027-03-01: 2.65
+    metadata:
+      unit: currency-GBP
+      label: Blackwall and Silvertown tunnels off-peak charge, large vans
+      reference:
+        - title: TfL, Paying the Blackwall and Silvertown tunnels charge (read 22 December 2026), current charges and future charges from 1 March 2027
+          href: https://tfl.gov.uk/modes/driving/silvertown-blackwall-tunnels-charge/paying-blackwall-and-silvertown-tunnel-charges
+        - title: TfL, same page as archived 30 July 2026 (charges before 21 September 2026, "Tunnel charges will increase from 21 September 2026")
+          href: https://web.archive.org/web/20260730011555/https://tfl.gov.uk/modes/driving/silvertown-blackwall-tunnels-charge/paying-blackwall-and-silvertown-tunnel-charges
+        - title: TfL, Silvertown Tunnel ("opened on 7 April 2025")
+          href: https://tfl.gov.uk/modes/driving/silvertown-blackwall-tunnels-charge/new-silvertown-tunnel
+  hgv:
+    description: Off-peak Auto Pay charge per crossing for heavy goods vehicles.
+    values:
+      2000-01-01: 0
+      2025-04-07: 5.00
+      2026-09-21: 5.25
+      2027-03-01: 5.35
+    metadata:
+      unit: currency-GBP
+      label: Blackwall and Silvertown tunnels off-peak charge, heavy goods vehicles
+      reference:
+        - title: TfL, Paying the Blackwall and Silvertown tunnels charge (read 22 December 2026), current charges and future charges from 1 March 2027
+          href: https://tfl.gov.uk/modes/driving/silvertown-blackwall-tunnels-charge/paying-blackwall-and-silvertown-tunnel-charges
+        - title: TfL, same page as archived 30 July 2026 (charges before 21 September 2026, "Tunnel charges will increase from 21 September 2026")
+          href: https://web.archive.org/web/20260730011555/https://tfl.gov.uk/modes/driving/silvertown-blackwall-tunnels-charge/paying-blackwall-and-silvertown-tunnel-charges
+        - title: TfL, Silvertown Tunnel ("opened on 7 April 2025")
+          href: https://tfl.gov.uk/modes/driving/silvertown-blackwall-tunnels-charge/new-silvertown-tunnel

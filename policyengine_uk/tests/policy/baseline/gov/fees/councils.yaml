@@ -1,0 +1,938 @@
+# Worked cases for the Councils rows of the fee table.
+
+- name: Case 1, Part B permit application, standard process, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_application_standard: [3]
+  output:
+    # 3 x 1,650 = 4,950.
+    firm_fee__councils__part_b_application_standard: [4950]
+
+- name: Case 2, Part B permit application, standard process, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_application_standard: [3]
+  output:
+    firm_fee__councils__part_b_application_standard: [0]
+
+- name: Case 3, Part B permit application, standard process, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_application_standard: [3]
+  output:
+    firm_fee__councils__part_b_application_standard: [0]
+
+- name: Case 4, Part B permit application, PVR I or dry cleaner, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_application_pvr1_dry_cleaner: [3]
+  output:
+    # 3 x 155 = 465.
+    firm_fee__councils__part_b_application_pvr1_dry_cleaner: [465]
+
+- name: Case 5, Part B permit application, PVR I or dry cleaner, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_application_pvr1_dry_cleaner: [3]
+  output:
+    firm_fee__councils__part_b_application_pvr1_dry_cleaner: [0]
+
+- name: Case 6, Part B permit application, PVR I or dry cleaner, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_application_pvr1_dry_cleaner: [3]
+  output:
+    firm_fee__councils__part_b_application_pvr1_dry_cleaner: [0]
+
+- name: Case 7, Part B permit application, PVR I and II, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_application_pvr1_2: [3]
+  output:
+    # 3 x 257 = 771.
+    firm_fee__councils__part_b_application_pvr1_2: [771]
+
+- name: Case 8, Part B permit application, PVR I and II, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_application_pvr1_2: [3]
+  output:
+    firm_fee__councils__part_b_application_pvr1_2: [0]
+
+- name: Case 9, Part B permit application, PVR I and II, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_application_pvr1_2: [3]
+  output:
+    firm_fee__councils__part_b_application_pvr1_2: [0]
+
+- name: Case 10, Part B permit application, vehicle refinisher or other reduced-fee activity, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_application_reduced: [3]
+  output:
+    # 3 x 362 = 1,086.
+    firm_fee__councils__part_b_application_reduced: [1086]
+
+- name: Case 11, Part B permit application, vehicle refinisher or other reduced-fee activity, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_application_reduced: [3]
+  output:
+    firm_fee__councils__part_b_application_reduced: [0]
+
+- name: Case 12, Part B permit application, vehicle refinisher or other reduced-fee activity, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_application_reduced: [3]
+  output:
+    firm_fee__councils__part_b_application_reduced: [0]
+
+- name: Case 13, Part B permit application, mobile plant, first or second permit, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_application_mobile_1_2: [3]
+  output:
+    # 3 x 1,650 = 4,950.
+    firm_fee__councils__part_b_application_mobile_1_2: [4950]
+
+- name: Case 14, Part B permit application, mobile plant, first or second permit, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_application_mobile_1_2: [3]
+  output:
+    firm_fee__councils__part_b_application_mobile_1_2: [0]
+
+- name: Case 15, Part B permit application, mobile plant, first or second permit, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_application_mobile_1_2: [3]
+  output:
+    firm_fee__councils__part_b_application_mobile_1_2: [0]
+
+- name: Case 16, Part B permit application, mobile plant, third to seventh permit, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_application_mobile_3_7: [3]
+  output:
+    # 3 x 985 = 2,955.
+    firm_fee__councils__part_b_application_mobile_3_7: [2955]
+
+- name: Case 17, Part B permit application, mobile plant, third to seventh permit, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_application_mobile_3_7: [3]
+  output:
+    firm_fee__councils__part_b_application_mobile_3_7: [0]
+
+- name: Case 18, Part B permit application, mobile plant, third to seventh permit, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_application_mobile_3_7: [3]
+  output:
+    firm_fee__councils__part_b_application_mobile_3_7: [0]
+
+- name: Case 19, Part B permit application, mobile plant, eighth and later permit, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_application_mobile_8_plus: [3]
+  output:
+    # 3 x 498 = 1,494.
+    firm_fee__councils__part_b_application_mobile_8_plus: [1494]
+
+- name: Case 20, Part B permit application, mobile plant, eighth and later permit, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_application_mobile_8_plus: [3]
+  output:
+    firm_fee__councils__part_b_application_mobile_8_plus: [0]
+
+- name: Case 21, Part B permit application, mobile plant, eighth and later permit, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_application_mobile_8_plus: [3]
+  output:
+    firm_fee__councils__part_b_application_mobile_8_plus: [0]
+
+- name: Case 22, Part B permit application, combined Part B and waste, extra, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_application_combined_waste: [3]
+  output:
+    # 3 x 310 = 930.
+    firm_fee__councils__part_b_application_combined_waste: [930]
+
+- name: Case 23, Part B permit application, combined Part B and waste, extra, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_application_combined_waste: [3]
+  output:
+    firm_fee__councils__part_b_application_combined_waste: [0]
+
+- name: Case 24, Part B permit application, combined Part B and waste, extra, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_application_combined_waste: [3]
+  output:
+    firm_fee__councils__part_b_application_combined_waste: [0]
+
+- name: Case 25, Part B permit late payment fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_late_payment: [3]
+  output:
+    # 3 x 52 = 156.
+    firm_fee__councils__part_b_late_payment: [156]
+    # A late payment follows a missed deadline, so it is a penalty.
+    firm_penalties_and_awards: [156]
+
+- name: Case 26, Part B permit late payment fee, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_late_payment: [3]
+  output:
+    firm_fee__councils__part_b_late_payment: [0]
+
+- name: Case 27, Part B permit late payment fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_late_payment: [3]
+  output:
+    firm_fee__councils__part_b_late_payment: [0]
+
+- name: Case 28, Part B permit substantial change, standard process, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_substantial_change: [3]
+  output:
+    # 3 x 1,050 = 3,150.
+    firm_fee__councils__part_b_substantial_change: [3150]
+
+- name: Case 29, Part B permit substantial change, standard process, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_substantial_change: [3]
+  output:
+    firm_fee__councils__part_b_substantial_change: [0]
+
+- name: Case 30, Part B permit substantial change, standard process, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_substantial_change: [3]
+  output:
+    firm_fee__councils__part_b_substantial_change: [0]
+
+- name: Case 31, Part B permit transfer, standard process, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_transfer: [3]
+  output:
+    # 3 x 169 = 507.
+    firm_fee__councils__part_b_transfer: [507]
+
+- name: Case 32, Part B permit transfer, standard process, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_transfer: [3]
+  output:
+    firm_fee__councils__part_b_transfer: [0]
+
+- name: Case 33, Part B permit transfer, standard process, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_transfer: [3]
+  output:
+    firm_fee__councils__part_b_transfer: [0]
+
+- name: Case 34, Part B annual subsistence, standard process, low risk, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_standard_low: [3]
+  output:
+    # 3 x 772 = 2,316.
+    firm_fee__councils__part_b_subsistence_standard_low: [2316]
+
+- name: Case 35, Part B annual subsistence, standard process, low risk, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_standard_low: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_standard_low: [0]
+
+- name: Case 36, Part B annual subsistence, standard process, low risk, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_subsistence_standard_low: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_standard_low: [0]
+
+- name: Case 37, Part B annual subsistence, standard process, medium risk, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_standard_medium: [3]
+  output:
+    # 3 x 1,161 = 3,483.
+    firm_fee__councils__part_b_subsistence_standard_medium: [3483]
+
+- name: Case 38, Part B annual subsistence, standard process, medium risk, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_standard_medium: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_standard_medium: [0]
+
+- name: Case 39, Part B annual subsistence, standard process, medium risk, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_subsistence_standard_medium: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_standard_medium: [0]
+
+- name: Case 40, Part B annual subsistence, standard process, high risk, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_standard_high: [3]
+  output:
+    # 3 x 1,747 = 5,241.
+    firm_fee__councils__part_b_subsistence_standard_high: [5241]
+
+- name: Case 41, Part B annual subsistence, standard process, high risk, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_standard_high: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_standard_high: [0]
+
+- name: Case 42, Part B annual subsistence, standard process, high risk, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_subsistence_standard_high: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_standard_high: [0]
+
+- name: Case 43, Part B annual subsistence, combined Part B and waste, extra, low risk, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_combined_waste_low: [3]
+  output:
+    # 3 x 104 = 312.
+    firm_fee__councils__part_b_subsistence_combined_waste_low: [312]
+
+- name: Case 44, Part B annual subsistence, combined Part B and waste, extra, low risk, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_combined_waste_low: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_combined_waste_low: [0]
+
+- name: Case 45, Part B annual subsistence, combined Part B and waste, extra, low risk, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_subsistence_combined_waste_low: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_combined_waste_low: [0]
+
+- name: Case 46, Part B annual subsistence, combined Part B and waste, extra, medium risk, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_combined_waste_medium: [3]
+  output:
+    # 3 x 156 = 468.
+    firm_fee__councils__part_b_subsistence_combined_waste_medium: [468]
+
+- name: Case 47, Part B annual subsistence, combined Part B and waste, extra, medium risk, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_combined_waste_medium: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_combined_waste_medium: [0]
+
+- name: Case 48, Part B annual subsistence, combined Part B and waste, extra, medium risk, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_subsistence_combined_waste_medium: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_combined_waste_medium: [0]
+
+- name: Case 49, Part B annual subsistence, combined Part B and waste, extra, high risk, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_combined_waste_high: [3]
+  output:
+    # 3 x 207 = 621.
+    firm_fee__councils__part_b_subsistence_combined_waste_high: [621]
+
+- name: Case 50, Part B annual subsistence, combined Part B and waste, extra, high risk, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_combined_waste_high: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_combined_waste_high: [0]
+
+- name: Case 51, Part B annual subsistence, combined Part B and waste, extra, high risk, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_subsistence_combined_waste_high: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_combined_waste_high: [0]
+
+- name: Case 52, Part B annual subsistence, dry cleaner or PVR I, low risk, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_pvr1_dry_cleaner_low: [3]
+  output:
+    # 3 x 79 = 237.
+    firm_fee__councils__part_b_subsistence_pvr1_dry_cleaner_low: [237]
+
+- name: Case 53, Part B annual subsistence, dry cleaner or PVR I, low risk, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_pvr1_dry_cleaner_low: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_pvr1_dry_cleaner_low: [0]
+
+- name: Case 54, Part B annual subsistence, dry cleaner or PVR I, low risk, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_subsistence_pvr1_dry_cleaner_low: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_pvr1_dry_cleaner_low: [0]
+
+- name: Case 55, Part B annual subsistence, dry cleaner or PVR I, medium risk, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_pvr1_dry_cleaner_medium: [3]
+  output:
+    # 3 x 158 = 474.
+    firm_fee__councils__part_b_subsistence_pvr1_dry_cleaner_medium: [474]
+
+- name: Case 56, Part B annual subsistence, dry cleaner or PVR I, medium risk, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_pvr1_dry_cleaner_medium: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_pvr1_dry_cleaner_medium: [0]
+
+- name: Case 57, Part B annual subsistence, dry cleaner or PVR I, medium risk, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_subsistence_pvr1_dry_cleaner_medium: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_pvr1_dry_cleaner_medium: [0]
+
+- name: Case 58, Part B annual subsistence, dry cleaner or PVR I, high risk, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_pvr1_dry_cleaner_high: [3]
+  output:
+    # 3 x 237 = 711.
+    firm_fee__councils__part_b_subsistence_pvr1_dry_cleaner_high: [711]
+
+- name: Case 59, Part B annual subsistence, dry cleaner or PVR I, high risk, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_pvr1_dry_cleaner_high: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_pvr1_dry_cleaner_high: [0]
+
+- name: Case 60, Part B annual subsistence, dry cleaner or PVR I, high risk, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_subsistence_pvr1_dry_cleaner_high: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_pvr1_dry_cleaner_high: [0]
+
+- name: Case 61, Part B annual subsistence, PVR I and II, low risk, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_pvr1_2_low: [3]
+  output:
+    # 3 x 113 = 339.
+    firm_fee__councils__part_b_subsistence_pvr1_2_low: [339]
+
+- name: Case 62, Part B annual subsistence, PVR I and II, low risk, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_pvr1_2_low: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_pvr1_2_low: [0]
+
+- name: Case 63, Part B annual subsistence, PVR I and II, low risk, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_subsistence_pvr1_2_low: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_pvr1_2_low: [0]
+
+- name: Case 64, Part B annual subsistence, PVR I and II, medium risk, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_pvr1_2_medium: [3]
+  output:
+    # 3 x 226 = 678.
+    firm_fee__councils__part_b_subsistence_pvr1_2_medium: [678]
+
+- name: Case 65, Part B annual subsistence, PVR I and II, medium risk, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_pvr1_2_medium: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_pvr1_2_medium: [0]
+
+- name: Case 66, Part B annual subsistence, PVR I and II, medium risk, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_subsistence_pvr1_2_medium: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_pvr1_2_medium: [0]
+
+- name: Case 67, Part B annual subsistence, PVR I and II, high risk, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_pvr1_2_high: [3]
+  output:
+    # 3 x 341 = 1,023.
+    firm_fee__councils__part_b_subsistence_pvr1_2_high: [1023]
+
+- name: Case 68, Part B annual subsistence, PVR I and II, high risk, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_pvr1_2_high: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_pvr1_2_high: [0]
+
+- name: Case 69, Part B annual subsistence, PVR I and II, high risk, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_subsistence_pvr1_2_high: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_pvr1_2_high: [0]
+
+- name: Case 70, Part B annual subsistence, vehicle refinisher or other reduced-fee activity, low risk, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_reduced_low: [3]
+  output:
+    # 3 x 228 = 684.
+    firm_fee__councils__part_b_subsistence_reduced_low: [684]
+
+- name: Case 71, Part B annual subsistence, vehicle refinisher or other reduced-fee activity, low risk, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_reduced_low: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_reduced_low: [0]
+
+- name: Case 72, Part B annual subsistence, vehicle refinisher or other reduced-fee activity, low risk, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_subsistence_reduced_low: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_reduced_low: [0]
+
+- name: Case 73, Part B annual subsistence, vehicle refinisher or other reduced-fee activity, medium risk, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_reduced_medium: [3]
+  output:
+    # 3 x 365 = 1,095.
+    firm_fee__councils__part_b_subsistence_reduced_medium: [1095]
+
+- name: Case 74, Part B annual subsistence, vehicle refinisher or other reduced-fee activity, medium risk, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_reduced_medium: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_reduced_medium: [0]
+
+- name: Case 75, Part B annual subsistence, vehicle refinisher or other reduced-fee activity, medium risk, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_subsistence_reduced_medium: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_reduced_medium: [0]
+
+- name: Case 76, Part B annual subsistence, vehicle refinisher or other reduced-fee activity, high risk, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_reduced_high: [3]
+  output:
+    # 3 x 548 = 1,644.
+    firm_fee__councils__part_b_subsistence_reduced_high: [1644]
+
+- name: Case 77, Part B annual subsistence, vehicle refinisher or other reduced-fee activity, high risk, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_reduced_high: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_reduced_high: [0]
+
+- name: Case 78, Part B annual subsistence, vehicle refinisher or other reduced-fee activity, high risk, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_subsistence_reduced_high: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_reduced_high: [0]
+
+- name: Case 79, Part B annual subsistence, mobile plant, third to seventh permit, low risk, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_mobile_3_7_low: [3]
+  output:
+    # 3 x 385 = 1,155.
+    firm_fee__councils__part_b_subsistence_mobile_3_7_low: [1155]
+
+- name: Case 80, Part B annual subsistence, mobile plant, third to seventh permit, low risk, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_mobile_3_7_low: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_mobile_3_7_low: [0]
+
+- name: Case 81, Part B annual subsistence, mobile plant, third to seventh permit, low risk, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_subsistence_mobile_3_7_low: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_mobile_3_7_low: [0]
+
+- name: Case 82, Part B annual subsistence, mobile plant, third to seventh permit, medium risk, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_mobile_3_7_medium: [3]
+  output:
+    # 3 x 617 = 1,851.
+    firm_fee__councils__part_b_subsistence_mobile_3_7_medium: [1851]
+
+- name: Case 83, Part B annual subsistence, mobile plant, third to seventh permit, medium risk, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_mobile_3_7_medium: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_mobile_3_7_medium: [0]
+
+- name: Case 84, Part B annual subsistence, mobile plant, third to seventh permit, medium risk, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_subsistence_mobile_3_7_medium: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_mobile_3_7_medium: [0]
+
+- name: Case 85, Part B annual subsistence, mobile plant, third to seventh permit, high risk, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_mobile_3_7_high: [3]
+  output:
+    # 3 x 924 = 2,772.
+    firm_fee__councils__part_b_subsistence_mobile_3_7_high: [2772]
+
+- name: Case 86, Part B annual subsistence, mobile plant, third to seventh permit, high risk, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_mobile_3_7_high: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_mobile_3_7_high: [0]
+
+- name: Case 87, Part B annual subsistence, mobile plant, third to seventh permit, high risk, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_subsistence_mobile_3_7_high: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_mobile_3_7_high: [0]
+
+- name: Case 88, Part B annual subsistence, mobile plant, eighth and later permit, low risk, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_mobile_8_plus_low: [3]
+  output:
+    # 3 x 198 = 594.
+    firm_fee__councils__part_b_subsistence_mobile_8_plus_low: [594]
+
+- name: Case 89, Part B annual subsistence, mobile plant, eighth and later permit, low risk, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_mobile_8_plus_low: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_mobile_8_plus_low: [0]
+
+- name: Case 90, Part B annual subsistence, mobile plant, eighth and later permit, low risk, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_subsistence_mobile_8_plus_low: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_mobile_8_plus_low: [0]
+
+- name: Case 91, Part B annual subsistence, mobile plant, eighth and later permit, medium risk, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_mobile_8_plus_medium: [3]
+  output:
+    # 3 x 316 = 948.
+    firm_fee__councils__part_b_subsistence_mobile_8_plus_medium: [948]
+
+- name: Case 92, Part B annual subsistence, mobile plant, eighth and later permit, medium risk, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_mobile_8_plus_medium: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_mobile_8_plus_medium: [0]
+
+- name: Case 93, Part B annual subsistence, mobile plant, eighth and later permit, medium risk, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_subsistence_mobile_8_plus_medium: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_mobile_8_plus_medium: [0]
+
+- name: Case 94, Part B annual subsistence, mobile plant, eighth and later permit, high risk, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_mobile_8_plus_high: [3]
+  output:
+    # 3 x 473 = 1,419.
+    firm_fee__councils__part_b_subsistence_mobile_8_plus_high: [1419]
+
+- name: Case 95, Part B annual subsistence, mobile plant, eighth and later permit, high risk, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__councils__part_b_subsistence_mobile_8_plus_high: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_mobile_8_plus_high: [0]
+
+- name: Case 96, Part B annual subsistence, mobile plant, eighth and later permit, high risk, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__councils__part_b_subsistence_mobile_8_plus_high: [3]
+  output:
+    firm_fee__councils__part_b_subsistence_mobile_8_plus_high: [0]
+
+- name: Case 97, the variable rows put firm_part_b_permit_fees_other_paid, firm_pavement_licence_fees_paid, firm_scrap_metal_dealer_licence_fees_paid, firm_animal_activity_licence_fees_paid, firm_sex_establishment_licence_fees_paid, firm_skin_piercing_registration_fees_paid, firm_street_trading_licence_fees_paid, firm_food_hygiene_rerating_fees_paid, firm_mobile_home_site_licence_fees_paid, firm_marriage_venue_approval_fees_paid, firm_sports_ground_certificate_fees_paid, firm_zoo_licence_fees_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_part_b_permit_fees_other_paid: [1000]
+    firm_pavement_licence_fees_paid: [2000]
+    firm_scrap_metal_dealer_licence_fees_paid: [3000]
+    firm_animal_activity_licence_fees_paid: [4000]
+    firm_sex_establishment_licence_fees_paid: [5000]
+    firm_skin_piercing_registration_fees_paid: [6000]
+    firm_street_trading_licence_fees_paid: [7000]
+    firm_food_hygiene_rerating_fees_paid: [8000]
+    firm_mobile_home_site_licence_fees_paid: [9000]
+    firm_marriage_venue_approval_fees_paid: [10_000]
+    firm_sports_ground_certificate_fees_paid: [11_000]
+    firm_zoo_licence_fees_paid: [12_000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [78_000]
+
+- name: Case 98, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_part_b_permit_fees_other_paid: [1000]
+    firm_pavement_licence_fees_paid: [2000]
+    firm_scrap_metal_dealer_licence_fees_paid: [3000]
+    firm_animal_activity_licence_fees_paid: [4000]
+    firm_sex_establishment_licence_fees_paid: [5000]
+    firm_skin_piercing_registration_fees_paid: [6000]
+    firm_street_trading_licence_fees_paid: [7000]
+    firm_food_hygiene_rerating_fees_paid: [8000]
+    firm_mobile_home_site_licence_fees_paid: [9000]
+    firm_marriage_venue_approval_fees_paid: [10_000]
+    firm_sports_ground_certificate_fees_paid: [11_000]
+    firm_zoo_licence_fees_paid: [12_000]
+  output:
+    firm_fee_body__councils: [78_000]

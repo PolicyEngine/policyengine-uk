@@ -1,0 +1,13 @@
+description: Highest statutory scheme additional payment percentage on older presentations (SI 2018/345 reg 3A table 1, observed price decline of 10% or less).
+# Reg 3A sets 25% at a price decline of 10% or less, one point less for each
+# further point of decline, and 0% at 35% or more, per presentation. The firm
+# supplies its sales-weighted average rate, which is capped here.
+values:
+  2025-01-01: 0.25
+metadata:
+  unit: /1
+  period: year
+  label: Statutory scheme maximum older presentation additional percentage
+  reference:
+    - title: Branded Health Service Medicines (Costs) Regulations 2018 reg 3A (inserted by SI 2024/1277 from 1 January 2025)
+      href: https://www.legislation.gov.uk/uksi/2018/345/regulation/3A

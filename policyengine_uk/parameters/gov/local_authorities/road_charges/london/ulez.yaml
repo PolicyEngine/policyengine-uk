@@ -1,0 +1,17 @@
+description: London Ultra Low Emission Zone charge, per non-compliant vehicle per day.
+metadata:
+  label: Ultra Low Emission Zone
+daily_charge:
+  description: ULEZ daily charge for a car, motorcycle, van or specialist vehicle up to 3.5 tonnes, or a minibus up to 5 tonnes, that does not meet the ULEZ emission standards.
+  # £12.50 a day, read on the TfL page 22 December 2026 (no change date shown).
+  # The date it began was not read; dated 1 January 2025 and earlier years read
+  # it. No change published, so carried forward to 2027 (not a forecast).
+  values:
+    2025-01-01: 12.5
+  metadata:
+    unit: currency-GBP
+    period: day
+    label: ULEZ daily charge
+    reference:
+      - title: TfL, Ultra Low Emission Zone (read 22 December 2026), "pay a £12.50 daily charge to drive within the zone"
+        href: https://tfl.gov.uk/modes/driving/ultra-low-emission-zone

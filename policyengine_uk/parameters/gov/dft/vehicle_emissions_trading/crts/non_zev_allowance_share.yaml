@@ -1,0 +1,19 @@
+description: Percentage of a manufacturer's new car registrations for which CRTS allowances are allocated (the share that may be non-zero-emission), by scheme year. The ZEV target is one minus this share. Documentation and reform lever only; the payment uses the firm-supplied shortfall.
+# The schedule ends with the 2030 scheme year (trading period ends 31 December 2030).
+values:
+  2024-01-01: 0.78
+  2025-01-01: 0.72
+  2026-01-01: 0.67
+  2027-01-01: 0.62
+  2028-01-01: 0.48
+  2029-01-01: 0.34
+  2030-01-01: 0.20
+metadata:
+  unit: /1
+  period: year
+  label: ZEV mandate non-ZEV car allowance share
+  reference:
+    - title: The Vehicle Emissions Trading Schemes Order 2023 (SI 2023/1394), latest available revised text
+      href: https://www.legislation.gov.uk/uksi/2023/1394
+    - title: SI 2023/1394 Schedule 6 Part 1 (percentage of car registrations for CRTS allowances)
+      href: https://www.legislation.gov.uk/uksi/2023/1394/schedule/6

@@ -1,0 +1,387 @@
+description: "The Bank of England levy and the fees the Bank charges the firms it supervises."
+metadata:
+  label: "Bank of England"
+# The levy row is computed by firm_bank_of_england_levy (variables/firm/sector_levies/finance).
+# FMI fees: 2026/27 policy statement; carried forward, not a forecast. Payment system
+# and wholesale cash fees are set by the Bank within caps, so the firm supplies them.
+# check_recheck b0 disagrees with the ledger note that 2027-28 returns 0: the checked ruling is to carry the
+# last total and liability base forward, which firm_bank_of_england_levy does; this row only registers it.
+levy:
+  description: "Bank of England levy, computed by firm_bank_of_england_levy. This row puts it in firm_statutory_levies."
+  metadata:
+    label: "Bank of England levy"
+    fee:
+      shape: variable
+      variable: firm_bank_of_england_levy
+      total: firm_statutory_levies
+      payee: "Bank of England"
+      nations: UK
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2024-03-01: true
+    metadata:
+      unit: bool
+      label: "Bank of England levy in force"
+      reference:
+        - title: "Bank of England, the Bank of England levy"
+          href: https://www.bankofengland.co.uk/about/governance-and-funding/levy
+        - title: "SI 2024/252, reg 3"
+          href: https://www.legislation.gov.uk/uksi/2024/252/regulation/3/made
+fmi_uk_ccp_category_1:
+  description: "Bank of England FMI supervision fee, UK central counterparty, category 1: £3,920,000 a fee year. Rounded fees from the Bank's 2026/27 policy statement (fee year 1 March 2026 to 28 February 2027); firms are billed exact amounts. No 2027/28 fees are published, so these carry forward, not a forecast."
+  metadata:
+    label: "Bank of England FMI supervision fee, UK central counterparty, category 1"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Bank of England"
+      nations: UK
+      units:
+        input:
+          label: "UK central counterparties the Bank supervises in category 1"
+          unit: FMI
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-01: true
+    metadata:
+      unit: bool
+      label: "Bank of England FMI supervision fee, UK central counterparty, category 1 in force"
+      reference:
+        - title: "Bank of England, The Bank of England's fees regime for FMI supervision for CCPs and CSDs 2026/27 (policy statement, 8 July 2026)"
+          href: https://www.bankofengland.co.uk/paper/2026/ps/the-boes-fees-regime-for-fmi-supervision-for-ccps-and-csds-2026-27
+  amount:
+    description: "Bank of England FMI supervision fee, UK central counterparty, category 1."
+    values:
+      2026-03-01:
+        value: 3_920_000
+        metadata:
+          reference:
+            - title: "Bank of England, The Bank of England's fees regime for FMI supervision for CCPs and CSDs 2026/27 (policy statement, 8 July 2026)"
+              href: https://www.bankofengland.co.uk/paper/2026/ps/the-boes-fees-regime-for-fmi-supervision-for-ccps-and-csds-2026-27
+    metadata:
+      unit: currency-GBP
+      label: "Bank of England FMI supervision fee, UK central counterparty, category 1"
+      reference:
+        - title: "Bank of England, The Bank of England's fees regime for FMI supervision for CCPs and CSDs 2026/27 (policy statement, 8 July 2026)"
+          href: https://www.bankofengland.co.uk/paper/2026/ps/the-boes-fees-regime-for-fmi-supervision-for-ccps-and-csds-2026-27
+fmi_uk_ccp_category_2:
+  description: "Bank of England FMI supervision fee, UK central counterparty, category 2: £2,240,000 a fee year. Rounded fees from the Bank's 2026/27 policy statement (fee year 1 March 2026 to 28 February 2027); firms are billed exact amounts. No 2027/28 fees are published, so these carry forward, not a forecast."
+  metadata:
+    label: "Bank of England FMI supervision fee, UK central counterparty, category 2"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Bank of England"
+      nations: UK
+      units:
+        input:
+          label: "UK central counterparties the Bank supervises in category 2"
+          unit: FMI
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-01: true
+    metadata:
+      unit: bool
+      label: "Bank of England FMI supervision fee, UK central counterparty, category 2 in force"
+      reference:
+        - title: "Bank of England, The Bank of England's fees regime for FMI supervision for CCPs and CSDs 2026/27 (policy statement, 8 July 2026)"
+          href: https://www.bankofengland.co.uk/paper/2026/ps/the-boes-fees-regime-for-fmi-supervision-for-ccps-and-csds-2026-27
+  amount:
+    description: "Bank of England FMI supervision fee, UK central counterparty, category 2."
+    values:
+      2026-03-01:
+        value: 2_240_000
+        metadata:
+          reference:
+            - title: "Bank of England, The Bank of England's fees regime for FMI supervision for CCPs and CSDs 2026/27 (policy statement, 8 July 2026)"
+              href: https://www.bankofengland.co.uk/paper/2026/ps/the-boes-fees-regime-for-fmi-supervision-for-ccps-and-csds-2026-27
+    metadata:
+      unit: currency-GBP
+      label: "Bank of England FMI supervision fee, UK central counterparty, category 2"
+      reference:
+        - title: "Bank of England, The Bank of England's fees regime for FMI supervision for CCPs and CSDs 2026/27 (policy statement, 8 July 2026)"
+          href: https://www.bankofengland.co.uk/paper/2026/ps/the-boes-fees-regime-for-fmi-supervision-for-ccps-and-csds-2026-27
+fmi_uk_csd_category_1:
+  description: "Bank of England FMI supervision fee, UK central securities depository, category 1: £1,800,000 a fee year. Rounded fees from the Bank's 2026/27 policy statement (fee year 1 March 2026 to 28 February 2027); firms are billed exact amounts. No 2027/28 fees are published, so these carry forward, not a forecast."
+  metadata:
+    label: "Bank of England FMI supervision fee, UK central securities depository, category 1"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Bank of England"
+      nations: UK
+      units:
+        input:
+          label: "UK central securities depositories the Bank supervises in category 1"
+          unit: FMI
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-01: true
+    metadata:
+      unit: bool
+      label: "Bank of England FMI supervision fee, UK central securities depository, category 1 in force"
+      reference:
+        - title: "Bank of England, The Bank of England's fees regime for FMI supervision for CCPs and CSDs 2026/27 (policy statement, 8 July 2026)"
+          href: https://www.bankofengland.co.uk/paper/2026/ps/the-boes-fees-regime-for-fmi-supervision-for-ccps-and-csds-2026-27
+  amount:
+    description: "Bank of England FMI supervision fee, UK central securities depository, category 1."
+    values:
+      2026-03-01:
+        value: 1_800_000
+        metadata:
+          reference:
+            - title: "Bank of England, The Bank of England's fees regime for FMI supervision for CCPs and CSDs 2026/27 (policy statement, 8 July 2026)"
+              href: https://www.bankofengland.co.uk/paper/2026/ps/the-boes-fees-regime-for-fmi-supervision-for-ccps-and-csds-2026-27
+    metadata:
+      unit: currency-GBP
+      label: "Bank of England FMI supervision fee, UK central securities depository, category 1"
+      reference:
+        - title: "Bank of England, The Bank of England's fees regime for FMI supervision for CCPs and CSDs 2026/27 (policy statement, 8 July 2026)"
+          href: https://www.bankofengland.co.uk/paper/2026/ps/the-boes-fees-regime-for-fmi-supervision-for-ccps-and-csds-2026-27
+fmi_non_uk_ccp_group_b:
+  description: "Bank of England FMI supervision fee, non-UK central counterparty, group B: £149,070 a fee year. Rounded fees from the Bank's 2026/27 policy statement (fee year 1 March 2026 to 28 February 2027); firms are billed exact amounts. No 2027/28 fees are published, so these carry forward, not a forecast."
+  metadata:
+    label: "Bank of England FMI supervision fee, non-UK central counterparty, group B"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Bank of England"
+      nations: UK
+      units:
+        input:
+          label: "Non-UK central counterparties in fee group B"
+          unit: FMI
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-01: true
+    metadata:
+      unit: bool
+      label: "Bank of England FMI supervision fee, non-UK central counterparty, group B in force"
+      reference:
+        - title: "Bank of England, The Bank of England's fees regime for FMI supervision for CCPs and CSDs 2026/27 (policy statement, 8 July 2026)"
+          href: https://www.bankofengland.co.uk/paper/2026/ps/the-boes-fees-regime-for-fmi-supervision-for-ccps-and-csds-2026-27
+  amount:
+    description: "Bank of England FMI supervision fee, non-UK central counterparty, group B."
+    values:
+      2026-03-01:
+        value: 149_070
+        metadata:
+          reference:
+            - title: "Bank of England, The Bank of England's fees regime for FMI supervision for CCPs and CSDs 2026/27 (policy statement, 8 July 2026)"
+              href: https://www.bankofengland.co.uk/paper/2026/ps/the-boes-fees-regime-for-fmi-supervision-for-ccps-and-csds-2026-27
+    metadata:
+      unit: currency-GBP
+      label: "Bank of England FMI supervision fee, non-UK central counterparty, group B"
+      reference:
+        - title: "Bank of England, The Bank of England's fees regime for FMI supervision for CCPs and CSDs 2026/27 (policy statement, 8 July 2026)"
+          href: https://www.bankofengland.co.uk/paper/2026/ps/the-boes-fees-regime-for-fmi-supervision-for-ccps-and-csds-2026-27
+fmi_non_uk_ccp_group_c:
+  description: "Bank of England FMI supervision fee, non-UK central counterparty, group C: £44,721 a fee year. Rounded fees from the Bank's 2026/27 policy statement (fee year 1 March 2026 to 28 February 2027); firms are billed exact amounts. No 2027/28 fees are published, so these carry forward, not a forecast."
+  metadata:
+    label: "Bank of England FMI supervision fee, non-UK central counterparty, group C"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Bank of England"
+      nations: UK
+      units:
+        input:
+          label: "Non-UK central counterparties in fee group C"
+          unit: FMI
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-01: true
+    metadata:
+      unit: bool
+      label: "Bank of England FMI supervision fee, non-UK central counterparty, group C in force"
+      reference:
+        - title: "Bank of England, The Bank of England's fees regime for FMI supervision for CCPs and CSDs 2026/27 (policy statement, 8 July 2026)"
+          href: https://www.bankofengland.co.uk/paper/2026/ps/the-boes-fees-regime-for-fmi-supervision-for-ccps-and-csds-2026-27
+  amount:
+    description: "Bank of England FMI supervision fee, non-UK central counterparty, group C."
+    values:
+      2026-03-01:
+        value: 44_721
+        metadata:
+          reference:
+            - title: "Bank of England, The Bank of England's fees regime for FMI supervision for CCPs and CSDs 2026/27 (policy statement, 8 July 2026)"
+              href: https://www.bankofengland.co.uk/paper/2026/ps/the-boes-fees-regime-for-fmi-supervision-for-ccps-and-csds-2026-27
+    metadata:
+      unit: currency-GBP
+      label: "Bank of England FMI supervision fee, non-UK central counterparty, group C"
+      reference:
+        - title: "Bank of England, The Bank of England's fees regime for FMI supervision for CCPs and CSDs 2026/27 (policy statement, 8 July 2026)"
+          href: https://www.bankofengland.co.uk/paper/2026/ps/the-boes-fees-regime-for-fmi-supervision-for-ccps-and-csds-2026-27
+fmi_non_uk_ccp_group_d:
+  description: "Bank of England FMI supervision fee, non-UK central counterparty, group D: £9,000 a fee year. Rounded fees from the Bank's 2026/27 policy statement (fee year 1 March 2026 to 28 February 2027); firms are billed exact amounts. No 2027/28 fees are published, so these carry forward, not a forecast."
+  metadata:
+    label: "Bank of England FMI supervision fee, non-UK central counterparty, group D"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Bank of England"
+      nations: UK
+      units:
+        input:
+          label: "Non-UK central counterparties in fee group D"
+          unit: FMI
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-01: true
+    metadata:
+      unit: bool
+      label: "Bank of England FMI supervision fee, non-UK central counterparty, group D in force"
+      reference:
+        - title: "Bank of England, The Bank of England's fees regime for FMI supervision for CCPs and CSDs 2026/27 (policy statement, 8 July 2026)"
+          href: https://www.bankofengland.co.uk/paper/2026/ps/the-boes-fees-regime-for-fmi-supervision-for-ccps-and-csds-2026-27
+  amount:
+    description: "Bank of England FMI supervision fee, non-UK central counterparty, group D."
+    values:
+      2026-03-01:
+        value: 9000
+        metadata:
+          reference:
+            - title: "Bank of England, The Bank of England's fees regime for FMI supervision for CCPs and CSDs 2026/27 (policy statement, 8 July 2026)"
+              href: https://www.bankofengland.co.uk/paper/2026/ps/the-boes-fees-regime-for-fmi-supervision-for-ccps-and-csds-2026-27
+    metadata:
+      unit: currency-GBP
+      label: "Bank of England FMI supervision fee, non-UK central counterparty, group D"
+      reference:
+        - title: "Bank of England, The Bank of England's fees regime for FMI supervision for CCPs and CSDs 2026/27 (policy statement, 8 July 2026)"
+          href: https://www.bankofengland.co.uk/paper/2026/ps/the-boes-fees-regime-for-fmi-supervision-for-ccps-and-csds-2026-27
+fmi_non_uk_csd_group_a:
+  description: "Bank of England FMI supervision fee, non-UK central securities depository, group A: £119,000 a fee year. Rounded fees from the Bank's 2026/27 policy statement (fee year 1 March 2026 to 28 February 2027); firms are billed exact amounts. No 2027/28 fees are published, so these carry forward, not a forecast."
+  metadata:
+    label: "Bank of England FMI supervision fee, non-UK central securities depository, group A"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Bank of England"
+      nations: UK
+      units:
+        input:
+          label: "Non-UK central securities depositories in fee group A"
+          unit: FMI
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-01: true
+    metadata:
+      unit: bool
+      label: "Bank of England FMI supervision fee, non-UK central securities depository, group A in force"
+      reference:
+        - title: "Bank of England, The Bank of England's fees regime for FMI supervision for CCPs and CSDs 2026/27 (policy statement, 8 July 2026)"
+          href: https://www.bankofengland.co.uk/paper/2026/ps/the-boes-fees-regime-for-fmi-supervision-for-ccps-and-csds-2026-27
+  amount:
+    description: "Bank of England FMI supervision fee, non-UK central securities depository, group A."
+    values:
+      2026-03-01:
+        value: 119_000
+        metadata:
+          reference:
+            - title: "Bank of England, The Bank of England's fees regime for FMI supervision for CCPs and CSDs 2026/27 (policy statement, 8 July 2026)"
+              href: https://www.bankofengland.co.uk/paper/2026/ps/the-boes-fees-regime-for-fmi-supervision-for-ccps-and-csds-2026-27
+    metadata:
+      unit: currency-GBP
+      label: "Bank of England FMI supervision fee, non-UK central securities depository, group A"
+      reference:
+        - title: "Bank of England, The Bank of England's fees regime for FMI supervision for CCPs and CSDs 2026/27 (policy statement, 8 July 2026)"
+          href: https://www.bankofengland.co.uk/paper/2026/ps/the-boes-fees-regime-for-fmi-supervision-for-ccps-and-csds-2026-27
+fmi_non_uk_csd_group_b:
+  description: "Bank of England FMI supervision fee, non-UK central securities depository, group B: £6,000 a fee year. Rounded fees from the Bank's 2026/27 policy statement (fee year 1 March 2026 to 28 February 2027); firms are billed exact amounts. No 2027/28 fees are published, so these carry forward, not a forecast."
+  metadata:
+    label: "Bank of England FMI supervision fee, non-UK central securities depository, group B"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Bank of England"
+      nations: UK
+      units:
+        input:
+          label: "Non-UK central securities depositories in fee group B"
+          unit: FMI
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-03-01: true
+    metadata:
+      unit: bool
+      label: "Bank of England FMI supervision fee, non-UK central securities depository, group B in force"
+      reference:
+        - title: "Bank of England, The Bank of England's fees regime for FMI supervision for CCPs and CSDs 2026/27 (policy statement, 8 July 2026)"
+          href: https://www.bankofengland.co.uk/paper/2026/ps/the-boes-fees-regime-for-fmi-supervision-for-ccps-and-csds-2026-27
+  amount:
+    description: "Bank of England FMI supervision fee, non-UK central securities depository, group B."
+    values:
+      2026-03-01:
+        value: 6000
+        metadata:
+          reference:
+            - title: "Bank of England, The Bank of England's fees regime for FMI supervision for CCPs and CSDs 2026/27 (policy statement, 8 July 2026)"
+              href: https://www.bankofengland.co.uk/paper/2026/ps/the-boes-fees-regime-for-fmi-supervision-for-ccps-and-csds-2026-27
+    metadata:
+      unit: currency-GBP
+      label: "Bank of England FMI supervision fee, non-UK central securities depository, group B"
+      reference:
+        - title: "Bank of England, The Bank of England's fees regime for FMI supervision for CCPs and CSDs 2026/27 (policy statement, 8 July 2026)"
+          href: https://www.bankofengland.co.uk/paper/2026/ps/the-boes-fees-regime-for-fmi-supervision-for-ccps-and-csds-2026-27
+payment_systems_fees:
+  description: "Bank of England fees for recognised payment systems and specified service providers, supplied by the firm (firm_boe_payment_system_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Bank of England fees for recognised payment systems and specified service providers"
+    fee:
+      shape: variable
+      variable: firm_boe_payment_system_fees_paid
+      total: firm_statutory_fees
+      payee: "Bank of England"
+      nations: UK
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2018-01-01: true
+    metadata:
+      unit: bool
+      label: "Bank of England fees for recognised payment systems and specified service providers in force"
+      reference:
+        - title: "Bank of England, fees regime for recognised payment systems and specified service providers 2026/27 (consultation, 22 September 2026)"
+          href: https://www.bankofengland.co.uk/paper/2026/cp/the-boes-fees-regime-for-recognised-payment-systems-and-ssps-supervision-2026-27
+wholesale_cash_oversight_fee:
+  description: "Bank of England wholesale cash oversight fee, supplied by the firm (firm_wholesale_cash_oversight_fee_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Bank of England wholesale cash oversight fee"
+    fee:
+      shape: variable
+      variable: firm_wholesale_cash_oversight_fee_paid
+      total: firm_statutory_fees
+      payee: "Bank of England"
+      nations: UK
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2025-01-24: true
+    metadata:
+      unit: bool
+      label: "Bank of England wholesale cash oversight fee in force"
+      reference:
+        - title: "The Banking Act 2009 (Wholesale Cash Oversight Fees) Regulations 2024 (SI 2024/1344)"
+          href: https://www.legislation.gov.uk/uksi/2024/1344
+        - title: "Bank of England, wholesale cash supervision"
+          href: https://www.bankofengland.co.uk/banknotes/wholesale-cash-supervision

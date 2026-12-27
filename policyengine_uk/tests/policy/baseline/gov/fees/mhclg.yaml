@@ -1,0 +1,29 @@
+# Worked cases for the Ministry of Housing, Communities and Local Government rows of the fee table.
+
+- name: Case 1, Private rented sector database fee, worked amount.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__mhclg__private_rented_sector_database: [3]
+  output:
+    # 3 x 65 = 195.
+    firm_fee__mhclg__private_rented_sector_database: [195]
+
+- name: Case 2, Private rented sector database fee, nothing before 15 Nov 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__mhclg__private_rented_sector_database: [3]
+  output:
+    firm_fee__mhclg__private_rented_sector_database: [0]
+
+- name: Case 3, Private rented sector database fee, nothing for a firm in Northern Ireland.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__mhclg__private_rented_sector_database: [3]
+  output:
+    firm_fee__mhclg__private_rented_sector_database: [0]

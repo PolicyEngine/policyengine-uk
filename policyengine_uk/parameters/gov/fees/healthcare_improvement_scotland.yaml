@@ -1,0 +1,274 @@
+description: "Registration and continuation fees Healthcare Improvement Scotland charges independent healthcare services."
+metadata:
+  label: "Healthcare Improvement Scotland"
+# Fees for 2026/27 from the HIS fees booklet (January 2026).
+hospital_application:
+  description: "Independent hospital registration application: £5,708. HIS fees for 2026/27, from 1 April 2026. They carry forward until HIS publishes a new booklet (carried forward, not a forecast)."
+  metadata:
+    label: "Independent hospital registration application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Improvement Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Independent hospital registration applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Independent hospital registration application in force"
+      reference:
+        - title: "Healthcare Improvement Scotland, independent healthcare services fees information 2026/27"
+          href: https://www.healthcareimprovementscotland.scot/wp-content/uploads/2026/01/IHC-fees-booklet-2026-27.pdf
+        - title: "Healthcare Improvement Scotland, independent healthcare regulation fees"
+          href: https://www.healthcareimprovementscotland.scot/inspections-reviews-and-regulation/regulation-of-independent-healthcare/information-for-independent-healthcare-service-providers/independent-healthcare-regulation-fees/
+  amount:
+    description: "Independent hospital registration application."
+    values:
+      2026-04-01:
+        value: 5708
+        metadata:
+          reference:
+            - title: "Healthcare Improvement Scotland, independent healthcare services fees information 2026/27"
+              href: https://www.healthcareimprovementscotland.scot/wp-content/uploads/2026/01/IHC-fees-booklet-2026-27.pdf
+            - title: "Healthcare Improvement Scotland, independent healthcare regulation fees"
+              href: https://www.healthcareimprovementscotland.scot/inspections-reviews-and-regulation/regulation-of-independent-healthcare/information-for-independent-healthcare-service-providers/independent-healthcare-regulation-fees/
+    metadata:
+      unit: currency-GBP
+      label: "Independent hospital registration application"
+      reference:
+        - title: "Healthcare Improvement Scotland, independent healthcare services fees information 2026/27"
+          href: https://www.healthcareimprovementscotland.scot/wp-content/uploads/2026/01/IHC-fees-booklet-2026-27.pdf
+        - title: "Healthcare Improvement Scotland, independent healthcare regulation fees"
+          href: https://www.healthcareimprovementscotland.scot/inspections-reviews-and-regulation/regulation-of-independent-healthcare/information-for-independent-healthcare-service-providers/independent-healthcare-regulation-fees/
+clinic_or_agency_application:
+  description: "Independent clinic or medical agency registration application: £3,996. HIS fees for 2026/27, from 1 April 2026. They carry forward until HIS publishes a new booklet (carried forward, not a forecast)."
+  metadata:
+    label: "Independent clinic or medical agency registration application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Improvement Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Independent clinic or medical agency registration applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Independent clinic or medical agency registration application in force"
+      reference:
+        - title: "Healthcare Improvement Scotland, independent healthcare services fees information 2026/27"
+          href: https://www.healthcareimprovementscotland.scot/wp-content/uploads/2026/01/IHC-fees-booklet-2026-27.pdf
+        - title: "Healthcare Improvement Scotland, independent healthcare regulation fees"
+          href: https://www.healthcareimprovementscotland.scot/inspections-reviews-and-regulation/regulation-of-independent-healthcare/information-for-independent-healthcare-service-providers/independent-healthcare-regulation-fees/
+  amount:
+    description: "Independent clinic or medical agency registration application."
+    values:
+      2026-04-01:
+        value: 3996
+        metadata:
+          reference:
+            - title: "Healthcare Improvement Scotland, independent healthcare services fees information 2026/27"
+              href: https://www.healthcareimprovementscotland.scot/wp-content/uploads/2026/01/IHC-fees-booklet-2026-27.pdf
+            - title: "Healthcare Improvement Scotland, independent healthcare regulation fees"
+              href: https://www.healthcareimprovementscotland.scot/inspections-reviews-and-regulation/regulation-of-independent-healthcare/information-for-independent-healthcare-service-providers/independent-healthcare-regulation-fees/
+    metadata:
+      unit: currency-GBP
+      label: "Independent clinic or medical agency registration application"
+      reference:
+        - title: "Healthcare Improvement Scotland, independent healthcare services fees information 2026/27"
+          href: https://www.healthcareimprovementscotland.scot/wp-content/uploads/2026/01/IHC-fees-booklet-2026-27.pdf
+        - title: "Healthcare Improvement Scotland, independent healthcare regulation fees"
+          href: https://www.healthcareimprovementscotland.scot/inspections-reviews-and-regulation/regulation-of-independent-healthcare/information-for-independent-healthcare-service-providers/independent-healthcare-regulation-fees/
+hospital_place:
+  description: "Independent hospital annual continuation fee per place: £286. HIS fees for 2026/27, from 1 April 2026. They carry forward until HIS publishes a new booklet (carried forward, not a forecast)."
+  metadata:
+    label: "Independent hospital annual continuation fee per place"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Improvement Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Surgical or inpatient places in the firm's registered independent hospitals"
+          unit: place
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Independent hospital annual continuation fee per place in force"
+      reference:
+        - title: "Healthcare Improvement Scotland, independent healthcare services fees information 2026/27"
+          href: https://www.healthcareimprovementscotland.scot/wp-content/uploads/2026/01/IHC-fees-booklet-2026-27.pdf
+        - title: "Healthcare Improvement Scotland, independent healthcare regulation fees"
+          href: https://www.healthcareimprovementscotland.scot/inspections-reviews-and-regulation/regulation-of-independent-healthcare/information-for-independent-healthcare-service-providers/independent-healthcare-regulation-fees/
+  amount:
+    description: "Independent hospital annual continuation fee per place."
+    values:
+      2026-04-01:
+        value: 286
+        metadata:
+          reference:
+            - title: "Healthcare Improvement Scotland, independent healthcare services fees information 2026/27"
+              href: https://www.healthcareimprovementscotland.scot/wp-content/uploads/2026/01/IHC-fees-booklet-2026-27.pdf
+            - title: "Healthcare Improvement Scotland, independent healthcare regulation fees"
+              href: https://www.healthcareimprovementscotland.scot/inspections-reviews-and-regulation/regulation-of-independent-healthcare/information-for-independent-healthcare-service-providers/independent-healthcare-regulation-fees/
+    metadata:
+      unit: currency-GBP
+      label: "Independent hospital annual continuation fee per place"
+      reference:
+        - title: "Healthcare Improvement Scotland, independent healthcare services fees information 2026/27"
+          href: https://www.healthcareimprovementscotland.scot/wp-content/uploads/2026/01/IHC-fees-booklet-2026-27.pdf
+        - title: "Healthcare Improvement Scotland, independent healthcare regulation fees"
+          href: https://www.healthcareimprovementscotland.scot/inspections-reviews-and-regulation/regulation-of-independent-healthcare/information-for-independent-healthcare-service-providers/independent-healthcare-regulation-fees/
+clinic_surgical_weight_loss_dental:
+  description: "Annual continuation fee, clinic with surgical procedures, weight loss with controlled drugs or dental services: £3,928. HIS fees for 2026/27, from 1 April 2026. They carry forward until HIS publishes a new booklet (carried forward, not a forecast)."
+  metadata:
+    label: "Annual continuation fee, clinic with surgical procedures, weight loss with controlled drugs or dental services"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Improvement Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registered clinics carrying out surgical procedures, weight loss using controlled drugs or dental services"
+          unit: service
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Annual continuation fee, clinic with surgical procedures, weight loss with controlled drugs or dental services in force"
+      reference:
+        - title: "Healthcare Improvement Scotland, independent healthcare services fees information 2026/27"
+          href: https://www.healthcareimprovementscotland.scot/wp-content/uploads/2026/01/IHC-fees-booklet-2026-27.pdf
+        - title: "Healthcare Improvement Scotland, independent healthcare regulation fees"
+          href: https://www.healthcareimprovementscotland.scot/inspections-reviews-and-regulation/regulation-of-independent-healthcare/information-for-independent-healthcare-service-providers/independent-healthcare-regulation-fees/
+  amount:
+    description: "Annual continuation fee, clinic with surgical procedures, weight loss with controlled drugs or dental services."
+    values:
+      2026-04-01:
+        value: 3928
+        metadata:
+          reference:
+            - title: "Healthcare Improvement Scotland, independent healthcare services fees information 2026/27"
+              href: https://www.healthcareimprovementscotland.scot/wp-content/uploads/2026/01/IHC-fees-booklet-2026-27.pdf
+            - title: "Healthcare Improvement Scotland, independent healthcare regulation fees"
+              href: https://www.healthcareimprovementscotland.scot/inspections-reviews-and-regulation/regulation-of-independent-healthcare/information-for-independent-healthcare-service-providers/independent-healthcare-regulation-fees/
+    metadata:
+      unit: currency-GBP
+      label: "Annual continuation fee, clinic with surgical procedures, weight loss with controlled drugs or dental services"
+      reference:
+        - title: "Healthcare Improvement Scotland, independent healthcare services fees information 2026/27"
+          href: https://www.healthcareimprovementscotland.scot/wp-content/uploads/2026/01/IHC-fees-booklet-2026-27.pdf
+        - title: "Healthcare Improvement Scotland, independent healthcare regulation fees"
+          href: https://www.healthcareimprovementscotland.scot/inspections-reviews-and-regulation/regulation-of-independent-healthcare/information-for-independent-healthcare-service-providers/independent-healthcare-regulation-fees/
+clinic_non_surgical_staffed_or_agency:
+  description: "Annual continuation fee, staffed non-surgical clinic or medical agency: £1,907. HIS fees for 2026/27, from 1 April 2026. They carry forward until HIS publishes a new booklet (carried forward, not a forecast)."
+  metadata:
+    label: "Annual continuation fee, staffed non-surgical clinic or medical agency"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Improvement Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registered non-surgical clinics with staff, and independent medical agencies"
+          unit: service
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Annual continuation fee, staffed non-surgical clinic or medical agency in force"
+      reference:
+        - title: "Healthcare Improvement Scotland, independent healthcare services fees information 2026/27"
+          href: https://www.healthcareimprovementscotland.scot/wp-content/uploads/2026/01/IHC-fees-booklet-2026-27.pdf
+        - title: "Healthcare Improvement Scotland, independent healthcare regulation fees"
+          href: https://www.healthcareimprovementscotland.scot/inspections-reviews-and-regulation/regulation-of-independent-healthcare/information-for-independent-healthcare-service-providers/independent-healthcare-regulation-fees/
+  amount:
+    description: "Annual continuation fee, staffed non-surgical clinic or medical agency."
+    values:
+      2026-04-01:
+        value: 1907
+        metadata:
+          reference:
+            - title: "Healthcare Improvement Scotland, independent healthcare services fees information 2026/27"
+              href: https://www.healthcareimprovementscotland.scot/wp-content/uploads/2026/01/IHC-fees-booklet-2026-27.pdf
+            - title: "Healthcare Improvement Scotland, independent healthcare regulation fees"
+              href: https://www.healthcareimprovementscotland.scot/inspections-reviews-and-regulation/regulation-of-independent-healthcare/information-for-independent-healthcare-service-providers/independent-healthcare-regulation-fees/
+    metadata:
+      unit: currency-GBP
+      label: "Annual continuation fee, staffed non-surgical clinic or medical agency"
+      reference:
+        - title: "Healthcare Improvement Scotland, independent healthcare services fees information 2026/27"
+          href: https://www.healthcareimprovementscotland.scot/wp-content/uploads/2026/01/IHC-fees-booklet-2026-27.pdf
+        - title: "Healthcare Improvement Scotland, independent healthcare regulation fees"
+          href: https://www.healthcareimprovementscotland.scot/inspections-reviews-and-regulation/regulation-of-independent-healthcare/information-for-independent-healthcare-service-providers/independent-healthcare-regulation-fees/
+clinic_non_surgical_single_handed:
+  description: "Annual continuation fee, single-handed non-surgical clinic: £1,372. HIS fees for 2026/27, from 1 April 2026. They carry forward until HIS publishes a new booklet (carried forward, not a forecast)."
+  metadata:
+    label: "Annual continuation fee, single-handed non-surgical clinic"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Improvement Scotland"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Registered non-surgical clinics run by a single-handed practitioner"
+          unit: service
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Annual continuation fee, single-handed non-surgical clinic in force"
+      reference:
+        - title: "Healthcare Improvement Scotland, independent healthcare services fees information 2026/27"
+          href: https://www.healthcareimprovementscotland.scot/wp-content/uploads/2026/01/IHC-fees-booklet-2026-27.pdf
+        - title: "Healthcare Improvement Scotland, independent healthcare regulation fees"
+          href: https://www.healthcareimprovementscotland.scot/inspections-reviews-and-regulation/regulation-of-independent-healthcare/information-for-independent-healthcare-service-providers/independent-healthcare-regulation-fees/
+  amount:
+    description: "Annual continuation fee, single-handed non-surgical clinic."
+    values:
+      2026-04-01:
+        value: 1372
+        metadata:
+          reference:
+            - title: "Healthcare Improvement Scotland, independent healthcare services fees information 2026/27"
+              href: https://www.healthcareimprovementscotland.scot/wp-content/uploads/2026/01/IHC-fees-booklet-2026-27.pdf
+            - title: "Healthcare Improvement Scotland, independent healthcare regulation fees"
+              href: https://www.healthcareimprovementscotland.scot/inspections-reviews-and-regulation/regulation-of-independent-healthcare/information-for-independent-healthcare-service-providers/independent-healthcare-regulation-fees/
+    metadata:
+      unit: currency-GBP
+      label: "Annual continuation fee, single-handed non-surgical clinic"
+      reference:
+        - title: "Healthcare Improvement Scotland, independent healthcare services fees information 2026/27"
+          href: https://www.healthcareimprovementscotland.scot/wp-content/uploads/2026/01/IHC-fees-booklet-2026-27.pdf
+        - title: "Healthcare Improvement Scotland, independent healthcare regulation fees"
+          href: https://www.healthcareimprovementscotland.scot/inspections-reviews-and-regulation/regulation-of-independent-healthcare/information-for-independent-healthcare-service-providers/independent-healthcare-regulation-fees/

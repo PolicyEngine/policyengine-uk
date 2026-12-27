@@ -1,0 +1,81 @@
+description: "Landlord registration fees in Northern Ireland."
+metadata:
+  label: "Landlord Registration Scheme (Northern Ireland)"
+landlord_registration_online:
+  description: "Landlord registration, online (Northern Ireland): £70. nidirect gives no date for the amount, so it is dated from 1 April 2026, the first value year read; no change is announced, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Landlord registration, online (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Landlord Registration Scheme (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Landlord registrations made online (one for all properties, valid 3 years)"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Landlord registration, online (Northern Ireland) in force"
+      reference:
+        - title: "nidirect, landlord registration scheme"
+          href: https://www.nidirect.gov.uk/articles/landlord-registration-scheme
+  amount:
+    description: "Landlord registration, online (Northern Ireland)."
+    values:
+      2026-04-01:
+        value: 70
+        metadata:
+          reference:
+            - title: "nidirect, landlord registration scheme"
+              href: https://www.nidirect.gov.uk/articles/landlord-registration-scheme
+    metadata:
+      unit: currency-GBP
+      label: "Landlord registration, online (Northern Ireland)"
+      reference:
+        - title: "nidirect, landlord registration scheme"
+          href: https://www.nidirect.gov.uk/articles/landlord-registration-scheme
+landlord_registration_paper:
+  description: "Landlord registration, paper (Northern Ireland): £80. nidirect gives no date for the amount, so it is dated from 1 April 2026, the first value year read; no change is announced, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Landlord registration, paper (Northern Ireland)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Landlord Registration Scheme (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Landlord registrations made on paper"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Landlord registration, paper (Northern Ireland) in force"
+      reference:
+        - title: "nidirect, landlord registration scheme"
+          href: https://www.nidirect.gov.uk/articles/landlord-registration-scheme
+  amount:
+    description: "Landlord registration, paper (Northern Ireland)."
+    values:
+      2026-04-01:
+        value: 80
+        metadata:
+          reference:
+            - title: "nidirect, landlord registration scheme"
+              href: https://www.nidirect.gov.uk/articles/landlord-registration-scheme
+    metadata:
+      unit: currency-GBP
+      label: "Landlord registration, paper (Northern Ireland)"
+      reference:
+        - title: "nidirect, landlord registration scheme"
+          href: https://www.nidirect.gov.uk/articles/landlord-registration-scheme

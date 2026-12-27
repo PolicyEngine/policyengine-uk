@@ -1,0 +1,133 @@
+# Worked cases for the Department of Health and Social Care rows of the fee table.
+
+- name: Case 1, NHS injury cost recovery charge, ambulance journey, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_of_health_and_social_care__nhs_charges_ambulance: [3]
+  output:
+    # 3 x 272 = 816.
+    firm_fee__department_of_health_and_social_care__nhs_charges_ambulance: [816]
+
+- name: Case 2, NHS injury cost recovery charge, ambulance journey, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_of_health_and_social_care__nhs_charges_ambulance: [3]
+  output:
+    # 3 x 267 = 801.
+    firm_fee__department_of_health_and_social_care__nhs_charges_ambulance: [801]
+
+- name: Case 3, NHS injury cost recovery charge, ambulance journey, nothing before 1 Oct 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_of_health_and_social_care__nhs_charges_ambulance: [3]
+  output:
+    firm_fee__department_of_health_and_social_care__nhs_charges_ambulance: [0]
+
+- name: Case 4, NHS injury cost recovery charge, ambulance journey, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_of_health_and_social_care__nhs_charges_ambulance: [3]
+  output:
+    firm_fee__department_of_health_and_social_care__nhs_charges_ambulance: [0]
+
+- name: Case 5, NHS injury cost recovery charge, treatment without admission, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_of_health_and_social_care__nhs_charges_treatment: [3]
+  output:
+    # 3 x 901 = 2,703.
+    firm_fee__department_of_health_and_social_care__nhs_charges_treatment: [2703]
+
+- name: Case 6, NHS injury cost recovery charge, treatment without admission, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_of_health_and_social_care__nhs_charges_treatment: [3]
+  output:
+    # 3 x 883 = 2,649.
+    firm_fee__department_of_health_and_social_care__nhs_charges_treatment: [2649]
+
+- name: Case 7, NHS injury cost recovery charge, treatment without admission, nothing before 1 Oct 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_of_health_and_social_care__nhs_charges_treatment: [3]
+  output:
+    firm_fee__department_of_health_and_social_care__nhs_charges_treatment: [0]
+
+- name: Case 8, NHS injury cost recovery charge, treatment without admission, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_of_health_and_social_care__nhs_charges_treatment: [3]
+  output:
+    firm_fee__department_of_health_and_social_care__nhs_charges_treatment: [0]
+
+- name: Case 9, NHS injury cost recovery charge, in-patient day, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_of_health_and_social_care__nhs_charges_in_patient: [3]
+  output:
+    # 3 x 1,107 = 3,321.
+    firm_fee__department_of_health_and_social_care__nhs_charges_in_patient: [3321]
+
+- name: Case 10, NHS injury cost recovery charge, in-patient day, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_of_health_and_social_care__nhs_charges_in_patient: [3]
+  output:
+    # 3 x 1,085 = 3,255.
+    firm_fee__department_of_health_and_social_care__nhs_charges_in_patient: [3255]
+
+- name: Case 11, NHS injury cost recovery charge, in-patient day, nothing before 1 Oct 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_of_health_and_social_care__nhs_charges_in_patient: [3]
+  output:
+    firm_fee__department_of_health_and_social_care__nhs_charges_in_patient: [0]
+
+- name: Case 12, NHS injury cost recovery charge, in-patient day, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_of_health_and_social_care__nhs_charges_in_patient: [3]
+  output:
+    firm_fee__department_of_health_and_social_care__nhs_charges_in_patient: [0]
+
+- name: Case 13, the variable rows put firm_vpag_payment, firm_statutory_medicines_scheme_payment into firm_statutory_levies.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_vpag_payment: [1000]
+    firm_statutory_medicines_scheme_payment: [2000]
+  output:
+    firm_statutory_levies: [3000]
+
+- name: Case 14, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_vpag_payment: [1000]
+    firm_statutory_medicines_scheme_payment: [2000]
+  output:
+    firm_fee_body__department_of_health_and_social_care: [3000]

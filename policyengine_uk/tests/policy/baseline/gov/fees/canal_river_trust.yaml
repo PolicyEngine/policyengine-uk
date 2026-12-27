@@ -1,0 +1,102 @@
+# Worked cases for the Canal & River Trust rows of the fee table.
+
+- name: Case 1, Canal & River Trust operating proposal assessment, trading, letting, hire or passenger business, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__canal_river_trust__operating_proposal_higher: [3]
+  output:
+    # 3 x 105 = 315.
+    firm_fee__canal_river_trust__operating_proposal_higher: [315]
+
+- name: Case 2, Canal & River Trust operating proposal assessment, trading, letting, hire or passenger business, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__canal_river_trust__operating_proposal_higher: [3]
+  output:
+    firm_fee__canal_river_trust__operating_proposal_higher: [0]
+
+- name: Case 3, Canal & River Trust operating proposal assessment, trading, letting, hire or passenger business, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__canal_river_trust__operating_proposal_higher: [3]
+  output:
+    firm_fee__canal_river_trust__operating_proposal_higher: [0]
+
+- name: Case 4, Canal & River Trust operating proposal assessment, roving trader, trade plate, work boat, rowing or cadets, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__canal_river_trust__operating_proposal_lower: [3]
+  output:
+    # 3 x 60 = 180.
+    firm_fee__canal_river_trust__operating_proposal_lower: [180]
+
+- name: Case 5, Canal & River Trust operating proposal assessment, roving trader, trade plate, work boat, rowing or cadets, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__canal_river_trust__operating_proposal_lower: [3]
+  output:
+    firm_fee__canal_river_trust__operating_proposal_lower: [0]
+
+- name: Case 6, Canal & River Trust operating proposal assessment, roving trader, trade plate, work boat, rowing or cadets, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__canal_river_trust__operating_proposal_lower: [3]
+  output:
+    firm_fee__canal_river_trust__operating_proposal_lower: [0]
+
+- name: Case 7, Canal & River Trust works proposal, Part 1, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__canal_river_trust__works_proposal: [3]
+  output:
+    # 3 x 480 = 1,440.
+    firm_fee__canal_river_trust__works_proposal: [1440]
+
+- name: Case 8, Canal & River Trust works proposal, Part 1, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__canal_river_trust__works_proposal: [3]
+  output:
+    firm_fee__canal_river_trust__works_proposal: [0]
+
+- name: Case 9, Canal & River Trust works proposal, Part 1, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__canal_river_trust__works_proposal: [3]
+  output:
+    firm_fee__canal_river_trust__works_proposal: [0]
+
+- name: Case 10, the variable row puts firm_canal_river_trust_business_licence_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_canal_river_trust_business_licence_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 11, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_canal_river_trust_business_licence_paid: [1000]
+  output:
+    firm_fee_body__canal_river_trust: [1000]

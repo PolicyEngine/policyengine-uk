@@ -1,0 +1,445 @@
+# Worked cases for the North Sea Transition Authority rows of the fee table.
+
+- name: Case 1, NSTA levy, producing licence, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__levy_producing: [3]
+  output:
+    # 3 x 195,163 = 585,489.
+    firm_fee__north_sea_transition_authority__levy_producing: [585_489]
+
+- name: Case 2, NSTA levy, producing licence, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__levy_producing: [3]
+  output:
+    firm_fee__north_sea_transition_authority__levy_producing: [0]
+
+- name: Case 3, NSTA levy, other non-producing, Innovate Phase C or exploration licence, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__levy_non_producing: [3]
+  output:
+    # 3 x 36,209 = 108,627.
+    firm_fee__north_sea_transition_authority__levy_non_producing: [108_627]
+
+- name: Case 4, NSTA levy, other non-producing, Innovate Phase C or exploration licence, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__levy_non_producing: [3]
+  output:
+    firm_fee__north_sea_transition_authority__levy_non_producing: [0]
+
+- name: Case 5, NSTA levy, micro-business Innovate Phase B licence (80% discount), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__levy_micro_phase_b: [3]
+  output:
+    # 3 x 7,242 = 21,726.
+    firm_fee__north_sea_transition_authority__levy_micro_phase_b: [21_726]
+
+- name: Case 6, NSTA levy, micro-business Innovate Phase B licence (80% discount), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__levy_micro_phase_b: [3]
+  output:
+    firm_fee__north_sea_transition_authority__levy_micro_phase_b: [0]
+
+- name: Case 7, NSTA levy, micro-business Promote or Innovate Phase A licence (90% discount), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__levy_micro_promote_phase_a: [3]
+  output:
+    # 3 x 3,621 = 10,863.
+    firm_fee__north_sea_transition_authority__levy_micro_promote_phase_a: [10_863]
+
+- name: Case 8, NSTA levy, micro-business Promote or Innovate Phase A licence (90% discount), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__levy_micro_promote_phase_a: [3]
+  output:
+    firm_fee__north_sea_transition_authority__levy_micro_promote_phase_a: [0]
+
+- name: Case 9, NSTA pipeline works authorisation fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__pipeline_works_authorisation: [3]
+  output:
+    # 3 x 4,010 = 12,030.
+    firm_fee__north_sea_transition_authority__pipeline_works_authorisation: [12_030]
+
+- name: Case 10, NSTA pipeline works authorisation fee, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__pipeline_works_authorisation: [3]
+  output:
+    firm_fee__north_sea_transition_authority__pipeline_works_authorisation: [0]
+
+- name: Case 11, NSTA category 1 pipeline works authorisation variation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__pwa_variation_category_1: [3]
+  output:
+    # 3 x 4,010 = 12,030.
+    firm_fee__north_sea_transition_authority__pwa_variation_category_1: [12_030]
+
+- name: Case 12, NSTA category 1 pipeline works authorisation variation, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__pwa_variation_category_1: [3]
+  output:
+    firm_fee__north_sea_transition_authority__pwa_variation_category_1: [0]
+
+- name: Case 13, NSTA category 2 pipeline works authorisation variation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__pwa_variation_category_2: [3]
+  output:
+    # 3 x 2,430 = 7,290.
+    firm_fee__north_sea_transition_authority__pwa_variation_category_2: [7290]
+
+- name: Case 14, NSTA category 2 pipeline works authorisation variation, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__pwa_variation_category_2: [3]
+  output:
+    firm_fee__north_sea_transition_authority__pwa_variation_category_2: [0]
+
+- name: Case 15, NSTA consent to get petroleum, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__consent_to_get_petroleum: [3]
+  output:
+    # 3 x 1,440 = 4,320.
+    firm_fee__north_sea_transition_authority__consent_to_get_petroleum: [4320]
+
+- name: Case 16, NSTA consent to get petroleum, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__consent_to_get_petroleum: [3]
+  output:
+    firm_fee__north_sea_transition_authority__consent_to_get_petroleum: [0]
+
+- name: Case 17, NSTA consent to flare or vent from a well, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__flare_vent_well: [3]
+  output:
+    # 3 x 1,080 = 3,240.
+    firm_fee__north_sea_transition_authority__flare_vent_well: [3240]
+
+- name: Case 18, NSTA consent to flare or vent from a well, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__flare_vent_well: [3]
+  output:
+    firm_fee__north_sea_transition_authority__flare_vent_well: [0]
+
+- name: Case 19, NSTA consent to flare or vent at a processing facility, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__flare_vent_facility: [3]
+  output:
+    # 3 x 360 = 1,080.
+    firm_fee__north_sea_transition_authority__flare_vent_facility: [1080]
+
+- name: Case 20, NSTA consent to flare or vent at a processing facility, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__flare_vent_facility: [3]
+  output:
+    firm_fee__north_sea_transition_authority__flare_vent_facility: [0]
+
+- name: Case 21, NSTA consent to drill a primary well, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__drill_primary_well: [3]
+  output:
+    # 3 x 1,210 = 3,630.
+    firm_fee__north_sea_transition_authority__drill_primary_well: [3630]
+
+- name: Case 22, NSTA consent to drill a primary well, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__drill_primary_well: [3]
+  output:
+    firm_fee__north_sea_transition_authority__drill_primary_well: [0]
+
+- name: Case 23, NSTA consent to drill a sidetrack, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__drill_sidetrack: [3]
+  output:
+    # 3 x 1,010 = 3,030.
+    firm_fee__north_sea_transition_authority__drill_sidetrack: [3030]
+
+- name: Case 24, NSTA consent to drill a sidetrack, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__drill_sidetrack: [3]
+  output:
+    firm_fee__north_sea_transition_authority__drill_sidetrack: [0]
+
+- name: Case 25, NSTA well suspension or abandonment consent, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__well_suspension_abandonment: [3]
+  output:
+    # 3 x 1,050 = 3,150.
+    firm_fee__north_sea_transition_authority__well_suspension_abandonment: [3150]
+
+- name: Case 26, NSTA well suspension or abandonment consent, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__well_suspension_abandonment: [3]
+  output:
+    firm_fee__north_sea_transition_authority__well_suspension_abandonment: [0]
+
+- name: Case 27, NSTA change of licensee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__change_of_licensee: [3]
+  output:
+    # 3 x 1,580 = 4,740.
+    firm_fee__north_sea_transition_authority__change_of_licensee: [4740]
+
+- name: Case 28, NSTA change of licensee, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__change_of_licensee: [3]
+  output:
+    firm_fee__north_sea_transition_authority__change_of_licensee: [0]
+
+- name: Case 29, NSTA operator appointment, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__operator_appointment: [3]
+  output:
+    # 3 x 1,360 = 4,080.
+    firm_fee__north_sea_transition_authority__operator_appointment: [4080]
+
+- name: Case 30, NSTA operator appointment, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__operator_appointment: [3]
+  output:
+    firm_fee__north_sea_transition_authority__operator_appointment: [0]
+
+- name: Case 31, NSTA licence term or work programme amendment, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__licence_amendment: [3]
+  output:
+    # 3 x 5,840 = 17,520.
+    firm_fee__north_sea_transition_authority__licence_amendment: [17_520]
+
+- name: Case 32, NSTA licence term or work programme amendment, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__licence_amendment: [3]
+  output:
+    firm_fee__north_sea_transition_authority__licence_amendment: [0]
+
+- name: Case 33, NSTA CO2 store work programme amendment, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__co2_store_work_programme_amendment: [3]
+  output:
+    # 3 x 3,280 = 9,840.
+    firm_fee__north_sea_transition_authority__co2_store_work_programme_amendment: [9840]
+
+- name: Case 34, NSTA CO2 store work programme amendment, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__co2_store_work_programme_amendment: [3]
+  output:
+    firm_fee__north_sea_transition_authority__co2_store_work_programme_amendment: [0]
+
+- name: Case 35, NSTA retention or development area application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__retention_development_area: [3]
+  output:
+    # 3 x 1,960 = 5,880.
+    firm_fee__north_sea_transition_authority__retention_development_area: [5880]
+
+- name: Case 36, NSTA retention or development area application, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__retention_development_area: [3]
+  output:
+    firm_fee__north_sea_transition_authority__retention_development_area: [0]
+
+- name: Case 37, NSTA oil field determination, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__oil_field_determination: [3]
+  output:
+    # 3 x 5,670 = 17,010.
+    firm_fee__north_sea_transition_authority__oil_field_determination: [17_010]
+
+- name: Case 38, NSTA oil field determination, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__oil_field_determination: [3]
+  output:
+    firm_fee__north_sea_transition_authority__oil_field_determination: [0]
+
+- name: Case 39, NSTA metering examination, seaward, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__metering_examination_seaward: [3]
+  output:
+    # 3 x 3,330 = 9,990.
+    firm_fee__north_sea_transition_authority__metering_examination_seaward: [9990]
+
+- name: Case 40, NSTA metering examination, seaward, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__metering_examination_seaward: [3]
+  output:
+    firm_fee__north_sea_transition_authority__metering_examination_seaward: [0]
+
+- name: Case 41, NSTA metering examination, onshore (PEDL), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__metering_examination_pedl: [3]
+  output:
+    # 3 x 4,020 = 12,060.
+    firm_fee__north_sea_transition_authority__metering_examination_pedl: [12_060]
+
+- name: Case 42, NSTA metering examination, onshore (PEDL), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__metering_examination_pedl: [3]
+  output:
+    firm_fee__north_sea_transition_authority__metering_examination_pedl: [0]
+
+- name: Case 43, NSTA seaward exploration or methane drainage licence application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__exploration_or_methane_licence: [3]
+  output:
+    # 3 x 3,630 = 10,890.
+    firm_fee__north_sea_transition_authority__exploration_or_methane_licence: [10_890]
+
+- name: Case 44, NSTA seaward exploration or methane drainage licence application, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__exploration_or_methane_licence: [3]
+  output:
+    firm_fee__north_sea_transition_authority__exploration_or_methane_licence: [0]
+
+- name: Case 45, NSTA gas storage licence application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__gas_storage_licence: [3]
+  output:
+    # 3 x 10,890 = 32,670.
+    firm_fee__north_sea_transition_authority__gas_storage_licence: [32_670]
+
+- name: Case 46, NSTA gas storage licence application, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__gas_storage_licence: [3]
+  output:
+    firm_fee__north_sea_transition_authority__gas_storage_licence: [0]
+
+- name: Case 47, NSTA CO2 appraisal and storage licence application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__co2_storage_licence: [3]
+  output:
+    # 3 x 21,770 = 65,310.
+    firm_fee__north_sea_transition_authority__co2_storage_licence: [65_310]
+
+- name: Case 48, NSTA CO2 appraisal and storage licence application, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__co2_storage_licence: [3]
+  output:
+    firm_fee__north_sea_transition_authority__co2_storage_licence: [0]
+
+- name: Case 49, NSTA fee per officer-day for complex applications, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__officer_day: [3]
+  output:
+    # 3 x 710 = 2,130.
+    firm_fee__north_sea_transition_authority__officer_day: [2130]
+
+- name: Case 50, NSTA fee per officer-day for complex applications, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__north_sea_transition_authority__officer_day: [3]
+  output:
+    firm_fee__north_sea_transition_authority__officer_day: [0]
+
+- name: Case 51, the variable rows put firm_nsta_fees_other_paid, firm_petroleum_licence_rentals_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_nsta_fees_other_paid: [1000]
+    firm_petroleum_licence_rentals_paid: [2000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [3000]
+
+- name: Case 52, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_nsta_fees_other_paid: [1000]
+    firm_petroleum_licence_rentals_paid: [2000]
+  output:
+    firm_fee_body__north_sea_transition_authority: [3000]

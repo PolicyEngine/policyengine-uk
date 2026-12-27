@@ -1,0 +1,337 @@
+# Worked cases for the Department for Environment, Food and Rural Affairs rows of the fee table.
+
+- name: Case 1, Statutory biodiversity credit, tier A1, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__defra__biodiversity_credit_a1: [3]
+  output:
+    # 3 x 42,000 = 126,000.
+    firm_fee__defra__biodiversity_credit_a1: [126_000]
+
+- name: Case 2, Statutory biodiversity credit, tier A1, nothing before 12 Feb 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__defra__biodiversity_credit_a1: [3]
+  output:
+    firm_fee__defra__biodiversity_credit_a1: [0]
+
+- name: Case 3, Statutory biodiversity credit, tier A1, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__defra__biodiversity_credit_a1: [3]
+  output:
+    firm_fee__defra__biodiversity_credit_a1: [0]
+
+- name: Case 4, Statutory biodiversity credit, tier A2, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__defra__biodiversity_credit_a2: [3]
+  output:
+    # 3 x 48,000 = 144,000.
+    firm_fee__defra__biodiversity_credit_a2: [144_000]
+
+- name: Case 5, Statutory biodiversity credit, tier A2, nothing before 12 Feb 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__defra__biodiversity_credit_a2: [3]
+  output:
+    firm_fee__defra__biodiversity_credit_a2: [0]
+
+- name: Case 6, Statutory biodiversity credit, tier A2, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__defra__biodiversity_credit_a2: [3]
+  output:
+    firm_fee__defra__biodiversity_credit_a2: [0]
+
+- name: Case 7, Statutory biodiversity credit, tier A3, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__defra__biodiversity_credit_a3: [3]
+  output:
+    # 3 x 66,000 = 198,000.
+    firm_fee__defra__biodiversity_credit_a3: [198_000]
+
+- name: Case 8, Statutory biodiversity credit, tier A3, nothing before 12 Feb 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__defra__biodiversity_credit_a3: [3]
+  output:
+    firm_fee__defra__biodiversity_credit_a3: [0]
+
+- name: Case 9, Statutory biodiversity credit, tier A3, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__defra__biodiversity_credit_a3: [3]
+  output:
+    firm_fee__defra__biodiversity_credit_a3: [0]
+
+- name: Case 10, Statutory biodiversity credit, tier A4, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__defra__biodiversity_credit_a4: [3]
+  output:
+    # 3 x 125,000 = 375,000.
+    firm_fee__defra__biodiversity_credit_a4: [375_000]
+
+- name: Case 11, Statutory biodiversity credit, tier A4, nothing before 12 Feb 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__defra__biodiversity_credit_a4: [3]
+  output:
+    firm_fee__defra__biodiversity_credit_a4: [0]
+
+- name: Case 12, Statutory biodiversity credit, tier A4, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__defra__biodiversity_credit_a4: [3]
+  output:
+    firm_fee__defra__biodiversity_credit_a4: [0]
+
+- name: Case 13, Statutory biodiversity credit, tier A5, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__defra__biodiversity_credit_a5: [3]
+  output:
+    # 3 x 650,000 = 1,950,000.
+    firm_fee__defra__biodiversity_credit_a5: [1_950_000]
+
+- name: Case 14, Statutory biodiversity credit, tier A5, nothing before 12 Feb 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__defra__biodiversity_credit_a5: [3]
+  output:
+    firm_fee__defra__biodiversity_credit_a5: [0]
+
+- name: Case 15, Statutory biodiversity credit, tier A5, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__defra__biodiversity_credit_a5: [3]
+  output:
+    firm_fee__defra__biodiversity_credit_a5: [0]
+
+- name: Case 16, Statutory biodiversity credit, hedgerow, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__defra__biodiversity_credit_hedgerow: [3]
+  output:
+    # 3 x 44,000 = 132,000.
+    firm_fee__defra__biodiversity_credit_hedgerow: [132_000]
+
+- name: Case 17, Statutory biodiversity credit, hedgerow, nothing before 12 Feb 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__defra__biodiversity_credit_hedgerow: [3]
+  output:
+    firm_fee__defra__biodiversity_credit_hedgerow: [0]
+
+- name: Case 18, Statutory biodiversity credit, hedgerow, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__defra__biodiversity_credit_hedgerow: [3]
+  output:
+    firm_fee__defra__biodiversity_credit_hedgerow: [0]
+
+- name: Case 19, Statutory biodiversity credit, watercourse, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__defra__biodiversity_credit_watercourse: [3]
+  output:
+    # 3 x 230,000 = 690,000.
+    firm_fee__defra__biodiversity_credit_watercourse: [690_000]
+
+- name: Case 20, Statutory biodiversity credit, watercourse, nothing before 12 Feb 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__defra__biodiversity_credit_watercourse: [3]
+  output:
+    firm_fee__defra__biodiversity_credit_watercourse: [0]
+
+- name: Case 21, Statutory biodiversity credit, watercourse, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__defra__biodiversity_credit_watercourse: [3]
+  output:
+    firm_fee__defra__biodiversity_credit_watercourse: [0]
+
+- name: Case 22, Common user charge, import commodity line (medium or high risk), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__defra__common_user_charge_import: [3]
+  output:
+    # 3 x 29 = 87.
+    firm_fee__defra__common_user_charge_import: [87]
+
+- name: Case 23, Common user charge, import commodity line (medium or high risk), nothing before 30 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__defra__common_user_charge_import: [3]
+  output:
+    firm_fee__defra__common_user_charge_import: [0]
+
+- name: Case 24, Common user charge, import commodity line (medium or high risk), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__defra__common_user_charge_import: [3]
+  output:
+    firm_fee__defra__common_user_charge_import: [0]
+
+- name: Case 25, Common user charge, low risk animal product line, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__defra__common_user_charge_low_risk_animal: [3]
+  output:
+    # 3 x 10 = 30.
+    firm_fee__defra__common_user_charge_low_risk_animal: [30]
+
+- name: Case 26, Common user charge, low risk animal product line, nothing before 30 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__defra__common_user_charge_low_risk_animal: [3]
+  output:
+    firm_fee__defra__common_user_charge_low_risk_animal: [0]
+
+- name: Case 27, Common user charge, low risk animal product line, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__defra__common_user_charge_low_risk_animal: [3]
+  output:
+    firm_fee__defra__common_user_charge_low_risk_animal: [0]
+
+- name: Case 28, Common user charge, transit line (animal products), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__defra__common_user_charge_transit: [3]
+  output:
+    # 3 x 10 = 30.
+    firm_fee__defra__common_user_charge_transit: [30]
+
+- name: Case 29, Common user charge, transit line (animal products), nothing before 30 Apr 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__defra__common_user_charge_transit: [3]
+  output:
+    firm_fee__defra__common_user_charge_transit: [0]
+
+- name: Case 30, Common user charge, transit line (animal products), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__defra__common_user_charge_transit: [3]
+  output:
+    firm_fee__defra__common_user_charge_transit: [0]
+
+- name: Case 31, Digital waste tracking service charge, England and Wales, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__defra__digital_waste_tracking_england_wales: [3]
+  output:
+    # 3 x 26 = 78.
+    firm_fee__defra__digital_waste_tracking_england_wales: [78]
+
+- name: Case 32, Digital waste tracking service charge, England and Wales, nothing before 1 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__defra__digital_waste_tracking_england_wales: [3]
+  output:
+    firm_fee__defra__digital_waste_tracking_england_wales: [0]
+
+- name: Case 33, Digital waste tracking service charge, England and Wales, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__defra__digital_waste_tracking_england_wales: [3]
+  output:
+    firm_fee__defra__digital_waste_tracking_england_wales: [0]
+
+- name: Case 34, Digital waste tracking service charge, Scotland and Northern Ireland, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__defra__digital_waste_tracking_scotland_ni: [3]
+  output:
+    # 3 x 26 = 78.
+    firm_fee__defra__digital_waste_tracking_scotland_ni: [78]
+
+- name: Case 35, Digital waste tracking service charge, Scotland and Northern Ireland, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__defra__digital_waste_tracking_scotland_ni: [3]
+  output:
+    firm_fee__defra__digital_waste_tracking_scotland_ni: [0]
+
+- name: Case 36, Digital waste tracking service charge, Scotland and Northern Ireland, nothing for a firm in Wales.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__defra__digital_waste_tracking_scotland_ni: [3]
+  output:
+    firm_fee__defra__digital_waste_tracking_scotland_ni: [0]

@@ -1,0 +1,45 @@
+# Worked cases for the Local authorities (small society lotteries) rows of the fee table.
+
+# No 'nothing before' case for rows whose year before in force is earlier than 2015
+# (small_lottery_registration (from 2007-09-01), small_lottery_annual_fee (from
+# 2007-09-01)): the model backdates parameters only to 2015, so before such a date the
+# amount has no value and the fee table formula, which reads the amount before checking
+# in_force, raises an error.
+
+- name: Case 1, Small society lottery registration, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__local_authority__small_lottery_registration: [3]
+  output:
+    # 3 x 40 = 120.
+    firm_fee__local_authority__small_lottery_registration: [120]
+
+- name: Case 2, Small society lottery registration, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__local_authority__small_lottery_registration: [3]
+  output:
+    firm_fee__local_authority__small_lottery_registration: [0]
+
+- name: Case 3, Small society lottery annual fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__local_authority__small_lottery_annual_fee: [3]
+  output:
+    # 3 x 20 = 60.
+    firm_fee__local_authority__small_lottery_annual_fee: [60]
+
+- name: Case 4, Small society lottery annual fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__local_authority__small_lottery_annual_fee: [3]
+  output:
+    firm_fee__local_authority__small_lottery_annual_fee: [0]

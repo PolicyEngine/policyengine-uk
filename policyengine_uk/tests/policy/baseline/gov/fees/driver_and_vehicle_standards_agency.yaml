@@ -1,0 +1,1604 @@
+# Worked cases for the Driver and Vehicle Standards Agency rows of the fee table.
+
+# No 'nothing before' case for rows whose year before in force is earlier than 2015
+# (adr_inspection_dvsa (from 2014-10-01), adr_inspection_atf (from 2014-10-01),
+# adr_reinspection_dvsa (from 2014-10-01), adr_reinspection_atf (from 2014-10-01)): the
+# model backdates parameters only to 2015, so before such a date the amount has no value
+# and the fee table formula, which reads the amount before checking in_force, raises an
+# error.
+
+- name: Case 1, Bus or coach annual test, up to 22 passengers, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__bus_test_up_to_22: [3]
+  output:
+    # 3 x 103 = 309.
+    firm_fee__driver_and_vehicle_standards_agency__bus_test_up_to_22: [309]
+
+- name: Case 2, Bus or coach annual test, up to 22 passengers, nothing before 15 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__bus_test_up_to_22: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__bus_test_up_to_22: [0]
+
+- name: Case 3, Bus or coach annual test, up to 22 passengers, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__bus_test_up_to_22: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__bus_test_up_to_22: [0]
+
+- name: Case 4, Bus or coach annual test, 23 or more passengers, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__bus_test_23_plus: [3]
+  output:
+    # 3 x 128 = 384.
+    firm_fee__driver_and_vehicle_standards_agency__bus_test_23_plus: [384]
+
+- name: Case 5, Bus or coach annual test, 23 or more passengers, nothing before 15 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__bus_test_23_plus: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__bus_test_23_plus: [0]
+
+- name: Case 6, Bus or coach annual test, 23 or more passengers, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__bus_test_23_plus: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__bus_test_23_plus: [0]
+
+- name: Case 7, Bus or coach retest within 14 days, up to 22 passengers, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__bus_retest_up_to_22: [3]
+  output:
+    # 3 x 39 = 117.
+    firm_fee__driver_and_vehicle_standards_agency__bus_retest_up_to_22: [117]
+
+- name: Case 8, Bus or coach retest within 14 days, up to 22 passengers, nothing before 15 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__bus_retest_up_to_22: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__bus_retest_up_to_22: [0]
+
+- name: Case 9, Bus or coach retest within 14 days, up to 22 passengers, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__bus_retest_up_to_22: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__bus_retest_up_to_22: [0]
+
+- name: Case 10, Bus or coach retest within 14 days, 23 or more passengers, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__bus_retest_23_plus: [3]
+  output:
+    # 3 x 56 = 168.
+    firm_fee__driver_and_vehicle_standards_agency__bus_retest_23_plus: [168]
+
+- name: Case 11, Bus or coach retest within 14 days, 23 or more passengers, nothing before 15 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__bus_retest_23_plus: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__bus_retest_23_plus: [0]
+
+- name: Case 12, Bus or coach retest within 14 days, 23 or more passengers, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__bus_retest_23_plus: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__bus_retest_23_plus: [0]
+
+- name: Case 13, Bus or coach part-paid retest, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__bus_part_paid_retest: [3]
+  output:
+    # 3 x 12 = 36.
+    firm_fee__driver_and_vehicle_standards_agency__bus_part_paid_retest: [36]
+
+- name: Case 14, Bus or coach part-paid retest, nothing before 15 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__bus_part_paid_retest: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__bus_part_paid_retest: [0]
+
+- name: Case 15, Bus or coach part-paid retest, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__bus_part_paid_retest: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__bus_part_paid_retest: [0]
+
+- name: Case 16, Lorry annual test, 2 axles, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__hgv_test_2_axles: [3]
+  output:
+    # 3 x 91 = 273.
+    firm_fee__driver_and_vehicle_standards_agency__hgv_test_2_axles: [273]
+
+- name: Case 17, Lorry annual test, 2 axles, nothing before 15 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__hgv_test_2_axles: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__hgv_test_2_axles: [0]
+
+- name: Case 18, Lorry annual test, 2 axles, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__hgv_test_2_axles: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__hgv_test_2_axles: [0]
+
+- name: Case 19, Lorry annual test, 3 axles, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__hgv_test_3_axles: [3]
+  output:
+    # 3 x 113 = 339.
+    firm_fee__driver_and_vehicle_standards_agency__hgv_test_3_axles: [339]
+
+- name: Case 20, Lorry annual test, 3 axles, nothing before 15 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__hgv_test_3_axles: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__hgv_test_3_axles: [0]
+
+- name: Case 21, Lorry annual test, 3 axles, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__hgv_test_3_axles: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__hgv_test_3_axles: [0]
+
+- name: Case 22, Lorry annual test, 4 or more axles, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__hgv_test_4_plus_axles: [3]
+  output:
+    # 3 x 137 = 411.
+    firm_fee__driver_and_vehicle_standards_agency__hgv_test_4_plus_axles: [411]
+
+- name: Case 23, Lorry annual test, 4 or more axles, nothing before 15 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__hgv_test_4_plus_axles: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__hgv_test_4_plus_axles: [0]
+
+- name: Case 24, Lorry annual test, 4 or more axles, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__hgv_test_4_plus_axles: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__hgv_test_4_plus_axles: [0]
+
+- name: Case 25, Lorry retest within 14 days, 2 axles, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__hgv_retest_2_axles: [3]
+  output:
+    # 3 x 35 = 105.
+    firm_fee__driver_and_vehicle_standards_agency__hgv_retest_2_axles: [105]
+
+- name: Case 26, Lorry retest within 14 days, 2 axles, nothing before 15 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__hgv_retest_2_axles: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__hgv_retest_2_axles: [0]
+
+- name: Case 27, Lorry retest within 14 days, 2 axles, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__hgv_retest_2_axles: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__hgv_retest_2_axles: [0]
+
+- name: Case 28, Lorry retest within 14 days, 3 axles, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__hgv_retest_3_axles: [3]
+  output:
+    # 3 x 49 = 147.
+    firm_fee__driver_and_vehicle_standards_agency__hgv_retest_3_axles: [147]
+
+- name: Case 29, Lorry retest within 14 days, 3 axles, nothing before 15 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__hgv_retest_3_axles: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__hgv_retest_3_axles: [0]
+
+- name: Case 30, Lorry retest within 14 days, 3 axles, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__hgv_retest_3_axles: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__hgv_retest_3_axles: [0]
+
+- name: Case 31, Lorry retest within 14 days, 4 or more axles, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__hgv_retest_4_plus_axles: [3]
+  output:
+    # 3 x 65 = 195.
+    firm_fee__driver_and_vehicle_standards_agency__hgv_retest_4_plus_axles: [195]
+
+- name: Case 32, Lorry retest within 14 days, 4 or more axles, nothing before 15 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__hgv_retest_4_plus_axles: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__hgv_retest_4_plus_axles: [0]
+
+- name: Case 33, Lorry retest within 14 days, 4 or more axles, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__hgv_retest_4_plus_axles: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__hgv_retest_4_plus_axles: [0]
+
+- name: Case 34, Trailer annual test, 1 axle, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__trailer_test_1_axle: [3]
+  output:
+    # 3 x 41 = 123.
+    firm_fee__driver_and_vehicle_standards_agency__trailer_test_1_axle: [123]
+
+- name: Case 35, Trailer annual test, 1 axle, nothing before 15 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__trailer_test_1_axle: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__trailer_test_1_axle: [0]
+
+- name: Case 36, Trailer annual test, 1 axle, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__trailer_test_1_axle: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__trailer_test_1_axle: [0]
+
+- name: Case 37, Trailer annual test, 2 axles, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__trailer_test_2_axles: [3]
+  output:
+    # 3 x 54 = 162.
+    firm_fee__driver_and_vehicle_standards_agency__trailer_test_2_axles: [162]
+
+- name: Case 38, Trailer annual test, 2 axles, nothing before 15 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__trailer_test_2_axles: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__trailer_test_2_axles: [0]
+
+- name: Case 39, Trailer annual test, 2 axles, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__trailer_test_2_axles: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__trailer_test_2_axles: [0]
+
+- name: Case 40, Trailer annual test, 3 to 5 axles, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__trailer_test_3_to_5_axles: [3]
+  output:
+    # 3 x 64 = 192.
+    firm_fee__driver_and_vehicle_standards_agency__trailer_test_3_to_5_axles: [192]
+
+- name: Case 41, Trailer annual test, 3 to 5 axles, nothing before 15 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__trailer_test_3_to_5_axles: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__trailer_test_3_to_5_axles: [0]
+
+- name: Case 42, Trailer annual test, 3 to 5 axles, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__trailer_test_3_to_5_axles: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__trailer_test_3_to_5_axles: [0]
+
+- name: Case 43, Trailer retest within 14 days, 1 axle, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__trailer_retest_1_axle: [3]
+  output:
+    # 3 x 18 = 54.
+    firm_fee__driver_and_vehicle_standards_agency__trailer_retest_1_axle: [54]
+
+- name: Case 44, Trailer retest within 14 days, 1 axle, nothing before 15 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__trailer_retest_1_axle: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__trailer_retest_1_axle: [0]
+
+- name: Case 45, Trailer retest within 14 days, 1 axle, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__trailer_retest_1_axle: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__trailer_retest_1_axle: [0]
+
+- name: Case 46, Trailer retest within 14 days, 2 axles, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__trailer_retest_2_axles: [3]
+  output:
+    # 3 x 25 = 75.
+    firm_fee__driver_and_vehicle_standards_agency__trailer_retest_2_axles: [75]
+
+- name: Case 47, Trailer retest within 14 days, 2 axles, nothing before 15 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__trailer_retest_2_axles: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__trailer_retest_2_axles: [0]
+
+- name: Case 48, Trailer retest within 14 days, 2 axles, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__trailer_retest_2_axles: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__trailer_retest_2_axles: [0]
+
+- name: Case 49, Trailer retest within 14 days, 3 to 5 axles, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__trailer_retest_3_to_5_axles: [3]
+  output:
+    # 3 x 33 = 99.
+    firm_fee__driver_and_vehicle_standards_agency__trailer_retest_3_to_5_axles: [99]
+
+- name: Case 50, Trailer retest within 14 days, 3 to 5 axles, nothing before 15 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__trailer_retest_3_to_5_axles: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__trailer_retest_3_to_5_axles: [0]
+
+- name: Case 51, Trailer retest within 14 days, 3 to 5 axles, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__trailer_retest_3_to_5_axles: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__trailer_retest_3_to_5_axles: [0]
+
+- name: Case 52, MOT test slot fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__mot_test_slot: [3]
+  output:
+    # 3 x 2.05 = 6.15.
+    firm_fee__driver_and_vehicle_standards_agency__mot_test_slot: [6.15]
+
+- name: Case 53, MOT test slot fee, nothing before 22 Dec 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__mot_test_slot: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__mot_test_slot: [0]
+
+- name: Case 54, MOT test slot fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__mot_test_slot: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__mot_test_slot: [0]
+
+- name: Case 55, Driver CPC training centre approval, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__cpc_centre_approval: [3]
+  output:
+    # 3 x 1,500 = 4,500.
+    firm_fee__driver_and_vehicle_standards_agency__cpc_centre_approval: [4500]
+
+- name: Case 56, Driver CPC training centre approval, nothing before 22 Dec 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__cpc_centre_approval: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__cpc_centre_approval: [0]
+
+- name: Case 57, Driver CPC training centre approval, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__cpc_centre_approval: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__cpc_centre_approval: [0]
+
+- name: Case 58, Driver CPC course approval, per hour of course, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__cpc_course_approval_hours: [3]
+  output:
+    # 3 x 36 = 108.
+    firm_fee__driver_and_vehicle_standards_agency__cpc_course_approval_hours: [108]
+
+- name: Case 59, Driver CPC course approval, per hour of course, nothing before 22 Dec 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__cpc_course_approval_hours: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__cpc_course_approval_hours: [0]
+
+- name: Case 60, Driver CPC course approval, per hour of course, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__cpc_course_approval_hours: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__cpc_course_approval_hours: [0]
+
+- name: Case 61, ADR certificate inspection at a DVSA test station, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__adr_inspection_dvsa: [3]
+  output:
+    # 3 x 116 = 348.
+    firm_fee__driver_and_vehicle_standards_agency__adr_inspection_dvsa: [348]
+
+- name: Case 62, ADR certificate inspection at a DVSA test station, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__adr_inspection_dvsa: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__adr_inspection_dvsa: [0]
+
+- name: Case 63, ADR certificate inspection at an authorised testing facility, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__adr_inspection_atf: [3]
+  output:
+    # 3 x 83 = 249.
+    firm_fee__driver_and_vehicle_standards_agency__adr_inspection_atf: [249]
+
+- name: Case 64, ADR certificate inspection at an authorised testing facility, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__adr_inspection_atf: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__adr_inspection_atf: [0]
+
+- name: Case 65, ADR re-inspection within 14 days at a DVSA test station, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__adr_reinspection_dvsa: [3]
+  output:
+    # 3 x 63 = 189.
+    firm_fee__driver_and_vehicle_standards_agency__adr_reinspection_dvsa: [189]
+
+- name: Case 66, ADR re-inspection within 14 days at a DVSA test station, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__adr_reinspection_dvsa: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__adr_reinspection_dvsa: [0]
+
+- name: Case 67, ADR re-inspection within 14 days at an authorised testing facility, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__adr_reinspection_atf: [3]
+  output:
+    # 3 x 39 = 117.
+    firm_fee__driver_and_vehicle_standards_agency__adr_reinspection_atf: [117]
+
+- name: Case 68, ADR re-inspection within 14 days at an authorised testing facility, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__adr_reinspection_atf: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__adr_reinspection_atf: [0]
+
+- name: Case 69, ADR certificate for a new type-approved articulated tractor, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__adr_artic_tractor_certificate: [3]
+  output:
+    # 3 x 28 = 84.
+    firm_fee__driver_and_vehicle_standards_agency__adr_artic_tractor_certificate: [84]
+
+- name: Case 70, ADR certificate for a new type-approved articulated tractor, nothing before 21 Jan 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__adr_artic_tractor_certificate: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__adr_artic_tractor_certificate: [0]
+
+- name: Case 71, ADR certificate for a new type-approved articulated tractor, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__adr_artic_tractor_certificate: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__adr_artic_tractor_certificate: [0]
+
+- name: Case 72, ECMT annual permit application fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__ecmt_annual_application: [3]
+  output:
+    # 3 x 10 = 30.
+    firm_fee__driver_and_vehicle_standards_agency__ecmt_annual_application: [30]
+
+- name: Case 73, ECMT annual permit application fee, nothing before 11 Jun 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__ecmt_annual_application: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__ecmt_annual_application: [0]
+
+- name: Case 74, ECMT short-term permit application fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__ecmt_short_term_application: [3]
+  output:
+    # 3 x 10 = 30.
+    firm_fee__driver_and_vehicle_standards_agency__ecmt_short_term_application: [30]
+
+- name: Case 75, ECMT short-term permit application fee, nothing before 11 Jun 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__ecmt_short_term_application: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__ecmt_short_term_application: [0]
+
+- name: Case 76, Bilateral multiple-use permit application fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__bilateral_multiple_use_application: [3]
+  output:
+    # 3 x 5 = 15.
+    firm_fee__driver_and_vehicle_standards_agency__bilateral_multiple_use_application: [15]
+
+- name: Case 77, Bilateral multiple-use permit application fee, nothing before 11 Jun 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__bilateral_multiple_use_application: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__bilateral_multiple_use_application: [0]
+
+- name: Case 78, Bilateral single-use permit application fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__bilateral_single_use_application: [3]
+  output:
+    # 3 x 2 = 6.
+    firm_fee__driver_and_vehicle_standards_agency__bilateral_single_use_application: [6]
+
+- name: Case 79, Bilateral single-use permit application fee, nothing before 11 Jun 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__bilateral_single_use_application: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__bilateral_single_use_application: [0]
+
+- name: Case 80, ECMT annual permit grant fee, 9 months or more, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__ecmt_annual_grant_9_months_plus: [3]
+  output:
+    # 3 x 123 = 369.
+    firm_fee__driver_and_vehicle_standards_agency__ecmt_annual_grant_9_months_plus: [369]
+
+- name: Case 81, ECMT annual permit grant fee, 9 months or more, nothing before 11 Jun 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__ecmt_annual_grant_9_months_plus: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__ecmt_annual_grant_9_months_plus: [0]
+
+- name: Case 82, ECMT annual permit grant fee, 6 to 9 months, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__ecmt_annual_grant_6_to_9_months: [3]
+  output:
+    # 3 x 93 = 279.
+    firm_fee__driver_and_vehicle_standards_agency__ecmt_annual_grant_6_to_9_months: [279]
+
+- name: Case 83, ECMT annual permit grant fee, 6 to 9 months, nothing before 11 Jun 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__ecmt_annual_grant_6_to_9_months: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__ecmt_annual_grant_6_to_9_months: [0]
+
+- name: Case 84, ECMT annual permit grant fee, 3 to 6 months, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__ecmt_annual_grant_3_to_6_months: [3]
+  output:
+    # 3 x 62 = 186.
+    firm_fee__driver_and_vehicle_standards_agency__ecmt_annual_grant_3_to_6_months: [186]
+
+- name: Case 85, ECMT annual permit grant fee, 3 to 6 months, nothing before 11 Jun 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__ecmt_annual_grant_3_to_6_months: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__ecmt_annual_grant_3_to_6_months: [0]
+
+- name: Case 86, ECMT annual permit grant fee, 3 months or less, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__ecmt_annual_grant_up_to_3_months: [3]
+  output:
+    # 3 x 31 = 93.
+    firm_fee__driver_and_vehicle_standards_agency__ecmt_annual_grant_up_to_3_months: [93]
+
+- name: Case 87, ECMT annual permit grant fee, 3 months or less, nothing before 11 Jun 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__ecmt_annual_grant_up_to_3_months: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__ecmt_annual_grant_up_to_3_months: [0]
+
+- name: Case 88, ECMT international removal permit grant fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__ecmt_removal_grant: [3]
+  output:
+    # 3 x 18 = 54.
+    firm_fee__driver_and_vehicle_standards_agency__ecmt_removal_grant: [54]
+
+- name: Case 89, ECMT international removal permit grant fee, nothing before 11 Jun 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__ecmt_removal_grant: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__ecmt_removal_grant: [0]
+
+- name: Case 90, ECMT short-term permit grant fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__ecmt_short_term_grant: [3]
+  output:
+    # 3 x 10 = 30.
+    firm_fee__driver_and_vehicle_standards_agency__ecmt_short_term_grant: [30]
+
+- name: Case 91, ECMT short-term permit grant fee, nothing before 11 Jun 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__ecmt_short_term_grant: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__ecmt_short_term_grant: [0]
+
+- name: Case 92, Bilateral multiple-use permit grant fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__bilateral_multiple_use_grant: [3]
+  output:
+    # 3 x 45 = 135.
+    firm_fee__driver_and_vehicle_standards_agency__bilateral_multiple_use_grant: [135]
+
+- name: Case 93, Bilateral multiple-use permit grant fee, nothing before 11 Jun 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__bilateral_multiple_use_grant: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__bilateral_multiple_use_grant: [0]
+
+- name: Case 94, Bilateral single-use permit grant fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__bilateral_single_use_grant: [3]
+  output:
+    # 3 x 6 = 18.
+    firm_fee__driver_and_vehicle_standards_agency__bilateral_single_use_grant: [18]
+
+- name: Case 95, Bilateral single-use permit grant fee, nothing before 11 Jun 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__bilateral_single_use_grant: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__bilateral_single_use_grant: [0]
+
+- name: Case 96, IVA inspection, M1 or N1, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_m1_n1: [3]
+  output:
+    # 3 x 199 = 597.
+    firm_fee__driver_and_vehicle_standards_agency__iva_m1_n1: [597]
+
+- name: Case 97, IVA inspection, M1 or N1, nothing before 30 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_m1_n1: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_m1_n1: [0]
+
+- name: Case 98, IVA inspection, M1 or N1, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_m1_n1: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_m1_n1: [0]
+
+- name: Case 99, IVA inspection, M1 or N1 amateur built, rebuilt or 'C' class, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_m1_n1_acs: [3]
+  output:
+    # 3 x 450 = 1,350.
+    firm_fee__driver_and_vehicle_standards_agency__iva_m1_n1_acs: [1350]
+
+- name: Case 100, IVA inspection, M1 or N1 amateur built, rebuilt or 'C' class, nothing before 30 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_m1_n1_acs: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_m1_n1_acs: [0]
+
+- name: Case 101, IVA inspection, M1 or N1 amateur built, rebuilt or 'C' class, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_m1_n1_acs: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_m1_n1_acs: [0]
+
+- name: Case 102, IVA inspection, M2, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_m2: [3]
+  output:
+    # 3 x 250 = 750.
+    firm_fee__driver_and_vehicle_standards_agency__iva_m2: [750]
+
+- name: Case 103, IVA inspection, M2, nothing before 30 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_m2: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_m2: [0]
+
+- name: Case 104, IVA inspection, M2, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_m2: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_m2: [0]
+
+- name: Case 105, IVA inspection, M3, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_m3: [3]
+  output:
+    # 3 x 360 = 1,080.
+    firm_fee__driver_and_vehicle_standards_agency__iva_m3: [1080]
+
+- name: Case 106, IVA inspection, M3, nothing before 30 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_m3: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_m3: [0]
+
+- name: Case 107, IVA inspection, M3, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_m3: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_m3: [0]
+
+- name: Case 108, IVA inspection, N2 or N3, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_n2_n3: [3]
+  output:
+    # 3 x 230 = 690.
+    firm_fee__driver_and_vehicle_standards_agency__iva_n2_n3: [690]
+
+- name: Case 109, IVA inspection, N2 or N3, nothing before 30 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_n2_n3: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_n2_n3: [0]
+
+- name: Case 110, IVA inspection, N2 or N3, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_n2_n3: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_n2_n3: [0]
+
+- name: Case 111, IVA inspection, O1 or O2 trailer, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_o1_o2: [3]
+  output:
+    # 3 x 70 = 210.
+    firm_fee__driver_and_vehicle_standards_agency__iva_o1_o2: [210]
+
+- name: Case 112, IVA inspection, O1 or O2 trailer, nothing before 30 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_o1_o2: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_o1_o2: [0]
+
+- name: Case 113, IVA inspection, O1 or O2 trailer, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_o1_o2: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_o1_o2: [0]
+
+- name: Case 114, IVA inspection, O3 or O4 trailer, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_o3_o4: [3]
+  output:
+    # 3 x 145 = 435.
+    firm_fee__driver_and_vehicle_standards_agency__iva_o3_o4: [435]
+
+- name: Case 115, IVA inspection, O3 or O4 trailer, nothing before 30 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_o3_o4: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_o3_o4: [0]
+
+- name: Case 116, IVA inspection, O3 or O4 trailer, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_o3_o4: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_o3_o4: [0]
+
+- name: Case 117, IVA inspection, application under reg 18(3) of the Approval Regulations, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_reg_18_3: [3]
+  output:
+    # 3 x 100 = 300.
+    firm_fee__driver_and_vehicle_standards_agency__iva_reg_18_3: [300]
+
+- name: Case 118, IVA inspection, application under reg 18(3) of the Approval Regulations, nothing before 30 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_reg_18_3: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_reg_18_3: [0]
+
+- name: Case 119, IVA inspection, application under reg 18(3) of the Approval Regulations, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_reg_18_3: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_reg_18_3: [0]
+
+- name: Case 120, IVA re-inspection, M1 or N1, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_reinspection_m1_n1: [3]
+  output:
+    # 3 x 40 = 120.
+    firm_fee__driver_and_vehicle_standards_agency__iva_reinspection_m1_n1: [120]
+
+- name: Case 121, IVA re-inspection, M1 or N1, nothing before 30 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_reinspection_m1_n1: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_reinspection_m1_n1: [0]
+
+- name: Case 122, IVA re-inspection, M1 or N1, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_reinspection_m1_n1: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_reinspection_m1_n1: [0]
+
+- name: Case 123, IVA re-inspection, M1 or N1 amateur built, rebuilt or 'C' class, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_reinspection_m1_n1_acs: [3]
+  output:
+    # 3 x 90 = 270.
+    firm_fee__driver_and_vehicle_standards_agency__iva_reinspection_m1_n1_acs: [270]
+
+- name: Case 124, IVA re-inspection, M1 or N1 amateur built, rebuilt or 'C' class, nothing before 30 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_reinspection_m1_n1_acs: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_reinspection_m1_n1_acs: [0]
+
+- name: Case 125, IVA re-inspection, M1 or N1 amateur built, rebuilt or 'C' class, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_reinspection_m1_n1_acs: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_reinspection_m1_n1_acs: [0]
+
+- name: Case 126, IVA re-inspection, M2, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_reinspection_m2: [3]
+  output:
+    # 3 x 50 = 150.
+    firm_fee__driver_and_vehicle_standards_agency__iva_reinspection_m2: [150]
+
+- name: Case 127, IVA re-inspection, M2, nothing before 30 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_reinspection_m2: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_reinspection_m2: [0]
+
+- name: Case 128, IVA re-inspection, M2, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_reinspection_m2: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_reinspection_m2: [0]
+
+- name: Case 129, IVA re-inspection, M3, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_reinspection_m3: [3]
+  output:
+    # 3 x 72 = 216.
+    firm_fee__driver_and_vehicle_standards_agency__iva_reinspection_m3: [216]
+
+- name: Case 130, IVA re-inspection, M3, nothing before 30 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_reinspection_m3: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_reinspection_m3: [0]
+
+- name: Case 131, IVA re-inspection, M3, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_reinspection_m3: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_reinspection_m3: [0]
+
+- name: Case 132, IVA re-inspection, N2 or N3, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_reinspection_n2_n3: [3]
+  output:
+    # 3 x 46 = 138.
+    firm_fee__driver_and_vehicle_standards_agency__iva_reinspection_n2_n3: [138]
+
+- name: Case 133, IVA re-inspection, N2 or N3, nothing before 30 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_reinspection_n2_n3: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_reinspection_n2_n3: [0]
+
+- name: Case 134, IVA re-inspection, N2 or N3, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_reinspection_n2_n3: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_reinspection_n2_n3: [0]
+
+- name: Case 135, IVA re-inspection, O1 or O2 trailer, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_reinspection_o1_o2: [3]
+  output:
+    # 3 x 14 = 42.
+    firm_fee__driver_and_vehicle_standards_agency__iva_reinspection_o1_o2: [42]
+
+- name: Case 136, IVA re-inspection, O1 or O2 trailer, nothing before 30 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_reinspection_o1_o2: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_reinspection_o1_o2: [0]
+
+- name: Case 137, IVA re-inspection, O1 or O2 trailer, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_reinspection_o1_o2: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_reinspection_o1_o2: [0]
+
+- name: Case 138, IVA re-inspection, O3 or O4 trailer, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_reinspection_o3_o4: [3]
+  output:
+    # 3 x 29 = 87.
+    firm_fee__driver_and_vehicle_standards_agency__iva_reinspection_o3_o4: [87]
+
+- name: Case 139, IVA re-inspection, O3 or O4 trailer, nothing before 30 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_reinspection_o3_o4: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_reinspection_o3_o4: [0]
+
+- name: Case 140, IVA re-inspection, O3 or O4 trailer, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_reinspection_o3_o4: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_reinspection_o3_o4: [0]
+
+- name: Case 141, IVA re-inspection, reg 18(3) application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_reinspection_reg_18_3: [3]
+  output:
+    # 3 x 25 = 75.
+    firm_fee__driver_and_vehicle_standards_agency__iva_reinspection_reg_18_3: [75]
+
+- name: Case 142, IVA re-inspection, reg 18(3) application, nothing before 30 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_reinspection_reg_18_3: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_reinspection_reg_18_3: [0]
+
+- name: Case 143, IVA re-inspection, reg 18(3) application, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_reinspection_reg_18_3: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_reinspection_reg_18_3: [0]
+
+- name: Case 144, IVA out of hours supplement, inspection, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_out_of_hours_inspection: [3]
+  output:
+    # 3 x 95 = 285.
+    firm_fee__driver_and_vehicle_standards_agency__iva_out_of_hours_inspection: [285]
+
+- name: Case 145, IVA out of hours supplement, inspection, nothing before 30 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_out_of_hours_inspection: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_out_of_hours_inspection: [0]
+
+- name: Case 146, IVA out of hours supplement, inspection, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_out_of_hours_inspection: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_out_of_hours_inspection: [0]
+
+- name: Case 147, IVA out of hours supplement, re-inspection, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_out_of_hours_reinspection: [3]
+  output:
+    # 3 x 19 = 57.
+    firm_fee__driver_and_vehicle_standards_agency__iva_out_of_hours_reinspection: [57]
+
+- name: Case 148, IVA out of hours supplement, re-inspection, nothing before 30 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_out_of_hours_reinspection: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_out_of_hours_reinspection: [0]
+
+- name: Case 149, IVA out of hours supplement, re-inspection, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_out_of_hours_reinspection: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_out_of_hours_reinspection: [0]
+
+- name: Case 150, IVA late cancellation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_late_cancellation: [3]
+  output:
+    # 3 x 100 = 300.
+    firm_fee__driver_and_vehicle_standards_agency__iva_late_cancellation: [300]
+
+- name: Case 151, IVA late cancellation, nothing before 30 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_late_cancellation: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_late_cancellation: [0]
+
+- name: Case 152, IVA late cancellation, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_late_cancellation: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_late_cancellation: [0]
+
+- name: Case 153, IVA replacement certificate, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_replacement_certificate: [3]
+  output:
+    # 3 x 25 = 75.
+    firm_fee__driver_and_vehicle_standards_agency__iva_replacement_certificate: [75]
+
+- name: Case 154, IVA replacement certificate, nothing before 30 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_replacement_certificate: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_replacement_certificate: [0]
+
+- name: Case 155, IVA replacement certificate, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__iva_replacement_certificate: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__iva_replacement_certificate: [0]
+
+- name: Case 156, Motorcycle single vehicle approval, moped, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__msva_moped: [3]
+  output:
+    # 3 x 55 = 165.
+    firm_fee__driver_and_vehicle_standards_agency__msva_moped: [165]
+
+- name: Case 157, Motorcycle single vehicle approval, moped, nothing before 30 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__msva_moped: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__msva_moped: [0]
+
+- name: Case 158, Motorcycle single vehicle approval, moped, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__msva_moped: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__msva_moped: [0]
+
+- name: Case 159, Motorcycle single vehicle approval, 2-wheeler, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__msva_two_wheeler: [3]
+  output:
+    # 3 x 85 = 255.
+    firm_fee__driver_and_vehicle_standards_agency__msva_two_wheeler: [255]
+
+- name: Case 160, Motorcycle single vehicle approval, 2-wheeler, nothing before 30 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__msva_two_wheeler: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__msva_two_wheeler: [0]
+
+- name: Case 161, Motorcycle single vehicle approval, 2-wheeler, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__msva_two_wheeler: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__msva_two_wheeler: [0]
+
+- name: Case 162, Motorcycle single vehicle approval, 3 or 4-wheeler, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__msva_three_four_wheeler: [3]
+  output:
+    # 3 x 104 = 312.
+    firm_fee__driver_and_vehicle_standards_agency__msva_three_four_wheeler: [312]
+
+- name: Case 163, Motorcycle single vehicle approval, 3 or 4-wheeler, nothing before 30 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__msva_three_four_wheeler: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__msva_three_four_wheeler: [0]
+
+- name: Case 164, Motorcycle single vehicle approval, 3 or 4-wheeler, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__msva_three_four_wheeler: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__msva_three_four_wheeler: [0]
+
+- name: Case 165, Motorcycle single vehicle approval, paid re-inspection, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__msva_reinspection: [3]
+  output:
+    # 3 x 17 = 51.
+    firm_fee__driver_and_vehicle_standards_agency__msva_reinspection: [51]
+
+- name: Case 166, Motorcycle single vehicle approval, paid re-inspection, nothing before 30 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__msva_reinspection: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__msva_reinspection: [0]
+
+- name: Case 167, Motorcycle single vehicle approval, paid re-inspection, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__msva_reinspection: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__msva_reinspection: [0]
+
+- name: Case 168, Motorcycle single vehicle approval, duplicate certificate, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__msva_duplicate_certificate: [3]
+  output:
+    # 3 x 12 = 36.
+    firm_fee__driver_and_vehicle_standards_agency__msva_duplicate_certificate: [36]
+
+- name: Case 169, Motorcycle single vehicle approval, duplicate certificate, nothing before 30 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__msva_duplicate_certificate: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__msva_duplicate_certificate: [0]
+
+- name: Case 170, Motorcycle single vehicle approval, duplicate certificate, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__msva_duplicate_certificate: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__msva_duplicate_certificate: [0]
+
+- name: Case 171, Motorcycle single vehicle approval, out of hours supplement, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__msva_out_of_hours: [3]
+  output:
+    # 3 x 24 = 72.
+    firm_fee__driver_and_vehicle_standards_agency__msva_out_of_hours: [72]
+
+- name: Case 172, Motorcycle single vehicle approval, out of hours supplement, nothing before 30 Oct 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__driver_and_vehicle_standards_agency__msva_out_of_hours: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__msva_out_of_hours: [0]
+
+- name: Case 173, Motorcycle single vehicle approval, out of hours supplement, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_standards_agency__msva_out_of_hours: [3]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__msva_out_of_hours: [0]

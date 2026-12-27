@@ -1,0 +1,137 @@
+# Worked cases for the Immigration Advice Authority rows of the fee table.
+
+- name: Case 1, IAA initial registration, level 1, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__immigration_advice_authority__initial_level_1: [3]
+  output:
+    # 3 x 733 = 2,199.
+    firm_fee__immigration_advice_authority__initial_level_1: [2199]
+
+- name: Case 2, IAA initial registration, level 1, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__immigration_advice_authority__initial_level_1: [3]
+  output:
+    firm_fee__immigration_advice_authority__initial_level_1: [0]
+
+- name: Case 3, IAA initial registration, levels 2 and 3, 1 to 4 advisers, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__immigration_advice_authority__initial_level_2_3_1_to_4: [3]
+  output:
+    # 3 x 2,232 = 6,696.
+    firm_fee__immigration_advice_authority__initial_level_2_3_1_to_4: [6696]
+
+- name: Case 4, IAA initial registration, levels 2 and 3, 1 to 4 advisers, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__immigration_advice_authority__initial_level_2_3_1_to_4: [3]
+  output:
+    firm_fee__immigration_advice_authority__initial_level_2_3_1_to_4: [0]
+
+- name: Case 5, IAA initial registration, levels 2 and 3, 5 to 9 advisers, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__immigration_advice_authority__initial_level_2_3_5_to_9: [3]
+  output:
+    # 3 x 2,500 = 7,500.
+    firm_fee__immigration_advice_authority__initial_level_2_3_5_to_9: [7500]
+
+- name: Case 6, IAA initial registration, levels 2 and 3, 5 to 9 advisers, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__immigration_advice_authority__initial_level_2_3_5_to_9: [3]
+  output:
+    firm_fee__immigration_advice_authority__initial_level_2_3_5_to_9: [0]
+
+- name: Case 7, IAA initial registration, levels 2 and 3, 10 or more advisers, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__immigration_advice_authority__initial_level_2_3_10_plus: [3]
+  output:
+    # 3 x 3,023 = 9,069.
+    firm_fee__immigration_advice_authority__initial_level_2_3_10_plus: [9069]
+
+- name: Case 8, IAA initial registration, levels 2 and 3, 10 or more advisers, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__immigration_advice_authority__initial_level_2_3_10_plus: [3]
+  output:
+    firm_fee__immigration_advice_authority__initial_level_2_3_10_plus: [0]
+
+- name: Case 9, IAA continued registration, level 1, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__immigration_advice_authority__continued_level_1: [3]
+  output:
+    # 3 x 733 = 2,199.
+    firm_fee__immigration_advice_authority__continued_level_1: [2199]
+
+- name: Case 10, IAA continued registration, level 1, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__immigration_advice_authority__continued_level_1: [3]
+  output:
+    firm_fee__immigration_advice_authority__continued_level_1: [0]
+
+- name: Case 11, IAA continued registration (or raising levels), levels 2 and 3, 1 to 4 advisers, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__immigration_advice_authority__continued_level_2_3_1_to_4: [3]
+  output:
+    # 3 x 1,646 = 4,938.
+    firm_fee__immigration_advice_authority__continued_level_2_3_1_to_4: [4938]
+
+- name: Case 12, IAA continued registration (or raising levels), levels 2 and 3, 1 to 4 advisers, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__immigration_advice_authority__continued_level_2_3_1_to_4: [3]
+  output:
+    firm_fee__immigration_advice_authority__continued_level_2_3_1_to_4: [0]
+
+- name: Case 13, IAA continued registration (or raising levels), levels 2 and 3, 5 to 9 advisers, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__immigration_advice_authority__continued_level_2_3_5_to_9: [3]
+  output:
+    # 3 x 2,041 = 6,123.
+    firm_fee__immigration_advice_authority__continued_level_2_3_5_to_9: [6123]
+
+- name: Case 14, IAA continued registration (or raising levels), levels 2 and 3, 5 to 9 advisers, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__immigration_advice_authority__continued_level_2_3_5_to_9: [3]
+  output:
+    firm_fee__immigration_advice_authority__continued_level_2_3_5_to_9: [0]
+
+- name: Case 15, IAA continued registration (or raising levels), levels 2 and 3, 10 or more advisers, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__immigration_advice_authority__continued_level_2_3_10_plus: [3]
+  output:
+    # 3 x 2,698 = 8,094.
+    firm_fee__immigration_advice_authority__continued_level_2_3_10_plus: [8094]
+
+- name: Case 16, IAA continued registration (or raising levels), levels 2 and 3, 10 or more advisers, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__immigration_advice_authority__continued_level_2_3_10_plus: [3]
+  output:
+    firm_fee__immigration_advice_authority__continued_level_2_3_10_plus: [0]

@@ -1,0 +1,281 @@
+# Worked cases for the Regulation and Quality Improvement Authority rows of the fee table.
+
+- name: Case 1, RQIA annual fee per approved place (care home, nursing home, children's home, independent hospital), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__annual_per_approved_place: [3]
+  output:
+    # 3 x 46 = 138.
+    firm_fee__regulation_and_quality_improvement_autho__annual_per_approved_place: [138]
+
+- name: Case 2, RQIA annual fee per approved place (care home, nursing home, children's home, independent hospital), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__annual_per_approved_place: [3]
+  output:
+    firm_fee__regulation_and_quality_improvement_autho__annual_per_approved_place: [0]
+
+- name: Case 3, RQIA annual fee per approved place (care home, nursing home, children's home, independent hospital), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__annual_per_approved_place: [3]
+  output:
+    firm_fee__regulation_and_quality_improvement_autho__annual_per_approved_place: [0]
+
+- name: Case 4, RQIA annual fee, small care or nursing home, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__annual_small_home: [3]
+  output:
+    # 3 x 34 = 102.
+    firm_fee__regulation_and_quality_improvement_autho__annual_small_home: [102]
+
+- name: Case 5, RQIA annual fee, small care or nursing home, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__annual_small_home: [3]
+  output:
+    firm_fee__regulation_and_quality_improvement_autho__annual_small_home: [0]
+
+- name: Case 6, RQIA annual fee, small care or nursing home, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__annual_small_home: [3]
+  output:
+    firm_fee__regulation_and_quality_improvement_autho__annual_small_home: [0]
+
+- name: Case 7, RQIA annual fee, nursing agency, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__annual_nursing_agency: [3]
+  output:
+    # 3 x 15 = 45.
+    firm_fee__regulation_and_quality_improvement_autho__annual_nursing_agency: [45]
+
+- name: Case 8, RQIA annual fee, nursing agency, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__annual_nursing_agency: [3]
+  output:
+    firm_fee__regulation_and_quality_improvement_autho__annual_nursing_agency: [0]
+
+- name: Case 9, RQIA annual fee, nursing agency, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__annual_nursing_agency: [3]
+  output:
+    firm_fee__regulation_and_quality_improvement_autho__annual_nursing_agency: [0]
+
+- name: Case 10, RQIA annual fee, independent clinic, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__annual_independent_clinic: [3]
+  output:
+    # 3 x 215 = 645.
+    firm_fee__regulation_and_quality_improvement_autho__annual_independent_clinic: [645]
+
+- name: Case 11, RQIA annual fee, independent clinic, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__annual_independent_clinic: [3]
+  output:
+    firm_fee__regulation_and_quality_improvement_autho__annual_independent_clinic: [0]
+
+- name: Case 12, RQIA annual fee, independent clinic, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__annual_independent_clinic: [3]
+  output:
+    firm_fee__regulation_and_quality_improvement_autho__annual_independent_clinic: [0]
+
+- name: Case 13, RQIA annual fee, independent medical agency, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__annual_independent_medical_agency: [3]
+  output:
+    # 3 x 215 = 645.
+    firm_fee__regulation_and_quality_improvement_autho__annual_independent_medical_agency: [645]
+
+- name: Case 14, RQIA annual fee, independent medical agency, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__annual_independent_medical_agency: [3]
+  output:
+    firm_fee__regulation_and_quality_improvement_autho__annual_independent_medical_agency: [0]
+
+- name: Case 15, RQIA annual fee, independent medical agency, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__annual_independent_medical_agency: [3]
+  output:
+    firm_fee__regulation_and_quality_improvement_autho__annual_independent_medical_agency: [0]
+
+- name: Case 16, RQIA registration application to carry on an establishment or agency, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__registration_application: [3]
+  output:
+    # 3 x 952 = 2,856.
+    firm_fee__regulation_and_quality_improvement_autho__registration_application: [2856]
+
+- name: Case 17, RQIA registration application to carry on an establishment or agency, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__registration_application: [3]
+  output:
+    firm_fee__regulation_and_quality_improvement_autho__registration_application: [0]
+
+- name: Case 18, RQIA registration application to carry on an establishment or agency, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__registration_application: [3]
+  output:
+    firm_fee__regulation_and_quality_improvement_autho__registration_application: [0]
+
+- name: Case 19, RQIA registration application, small establishment, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__registration_small: [3]
+  output:
+    # 3 x 261 = 783.
+    firm_fee__regulation_and_quality_improvement_autho__registration_small: [783]
+
+- name: Case 20, RQIA registration application, small establishment, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__registration_small: [3]
+  output:
+    firm_fee__regulation_and_quality_improvement_autho__registration_small: [0]
+
+- name: Case 21, RQIA registration application, small establishment, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__registration_small: [3]
+  output:
+    firm_fee__regulation_and_quality_improvement_autho__registration_small: [0]
+
+- name: Case 22, RQIA registration application, nursing agency, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__registration_nursing_agency: [3]
+  output:
+    # 3 x 30 = 90.
+    firm_fee__regulation_and_quality_improvement_autho__registration_nursing_agency: [90]
+
+- name: Case 23, RQIA registration application, nursing agency, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__registration_nursing_agency: [3]
+  output:
+    firm_fee__regulation_and_quality_improvement_autho__registration_nursing_agency: [0]
+
+- name: Case 24, RQIA registration application, nursing agency, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__registration_nursing_agency: [3]
+  output:
+    firm_fee__regulation_and_quality_improvement_autho__registration_nursing_agency: [0]
+
+- name: Case 25, RQIA manager registration, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__manager_registration: [3]
+  output:
+    # 3 x 261 = 783.
+    firm_fee__regulation_and_quality_improvement_autho__manager_registration: [783]
+
+- name: Case 26, RQIA manager registration, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__manager_registration: [3]
+  output:
+    firm_fee__regulation_and_quality_improvement_autho__manager_registration: [0]
+
+- name: Case 27, RQIA manager registration, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__manager_registration: [3]
+  output:
+    firm_fee__regulation_and_quality_improvement_autho__manager_registration: [0]
+
+- name: Case 28, RQIA manager registration, nursing agency, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__manager_registration_nursing_agency: [3]
+  output:
+    # 3 x 30 = 90.
+    firm_fee__regulation_and_quality_improvement_autho__manager_registration_nursing_agency: [90]
+
+- name: Case 29, RQIA manager registration, nursing agency, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__manager_registration_nursing_agency: [3]
+  output:
+    firm_fee__regulation_and_quality_improvement_autho__manager_registration_nursing_agency: [0]
+
+- name: Case 30, RQIA manager registration, nursing agency, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__regulation_and_quality_improvement_autho__manager_registration_nursing_agency: [3]
+  output:
+    firm_fee__regulation_and_quality_improvement_autho__manager_registration_nursing_agency: [0]

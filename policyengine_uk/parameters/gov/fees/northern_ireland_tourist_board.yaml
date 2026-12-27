@@ -1,0 +1,355 @@
+description: "Statutory and grading inspection fees for tourist accommodation in Northern Ireland."
+metadata:
+  label: "Northern Ireland Tourist Board"
+# Carried forward, not a forecast.
+statutory_hotel:
+  description: "NI statutory inspection fee, hotel, per bedroom: £20. In force since 2011 (the day was not read, so dated from 2026-27); inspection at least every 4 years. No later fees instrument, so carried forward, not a forecast."
+  metadata:
+    label: "NI statutory inspection fee, hotel, per bedroom"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Northern Ireland Tourist Board"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Hotel bedrooms inspected, counted at least 15 and at most 100 (the £300 minimum and £2,000 maximum)"
+          unit: bedroom
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI statutory inspection fee, hotel, per bedroom in force"
+      reference:
+        - title: "The Statutory Inspection of Tourist Establishments (Fees) Regulations (Northern Ireland) 2011 (SR 2011/105), regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2011/105/regulation/3
+  amount:
+    description: "NI statutory inspection fee, hotel, per bedroom."
+    values:
+      2026-04-01:
+        value: 20
+        metadata:
+          reference:
+            - title: "The Statutory Inspection of Tourist Establishments (Fees) Regulations (Northern Ireland) 2011 (SR 2011/105), regulation 3"
+              href: https://www.legislation.gov.uk/nisr/2011/105/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "NI statutory inspection fee, hotel, per bedroom"
+      reference:
+        - title: "The Statutory Inspection of Tourist Establishments (Fees) Regulations (Northern Ireland) 2011 (SR 2011/105), regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2011/105/regulation/3
+statutory_guest_house:
+  description: "NI statutory inspection fee, guest house, B&B, guest accommodation or campus, per bedroom: £20. In force since 2011 (the day was not read, so dated from 2026-27); inspection at least every 4 years. No later fees instrument, so carried forward, not a forecast."
+  metadata:
+    label: "NI statutory inspection fee, guest house, B&B, guest accommodation or campus, per bedroom"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Northern Ireland Tourist Board"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Bedrooms inspected, counted at least 4 and at most 10 (the £80 minimum and £200 maximum)"
+          unit: bedroom
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI statutory inspection fee, guest house, B&B, guest accommodation or campus, per bedroom in force"
+      reference:
+        - title: "The Statutory Inspection of Tourist Establishments (Fees) Regulations (Northern Ireland) 2011 (SR 2011/105), regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2011/105/regulation/3
+  amount:
+    description: "NI statutory inspection fee, guest house, B&B, guest accommodation or campus, per bedroom."
+    values:
+      2026-04-01:
+        value: 20
+        metadata:
+          reference:
+            - title: "The Statutory Inspection of Tourist Establishments (Fees) Regulations (Northern Ireland) 2011 (SR 2011/105), regulation 3"
+              href: https://www.legislation.gov.uk/nisr/2011/105/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "NI statutory inspection fee, guest house, B&B, guest accommodation or campus, per bedroom"
+      reference:
+        - title: "The Statutory Inspection of Tourist Establishments (Fees) Regulations (Northern Ireland) 2011 (SR 2011/105), regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2011/105/regulation/3
+statutory_self_catering:
+  description: "NI statutory inspection fee, self-catering, per unit: £40. In force since 2011 (the day was not read, so dated from 2026-27); inspection at least every 4 years. No later fees instrument, so carried forward, not a forecast."
+  metadata:
+    label: "NI statutory inspection fee, self-catering, per unit"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Northern Ireland Tourist Board"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Self-catering units inspected, counted at most 8.75 (the £350 maximum)"
+          unit: unit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI statutory inspection fee, self-catering, per unit in force"
+      reference:
+        - title: "The Statutory Inspection of Tourist Establishments (Fees) Regulations (Northern Ireland) 2011 (SR 2011/105), regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2011/105/regulation/3
+  amount:
+    description: "NI statutory inspection fee, self-catering, per unit."
+    values:
+      2026-04-01:
+        value: 40
+        metadata:
+          reference:
+            - title: "The Statutory Inspection of Tourist Establishments (Fees) Regulations (Northern Ireland) 2011 (SR 2011/105), regulation 3"
+              href: https://www.legislation.gov.uk/nisr/2011/105/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "NI statutory inspection fee, self-catering, per unit"
+      reference:
+        - title: "The Statutory Inspection of Tourist Establishments (Fees) Regulations (Northern Ireland) 2011 (SR 2011/105), regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2011/105/regulation/3
+statutory_hostel:
+  description: "NI statutory inspection fee, hostel or bunkhouse, per bed: £2. In force since 2011 (the day was not read, so dated from 2026-27); inspection at least every 4 years. No later fees instrument, so carried forward, not a forecast."
+  metadata:
+    label: "NI statutory inspection fee, hostel or bunkhouse, per bed"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Northern Ireland Tourist Board"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Hostel or bunkhouse beds inspected, counted at least 35 and at most 87.5 (the £70 minimum and £175 maximum)"
+          unit: bed
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI statutory inspection fee, hostel or bunkhouse, per bed in force"
+      reference:
+        - title: "The Statutory Inspection of Tourist Establishments (Fees) Regulations (Northern Ireland) 2011 (SR 2011/105), regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2011/105/regulation/3
+  amount:
+    description: "NI statutory inspection fee, hostel or bunkhouse, per bed."
+    values:
+      2026-04-01:
+        value: 2
+        metadata:
+          reference:
+            - title: "The Statutory Inspection of Tourist Establishments (Fees) Regulations (Northern Ireland) 2011 (SR 2011/105), regulation 3"
+              href: https://www.legislation.gov.uk/nisr/2011/105/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "NI statutory inspection fee, hostel or bunkhouse, per bed"
+      reference:
+        - title: "The Statutory Inspection of Tourist Establishments (Fees) Regulations (Northern Ireland) 2011 (SR 2011/105), regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2011/105/regulation/3
+grading_hotel:
+  description: "NI grading inspection fee, hotel: £191. Optional grading fees from 15 August 2023, plus VAT (not included); no change found, so carried forward, not a forecast."
+  metadata:
+    label: "NI grading inspection fee, hotel"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Northern Ireland Tourist Board"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Hotel grading inspections"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-08-15: true
+    metadata:
+      unit: bool
+      label: "NI grading inspection fee, hotel in force"
+      reference:
+        - title: "The Grading Inspection of Certified Tourist Establishments (Fees) Regulations (Northern Ireland) 2023 (SR 2023/114), regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2023/114/regulation/3
+  amount:
+    description: "NI grading inspection fee, hotel."
+    values:
+      2023-08-15:
+        value: 191
+        metadata:
+          reference:
+            - title: "The Grading Inspection of Certified Tourist Establishments (Fees) Regulations (Northern Ireland) 2023 (SR 2023/114), regulation 3"
+              href: https://www.legislation.gov.uk/nisr/2023/114/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "NI grading inspection fee, hotel"
+      reference:
+        - title: "The Grading Inspection of Certified Tourist Establishments (Fees) Regulations (Northern Ireland) 2023 (SR 2023/114), regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2023/114/regulation/3
+grading_guest_house:
+  description: "NI grading inspection fee, guest house, B&B or guest accommodation: £156. Optional grading fees from 15 August 2023, plus VAT (not included); no change found, so carried forward, not a forecast."
+  metadata:
+    label: "NI grading inspection fee, guest house, B&B or guest accommodation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Northern Ireland Tourist Board"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Guest house, B&B or guest accommodation grading inspections"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-08-15: true
+    metadata:
+      unit: bool
+      label: "NI grading inspection fee, guest house, B&B or guest accommodation in force"
+      reference:
+        - title: "The Grading Inspection of Certified Tourist Establishments (Fees) Regulations (Northern Ireland) 2023 (SR 2023/114), regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2023/114/regulation/3
+  amount:
+    description: "NI grading inspection fee, guest house, B&B or guest accommodation."
+    values:
+      2023-08-15:
+        value: 156
+        metadata:
+          reference:
+            - title: "The Grading Inspection of Certified Tourist Establishments (Fees) Regulations (Northern Ireland) 2023 (SR 2023/114), regulation 3"
+              href: https://www.legislation.gov.uk/nisr/2023/114/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "NI grading inspection fee, guest house, B&B or guest accommodation"
+      reference:
+        - title: "The Grading Inspection of Certified Tourist Establishments (Fees) Regulations (Northern Ireland) 2023 (SR 2023/114), regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2023/114/regulation/3
+grading_hostel_campus:
+  description: "NI grading inspection fee, hostel or campus: £158. Optional grading fees from 15 August 2023, plus VAT (not included); no change found, so carried forward, not a forecast."
+  metadata:
+    label: "NI grading inspection fee, hostel or campus"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Northern Ireland Tourist Board"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Hostel or campus grading inspections"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-08-15: true
+    metadata:
+      unit: bool
+      label: "NI grading inspection fee, hostel or campus in force"
+      reference:
+        - title: "The Grading Inspection of Certified Tourist Establishments (Fees) Regulations (Northern Ireland) 2023 (SR 2023/114), regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2023/114/regulation/3
+  amount:
+    description: "NI grading inspection fee, hostel or campus."
+    values:
+      2023-08-15:
+        value: 158
+        metadata:
+          reference:
+            - title: "The Grading Inspection of Certified Tourist Establishments (Fees) Regulations (Northern Ireland) 2023 (SR 2023/114), regulation 3"
+              href: https://www.legislation.gov.uk/nisr/2023/114/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "NI grading inspection fee, hostel or campus"
+      reference:
+        - title: "The Grading Inspection of Certified Tourist Establishments (Fees) Regulations (Northern Ireland) 2023 (SR 2023/114), regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2023/114/regulation/3
+grading_self_catering:
+  description: "NI grading inspection fee, self-catering: £80. Optional grading fees from 15 August 2023, plus VAT (not included); no change found, so carried forward, not a forecast."
+  metadata:
+    label: "NI grading inspection fee, self-catering"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Northern Ireland Tourist Board"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Self-catering grading inspections"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-08-15: true
+    metadata:
+      unit: bool
+      label: "NI grading inspection fee, self-catering in force"
+      reference:
+        - title: "The Grading Inspection of Certified Tourist Establishments (Fees) Regulations (Northern Ireland) 2023 (SR 2023/114), regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2023/114/regulation/3
+  amount:
+    description: "NI grading inspection fee, self-catering."
+    values:
+      2023-08-15:
+        value: 80
+        metadata:
+          reference:
+            - title: "The Grading Inspection of Certified Tourist Establishments (Fees) Regulations (Northern Ireland) 2023 (SR 2023/114), regulation 3"
+              href: https://www.legislation.gov.uk/nisr/2023/114/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "NI grading inspection fee, self-catering"
+      reference:
+        - title: "The Grading Inspection of Certified Tourist Establishments (Fees) Regulations (Northern Ireland) 2023 (SR 2023/114), regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2023/114/regulation/3
+grading_self_catering_extra_unit:
+  description: "NI grading inspection fee, each extra self-catering unit within 5 miles: £25. Optional grading fees from 15 August 2023, plus VAT (not included); no change found, so carried forward, not a forecast."
+  metadata:
+    label: "NI grading inspection fee, each extra self-catering unit within 5 miles"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Northern Ireland Tourist Board"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Extra self-catering units within 5 miles (the whole fee at most £500)"
+          unit: unit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2023-08-15: true
+    metadata:
+      unit: bool
+      label: "NI grading inspection fee, each extra self-catering unit within 5 miles in force"
+      reference:
+        - title: "The Grading Inspection of Certified Tourist Establishments (Fees) Regulations (Northern Ireland) 2023 (SR 2023/114), regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2023/114/regulation/3
+  amount:
+    description: "NI grading inspection fee, each extra self-catering unit within 5 miles."
+    values:
+      2023-08-15:
+        value: 25
+        metadata:
+          reference:
+            - title: "The Grading Inspection of Certified Tourist Establishments (Fees) Regulations (Northern Ireland) 2023 (SR 2023/114), regulation 3"
+              href: https://www.legislation.gov.uk/nisr/2023/114/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "NI grading inspection fee, each extra self-catering unit within 5 miles"
+      reference:
+        - title: "The Grading Inspection of Certified Tourist Establishments (Fees) Regulations (Northern Ireland) 2023 (SR 2023/114), regulation 3"
+          href: https://www.legislation.gov.uk/nisr/2023/114/regulation/3

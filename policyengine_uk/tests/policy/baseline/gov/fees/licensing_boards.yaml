@@ -1,0 +1,872 @@
+# Worked cases for the Scottish licensing boards rows of the fee table.
+
+# No 'nothing before' case for rows whose year before in force is earlier than 2015
+# (gambling_regional_casino_annual (from 2007-01-01), gambling_large_casino_annual (from
+# 2007-01-01), gambling_small_casino_annual (from 2007-01-01),
+# gambling_converted_casino_annual (from 2007-01-01), gambling_bingo_annual (from
+# 2007-01-01), gambling_adult_gaming_centre_annual (from 2007-01-01),
+# gambling_betting_track_annual (from 2007-01-01),
+# gambling_family_entertainment_centre_annual (from 2007-01-01),
+# gambling_betting_other_annual (from 2007-01-01), gambling_regional_casino_first_annual
+# (from 2007-01-01), gambling_large_casino_first_annual (from 2007-01-01),
+# gambling_small_casino_first_annual (from 2007-01-01), gambling_bingo_first_annual (from
+# 2007-01-01), gambling_adult_gaming_centre_first_annual (from 2007-01-01),
+# gambling_betting_track_first_annual (from 2007-01-01),
+# gambling_family_entertainment_centre_first_annual (from 2007-01-01),
+# gambling_betting_other_first_annual (from 2007-01-01),
+# gambling_regional_casino_new_application (from 2007-01-01),
+# gambling_large_casino_new_application (from 2007-01-01),
+# gambling_small_casino_new_application (from 2007-01-01), gambling_bingo_new_application
+# (from 2007-01-01), gambling_adult_gaming_centre_new_application (from 2007-01-01),
+# gambling_betting_track_new_application (from 2007-01-01),
+# gambling_family_entertainment_centre_new_application (from 2007-01-01),
+# gambling_betting_other_new_application (from 2007-01-01),
+# gambling_regional_casino_variation (from 2007-01-01), gambling_large_casino_variation
+# (from 2007-01-01), gambling_small_casino_variation (from 2007-01-01),
+# gambling_converted_casino_variation (from 2007-01-01), gambling_bingo_variation (from
+# 2007-01-01), gambling_adult_gaming_centre_variation (from 2007-01-01),
+# gambling_betting_track_variation (from 2007-01-01),
+# gambling_family_entertainment_centre_variation (from 2007-01-01),
+# gambling_betting_other_variation (from 2007-01-01), gambling_regional_casino_transfer
+# (from 2007-01-01), gambling_large_casino_transfer (from 2007-01-01),
+# gambling_small_casino_transfer (from 2007-01-01), gambling_converted_casino_transfer
+# (from 2007-01-01), gambling_bingo_transfer (from 2007-01-01),
+# gambling_adult_gaming_centre_transfer (from 2007-01-01), gambling_betting_track_transfer
+# (from 2007-01-01), gambling_family_entertainment_centre_transfer (from 2007-01-01),
+# gambling_betting_other_transfer (from 2007-01-01)): the model backdates parameters only
+# to 2015, so before such a date the amount has no value and the fee table formula, which
+# reads the amount before checking in_force, raises an error.
+
+- name: Case 1, Gambling premises licence, regional casino, annual fee (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_regional_casino_annual: [3]
+  output:
+    # 3 x 11,250 = 33,750.
+    firm_fee__licensing_boards__gambling_regional_casino_annual: [33_750]
+
+- name: Case 2, Gambling premises licence, regional casino, annual fee (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_regional_casino_annual: [3]
+  output:
+    firm_fee__licensing_boards__gambling_regional_casino_annual: [0]
+
+- name: Case 3, Gambling premises licence, large casino, annual fee (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_large_casino_annual: [3]
+  output:
+    # 3 x 7,500 = 22,500.
+    firm_fee__licensing_boards__gambling_large_casino_annual: [22_500]
+
+- name: Case 4, Gambling premises licence, large casino, annual fee (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_large_casino_annual: [3]
+  output:
+    firm_fee__licensing_boards__gambling_large_casino_annual: [0]
+
+- name: Case 5, Gambling premises licence, small casino, annual fee (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_small_casino_annual: [3]
+  output:
+    # 3 x 3,750 = 11,250.
+    firm_fee__licensing_boards__gambling_small_casino_annual: [11_250]
+
+- name: Case 6, Gambling premises licence, small casino, annual fee (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_small_casino_annual: [3]
+  output:
+    firm_fee__licensing_boards__gambling_small_casino_annual: [0]
+
+- name: Case 7, Gambling premises licence, converted casino, annual fee (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_converted_casino_annual: [3]
+  output:
+    # 3 x 2,550 = 7,650.
+    firm_fee__licensing_boards__gambling_converted_casino_annual: [7650]
+
+- name: Case 8, Gambling premises licence, converted casino, annual fee (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_converted_casino_annual: [3]
+  output:
+    firm_fee__licensing_boards__gambling_converted_casino_annual: [0]
+
+- name: Case 9, Gambling premises licence, bingo, annual fee (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_bingo_annual: [3]
+  output:
+    # 3 x 700 = 2,100.
+    firm_fee__licensing_boards__gambling_bingo_annual: [2100]
+
+- name: Case 10, Gambling premises licence, bingo, annual fee (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_bingo_annual: [3]
+  output:
+    firm_fee__licensing_boards__gambling_bingo_annual: [0]
+
+- name: Case 11, Gambling premises licence, adult gaming centre, annual fee (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_adult_gaming_centre_annual: [3]
+  output:
+    # 3 x 700 = 2,100.
+    firm_fee__licensing_boards__gambling_adult_gaming_centre_annual: [2100]
+
+- name: Case 12, Gambling premises licence, adult gaming centre, annual fee (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_adult_gaming_centre_annual: [3]
+  output:
+    firm_fee__licensing_boards__gambling_adult_gaming_centre_annual: [0]
+
+- name: Case 13, Gambling premises licence, betting (track), annual fee (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_betting_track_annual: [3]
+  output:
+    # 3 x 1,000 = 3,000.
+    firm_fee__licensing_boards__gambling_betting_track_annual: [3000]
+
+- name: Case 14, Gambling premises licence, betting (track), annual fee (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_betting_track_annual: [3]
+  output:
+    firm_fee__licensing_boards__gambling_betting_track_annual: [0]
+
+- name: Case 15, Gambling premises licence, family entertainment centre, annual fee (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_family_entertainment_centre_annual: [3]
+  output:
+    # 3 x 500 = 1,500.
+    firm_fee__licensing_boards__gambling_family_entertainment_centre_annual: [1500]
+
+- name: Case 16, Gambling premises licence, family entertainment centre, annual fee (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_family_entertainment_centre_annual: [3]
+  output:
+    firm_fee__licensing_boards__gambling_family_entertainment_centre_annual: [0]
+
+- name: Case 17, Gambling premises licence, betting (other), annual fee (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_betting_other_annual: [3]
+  output:
+    # 3 x 400 = 1,200.
+    firm_fee__licensing_boards__gambling_betting_other_annual: [1200]
+
+- name: Case 18, Gambling premises licence, betting (other), annual fee (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_betting_other_annual: [3]
+  output:
+    firm_fee__licensing_boards__gambling_betting_other_annual: [0]
+
+- name: Case 19, Gambling premises licence, regional casino, first annual fee after a new grant (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_regional_casino_first_annual: [3]
+  output:
+    # 3 x 8,440 = 25,320.
+    firm_fee__licensing_boards__gambling_regional_casino_first_annual: [25_320]
+
+- name: Case 20, Gambling premises licence, regional casino, first annual fee after a new grant (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_regional_casino_first_annual: [3]
+  output:
+    firm_fee__licensing_boards__gambling_regional_casino_first_annual: [0]
+
+- name: Case 21, Gambling premises licence, large casino, first annual fee after a new grant (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_large_casino_first_annual: [3]
+  output:
+    # 3 x 5,620 = 16,860.
+    firm_fee__licensing_boards__gambling_large_casino_first_annual: [16_860]
+
+- name: Case 22, Gambling premises licence, large casino, first annual fee after a new grant (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_large_casino_first_annual: [3]
+  output:
+    firm_fee__licensing_boards__gambling_large_casino_first_annual: [0]
+
+- name: Case 23, Gambling premises licence, small casino, first annual fee after a new grant (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_small_casino_first_annual: [3]
+  output:
+    # 3 x 2,810 = 8,430.
+    firm_fee__licensing_boards__gambling_small_casino_first_annual: [8430]
+
+- name: Case 24, Gambling premises licence, small casino, first annual fee after a new grant (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_small_casino_first_annual: [3]
+  output:
+    firm_fee__licensing_boards__gambling_small_casino_first_annual: [0]
+
+- name: Case 25, Gambling premises licence, bingo, first annual fee after a new grant (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_bingo_first_annual: [3]
+  output:
+    # 3 x 525 = 1,575.
+    firm_fee__licensing_boards__gambling_bingo_first_annual: [1575]
+
+- name: Case 26, Gambling premises licence, bingo, first annual fee after a new grant (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_bingo_first_annual: [3]
+  output:
+    firm_fee__licensing_boards__gambling_bingo_first_annual: [0]
+
+- name: Case 27, Gambling premises licence, adult gaming centre, first annual fee after a new grant (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_adult_gaming_centre_first_annual: [3]
+  output:
+    # 3 x 525 = 1,575.
+    firm_fee__licensing_boards__gambling_adult_gaming_centre_first_annual: [1575]
+
+- name: Case 28, Gambling premises licence, adult gaming centre, first annual fee after a new grant (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_adult_gaming_centre_first_annual: [3]
+  output:
+    firm_fee__licensing_boards__gambling_adult_gaming_centre_first_annual: [0]
+
+- name: Case 29, Gambling premises licence, betting (track), first annual fee after a new grant (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_betting_track_first_annual: [3]
+  output:
+    # 3 x 750 = 2,250.
+    firm_fee__licensing_boards__gambling_betting_track_first_annual: [2250]
+
+- name: Case 30, Gambling premises licence, betting (track), first annual fee after a new grant (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_betting_track_first_annual: [3]
+  output:
+    firm_fee__licensing_boards__gambling_betting_track_first_annual: [0]
+
+- name: Case 31, Gambling premises licence, family entertainment centre, first annual fee after a new grant (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_family_entertainment_centre_first_annual: [3]
+  output:
+    # 3 x 375 = 1,125.
+    firm_fee__licensing_boards__gambling_family_entertainment_centre_first_annual: [1125]
+
+- name: Case 32, Gambling premises licence, family entertainment centre, first annual fee after a new grant (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_family_entertainment_centre_first_annual: [3]
+  output:
+    firm_fee__licensing_boards__gambling_family_entertainment_centre_first_annual: [0]
+
+- name: Case 33, Gambling premises licence, betting (other), first annual fee after a new grant (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_betting_other_first_annual: [3]
+  output:
+    # 3 x 300 = 900.
+    firm_fee__licensing_boards__gambling_betting_other_first_annual: [900]
+
+- name: Case 34, Gambling premises licence, betting (other), first annual fee after a new grant (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_betting_other_first_annual: [3]
+  output:
+    firm_fee__licensing_boards__gambling_betting_other_first_annual: [0]
+
+- name: Case 35, Gambling premises licence, regional casino, new application (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_regional_casino_new_application: [3]
+  output:
+    # 3 x 11,250 = 33,750.
+    firm_fee__licensing_boards__gambling_regional_casino_new_application: [33_750]
+
+- name: Case 36, Gambling premises licence, regional casino, new application (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_regional_casino_new_application: [3]
+  output:
+    firm_fee__licensing_boards__gambling_regional_casino_new_application: [0]
+
+- name: Case 37, Gambling premises licence, large casino, new application (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_large_casino_new_application: [3]
+  output:
+    # 3 x 7,500 = 22,500.
+    firm_fee__licensing_boards__gambling_large_casino_new_application: [22_500]
+
+- name: Case 38, Gambling premises licence, large casino, new application (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_large_casino_new_application: [3]
+  output:
+    firm_fee__licensing_boards__gambling_large_casino_new_application: [0]
+
+- name: Case 39, Gambling premises licence, small casino, new application (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_small_casino_new_application: [3]
+  output:
+    # 3 x 6,000 = 18,000.
+    firm_fee__licensing_boards__gambling_small_casino_new_application: [18_000]
+
+- name: Case 40, Gambling premises licence, small casino, new application (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_small_casino_new_application: [3]
+  output:
+    firm_fee__licensing_boards__gambling_small_casino_new_application: [0]
+
+- name: Case 41, Gambling premises licence, bingo, new application (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_bingo_new_application: [3]
+  output:
+    # 3 x 2,450 = 7,350.
+    firm_fee__licensing_boards__gambling_bingo_new_application: [7350]
+
+- name: Case 42, Gambling premises licence, bingo, new application (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_bingo_new_application: [3]
+  output:
+    firm_fee__licensing_boards__gambling_bingo_new_application: [0]
+
+- name: Case 43, Gambling premises licence, adult gaming centre, new application (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_adult_gaming_centre_new_application: [3]
+  output:
+    # 3 x 1,400 = 4,200.
+    firm_fee__licensing_boards__gambling_adult_gaming_centre_new_application: [4200]
+
+- name: Case 44, Gambling premises licence, adult gaming centre, new application (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_adult_gaming_centre_new_application: [3]
+  output:
+    firm_fee__licensing_boards__gambling_adult_gaming_centre_new_application: [0]
+
+- name: Case 45, Gambling premises licence, betting (track), new application (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_betting_track_new_application: [3]
+  output:
+    # 3 x 1,750 = 5,250.
+    firm_fee__licensing_boards__gambling_betting_track_new_application: [5250]
+
+- name: Case 46, Gambling premises licence, betting (track), new application (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_betting_track_new_application: [3]
+  output:
+    firm_fee__licensing_boards__gambling_betting_track_new_application: [0]
+
+- name: Case 47, Gambling premises licence, family entertainment centre, new application (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_family_entertainment_centre_new_application: [3]
+  output:
+    # 3 x 1,400 = 4,200.
+    firm_fee__licensing_boards__gambling_family_entertainment_centre_new_application: [4200]
+
+- name: Case 48, Gambling premises licence, family entertainment centre, new application (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_family_entertainment_centre_new_application: [3]
+  output:
+    firm_fee__licensing_boards__gambling_family_entertainment_centre_new_application: [0]
+
+- name: Case 49, Gambling premises licence, betting (other), new application (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_betting_other_new_application: [3]
+  output:
+    # 3 x 2,100 = 6,300.
+    firm_fee__licensing_boards__gambling_betting_other_new_application: [6300]
+
+- name: Case 50, Gambling premises licence, betting (other), new application (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_betting_other_new_application: [3]
+  output:
+    firm_fee__licensing_boards__gambling_betting_other_new_application: [0]
+
+- name: Case 51, Gambling premises licence, regional casino, variation (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_regional_casino_variation: [3]
+  output:
+    # 3 x 5,625 = 16,875.
+    firm_fee__licensing_boards__gambling_regional_casino_variation: [16_875]
+
+- name: Case 52, Gambling premises licence, regional casino, variation (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_regional_casino_variation: [3]
+  output:
+    firm_fee__licensing_boards__gambling_regional_casino_variation: [0]
+
+- name: Case 53, Gambling premises licence, large casino, variation (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_large_casino_variation: [3]
+  output:
+    # 3 x 3,750 = 11,250.
+    firm_fee__licensing_boards__gambling_large_casino_variation: [11_250]
+
+- name: Case 54, Gambling premises licence, large casino, variation (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_large_casino_variation: [3]
+  output:
+    firm_fee__licensing_boards__gambling_large_casino_variation: [0]
+
+- name: Case 55, Gambling premises licence, small casino, variation (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_small_casino_variation: [3]
+  output:
+    # 3 x 3,000 = 9,000.
+    firm_fee__licensing_boards__gambling_small_casino_variation: [9000]
+
+- name: Case 56, Gambling premises licence, small casino, variation (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_small_casino_variation: [3]
+  output:
+    firm_fee__licensing_boards__gambling_small_casino_variation: [0]
+
+- name: Case 57, Gambling premises licence, converted casino, variation (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_converted_casino_variation: [3]
+  output:
+    # 3 x 1,500 = 4,500.
+    firm_fee__licensing_boards__gambling_converted_casino_variation: [4500]
+
+- name: Case 58, Gambling premises licence, converted casino, variation (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_converted_casino_variation: [3]
+  output:
+    firm_fee__licensing_boards__gambling_converted_casino_variation: [0]
+
+- name: Case 59, Gambling premises licence, bingo, variation (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_bingo_variation: [3]
+  output:
+    # 3 x 1,200 = 3,600.
+    firm_fee__licensing_boards__gambling_bingo_variation: [3600]
+
+- name: Case 60, Gambling premises licence, bingo, variation (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_bingo_variation: [3]
+  output:
+    firm_fee__licensing_boards__gambling_bingo_variation: [0]
+
+- name: Case 61, Gambling premises licence, adult gaming centre, variation (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_adult_gaming_centre_variation: [3]
+  output:
+    # 3 x 700 = 2,100.
+    firm_fee__licensing_boards__gambling_adult_gaming_centre_variation: [2100]
+
+- name: Case 62, Gambling premises licence, adult gaming centre, variation (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_adult_gaming_centre_variation: [3]
+  output:
+    firm_fee__licensing_boards__gambling_adult_gaming_centre_variation: [0]
+
+- name: Case 63, Gambling premises licence, betting (track), variation (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_betting_track_variation: [3]
+  output:
+    # 3 x 870 = 2,610.
+    firm_fee__licensing_boards__gambling_betting_track_variation: [2610]
+
+- name: Case 64, Gambling premises licence, betting (track), variation (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_betting_track_variation: [3]
+  output:
+    firm_fee__licensing_boards__gambling_betting_track_variation: [0]
+
+- name: Case 65, Gambling premises licence, family entertainment centre, variation (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_family_entertainment_centre_variation: [3]
+  output:
+    # 3 x 700 = 2,100.
+    firm_fee__licensing_boards__gambling_family_entertainment_centre_variation: [2100]
+
+- name: Case 66, Gambling premises licence, family entertainment centre, variation (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_family_entertainment_centre_variation: [3]
+  output:
+    firm_fee__licensing_boards__gambling_family_entertainment_centre_variation: [0]
+
+- name: Case 67, Gambling premises licence, betting (other), variation (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_betting_other_variation: [3]
+  output:
+    # 3 x 1,050 = 3,150.
+    firm_fee__licensing_boards__gambling_betting_other_variation: [3150]
+
+- name: Case 68, Gambling premises licence, betting (other), variation (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_betting_other_variation: [3]
+  output:
+    firm_fee__licensing_boards__gambling_betting_other_variation: [0]
+
+- name: Case 69, Gambling premises licence, regional casino, transfer or reinstatement (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_regional_casino_transfer: [3]
+  output:
+    # 3 x 4,880 = 14,640.
+    firm_fee__licensing_boards__gambling_regional_casino_transfer: [14_640]
+
+- name: Case 70, Gambling premises licence, regional casino, transfer or reinstatement (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_regional_casino_transfer: [3]
+  output:
+    firm_fee__licensing_boards__gambling_regional_casino_transfer: [0]
+
+- name: Case 71, Gambling premises licence, large casino, transfer or reinstatement (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_large_casino_transfer: [3]
+  output:
+    # 3 x 1,600 = 4,800.
+    firm_fee__licensing_boards__gambling_large_casino_transfer: [4800]
+
+- name: Case 72, Gambling premises licence, large casino, transfer or reinstatement (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_large_casino_transfer: [3]
+  output:
+    firm_fee__licensing_boards__gambling_large_casino_transfer: [0]
+
+- name: Case 73, Gambling premises licence, small casino, transfer or reinstatement (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_small_casino_transfer: [3]
+  output:
+    # 3 x 1,350 = 4,050.
+    firm_fee__licensing_boards__gambling_small_casino_transfer: [4050]
+
+- name: Case 74, Gambling premises licence, small casino, transfer or reinstatement (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_small_casino_transfer: [3]
+  output:
+    firm_fee__licensing_boards__gambling_small_casino_transfer: [0]
+
+- name: Case 75, Gambling premises licence, converted casino, transfer or reinstatement (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_converted_casino_transfer: [3]
+  output:
+    # 3 x 1,000 = 3,000.
+    firm_fee__licensing_boards__gambling_converted_casino_transfer: [3000]
+
+- name: Case 76, Gambling premises licence, converted casino, transfer or reinstatement (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_converted_casino_transfer: [3]
+  output:
+    firm_fee__licensing_boards__gambling_converted_casino_transfer: [0]
+
+- name: Case 77, Gambling premises licence, bingo, transfer or reinstatement (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_bingo_transfer: [3]
+  output:
+    # 3 x 840 = 2,520.
+    firm_fee__licensing_boards__gambling_bingo_transfer: [2520]
+
+- name: Case 78, Gambling premises licence, bingo, transfer or reinstatement (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_bingo_transfer: [3]
+  output:
+    firm_fee__licensing_boards__gambling_bingo_transfer: [0]
+
+- name: Case 79, Gambling premises licence, adult gaming centre, transfer or reinstatement (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_adult_gaming_centre_transfer: [3]
+  output:
+    # 3 x 840 = 2,520.
+    firm_fee__licensing_boards__gambling_adult_gaming_centre_transfer: [2520]
+
+- name: Case 80, Gambling premises licence, adult gaming centre, transfer or reinstatement (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_adult_gaming_centre_transfer: [3]
+  output:
+    firm_fee__licensing_boards__gambling_adult_gaming_centre_transfer: [0]
+
+- name: Case 81, Gambling premises licence, betting (track), transfer or reinstatement (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_betting_track_transfer: [3]
+  output:
+    # 3 x 660 = 1,980.
+    firm_fee__licensing_boards__gambling_betting_track_transfer: [1980]
+
+- name: Case 82, Gambling premises licence, betting (track), transfer or reinstatement (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_betting_track_transfer: [3]
+  output:
+    firm_fee__licensing_boards__gambling_betting_track_transfer: [0]
+
+- name: Case 83, Gambling premises licence, family entertainment centre, transfer or reinstatement (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_family_entertainment_centre_transfer: [3]
+  output:
+    # 3 x 660 = 1,980.
+    firm_fee__licensing_boards__gambling_family_entertainment_centre_transfer: [1980]
+
+- name: Case 84, Gambling premises licence, family entertainment centre, transfer or reinstatement (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_family_entertainment_centre_transfer: [3]
+  output:
+    firm_fee__licensing_boards__gambling_family_entertainment_centre_transfer: [0]
+
+- name: Case 85, Gambling premises licence, betting (other), transfer or reinstatement (Scotland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__gambling_betting_other_transfer: [3]
+  output:
+    # 3 x 840 = 2,520.
+    firm_fee__licensing_boards__gambling_betting_other_transfer: [2520]
+
+- name: Case 86, Gambling premises licence, betting (other), transfer or reinstatement (Scotland), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__licensing_boards__gambling_betting_other_transfer: [3]
+  output:
+    firm_fee__licensing_boards__gambling_betting_other_transfer: [0]
+
+- name: Case 87, the variable row puts firm_scottish_alcohol_licence_fees_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_scottish_alcohol_licence_fees_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 88, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_scottish_alcohol_licence_fees_paid: [1000]
+  output:
+    firm_fee_body__licensing_boards: [1000]

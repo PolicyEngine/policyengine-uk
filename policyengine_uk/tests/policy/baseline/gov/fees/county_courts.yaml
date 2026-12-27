@@ -1,0 +1,153 @@
+# Worked cases for the County courts (Northern Ireland) rows of the fee table.
+
+- name: Case 1, NI county court liquor licensing fee, notice of application for a liquor licence, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__liquor_licence_application: [3]
+  output:
+    # 3 x 718 = 2,154.
+    firm_fee__county_courts__liquor_licence_application: [2154]
+
+- name: Case 2, NI county court liquor licensing fee, notice of application for a liquor licence, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__liquor_licence_application: [3]
+  output:
+    # 3 x 704 = 2,112.
+    firm_fee__county_courts__liquor_licence_application: [2112]
+
+- name: Case 3, NI county court liquor licensing fee, notice of application for a liquor licence, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__liquor_licence_application: [3]
+  output:
+    firm_fee__county_courts__liquor_licence_application: [0]
+
+- name: Case 4, NI county court liquor licensing fee, notice of application for a liquor licence, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__county_courts__liquor_licence_application: [3]
+  output:
+    firm_fee__county_courts__liquor_licence_application: [0]
+
+- name: Case 5, NI county court liquor licensing fee, additional permitted hours, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__additional_hours: [3]
+  output:
+    # 3 x 451 = 1,353.
+    firm_fee__county_courts__additional_hours: [1353]
+
+- name: Case 6, NI county court liquor licensing fee, additional permitted hours, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__additional_hours: [3]
+  output:
+    # 3 x 442 = 1,326.
+    firm_fee__county_courts__additional_hours: [1326]
+
+- name: Case 7, NI county court liquor licensing fee, additional permitted hours, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__additional_hours: [3]
+  output:
+    firm_fee__county_courts__additional_hours: [0]
+
+- name: Case 8, NI county court liquor licensing fee, additional permitted hours, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__county_courts__additional_hours: [3]
+  output:
+    firm_fee__county_courts__additional_hours: [0]
+
+- name: Case 9, NI county court liquor licensing fee, Art 52F application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__art_52f: [3]
+  output:
+    # 3 x 113 = 339.
+    firm_fee__county_courts__art_52f: [339]
+
+- name: Case 10, NI county court liquor licensing fee, Art 52F application, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__art_52f: [3]
+  output:
+    # 3 x 111 = 333.
+    firm_fee__county_courts__art_52f: [333]
+
+- name: Case 11, NI county court liquor licensing fee, Art 52F application, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__art_52f: [3]
+  output:
+    firm_fee__county_courts__art_52f: [0]
+
+- name: Case 12, NI county court liquor licensing fee, Art 52F application, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__county_courts__art_52f: [3]
+  output:
+    firm_fee__county_courts__art_52f: [0]
+
+- name: Case 13, NI county court liquor licensing fee, underage functions authorisation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__underage_functions: [3]
+  output:
+    # 3 x 125 = 375.
+    firm_fee__county_courts__underage_functions: [375]
+
+- name: Case 14, NI county court liquor licensing fee, underage functions authorisation, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__underage_functions: [3]
+  output:
+    # 3 x 123 = 369.
+    firm_fee__county_courts__underage_functions: [369]
+
+- name: Case 15, NI county court liquor licensing fee, underage functions authorisation, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__county_courts__underage_functions: [3]
+  output:
+    firm_fee__county_courts__underage_functions: [0]
+
+- name: Case 16, NI county court liquor licensing fee, underage functions authorisation, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__county_courts__underage_functions: [3]
+  output:
+    firm_fee__county_courts__underage_functions: [0]

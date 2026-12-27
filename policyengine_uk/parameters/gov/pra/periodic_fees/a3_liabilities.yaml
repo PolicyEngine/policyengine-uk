@@ -1,0 +1,29 @@
+description: 'PRA A3 general insurers fee block: fee per £ million of best estimate liabilities for fees purposes above £1 million (Table IIIA).'
+metadata:
+  label: 'PRA A3 periodic fee rate on best estimate liabilities (per £m)'
+  threshold_unit: /1
+  rate_unit: currency-GBP
+  reference:
+    - title: 'PRA Rulebook, Fees Part, Periodic Fees Schedule: fee rates for the period from 1 March 2026 to 28 February 2027 (Tables IA, IIA and IIIA)'
+      href: https://www.prarulebook.co.uk/pra-rules/fees/periodic-fees-schedule-fee-rates-and-modifications-for-the-period-from-1-march-2023-to-29-february-2/13-07-2026?p=1
+brackets:
+  - threshold:
+      values:
+        2026-03-01: 0
+      metadata:
+        unit: /1
+    rate:
+      values:
+        2026-03-01: 0
+      metadata:
+        unit: currency-GBP
+  - threshold:
+      values:
+        2026-03-01: 1
+      metadata:
+        unit: /1
+    rate:
+      values:
+        2026-03-01: 27.66
+      metadata:
+        unit: currency-GBP

@@ -1,0 +1,851 @@
+description: "Premises licence fees under the Licensing Act 2003 and the Gambling Act 2005 that councils charge firms."
+metadata:
+  label: "Licensing authorities (councils, England and Wales)"
+# Licensing Act 2003 premises fees: national amounts (SI 2005/79), unchanged since 2005,
+# carried forward, not a forecast. Gambling premises fees are set by each council within maxima.
+premises_application_band_a:
+  description: "Premises licence or club certificate application or variation fee, band A: £100. SI 2005/79 Schedules 2 and 5 with the regulation 4 and 5 multipliers, unchanged since the Act's fees began (dated 7 February 2005, the date the regulations came into force); no change announced, so carried forward, not a forecast. Bands by non-domestic rateable value: A none to £4,300, B £4,301 to £33,000, C £33,001 to £87,000, D £87,001 to £125,000, E £125,001 and over."
+  metadata:
+    label: "Premises licence or club certificate application or variation fee, band A"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Premises licence or club premises certificate applications and full variations, premises in rateable value band A"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2005-02-07: true
+    metadata:
+      unit: bool
+      label: "Premises licence or club certificate application or variation fee, band A in force"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+  amount:
+    description: "Premises licence or club certificate application or variation fee, band A."
+    values:
+      2005-02-07:
+        value: 100
+        metadata:
+          reference:
+            - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+            - title: "SI 2005/79, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+            - title: "SI 2005/79, Schedule 5"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+            - title: "City of York Council, Licensing Act 2003 statutory fees"
+              href: https://york.gov.uk/LicensingAct2003StatutoryFees
+    metadata:
+      unit: currency-GBP
+      label: "Premises licence or club certificate application or variation fee, band A"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+premises_application_band_b:
+  description: "Premises licence or club certificate application or variation fee, band B: £190. SI 2005/79 Schedules 2 and 5 with the regulation 4 and 5 multipliers, unchanged since the Act's fees began (dated 7 February 2005, the date the regulations came into force); no change announced, so carried forward, not a forecast. Bands by non-domestic rateable value: A none to £4,300, B £4,301 to £33,000, C £33,001 to £87,000, D £87,001 to £125,000, E £125,001 and over."
+  metadata:
+    label: "Premises licence or club certificate application or variation fee, band B"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Premises licence or club premises certificate applications and full variations, premises in rateable value band B"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2005-02-07: true
+    metadata:
+      unit: bool
+      label: "Premises licence or club certificate application or variation fee, band B in force"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+  amount:
+    description: "Premises licence or club certificate application or variation fee, band B."
+    values:
+      2005-02-07:
+        value: 190
+        metadata:
+          reference:
+            - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+            - title: "SI 2005/79, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+            - title: "SI 2005/79, Schedule 5"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+            - title: "City of York Council, Licensing Act 2003 statutory fees"
+              href: https://york.gov.uk/LicensingAct2003StatutoryFees
+    metadata:
+      unit: currency-GBP
+      label: "Premises licence or club certificate application or variation fee, band B"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+premises_application_band_c:
+  description: "Premises licence or club certificate application or variation fee, band C: £315. SI 2005/79 Schedules 2 and 5 with the regulation 4 and 5 multipliers, unchanged since the Act's fees began (dated 7 February 2005, the date the regulations came into force); no change announced, so carried forward, not a forecast. Bands by non-domestic rateable value: A none to £4,300, B £4,301 to £33,000, C £33,001 to £87,000, D £87,001 to £125,000, E £125,001 and over."
+  metadata:
+    label: "Premises licence or club certificate application or variation fee, band C"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Premises licence or club premises certificate applications and full variations, premises in rateable value band C"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2005-02-07: true
+    metadata:
+      unit: bool
+      label: "Premises licence or club certificate application or variation fee, band C in force"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+  amount:
+    description: "Premises licence or club certificate application or variation fee, band C."
+    values:
+      2005-02-07:
+        value: 315
+        metadata:
+          reference:
+            - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+            - title: "SI 2005/79, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+            - title: "SI 2005/79, Schedule 5"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+            - title: "City of York Council, Licensing Act 2003 statutory fees"
+              href: https://york.gov.uk/LicensingAct2003StatutoryFees
+    metadata:
+      unit: currency-GBP
+      label: "Premises licence or club certificate application or variation fee, band C"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+premises_application_band_d:
+  description: "Premises licence or club certificate application or variation fee, band D: £450. SI 2005/79 Schedules 2 and 5 with the regulation 4 and 5 multipliers, unchanged since the Act's fees began (dated 7 February 2005, the date the regulations came into force); no change announced, so carried forward, not a forecast. Bands by non-domestic rateable value: A none to £4,300, B £4,301 to £33,000, C £33,001 to £87,000, D £87,001 to £125,000, E £125,001 and over."
+  metadata:
+    label: "Premises licence or club certificate application or variation fee, band D"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Premises licence or club premises certificate applications and full variations, premises in rateable value band D (not mainly on-site alcohol sales)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2005-02-07: true
+    metadata:
+      unit: bool
+      label: "Premises licence or club certificate application or variation fee, band D in force"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+  amount:
+    description: "Premises licence or club certificate application or variation fee, band D."
+    values:
+      2005-02-07:
+        value: 450
+        metadata:
+          reference:
+            - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+            - title: "SI 2005/79, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+            - title: "SI 2005/79, Schedule 5"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+            - title: "City of York Council, Licensing Act 2003 statutory fees"
+              href: https://york.gov.uk/LicensingAct2003StatutoryFees
+    metadata:
+      unit: currency-GBP
+      label: "Premises licence or club certificate application or variation fee, band D"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+premises_application_band_e:
+  description: "Premises licence or club certificate application or variation fee, band E: £635. SI 2005/79 Schedules 2 and 5 with the regulation 4 and 5 multipliers, unchanged since the Act's fees began (dated 7 February 2005, the date the regulations came into force); no change announced, so carried forward, not a forecast. Bands by non-domestic rateable value: A none to £4,300, B £4,301 to £33,000, C £33,001 to £87,000, D £87,001 to £125,000, E £125,001 and over."
+  metadata:
+    label: "Premises licence or club certificate application or variation fee, band E"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Premises licence or club premises certificate applications and full variations, premises in rateable value band E (not mainly on-site alcohol sales)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2005-02-07: true
+    metadata:
+      unit: bool
+      label: "Premises licence or club certificate application or variation fee, band E in force"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+  amount:
+    description: "Premises licence or club certificate application or variation fee, band E."
+    values:
+      2005-02-07:
+        value: 635
+        metadata:
+          reference:
+            - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+            - title: "SI 2005/79, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+            - title: "SI 2005/79, Schedule 5"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+            - title: "City of York Council, Licensing Act 2003 statutory fees"
+              href: https://york.gov.uk/LicensingAct2003StatutoryFees
+    metadata:
+      unit: currency-GBP
+      label: "Premises licence or club certificate application or variation fee, band E"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+premises_application_band_d_on_trade:
+  description: "Premises licence application or variation fee, band D, mainly on-site alcohol sales: £900. SI 2005/79 Schedules 2 and 5 with the regulation 4 and 5 multipliers, unchanged since the Act's fees began (dated 7 February 2005, the date the regulations came into force); no change announced, so carried forward, not a forecast. Bands by non-domestic rateable value: A none to £4,300, B £4,301 to £33,000, C £33,001 to £87,000, D £87,001 to £125,000, E £125,001 and over."
+  metadata:
+    label: "Premises licence application or variation fee, band D, mainly on-site alcohol sales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Applications and full variations for band D premises used exclusively or primarily for on-site alcohol sales"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2005-02-07: true
+    metadata:
+      unit: bool
+      label: "Premises licence application or variation fee, band D, mainly on-site alcohol sales in force"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+  amount:
+    description: "Premises licence application or variation fee, band D, mainly on-site alcohol sales."
+    values:
+      2005-02-07:
+        value: 900
+        metadata:
+          reference:
+            - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+            - title: "SI 2005/79, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+            - title: "SI 2005/79, Schedule 5"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+            - title: "City of York Council, Licensing Act 2003 statutory fees"
+              href: https://york.gov.uk/LicensingAct2003StatutoryFees
+    metadata:
+      unit: currency-GBP
+      label: "Premises licence application or variation fee, band D, mainly on-site alcohol sales"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+premises_application_band_e_on_trade:
+  description: "Premises licence application or variation fee, band E, mainly on-site alcohol sales: £1,905. SI 2005/79 Schedules 2 and 5 with the regulation 4 and 5 multipliers, unchanged since the Act's fees began (dated 7 February 2005, the date the regulations came into force); no change announced, so carried forward, not a forecast. Bands by non-domestic rateable value: A none to £4,300, B £4,301 to £33,000, C £33,001 to £87,000, D £87,001 to £125,000, E £125,001 and over."
+  metadata:
+    label: "Premises licence application or variation fee, band E, mainly on-site alcohol sales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Applications and full variations for band E premises used exclusively or primarily for on-site alcohol sales"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2005-02-07: true
+    metadata:
+      unit: bool
+      label: "Premises licence application or variation fee, band E, mainly on-site alcohol sales in force"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+  amount:
+    description: "Premises licence application or variation fee, band E, mainly on-site alcohol sales."
+    values:
+      2005-02-07:
+        value: 1905
+        metadata:
+          reference:
+            - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+            - title: "SI 2005/79, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+            - title: "SI 2005/79, Schedule 5"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+            - title: "City of York Council, Licensing Act 2003 statutory fees"
+              href: https://york.gov.uk/LicensingAct2003StatutoryFees
+    metadata:
+      unit: currency-GBP
+      label: "Premises licence application or variation fee, band E, mainly on-site alcohol sales"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+premises_annual_band_a:
+  description: "Premises licence or club certificate annual fee, band A: £70. SI 2005/79 Schedules 2 and 5 with the regulation 4 and 5 multipliers, unchanged since the Act's fees began (dated 7 February 2005, the date the regulations came into force); no change announced, so carried forward, not a forecast. Bands by non-domestic rateable value: A none to £4,300, B £4,301 to £33,000, C £33,001 to £87,000, D £87,001 to £125,000, E £125,001 and over."
+  metadata:
+    label: "Premises licence or club certificate annual fee, band A"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Premises licences and club premises certificates held, premises in rateable value band A"
+          unit: premises
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2005-02-07: true
+    metadata:
+      unit: bool
+      label: "Premises licence or club certificate annual fee, band A in force"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+  amount:
+    description: "Premises licence or club certificate annual fee, band A."
+    values:
+      2005-02-07:
+        value: 70
+        metadata:
+          reference:
+            - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+            - title: "SI 2005/79, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+            - title: "SI 2005/79, Schedule 5"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+            - title: "City of York Council, Licensing Act 2003 statutory fees"
+              href: https://york.gov.uk/LicensingAct2003StatutoryFees
+    metadata:
+      unit: currency-GBP
+      label: "Premises licence or club certificate annual fee, band A"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+premises_annual_band_b:
+  description: "Premises licence or club certificate annual fee, band B: £180. SI 2005/79 Schedules 2 and 5 with the regulation 4 and 5 multipliers, unchanged since the Act's fees began (dated 7 February 2005, the date the regulations came into force); no change announced, so carried forward, not a forecast. Bands by non-domestic rateable value: A none to £4,300, B £4,301 to £33,000, C £33,001 to £87,000, D £87,001 to £125,000, E £125,001 and over."
+  metadata:
+    label: "Premises licence or club certificate annual fee, band B"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Premises licences and club premises certificates held, premises in rateable value band B"
+          unit: premises
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2005-02-07: true
+    metadata:
+      unit: bool
+      label: "Premises licence or club certificate annual fee, band B in force"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+  amount:
+    description: "Premises licence or club certificate annual fee, band B."
+    values:
+      2005-02-07:
+        value: 180
+        metadata:
+          reference:
+            - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+            - title: "SI 2005/79, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+            - title: "SI 2005/79, Schedule 5"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+            - title: "City of York Council, Licensing Act 2003 statutory fees"
+              href: https://york.gov.uk/LicensingAct2003StatutoryFees
+    metadata:
+      unit: currency-GBP
+      label: "Premises licence or club certificate annual fee, band B"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+premises_annual_band_c:
+  description: "Premises licence or club certificate annual fee, band C: £295. SI 2005/79 Schedules 2 and 5 with the regulation 4 and 5 multipliers, unchanged since the Act's fees began (dated 7 February 2005, the date the regulations came into force); no change announced, so carried forward, not a forecast. Bands by non-domestic rateable value: A none to £4,300, B £4,301 to £33,000, C £33,001 to £87,000, D £87,001 to £125,000, E £125,001 and over."
+  metadata:
+    label: "Premises licence or club certificate annual fee, band C"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Premises licences and club premises certificates held, premises in rateable value band C"
+          unit: premises
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2005-02-07: true
+    metadata:
+      unit: bool
+      label: "Premises licence or club certificate annual fee, band C in force"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+  amount:
+    description: "Premises licence or club certificate annual fee, band C."
+    values:
+      2005-02-07:
+        value: 295
+        metadata:
+          reference:
+            - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+            - title: "SI 2005/79, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+            - title: "SI 2005/79, Schedule 5"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+            - title: "City of York Council, Licensing Act 2003 statutory fees"
+              href: https://york.gov.uk/LicensingAct2003StatutoryFees
+    metadata:
+      unit: currency-GBP
+      label: "Premises licence or club certificate annual fee, band C"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+premises_annual_band_d:
+  description: "Premises licence or club certificate annual fee, band D: £320. SI 2005/79 Schedules 2 and 5 with the regulation 4 and 5 multipliers, unchanged since the Act's fees began (dated 7 February 2005, the date the regulations came into force); no change announced, so carried forward, not a forecast. Bands by non-domestic rateable value: A none to £4,300, B £4,301 to £33,000, C £33,001 to £87,000, D £87,001 to £125,000, E £125,001 and over."
+  metadata:
+    label: "Premises licence or club certificate annual fee, band D"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Premises licences and club premises certificates held, premises in rateable value band D (not mainly on-site alcohol sales)"
+          unit: premises
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2005-02-07: true
+    metadata:
+      unit: bool
+      label: "Premises licence or club certificate annual fee, band D in force"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+  amount:
+    description: "Premises licence or club certificate annual fee, band D."
+    values:
+      2005-02-07:
+        value: 320
+        metadata:
+          reference:
+            - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+            - title: "SI 2005/79, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+            - title: "SI 2005/79, Schedule 5"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+            - title: "City of York Council, Licensing Act 2003 statutory fees"
+              href: https://york.gov.uk/LicensingAct2003StatutoryFees
+    metadata:
+      unit: currency-GBP
+      label: "Premises licence or club certificate annual fee, band D"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+premises_annual_band_e:
+  description: "Premises licence or club certificate annual fee, band E: £350. SI 2005/79 Schedules 2 and 5 with the regulation 4 and 5 multipliers, unchanged since the Act's fees began (dated 7 February 2005, the date the regulations came into force); no change announced, so carried forward, not a forecast. Bands by non-domestic rateable value: A none to £4,300, B £4,301 to £33,000, C £33,001 to £87,000, D £87,001 to £125,000, E £125,001 and over."
+  metadata:
+    label: "Premises licence or club certificate annual fee, band E"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Premises licences and club premises certificates held, premises in rateable value band E (not mainly on-site alcohol sales)"
+          unit: premises
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2005-02-07: true
+    metadata:
+      unit: bool
+      label: "Premises licence or club certificate annual fee, band E in force"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+  amount:
+    description: "Premises licence or club certificate annual fee, band E."
+    values:
+      2005-02-07:
+        value: 350
+        metadata:
+          reference:
+            - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+            - title: "SI 2005/79, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+            - title: "SI 2005/79, Schedule 5"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+            - title: "City of York Council, Licensing Act 2003 statutory fees"
+              href: https://york.gov.uk/LicensingAct2003StatutoryFees
+    metadata:
+      unit: currency-GBP
+      label: "Premises licence or club certificate annual fee, band E"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+premises_annual_band_d_on_trade:
+  description: "Premises licence annual fee, band D, mainly on-site alcohol sales: £640. SI 2005/79 Schedules 2 and 5 with the regulation 4 and 5 multipliers, unchanged since the Act's fees began (dated 7 February 2005, the date the regulations came into force); no change announced, so carried forward, not a forecast. Bands by non-domestic rateable value: A none to £4,300, B £4,301 to £33,000, C £33,001 to £87,000, D £87,001 to £125,000, E £125,001 and over."
+  metadata:
+    label: "Premises licence annual fee, band D, mainly on-site alcohol sales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Premises licences held for band D premises used exclusively or primarily for on-site alcohol sales"
+          unit: premises
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2005-02-07: true
+    metadata:
+      unit: bool
+      label: "Premises licence annual fee, band D, mainly on-site alcohol sales in force"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+  amount:
+    description: "Premises licence annual fee, band D, mainly on-site alcohol sales."
+    values:
+      2005-02-07:
+        value: 640
+        metadata:
+          reference:
+            - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+            - title: "SI 2005/79, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+            - title: "SI 2005/79, Schedule 5"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+            - title: "City of York Council, Licensing Act 2003 statutory fees"
+              href: https://york.gov.uk/LicensingAct2003StatutoryFees
+    metadata:
+      unit: currency-GBP
+      label: "Premises licence annual fee, band D, mainly on-site alcohol sales"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+premises_annual_band_e_on_trade:
+  description: "Premises licence annual fee, band E, mainly on-site alcohol sales: £1,050. SI 2005/79 Schedules 2 and 5 with the regulation 4 and 5 multipliers, unchanged since the Act's fees began (dated 7 February 2005, the date the regulations came into force); no change announced, so carried forward, not a forecast. Bands by non-domestic rateable value: A none to £4,300, B £4,301 to £33,000, C £33,001 to £87,000, D £87,001 to £125,000, E £125,001 and over."
+  metadata:
+    label: "Premises licence annual fee, band E, mainly on-site alcohol sales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Premises licences held for band E premises used exclusively or primarily for on-site alcohol sales"
+          unit: premises
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2005-02-07: true
+    metadata:
+      unit: bool
+      label: "Premises licence annual fee, band E, mainly on-site alcohol sales in force"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+  amount:
+    description: "Premises licence annual fee, band E, mainly on-site alcohol sales."
+    values:
+      2005-02-07:
+        value: 1050
+        metadata:
+          reference:
+            - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+            - title: "SI 2005/79, regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+            - title: "SI 2005/79, Schedule 5"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+            - title: "City of York Council, Licensing Act 2003 statutory fees"
+              href: https://york.gov.uk/LicensingAct2003StatutoryFees
+    metadata:
+      unit: currency-GBP
+      label: "Premises licence annual fee, band E, mainly on-site alcohol sales"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+premises_fees_other:
+  description: "Licensing Act 2003 premises fees not computed by a row, supplied by the firm (firm_licensing_act_premises_fees_other_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Licensing Act 2003 premises fees not computed by a row"
+    fee:
+      shape: variable
+      variable: firm_licensing_act_premises_fees_other_paid
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2005-02-07: true
+    metadata:
+      unit: bool
+      label: "Licensing Act 2003 premises fees not computed by a row in force"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/2
+        - title: "SI 2005/79, regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2005/79/regulation/4
+        - title: "SI 2005/79, Schedule 5"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/5
+        - title: "City of York Council, Licensing Act 2003 statutory fees"
+          href: https://york.gov.uk/LicensingAct2003StatutoryFees
+gambling_premises_licences:
+  description: "Gambling premises licence fees (England and Wales), supplied by the firm (firm_gambling_premises_licence_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Gambling premises licence fees (England and Wales)"
+    fee:
+      shape: variable
+      variable: firm_gambling_premises_licence_fees_paid
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2007-01-01: true
+    metadata:
+      unit: bool
+      label: "Gambling premises licence fees (England and Wales) in force"
+      reference:
+        - title: "The Gambling (Premises Licence Fees) (England and Wales) Regulations 2007 (SI 2007/479), Schedule"
+          href: https://www.legislation.gov.uk/uksi/2007/479/schedule/made

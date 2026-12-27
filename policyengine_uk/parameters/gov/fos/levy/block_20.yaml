@@ -1,0 +1,29 @@
+description: 'Industry block 20: levy per £1,000 of annual income above £250,000 (FEES 5 Annex 1R, 2026/27).'
+metadata:
+  label: 'FOS levy rate, block 20 (per £1,000 of annual income)'
+  threshold_unit: /1
+  rate_unit: currency-GBP
+  reference:
+    - title: 'FCA Handbook FEES 5 Annex 1R, Annual general levy payable in relation to the compulsory jurisdiction for 2026/27'
+      href: https://handbook.fca.org.uk/handbook/fees5/fees5s10
+brackets:
+  - threshold:
+      values:
+        2026-04-01: 0
+      metadata:
+        unit: /1
+    rate:
+      values:
+        2026-04-01: 0
+      metadata:
+        unit: currency-GBP
+  - threshold:
+      values:
+        2026-04-01: 250
+      metadata:
+        unit: /1
+    rate:
+      values:
+        2026-04-01: 1.029
+      metadata:
+        unit: currency-GBP

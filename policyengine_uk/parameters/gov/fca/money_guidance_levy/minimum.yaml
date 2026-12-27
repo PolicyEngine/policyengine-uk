@@ -1,0 +1,10 @@
+description: 'Minimum SFGB money advice levy payable by a firm in activity groups A.1, A.2, A.3 (excluding UK ISPVs), A.4, A.5, A.7, A.9, A.10, A.13, A.14, A.18, A.19, G.3 or G.10 (FEES 7A Annex 1 Part 2), and the minimum fee in CC.1 and CC.2 (Part 1).'
+values:
+  2026-04-01: 10
+metadata:
+  unit: currency-GBP
+  period: year
+  label: 'SFGB money advice levy minimum'
+  reference:
+    - title: 'FCA Handbook FEES 7A Annex 1, SFGB money advice levy for the period from 1 April 2026 to 31 March 2027'
+      href: https://handbook.fca.org.uk/handbook/fees7a/fees7as5

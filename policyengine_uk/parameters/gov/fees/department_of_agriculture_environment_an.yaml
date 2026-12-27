@@ -1,0 +1,498 @@
+description: "Horse Racing Fund charges on bookmakers and poultry, scrapie and salmonella fees DAERA charges in Northern Ireland."
+metadata:
+  label: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+# Charges unchanged since 2015 and 2016; carried forward, not a forecast.
+bookmaker_licence_charge:
+  description: "Horse Racing Fund charge on a bookmaker's licence grant or renewal: £99. Paid to DAERA for the Horse Racing Fund (art 2; £1,123 from 1 January 2015, £99 since 2010). No later order is found and no change is published, so carried forward, not a forecast."
+  metadata:
+    label: "Horse Racing Fund charge on a bookmaker's licence grant or renewal"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Bookmaker's licence grants or renewals applied for in Northern Ireland"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2015-01-01: true
+    metadata:
+      unit: bool
+      label: "Horse Racing Fund charge on a bookmaker's licence grant or renewal in force"
+      reference:
+        - title: "The Horse Racing (Charges on Bookmakers) Order (Northern Ireland) 2010 (SR 2010/51)"
+          href: https://www.legislation.gov.uk/nisr/2010/51/made
+  amount:
+    description: "Horse Racing Fund charge on a bookmaker's licence grant or renewal."
+    values:
+      2015-01-01:
+        value: 99
+        metadata:
+          reference:
+            - title: "The Horse Racing (Charges on Bookmakers) Order (Northern Ireland) 2010 (SR 2010/51)"
+              href: https://www.legislation.gov.uk/nisr/2010/51/made
+    metadata:
+      unit: currency-GBP
+      label: "Horse Racing Fund charge on a bookmaker's licence grant or renewal"
+      reference:
+        - title: "The Horse Racing (Charges on Bookmakers) Order (Northern Ireland) 2010 (SR 2010/51)"
+          href: https://www.legislation.gov.uk/nisr/2010/51/made
+bookmaking_office_charge:
+  description: "Horse Racing Fund charge per bookmaking office licence: £1,123. Paid to DAERA for the Horse Racing Fund (art 2; £1,123 from 1 January 2015, £99 since 2010). No later order is found and no change is published, so carried forward, not a forecast."
+  metadata:
+    label: "Horse Racing Fund charge per bookmaking office licence"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Bookmaking office licence grants, renewals or provisional grants declared final"
+          unit: office
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2015-01-01: true
+    metadata:
+      unit: bool
+      label: "Horse Racing Fund charge per bookmaking office licence in force"
+      reference:
+        - title: "The Horse Racing (Charges on Bookmakers) Order (Northern Ireland) 2010 (SR 2010/51)"
+          href: https://www.legislation.gov.uk/nisr/2010/51/made
+  amount:
+    description: "Horse Racing Fund charge per bookmaking office licence."
+    values:
+      2015-01-01:
+        value: 1123
+        metadata:
+          reference:
+            - title: "The Horse Racing (Charges on Bookmakers) Order (Northern Ireland) 2010 (SR 2010/51)"
+              href: https://www.legislation.gov.uk/nisr/2010/51/made
+    metadata:
+      unit: currency-GBP
+      label: "Horse Racing Fund charge per bookmaking office licence"
+      reference:
+        - title: "The Horse Racing (Charges on Bookmakers) Order (Northern Ireland) 2010 (SR 2010/51)"
+          href: https://www.legislation.gov.uk/nisr/2010/51/made
+niphas_registration:
+  description: "NI Poultry Health Assurance Scheme registration and first-year membership: £250.51. Fees from 1 April 2016. No later order is found and no change is published, so carried forward, not a forecast."
+  metadata:
+    label: "NI Poultry Health Assurance Scheme registration and first-year membership"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Establishments registering in NIPHAS"
+          unit: establishment
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2016-04-01: true
+    metadata:
+      unit: bool
+      label: "NI Poultry Health Assurance Scheme registration and first-year membership in force"
+      reference:
+        - title: "SR 2016/118"
+          href: https://www.legislation.gov.uk/nisr/2016/118/made
+  amount:
+    description: "NI Poultry Health Assurance Scheme registration and first-year membership."
+    values:
+      2016-04-01:
+        value: 250.51
+        metadata:
+          reference:
+            - title: "SR 2016/118"
+              href: https://www.legislation.gov.uk/nisr/2016/118/made
+    metadata:
+      unit: currency-GBP
+      label: "NI Poultry Health Assurance Scheme registration and first-year membership"
+      reference:
+        - title: "SR 2016/118"
+          href: https://www.legislation.gov.uk/nisr/2016/118/made
+niphas_annual:
+  description: "NI Poultry Health Assurance Scheme annual membership: £28.84. Fees from 1 April 2016. No later order is found and no change is published, so carried forward, not a forecast."
+  metadata:
+    label: "NI Poultry Health Assurance Scheme annual membership"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Establishments renewing NIPHAS membership"
+          unit: establishment
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2016-04-01: true
+    metadata:
+      unit: bool
+      label: "NI Poultry Health Assurance Scheme annual membership in force"
+      reference:
+        - title: "SR 2016/118"
+          href: https://www.legislation.gov.uk/nisr/2016/118/made
+  amount:
+    description: "NI Poultry Health Assurance Scheme annual membership."
+    values:
+      2016-04-01:
+        value: 28.84
+        metadata:
+          reference:
+            - title: "SR 2016/118"
+              href: https://www.legislation.gov.uk/nisr/2016/118/made
+    metadata:
+      unit: currency-GBP
+      label: "NI Poultry Health Assurance Scheme annual membership"
+      reference:
+        - title: "SR 2016/118"
+          href: https://www.legislation.gov.uk/nisr/2016/118/made
+scrapie_initial_inspection:
+  description: "Scrapie flock trade status, initial flock inspection: £233.44. Fees from 1 April 2016. No later order is found and no change is published, so carried forward, not a forecast."
+  metadata:
+    label: "Scrapie flock trade status, initial flock inspection"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Initial scrapie flock inspections requested"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2016-04-01: true
+    metadata:
+      unit: bool
+      label: "Scrapie flock trade status, initial flock inspection in force"
+      reference:
+        - title: "The Scrapie (Fees) Regulations (Northern Ireland) 2008 (SR 2008/456)"
+          href: https://www.legislation.gov.uk/nisr/2008/456
+        - title: "SR 2016/137"
+          href: https://www.legislation.gov.uk/nisr/2016/137
+  amount:
+    description: "Scrapie flock trade status, initial flock inspection."
+    values:
+      2016-04-01:
+        value: 233.44
+        metadata:
+          reference:
+            - title: "The Scrapie (Fees) Regulations (Northern Ireland) 2008 (SR 2008/456)"
+              href: https://www.legislation.gov.uk/nisr/2008/456
+            - title: "SR 2016/137"
+              href: https://www.legislation.gov.uk/nisr/2016/137
+    metadata:
+      unit: currency-GBP
+      label: "Scrapie flock trade status, initial flock inspection"
+      reference:
+        - title: "The Scrapie (Fees) Regulations (Northern Ireland) 2008 (SR 2008/456)"
+          href: https://www.legislation.gov.uk/nisr/2008/456
+        - title: "SR 2016/137"
+          href: https://www.legislation.gov.uk/nisr/2016/137
+scrapie_annual_inspection:
+  description: "Scrapie flock trade status, subsequent annual inspection: £115.04. Fees from 1 April 2016. No later order is found and no change is published, so carried forward, not a forecast."
+  metadata:
+    label: "Scrapie flock trade status, subsequent annual inspection"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Subsequent annual scrapie flock inspections"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2016-04-01: true
+    metadata:
+      unit: bool
+      label: "Scrapie flock trade status, subsequent annual inspection in force"
+      reference:
+        - title: "The Scrapie (Fees) Regulations (Northern Ireland) 2008 (SR 2008/456)"
+          href: https://www.legislation.gov.uk/nisr/2008/456
+        - title: "SR 2016/137"
+          href: https://www.legislation.gov.uk/nisr/2016/137
+  amount:
+    description: "Scrapie flock trade status, subsequent annual inspection."
+    values:
+      2016-04-01:
+        value: 115.04
+        metadata:
+          reference:
+            - title: "The Scrapie (Fees) Regulations (Northern Ireland) 2008 (SR 2008/456)"
+              href: https://www.legislation.gov.uk/nisr/2008/456
+            - title: "SR 2016/137"
+              href: https://www.legislation.gov.uk/nisr/2016/137
+    metadata:
+      unit: currency-GBP
+      label: "Scrapie flock trade status, subsequent annual inspection"
+      reference:
+        - title: "The Scrapie (Fees) Regulations (Northern Ireland) 2008 (SR 2008/456)"
+          href: https://www.legislation.gov.uk/nisr/2008/456
+        - title: "SR 2016/137"
+          href: https://www.legislation.gov.uk/nisr/2016/137
+salmonella_visit_first_half_hour:
+  description: "Salmonella official control sampling visit, first half hour: £63.23. Fees from 1 April 2016. No later order is found and no change is published, so carried forward, not a forecast."
+  metadata:
+    label: "Salmonella official control sampling visit, first half hour"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Official control sampling visits"
+          unit: visit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2016-04-01: true
+    metadata:
+      unit: bool
+      label: "Salmonella official control sampling visit, first half hour in force"
+      reference:
+        - title: "The Zoonoses (Fees) Regulations (Northern Ireland) 2011 (SR 2011/71)"
+          href: https://www.legislation.gov.uk/nisr/2011/71
+        - title: "SR 2016/75"
+          href: https://www.legislation.gov.uk/nisr/2016/75/made
+  amount:
+    description: "Salmonella official control sampling visit, first half hour."
+    values:
+      2016-04-01:
+        value: 63.23
+        metadata:
+          reference:
+            - title: "The Zoonoses (Fees) Regulations (Northern Ireland) 2011 (SR 2011/71)"
+              href: https://www.legislation.gov.uk/nisr/2011/71
+            - title: "SR 2016/75"
+              href: https://www.legislation.gov.uk/nisr/2016/75/made
+    metadata:
+      unit: currency-GBP
+      label: "Salmonella official control sampling visit, first half hour"
+      reference:
+        - title: "The Zoonoses (Fees) Regulations (Northern Ireland) 2011 (SR 2011/71)"
+          href: https://www.legislation.gov.uk/nisr/2011/71
+        - title: "SR 2016/75"
+          href: https://www.legislation.gov.uk/nisr/2016/75/made
+salmonella_visit_further_half_hour:
+  description: "Salmonella official control sampling visit, each further half hour: £14.37. Fees from 1 April 2016. No later order is found and no change is published, so carried forward, not a forecast."
+  metadata:
+    label: "Salmonella official control sampling visit, each further half hour"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Further half hours of sampling visits"
+          unit: half hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2016-04-01: true
+    metadata:
+      unit: bool
+      label: "Salmonella official control sampling visit, each further half hour in force"
+      reference:
+        - title: "The Zoonoses (Fees) Regulations (Northern Ireland) 2011 (SR 2011/71)"
+          href: https://www.legislation.gov.uk/nisr/2011/71
+        - title: "SR 2016/75"
+          href: https://www.legislation.gov.uk/nisr/2016/75/made
+  amount:
+    description: "Salmonella official control sampling visit, each further half hour."
+    values:
+      2016-04-01:
+        value: 14.37
+        metadata:
+          reference:
+            - title: "The Zoonoses (Fees) Regulations (Northern Ireland) 2011 (SR 2011/71)"
+              href: https://www.legislation.gov.uk/nisr/2011/71
+            - title: "SR 2016/75"
+              href: https://www.legislation.gov.uk/nisr/2016/75/made
+    metadata:
+      unit: currency-GBP
+      label: "Salmonella official control sampling visit, each further half hour"
+      reference:
+        - title: "The Zoonoses (Fees) Regulations (Northern Ireland) 2011 (SR 2011/71)"
+          href: https://www.legislation.gov.uk/nisr/2011/71
+        - title: "SR 2016/75"
+          href: https://www.legislation.gov.uk/nisr/2016/75/made
+salmonella_optional_tests:
+  description: "Salmonella optional tests (5 faecal or boot-swab pairs and 2 dust): £118.51. Fees from 1 April 2016. No later order is found and no change is published, so carried forward, not a forecast."
+  metadata:
+    label: "Salmonella optional tests (5 faecal or boot-swab pairs and 2 dust)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Optional test sets of 5 faecal or 5 boot-swab pairs and 2 dust samples"
+          unit: test set
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2016-04-01: true
+    metadata:
+      unit: bool
+      label: "Salmonella optional tests (5 faecal or boot-swab pairs and 2 dust) in force"
+      reference:
+        - title: "The Zoonoses (Fees) Regulations (Northern Ireland) 2011 (SR 2011/71)"
+          href: https://www.legislation.gov.uk/nisr/2011/71
+        - title: "SR 2016/75"
+          href: https://www.legislation.gov.uk/nisr/2016/75/made
+  amount:
+    description: "Salmonella optional tests (5 faecal or boot-swab pairs and 2 dust)."
+    values:
+      2016-04-01:
+        value: 118.51
+        metadata:
+          reference:
+            - title: "The Zoonoses (Fees) Regulations (Northern Ireland) 2011 (SR 2011/71)"
+              href: https://www.legislation.gov.uk/nisr/2011/71
+            - title: "SR 2016/75"
+              href: https://www.legislation.gov.uk/nisr/2016/75/made
+    metadata:
+      unit: currency-GBP
+      label: "Salmonella optional tests (5 faecal or boot-swab pairs and 2 dust)"
+      reference:
+        - title: "The Zoonoses (Fees) Regulations (Northern Ireland) 2011 (SR 2011/71)"
+          href: https://www.legislation.gov.uk/nisr/2011/71
+        - title: "SR 2016/75"
+          href: https://www.legislation.gov.uk/nisr/2016/75/made
+salmonella_optional_300_birds:
+  description: "Salmonella optional test, 300 birds: £2,360.00. Fees from 1 April 2016. No later order is found and no change is published, so carried forward, not a forecast."
+  metadata:
+    label: "Salmonella optional test, 300 birds"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Optional 300-bird tests"
+          unit: test set
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2016-04-01: true
+    metadata:
+      unit: bool
+      label: "Salmonella optional test, 300 birds in force"
+      reference:
+        - title: "The Zoonoses (Fees) Regulations (Northern Ireland) 2011 (SR 2011/71)"
+          href: https://www.legislation.gov.uk/nisr/2011/71
+        - title: "SR 2016/75"
+          href: https://www.legislation.gov.uk/nisr/2016/75/made
+  amount:
+    description: "Salmonella optional test, 300 birds."
+    values:
+      2016-04-01:
+        value: 2360
+        metadata:
+          reference:
+            - title: "The Zoonoses (Fees) Regulations (Northern Ireland) 2011 (SR 2011/71)"
+              href: https://www.legislation.gov.uk/nisr/2011/71
+            - title: "SR 2016/75"
+              href: https://www.legislation.gov.uk/nisr/2016/75/made
+    metadata:
+      unit: currency-GBP
+      label: "Salmonella optional test, 300 birds"
+      reference:
+        - title: "The Zoonoses (Fees) Regulations (Northern Ireland) 2011 (SR 2011/71)"
+          href: https://www.legislation.gov.uk/nisr/2011/71
+        - title: "SR 2016/75"
+          href: https://www.legislation.gov.uk/nisr/2016/75/made
+salmonella_optional_4000_eggs:
+  description: "Salmonella optional test, 4,000 eggs: £4,579.00. Fees from 1 April 2016. No later order is found and no change is published, so carried forward, not a forecast."
+  metadata:
+    label: "Salmonella optional test, 4,000 eggs"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Optional 4,000-egg tests"
+          unit: test set
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2016-04-01: true
+    metadata:
+      unit: bool
+      label: "Salmonella optional test, 4,000 eggs in force"
+      reference:
+        - title: "The Zoonoses (Fees) Regulations (Northern Ireland) 2011 (SR 2011/71)"
+          href: https://www.legislation.gov.uk/nisr/2011/71
+        - title: "SR 2016/75"
+          href: https://www.legislation.gov.uk/nisr/2016/75/made
+  amount:
+    description: "Salmonella optional test, 4,000 eggs."
+    values:
+      2016-04-01:
+        value: 4579
+        metadata:
+          reference:
+            - title: "The Zoonoses (Fees) Regulations (Northern Ireland) 2011 (SR 2011/71)"
+              href: https://www.legislation.gov.uk/nisr/2011/71
+            - title: "SR 2016/75"
+              href: https://www.legislation.gov.uk/nisr/2016/75/made
+    metadata:
+      unit: currency-GBP
+      label: "Salmonella optional test, 4,000 eggs"
+      reference:
+        - title: "The Zoonoses (Fees) Regulations (Northern Ireland) 2011 (SR 2011/71)"
+          href: https://www.legislation.gov.uk/nisr/2011/71
+        - title: "SR 2016/75"
+          href: https://www.legislation.gov.uk/nisr/2016/75/made
+animal_health_fees_other:
+  description: "NI poultry and zoonoses fees not computed by a row, supplied by the firm (firm_ni_animal_health_fees_other_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "NI poultry and zoonoses fees not computed by a row"
+    fee:
+      shape: variable
+      variable: firm_ni_animal_health_fees_other_paid
+      total: firm_statutory_fees
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2016-04-01: true
+    metadata:
+      unit: bool
+      label: "NI poultry and zoonoses fees not computed by a row in force"
+      reference:
+        - title: "The Zoonoses (Fees) Regulations (Northern Ireland) 2011 (SR 2011/71)"
+          href: https://www.legislation.gov.uk/nisr/2011/71
+        - title: "SR 2016/75"
+          href: https://www.legislation.gov.uk/nisr/2016/75/made

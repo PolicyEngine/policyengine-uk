@@ -1,0 +1,1082 @@
+# Worked cases for the HM Land Registry rows of the fee table.
+
+- name: Case 1, HMLR Scale 1 fee, value up to £80,000, by post or portal (part of a title or lease), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_1_up_to_80k_post_or_part: [3]
+  output:
+    # 3 x 45 = 135.
+    firm_fee__hm_land_registry__scale_1_up_to_80k_post_or_part: [135]
+
+- name: Case 2, HMLR Scale 1 fee, value up to £80,000, by post or portal (part of a title or lease), nothing before 9 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_1_up_to_80k_post_or_part: [3]
+  output:
+    firm_fee__hm_land_registry__scale_1_up_to_80k_post_or_part: [0]
+
+- name: Case 3, HMLR Scale 1 fee, value up to £80,000, by post or portal (part of a title or lease), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__scale_1_up_to_80k_post_or_part: [3]
+  output:
+    firm_fee__hm_land_registry__scale_1_up_to_80k_post_or_part: [0]
+
+- name: Case 4, HMLR Scale 1 fee, value up to £80,000, portal (whole title), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_1_up_to_80k_portal_whole: [3]
+  output:
+    # 3 x 20 = 60.
+    firm_fee__hm_land_registry__scale_1_up_to_80k_portal_whole: [60]
+
+- name: Case 5, HMLR Scale 1 fee, value up to £80,000, portal (whole title), nothing before 9 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_1_up_to_80k_portal_whole: [3]
+  output:
+    firm_fee__hm_land_registry__scale_1_up_to_80k_portal_whole: [0]
+
+- name: Case 6, HMLR Scale 1 fee, value up to £80,000, portal (whole title), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__scale_1_up_to_80k_portal_whole: [3]
+  output:
+    firm_fee__hm_land_registry__scale_1_up_to_80k_portal_whole: [0]
+
+- name: Case 7, HMLR Scale 1 fee, value £80,001 to £100,000, by post or portal (part of a title or lease), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_1_80k_to_100k_post_or_part: [3]
+  output:
+    # 3 x 95 = 285.
+    firm_fee__hm_land_registry__scale_1_80k_to_100k_post_or_part: [285]
+
+- name: Case 8, HMLR Scale 1 fee, value £80,001 to £100,000, by post or portal (part of a title or lease), nothing before 9 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_1_80k_to_100k_post_or_part: [3]
+  output:
+    firm_fee__hm_land_registry__scale_1_80k_to_100k_post_or_part: [0]
+
+- name: Case 9, HMLR Scale 1 fee, value £80,001 to £100,000, by post or portal (part of a title or lease), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__scale_1_80k_to_100k_post_or_part: [3]
+  output:
+    firm_fee__hm_land_registry__scale_1_80k_to_100k_post_or_part: [0]
+
+- name: Case 10, HMLR Scale 1 fee, value £80,001 to £100,000, portal (whole title), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_1_80k_to_100k_portal_whole: [3]
+  output:
+    # 3 x 40 = 120.
+    firm_fee__hm_land_registry__scale_1_80k_to_100k_portal_whole: [120]
+
+- name: Case 11, HMLR Scale 1 fee, value £80,001 to £100,000, portal (whole title), nothing before 9 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_1_80k_to_100k_portal_whole: [3]
+  output:
+    firm_fee__hm_land_registry__scale_1_80k_to_100k_portal_whole: [0]
+
+- name: Case 12, HMLR Scale 1 fee, value £80,001 to £100,000, portal (whole title), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__scale_1_80k_to_100k_portal_whole: [3]
+  output:
+    firm_fee__hm_land_registry__scale_1_80k_to_100k_portal_whole: [0]
+
+- name: Case 13, HMLR Scale 1 fee, value £100,001 to £200,000, by post or portal (part of a title or lease), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_1_100k_to_200k_post_or_part: [3]
+  output:
+    # 3 x 230 = 690.
+    firm_fee__hm_land_registry__scale_1_100k_to_200k_post_or_part: [690]
+
+- name: Case 14, HMLR Scale 1 fee, value £100,001 to £200,000, by post or portal (part of a title or lease), nothing before 9 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_1_100k_to_200k_post_or_part: [3]
+  output:
+    firm_fee__hm_land_registry__scale_1_100k_to_200k_post_or_part: [0]
+
+- name: Case 15, HMLR Scale 1 fee, value £100,001 to £200,000, by post or portal (part of a title or lease), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__scale_1_100k_to_200k_post_or_part: [3]
+  output:
+    firm_fee__hm_land_registry__scale_1_100k_to_200k_post_or_part: [0]
+
+- name: Case 16, HMLR Scale 1 fee, value £100,001 to £200,000, portal (whole title), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_1_100k_to_200k_portal_whole: [3]
+  output:
+    # 3 x 100 = 300.
+    firm_fee__hm_land_registry__scale_1_100k_to_200k_portal_whole: [300]
+
+- name: Case 17, HMLR Scale 1 fee, value £100,001 to £200,000, portal (whole title), nothing before 9 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_1_100k_to_200k_portal_whole: [3]
+  output:
+    firm_fee__hm_land_registry__scale_1_100k_to_200k_portal_whole: [0]
+
+- name: Case 18, HMLR Scale 1 fee, value £100,001 to £200,000, portal (whole title), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__scale_1_100k_to_200k_portal_whole: [3]
+  output:
+    firm_fee__hm_land_registry__scale_1_100k_to_200k_portal_whole: [0]
+
+- name: Case 19, HMLR Scale 1 fee, value £200,001 to £500,000, by post or portal (part of a title or lease), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_1_200k_to_500k_post_or_part: [3]
+  output:
+    # 3 x 330 = 990.
+    firm_fee__hm_land_registry__scale_1_200k_to_500k_post_or_part: [990]
+
+- name: Case 20, HMLR Scale 1 fee, value £200,001 to £500,000, by post or portal (part of a title or lease), nothing before 9 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_1_200k_to_500k_post_or_part: [3]
+  output:
+    firm_fee__hm_land_registry__scale_1_200k_to_500k_post_or_part: [0]
+
+- name: Case 21, HMLR Scale 1 fee, value £200,001 to £500,000, by post or portal (part of a title or lease), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__scale_1_200k_to_500k_post_or_part: [3]
+  output:
+    firm_fee__hm_land_registry__scale_1_200k_to_500k_post_or_part: [0]
+
+- name: Case 22, HMLR Scale 1 fee, value £200,001 to £500,000, portal (whole title), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_1_200k_to_500k_portal_whole: [3]
+  output:
+    # 3 x 150 = 450.
+    firm_fee__hm_land_registry__scale_1_200k_to_500k_portal_whole: [450]
+
+- name: Case 23, HMLR Scale 1 fee, value £200,001 to £500,000, portal (whole title), nothing before 9 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_1_200k_to_500k_portal_whole: [3]
+  output:
+    firm_fee__hm_land_registry__scale_1_200k_to_500k_portal_whole: [0]
+
+- name: Case 24, HMLR Scale 1 fee, value £200,001 to £500,000, portal (whole title), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__scale_1_200k_to_500k_portal_whole: [3]
+  output:
+    firm_fee__hm_land_registry__scale_1_200k_to_500k_portal_whole: [0]
+
+- name: Case 25, HMLR Scale 1 fee, value £500,001 to £1,000,000, by post or portal (part of a title or lease), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_1_500k_to_1m_post_or_part: [3]
+  output:
+    # 3 x 655 = 1,965.
+    firm_fee__hm_land_registry__scale_1_500k_to_1m_post_or_part: [1965]
+
+- name: Case 26, HMLR Scale 1 fee, value £500,001 to £1,000,000, by post or portal (part of a title or lease), nothing before 9 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_1_500k_to_1m_post_or_part: [3]
+  output:
+    firm_fee__hm_land_registry__scale_1_500k_to_1m_post_or_part: [0]
+
+- name: Case 27, HMLR Scale 1 fee, value £500,001 to £1,000,000, by post or portal (part of a title or lease), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__scale_1_500k_to_1m_post_or_part: [3]
+  output:
+    firm_fee__hm_land_registry__scale_1_500k_to_1m_post_or_part: [0]
+
+- name: Case 28, HMLR Scale 1 fee, value £500,001 to £1,000,000, portal (whole title), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_1_500k_to_1m_portal_whole: [3]
+  output:
+    # 3 x 295 = 885.
+    firm_fee__hm_land_registry__scale_1_500k_to_1m_portal_whole: [885]
+
+- name: Case 29, HMLR Scale 1 fee, value £500,001 to £1,000,000, portal (whole title), nothing before 9 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_1_500k_to_1m_portal_whole: [3]
+  output:
+    firm_fee__hm_land_registry__scale_1_500k_to_1m_portal_whole: [0]
+
+- name: Case 30, HMLR Scale 1 fee, value £500,001 to £1,000,000, portal (whole title), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__scale_1_500k_to_1m_portal_whole: [3]
+  output:
+    firm_fee__hm_land_registry__scale_1_500k_to_1m_portal_whole: [0]
+
+- name: Case 31, HMLR Scale 1 fee, value over £1,000,000, by post or portal (part of a title or lease), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_1_over_1m_post_or_part: [3]
+  output:
+    # 3 x 1,105 = 3,315.
+    firm_fee__hm_land_registry__scale_1_over_1m_post_or_part: [3315]
+
+- name: Case 32, HMLR Scale 1 fee, value over £1,000,000, by post or portal (part of a title or lease), nothing before 9 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_1_over_1m_post_or_part: [3]
+  output:
+    firm_fee__hm_land_registry__scale_1_over_1m_post_or_part: [0]
+
+- name: Case 33, HMLR Scale 1 fee, value over £1,000,000, by post or portal (part of a title or lease), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__scale_1_over_1m_post_or_part: [3]
+  output:
+    firm_fee__hm_land_registry__scale_1_over_1m_post_or_part: [0]
+
+- name: Case 34, HMLR Scale 1 fee, value over £1,000,000, portal (whole title), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_1_over_1m_portal_whole: [3]
+  output:
+    # 3 x 500 = 1,500.
+    firm_fee__hm_land_registry__scale_1_over_1m_portal_whole: [1500]
+
+- name: Case 35, HMLR Scale 1 fee, value over £1,000,000, portal (whole title), nothing before 9 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_1_over_1m_portal_whole: [3]
+  output:
+    firm_fee__hm_land_registry__scale_1_over_1m_portal_whole: [0]
+
+- name: Case 36, HMLR Scale 1 fee, value over £1,000,000, portal (whole title), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__scale_1_over_1m_portal_whole: [3]
+  output:
+    firm_fee__hm_land_registry__scale_1_over_1m_portal_whole: [0]
+
+- name: Case 37, HMLR Scale 2 fee, value up to £100,000, by post or portal (part of a title or lease), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_2_up_to_100k_post_or_part: [3]
+  output:
+    # 3 x 45 = 135.
+    firm_fee__hm_land_registry__scale_2_up_to_100k_post_or_part: [135]
+
+- name: Case 38, HMLR Scale 2 fee, value up to £100,000, by post or portal (part of a title or lease), nothing before 9 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_2_up_to_100k_post_or_part: [3]
+  output:
+    firm_fee__hm_land_registry__scale_2_up_to_100k_post_or_part: [0]
+
+- name: Case 39, HMLR Scale 2 fee, value up to £100,000, by post or portal (part of a title or lease), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__scale_2_up_to_100k_post_or_part: [3]
+  output:
+    firm_fee__hm_land_registry__scale_2_up_to_100k_post_or_part: [0]
+
+- name: Case 40, HMLR Scale 2 fee, value up to £100,000, portal (whole title), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_2_up_to_100k_portal_whole: [3]
+  output:
+    # 3 x 20 = 60.
+    firm_fee__hm_land_registry__scale_2_up_to_100k_portal_whole: [60]
+
+- name: Case 41, HMLR Scale 2 fee, value up to £100,000, portal (whole title), nothing before 9 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_2_up_to_100k_portal_whole: [3]
+  output:
+    firm_fee__hm_land_registry__scale_2_up_to_100k_portal_whole: [0]
+
+- name: Case 42, HMLR Scale 2 fee, value up to £100,000, portal (whole title), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__scale_2_up_to_100k_portal_whole: [3]
+  output:
+    firm_fee__hm_land_registry__scale_2_up_to_100k_portal_whole: [0]
+
+- name: Case 43, HMLR Scale 2 fee, value £100,001 to £200,000, by post or portal (part of a title or lease), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_2_100k_to_200k_post_or_part: [3]
+  output:
+    # 3 x 70 = 210.
+    firm_fee__hm_land_registry__scale_2_100k_to_200k_post_or_part: [210]
+
+- name: Case 44, HMLR Scale 2 fee, value £100,001 to £200,000, by post or portal (part of a title or lease), nothing before 9 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_2_100k_to_200k_post_or_part: [3]
+  output:
+    firm_fee__hm_land_registry__scale_2_100k_to_200k_post_or_part: [0]
+
+- name: Case 45, HMLR Scale 2 fee, value £100,001 to £200,000, by post or portal (part of a title or lease), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__scale_2_100k_to_200k_post_or_part: [3]
+  output:
+    firm_fee__hm_land_registry__scale_2_100k_to_200k_post_or_part: [0]
+
+- name: Case 46, HMLR Scale 2 fee, value £100,001 to £200,000, portal (whole title), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_2_100k_to_200k_portal_whole: [3]
+  output:
+    # 3 x 30 = 90.
+    firm_fee__hm_land_registry__scale_2_100k_to_200k_portal_whole: [90]
+
+- name: Case 47, HMLR Scale 2 fee, value £100,001 to £200,000, portal (whole title), nothing before 9 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_2_100k_to_200k_portal_whole: [3]
+  output:
+    firm_fee__hm_land_registry__scale_2_100k_to_200k_portal_whole: [0]
+
+- name: Case 48, HMLR Scale 2 fee, value £100,001 to £200,000, portal (whole title), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__scale_2_100k_to_200k_portal_whole: [3]
+  output:
+    firm_fee__hm_land_registry__scale_2_100k_to_200k_portal_whole: [0]
+
+- name: Case 49, HMLR Scale 2 fee, value £200,001 to £500,000, by post or portal (part of a title or lease), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_2_200k_to_500k_post_or_part: [3]
+  output:
+    # 3 x 100 = 300.
+    firm_fee__hm_land_registry__scale_2_200k_to_500k_post_or_part: [300]
+
+- name: Case 50, HMLR Scale 2 fee, value £200,001 to £500,000, by post or portal (part of a title or lease), nothing before 9 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_2_200k_to_500k_post_or_part: [3]
+  output:
+    firm_fee__hm_land_registry__scale_2_200k_to_500k_post_or_part: [0]
+
+- name: Case 51, HMLR Scale 2 fee, value £200,001 to £500,000, by post or portal (part of a title or lease), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__scale_2_200k_to_500k_post_or_part: [3]
+  output:
+    firm_fee__hm_land_registry__scale_2_200k_to_500k_post_or_part: [0]
+
+- name: Case 52, HMLR Scale 2 fee, value £200,001 to £500,000, portal (whole title), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_2_200k_to_500k_portal_whole: [3]
+  output:
+    # 3 x 45 = 135.
+    firm_fee__hm_land_registry__scale_2_200k_to_500k_portal_whole: [135]
+
+- name: Case 53, HMLR Scale 2 fee, value £200,001 to £500,000, portal (whole title), nothing before 9 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_2_200k_to_500k_portal_whole: [3]
+  output:
+    firm_fee__hm_land_registry__scale_2_200k_to_500k_portal_whole: [0]
+
+- name: Case 54, HMLR Scale 2 fee, value £200,001 to £500,000, portal (whole title), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__scale_2_200k_to_500k_portal_whole: [3]
+  output:
+    firm_fee__hm_land_registry__scale_2_200k_to_500k_portal_whole: [0]
+
+- name: Case 55, HMLR Scale 2 fee, value £500,001 to £1,000,000, by post or portal (part of a title or lease), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_2_500k_to_1m_post_or_part: [3]
+  output:
+    # 3 x 145 = 435.
+    firm_fee__hm_land_registry__scale_2_500k_to_1m_post_or_part: [435]
+
+- name: Case 56, HMLR Scale 2 fee, value £500,001 to £1,000,000, by post or portal (part of a title or lease), nothing before 9 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_2_500k_to_1m_post_or_part: [3]
+  output:
+    firm_fee__hm_land_registry__scale_2_500k_to_1m_post_or_part: [0]
+
+- name: Case 57, HMLR Scale 2 fee, value £500,001 to £1,000,000, by post or portal (part of a title or lease), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__scale_2_500k_to_1m_post_or_part: [3]
+  output:
+    firm_fee__hm_land_registry__scale_2_500k_to_1m_post_or_part: [0]
+
+- name: Case 58, HMLR Scale 2 fee, value £500,001 to £1,000,000, portal (whole title), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_2_500k_to_1m_portal_whole: [3]
+  output:
+    # 3 x 65 = 195.
+    firm_fee__hm_land_registry__scale_2_500k_to_1m_portal_whole: [195]
+
+- name: Case 59, HMLR Scale 2 fee, value £500,001 to £1,000,000, portal (whole title), nothing before 9 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_2_500k_to_1m_portal_whole: [3]
+  output:
+    firm_fee__hm_land_registry__scale_2_500k_to_1m_portal_whole: [0]
+
+- name: Case 60, HMLR Scale 2 fee, value £500,001 to £1,000,000, portal (whole title), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__scale_2_500k_to_1m_portal_whole: [3]
+  output:
+    firm_fee__hm_land_registry__scale_2_500k_to_1m_portal_whole: [0]
+
+- name: Case 61, HMLR Scale 2 fee, value over £1,000,000, by post or portal (part of a title or lease), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_2_over_1m_post_or_part: [3]
+  output:
+    # 3 x 305 = 915.
+    firm_fee__hm_land_registry__scale_2_over_1m_post_or_part: [915]
+
+- name: Case 62, HMLR Scale 2 fee, value over £1,000,000, by post or portal (part of a title or lease), nothing before 9 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_2_over_1m_post_or_part: [3]
+  output:
+    firm_fee__hm_land_registry__scale_2_over_1m_post_or_part: [0]
+
+- name: Case 63, HMLR Scale 2 fee, value over £1,000,000, by post or portal (part of a title or lease), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__scale_2_over_1m_post_or_part: [3]
+  output:
+    firm_fee__hm_land_registry__scale_2_over_1m_post_or_part: [0]
+
+- name: Case 64, HMLR Scale 2 fee, value over £1,000,000, portal (whole title), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_2_over_1m_portal_whole: [3]
+  output:
+    # 3 x 140 = 420.
+    firm_fee__hm_land_registry__scale_2_over_1m_portal_whole: [420]
+
+- name: Case 65, HMLR Scale 2 fee, value over £1,000,000, portal (whole title), nothing before 9 Dec 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__scale_2_over_1m_portal_whole: [3]
+  output:
+    firm_fee__hm_land_registry__scale_2_over_1m_portal_whole: [0]
+
+- name: Case 66, HMLR Scale 2 fee, value over £1,000,000, portal (whole title), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__scale_2_over_1m_portal_whole: [3]
+  output:
+    firm_fee__hm_land_registry__scale_2_over_1m_portal_whole: [0]
+
+- name: "Case 67, Agricultural credits register: registration, cancellation or rectification of an entry, worked amount."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__agricultural_credits_entry: [3]
+  output:
+    # 3 x 5 = 15.
+    firm_fee__hm_land_registry__agricultural_credits_entry: [15]
+
+- name: "Case 68, Agricultural credits register: registration, cancellation or rectification of an entry, nothing before 9 Dec 2024."
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__agricultural_credits_entry: [3]
+  output:
+    firm_fee__hm_land_registry__agricultural_credits_entry: [0]
+
+- name: "Case 69, Agricultural credits register: registration, cancellation or rectification of an entry, nothing for a firm in Northern Ireland."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__agricultural_credits_entry: [3]
+  output:
+    firm_fee__hm_land_registry__agricultural_credits_entry: [0]
+
+- name: "Case 70, Agricultural credits register: certificate of cancellation, worked amount."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__agricultural_credits_cancellation_certificate: [3]
+  output:
+    # 3 x 5 = 15.
+    firm_fee__hm_land_registry__agricultural_credits_cancellation_certificate: [15]
+
+- name: "Case 71, Agricultural credits register: certificate of cancellation, nothing before 9 Dec 2024."
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__agricultural_credits_cancellation_certificate: [3]
+  output:
+    firm_fee__hm_land_registry__agricultural_credits_cancellation_certificate: [0]
+
+- name: "Case 72, Agricultural credits register: certificate of cancellation, nothing for a firm in Northern Ireland."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__agricultural_credits_cancellation_certificate: [3]
+  output:
+    firm_fee__hm_land_registry__agricultural_credits_cancellation_certificate: [0]
+
+- name: "Case 73, Agricultural credits register: personal search, worked amount."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__agricultural_credits_personal_search: [3]
+  output:
+    # 3 x 5 = 15.
+    firm_fee__hm_land_registry__agricultural_credits_personal_search: [15]
+
+- name: "Case 74, Agricultural credits register: personal search, nothing before 9 Dec 2024."
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__agricultural_credits_personal_search: [3]
+  output:
+    firm_fee__hm_land_registry__agricultural_credits_personal_search: [0]
+
+- name: "Case 75, Agricultural credits register: personal search, nothing for a firm in Northern Ireland."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__agricultural_credits_personal_search: [3]
+  output:
+    firm_fee__hm_land_registry__agricultural_credits_personal_search: [0]
+
+- name: "Case 76, Agricultural credits register: official search, worked amount."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__agricultural_credits_official_search: [3]
+  output:
+    # 3 x 4 = 12.
+    firm_fee__hm_land_registry__agricultural_credits_official_search: [12]
+
+- name: "Case 77, Agricultural credits register: official search, nothing before 9 Dec 2024."
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__agricultural_credits_official_search: [3]
+  output:
+    firm_fee__hm_land_registry__agricultural_credits_official_search: [0]
+
+- name: "Case 78, Agricultural credits register: official search, nothing for a firm in Northern Ireland."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__agricultural_credits_official_search: [3]
+  output:
+    firm_fee__hm_land_registry__agricultural_credits_official_search: [0]
+
+- name: "Case 79, Agricultural credits register: result of an official search by phone, worked amount."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__agricultural_credits_phone_result: [3]
+  output:
+    # 3 x 5 = 15.
+    firm_fee__hm_land_registry__agricultural_credits_phone_result: [15]
+
+- name: "Case 80, Agricultural credits register: result of an official search by phone, nothing before 9 Dec 2024."
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__agricultural_credits_phone_result: [3]
+  output:
+    firm_fee__hm_land_registry__agricultural_credits_phone_result: [0]
+
+- name: "Case 81, Agricultural credits register: result of an official search by phone, nothing for a firm in Northern Ireland."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__agricultural_credits_phone_result: [3]
+  output:
+    firm_fee__hm_land_registry__agricultural_credits_phone_result: [0]
+
+- name: "Case 82, Agricultural credits register: certified copy of memorandum, worked amount."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__agricultural_credits_certified_copy: [3]
+  output:
+    # 3 x 4 = 12.
+    firm_fee__hm_land_registry__agricultural_credits_certified_copy: [12]
+
+- name: "Case 83, Agricultural credits register: certified copy of memorandum, nothing before 9 Dec 2024."
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__agricultural_credits_certified_copy: [3]
+  output:
+    firm_fee__hm_land_registry__agricultural_credits_certified_copy: [0]
+
+- name: "Case 84, Agricultural credits register: certified copy of memorandum, nothing for a firm in Northern Ireland."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__agricultural_credits_certified_copy: [3]
+  output:
+    firm_fee__hm_land_registry__agricultural_credits_certified_copy: [0]
+
+- name: Case 85, Local land charges official search, England (HMLR areas), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__local_land_charges_search_england: [3]
+  output:
+    # 3 x 15 = 45.
+    firm_fee__hm_land_registry__local_land_charges_search_england: [45]
+
+- name: Case 86, Local land charges official search, England (HMLR areas), nothing before 14 May 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__local_land_charges_search_england: [3]
+  output:
+    firm_fee__hm_land_registry__local_land_charges_search_england: [0]
+
+- name: Case 87, Local land charges official search, England (HMLR areas), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__local_land_charges_search_england: [3]
+  output:
+    firm_fee__hm_land_registry__local_land_charges_search_england: [0]
+
+- name: Case 88, Light obstruction notice registration, variation or cancellation, England, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__light_obstruction_notice_england: [3]
+  output:
+    # 3 x 18 = 54.
+    firm_fee__hm_land_registry__light_obstruction_notice_england: [54]
+
+- name: Case 89, Light obstruction notice registration, variation or cancellation, England, nothing before 14 May 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__light_obstruction_notice_england: [3]
+  output:
+    firm_fee__hm_land_registry__light_obstruction_notice_england: [0]
+
+- name: Case 90, Light obstruction notice registration, variation or cancellation, England, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__light_obstruction_notice_england: [3]
+  output:
+    firm_fee__hm_land_registry__light_obstruction_notice_england: [0]
+
+- name: Case 91, Local land charges official search, Wales (HMLR areas), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__hm_land_registry__local_land_charges_search_wales: [3]
+  output:
+    # 3 x 15 = 45.
+    firm_fee__hm_land_registry__local_land_charges_search_wales: [45]
+
+- name: Case 92, Local land charges official search, Wales (HMLR areas), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__hm_land_registry__local_land_charges_search_wales: [3]
+  output:
+    firm_fee__hm_land_registry__local_land_charges_search_wales: [0]
+
+- name: Case 93, Local land charges official search, Wales (HMLR areas), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__local_land_charges_search_wales: [3]
+  output:
+    firm_fee__hm_land_registry__local_land_charges_search_wales: [0]
+
+- name: Case 94, Light obstruction notice registration, variation or cancellation, Wales, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__hm_land_registry__light_obstruction_notice_wales: [3]
+  output:
+    # 3 x 18 = 54.
+    firm_fee__hm_land_registry__light_obstruction_notice_wales: [54]
+
+- name: Case 95, Light obstruction notice registration, variation or cancellation, Wales, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__hm_land_registry__light_obstruction_notice_wales: [3]
+  output:
+    firm_fee__hm_land_registry__light_obstruction_notice_wales: [0]
+
+- name: Case 96, Light obstruction notice registration, variation or cancellation, Wales, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__light_obstruction_notice_wales: [3]
+  output:
+    firm_fee__hm_land_registry__light_obstruction_notice_wales: [0]
+
+- name: "Case 97, Land charges register: registration, renewal, rectification or cancellation of an entry, worked amount."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__land_charges_entry: [3]
+  output:
+    # 3 x 5 = 15.
+    firm_fee__hm_land_registry__land_charges_entry: [15]
+
+- name: "Case 98, Land charges register: registration, renewal, rectification or cancellation of an entry, nothing before 9 Dec 2024."
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__land_charges_entry: [3]
+  output:
+    firm_fee__hm_land_registry__land_charges_entry: [0]
+
+- name: "Case 99, Land charges register: registration, renewal, rectification or cancellation of an entry, nothing for a firm in Northern Ireland."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__land_charges_entry: [3]
+  output:
+    firm_fee__hm_land_registry__land_charges_entry: [0]
+
+- name: "Case 100, Land charges register: priority notice, worked amount."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__land_charges_priority_notice: [3]
+  output:
+    # 3 x 5 = 15.
+    firm_fee__hm_land_registry__land_charges_priority_notice: [15]
+
+- name: "Case 101, Land charges register: priority notice, nothing before 9 Dec 2024."
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__land_charges_priority_notice: [3]
+  output:
+    firm_fee__hm_land_registry__land_charges_priority_notice: [0]
+
+- name: "Case 102, Land charges register: priority notice, nothing for a firm in Northern Ireland."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__land_charges_priority_notice: [3]
+  output:
+    firm_fee__hm_land_registry__land_charges_priority_notice: [0]
+
+- name: "Case 103, Land charges register: inspection or office copy, electronic, worked amount."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__land_charges_inspection_electronic: [3]
+  output:
+    # 3 x 5 = 15.
+    firm_fee__hm_land_registry__land_charges_inspection_electronic: [15]
+
+- name: "Case 104, Land charges register: inspection or office copy, electronic, nothing before 9 Dec 2024."
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__land_charges_inspection_electronic: [3]
+  output:
+    firm_fee__hm_land_registry__land_charges_inspection_electronic: [0]
+
+- name: "Case 105, Land charges register: inspection or office copy, electronic, nothing for a firm in Northern Ireland."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__land_charges_inspection_electronic: [3]
+  output:
+    firm_fee__hm_land_registry__land_charges_inspection_electronic: [0]
+
+- name: "Case 106, Land charges register: inspection or office copy, other, worked amount."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__land_charges_inspection_other: [3]
+  output:
+    # 3 x 6 = 18.
+    firm_fee__hm_land_registry__land_charges_inspection_other: [18]
+
+- name: "Case 107, Land charges register: inspection or office copy, other, nothing before 9 Dec 2024."
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__land_charges_inspection_other: [3]
+  output:
+    firm_fee__hm_land_registry__land_charges_inspection_other: [0]
+
+- name: "Case 108, Land charges register: inspection or office copy, other, nothing for a firm in Northern Ireland."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__land_charges_inspection_other: [3]
+  output:
+    firm_fee__hm_land_registry__land_charges_inspection_other: [0]
+
+- name: "Case 109, Land charges register: official search of the index, electronic, worked amount."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__land_charges_search_electronic: [3]
+  output:
+    # 3 x 6 = 18.
+    firm_fee__hm_land_registry__land_charges_search_electronic: [18]
+
+- name: "Case 110, Land charges register: official search of the index, electronic, nothing before 9 Dec 2024."
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__land_charges_search_electronic: [3]
+  output:
+    firm_fee__hm_land_registry__land_charges_search_electronic: [0]
+
+- name: "Case 111, Land charges register: official search of the index, electronic, nothing for a firm in Northern Ireland."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__land_charges_search_electronic: [3]
+  output:
+    firm_fee__hm_land_registry__land_charges_search_electronic: [0]
+
+- name: "Case 112, Land charges register: official search of the index, other, worked amount."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__land_charges_search_other: [3]
+  output:
+    # 3 x 7 = 21.
+    firm_fee__hm_land_registry__land_charges_search_other: [21]
+
+- name: "Case 113, Land charges register: official search of the index, other, nothing before 9 Dec 2024."
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__hm_land_registry__land_charges_search_other: [3]
+  output:
+    firm_fee__hm_land_registry__land_charges_search_other: [0]
+
+- name: "Case 114, Land charges register: official search of the index, other, nothing for a firm in Northern Ireland."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__hm_land_registry__land_charges_search_other: [3]
+  output:
+    firm_fee__hm_land_registry__land_charges_search_other: [0]
+
+- name: Case 115, the variable row puts firm_hm_land_registry_fees_other_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_hm_land_registry_fees_other_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 116, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_hm_land_registry_fees_other_paid: [1000]
+  output:
+    firm_fee_body__hm_land_registry: [1000]

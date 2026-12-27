@@ -1,0 +1,2912 @@
+# Worked cases for the Environment Agency rows of the fee table.
+
+# No 'nothing before' case for rows whose year before in force is earlier than 2015
+# (cca_annual_charge (from 2013-04-01)): the model backdates parameters only to 2015, so
+# before such a date the amount has no value and the fee table formula, which reads the
+# amount before checking in_force, raises an error.
+
+- name: Case 1, Climate change agreement annual charge, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency__cca_annual_charge: [3]
+  output:
+    # 3 x 185 = 555.
+    firm_fee__environment_agency__cca_annual_charge: [555]
+
+- name: Case 2, Climate change agreement buy-out fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency__cca_buy_out: [3]
+  output:
+    # 3 x 38 = 114.
+    firm_fee__environment_agency__cca_buy_out: [114]
+
+- name: Case 3, Climate change agreement buy-out fee, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency__cca_buy_out: [3]
+  output:
+    # 3 x 37 = 111.
+    firm_fee__environment_agency__cca_buy_out: [111]
+
+- name: Case 4, Climate change agreement buy-out fee, nothing before 1 Jan 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency__cca_buy_out: [3]
+  output:
+    firm_fee__environment_agency__cca_buy_out: [0]
+
+- name: Case 5, Decarbonisation readiness assessment, specified installation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__decarbonisation_readiness_specified_installation: [3]
+  output:
+    # 3 x 5,283.42 = 15,850.26.
+    firm_fee__environment_agency__decarbonisation_readiness_specified_installation: [15850.26]
+
+- name: Case 6, Decarbonisation readiness assessment, specified installation, nothing before 28 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__decarbonisation_readiness_specified_installation: [3]
+  output:
+    firm_fee__environment_agency__decarbonisation_readiness_specified_installation: [0]
+
+- name: Case 7, Decarbonisation readiness assessment, specified installation, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__decarbonisation_readiness_specified_installation: [3]
+  output:
+    firm_fee__environment_agency__decarbonisation_readiness_specified_installation: [0]
+
+- name: Case 8, Decarbonisation readiness assessment, other in-scope generator, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__decarbonisation_readiness_other: [3]
+  output:
+    # 3 x 3,301.88 = 9,905.64.
+    firm_fee__environment_agency__decarbonisation_readiness_other: [9905.64]
+
+- name: Case 9, Decarbonisation readiness assessment, other in-scope generator, nothing before 28 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__decarbonisation_readiness_other: [3]
+  output:
+    firm_fee__environment_agency__decarbonisation_readiness_other: [0]
+
+- name: Case 10, Decarbonisation readiness assessment, other in-scope generator, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__decarbonisation_readiness_other: [3]
+  output:
+    firm_fee__environment_agency__decarbonisation_readiness_other: [0]
+
+- name: Case 11, Decarbonisation readiness report review, time and materials, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__decarbonisation_readiness_review_hours: [3]
+  output:
+    # 3 x 103.8 = 311.4.
+    firm_fee__environment_agency__decarbonisation_readiness_review_hours: [311.4]
+
+- name: Case 12, Decarbonisation readiness report review, time and materials, nothing before 28 Feb 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__decarbonisation_readiness_review_hours: [3]
+  output:
+    firm_fee__environment_agency__decarbonisation_readiness_review_hours: [0]
+
+- name: Case 13, Decarbonisation readiness report review, time and materials, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__decarbonisation_readiness_review_hours: [3]
+  output:
+    firm_fee__environment_agency__decarbonisation_readiness_review_hours: [0]
+
+- name: Case 14, Water industry enforcement levy, per permitted discharge, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__water_enforcement_levy_discharges: [3]
+  output:
+    # 3 x 407.93 = 1,223.79.
+    firm_fee__environment_agency__water_enforcement_levy_discharges: [1223.79]
+
+- name: Case 15, Water industry enforcement levy, per permitted discharge, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__water_enforcement_levy_discharges: [3]
+  output:
+    firm_fee__environment_agency__water_enforcement_levy_discharges: [0]
+
+- name: Case 16, Water industry enforcement levy, per permitted discharge, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__water_enforcement_levy_discharges: [3]
+  output:
+    firm_fee__environment_agency__water_enforcement_levy_discharges: [0]
+
+- name: Case 17, Water industry enforcement levy, per volume unit, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__water_enforcement_levy_volume: [3]
+  output:
+    # 3 x 0.53 = 1.59.
+    firm_fee__environment_agency__water_enforcement_levy_volume: [1.59]
+
+- name: Case 18, Water industry enforcement levy, per volume unit, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__water_enforcement_levy_volume: [3]
+  output:
+    firm_fee__environment_agency__water_enforcement_levy_volume: [0]
+
+- name: Case 19, Water industry enforcement levy, per volume unit, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__water_enforcement_levy_volume: [3]
+  output:
+    firm_fee__environment_agency__water_enforcement_levy_volume: [0]
+
+- name: Case 20, Waste exemption registration charge, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__waste_exemption_registration: [3]
+  output:
+    # 3 x 58.13 = 174.39.
+    firm_fee__environment_agency__waste_exemption_registration: [174.39]
+
+- name: Case 21, Waste exemption registration charge, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__waste_exemption_registration: [3]
+  output:
+    firm_fee__environment_agency__waste_exemption_registration: [0]
+
+- name: Case 22, Waste exemption registration charge, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__waste_exemption_registration: [3]
+  output:
+    firm_fee__environment_agency__waste_exemption_registration: [0]
+
+- name: Case 23, Waste exemption compliance charge, upper band (T8, T9, U16), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__waste_exemption_upper_band: [3]
+  output:
+    # 3 x 1,282.97 = 3,848.91.
+    firm_fee__environment_agency__waste_exemption_upper_band: [3848.91]
+
+- name: Case 24, Waste exemption compliance charge, upper band (T8, T9, U16), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__waste_exemption_upper_band: [3]
+  output:
+    firm_fee__environment_agency__waste_exemption_upper_band: [0]
+
+- name: Case 25, Waste exemption compliance charge, upper band (T8, T9, U16), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__waste_exemption_upper_band: [3]
+  output:
+    firm_fee__environment_agency__waste_exemption_upper_band: [0]
+
+- name: Case 26, Waste exemption compliance charge, band 1, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__waste_exemption_band_1: [3]
+  output:
+    # 3 x 435.96 = 1,307.88.
+    firm_fee__environment_agency__waste_exemption_band_1: [1307.88]
+
+- name: Case 27, Waste exemption compliance charge, band 1, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__waste_exemption_band_1: [3]
+  output:
+    firm_fee__environment_agency__waste_exemption_band_1: [0]
+
+- name: Case 28, Waste exemption compliance charge, band 1, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__waste_exemption_band_1: [3]
+  output:
+    firm_fee__environment_agency__waste_exemption_band_1: [0]
+
+- name: Case 29, Waste exemption compliance charge, band 2, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__waste_exemption_band_2: [3]
+  output:
+    # 3 x 220.06 = 660.18.
+    firm_fee__environment_agency__waste_exemption_band_2: [660.18]
+
+- name: Case 30, Waste exemption compliance charge, band 2, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__waste_exemption_band_2: [3]
+  output:
+    firm_fee__environment_agency__waste_exemption_band_2: [0]
+
+- name: Case 31, Waste exemption compliance charge, band 2, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__waste_exemption_band_2: [3]
+  output:
+    firm_fee__environment_agency__waste_exemption_band_2: [0]
+
+- name: Case 32, Waste exemption compliance charge, band 3, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__waste_exemption_band_3: [3]
+  output:
+    # 3 x 31.14 = 93.42.
+    firm_fee__environment_agency__waste_exemption_band_3: [93.42]
+
+- name: Case 33, Waste exemption compliance charge, band 3, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__waste_exemption_band_3: [3]
+  output:
+    firm_fee__environment_agency__waste_exemption_band_3: [0]
+
+- name: Case 34, Waste exemption compliance charge, band 3, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__waste_exemption_band_3: [3]
+  output:
+    firm_fee__environment_agency__waste_exemption_band_3: [0]
+
+- name: Case 35, Waste exemption compliance charge, discounted additional upper band exemption, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__waste_exemption_upper_band_additional: [3]
+  output:
+    # 3 x 235.63 = 706.89.
+    firm_fee__environment_agency__waste_exemption_upper_band_additional: [706.89]
+
+- name: Case 36, Waste exemption compliance charge, discounted additional upper band exemption, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__waste_exemption_upper_band_additional: [3]
+  output:
+    firm_fee__environment_agency__waste_exemption_upper_band_additional: [0]
+
+- name: Case 37, Waste exemption compliance charge, discounted additional upper band exemption, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__waste_exemption_upper_band_additional: [3]
+  output:
+    firm_fee__environment_agency__waste_exemption_upper_band_additional: [0]
+
+- name: Case 38, Waste exemption compliance charge, discounted additional band 1 or 2 exemption, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__waste_exemption_band_1_2_additional: [3]
+  output:
+    # 3 x 78.89 = 236.67.
+    firm_fee__environment_agency__waste_exemption_band_1_2_additional: [236.67]
+
+- name: Case 39, Waste exemption compliance charge, discounted additional band 1 or 2 exemption, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__waste_exemption_band_1_2_additional: [3]
+  output:
+    firm_fee__environment_agency__waste_exemption_band_1_2_additional: [0]
+
+- name: Case 40, Waste exemption compliance charge, discounted additional band 1 or 2 exemption, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__waste_exemption_band_1_2_additional: [3]
+  output:
+    firm_fee__environment_agency__waste_exemption_band_1_2_additional: [0]
+
+- name: Case 41, Waste exemption compliance charge, T11 (WEEE repair), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__waste_exemption_t11: [3]
+  output:
+    # 3 x 1,267.4 = 3,802.2.
+    firm_fee__environment_agency__waste_exemption_t11: [3802.2]
+
+- name: Case 42, Waste exemption compliance charge, T11 (WEEE repair), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__waste_exemption_t11: [3]
+  output:
+    firm_fee__environment_agency__waste_exemption_t11: [0]
+
+- name: Case 43, Waste exemption compliance charge, T11 (WEEE repair), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__waste_exemption_t11: [3]
+  output:
+    firm_fee__environment_agency__waste_exemption_t11: [0]
+
+- name: Case 44, UK ETS installation permit application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__ets_installation_application: [3]
+  output:
+    # 3 x 1,550.77 = 4,652.31.
+    firm_fee__environment_agency__ets_installation_application: [4652.31]
+
+- name: Case 45, UK ETS installation permit application, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__ets_installation_application: [3]
+  output:
+    firm_fee__environment_agency__ets_installation_application: [0]
+
+- name: Case 46, UK ETS installation permit application, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__ets_installation_application: [3]
+  output:
+    firm_fee__environment_agency__ets_installation_application: [0]
+
+- name: Case 47, UK ETS installation annual subsistence, with free allocation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__ets_installation_subsistence_free_allocation: [3]
+  output:
+    # 3 x 4,972.02 = 14,916.06.
+    firm_fee__environment_agency__ets_installation_subsistence_free_allocation: [14916.06]
+
+- name: Case 48, UK ETS installation annual subsistence, with free allocation, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__ets_installation_subsistence_free_allocation: [3]
+  output:
+    firm_fee__environment_agency__ets_installation_subsistence_free_allocation: [0]
+
+- name: Case 49, UK ETS installation annual subsistence, with free allocation, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__ets_installation_subsistence_free_allocation: [3]
+  output:
+    firm_fee__environment_agency__ets_installation_subsistence_free_allocation: [0]
+
+- name: Case 50, UK ETS installation annual subsistence, no free allocation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__ets_installation_subsistence: [3]
+  output:
+    # 3 x 3,475.22 = 10,425.66.
+    firm_fee__environment_agency__ets_installation_subsistence: [10425.66]
+
+- name: Case 51, UK ETS installation annual subsistence, no free allocation, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__ets_installation_subsistence: [3]
+  output:
+    firm_fee__environment_agency__ets_installation_subsistence: [0]
+
+- name: Case 52, UK ETS installation annual subsistence, no free allocation, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__ets_installation_subsistence: [3]
+  output:
+    firm_fee__environment_agency__ets_installation_subsistence: [0]
+
+- name: Case 53, UK ETS installation annual subsistence, hospital or small emitter, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__ets_installation_subsistence_small: [3]
+  output:
+    # 3 x 2,543.1 = 7,629.3.
+    firm_fee__environment_agency__ets_installation_subsistence_small: [7629.3]
+
+- name: Case 54, UK ETS installation annual subsistence, hospital or small emitter, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__ets_installation_subsistence_small: [3]
+  output:
+    firm_fee__environment_agency__ets_installation_subsistence_small: [0]
+
+- name: Case 55, UK ETS installation annual subsistence, hospital or small emitter, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__ets_installation_subsistence_small: [3]
+  output:
+    firm_fee__environment_agency__ets_installation_subsistence_small: [0]
+
+- name: Case 56, UK ETS permit transfer, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__ets_permit_transfer: [3]
+  output:
+    # 3 x 1,371.2 = 4,113.6.
+    firm_fee__environment_agency__ets_permit_transfer: [4113.6]
+
+- name: Case 57, UK ETS permit transfer, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__ets_permit_transfer: [3]
+  output:
+    firm_fee__environment_agency__ets_permit_transfer: [0]
+
+- name: Case 58, UK ETS permit transfer, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__ets_permit_transfer: [3]
+  output:
+    firm_fee__environment_agency__ets_permit_transfer: [0]
+
+- name: Case 59, UK ETS permit surrender, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__ets_permit_surrender: [3]
+  output:
+    # 3 x 1,565.3 = 4,695.9.
+    firm_fee__environment_agency__ets_permit_surrender: [4695.9]
+
+- name: Case 60, UK ETS permit surrender, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__ets_permit_surrender: [3]
+  output:
+    firm_fee__environment_agency__ets_permit_surrender: [0]
+
+- name: Case 61, UK ETS permit surrender, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__ets_permit_surrender: [3]
+  output:
+    firm_fee__environment_agency__ets_permit_surrender: [0]
+
+- name: Case 62, UK ETS new entrant allocation application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__ets_new_entrant_allocation: [3]
+  output:
+    # 3 x 1,497.83 = 4,493.49.
+    firm_fee__environment_agency__ets_new_entrant_allocation: [4493.49]
+
+- name: Case 63, UK ETS new entrant allocation application, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__ets_new_entrant_allocation: [3]
+  output:
+    firm_fee__environment_agency__ets_new_entrant_allocation: [0]
+
+- name: Case 64, UK ETS new entrant allocation application, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__ets_new_entrant_allocation: [3]
+  output:
+    firm_fee__environment_agency__ets_new_entrant_allocation: [0]
+
+- name: Case 65, UK ETS aviation monitoring plan application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency__ets_aviation_plan: [3]
+  output:
+    # 3 x 2,151.77 = 6,455.31.
+    firm_fee__environment_agency__ets_aviation_plan: [6455.31]
+
+- name: Case 66, UK ETS aviation monitoring plan application, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency__ets_aviation_plan: [3]
+  output:
+    firm_fee__environment_agency__ets_aviation_plan: [0]
+
+- name: Case 67, UK ETS aviation annual subsistence, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency__ets_aviation_subsistence: [3]
+  output:
+    # 3 x 3,266.59 = 9,799.77.
+    firm_fee__environment_agency__ets_aviation_subsistence: [9799.77]
+
+- name: Case 68, UK ETS aviation annual subsistence, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency__ets_aviation_subsistence: [3]
+  output:
+    firm_fee__environment_agency__ets_aviation_subsistence: [0]
+
+- name: Case 69, CORSIA monitoring plan application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency__corsia_plan: [3]
+  output:
+    # 3 x 1,849.72 = 5,549.16.
+    firm_fee__environment_agency__corsia_plan: [5549.16]
+
+- name: Case 70, CORSIA monitoring plan application, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency__corsia_plan: [3]
+  output:
+    firm_fee__environment_agency__corsia_plan: [0]
+
+- name: Case 71, CORSIA annual subsistence, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency__corsia_subsistence: [3]
+  output:
+    # 3 x 2,380.13 = 7,140.39.
+    firm_fee__environment_agency__corsia_subsistence: [7140.39]
+
+- name: Case 72, CORSIA annual subsistence, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency__corsia_subsistence: [3]
+  output:
+    firm_fee__environment_agency__corsia_subsistence: [0]
+
+- name: Case 73, UK ETS maritime monitoring plan application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency__ets_maritime_plan: [3]
+  output:
+    # 3 x 2,331.35 = 6,994.05.
+    firm_fee__environment_agency__ets_maritime_plan: [6994.05]
+
+- name: Case 74, UK ETS maritime monitoring plan application, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency__ets_maritime_plan: [3]
+  output:
+    firm_fee__environment_agency__ets_maritime_plan: [0]
+
+- name: Case 75, UK ETS maritime annual subsistence, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency__ets_maritime_subsistence: [3]
+  output:
+    # 3 x 2,828.55 = 8,485.65.
+    firm_fee__environment_agency__ets_maritime_subsistence: [8485.65]
+
+- name: Case 76, UK ETS maritime annual subsistence, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency__ets_maritime_subsistence: [3]
+  output:
+    firm_fee__environment_agency__ets_maritime_subsistence: [0]
+
+- name: Case 77, UK ETS Registry trading account opening, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency__ets_registry_account_opening: [3]
+  output:
+    # 3 x 1,213.42 = 3,640.26.
+    firm_fee__environment_agency__ets_registry_account_opening: [3640.26]
+
+- name: Case 78, UK ETS Registry trading account opening, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency__ets_registry_account_opening: [3]
+  output:
+    firm_fee__environment_agency__ets_registry_account_opening: [0]
+
+- name: Case 79, UK ETS Registry trading account annual charge, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency__ets_registry_account_annual: [3]
+  output:
+    # 3 x 2,203.67 = 6,611.01.
+    firm_fee__environment_agency__ets_registry_account_annual: [6611.01]
+
+- name: Case 80, UK ETS Registry trading account annual charge, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency__ets_registry_account_annual: [3]
+  output:
+    firm_fee__environment_agency__ets_registry_account_annual: [0]
+
+- name: Case 81, UK ETS and CORSIA time charges, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency__ets_time_charges: [3]
+  output:
+    # 3 x 156.74 = 470.22.
+    firm_fee__environment_agency__ets_time_charges: [470.22]
+
+- name: Case 82, UK ETS and CORSIA time charges, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environment_agency__ets_time_charges: [3]
+  output:
+    firm_fee__environment_agency__ets_time_charges: [0]
+
+- name: Case 83, WEEE compliance scheme application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__weee_scheme_application: [3]
+  output:
+    # 3 x 13,557.58 = 40,672.74.
+    firm_fee__environment_agency__weee_scheme_application: [40672.74]
+
+- name: Case 84, WEEE compliance scheme application, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__weee_scheme_application: [3]
+  output:
+    firm_fee__environment_agency__weee_scheme_application: [0]
+
+- name: Case 85, WEEE compliance scheme application, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__weee_scheme_application: [3]
+  output:
+    firm_fee__environment_agency__weee_scheme_application: [0]
+
+- name: Case 86, WEEE compliance scheme annual charge, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__weee_scheme_annual: [3]
+  output:
+    # 3 x 13,948.13 = 41,844.39.
+    firm_fee__environment_agency__weee_scheme_annual: [41844.39]
+
+- name: Case 87, WEEE compliance scheme annual charge, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__weee_scheme_annual: [3]
+  output:
+    firm_fee__environment_agency__weee_scheme_annual: [0]
+
+- name: Case 88, WEEE compliance scheme annual charge, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__weee_scheme_annual: [3]
+  output:
+    firm_fee__environment_agency__weee_scheme_annual: [0]
+
+- name: Case 89, WEEE scheme charge per small producer member, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__weee_member_small_producer: [3]
+  output:
+    # 3 x 33.48 = 100.44.
+    firm_fee__environment_agency__weee_member_small_producer: [100.44]
+
+- name: Case 90, WEEE scheme charge per small producer member, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__weee_member_small_producer: [3]
+  output:
+    firm_fee__environment_agency__weee_member_small_producer: [0]
+
+- name: Case 91, WEEE scheme charge per small producer member, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__weee_member_small_producer: [3]
+  output:
+    firm_fee__environment_agency__weee_member_small_producer: [0]
+
+- name: Case 92, WEEE scheme charge per non-VAT-registered or overseas non-VAT member, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__weee_member_non_vat: [3]
+  output:
+    # 3 x 111.59 = 334.77.
+    firm_fee__environment_agency__weee_member_non_vat: [334.77]
+
+- name: Case 93, WEEE scheme charge per non-VAT-registered or overseas non-VAT member, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__weee_member_non_vat: [3]
+  output:
+    firm_fee__environment_agency__weee_member_non_vat: [0]
+
+- name: Case 94, WEEE scheme charge per non-VAT-registered or overseas non-VAT member, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__weee_member_non_vat: [3]
+  output:
+    firm_fee__environment_agency__weee_member_non_vat: [0]
+
+- name: Case 95, WEEE scheme charge per overseas VAT-registered member, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__weee_member_overseas_vat: [3]
+  output:
+    # 3 x 418.45 = 1,255.35.
+    firm_fee__environment_agency__weee_member_overseas_vat: [1255.35]
+
+- name: Case 96, WEEE scheme charge per overseas VAT-registered member, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__weee_member_overseas_vat: [3]
+  output:
+    firm_fee__environment_agency__weee_member_overseas_vat: [0]
+
+- name: Case 97, WEEE scheme charge per overseas VAT-registered member, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__weee_member_overseas_vat: [3]
+  output:
+    firm_fee__environment_agency__weee_member_overseas_vat: [0]
+
+- name: Case 98, WEEE scheme charge per other member, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__weee_member_other: [3]
+  output:
+    # 3 x 836.89 = 2,510.67.
+    firm_fee__environment_agency__weee_member_other: [2510.67]
+
+- name: Case 99, WEEE scheme charge per other member, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__weee_member_other: [3]
+  output:
+    firm_fee__environment_agency__weee_member_other: [0]
+
+- name: Case 100, WEEE scheme charge per other member, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__weee_member_other: [3]
+  output:
+    firm_fee__environment_agency__weee_member_other: [0]
+
+- name: Case 101, WEEE scheme charge per online marketplace member, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__weee_member_online_marketplace: [3]
+  output:
+    # 3 x 14,148.98 = 42,446.94.
+    firm_fee__environment_agency__weee_member_online_marketplace: [42446.94]
+
+- name: Case 102, WEEE scheme charge per online marketplace member, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__weee_member_online_marketplace: [3]
+  output:
+    firm_fee__environment_agency__weee_member_online_marketplace: [0]
+
+- name: Case 103, WEEE scheme charge per online marketplace member, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__weee_member_online_marketplace: [3]
+  output:
+    firm_fee__environment_agency__weee_member_online_marketplace: [0]
+
+- name: Case 104, WEEE small producer direct registration, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__weee_small_producer_direct: [3]
+  output:
+    # 3 x 33.48 = 100.44.
+    firm_fee__environment_agency__weee_small_producer_direct: [100.44]
+
+- name: Case 105, WEEE small producer direct registration, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__weee_small_producer_direct: [3]
+  output:
+    firm_fee__environment_agency__weee_small_producer_direct: [0]
+
+- name: Case 106, WEEE small producer direct registration, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__weee_small_producer_direct: [3]
+  output:
+    firm_fee__environment_agency__weee_small_producer_direct: [0]
+
+- name: Case 107, WEEE approved authorised treatment facility approval, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__weee_treatment_facility_approval: [3]
+  output:
+    # 3 x 669.51 = 2,008.53.
+    firm_fee__environment_agency__weee_treatment_facility_approval: [2008.53]
+
+- name: Case 108, WEEE approved authorised treatment facility approval, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__weee_treatment_facility_approval: [3]
+  output:
+    firm_fee__environment_agency__weee_treatment_facility_approval: [0]
+
+- name: Case 109, WEEE approved authorised treatment facility approval, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__weee_treatment_facility_approval: [3]
+  output:
+    firm_fee__environment_agency__weee_treatment_facility_approval: [0]
+
+- name: Case 110, WEEE approved exporter approval, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__weee_exporter_approval: [3]
+  output:
+    # 3 x 3,905.48 = 11,716.44.
+    firm_fee__environment_agency__weee_exporter_approval: [11716.44]
+
+- name: Case 111, WEEE approved exporter approval, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__weee_exporter_approval: [3]
+  output:
+    firm_fee__environment_agency__weee_exporter_approval: [0]
+
+- name: Case 112, WEEE approved exporter approval, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__weee_exporter_approval: [3]
+  output:
+    firm_fee__environment_agency__weee_exporter_approval: [0]
+
+- name: Case 113, WEEE approval extension, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__weee_approval_extension: [3]
+  output:
+    # 3 x 167.38 = 502.14.
+    firm_fee__environment_agency__weee_approval_extension: [502.14]
+
+- name: Case 114, WEEE approval extension, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__weee_approval_extension: [3]
+  output:
+    firm_fee__environment_agency__weee_approval_extension: [0]
+
+- name: Case 115, WEEE approval extension, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__weee_approval_extension: [3]
+  output:
+    firm_fee__environment_agency__weee_approval_extension: [0]
+
+- name: Case 116, Battery compliance scheme application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__batteries_scheme_application: [3]
+  output:
+    # 3 x 18,969.45 = 56,908.35.
+    firm_fee__environment_agency__batteries_scheme_application: [56908.35]
+
+- name: Case 117, Battery compliance scheme application, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__batteries_scheme_application: [3]
+  output:
+    firm_fee__environment_agency__batteries_scheme_application: [0]
+
+- name: Case 118, Battery compliance scheme application, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__batteries_scheme_application: [3]
+  output:
+    firm_fee__environment_agency__batteries_scheme_application: [0]
+
+- name: Case 119, Battery compliance scheme annual charge, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__batteries_scheme_annual: [3]
+  output:
+    # 3 x 100,426.5 = 301,279.5.
+    firm_fee__environment_agency__batteries_scheme_annual: [301279.5]
+
+- name: Case 120, Battery compliance scheme annual charge, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__batteries_scheme_annual: [3]
+  output:
+    firm_fee__environment_agency__batteries_scheme_annual: [0]
+
+- name: Case 121, Battery compliance scheme annual charge, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__batteries_scheme_annual: [3]
+  output:
+    firm_fee__environment_agency__batteries_scheme_annual: [0]
+
+- name: Case 122, Battery compliance scheme charge per member, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__batteries_scheme_member: [3]
+  output:
+    # 3 x 669.51 = 2,008.53.
+    firm_fee__environment_agency__batteries_scheme_member: [2008.53]
+
+- name: Case 123, Battery compliance scheme charge per member, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__batteries_scheme_member: [3]
+  output:
+    firm_fee__environment_agency__batteries_scheme_member: [0]
+
+- name: Case 124, Battery compliance scheme charge per member, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__batteries_scheme_member: [3]
+  output:
+    firm_fee__environment_agency__batteries_scheme_member: [0]
+
+- name: Case 125, Battery small producer registration, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__batteries_small_producer: [3]
+  output:
+    # 3 x 30 = 90.
+    firm_fee__environment_agency__batteries_small_producer: [90]
+
+- name: Case 126, Battery small producer registration, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__batteries_small_producer: [3]
+  output:
+    firm_fee__environment_agency__batteries_small_producer: [0]
+
+- name: Case 127, Battery small producer registration, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__batteries_small_producer: [3]
+  output:
+    firm_fee__environment_agency__batteries_small_producer: [0]
+
+- name: Case 128, Battery treatment or export operator approval, with undertaking, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__batteries_operator_approval_undertaking: [3]
+  output:
+    # 3 x 557.93 = 1,673.79.
+    firm_fee__environment_agency__batteries_operator_approval_undertaking: [1673.79]
+
+- name: Case 129, Battery treatment or export operator approval, with undertaking, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__batteries_operator_approval_undertaking: [3]
+  output:
+    firm_fee__environment_agency__batteries_operator_approval_undertaking: [0]
+
+- name: Case 130, Battery treatment or export operator approval, with undertaking, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__batteries_operator_approval_undertaking: [3]
+  output:
+    firm_fee__environment_agency__batteries_operator_approval_undertaking: [0]
+
+- name: Case 131, Battery treatment or export operator approval, other, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__batteries_operator_approval_other: [3]
+  output:
+    # 3 x 2,867.73 = 8,603.19.
+    firm_fee__environment_agency__batteries_operator_approval_other: [8603.19]
+
+- name: Case 132, Battery treatment or export operator approval, other, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__batteries_operator_approval_other: [3]
+  output:
+    firm_fee__environment_agency__batteries_operator_approval_other: [0]
+
+- name: Case 133, Battery treatment or export operator approval, other, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__batteries_operator_approval_other: [3]
+  output:
+    firm_fee__environment_agency__batteries_operator_approval_other: [0]
+
+- name: Case 134, Battery exporter approval, additional site, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__batteries_additional_exporter_site: [3]
+  output:
+    # 3 x 122.74 = 368.22.
+    firm_fee__environment_agency__batteries_additional_exporter_site: [368.22]
+
+- name: Case 135, Battery exporter approval, additional site, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__batteries_additional_exporter_site: [3]
+  output:
+    firm_fee__environment_agency__batteries_additional_exporter_site: [0]
+
+- name: Case 136, Battery exporter approval, additional site, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__batteries_additional_exporter_site: [3]
+  output:
+    firm_fee__environment_agency__batteries_additional_exporter_site: [0]
+
+- name: Case 137, Battery approval breach of undertaking charge, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__batteries_breach_of_undertaking: [3]
+  output:
+    # 3 x 2,309.81 = 6,929.43.
+    firm_fee__environment_agency__batteries_breach_of_undertaking: [6929.43]
+
+- name: Case 138, Battery approval breach of undertaking charge, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__batteries_breach_of_undertaking: [3]
+  output:
+    firm_fee__environment_agency__batteries_breach_of_undertaking: [0]
+
+- name: Case 139, Battery approval breach of undertaking charge, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__batteries_breach_of_undertaking: [3]
+  output:
+    firm_fee__environment_agency__batteries_breach_of_undertaking: [0]
+
+- name: Case 140, Upper-tier waste carrier, broker or dealer registration, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__waste_carrier_new: [3]
+  output:
+    # 3 x 191.02 = 573.06.
+    firm_fee__environment_agency__waste_carrier_new: [573.06]
+
+- name: Case 141, Upper-tier waste carrier, broker or dealer registration, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__waste_carrier_new: [3]
+  output:
+    firm_fee__environment_agency__waste_carrier_new: [0]
+
+- name: Case 142, Upper-tier waste carrier, broker or dealer registration, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__waste_carrier_new: [3]
+  output:
+    firm_fee__environment_agency__waste_carrier_new: [0]
+
+- name: Case 143, Upper-tier waste carrier, broker or dealer renewal, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__waste_carrier_renewal: [3]
+  output:
+    # 3 x 130.25 = 390.75.
+    firm_fee__environment_agency__waste_carrier_renewal: [390.75]
+
+- name: Case 144, Upper-tier waste carrier, broker or dealer renewal, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__waste_carrier_renewal: [3]
+  output:
+    firm_fee__environment_agency__waste_carrier_renewal: [0]
+
+- name: Case 145, Upper-tier waste carrier, broker or dealer renewal, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__waste_carrier_renewal: [3]
+  output:
+    firm_fee__environment_agency__waste_carrier_renewal: [0]
+
+- name: Case 146, Waste carrier, broker or dealer registration, adding a type, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__waste_carrier_add_type: [3]
+  output:
+    # 3 x 49.62 = 148.86.
+    firm_fee__environment_agency__waste_carrier_add_type: [148.86]
+
+- name: Case 147, Waste carrier, broker or dealer registration, adding a type, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__waste_carrier_add_type: [3]
+  output:
+    firm_fee__environment_agency__waste_carrier_add_type: [0]
+
+- name: Case 148, Waste carrier, broker or dealer registration, adding a type, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__waste_carrier_add_type: [3]
+  output:
+    firm_fee__environment_agency__waste_carrier_add_type: [0]
+
+- name: Case 149, Waste shipment notification, export for recovery, 1 to 5 shipments, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_export_recovery_1_to_5: [3]
+  output:
+    # 3 x 3,818.57 = 11,455.71.
+    firm_fee__environment_agency__shipment_export_recovery_1_to_5: [11455.71]
+
+- name: Case 150, Waste shipment notification, export for recovery, 1 to 5 shipments, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_export_recovery_1_to_5: [3]
+  output:
+    firm_fee__environment_agency__shipment_export_recovery_1_to_5: [0]
+
+- name: Case 151, Waste shipment notification, export for recovery, 1 to 5 shipments, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__shipment_export_recovery_1_to_5: [3]
+  output:
+    firm_fee__environment_agency__shipment_export_recovery_1_to_5: [0]
+
+- name: Case 152, Waste shipment notification, export for recovery, 6 to 20 shipments, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_export_recovery_6_to_20: [3]
+  output:
+    # 3 x 4,302.55 = 12,907.65.
+    firm_fee__environment_agency__shipment_export_recovery_6_to_20: [12907.65]
+
+- name: Case 153, Waste shipment notification, export for recovery, 6 to 20 shipments, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_export_recovery_6_to_20: [3]
+  output:
+    firm_fee__environment_agency__shipment_export_recovery_6_to_20: [0]
+
+- name: Case 154, Waste shipment notification, export for recovery, 6 to 20 shipments, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__shipment_export_recovery_6_to_20: [3]
+  output:
+    firm_fee__environment_agency__shipment_export_recovery_6_to_20: [0]
+
+- name: Case 155, Waste shipment notification, export for recovery, 21 to 100 shipments, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_export_recovery_21_to_100: [3]
+  output:
+    # 3 x 5,395.94 = 16,187.82.
+    firm_fee__environment_agency__shipment_export_recovery_21_to_100: [16187.82]
+
+- name: Case 156, Waste shipment notification, export for recovery, 21 to 100 shipments, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_export_recovery_21_to_100: [3]
+  output:
+    firm_fee__environment_agency__shipment_export_recovery_21_to_100: [0]
+
+- name: Case 157, Waste shipment notification, export for recovery, 21 to 100 shipments, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__shipment_export_recovery_21_to_100: [3]
+  output:
+    firm_fee__environment_agency__shipment_export_recovery_21_to_100: [0]
+
+- name: Case 158, Waste shipment notification, export for recovery, 101 to 300 shipments, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_export_recovery_101_to_300: [3]
+  output:
+    # 3 x 7,806.36 = 23,419.08.
+    firm_fee__environment_agency__shipment_export_recovery_101_to_300: [23419.08]
+
+- name: Case 159, Waste shipment notification, export for recovery, 101 to 300 shipments, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_export_recovery_101_to_300: [3]
+  output:
+    firm_fee__environment_agency__shipment_export_recovery_101_to_300: [0]
+
+- name: Case 160, Waste shipment notification, export for recovery, 101 to 300 shipments, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__shipment_export_recovery_101_to_300: [3]
+  output:
+    firm_fee__environment_agency__shipment_export_recovery_101_to_300: [0]
+
+- name: Case 161, Waste shipment notification, export for recovery, 301 to 500 shipments, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_export_recovery_301_to_500: [3]
+  output:
+    # 3 x 11,308.99 = 33,926.97.
+    firm_fee__environment_agency__shipment_export_recovery_301_to_500: [33926.97]
+
+- name: Case 162, Waste shipment notification, export for recovery, 301 to 500 shipments, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_export_recovery_301_to_500: [3]
+  output:
+    firm_fee__environment_agency__shipment_export_recovery_301_to_500: [0]
+
+- name: Case 163, Waste shipment notification, export for recovery, 301 to 500 shipments, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__shipment_export_recovery_301_to_500: [3]
+  output:
+    firm_fee__environment_agency__shipment_export_recovery_301_to_500: [0]
+
+- name: Case 164, Waste shipment notification, export for recovery, more than 500 shipments, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_export_recovery_501_to_1000: [3]
+  output:
+    # 3 x 14,154.87 = 42,464.61.
+    firm_fee__environment_agency__shipment_export_recovery_501_to_1000: [42464.61]
+
+- name: Case 165, Waste shipment notification, export for recovery, more than 500 shipments, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_export_recovery_501_to_1000: [3]
+  output:
+    firm_fee__environment_agency__shipment_export_recovery_501_to_1000: [0]
+
+- name: Case 166, Waste shipment notification, export for recovery, more than 500 shipments, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__shipment_export_recovery_501_to_1000: [3]
+  output:
+    firm_fee__environment_agency__shipment_export_recovery_501_to_1000: [0]
+
+- name: Case 167, Waste shipment notification, export for recovery, each 100 shipments above 1,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_export_recovery_per_extra_100: [3]
+  output:
+    # 3 x 1,415.25 = 4,245.75.
+    firm_fee__environment_agency__shipment_export_recovery_per_extra_100: [4245.75]
+
+- name: Case 168, Waste shipment notification, export for recovery, each 100 shipments above 1,000, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_export_recovery_per_extra_100: [3]
+  output:
+    firm_fee__environment_agency__shipment_export_recovery_per_extra_100: [0]
+
+- name: Case 169, Waste shipment notification, export for recovery, each 100 shipments above 1,000, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__shipment_export_recovery_per_extra_100: [3]
+  output:
+    firm_fee__environment_agency__shipment_export_recovery_per_extra_100: [0]
+
+- name: Case 170, Waste shipment notification, export for disposal, 1 to 5 shipments, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_export_disposal_1_to_5: [3]
+  output:
+    # 3 x 4,271.79 = 12,815.37.
+    firm_fee__environment_agency__shipment_export_disposal_1_to_5: [12815.37]
+
+- name: Case 171, Waste shipment notification, export for disposal, 1 to 5 shipments, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_export_disposal_1_to_5: [3]
+  output:
+    firm_fee__environment_agency__shipment_export_disposal_1_to_5: [0]
+
+- name: Case 172, Waste shipment notification, export for disposal, 1 to 5 shipments, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__shipment_export_disposal_1_to_5: [3]
+  output:
+    firm_fee__environment_agency__shipment_export_disposal_1_to_5: [0]
+
+- name: Case 173, Waste shipment notification, export for disposal, 6 to 20 shipments, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_export_disposal_6_to_20: [3]
+  output:
+    # 3 x 4,812.56 = 14,437.68.
+    firm_fee__environment_agency__shipment_export_disposal_6_to_20: [14437.68]
+
+- name: Case 174, Waste shipment notification, export for disposal, 6 to 20 shipments, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_export_disposal_6_to_20: [3]
+  output:
+    firm_fee__environment_agency__shipment_export_disposal_6_to_20: [0]
+
+- name: Case 175, Waste shipment notification, export for disposal, 6 to 20 shipments, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__shipment_export_disposal_6_to_20: [3]
+  output:
+    firm_fee__environment_agency__shipment_export_disposal_6_to_20: [0]
+
+- name: Case 176, Waste shipment notification, export for disposal, 21 to 100 shipments, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_export_disposal_21_to_100: [3]
+  output:
+    # 3 x 6,036.12 = 18,108.36.
+    firm_fee__environment_agency__shipment_export_disposal_21_to_100: [18108.36]
+
+- name: Case 177, Waste shipment notification, export for disposal, 21 to 100 shipments, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_export_disposal_21_to_100: [3]
+  output:
+    firm_fee__environment_agency__shipment_export_disposal_21_to_100: [0]
+
+- name: Case 178, Waste shipment notification, export for disposal, 21 to 100 shipments, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__shipment_export_disposal_21_to_100: [3]
+  output:
+    firm_fee__environment_agency__shipment_export_disposal_21_to_100: [0]
+
+- name: Case 179, Waste shipment notification, export for disposal, 101 to 300 shipments, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_export_disposal_101_to_300: [3]
+  output:
+    # 3 x 8,732.9 = 26,198.7.
+    firm_fee__environment_agency__shipment_export_disposal_101_to_300: [26198.7]
+
+- name: Case 180, Waste shipment notification, export for disposal, 101 to 300 shipments, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_export_disposal_101_to_300: [3]
+  output:
+    firm_fee__environment_agency__shipment_export_disposal_101_to_300: [0]
+
+- name: Case 181, Waste shipment notification, export for disposal, 101 to 300 shipments, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__shipment_export_disposal_101_to_300: [3]
+  output:
+    firm_fee__environment_agency__shipment_export_disposal_101_to_300: [0]
+
+- name: Case 182, Waste shipment notification, export for disposal, 301 to 500 shipments, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_export_disposal_301_to_500: [3]
+  output:
+    # 3 x 12,649.69 = 37,949.07.
+    firm_fee__environment_agency__shipment_export_disposal_301_to_500: [37949.07]
+
+- name: Case 183, Waste shipment notification, export for disposal, 301 to 500 shipments, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_export_disposal_301_to_500: [3]
+  output:
+    firm_fee__environment_agency__shipment_export_disposal_301_to_500: [0]
+
+- name: Case 184, Waste shipment notification, export for disposal, 301 to 500 shipments, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__shipment_export_disposal_301_to_500: [3]
+  output:
+    firm_fee__environment_agency__shipment_export_disposal_301_to_500: [0]
+
+- name: Case 185, Waste shipment notification, export for disposal, more than 500 shipments, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_export_disposal_501_to_1000: [3]
+  output:
+    # 3 x 15,834 = 47,502.
+    firm_fee__environment_agency__shipment_export_disposal_501_to_1000: [47_502]
+
+- name: Case 186, Waste shipment notification, export for disposal, more than 500 shipments, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_export_disposal_501_to_1000: [3]
+  output:
+    firm_fee__environment_agency__shipment_export_disposal_501_to_1000: [0]
+
+- name: Case 187, Waste shipment notification, export for disposal, more than 500 shipments, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__shipment_export_disposal_501_to_1000: [3]
+  output:
+    firm_fee__environment_agency__shipment_export_disposal_501_to_1000: [0]
+
+- name: Case 188, Waste shipment notification, export for disposal, each 100 shipments above 1,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_export_disposal_per_extra_100: [3]
+  output:
+    # 3 x 1,583.28 = 4,749.84.
+    firm_fee__environment_agency__shipment_export_disposal_per_extra_100: [4749.84]
+
+- name: Case 189, Waste shipment notification, export for disposal, each 100 shipments above 1,000, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_export_disposal_per_extra_100: [3]
+  output:
+    firm_fee__environment_agency__shipment_export_disposal_per_extra_100: [0]
+
+- name: Case 190, Waste shipment notification, export for disposal, each 100 shipments above 1,000, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__shipment_export_disposal_per_extra_100: [3]
+  output:
+    firm_fee__environment_agency__shipment_export_disposal_per_extra_100: [0]
+
+- name: Case 191, Waste shipment notification, import for recovery or disposal, 1 to 5 shipments, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_import_1_to_5: [3]
+  output:
+    # 3 x 3,940.46 = 11,821.38.
+    firm_fee__environment_agency__shipment_import_1_to_5: [11821.38]
+
+- name: Case 192, Waste shipment notification, import for recovery or disposal, 1 to 5 shipments, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_import_1_to_5: [3]
+  output:
+    firm_fee__environment_agency__shipment_import_1_to_5: [0]
+
+- name: Case 193, Waste shipment notification, import for recovery or disposal, 1 to 5 shipments, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__shipment_import_1_to_5: [3]
+  output:
+    firm_fee__environment_agency__shipment_import_1_to_5: [0]
+
+- name: Case 194, Waste shipment notification, import for recovery or disposal, 6 to 20 shipments, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_import_6_to_20: [3]
+  output:
+    # 3 x 4,424.43 = 13,273.29.
+    firm_fee__environment_agency__shipment_import_6_to_20: [13273.29]
+
+- name: Case 195, Waste shipment notification, import for recovery or disposal, 6 to 20 shipments, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_import_6_to_20: [3]
+  output:
+    firm_fee__environment_agency__shipment_import_6_to_20: [0]
+
+- name: Case 196, Waste shipment notification, import for recovery or disposal, 6 to 20 shipments, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__shipment_import_6_to_20: [3]
+  output:
+    firm_fee__environment_agency__shipment_import_6_to_20: [0]
+
+- name: Case 197, Waste shipment notification, import for recovery or disposal, 21 to 100 shipments, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_import_21_to_100: [3]
+  output:
+    # 3 x 5,517.82 = 16,553.46.
+    firm_fee__environment_agency__shipment_import_21_to_100: [16553.46]
+
+- name: Case 198, Waste shipment notification, import for recovery or disposal, 21 to 100 shipments, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_import_21_to_100: [3]
+  output:
+    firm_fee__environment_agency__shipment_import_21_to_100: [0]
+
+- name: Case 199, Waste shipment notification, import for recovery or disposal, 21 to 100 shipments, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__shipment_import_21_to_100: [3]
+  output:
+    firm_fee__environment_agency__shipment_import_21_to_100: [0]
+
+- name: Case 200, Waste shipment notification, import for recovery or disposal, 101 to 300 shipments, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_import_101_to_300: [3]
+  output:
+    # 3 x 7,928.24 = 23,784.72.
+    firm_fee__environment_agency__shipment_import_101_to_300: [23784.72]
+
+- name: Case 201, Waste shipment notification, import for recovery or disposal, 101 to 300 shipments, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_import_101_to_300: [3]
+  output:
+    firm_fee__environment_agency__shipment_import_101_to_300: [0]
+
+- name: Case 202, Waste shipment notification, import for recovery or disposal, 101 to 300 shipments, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__shipment_import_101_to_300: [3]
+  output:
+    firm_fee__environment_agency__shipment_import_101_to_300: [0]
+
+- name: Case 203, Waste shipment notification, import for recovery or disposal, 301 to 500 shipments, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_import_301_to_500: [3]
+  output:
+    # 3 x 11,430.87 = 34,292.61.
+    firm_fee__environment_agency__shipment_import_301_to_500: [34292.61]
+
+- name: Case 204, Waste shipment notification, import for recovery or disposal, 301 to 500 shipments, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_import_301_to_500: [3]
+  output:
+    firm_fee__environment_agency__shipment_import_301_to_500: [0]
+
+- name: Case 205, Waste shipment notification, import for recovery or disposal, 301 to 500 shipments, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__shipment_import_301_to_500: [3]
+  output:
+    firm_fee__environment_agency__shipment_import_301_to_500: [0]
+
+- name: Case 206, Waste shipment notification, import for recovery or disposal, more than 500 shipments, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_import_501_to_1000: [3]
+  output:
+    # 3 x 14,276.76 = 42,830.28.
+    firm_fee__environment_agency__shipment_import_501_to_1000: [42830.28]
+
+- name: Case 207, Waste shipment notification, import for recovery or disposal, more than 500 shipments, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_import_501_to_1000: [3]
+  output:
+    firm_fee__environment_agency__shipment_import_501_to_1000: [0]
+
+- name: Case 208, Waste shipment notification, import for recovery or disposal, more than 500 shipments, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__shipment_import_501_to_1000: [3]
+  output:
+    firm_fee__environment_agency__shipment_import_501_to_1000: [0]
+
+- name: Case 209, Waste shipment notification, import for recovery or disposal, each 100 shipments above 1,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_import_per_extra_100: [3]
+  output:
+    # 3 x 1,428.27 = 4,284.81.
+    firm_fee__environment_agency__shipment_import_per_extra_100: [4284.81]
+
+- name: Case 210, Waste shipment notification, import for recovery or disposal, each 100 shipments above 1,000, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_import_per_extra_100: [3]
+  output:
+    firm_fee__environment_agency__shipment_import_per_extra_100: [0]
+
+- name: Case 211, Waste shipment notification, import for recovery or disposal, each 100 shipments above 1,000, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__shipment_import_per_extra_100: [3]
+  output:
+    firm_fee__environment_agency__shipment_import_per_extra_100: [0]
+
+- name: Case 212, Waste shipment notification, ship or offshore installation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_ship_or_offshore: [3]
+  output:
+    # 3 x 9,689.02 = 29,067.06.
+    firm_fee__environment_agency__shipment_ship_or_offshore: [29067.06]
+
+- name: Case 213, Waste shipment notification, ship or offshore installation, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_ship_or_offshore: [3]
+  output:
+    firm_fee__environment_agency__shipment_ship_or_offshore: [0]
+
+- name: Case 214, Waste shipment notification, ship or offshore installation, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__shipment_ship_or_offshore: [3]
+  output:
+    firm_fee__environment_agency__shipment_ship_or_offshore: [0]
+
+- name: Case 215, Waste shipment pre-consent, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_pre_consent: [3]
+  output:
+    # 3 x 969.14 = 2,907.42.
+    firm_fee__environment_agency__shipment_pre_consent: [2907.42]
+
+- name: Case 216, Waste shipment pre-consent, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_pre_consent: [3]
+  output:
+    firm_fee__environment_agency__shipment_pre_consent: [0]
+
+- name: Case 217, Waste shipment pre-consent, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__shipment_pre_consent: [3]
+  output:
+    firm_fee__environment_agency__shipment_pre_consent: [0]
+
+- name: Case 218, Waste shipment notification amendment, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_amendment: [3]
+  output:
+    # 3 x 97.03 = 291.09.
+    firm_fee__environment_agency__shipment_amendment: [291.09]
+
+- name: Case 219, Waste shipment notification amendment, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_amendment: [3]
+  output:
+    firm_fee__environment_agency__shipment_amendment: [0]
+
+- name: Case 220, Waste shipment notification amendment, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__shipment_amendment: [3]
+  output:
+    firm_fee__environment_agency__shipment_amendment: [0]
+
+- name: Case 221, Waste shipment charge per mercury, ODS, F-gas or NORM substance, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_specified_substance: [3]
+  output:
+    # 3 x 339.61 = 1,018.83.
+    firm_fee__environment_agency__shipment_specified_substance: [1018.83]
+
+- name: Case 222, Waste shipment charge per mercury, ODS, F-gas or NORM substance, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__shipment_specified_substance: [3]
+  output:
+    firm_fee__environment_agency__shipment_specified_substance: [0]
+
+- name: Case 223, Waste shipment charge per mercury, ODS, F-gas or NORM substance, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__shipment_specified_substance: [3]
+  output:
+    firm_fee__environment_agency__shipment_specified_substance: [0]
+
+- name: Case 224, F-gas registration on the GB FGas Service, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__environment_agency__fgas_registration: [3]
+  output:
+    # 3 x 377.83 = 1,133.49.
+    firm_fee__environment_agency__fgas_registration: [1133.49]
+
+- name: Case 225, F-gas registration on the GB FGas Service, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__environment_agency__fgas_registration: [3]
+  output:
+    firm_fee__environment_agency__fgas_registration: [0]
+
+- name: Case 226, F-gas registration on the GB FGas Service, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__fgas_registration: [3]
+  output:
+    firm_fee__environment_agency__fgas_registration: [0]
+
+- name: Case 227, F-gas annual subsistence, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__environment_agency__fgas_subsistence: [3]
+  output:
+    # 3 x 1,275 = 3,825.
+    firm_fee__environment_agency__fgas_subsistence: [3825]
+
+- name: Case 228, F-gas annual subsistence, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__environment_agency__fgas_subsistence: [3]
+  output:
+    firm_fee__environment_agency__fgas_subsistence: [0]
+
+- name: Case 229, F-gas annual subsistence, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__fgas_subsistence: [3]
+  output:
+    firm_fee__environment_agency__fgas_subsistence: [0]
+
+- name: Case 230, ODS registration, laboratory use, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__environment_agency__ods_registration_lab_use: [3]
+  output:
+    # 3 x 494.09 = 1,482.27.
+    firm_fee__environment_agency__ods_registration_lab_use: [1482.27]
+
+- name: Case 231, ODS registration, laboratory use, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__environment_agency__ods_registration_lab_use: [3]
+  output:
+    firm_fee__environment_agency__ods_registration_lab_use: [0]
+
+- name: Case 232, ODS registration, laboratory use, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__ods_registration_lab_use: [3]
+  output:
+    firm_fee__environment_agency__ods_registration_lab_use: [0]
+
+- name: Case 233, ODS registration, feedstock, laboratory supply, halons, import or export, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__environment_agency__ods_registration_other: [3]
+  output:
+    # 3 x 267.8 = 803.4.
+    firm_fee__environment_agency__ods_registration_other: [803.4]
+
+- name: Case 234, ODS registration, feedstock, laboratory supply, halons, import or export, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__environment_agency__ods_registration_other: [3]
+  output:
+    firm_fee__environment_agency__ods_registration_other: [0]
+
+- name: Case 235, ODS registration, feedstock, laboratory supply, halons, import or export, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__ods_registration_other: [3]
+  output:
+    firm_fee__environment_agency__ods_registration_other: [0]
+
+- name: Case 236, ODS import or export licence, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__environment_agency__ods_licence: [3]
+  output:
+    # 3 x 74.74 = 224.22.
+    firm_fee__environment_agency__ods_licence: [224.22]
+
+- name: Case 237, ODS import or export licence, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__environment_agency__ods_licence: [3]
+  output:
+    firm_fee__environment_agency__ods_licence: [0]
+
+- name: Case 238, ODS import or export licence, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__ods_licence: [3]
+  output:
+    firm_fee__environment_agency__ods_licence: [0]
+
+- name: Case 239, ODS import or export licence, halons for aircraft, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__environment_agency__ods_licence_halons_aircraft: [3]
+  output:
+    # 3 x 128.71 = 386.13.
+    firm_fee__environment_agency__ods_licence_halons_aircraft: [386.13]
+
+- name: Case 240, ODS import or export licence, halons for aircraft, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__environment_agency__ods_licence_halons_aircraft: [3]
+  output:
+    firm_fee__environment_agency__ods_licence_halons_aircraft: [0]
+
+- name: Case 241, ODS import or export licence, halons for aircraft, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__ods_licence_halons_aircraft: [3]
+  output:
+    firm_fee__environment_agency__ods_licence_halons_aircraft: [0]
+
+- name: Case 242, ODS declaration of anticipated demand, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__environment_agency__ods_anticipated_demand: [3]
+  output:
+    # 3 x 279.22 = 837.66.
+    firm_fee__environment_agency__ods_anticipated_demand: [837.66]
+
+- name: Case 243, ODS declaration of anticipated demand, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__environment_agency__ods_anticipated_demand: [3]
+  output:
+    firm_fee__environment_agency__ods_anticipated_demand: [0]
+
+- name: Case 244, ODS declaration of anticipated demand, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__ods_anticipated_demand: [3]
+  output:
+    firm_fee__environment_agency__ods_anticipated_demand: [0]
+
+- name: Case 245, ODS annual subsistence, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__environment_agency__ods_subsistence: [3]
+  output:
+    # 3 x 1,112.74 = 3,338.22.
+    firm_fee__environment_agency__ods_subsistence: [3338.22]
+
+- name: Case 246, ODS annual subsistence, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__environment_agency__ods_subsistence: [3]
+  output:
+    firm_fee__environment_agency__ods_subsistence: [0]
+
+- name: Case 247, ODS annual subsistence, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__ods_subsistence: [3]
+  output:
+    firm_fee__environment_agency__ods_subsistence: [0]
+
+- name: Case 248, General drainage charge, Great Ouse, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__general_drainage_great_ouse: [3]
+  output:
+    # 3 x 2.2021 = 6.61.
+    firm_fee__environment_agency__general_drainage_great_ouse: [6.61]
+
+- name: Case 249, General drainage charge, Great Ouse, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__general_drainage_great_ouse: [3]
+  output:
+    firm_fee__environment_agency__general_drainage_great_ouse: [0]
+
+- name: Case 250, General drainage charge, Great Ouse, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__general_drainage_great_ouse: [3]
+  output:
+    firm_fee__environment_agency__general_drainage_great_ouse: [0]
+
+- name: Case 251, General drainage charge, Eastern, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__general_drainage_eastern: [3]
+  output:
+    # 3 x 3.9556 = 11.87.
+    firm_fee__environment_agency__general_drainage_eastern: [11.87]
+
+- name: Case 252, General drainage charge, Eastern, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__general_drainage_eastern: [3]
+  output:
+    firm_fee__environment_agency__general_drainage_eastern: [0]
+
+- name: Case 253, General drainage charge, Eastern, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__general_drainage_eastern: [3]
+  output:
+    firm_fee__environment_agency__general_drainage_eastern: [0]
+
+- name: Case 254, General drainage charge, Northern, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__general_drainage_northern: [3]
+  output:
+    # 3 x 2.9569 = 8.87.
+    firm_fee__environment_agency__general_drainage_northern: [8.87]
+
+- name: Case 255, General drainage charge, Northern, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__general_drainage_northern: [3]
+  output:
+    firm_fee__environment_agency__general_drainage_northern: [0]
+
+- name: Case 256, General drainage charge, Northern, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__general_drainage_northern: [3]
+  output:
+    firm_fee__environment_agency__general_drainage_northern: [0]
+
+- name: Case 257, Hazardous waste consignee return, single consignment, electronic, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__hazardous_waste_return_single_electronic: [3]
+  output:
+    # 3 x 10 = 30.
+    firm_fee__environment_agency__hazardous_waste_return_single_electronic: [30]
+
+- name: Case 258, Hazardous waste consignee return, single consignment, electronic, nothing before 29 Jan 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__hazardous_waste_return_single_electronic: [3]
+  output:
+    firm_fee__environment_agency__hazardous_waste_return_single_electronic: [0]
+
+- name: Case 259, Hazardous waste consignee return, single consignment, electronic, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__hazardous_waste_return_single_electronic: [3]
+  output:
+    firm_fee__environment_agency__hazardous_waste_return_single_electronic: [0]
+
+- name: Case 260, Hazardous waste consignee return, single consignment, paper, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__hazardous_waste_return_single_paper: [3]
+  output:
+    # 3 x 19 = 57.
+    firm_fee__environment_agency__hazardous_waste_return_single_paper: [57]
+
+- name: Case 261, Hazardous waste consignee return, single consignment, paper, nothing before 29 Jan 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__hazardous_waste_return_single_paper: [3]
+  output:
+    firm_fee__environment_agency__hazardous_waste_return_single_paper: [0]
+
+- name: Case 262, Hazardous waste consignee return, single consignment, paper, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__hazardous_waste_return_single_paper: [3]
+  output:
+    firm_fee__environment_agency__hazardous_waste_return_single_paper: [0]
+
+- name: Case 263, Hazardous waste consignee return, consignment in a multiple collection, electronic, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__hazardous_waste_return_multiple_electronic: [3]
+  output:
+    # 3 x 5 = 15.
+    firm_fee__environment_agency__hazardous_waste_return_multiple_electronic: [15]
+
+- name: Case 264, Hazardous waste consignee return, consignment in a multiple collection, electronic, nothing before 29 Jan 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__hazardous_waste_return_multiple_electronic: [3]
+  output:
+    firm_fee__environment_agency__hazardous_waste_return_multiple_electronic: [0]
+
+- name: Case 265, Hazardous waste consignee return, consignment in a multiple collection, electronic, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__hazardous_waste_return_multiple_electronic: [3]
+  output:
+    firm_fee__environment_agency__hazardous_waste_return_multiple_electronic: [0]
+
+- name: Case 266, Hazardous waste consignee return, consignment in a multiple collection, paper, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__hazardous_waste_return_multiple_paper: [3]
+  output:
+    # 3 x 10 = 30.
+    firm_fee__environment_agency__hazardous_waste_return_multiple_paper: [30]
+
+- name: Case 267, Hazardous waste consignee return, consignment in a multiple collection, paper, nothing before 29 Jan 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__hazardous_waste_return_multiple_paper: [3]
+  output:
+    firm_fee__environment_agency__hazardous_waste_return_multiple_paper: [0]
+
+- name: Case 268, Hazardous waste consignee return, consignment in a multiple collection, paper, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__hazardous_waste_return_multiple_paper: [3]
+  output:
+    firm_fee__environment_agency__hazardous_waste_return_multiple_paper: [0]
+
+- name: Case 269, Boat business charge, powered business boat, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__boat_business_powered: [3]
+  output:
+    # 3 x 240.49 = 721.47.
+    firm_fee__environment_agency__boat_business_powered: [721.47]
+
+- name: Case 270, Boat business charge, powered business boat, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__boat_business_powered: [3]
+  output:
+    firm_fee__environment_agency__boat_business_powered: [0]
+
+- name: Case 271, Boat business charge, powered business boat, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__boat_business_powered: [3]
+  output:
+    firm_fee__environment_agency__boat_business_powered: [0]
+
+- name: Case 272, Boat business charge, self-drive day hire boat, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__boat_business_day_hire: [3]
+  output:
+    # 3 x 60.12 = 180.36.
+    firm_fee__environment_agency__boat_business_day_hire: [180.36]
+
+- name: Case 273, Boat business charge, self-drive day hire boat, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__boat_business_day_hire: [3]
+  output:
+    firm_fee__environment_agency__boat_business_day_hire: [0]
+
+- name: Case 274, Boat business charge, self-drive day hire boat, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__boat_business_day_hire: [3]
+  output:
+    firm_fee__environment_agency__boat_business_day_hire: [0]
+
+- name: Case 275, Boat business charge, powered tender, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__boat_business_powered_tender: [3]
+  output:
+    # 3 x 12.01 = 36.03.
+    firm_fee__environment_agency__boat_business_powered_tender: [36.03]
+
+- name: Case 276, Boat business charge, powered tender, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__boat_business_powered_tender: [3]
+  output:
+    firm_fee__environment_agency__boat_business_powered_tender: [0]
+
+- name: Case 277, Boat business charge, powered tender, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__boat_business_powered_tender: [3]
+  output:
+    firm_fee__environment_agency__boat_business_powered_tender: [0]
+
+- name: Case 278, Boat business charge, maintenance workboat or tug, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__boat_business_workboat: [3]
+  output:
+    # 3 x 60.12 = 180.36.
+    firm_fee__environment_agency__boat_business_workboat: [180.36]
+
+- name: Case 279, Boat business charge, maintenance workboat or tug, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__boat_business_workboat: [3]
+  output:
+    firm_fee__environment_agency__boat_business_workboat: [0]
+
+- name: Case 280, Boat business charge, maintenance workboat or tug, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__boat_business_workboat: [3]
+  output:
+    firm_fee__environment_agency__boat_business_workboat: [0]
+
+- name: Case 281, Boat business charge, unpowered enclosed business boat, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__boat_business_unpowered_enclosed: [3]
+  output:
+    # 3 x 150.31 = 450.93.
+    firm_fee__environment_agency__boat_business_unpowered_enclosed: [450.93]
+
+- name: Case 282, Boat business charge, unpowered enclosed business boat, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__boat_business_unpowered_enclosed: [3]
+  output:
+    firm_fee__environment_agency__boat_business_unpowered_enclosed: [0]
+
+- name: Case 283, Boat business charge, unpowered enclosed business boat, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__boat_business_unpowered_enclosed: [3]
+  output:
+    firm_fee__environment_agency__boat_business_unpowered_enclosed: [0]
+
+- name: Case 284, Boat business charge, unpowered open business boat, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__boat_business_unpowered_open: [3]
+  output:
+    # 3 x 5.99 = 17.97.
+    firm_fee__environment_agency__boat_business_unpowered_open: [17.97]
+
+- name: Case 285, Boat business charge, unpowered open business boat, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__boat_business_unpowered_open: [3]
+  output:
+    firm_fee__environment_agency__boat_business_unpowered_open: [0]
+
+- name: Case 286, Boat business charge, unpowered open business boat, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__boat_business_unpowered_open: [3]
+  output:
+    firm_fee__environment_agency__boat_business_unpowered_open: [0]
+
+- name: Case 287, Boat registration, goods-only boat (Thames), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__boat_goods_only_thames: [3]
+  output:
+    # 3 x 115.62 = 346.86.
+    firm_fee__environment_agency__boat_goods_only_thames: [346.86]
+
+- name: Case 288, Boat registration, goods-only boat (Thames), nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__boat_goods_only_thames: [3]
+  output:
+    firm_fee__environment_agency__boat_goods_only_thames: [0]
+
+- name: Case 289, Boat registration, goods-only boat (Thames), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__boat_goods_only_thames: [3]
+  output:
+    firm_fee__environment_agency__boat_goods_only_thames: [0]
+
+- name: Case 290, Boat trade exemption, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__boat_trade_exemption: [3]
+  output:
+    # 3 x 115.62 = 346.86.
+    firm_fee__environment_agency__boat_trade_exemption: [346.86]
+
+- name: Case 291, Boat trade exemption, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__boat_trade_exemption: [3]
+  output:
+    firm_fee__environment_agency__boat_trade_exemption: [0]
+
+- name: Case 292, Boat trade exemption, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__boat_trade_exemption: [3]
+  output:
+    firm_fee__environment_agency__boat_trade_exemption: [0]
+
+- name: Case 293, Radioactive substances permit subsistence, category 5 sealed sources or unsealed sources only (refs 2.2.1, 2.2.2, 2.2.5), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__radioactive_sealed_category_5: [3]
+  output:
+    # 3 x 891 = 2,673.
+    firm_fee__environment_agency__radioactive_sealed_category_5: [2673]
+
+- name: Case 294, Radioactive substances permit subsistence, category 5 sealed sources or unsealed sources only (refs 2.2.1, 2.2.2, 2.2.5), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__radioactive_sealed_category_5: [3]
+  output:
+    firm_fee__environment_agency__radioactive_sealed_category_5: [0]
+
+- name: Case 295, Radioactive substances permit subsistence, category 5 sealed sources or unsealed sources only (refs 2.2.1, 2.2.2, 2.2.5), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__radioactive_sealed_category_5: [3]
+  output:
+    firm_fee__environment_agency__radioactive_sealed_category_5: [0]
+
+- name: Case 296, Radioactive substances permit subsistence, sources of similar hazard to high-activity sealed sources (ref 2.2.3), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__radioactive_similar_hazard_sealed: [3]
+  output:
+    # 3 x 3,613 = 10,839.
+    firm_fee__environment_agency__radioactive_similar_hazard_sealed: [10_839]
+
+- name: Case 297, Radioactive substances permit subsistence, sources of similar hazard to high-activity sealed sources (ref 2.2.3), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__radioactive_similar_hazard_sealed: [3]
+  output:
+    firm_fee__environment_agency__radioactive_similar_hazard_sealed: [0]
+
+- name: Case 298, Radioactive substances permit subsistence, sources of similar hazard to high-activity sealed sources (ref 2.2.3), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__radioactive_similar_hazard_sealed: [3]
+  output:
+    firm_fee__environment_agency__radioactive_similar_hazard_sealed: [0]
+
+- name: Case 299, Radioactive substances permit subsistence, high-activity sealed sources (ref 2.2.4), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__radioactive_high_activity_sealed: [3]
+  output:
+    # 3 x 5,774 = 17,322.
+    firm_fee__environment_agency__radioactive_high_activity_sealed: [17_322]
+
+- name: Case 300, Radioactive substances permit subsistence, high-activity sealed sources (ref 2.2.4), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__radioactive_high_activity_sealed: [3]
+  output:
+    firm_fee__environment_agency__radioactive_high_activity_sealed: [0]
+
+- name: Case 301, Radioactive substances permit subsistence, high-activity sealed sources (ref 2.2.4), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__radioactive_high_activity_sealed: [3]
+  output:
+    firm_fee__environment_agency__radioactive_high_activity_sealed: [0]
+
+- name: Case 302, Radioactive substances permit subsistence, unsealed with disposal only by transfer, or NORM or unintentional receipt (refs 2.2.6, 2.2.9), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__radioactive_unsealed_transfer: [3]
+  output:
+    # 3 x 2,783 = 8,349.
+    firm_fee__environment_agency__radioactive_unsealed_transfer: [8349]
+
+- name: Case 303, Radioactive substances permit subsistence, unsealed with disposal only by transfer, or NORM or unintentional receipt (refs 2.2.6, 2.2.9), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__radioactive_unsealed_transfer: [3]
+  output:
+    firm_fee__environment_agency__radioactive_unsealed_transfer: [0]
+
+- name: Case 304, Radioactive substances permit subsistence, unsealed with disposal only by transfer, or NORM or unintentional receipt (refs 2.2.6, 2.2.9), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__radioactive_unsealed_transfer: [3]
+  output:
+    firm_fee__environment_agency__radioactive_unsealed_transfer: [0]
+
+- name: Case 305, Radioactive substances permit subsistence, unsealed with disposal, not high complexity (ref 2.2.7), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__radioactive_unsealed_disposal: [3]
+  output:
+    # 3 x 3,723 = 11,169.
+    firm_fee__environment_agency__radioactive_unsealed_disposal: [11_169]
+
+- name: Case 306, Radioactive substances permit subsistence, unsealed with disposal, not high complexity (ref 2.2.7), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__radioactive_unsealed_disposal: [3]
+  output:
+    firm_fee__environment_agency__radioactive_unsealed_disposal: [0]
+
+- name: Case 307, Radioactive substances permit subsistence, unsealed with disposal, not high complexity (ref 2.2.7), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__radioactive_unsealed_disposal: [3]
+  output:
+    firm_fee__environment_agency__radioactive_unsealed_disposal: [0]
+
+- name: Case 308, Radioactive substances permit subsistence, unsealed with disposal, high complexity (ref 2.2.8), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__radioactive_unsealed_high_complexity: [3]
+  output:
+    # 3 x 7,312 = 21,936.
+    firm_fee__environment_agency__radioactive_unsealed_high_complexity: [21_936]
+
+- name: Case 309, Radioactive substances permit subsistence, unsealed with disposal, high complexity (ref 2.2.8), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__environment_agency__radioactive_unsealed_high_complexity: [3]
+  output:
+    firm_fee__environment_agency__radioactive_unsealed_high_complexity: [0]
+
+- name: Case 310, Radioactive substances permit subsistence, unsealed with disposal, high complexity (ref 2.2.8), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environment_agency__radioactive_unsealed_high_complexity: [3]
+  output:
+    firm_fee__environment_agency__radioactive_unsealed_high_complexity: [0]
+
+- name: Case 311, the variable row puts firm_clean_heat_payment_in_lieu into firm_statutory_levies.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_clean_heat_payment_in_lieu: [1000]
+  output:
+    firm_statutory_levies: [1000]
+
+- name: Case 312, the variable rows put firm_ea_abstraction_charges_paid, firm_ea_environmental_permit_charges_paid, firm_ea_boat_registration_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ea_abstraction_charges_paid: [1000]
+    firm_ea_environmental_permit_charges_paid: [2000]
+    firm_ea_boat_registration_paid: [3000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [6000]
+
+- name: Case 313, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_clean_heat_payment_in_lieu: [1000]
+    firm_ea_abstraction_charges_paid: [2000]
+    firm_ea_environmental_permit_charges_paid: [3000]
+    firm_ea_boat_registration_paid: [4000]
+  output:
+    firm_fee_body__environment_agency: [10_000]

@@ -1,0 +1,12 @@
+description: 'FCA A.0 minimum fee for a non-directive friendly society that meets the size criteria (in A.3 only, gross written premium up to £0.5m and best estimate liabilities up to £1m; in A.4 only, premium up to £1m and liabilities up to £1m) (FEES 4 Annex 2A Part 2(b)). It replaces the £1,100 PRA-authorised minimum.'
+values:
+  2026-04-01: 294
+metadata:
+  unit: currency-GBP
+  period: year
+  label: 'FCA minimum fee, small non-directive friendly societies'
+  reference:
+    - title: 'FCA Handbook FEES 4 Annex 2A, FCA fee rates for the period from 1 April 2026 to 31 March 2027'
+      href: https://handbook.fca.org.uk/handbook/fees4/fees4s20
+    - title: 'FCA 2026/34, Periodic Fees (2026/2027) and Other Fees Instrument 2026, FEES 4 Annex 2A Part 2, pages 12 to 13'
+      href: https://api-handbook.fca.org.uk/files/instrument/FEES/FCA%202026/34-2026-07-02.pdf

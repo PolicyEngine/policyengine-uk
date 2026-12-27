@@ -1,0 +1,12 @@
+description: Annual licence fee per kilohertz of national 900 MHz spectrum held, in September 2024 prices, before CPI uprating.
+# Band: 880.1 to 914.9 MHz and 925.1 to 959.9 MHz; payable on 31 October 2025 and each anniversary.
+# Dated 1 April of the year of payment: model year Y holds the payment of 31 October Y.
+values:
+  2025-04-01: 1032
+metadata:
+  unit: currency-GBP
+  period: year
+  label: 900 MHz annual licence fee per kHz
+  reference:
+    - title: SI 2025/967 reg 3
+      href: https://www.legislation.gov.uk/uksi/2025/967/regulation/3/made

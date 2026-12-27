@@ -1,0 +1,1098 @@
+description: "Charges the Health and Safety Executive makes for intervention, permissioning, licensing and UK REACH."
+metadata:
+  label: "Health and Safety Executive"
+# HSE hourly charges are £ an hour times the hours HSE invoices, which the firm
+# supplies. Rates from 1 April 2026 (UK REACH from 1 April 2025) carry forward
+# until a later rate is published (carried forward, not a forecast).
+fee_for_intervention_hours:
+  description: "HSE fee for intervention: £188 an hour of HSE time. It is charged only after an inspector finds a material breach. HSE rate from 1 April 2026; no 2027-28 rate is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "HSE fee for intervention"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "Hours of HSE time invoiced to the firm under fee for intervention, after a material breach"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "HSE fee for intervention in force"
+      reference:
+        - title: "HSE, charging rates"
+          href: https://www.hse.gov.uk/enforce/charging/rates.htm
+  amount:
+    description: "HSE fee for intervention."
+    values:
+      2026-04-01:
+        value: 188
+        metadata:
+          reference:
+            - title: "HSE, charging rates"
+              href: https://www.hse.gov.uk/enforce/charging/rates.htm
+    metadata:
+      unit: currency-GBP
+      label: "HSE fee for intervention"
+      reference:
+        - title: "HSE, charging rates"
+          href: https://www.hse.gov.uk/enforce/charging/rates.htm
+comah_hours:
+  description: "COMAH charge: £218 an hour of HSE regulatory activity at a major accident hazard site. Environment agencies charge separately for their COMAH work. HSE rate from 1 April 2026; no 2027-28 rate is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "COMAH charge"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "Hours of HSE regulatory time on the firm's COMAH sites (including NIS Regulations work there)"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "COMAH charge in force"
+      reference:
+        - title: "HSE, charging rates"
+          href: https://www.hse.gov.uk/enforce/charging/rates.htm
+  amount:
+    description: "COMAH charge."
+    values:
+      2026-04-01:
+        value: 218
+        metadata:
+          reference:
+            - title: "HSE, charging rates"
+              href: https://www.hse.gov.uk/enforce/charging/rates.htm
+    metadata:
+      unit: currency-GBP
+      label: "COMAH charge"
+      reference:
+        - title: "HSE, charging rates"
+          href: https://www.hse.gov.uk/enforce/charging/rates.htm
+offshore_installations_hours:
+  description: "HSE charge, offshore installations: £332 an hour of HSE time. HSE rate from 1 April 2026; no 2027-28 rate is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "HSE charge, offshore installations"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "Hours of HSE time charged for offshore installations"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "HSE charge, offshore installations in force"
+      reference:
+        - title: "HSE, charging rates"
+          href: https://www.hse.gov.uk/enforce/charging/rates.htm
+  amount:
+    description: "HSE charge, offshore installations."
+    values:
+      2026-04-01:
+        value: 332
+        metadata:
+          reference:
+            - title: "HSE, charging rates"
+              href: https://www.hse.gov.uk/enforce/charging/rates.htm
+    metadata:
+      unit: currency-GBP
+      label: "HSE charge, offshore installations"
+      reference:
+        - title: "HSE, charging rates"
+          href: https://www.hse.gov.uk/enforce/charging/rates.htm
+onshore_wells_hours:
+  description: "HSE charge, onshore wells and boreholes: £210 an hour of HSE time. HSE rate from 1 April 2026; no 2027-28 rate is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "HSE charge, onshore wells and boreholes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "Hours of HSE time charged for onshore wells and boreholes"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "HSE charge, onshore wells and boreholes in force"
+      reference:
+        - title: "HSE, charging rates"
+          href: https://www.hse.gov.uk/enforce/charging/rates.htm
+  amount:
+    description: "HSE charge, onshore wells and boreholes."
+    values:
+      2026-04-01:
+        value: 210
+        metadata:
+          reference:
+            - title: "HSE, charging rates"
+              href: https://www.hse.gov.uk/enforce/charging/rates.htm
+    metadata:
+      unit: currency-GBP
+      label: "HSE charge, onshore wells and boreholes"
+      reference:
+        - title: "HSE, charging rates"
+          href: https://www.hse.gov.uk/enforce/charging/rates.htm
+wind_marine_energy_hours:
+  description: "HSE charge, wind and marine energy: £253 an hour of HSE time. HSE rate from 1 April 2026; no 2027-28 rate is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "HSE charge, wind and marine energy"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "Hours of HSE time charged for wind and marine energy"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "HSE charge, wind and marine energy in force"
+      reference:
+        - title: "HSE, charging rates"
+          href: https://www.hse.gov.uk/enforce/charging/rates.htm
+  amount:
+    description: "HSE charge, wind and marine energy."
+    values:
+      2026-04-01:
+        value: 253
+        metadata:
+          reference:
+            - title: "HSE, charging rates"
+              href: https://www.hse.gov.uk/enforce/charging/rates.htm
+    metadata:
+      unit: currency-GBP
+      label: "HSE charge, wind and marine energy"
+      reference:
+        - title: "HSE, charging rates"
+          href: https://www.hse.gov.uk/enforce/charging/rates.htm
+gas_pipelines_hours:
+  description: "HSE charge, gas transportation and pipelines: £178 an hour of HSE time. HSE rate from 1 April 2026; no 2027-28 rate is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "HSE charge, gas transportation and pipelines"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "Hours of HSE time charged for gas transportation and pipelines"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "HSE charge, gas transportation and pipelines in force"
+      reference:
+        - title: "HSE, charging rates"
+          href: https://www.hse.gov.uk/enforce/charging/rates.htm
+  amount:
+    description: "HSE charge, gas transportation and pipelines."
+    values:
+      2026-04-01:
+        value: 178
+        metadata:
+          reference:
+            - title: "HSE, charging rates"
+              href: https://www.hse.gov.uk/enforce/charging/rates.htm
+    metadata:
+      unit: currency-GBP
+      label: "HSE charge, gas transportation and pipelines"
+      reference:
+        - title: "HSE, charging rates"
+          href: https://www.hse.gov.uk/enforce/charging/rates.htm
+explosives_hours:
+  description: "HSE charge, explosives and acetylene: £149 an hour of HSE time. HSE rate from 1 April 2026; no 2027-28 rate is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "HSE charge, explosives and acetylene"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "Hours of HSE time charged for explosives and acetylene"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "HSE charge, explosives and acetylene in force"
+      reference:
+        - title: "HSE, charging rates"
+          href: https://www.hse.gov.uk/enforce/charging/rates.htm
+  amount:
+    description: "HSE charge, explosives and acetylene."
+    values:
+      2026-04-01:
+        value: 149
+        metadata:
+          reference:
+            - title: "HSE, charging rates"
+              href: https://www.hse.gov.uk/enforce/charging/rates.htm
+    metadata:
+      unit: currency-GBP
+      label: "HSE charge, explosives and acetylene"
+      reference:
+        - title: "HSE, charging rates"
+          href: https://www.hse.gov.uk/enforce/charging/rates.htm
+explosives_classification_hours:
+  description: "HSE charge, explosives classification for carriage: £77 an hour of HSE time. HSE rate from 1 April 2026; no 2027-28 rate is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "HSE charge, explosives classification for carriage"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "Hours of HSE time charged for explosives classification"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "HSE charge, explosives classification for carriage in force"
+      reference:
+        - title: "HSE, charging rates"
+          href: https://www.hse.gov.uk/enforce/charging/rates.htm
+  amount:
+    description: "HSE charge, explosives classification for carriage."
+    values:
+      2026-04-01:
+        value: 77
+        metadata:
+          reference:
+            - title: "HSE, charging rates"
+              href: https://www.hse.gov.uk/enforce/charging/rates.htm
+    metadata:
+      unit: currency-GBP
+      label: "HSE charge, explosives classification for carriage"
+      reference:
+        - title: "HSE, charging rates"
+          href: https://www.hse.gov.uk/enforce/charging/rates.htm
+ionising_radiation_consent_hours:
+  description: "HSE charge, ionising radiation consent assessment: £234 an hour of HSE time. HSE rate from 1 April 2026; no 2027-28 rate is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "HSE charge, ionising radiation consent assessment"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "Hours of HSE time charged for ionising radiation consent assessments"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "HSE charge, ionising radiation consent assessment in force"
+      reference:
+        - title: "HSE, charging rates"
+          href: https://www.hse.gov.uk/enforce/charging/rates.htm
+  amount:
+    description: "HSE charge, ionising radiation consent assessment."
+    values:
+      2026-04-01:
+        value: 234
+        metadata:
+          reference:
+            - title: "HSE, charging rates"
+              href: https://www.hse.gov.uk/enforce/charging/rates.htm
+    metadata:
+      unit: currency-GBP
+      label: "HSE charge, ionising radiation consent assessment"
+      reference:
+        - title: "HSE, charging rates"
+          href: https://www.hse.gov.uk/enforce/charging/rates.htm
+ionising_radiation_registration:
+  description: "HSE ionising radiation registration: £27. HSE rate from 1 April 2026; no 2027-28 rate is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "HSE ionising radiation registration"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "Ionising radiation registrations"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "HSE ionising radiation registration in force"
+      reference:
+        - title: "HSE, charging rates"
+          href: https://www.hse.gov.uk/enforce/charging/rates.htm
+  amount:
+    description: "HSE ionising radiation registration."
+    values:
+      2026-04-01:
+        value: 27
+        metadata:
+          reference:
+            - title: "HSE, charging rates"
+              href: https://www.hse.gov.uk/enforce/charging/rates.htm
+    metadata:
+      unit: currency-GBP
+      label: "HSE ionising radiation registration"
+      reference:
+        - title: "HSE, charging rates"
+          href: https://www.hse.gov.uk/enforce/charging/rates.htm
+adventure_activities_licence:
+  description: "Adventure activities licence application: £715. HSE rate from 1 April 2026; no 2027-28 rate is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Adventure activities licence application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "Adventure activities licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Adventure activities licence application in force"
+      reference:
+        - title: "HSE, charging rates"
+          href: https://www.hse.gov.uk/enforce/charging/rates.htm
+  amount:
+    description: "Adventure activities licence application."
+    values:
+      2026-04-01:
+        value: 715
+        metadata:
+          reference:
+            - title: "HSE, charging rates"
+              href: https://www.hse.gov.uk/enforce/charging/rates.htm
+    metadata:
+      unit: currency-GBP
+      label: "Adventure activities licence application"
+      reference:
+        - title: "HSE, charging rates"
+          href: https://www.hse.gov.uk/enforce/charging/rates.htm
+reach_registration_standard:
+  description: "UK REACH full registration, standard: £2,222. UK REACH fee from 1 April 2025 (HSE table updated 2 September 2025); no later change is published, so it carries forward (carried forward, not a forecast). The size class is the firm's under the UK REACH SME reductions."
+  metadata:
+    label: "UK REACH full registration, standard"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "UK REACH registration dossiers the firm submits as a standard"
+          unit: dossier
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "UK REACH full registration, standard in force"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+  amount:
+    description: "UK REACH full registration, standard."
+    values:
+      2025-04-01:
+        value: 2222
+        metadata:
+          reference:
+            - title: "HSE, UK REACH fees and charges table"
+              href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+    metadata:
+      unit: currency-GBP
+      label: "UK REACH full registration, standard"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+reach_authorisation_standard:
+  description: "UK REACH authorisation application base fee, standard: £57,689. UK REACH fee from 1 April 2025 (HSE table updated 2 September 2025); no later change is published, so it carries forward (carried forward, not a forecast). The size class is the firm's under the UK REACH SME reductions."
+  metadata:
+    label: "UK REACH authorisation application base fee, standard"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "UK REACH authorisation applications or reviews the firm makes as a standard"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "UK REACH authorisation application base fee, standard in force"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+  amount:
+    description: "UK REACH authorisation application base fee, standard."
+    values:
+      2025-04-01:
+        value: 57_689
+        metadata:
+          reference:
+            - title: "HSE, UK REACH fees and charges table"
+              href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+    metadata:
+      unit: currency-GBP
+      label: "UK REACH authorisation application base fee, standard"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+reach_authorisation_extra_substance_standard:
+  description: "UK REACH authorisation, each extra substance, standard: £11,538. UK REACH fee from 1 April 2025 (HSE table updated 2 September 2025); no later change is published, so it carries forward (carried forward, not a forecast). The size class is the firm's under the UK REACH SME reductions."
+  metadata:
+    label: "UK REACH authorisation, each extra substance, standard"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "Extra substances on the firm's authorisation applications as a standard"
+          unit: substance
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "UK REACH authorisation, each extra substance, standard in force"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+  amount:
+    description: "UK REACH authorisation, each extra substance, standard."
+    values:
+      2025-04-01:
+        value: 11_538
+        metadata:
+          reference:
+            - title: "HSE, UK REACH fees and charges table"
+              href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+    metadata:
+      unit: currency-GBP
+      label: "UK REACH authorisation, each extra substance, standard"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+reach_authorisation_extra_use_standard:
+  description: "UK REACH authorisation, each extra use, standard: £51,920. UK REACH fee from 1 April 2025 (HSE table updated 2 September 2025); no later change is published, so it carries forward (carried forward, not a forecast). The size class is the firm's under the UK REACH SME reductions."
+  metadata:
+    label: "UK REACH authorisation, each extra use, standard"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "Extra uses on the firm's authorisation applications as a standard"
+          unit: use
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "UK REACH authorisation, each extra use, standard in force"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+  amount:
+    description: "UK REACH authorisation, each extra use, standard."
+    values:
+      2025-04-01:
+        value: 51_920
+        metadata:
+          reference:
+            - title: "HSE, UK REACH fees and charges table"
+              href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+    metadata:
+      unit: currency-GBP
+      label: "UK REACH authorisation, each extra use, standard"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+reach_registration_medium:
+  description: "UK REACH full registration, medium enterprise: £740. UK REACH fee from 1 April 2025 (HSE table updated 2 September 2025); no later change is published, so it carries forward (carried forward, not a forecast). The size class is the firm's under the UK REACH SME reductions."
+  metadata:
+    label: "UK REACH full registration, medium enterprise"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "UK REACH registration dossiers the firm submits as a medium enterprise"
+          unit: dossier
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "UK REACH full registration, medium enterprise in force"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+  amount:
+    description: "UK REACH full registration, medium enterprise."
+    values:
+      2025-04-01:
+        value: 740
+        metadata:
+          reference:
+            - title: "HSE, UK REACH fees and charges table"
+              href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+    metadata:
+      unit: currency-GBP
+      label: "UK REACH full registration, medium enterprise"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+reach_authorisation_medium:
+  description: "UK REACH authorisation application base fee, medium enterprise: £43,267. UK REACH fee from 1 April 2025 (HSE table updated 2 September 2025); no later change is published, so it carries forward (carried forward, not a forecast). The size class is the firm's under the UK REACH SME reductions."
+  metadata:
+    label: "UK REACH authorisation application base fee, medium enterprise"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "UK REACH authorisation applications or reviews the firm makes as a medium enterprise"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "UK REACH authorisation application base fee, medium enterprise in force"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+  amount:
+    description: "UK REACH authorisation application base fee, medium enterprise."
+    values:
+      2025-04-01:
+        value: 43_267
+        metadata:
+          reference:
+            - title: "HSE, UK REACH fees and charges table"
+              href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+    metadata:
+      unit: currency-GBP
+      label: "UK REACH authorisation application base fee, medium enterprise"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+reach_authorisation_extra_substance_medium:
+  description: "UK REACH authorisation, each extra substance, medium enterprise: £8,653. UK REACH fee from 1 April 2025 (HSE table updated 2 September 2025); no later change is published, so it carries forward (carried forward, not a forecast). The size class is the firm's under the UK REACH SME reductions."
+  metadata:
+    label: "UK REACH authorisation, each extra substance, medium enterprise"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "Extra substances on the firm's authorisation applications as a medium enterprise"
+          unit: substance
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "UK REACH authorisation, each extra substance, medium enterprise in force"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+  amount:
+    description: "UK REACH authorisation, each extra substance, medium enterprise."
+    values:
+      2025-04-01:
+        value: 8653
+        metadata:
+          reference:
+            - title: "HSE, UK REACH fees and charges table"
+              href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+    metadata:
+      unit: currency-GBP
+      label: "UK REACH authorisation, each extra substance, medium enterprise"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+reach_authorisation_extra_use_medium:
+  description: "UK REACH authorisation, each extra use, medium enterprise: £38,940. UK REACH fee from 1 April 2025 (HSE table updated 2 September 2025); no later change is published, so it carries forward (carried forward, not a forecast). The size class is the firm's under the UK REACH SME reductions."
+  metadata:
+    label: "UK REACH authorisation, each extra use, medium enterprise"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "Extra uses on the firm's authorisation applications as a medium enterprise"
+          unit: use
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "UK REACH authorisation, each extra use, medium enterprise in force"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+  amount:
+    description: "UK REACH authorisation, each extra use, medium enterprise."
+    values:
+      2025-04-01:
+        value: 38_940
+        metadata:
+          reference:
+            - title: "HSE, UK REACH fees and charges table"
+              href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+    metadata:
+      unit: currency-GBP
+      label: "UK REACH authorisation, each extra use, medium enterprise"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+reach_registration_small:
+  description: "UK REACH full registration, small enterprise: £399. UK REACH fee from 1 April 2025 (HSE table updated 2 September 2025); no later change is published, so it carries forward (carried forward, not a forecast). The size class is the firm's under the UK REACH SME reductions."
+  metadata:
+    label: "UK REACH full registration, small enterprise"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "UK REACH registration dossiers the firm submits as a small enterprise"
+          unit: dossier
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "UK REACH full registration, small enterprise in force"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+  amount:
+    description: "UK REACH full registration, small enterprise."
+    values:
+      2025-04-01:
+        value: 399
+        metadata:
+          reference:
+            - title: "HSE, UK REACH fees and charges table"
+              href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+    metadata:
+      unit: currency-GBP
+      label: "UK REACH full registration, small enterprise"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+reach_authorisation_small:
+  description: "UK REACH authorisation application base fee, small enterprise: £25,960. UK REACH fee from 1 April 2025 (HSE table updated 2 September 2025); no later change is published, so it carries forward (carried forward, not a forecast). The size class is the firm's under the UK REACH SME reductions."
+  metadata:
+    label: "UK REACH authorisation application base fee, small enterprise"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "UK REACH authorisation applications or reviews the firm makes as a small enterprise"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "UK REACH authorisation application base fee, small enterprise in force"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+  amount:
+    description: "UK REACH authorisation application base fee, small enterprise."
+    values:
+      2025-04-01:
+        value: 25_960
+        metadata:
+          reference:
+            - title: "HSE, UK REACH fees and charges table"
+              href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+    metadata:
+      unit: currency-GBP
+      label: "UK REACH authorisation application base fee, small enterprise"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+reach_authorisation_extra_substance_small:
+  description: "UK REACH authorisation, each extra substance, small enterprise: £5,192. UK REACH fee from 1 April 2025 (HSE table updated 2 September 2025); no later change is published, so it carries forward (carried forward, not a forecast). The size class is the firm's under the UK REACH SME reductions."
+  metadata:
+    label: "UK REACH authorisation, each extra substance, small enterprise"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "Extra substances on the firm's authorisation applications as a small enterprise"
+          unit: substance
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "UK REACH authorisation, each extra substance, small enterprise in force"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+  amount:
+    description: "UK REACH authorisation, each extra substance, small enterprise."
+    values:
+      2025-04-01:
+        value: 5192
+        metadata:
+          reference:
+            - title: "HSE, UK REACH fees and charges table"
+              href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+    metadata:
+      unit: currency-GBP
+      label: "UK REACH authorisation, each extra substance, small enterprise"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+reach_authorisation_extra_use_small:
+  description: "UK REACH authorisation, each extra use, small enterprise: £23,364. UK REACH fee from 1 April 2025 (HSE table updated 2 September 2025); no later change is published, so it carries forward (carried forward, not a forecast). The size class is the firm's under the UK REACH SME reductions."
+  metadata:
+    label: "UK REACH authorisation, each extra use, small enterprise"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "Extra uses on the firm's authorisation applications as a small enterprise"
+          unit: use
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "UK REACH authorisation, each extra use, small enterprise in force"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+  amount:
+    description: "UK REACH authorisation, each extra use, small enterprise."
+    values:
+      2025-04-01:
+        value: 23_364
+        metadata:
+          reference:
+            - title: "HSE, UK REACH fees and charges table"
+              href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+    metadata:
+      unit: currency-GBP
+      label: "UK REACH authorisation, each extra use, small enterprise"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+reach_registration_micro:
+  description: "UK REACH full registration, micro enterprise: £57. UK REACH fee from 1 April 2025 (HSE table updated 2 September 2025); no later change is published, so it carries forward (carried forward, not a forecast). The size class is the firm's under the UK REACH SME reductions."
+  metadata:
+    label: "UK REACH full registration, micro enterprise"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "UK REACH registration dossiers the firm submits as a micro enterprise"
+          unit: dossier
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "UK REACH full registration, micro enterprise in force"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+  amount:
+    description: "UK REACH full registration, micro enterprise."
+    values:
+      2025-04-01:
+        value: 57
+        metadata:
+          reference:
+            - title: "HSE, UK REACH fees and charges table"
+              href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+    metadata:
+      unit: currency-GBP
+      label: "UK REACH full registration, micro enterprise"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+reach_authorisation_micro:
+  description: "UK REACH authorisation application base fee, micro enterprise: £5,769. UK REACH fee from 1 April 2025 (HSE table updated 2 September 2025); no later change is published, so it carries forward (carried forward, not a forecast). The size class is the firm's under the UK REACH SME reductions."
+  metadata:
+    label: "UK REACH authorisation application base fee, micro enterprise"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "UK REACH authorisation applications or reviews the firm makes as a micro enterprise"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "UK REACH authorisation application base fee, micro enterprise in force"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+  amount:
+    description: "UK REACH authorisation application base fee, micro enterprise."
+    values:
+      2025-04-01:
+        value: 5769
+        metadata:
+          reference:
+            - title: "HSE, UK REACH fees and charges table"
+              href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+    metadata:
+      unit: currency-GBP
+      label: "UK REACH authorisation application base fee, micro enterprise"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+reach_authorisation_extra_substance_micro:
+  description: "UK REACH authorisation, each extra substance, micro enterprise: £1,154. UK REACH fee from 1 April 2025 (HSE table updated 2 September 2025); no later change is published, so it carries forward (carried forward, not a forecast). The size class is the firm's under the UK REACH SME reductions."
+  metadata:
+    label: "UK REACH authorisation, each extra substance, micro enterprise"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "Extra substances on the firm's authorisation applications as a micro enterprise"
+          unit: substance
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "UK REACH authorisation, each extra substance, micro enterprise in force"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+  amount:
+    description: "UK REACH authorisation, each extra substance, micro enterprise."
+    values:
+      2025-04-01:
+        value: 1154
+        metadata:
+          reference:
+            - title: "HSE, UK REACH fees and charges table"
+              href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+    metadata:
+      unit: currency-GBP
+      label: "UK REACH authorisation, each extra substance, micro enterprise"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+reach_authorisation_extra_use_micro:
+  description: "UK REACH authorisation, each extra use, micro enterprise: £5,192. UK REACH fee from 1 April 2025 (HSE table updated 2 September 2025); no later change is published, so it carries forward (carried forward, not a forecast). The size class is the firm's under the UK REACH SME reductions."
+  metadata:
+    label: "UK REACH authorisation, each extra use, micro enterprise"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "Extra uses on the firm's authorisation applications as a micro enterprise"
+          unit: use
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "UK REACH authorisation, each extra use, micro enterprise in force"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+  amount:
+    description: "UK REACH authorisation, each extra use, micro enterprise."
+    values:
+      2025-04-01:
+        value: 5192
+        metadata:
+          reference:
+            - title: "HSE, UK REACH fees and charges table"
+              href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+    metadata:
+      unit: currency-GBP
+      label: "UK REACH authorisation, each extra use, micro enterprise"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+reach_ppord:
+  description: "UK REACH PPORD notification or extension: £751. UK REACH fee from 1 April 2025 (HSE table updated 2 September 2025); no later change is published, so it carries forward (carried forward, not a forecast). The size class is the firm's under the UK REACH SME reductions."
+  metadata:
+    label: "UK REACH PPORD notification or extension"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "PPORD notifications or extensions"
+          unit: notification
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "UK REACH PPORD notification or extension in force"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+  amount:
+    description: "UK REACH PPORD notification or extension."
+    values:
+      2025-04-01:
+        value: 751
+        metadata:
+          reference:
+            - title: "HSE, UK REACH fees and charges table"
+              href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+    metadata:
+      unit: currency-GBP
+      label: "UK REACH PPORD notification or extension"
+      reference:
+        - title: "HSE, UK REACH fees and charges table"
+          href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm

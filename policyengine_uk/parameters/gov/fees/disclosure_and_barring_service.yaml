@@ -1,0 +1,201 @@
+description: "Criminal record check fees employers pay the Disclosure and Barring Service."
+metadata:
+  label: "Disclosure and Barring Service"
+# Fees before and from 5 October 2026 (SI 2026/985). The earlier fees' start
+# date was not read, so they are dated from 1 April 2026.
+basic_check:
+  description: "DBS basic check: £21.50 before 5 October 2026 and £20.00 from then. The earlier rates (SI 2024/1111) are dated from 1 April 2026, the first value year read; the lower rates apply from 5 October 2026 (SI 2026/985), first read in model year 2027. Count only checks the firm pays for; volunteer checks are free. No later change is published, so the amount carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "DBS basic check"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Disclosure and Barring Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Basic checks the firm pays for"
+          unit: check
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "DBS basic check in force"
+      reference:
+        - title: "The Police Act 1997 (Criminal Records) (Amendment) Regulations 2026 (SI 2026/985)"
+          href: https://www.legislation.gov.uk/uksi/2026/985/made/data.xht?view=snippet&wrap=true
+        - title: "GOV.UK, DBS reduces fees for checks and update service from 5 October 2026"
+          href: https://www.gov.uk/government/news/dbs-reduces-fees-for-checks-and-update-service-from-5-october-2026
+  amount:
+    description: "DBS basic check."
+    values:
+      2026-04-01:
+        value: 21.5
+        metadata:
+          reference:
+            - title: "GOV.UK, DBS reduces fees for checks and update service from 5 October 2026"
+              href: https://www.gov.uk/government/news/dbs-reduces-fees-for-checks-and-update-service-from-5-october-2026
+      2026-10-05:
+        value: 20
+        metadata:
+          reference:
+            - title: "The Police Act 1997 (Criminal Records) (Amendment) Regulations 2026 (SI 2026/985)"
+              href: https://www.legislation.gov.uk/uksi/2026/985/made/data.xht?view=snippet&wrap=true
+    metadata:
+      unit: currency-GBP
+      label: "DBS basic check"
+      reference:
+        - title: "The Police Act 1997 (Criminal Records) (Amendment) Regulations 2026 (SI 2026/985)"
+          href: https://www.legislation.gov.uk/uksi/2026/985/made/data.xht?view=snippet&wrap=true
+        - title: "GOV.UK, DBS reduces fees for checks and update service from 5 October 2026"
+          href: https://www.gov.uk/government/news/dbs-reduces-fees-for-checks-and-update-service-from-5-october-2026
+standard_check:
+  description: "DBS standard check: £21.50 before 5 October 2026 and £20.00 from then. The earlier rates (SI 2024/1111) are dated from 1 April 2026, the first value year read; the lower rates apply from 5 October 2026 (SI 2026/985), first read in model year 2027. Count only checks the firm pays for; volunteer checks are free. No later change is published, so the amount carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "DBS standard check"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Disclosure and Barring Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Standard checks the firm pays for"
+          unit: check
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "DBS standard check in force"
+      reference:
+        - title: "The Police Act 1997 (Criminal Records) (Amendment) Regulations 2026 (SI 2026/985)"
+          href: https://www.legislation.gov.uk/uksi/2026/985/made/data.xht?view=snippet&wrap=true
+        - title: "GOV.UK, DBS reduces fees for checks and update service from 5 October 2026"
+          href: https://www.gov.uk/government/news/dbs-reduces-fees-for-checks-and-update-service-from-5-october-2026
+  amount:
+    description: "DBS standard check."
+    values:
+      2026-04-01:
+        value: 21.5
+        metadata:
+          reference:
+            - title: "GOV.UK, DBS reduces fees for checks and update service from 5 October 2026"
+              href: https://www.gov.uk/government/news/dbs-reduces-fees-for-checks-and-update-service-from-5-october-2026
+      2026-10-05:
+        value: 20
+        metadata:
+          reference:
+            - title: "The Police Act 1997 (Criminal Records) (Amendment) Regulations 2026 (SI 2026/985)"
+              href: https://www.legislation.gov.uk/uksi/2026/985/made/data.xht?view=snippet&wrap=true
+    metadata:
+      unit: currency-GBP
+      label: "DBS standard check"
+      reference:
+        - title: "The Police Act 1997 (Criminal Records) (Amendment) Regulations 2026 (SI 2026/985)"
+          href: https://www.legislation.gov.uk/uksi/2026/985/made/data.xht?view=snippet&wrap=true
+        - title: "GOV.UK, DBS reduces fees for checks and update service from 5 October 2026"
+          href: https://www.gov.uk/government/news/dbs-reduces-fees-for-checks-and-update-service-from-5-october-2026
+enhanced_check:
+  description: "DBS enhanced check: £49.50 before 5 October 2026 and £41.00 from then. The earlier rates (SI 2024/1111) are dated from 1 April 2026, the first value year read; the lower rates apply from 5 October 2026 (SI 2026/985), first read in model year 2027. Count only checks the firm pays for; volunteer checks are free. No later change is published, so the amount carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "DBS enhanced check"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Disclosure and Barring Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Enhanced checks the firm pays for"
+          unit: check
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "DBS enhanced check in force"
+      reference:
+        - title: "The Police Act 1997 (Criminal Records) (Amendment) Regulations 2026 (SI 2026/985)"
+          href: https://www.legislation.gov.uk/uksi/2026/985/made/data.xht?view=snippet&wrap=true
+        - title: "GOV.UK, DBS reduces fees for checks and update service from 5 October 2026"
+          href: https://www.gov.uk/government/news/dbs-reduces-fees-for-checks-and-update-service-from-5-october-2026
+  amount:
+    description: "DBS enhanced check."
+    values:
+      2026-04-01:
+        value: 49.5
+        metadata:
+          reference:
+            - title: "GOV.UK, DBS reduces fees for checks and update service from 5 October 2026"
+              href: https://www.gov.uk/government/news/dbs-reduces-fees-for-checks-and-update-service-from-5-october-2026
+      2026-10-05:
+        value: 41
+        metadata:
+          reference:
+            - title: "The Police Act 1997 (Criminal Records) (Amendment) Regulations 2026 (SI 2026/985)"
+              href: https://www.legislation.gov.uk/uksi/2026/985/made/data.xht?view=snippet&wrap=true
+    metadata:
+      unit: currency-GBP
+      label: "DBS enhanced check"
+      reference:
+        - title: "The Police Act 1997 (Criminal Records) (Amendment) Regulations 2026 (SI 2026/985)"
+          href: https://www.legislation.gov.uk/uksi/2026/985/made/data.xht?view=snippet&wrap=true
+        - title: "GOV.UK, DBS reduces fees for checks and update service from 5 October 2026"
+          href: https://www.gov.uk/government/news/dbs-reduces-fees-for-checks-and-update-service-from-5-october-2026
+update_service:
+  description: "DBS update service subscription: £16.00 before 5 October 2026 and £15.00 from then. The earlier rates (SI 2024/1111) are dated from 1 April 2026, the first value year read; the lower rates apply from 5 October 2026 (SI 2026/985), first read in model year 2027. Count only checks the firm pays for; volunteer checks are free. No later change is published, so the amount carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "DBS update service subscription"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Disclosure and Barring Service"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Update service subscriptions the firm pays for"
+          unit: subscription year
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "DBS update service subscription in force"
+      reference:
+        - title: "The Police Act 1997 (Criminal Records) (Amendment) Regulations 2026 (SI 2026/985)"
+          href: https://www.legislation.gov.uk/uksi/2026/985/made/data.xht?view=snippet&wrap=true
+        - title: "GOV.UK, DBS reduces fees for checks and update service from 5 October 2026"
+          href: https://www.gov.uk/government/news/dbs-reduces-fees-for-checks-and-update-service-from-5-october-2026
+  amount:
+    description: "DBS update service subscription."
+    values:
+      2026-04-01:
+        value: 16
+        metadata:
+          reference:
+            - title: "GOV.UK, DBS reduces fees for checks and update service from 5 October 2026"
+              href: https://www.gov.uk/government/news/dbs-reduces-fees-for-checks-and-update-service-from-5-october-2026
+      2026-10-05:
+        value: 15
+        metadata:
+          reference:
+            - title: "The Police Act 1997 (Criminal Records) (Amendment) Regulations 2026 (SI 2026/985)"
+              href: https://www.legislation.gov.uk/uksi/2026/985/made/data.xht?view=snippet&wrap=true
+    metadata:
+      unit: currency-GBP
+      label: "DBS update service subscription"
+      reference:
+        - title: "The Police Act 1997 (Criminal Records) (Amendment) Regulations 2026 (SI 2026/985)"
+          href: https://www.legislation.gov.uk/uksi/2026/985/made/data.xht?view=snippet&wrap=true
+        - title: "GOV.UK, DBS reduces fees for checks and update service from 5 October 2026"
+          href: https://www.gov.uk/government/news/dbs-reduces-fees-for-checks-and-update-service-from-5-october-2026

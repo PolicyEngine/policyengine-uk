@@ -1,0 +1,1531 @@
+description: "The registration, search and register fees HM Land Registry charges in England and Wales."
+metadata:
+  label: "HM Land Registry"
+# Fee orders of 2018 and 2024; no later order, so carried forward, not a forecast.
+scale_1_up_to_80k_post_or_part:
+  description: "HMLR Scale 1 fee, value up to £80,000, by post or portal (part of a title or lease): £45. Fees from 9 December 2024 (SI 2024/931). HMLR consulted from 27 October 2026 on restructuring fees, but no new order is made. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "HMLR Scale 1 fee, value up to £80,000, by post or portal (part of a title or lease)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Scale 1 (transfers and leases for value; VAT-inclusive price or rent) applications with value up to £80,000, made by post, or through the portal for part of a title or a lease"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "HMLR Scale 1 fee, value up to £80,000, by post or portal (part of a title or lease) in force"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+  amount:
+    description: "HMLR Scale 1 fee, value up to £80,000, by post or portal (part of a title or lease)."
+    values:
+      2024-12-09:
+        value: 45
+        metadata:
+          reference:
+            - title: "GOV.UK, HM Land Registry registration services fees"
+              href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+    metadata:
+      unit: currency-GBP
+      label: "HMLR Scale 1 fee, value up to £80,000, by post or portal (part of a title or lease)"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+scale_1_up_to_80k_portal_whole:
+  description: "HMLR Scale 1 fee, value up to £80,000, portal (whole title): £20. Fees from 9 December 2024 (SI 2024/931). HMLR consulted from 27 October 2026 on restructuring fees, but no new order is made. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "HMLR Scale 1 fee, value up to £80,000, portal (whole title)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Scale 1 (transfers and leases for value; VAT-inclusive price or rent) applications with value up to £80,000, made through the portal for a whole title"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "HMLR Scale 1 fee, value up to £80,000, portal (whole title) in force"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+  amount:
+    description: "HMLR Scale 1 fee, value up to £80,000, portal (whole title)."
+    values:
+      2024-12-09:
+        value: 20
+        metadata:
+          reference:
+            - title: "GOV.UK, HM Land Registry registration services fees"
+              href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+    metadata:
+      unit: currency-GBP
+      label: "HMLR Scale 1 fee, value up to £80,000, portal (whole title)"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+scale_1_80k_to_100k_post_or_part:
+  description: "HMLR Scale 1 fee, value £80,001 to £100,000, by post or portal (part of a title or lease): £95. Fees from 9 December 2024 (SI 2024/931). HMLR consulted from 27 October 2026 on restructuring fees, but no new order is made. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "HMLR Scale 1 fee, value £80,001 to £100,000, by post or portal (part of a title or lease)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Scale 1 (transfers and leases for value; VAT-inclusive price or rent) applications with value £80,001 to £100,000, made by post, or through the portal for part of a title or a lease"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "HMLR Scale 1 fee, value £80,001 to £100,000, by post or portal (part of a title or lease) in force"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+  amount:
+    description: "HMLR Scale 1 fee, value £80,001 to £100,000, by post or portal (part of a title or lease)."
+    values:
+      2024-12-09:
+        value: 95
+        metadata:
+          reference:
+            - title: "GOV.UK, HM Land Registry registration services fees"
+              href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+    metadata:
+      unit: currency-GBP
+      label: "HMLR Scale 1 fee, value £80,001 to £100,000, by post or portal (part of a title or lease)"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+scale_1_80k_to_100k_portal_whole:
+  description: "HMLR Scale 1 fee, value £80,001 to £100,000, portal (whole title): £40. Fees from 9 December 2024 (SI 2024/931). HMLR consulted from 27 October 2026 on restructuring fees, but no new order is made. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "HMLR Scale 1 fee, value £80,001 to £100,000, portal (whole title)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Scale 1 (transfers and leases for value; VAT-inclusive price or rent) applications with value £80,001 to £100,000, made through the portal for a whole title"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "HMLR Scale 1 fee, value £80,001 to £100,000, portal (whole title) in force"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+  amount:
+    description: "HMLR Scale 1 fee, value £80,001 to £100,000, portal (whole title)."
+    values:
+      2024-12-09:
+        value: 40
+        metadata:
+          reference:
+            - title: "GOV.UK, HM Land Registry registration services fees"
+              href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+    metadata:
+      unit: currency-GBP
+      label: "HMLR Scale 1 fee, value £80,001 to £100,000, portal (whole title)"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+scale_1_100k_to_200k_post_or_part:
+  description: "HMLR Scale 1 fee, value £100,001 to £200,000, by post or portal (part of a title or lease): £230. Fees from 9 December 2024 (SI 2024/931). HMLR consulted from 27 October 2026 on restructuring fees, but no new order is made. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "HMLR Scale 1 fee, value £100,001 to £200,000, by post or portal (part of a title or lease)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Scale 1 (transfers and leases for value; VAT-inclusive price or rent) applications with value £100,001 to £200,000, made by post, or through the portal for part of a title or a lease"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "HMLR Scale 1 fee, value £100,001 to £200,000, by post or portal (part of a title or lease) in force"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+  amount:
+    description: "HMLR Scale 1 fee, value £100,001 to £200,000, by post or portal (part of a title or lease)."
+    values:
+      2024-12-09:
+        value: 230
+        metadata:
+          reference:
+            - title: "GOV.UK, HM Land Registry registration services fees"
+              href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+    metadata:
+      unit: currency-GBP
+      label: "HMLR Scale 1 fee, value £100,001 to £200,000, by post or portal (part of a title or lease)"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+scale_1_100k_to_200k_portal_whole:
+  description: "HMLR Scale 1 fee, value £100,001 to £200,000, portal (whole title): £100. Fees from 9 December 2024 (SI 2024/931). HMLR consulted from 27 October 2026 on restructuring fees, but no new order is made. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "HMLR Scale 1 fee, value £100,001 to £200,000, portal (whole title)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Scale 1 (transfers and leases for value; VAT-inclusive price or rent) applications with value £100,001 to £200,000, made through the portal for a whole title"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "HMLR Scale 1 fee, value £100,001 to £200,000, portal (whole title) in force"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+  amount:
+    description: "HMLR Scale 1 fee, value £100,001 to £200,000, portal (whole title)."
+    values:
+      2024-12-09:
+        value: 100
+        metadata:
+          reference:
+            - title: "GOV.UK, HM Land Registry registration services fees"
+              href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+    metadata:
+      unit: currency-GBP
+      label: "HMLR Scale 1 fee, value £100,001 to £200,000, portal (whole title)"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+scale_1_200k_to_500k_post_or_part:
+  description: "HMLR Scale 1 fee, value £200,001 to £500,000, by post or portal (part of a title or lease): £330. Fees from 9 December 2024 (SI 2024/931). HMLR consulted from 27 October 2026 on restructuring fees, but no new order is made. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "HMLR Scale 1 fee, value £200,001 to £500,000, by post or portal (part of a title or lease)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Scale 1 (transfers and leases for value; VAT-inclusive price or rent) applications with value £200,001 to £500,000, made by post, or through the portal for part of a title or a lease"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "HMLR Scale 1 fee, value £200,001 to £500,000, by post or portal (part of a title or lease) in force"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+  amount:
+    description: "HMLR Scale 1 fee, value £200,001 to £500,000, by post or portal (part of a title or lease)."
+    values:
+      2024-12-09:
+        value: 330
+        metadata:
+          reference:
+            - title: "GOV.UK, HM Land Registry registration services fees"
+              href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+    metadata:
+      unit: currency-GBP
+      label: "HMLR Scale 1 fee, value £200,001 to £500,000, by post or portal (part of a title or lease)"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+scale_1_200k_to_500k_portal_whole:
+  description: "HMLR Scale 1 fee, value £200,001 to £500,000, portal (whole title): £150. Fees from 9 December 2024 (SI 2024/931). HMLR consulted from 27 October 2026 on restructuring fees, but no new order is made. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "HMLR Scale 1 fee, value £200,001 to £500,000, portal (whole title)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Scale 1 (transfers and leases for value; VAT-inclusive price or rent) applications with value £200,001 to £500,000, made through the portal for a whole title"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "HMLR Scale 1 fee, value £200,001 to £500,000, portal (whole title) in force"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+  amount:
+    description: "HMLR Scale 1 fee, value £200,001 to £500,000, portal (whole title)."
+    values:
+      2024-12-09:
+        value: 150
+        metadata:
+          reference:
+            - title: "GOV.UK, HM Land Registry registration services fees"
+              href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+    metadata:
+      unit: currency-GBP
+      label: "HMLR Scale 1 fee, value £200,001 to £500,000, portal (whole title)"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+scale_1_500k_to_1m_post_or_part:
+  description: "HMLR Scale 1 fee, value £500,001 to £1,000,000, by post or portal (part of a title or lease): £655. Fees from 9 December 2024 (SI 2024/931). HMLR consulted from 27 October 2026 on restructuring fees, but no new order is made. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "HMLR Scale 1 fee, value £500,001 to £1,000,000, by post or portal (part of a title or lease)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Scale 1 (transfers and leases for value; VAT-inclusive price or rent) applications with value £500,001 to £1,000,000, made by post, or through the portal for part of a title or a lease"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "HMLR Scale 1 fee, value £500,001 to £1,000,000, by post or portal (part of a title or lease) in force"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+  amount:
+    description: "HMLR Scale 1 fee, value £500,001 to £1,000,000, by post or portal (part of a title or lease)."
+    values:
+      2024-12-09:
+        value: 655
+        metadata:
+          reference:
+            - title: "GOV.UK, HM Land Registry registration services fees"
+              href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+    metadata:
+      unit: currency-GBP
+      label: "HMLR Scale 1 fee, value £500,001 to £1,000,000, by post or portal (part of a title or lease)"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+scale_1_500k_to_1m_portal_whole:
+  description: "HMLR Scale 1 fee, value £500,001 to £1,000,000, portal (whole title): £295. Fees from 9 December 2024 (SI 2024/931). HMLR consulted from 27 October 2026 on restructuring fees, but no new order is made. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "HMLR Scale 1 fee, value £500,001 to £1,000,000, portal (whole title)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Scale 1 (transfers and leases for value; VAT-inclusive price or rent) applications with value £500,001 to £1,000,000, made through the portal for a whole title"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "HMLR Scale 1 fee, value £500,001 to £1,000,000, portal (whole title) in force"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+  amount:
+    description: "HMLR Scale 1 fee, value £500,001 to £1,000,000, portal (whole title)."
+    values:
+      2024-12-09:
+        value: 295
+        metadata:
+          reference:
+            - title: "GOV.UK, HM Land Registry registration services fees"
+              href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+    metadata:
+      unit: currency-GBP
+      label: "HMLR Scale 1 fee, value £500,001 to £1,000,000, portal (whole title)"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+scale_1_over_1m_post_or_part:
+  description: "HMLR Scale 1 fee, value over £1,000,000, by post or portal (part of a title or lease): £1,105. Fees from 9 December 2024 (SI 2024/931). HMLR consulted from 27 October 2026 on restructuring fees, but no new order is made. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "HMLR Scale 1 fee, value over £1,000,000, by post or portal (part of a title or lease)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Scale 1 (transfers and leases for value; VAT-inclusive price or rent) applications with value over £1,000,000, made by post, or through the portal for part of a title or a lease"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "HMLR Scale 1 fee, value over £1,000,000, by post or portal (part of a title or lease) in force"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+  amount:
+    description: "HMLR Scale 1 fee, value over £1,000,000, by post or portal (part of a title or lease)."
+    values:
+      2024-12-09:
+        value: 1105
+        metadata:
+          reference:
+            - title: "GOV.UK, HM Land Registry registration services fees"
+              href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+    metadata:
+      unit: currency-GBP
+      label: "HMLR Scale 1 fee, value over £1,000,000, by post or portal (part of a title or lease)"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+scale_1_over_1m_portal_whole:
+  description: "HMLR Scale 1 fee, value over £1,000,000, portal (whole title): £500. Fees from 9 December 2024 (SI 2024/931). HMLR consulted from 27 October 2026 on restructuring fees, but no new order is made. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "HMLR Scale 1 fee, value over £1,000,000, portal (whole title)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Scale 1 (transfers and leases for value; VAT-inclusive price or rent) applications with value over £1,000,000, made through the portal for a whole title"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "HMLR Scale 1 fee, value over £1,000,000, portal (whole title) in force"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+  amount:
+    description: "HMLR Scale 1 fee, value over £1,000,000, portal (whole title)."
+    values:
+      2024-12-09:
+        value: 500
+        metadata:
+          reference:
+            - title: "GOV.UK, HM Land Registry registration services fees"
+              href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+    metadata:
+      unit: currency-GBP
+      label: "HMLR Scale 1 fee, value over £1,000,000, portal (whole title)"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+scale_2_up_to_100k_post_or_part:
+  description: "HMLR Scale 2 fee, value up to £100,000, by post or portal (part of a title or lease): £45. Fees from 9 December 2024 (SI 2024/931). HMLR consulted from 27 October 2026 on restructuring fees, but no new order is made. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "HMLR Scale 2 fee, value up to £100,000, by post or portal (part of a title or lease)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Scale 2 (other dispositions by value) applications with value up to £100,000, made by post, or through the portal for part of a title or a lease"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "HMLR Scale 2 fee, value up to £100,000, by post or portal (part of a title or lease) in force"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+  amount:
+    description: "HMLR Scale 2 fee, value up to £100,000, by post or portal (part of a title or lease)."
+    values:
+      2024-12-09:
+        value: 45
+        metadata:
+          reference:
+            - title: "GOV.UK, HM Land Registry registration services fees"
+              href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+    metadata:
+      unit: currency-GBP
+      label: "HMLR Scale 2 fee, value up to £100,000, by post or portal (part of a title or lease)"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+scale_2_up_to_100k_portal_whole:
+  description: "HMLR Scale 2 fee, value up to £100,000, portal (whole title): £20. Fees from 9 December 2024 (SI 2024/931). HMLR consulted from 27 October 2026 on restructuring fees, but no new order is made. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "HMLR Scale 2 fee, value up to £100,000, portal (whole title)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Scale 2 (other dispositions by value) applications with value up to £100,000, made through the portal for a whole title"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "HMLR Scale 2 fee, value up to £100,000, portal (whole title) in force"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+  amount:
+    description: "HMLR Scale 2 fee, value up to £100,000, portal (whole title)."
+    values:
+      2024-12-09:
+        value: 20
+        metadata:
+          reference:
+            - title: "GOV.UK, HM Land Registry registration services fees"
+              href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+    metadata:
+      unit: currency-GBP
+      label: "HMLR Scale 2 fee, value up to £100,000, portal (whole title)"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+scale_2_100k_to_200k_post_or_part:
+  description: "HMLR Scale 2 fee, value £100,001 to £200,000, by post or portal (part of a title or lease): £70. Fees from 9 December 2024 (SI 2024/931). HMLR consulted from 27 October 2026 on restructuring fees, but no new order is made. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "HMLR Scale 2 fee, value £100,001 to £200,000, by post or portal (part of a title or lease)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Scale 2 (other dispositions by value) applications with value £100,001 to £200,000, made by post, or through the portal for part of a title or a lease"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "HMLR Scale 2 fee, value £100,001 to £200,000, by post or portal (part of a title or lease) in force"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+  amount:
+    description: "HMLR Scale 2 fee, value £100,001 to £200,000, by post or portal (part of a title or lease)."
+    values:
+      2024-12-09:
+        value: 70
+        metadata:
+          reference:
+            - title: "GOV.UK, HM Land Registry registration services fees"
+              href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+    metadata:
+      unit: currency-GBP
+      label: "HMLR Scale 2 fee, value £100,001 to £200,000, by post or portal (part of a title or lease)"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+scale_2_100k_to_200k_portal_whole:
+  description: "HMLR Scale 2 fee, value £100,001 to £200,000, portal (whole title): £30. Fees from 9 December 2024 (SI 2024/931). HMLR consulted from 27 October 2026 on restructuring fees, but no new order is made. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "HMLR Scale 2 fee, value £100,001 to £200,000, portal (whole title)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Scale 2 (other dispositions by value) applications with value £100,001 to £200,000, made through the portal for a whole title"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "HMLR Scale 2 fee, value £100,001 to £200,000, portal (whole title) in force"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+  amount:
+    description: "HMLR Scale 2 fee, value £100,001 to £200,000, portal (whole title)."
+    values:
+      2024-12-09:
+        value: 30
+        metadata:
+          reference:
+            - title: "GOV.UK, HM Land Registry registration services fees"
+              href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+    metadata:
+      unit: currency-GBP
+      label: "HMLR Scale 2 fee, value £100,001 to £200,000, portal (whole title)"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+scale_2_200k_to_500k_post_or_part:
+  description: "HMLR Scale 2 fee, value £200,001 to £500,000, by post or portal (part of a title or lease): £100. Fees from 9 December 2024 (SI 2024/931). HMLR consulted from 27 October 2026 on restructuring fees, but no new order is made. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "HMLR Scale 2 fee, value £200,001 to £500,000, by post or portal (part of a title or lease)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Scale 2 (other dispositions by value) applications with value £200,001 to £500,000, made by post, or through the portal for part of a title or a lease"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "HMLR Scale 2 fee, value £200,001 to £500,000, by post or portal (part of a title or lease) in force"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+  amount:
+    description: "HMLR Scale 2 fee, value £200,001 to £500,000, by post or portal (part of a title or lease)."
+    values:
+      2024-12-09:
+        value: 100
+        metadata:
+          reference:
+            - title: "GOV.UK, HM Land Registry registration services fees"
+              href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+    metadata:
+      unit: currency-GBP
+      label: "HMLR Scale 2 fee, value £200,001 to £500,000, by post or portal (part of a title or lease)"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+scale_2_200k_to_500k_portal_whole:
+  description: "HMLR Scale 2 fee, value £200,001 to £500,000, portal (whole title): £45. Fees from 9 December 2024 (SI 2024/931). HMLR consulted from 27 October 2026 on restructuring fees, but no new order is made. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "HMLR Scale 2 fee, value £200,001 to £500,000, portal (whole title)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Scale 2 (other dispositions by value) applications with value £200,001 to £500,000, made through the portal for a whole title"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "HMLR Scale 2 fee, value £200,001 to £500,000, portal (whole title) in force"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+  amount:
+    description: "HMLR Scale 2 fee, value £200,001 to £500,000, portal (whole title)."
+    values:
+      2024-12-09:
+        value: 45
+        metadata:
+          reference:
+            - title: "GOV.UK, HM Land Registry registration services fees"
+              href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+    metadata:
+      unit: currency-GBP
+      label: "HMLR Scale 2 fee, value £200,001 to £500,000, portal (whole title)"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+scale_2_500k_to_1m_post_or_part:
+  description: "HMLR Scale 2 fee, value £500,001 to £1,000,000, by post or portal (part of a title or lease): £145. Fees from 9 December 2024 (SI 2024/931). HMLR consulted from 27 October 2026 on restructuring fees, but no new order is made. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "HMLR Scale 2 fee, value £500,001 to £1,000,000, by post or portal (part of a title or lease)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Scale 2 (other dispositions by value) applications with value £500,001 to £1,000,000, made by post, or through the portal for part of a title or a lease"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "HMLR Scale 2 fee, value £500,001 to £1,000,000, by post or portal (part of a title or lease) in force"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+  amount:
+    description: "HMLR Scale 2 fee, value £500,001 to £1,000,000, by post or portal (part of a title or lease)."
+    values:
+      2024-12-09:
+        value: 145
+        metadata:
+          reference:
+            - title: "GOV.UK, HM Land Registry registration services fees"
+              href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+    metadata:
+      unit: currency-GBP
+      label: "HMLR Scale 2 fee, value £500,001 to £1,000,000, by post or portal (part of a title or lease)"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+scale_2_500k_to_1m_portal_whole:
+  description: "HMLR Scale 2 fee, value £500,001 to £1,000,000, portal (whole title): £65. Fees from 9 December 2024 (SI 2024/931). HMLR consulted from 27 October 2026 on restructuring fees, but no new order is made. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "HMLR Scale 2 fee, value £500,001 to £1,000,000, portal (whole title)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Scale 2 (other dispositions by value) applications with value £500,001 to £1,000,000, made through the portal for a whole title"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "HMLR Scale 2 fee, value £500,001 to £1,000,000, portal (whole title) in force"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+  amount:
+    description: "HMLR Scale 2 fee, value £500,001 to £1,000,000, portal (whole title)."
+    values:
+      2024-12-09:
+        value: 65
+        metadata:
+          reference:
+            - title: "GOV.UK, HM Land Registry registration services fees"
+              href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+    metadata:
+      unit: currency-GBP
+      label: "HMLR Scale 2 fee, value £500,001 to £1,000,000, portal (whole title)"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+scale_2_over_1m_post_or_part:
+  description: "HMLR Scale 2 fee, value over £1,000,000, by post or portal (part of a title or lease): £305. Fees from 9 December 2024 (SI 2024/931). HMLR consulted from 27 October 2026 on restructuring fees, but no new order is made. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "HMLR Scale 2 fee, value over £1,000,000, by post or portal (part of a title or lease)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Scale 2 (other dispositions by value) applications with value over £1,000,000, made by post, or through the portal for part of a title or a lease"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "HMLR Scale 2 fee, value over £1,000,000, by post or portal (part of a title or lease) in force"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+  amount:
+    description: "HMLR Scale 2 fee, value over £1,000,000, by post or portal (part of a title or lease)."
+    values:
+      2024-12-09:
+        value: 305
+        metadata:
+          reference:
+            - title: "GOV.UK, HM Land Registry registration services fees"
+              href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+    metadata:
+      unit: currency-GBP
+      label: "HMLR Scale 2 fee, value over £1,000,000, by post or portal (part of a title or lease)"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+scale_2_over_1m_portal_whole:
+  description: "HMLR Scale 2 fee, value over £1,000,000, portal (whole title): £140. Fees from 9 December 2024 (SI 2024/931). HMLR consulted from 27 October 2026 on restructuring fees, but no new order is made. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "HMLR Scale 2 fee, value over £1,000,000, portal (whole title)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Scale 2 (other dispositions by value) applications with value over £1,000,000, made through the portal for a whole title"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "HMLR Scale 2 fee, value over £1,000,000, portal (whole title) in force"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+  amount:
+    description: "HMLR Scale 2 fee, value over £1,000,000, portal (whole title)."
+    values:
+      2024-12-09:
+        value: 140
+        metadata:
+          reference:
+            - title: "GOV.UK, HM Land Registry registration services fees"
+              href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+    metadata:
+      unit: currency-GBP
+      label: "HMLR Scale 2 fee, value over £1,000,000, portal (whole title)"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+fees_other:
+  description: "HM Land Registry fees not computed by a row, supplied by the firm (firm_hm_land_registry_fees_other_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "HM Land Registry fees not computed by a row"
+    fee:
+      shape: variable
+      variable: firm_hm_land_registry_fees_other_paid
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "HM Land Registry fees not computed by a row in force"
+      reference:
+        - title: "GOV.UK, HM Land Registry registration services fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-registration-services-fees
+agricultural_credits_entry:
+  description: "Agricultural credits register: registration, cancellation or rectification of an entry: £5 per name. Fees from 9 December 2024 (SI 2024/935, replacing SI 1985/372); no amending instrument. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "Agricultural credits register: registration, cancellation or rectification of an entry"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Names in agricultural charge registrations, cancellations or rectifications"
+          unit: name
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "Agricultural credits register: registration, cancellation or rectification of an entry in force"
+      reference:
+        - title: "The Agricultural Credits Fees Order 2024 (SI 2024/935)"
+          href: https://www.legislation.gov.uk/uksi/2024/935
+  amount:
+    description: "Agricultural credits register: registration, cancellation or rectification of an entry."
+    values:
+      2024-12-09:
+        value: 5
+        metadata:
+          reference:
+            - title: "The Agricultural Credits Fees Order 2024 (SI 2024/935)"
+              href: https://www.legislation.gov.uk/uksi/2024/935
+    metadata:
+      unit: currency-GBP
+      label: "Agricultural credits register: registration, cancellation or rectification of an entry"
+      reference:
+        - title: "The Agricultural Credits Fees Order 2024 (SI 2024/935)"
+          href: https://www.legislation.gov.uk/uksi/2024/935
+agricultural_credits_cancellation_certificate:
+  description: "Agricultural credits register: certificate of cancellation: £5 per name. Fees from 9 December 2024 (SI 2024/935, replacing SI 1985/372); no amending instrument. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "Agricultural credits register: certificate of cancellation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Names in certificates of cancellation"
+          unit: name
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "Agricultural credits register: certificate of cancellation in force"
+      reference:
+        - title: "The Agricultural Credits Fees Order 2024 (SI 2024/935)"
+          href: https://www.legislation.gov.uk/uksi/2024/935
+  amount:
+    description: "Agricultural credits register: certificate of cancellation."
+    values:
+      2024-12-09:
+        value: 5
+        metadata:
+          reference:
+            - title: "The Agricultural Credits Fees Order 2024 (SI 2024/935)"
+              href: https://www.legislation.gov.uk/uksi/2024/935
+    metadata:
+      unit: currency-GBP
+      label: "Agricultural credits register: certificate of cancellation"
+      reference:
+        - title: "The Agricultural Credits Fees Order 2024 (SI 2024/935)"
+          href: https://www.legislation.gov.uk/uksi/2024/935
+agricultural_credits_personal_search:
+  description: "Agricultural credits register: personal search: £5 per name. Fees from 9 December 2024 (SI 2024/935, replacing SI 1985/372); no amending instrument. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "Agricultural credits register: personal search"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Names searched in person"
+          unit: name
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "Agricultural credits register: personal search in force"
+      reference:
+        - title: "The Agricultural Credits Fees Order 2024 (SI 2024/935)"
+          href: https://www.legislation.gov.uk/uksi/2024/935
+  amount:
+    description: "Agricultural credits register: personal search."
+    values:
+      2024-12-09:
+        value: 5
+        metadata:
+          reference:
+            - title: "The Agricultural Credits Fees Order 2024 (SI 2024/935)"
+              href: https://www.legislation.gov.uk/uksi/2024/935
+    metadata:
+      unit: currency-GBP
+      label: "Agricultural credits register: personal search"
+      reference:
+        - title: "The Agricultural Credits Fees Order 2024 (SI 2024/935)"
+          href: https://www.legislation.gov.uk/uksi/2024/935
+agricultural_credits_official_search:
+  description: "Agricultural credits register: official search: £4 per name. Fees from 9 December 2024 (SI 2024/935, replacing SI 1985/372); no amending instrument. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "Agricultural credits register: official search"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Names in official searches"
+          unit: name
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "Agricultural credits register: official search in force"
+      reference:
+        - title: "The Agricultural Credits Fees Order 2024 (SI 2024/935)"
+          href: https://www.legislation.gov.uk/uksi/2024/935
+  amount:
+    description: "Agricultural credits register: official search."
+    values:
+      2024-12-09:
+        value: 4
+        metadata:
+          reference:
+            - title: "The Agricultural Credits Fees Order 2024 (SI 2024/935)"
+              href: https://www.legislation.gov.uk/uksi/2024/935
+    metadata:
+      unit: currency-GBP
+      label: "Agricultural credits register: official search"
+      reference:
+        - title: "The Agricultural Credits Fees Order 2024 (SI 2024/935)"
+          href: https://www.legislation.gov.uk/uksi/2024/935
+agricultural_credits_phone_result:
+  description: "Agricultural credits register: result of an official search by phone: £5 per name. Fees from 9 December 2024 (SI 2024/935, replacing SI 1985/372); no amending instrument. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "Agricultural credits register: result of an official search by phone"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Official search forms with the result given by phone"
+          unit: form
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "Agricultural credits register: result of an official search by phone in force"
+      reference:
+        - title: "The Agricultural Credits Fees Order 2024 (SI 2024/935)"
+          href: https://www.legislation.gov.uk/uksi/2024/935
+  amount:
+    description: "Agricultural credits register: result of an official search by phone."
+    values:
+      2024-12-09:
+        value: 5
+        metadata:
+          reference:
+            - title: "The Agricultural Credits Fees Order 2024 (SI 2024/935)"
+              href: https://www.legislation.gov.uk/uksi/2024/935
+    metadata:
+      unit: currency-GBP
+      label: "Agricultural credits register: result of an official search by phone"
+      reference:
+        - title: "The Agricultural Credits Fees Order 2024 (SI 2024/935)"
+          href: https://www.legislation.gov.uk/uksi/2024/935
+agricultural_credits_certified_copy:
+  description: "Agricultural credits register: certified copy of memorandum: £4 per name. Fees from 9 December 2024 (SI 2024/935, replacing SI 1985/372); no amending instrument. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "Agricultural credits register: certified copy of memorandum"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Names in certified copies of memoranda"
+          unit: name
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "Agricultural credits register: certified copy of memorandum in force"
+      reference:
+        - title: "The Agricultural Credits Fees Order 2024 (SI 2024/935)"
+          href: https://www.legislation.gov.uk/uksi/2024/935
+  amount:
+    description: "Agricultural credits register: certified copy of memorandum."
+    values:
+      2024-12-09:
+        value: 4
+        metadata:
+          reference:
+            - title: "The Agricultural Credits Fees Order 2024 (SI 2024/935)"
+              href: https://www.legislation.gov.uk/uksi/2024/935
+    metadata:
+      unit: currency-GBP
+      label: "Agricultural credits register: certified copy of memorandum"
+      reference:
+        - title: "The Agricultural Credits Fees Order 2024 (SI 2024/935)"
+          href: https://www.legislation.gov.uk/uksi/2024/935
+local_land_charges_search_england:
+  description: "Local land charges official search, England (HMLR areas): £15. Fees from 14 May 2018 (SI 2018/489 r2 and Sch), in each council area migrated to HMLR. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "Local land charges official search, England (HMLR areas)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Official searches of the local land charges register in England council areas migrated to HMLR"
+          unit: search
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2018-05-14: true
+    metadata:
+      unit: bool
+      label: "Local land charges official search, England (HMLR areas) in force"
+      reference:
+        - title: "The Local Land Charges Fees (England) Rules 2018 (SI 2018/489)"
+          href: https://www.legislation.gov.uk/uksi/2018/489
+        - title: "GOV.UK, HM Land Registry local land charges fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-local-land-charges-fees
+  amount:
+    description: "Local land charges official search, England (HMLR areas)."
+    values:
+      2018-05-14:
+        value: 15
+        metadata:
+          reference:
+            - title: "The Local Land Charges Fees (England) Rules 2018 (SI 2018/489)"
+              href: https://www.legislation.gov.uk/uksi/2018/489
+            - title: "GOV.UK, HM Land Registry local land charges fees"
+              href: https://www.gov.uk/guidance/hm-land-registry-local-land-charges-fees
+    metadata:
+      unit: currency-GBP
+      label: "Local land charges official search, England (HMLR areas)"
+      reference:
+        - title: "The Local Land Charges Fees (England) Rules 2018 (SI 2018/489)"
+          href: https://www.legislation.gov.uk/uksi/2018/489
+        - title: "GOV.UK, HM Land Registry local land charges fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-local-land-charges-fees
+light_obstruction_notice_england:
+  description: "Light obstruction notice registration, variation or cancellation, England: £18. Fees from 14 May 2018 (SI 2018/489 r2 and Sch), in each council area migrated to HMLR. No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "Light obstruction notice registration, variation or cancellation, England"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Light obstruction notice registrations, variations or cancellations in England"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2018-05-14: true
+    metadata:
+      unit: bool
+      label: "Light obstruction notice registration, variation or cancellation, England in force"
+      reference:
+        - title: "The Local Land Charges Fees (England) Rules 2018 (SI 2018/489)"
+          href: https://www.legislation.gov.uk/uksi/2018/489
+        - title: "GOV.UK, HM Land Registry local land charges fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-local-land-charges-fees
+  amount:
+    description: "Light obstruction notice registration, variation or cancellation, England."
+    values:
+      2018-05-14:
+        value: 18
+        metadata:
+          reference:
+            - title: "The Local Land Charges Fees (England) Rules 2018 (SI 2018/489)"
+              href: https://www.legislation.gov.uk/uksi/2018/489
+            - title: "GOV.UK, HM Land Registry local land charges fees"
+              href: https://www.gov.uk/guidance/hm-land-registry-local-land-charges-fees
+    metadata:
+      unit: currency-GBP
+      label: "Light obstruction notice registration, variation or cancellation, England"
+      reference:
+        - title: "The Local Land Charges Fees (England) Rules 2018 (SI 2018/489)"
+          href: https://www.legislation.gov.uk/uksi/2018/489
+        - title: "GOV.UK, HM Land Registry local land charges fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-local-land-charges-fees
+local_land_charges_search_wales:
+  description: "Local land charges official search, Wales (HMLR areas): £15. Same amounts under the Local Land Charges (Fees) (Wales) Rules 2021, read from the HMLR page (the instrument and its start date were not read, so the row is dated from 2026-27, its first value year). No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "Local land charges official search, Wales (HMLR areas)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: WALES
+      units:
+        input:
+          label: "Official searches of the local land charges register in Wales council areas migrated to HMLR"
+          unit: search
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Local land charges official search, Wales (HMLR areas) in force"
+      reference:
+        - title: "The Local Land Charges Fees (England) Rules 2018 (SI 2018/489)"
+          href: https://www.legislation.gov.uk/uksi/2018/489
+        - title: "GOV.UK, HM Land Registry local land charges fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-local-land-charges-fees
+  amount:
+    description: "Local land charges official search, Wales (HMLR areas)."
+    values:
+      2026-04-01:
+        value: 15
+        metadata:
+          reference:
+            - title: "The Local Land Charges Fees (England) Rules 2018 (SI 2018/489)"
+              href: https://www.legislation.gov.uk/uksi/2018/489
+            - title: "GOV.UK, HM Land Registry local land charges fees"
+              href: https://www.gov.uk/guidance/hm-land-registry-local-land-charges-fees
+    metadata:
+      unit: currency-GBP
+      label: "Local land charges official search, Wales (HMLR areas)"
+      reference:
+        - title: "The Local Land Charges Fees (England) Rules 2018 (SI 2018/489)"
+          href: https://www.legislation.gov.uk/uksi/2018/489
+        - title: "GOV.UK, HM Land Registry local land charges fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-local-land-charges-fees
+light_obstruction_notice_wales:
+  description: "Light obstruction notice registration, variation or cancellation, Wales: £18. Same amounts under the Local Land Charges (Fees) (Wales) Rules 2021, read from the HMLR page (the instrument and its start date were not read, so the row is dated from 2026-27, its first value year). No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "Light obstruction notice registration, variation or cancellation, Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: WALES
+      units:
+        input:
+          label: "Light obstruction notice registrations, variations or cancellations in Wales"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Light obstruction notice registration, variation or cancellation, Wales in force"
+      reference:
+        - title: "The Local Land Charges Fees (England) Rules 2018 (SI 2018/489)"
+          href: https://www.legislation.gov.uk/uksi/2018/489
+        - title: "GOV.UK, HM Land Registry local land charges fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-local-land-charges-fees
+  amount:
+    description: "Light obstruction notice registration, variation or cancellation, Wales."
+    values:
+      2026-04-01:
+        value: 18
+        metadata:
+          reference:
+            - title: "The Local Land Charges Fees (England) Rules 2018 (SI 2018/489)"
+              href: https://www.legislation.gov.uk/uksi/2018/489
+            - title: "GOV.UK, HM Land Registry local land charges fees"
+              href: https://www.gov.uk/guidance/hm-land-registry-local-land-charges-fees
+    metadata:
+      unit: currency-GBP
+      label: "Light obstruction notice registration, variation or cancellation, Wales"
+      reference:
+        - title: "The Local Land Charges Fees (England) Rules 2018 (SI 2018/489)"
+          href: https://www.legislation.gov.uk/uksi/2018/489
+        - title: "GOV.UK, HM Land Registry local land charges fees"
+          href: https://www.gov.uk/guidance/hm-land-registry-local-land-charges-fees
+land_charges_entry:
+  description: "Land charges register: registration, renewal, rectification or cancellation of an entry: £5. Fees from 9 December 2024 (SI 2024/925, revoking SI 1990/327). No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "Land charges register: registration, renewal, rectification or cancellation of an entry"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Names in land charges register entries registered, renewed, rectified or cancelled"
+          unit: name
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "Land charges register: registration, renewal, rectification or cancellation of an entry in force"
+      reference:
+        - title: "The Land Charges Fees Rules 2024 (SI 2024/925)"
+          href: https://www.legislation.gov.uk/uksi/2024/925/made
+  amount:
+    description: "Land charges register: registration, renewal, rectification or cancellation of an entry."
+    values:
+      2024-12-09:
+        value: 5
+        metadata:
+          reference:
+            - title: "The Land Charges Fees Rules 2024 (SI 2024/925)"
+              href: https://www.legislation.gov.uk/uksi/2024/925/made
+    metadata:
+      unit: currency-GBP
+      label: "Land charges register: registration, renewal, rectification or cancellation of an entry"
+      reference:
+        - title: "The Land Charges Fees Rules 2024 (SI 2024/925)"
+          href: https://www.legislation.gov.uk/uksi/2024/925/made
+land_charges_priority_notice:
+  description: "Land charges register: priority notice: £5. Fees from 9 December 2024 (SI 2024/925, revoking SI 1990/327). No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "Land charges register: priority notice"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Names in priority notices"
+          unit: name
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "Land charges register: priority notice in force"
+      reference:
+        - title: "The Land Charges Fees Rules 2024 (SI 2024/925)"
+          href: https://www.legislation.gov.uk/uksi/2024/925/made
+  amount:
+    description: "Land charges register: priority notice."
+    values:
+      2024-12-09:
+        value: 5
+        metadata:
+          reference:
+            - title: "The Land Charges Fees Rules 2024 (SI 2024/925)"
+              href: https://www.legislation.gov.uk/uksi/2024/925/made
+    metadata:
+      unit: currency-GBP
+      label: "Land charges register: priority notice"
+      reference:
+        - title: "The Land Charges Fees Rules 2024 (SI 2024/925)"
+          href: https://www.legislation.gov.uk/uksi/2024/925/made
+land_charges_inspection_electronic:
+  description: "Land charges register: inspection or office copy, electronic: £5. Fees from 9 December 2024 (SI 2024/925, revoking SI 1990/327). No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "Land charges register: inspection or office copy, electronic"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Electronic inspections or office copies of an entry"
+          unit: copy
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "Land charges register: inspection or office copy, electronic in force"
+      reference:
+        - title: "The Land Charges Fees Rules 2024 (SI 2024/925)"
+          href: https://www.legislation.gov.uk/uksi/2024/925/made
+  amount:
+    description: "Land charges register: inspection or office copy, electronic."
+    values:
+      2024-12-09:
+        value: 5
+        metadata:
+          reference:
+            - title: "The Land Charges Fees Rules 2024 (SI 2024/925)"
+              href: https://www.legislation.gov.uk/uksi/2024/925/made
+    metadata:
+      unit: currency-GBP
+      label: "Land charges register: inspection or office copy, electronic"
+      reference:
+        - title: "The Land Charges Fees Rules 2024 (SI 2024/925)"
+          href: https://www.legislation.gov.uk/uksi/2024/925/made
+land_charges_inspection_other:
+  description: "Land charges register: inspection or office copy, other: £6. Fees from 9 December 2024 (SI 2024/925, revoking SI 1990/327). No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "Land charges register: inspection or office copy, other"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Other inspections or office copies of an entry"
+          unit: copy
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "Land charges register: inspection or office copy, other in force"
+      reference:
+        - title: "The Land Charges Fees Rules 2024 (SI 2024/925)"
+          href: https://www.legislation.gov.uk/uksi/2024/925/made
+  amount:
+    description: "Land charges register: inspection or office copy, other."
+    values:
+      2024-12-09:
+        value: 6
+        metadata:
+          reference:
+            - title: "The Land Charges Fees Rules 2024 (SI 2024/925)"
+              href: https://www.legislation.gov.uk/uksi/2024/925/made
+    metadata:
+      unit: currency-GBP
+      label: "Land charges register: inspection or office copy, other"
+      reference:
+        - title: "The Land Charges Fees Rules 2024 (SI 2024/925)"
+          href: https://www.legislation.gov.uk/uksi/2024/925/made
+land_charges_search_electronic:
+  description: "Land charges register: official search of the index, electronic: £6. Fees from 9 December 2024 (SI 2024/925, revoking SI 1990/327). No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "Land charges register: official search of the index, electronic"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Names in electronic official searches of the index"
+          unit: name
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "Land charges register: official search of the index, electronic in force"
+      reference:
+        - title: "The Land Charges Fees Rules 2024 (SI 2024/925)"
+          href: https://www.legislation.gov.uk/uksi/2024/925/made
+  amount:
+    description: "Land charges register: official search of the index, electronic."
+    values:
+      2024-12-09:
+        value: 6
+        metadata:
+          reference:
+            - title: "The Land Charges Fees Rules 2024 (SI 2024/925)"
+              href: https://www.legislation.gov.uk/uksi/2024/925/made
+    metadata:
+      unit: currency-GBP
+      label: "Land charges register: official search of the index, electronic"
+      reference:
+        - title: "The Land Charges Fees Rules 2024 (SI 2024/925)"
+          href: https://www.legislation.gov.uk/uksi/2024/925/made
+land_charges_search_other:
+  description: "Land charges register: official search of the index, other: £7. Fees from 9 December 2024 (SI 2024/925, revoking SI 1990/327). No later fee order is published, so carried forward, not a forecast."
+  metadata:
+    label: "Land charges register: official search of the index, other"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Land Registry"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Names in other official searches of the index"
+          unit: name
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-12-09: true
+    metadata:
+      unit: bool
+      label: "Land charges register: official search of the index, other in force"
+      reference:
+        - title: "The Land Charges Fees Rules 2024 (SI 2024/925)"
+          href: https://www.legislation.gov.uk/uksi/2024/925/made
+  amount:
+    description: "Land charges register: official search of the index, other."
+    values:
+      2024-12-09:
+        value: 7
+        metadata:
+          reference:
+            - title: "The Land Charges Fees Rules 2024 (SI 2024/925)"
+              href: https://www.legislation.gov.uk/uksi/2024/925/made
+    metadata:
+      unit: currency-GBP
+      label: "Land charges register: official search of the index, other"
+      reference:
+        - title: "The Land Charges Fees Rules 2024 (SI 2024/925)"
+          href: https://www.legislation.gov.uk/uksi/2024/925/made

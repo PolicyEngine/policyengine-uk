@@ -1,0 +1,35 @@
+# Worked cases for the Office for Product Safety and Standards rows of the fee table.
+
+# No 'nothing before' case for rows whose year before in force is earlier than 2015
+# (flegt_licence_verification (from 2014-10-01)): the model backdates parameters only to
+# 2015, so before such a date the amount has no value and the fee table formula, which
+# reads the amount before checking in_force, raises an error.
+
+- name: Case 1, FLEGT timber licence verification fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__office_for_product_safety_and_standards__flegt_licence_verification: [3]
+  output:
+    # 3 x 9.6 = 28.8.
+    firm_fee__office_for_product_safety_and_standards__flegt_licence_verification: [28.8]
+
+- name: Case 2, FLEGT timber licence verification fee, the amount read in 2015.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__office_for_product_safety_and_standards__flegt_licence_verification: [3]
+  output:
+    # 3 x 31 = 93.
+    firm_fee__office_for_product_safety_and_standards__flegt_licence_verification: [93]
+
+- name: Case 3, FLEGT timber licence verification fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__office_for_product_safety_and_standards__flegt_licence_verification: [3]
+  output:
+    firm_fee__office_for_product_safety_and_standards__flegt_licence_verification: [0]

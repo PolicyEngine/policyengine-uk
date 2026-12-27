@@ -1,0 +1,10 @@
+description: 'Illegal money lending levy for a firm with limited permission (fee block CC1): flat rate.'
+values:
+  2026-04-01: 5
+metadata:
+  unit: currency-GBP
+  period: year
+  label: 'Illegal money lending levy, CC1 flat rate'
+  reference:
+    - title: 'FCA Handbook FEES 13 Annex 1R, Illegal money lending (IML) levy for 2026/27'
+      href: https://handbook.fca.org.uk/handbook/fees13/fees13s3

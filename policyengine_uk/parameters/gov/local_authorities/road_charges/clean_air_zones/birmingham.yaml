@@ -1,0 +1,50 @@
+description: Birmingham Clean Air Zone daily charge for a vehicle that does not meet the zone's emission standards, set by Birmingham City Council under its charging scheme order (Transport Act 2000 Part 3).
+metadata:
+  label: Birmingham Clean Air Zone charges
+# Amounts as read on the council's page, 22 December 2026. No change to them
+# was found; amounts before that date were not read. Each is dated from the
+# zone's charging start (GOV.UK page history), with no charge before it.
+# Carried forward to 2027 (not a forecast). Discounts, exemptions and
+# sunset periods are not modelled.
+heavy:
+  description: Birmingham Clean Air Zone daily charge for non-compliant coaches, buses and heavy goods vehicles.
+  values:
+    2000-01-01: 0
+    2021-06-14: 50
+  metadata:
+    unit: currency-GBP
+    period: day
+    label: Birmingham CAZ daily charge, coaches, buses and heavy goods vehicles
+    reference:
+      - title: "Brum Breathes, Charges and operation (read 22 December 2026): charged from 14 June 2021, £8 for cars, taxis and LGVs (vans), £50 for coaches, buses and HGVs"
+        href: https://www.brumbreathes.co.uk/info/32/charges-operation/34/paying-drive-clean-air-zone
+      - title: GOV.UK, Driving in a clean air zone (zone list and dated page history giving each zone's charging start)
+        href: https://www.gov.uk/guidance/driving-in-a-clean-air-zone
+light:
+  description: Birmingham Clean Air Zone daily charge for non-compliant cars and light goods vehicles (vans).
+  values:
+    2000-01-01: 0
+    2021-06-14: 8
+  metadata:
+    unit: currency-GBP
+    period: day
+    label: Birmingham CAZ daily charge, cars and light goods vehicles
+    reference:
+      - title: "Brum Breathes, Charges and operation (read 22 December 2026): charged from 14 June 2021, £8 for cars, taxis and LGVs (vans), £50 for coaches, buses and HGVs"
+        href: https://www.brumbreathes.co.uk/info/32/charges-operation/34/paying-drive-clean-air-zone
+      - title: GOV.UK, Driving in a clean air zone (zone list and dated page history giving each zone's charging start)
+        href: https://www.gov.uk/guidance/driving-in-a-clean-air-zone
+taxi:
+  description: Birmingham Clean Air Zone daily charge for non-compliant taxis and private hire vehicles.
+  values:
+    2000-01-01: 0
+    2021-06-14: 8
+  metadata:
+    unit: currency-GBP
+    period: day
+    label: Birmingham CAZ daily charge, taxis and private hire vehicles
+    reference:
+      - title: "Brum Breathes, Charges and operation (read 22 December 2026): charged from 14 June 2021, £8 for cars, taxis and LGVs (vans), £50 for coaches, buses and HGVs"
+        href: https://www.brumbreathes.co.uk/info/32/charges-operation/34/paying-drive-clean-air-zone
+      - title: GOV.UK, Driving in a clean air zone (zone list and dated page history giving each zone's charging start)
+        href: https://www.gov.uk/guidance/driving-in-a-clean-air-zone

@@ -1,0 +1,307 @@
+# Worked cases for the British Board of Film Classification rows of the fee table.
+
+- name: Case 1, BBFC cinema feature, up to 30 venues, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__cinema_feature_up_to_30_venues: [3]
+  output:
+    # 3 x 850 = 2,550.
+    firm_fee__british_board_of_film_classification__cinema_feature_up_to_30_venues: [2550]
+
+- name: Case 2, BBFC cinema feature, up to 30 venues, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__cinema_feature_up_to_30_venues: [3]
+  output:
+    firm_fee__british_board_of_film_classification__cinema_feature_up_to_30_venues: [0]
+
+- name: Case 3, BBFC cinema feature, 31 to 60 venues, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__cinema_feature_31_to_60_venues: [3]
+  output:
+    # 3 x 1,388 = 4,164.
+    firm_fee__british_board_of_film_classification__cinema_feature_31_to_60_venues: [4164]
+
+- name: Case 4, BBFC cinema feature, 31 to 60 venues, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__cinema_feature_31_to_60_venues: [3]
+  output:
+    firm_fee__british_board_of_film_classification__cinema_feature_31_to_60_venues: [0]
+
+- name: Case 5, BBFC cinema feature, 61 or more venues, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__cinema_feature_61_plus_venues: [3]
+  output:
+    # 3 x 2,855 = 8,565.
+    firm_fee__british_board_of_film_classification__cinema_feature_61_plus_venues: [8565]
+
+- name: Case 6, BBFC cinema feature, 61 or more venues, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__cinema_feature_61_plus_venues: [3]
+  output:
+    firm_fee__british_board_of_film_classification__cinema_feature_61_plus_venues: [0]
+
+- name: Case 7, BBFC cinema feature, up to 30 venues, Express, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__cinema_feature_up_to_30_express: [3]
+  output:
+    # 3 x 1,020 = 3,060.
+    firm_fee__british_board_of_film_classification__cinema_feature_up_to_30_express: [3060]
+
+- name: Case 8, BBFC cinema feature, up to 30 venues, Express, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__cinema_feature_up_to_30_express: [3]
+  output:
+    firm_fee__british_board_of_film_classification__cinema_feature_up_to_30_express: [0]
+
+- name: Case 9, BBFC cinema feature, 31 to 60 venues, Express, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__cinema_feature_31_to_60_express: [3]
+  output:
+    # 3 x 1,665.6 = 4,996.8.
+    firm_fee__british_board_of_film_classification__cinema_feature_31_to_60_express: [4996.8]
+
+- name: Case 10, BBFC cinema feature, 31 to 60 venues, Express, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__cinema_feature_31_to_60_express: [3]
+  output:
+    firm_fee__british_board_of_film_classification__cinema_feature_31_to_60_express: [0]
+
+- name: Case 11, BBFC cinema feature, 61 or more venues, Express, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__cinema_feature_61_plus_express: [3]
+  output:
+    # 3 x 3,426 = 10,278.
+    firm_fee__british_board_of_film_classification__cinema_feature_61_plus_express: [10_278]
+
+- name: Case 12, BBFC cinema feature, 61 or more venues, Express, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__cinema_feature_61_plus_express: [3]
+  output:
+    firm_fee__british_board_of_film_classification__cinema_feature_61_plus_express: [0]
+
+- name: Case 13, BBFC cinema feature, up to 30 venues, Next Day, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__cinema_feature_up_to_30_next_day: [3]
+  output:
+    # 3 x 1,275 = 3,825.
+    firm_fee__british_board_of_film_classification__cinema_feature_up_to_30_next_day: [3825]
+
+- name: Case 14, BBFC cinema feature, up to 30 venues, Next Day, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__cinema_feature_up_to_30_next_day: [3]
+  output:
+    firm_fee__british_board_of_film_classification__cinema_feature_up_to_30_next_day: [0]
+
+- name: Case 15, BBFC cinema feature, 31 to 60 venues, Next Day, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__cinema_feature_31_to_60_next_day: [3]
+  output:
+    # 3 x 2,082 = 6,246.
+    firm_fee__british_board_of_film_classification__cinema_feature_31_to_60_next_day: [6246]
+
+- name: Case 16, BBFC cinema feature, 31 to 60 venues, Next Day, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__cinema_feature_31_to_60_next_day: [3]
+  output:
+    firm_fee__british_board_of_film_classification__cinema_feature_31_to_60_next_day: [0]
+
+- name: Case 17, BBFC cinema feature, 61 or more venues, Next Day, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__cinema_feature_61_plus_next_day: [3]
+  output:
+    # 3 x 4,282.5 = 12,847.5.
+    firm_fee__british_board_of_film_classification__cinema_feature_61_plus_next_day: [12847.5]
+
+- name: Case 18, BBFC cinema feature, 61 or more venues, Next Day, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__cinema_feature_61_plus_next_day: [3]
+  output:
+    firm_fee__british_board_of_film_classification__cinema_feature_61_plus_next_day: [0]
+
+- name: Case 19, BBFC cinema trailer, advert or public information film, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__cinema_trailer_or_advert: [3]
+  output:
+    # 3 x 190 = 570.
+    firm_fee__british_board_of_film_classification__cinema_trailer_or_advert: [570]
+
+- name: Case 20, BBFC cinema trailer, advert or public information film, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__cinema_trailer_or_advert: [3]
+  output:
+    firm_fee__british_board_of_film_classification__cinema_trailer_or_advert: [0]
+
+- name: Case 21, BBFC cinema trailer or advert, Express, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__cinema_trailer_or_advert_express: [3]
+  output:
+    # 3 x 228 = 684.
+    firm_fee__british_board_of_film_classification__cinema_trailer_or_advert_express: [684]
+
+- name: Case 22, BBFC cinema trailer or advert, Express, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__cinema_trailer_or_advert_express: [3]
+  output:
+    firm_fee__british_board_of_film_classification__cinema_trailer_or_advert_express: [0]
+
+- name: Case 23, BBFC cinema trailer or advert, Next Day, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__cinema_trailer_or_advert_next_day: [3]
+  output:
+    # 3 x 285 = 855.
+    firm_fee__british_board_of_film_classification__cinema_trailer_or_advert_next_day: [855]
+
+- name: Case 24, BBFC cinema trailer or advert, Next Day, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__cinema_trailer_or_advert_next_day: [3]
+  output:
+    firm_fee__british_board_of_film_classification__cinema_trailer_or_advert_next_day: [0]
+
+- name: Case 25, BBFC event cinema, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__event_cinema: [3]
+  output:
+    # 3 x 850 = 2,550.
+    firm_fee__british_board_of_film_classification__event_cinema: [2550]
+
+- name: Case 26, BBFC event cinema, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__event_cinema: [3]
+  output:
+    firm_fee__british_board_of_film_classification__event_cinema: [0]
+
+- name: Case 27, BBFC packaged media, per minute, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__packaged_media_minutes: [3]
+  output:
+    # 3 x 9.98 = 29.94.
+    firm_fee__british_board_of_film_classification__packaged_media_minutes: [29.94]
+
+- name: Case 28, BBFC packaged media, per minute, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__packaged_media_minutes: [3]
+  output:
+    firm_fee__british_board_of_film_classification__packaged_media_minutes: [0]
+
+- name: Case 29, BBFC packaged media, per minute, Express, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__packaged_media_minutes_express: [3]
+  output:
+    # 3 x 10.98 = 32.94.
+    firm_fee__british_board_of_film_classification__packaged_media_minutes_express: [32.94]
+
+- name: Case 30, BBFC packaged media, per minute, Express, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__packaged_media_minutes_express: [3]
+  output:
+    firm_fee__british_board_of_film_classification__packaged_media_minutes_express: [0]
+
+- name: Case 31, BBFC packaged media, per minute, Next Day, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__packaged_media_minutes_next_day: [3]
+  output:
+    # 3 x 14.97 = 44.91.
+    firm_fee__british_board_of_film_classification__packaged_media_minutes_next_day: [44.91]
+
+- name: Case 32, BBFC packaged media, per minute, Next Day, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__packaged_media_minutes_next_day: [3]
+  output:
+    firm_fee__british_board_of_film_classification__packaged_media_minutes_next_day: [0]
+
+- name: Case 33, BBFC packaged media trailer, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__packaged_media_trailer: [3]
+  output:
+    # 3 x 99.8 = 299.4.
+    firm_fee__british_board_of_film_classification__packaged_media_trailer: [299.4]
+
+- name: Case 34, BBFC packaged media trailer, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__packaged_media_trailer: [3]
+  output:
+    firm_fee__british_board_of_film_classification__packaged_media_trailer: [0]
+
+- name: Case 35, BBFC transcode fee per disc submission, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__transcode_fee: [3]
+  output:
+    # 3 x 50 = 150.
+    firm_fee__british_board_of_film_classification__transcode_fee: [150]
+
+- name: Case 36, BBFC transcode fee per disc submission, nothing before 1 Jan 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__british_board_of_film_classification__transcode_fee: [3]
+  output:
+    firm_fee__british_board_of_film_classification__transcode_fee: [0]

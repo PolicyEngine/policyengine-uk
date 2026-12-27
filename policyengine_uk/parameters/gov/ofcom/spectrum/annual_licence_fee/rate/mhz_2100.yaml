@@ -1,0 +1,13 @@
+description: Annual licence fee per kilohertz of national 2100 MHz spectrum held, in September 2024 prices, before CPI uprating.
+# Band: 1920.0 to 1979.7 MHz and 2110.3 to 2169.7 MHz (paired); payable on 31 October 2026 and each anniversary. Model year 2025 is 0: the one-off charge of £622 per kHz due on 4 January 2026 (reg 5) is not modelled.
+# Dated 1 April of the year of payment: model year Y holds the payment of 31 October Y.
+values:
+  2025-04-01: 0
+  2026-04-01: 722
+metadata:
+  unit: currency-GBP
+  period: year
+  label: 2100 MHz annual licence fee per kHz
+  reference:
+    - title: SI 2025/1053 reg 3
+      href: https://www.legislation.gov.uk/uksi/2025/1053/regulation/3/made

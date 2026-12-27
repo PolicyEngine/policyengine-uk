@@ -1,0 +1,1121 @@
+# Worked cases for the Care Inspectorate rows of the fee table.
+
+- name: Case 1, Care Inspectorate application fee, care home, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__care_home_application: [3]
+  output:
+    # 3 x 3,849 = 11,547.
+    firm_fee__care_inspectorate__care_home_application: [11_547]
+
+- name: Case 2, Care Inspectorate application fee, care home, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__care_home_application: [3]
+  output:
+    firm_fee__care_inspectorate__care_home_application: [0]
+
+- name: Case 3, Care Inspectorate application fee, care home, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__care_home_application: [3]
+  output:
+    firm_fee__care_inspectorate__care_home_application: [0]
+
+- name: Case 4, Care Inspectorate annual continuation fee, care home (per registered place), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__care_home_continuation: [3]
+  output:
+    # 3 x 157 = 471.
+    firm_fee__care_inspectorate__care_home_continuation: [471]
+
+- name: Case 5, Care Inspectorate annual continuation fee, care home (per registered place), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__care_home_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__care_home_continuation: [0]
+
+- name: Case 6, Care Inspectorate annual continuation fee, care home (per registered place), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__care_home_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__care_home_continuation: [0]
+
+- name: Case 7, Care Inspectorate application fee, secure accommodation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__secure_accommodation_application: [3]
+  output:
+    # 3 x 5,544 = 16,632.
+    firm_fee__care_inspectorate__secure_accommodation_application: [16_632]
+
+- name: Case 8, Care Inspectorate application fee, secure accommodation, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__secure_accommodation_application: [3]
+  output:
+    firm_fee__care_inspectorate__secure_accommodation_application: [0]
+
+- name: Case 9, Care Inspectorate application fee, secure accommodation, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__secure_accommodation_application: [3]
+  output:
+    firm_fee__care_inspectorate__secure_accommodation_application: [0]
+
+- name: Case 10, Care Inspectorate annual continuation fee, secure accommodation (per registered place), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__secure_accommodation_continuation: [3]
+  output:
+    # 3 x 221 = 663.
+    firm_fee__care_inspectorate__secure_accommodation_continuation: [663]
+
+- name: Case 11, Care Inspectorate annual continuation fee, secure accommodation (per registered place), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__secure_accommodation_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__secure_accommodation_continuation: [0]
+
+- name: Case 12, Care Inspectorate annual continuation fee, secure accommodation (per registered place), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__secure_accommodation_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__secure_accommodation_continuation: [0]
+
+- name: Case 13, Care Inspectorate application fee, offender accommodation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__offender_accommodation_application: [3]
+  output:
+    # 3 x 4,510 = 13,530.
+    firm_fee__care_inspectorate__offender_accommodation_application: [13_530]
+
+- name: Case 14, Care Inspectorate application fee, offender accommodation, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__offender_accommodation_application: [3]
+  output:
+    firm_fee__care_inspectorate__offender_accommodation_application: [0]
+
+- name: Case 15, Care Inspectorate application fee, offender accommodation, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__offender_accommodation_application: [3]
+  output:
+    firm_fee__care_inspectorate__offender_accommodation_application: [0]
+
+- name: Case 16, Care Inspectorate annual continuation fee, offender accommodation (per registered place), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__offender_accommodation_continuation: [3]
+  output:
+    # 3 x 180 = 540.
+    firm_fee__care_inspectorate__offender_accommodation_continuation: [540]
+
+- name: Case 17, Care Inspectorate annual continuation fee, offender accommodation (per registered place), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__offender_accommodation_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__offender_accommodation_continuation: [0]
+
+- name: Case 18, Care Inspectorate annual continuation fee, offender accommodation (per registered place), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__offender_accommodation_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__offender_accommodation_continuation: [0]
+
+- name: Case 19, Care Inspectorate application fee, care at home and housing support, small, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__care_at_home_small_application: [3]
+  output:
+    # 3 x 1,261 = 3,783.
+    firm_fee__care_inspectorate__care_at_home_small_application: [3783]
+
+- name: Case 20, Care Inspectorate application fee, care at home and housing support, small, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__care_at_home_small_application: [3]
+  output:
+    firm_fee__care_inspectorate__care_at_home_small_application: [0]
+
+- name: Case 21, Care Inspectorate application fee, care at home and housing support, small, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__care_at_home_small_application: [3]
+  output:
+    firm_fee__care_inspectorate__care_at_home_small_application: [0]
+
+- name: Case 22, Care Inspectorate annual continuation fee, care at home and housing support, small, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__care_at_home_small_continuation: [3]
+  output:
+    # 3 x 676 = 2,028.
+    firm_fee__care_inspectorate__care_at_home_small_continuation: [2028]
+
+- name: Case 23, Care Inspectorate annual continuation fee, care at home and housing support, small, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__care_at_home_small_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__care_at_home_small_continuation: [0]
+
+- name: Case 24, Care Inspectorate annual continuation fee, care at home and housing support, small, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__care_at_home_small_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__care_at_home_small_continuation: [0]
+
+- name: Case 25, Care Inspectorate application fee, care at home and housing support, medium, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__care_at_home_medium_application: [3]
+  output:
+    # 3 x 2,050 = 6,150.
+    firm_fee__care_inspectorate__care_at_home_medium_application: [6150]
+
+- name: Case 26, Care Inspectorate application fee, care at home and housing support, medium, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__care_at_home_medium_application: [3]
+  output:
+    firm_fee__care_inspectorate__care_at_home_medium_application: [0]
+
+- name: Case 27, Care Inspectorate application fee, care at home and housing support, medium, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__care_at_home_medium_application: [3]
+  output:
+    firm_fee__care_inspectorate__care_at_home_medium_application: [0]
+
+- name: Case 28, Care Inspectorate annual continuation fee, care at home and housing support, medium, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__care_at_home_medium_continuation: [3]
+  output:
+    # 3 x 1,476 = 4,428.
+    firm_fee__care_inspectorate__care_at_home_medium_continuation: [4428]
+
+- name: Case 29, Care Inspectorate annual continuation fee, care at home and housing support, medium, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__care_at_home_medium_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__care_at_home_medium_continuation: [0]
+
+- name: Case 30, Care Inspectorate annual continuation fee, care at home and housing support, medium, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__care_at_home_medium_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__care_at_home_medium_continuation: [0]
+
+- name: Case 31, Care Inspectorate application fee, care at home and housing support, other, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__care_at_home_other_application: [3]
+  output:
+    # 3 x 2,798 = 8,394.
+    firm_fee__care_inspectorate__care_at_home_other_application: [8394]
+
+- name: Case 32, Care Inspectorate application fee, care at home and housing support, other, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__care_at_home_other_application: [3]
+  output:
+    firm_fee__care_inspectorate__care_at_home_other_application: [0]
+
+- name: Case 33, Care Inspectorate application fee, care at home and housing support, other, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__care_at_home_other_application: [3]
+  output:
+    firm_fee__care_inspectorate__care_at_home_other_application: [0]
+
+- name: Case 34, Care Inspectorate annual continuation fee, care at home and housing support, other, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__care_at_home_other_continuation: [3]
+  output:
+    # 3 x 2,255 = 6,765.
+    firm_fee__care_inspectorate__care_at_home_other_continuation: [6765]
+
+- name: Case 35, Care Inspectorate annual continuation fee, care at home and housing support, other, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__care_at_home_other_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__care_at_home_other_continuation: [0]
+
+- name: Case 36, Care Inspectorate annual continuation fee, care at home and housing support, other, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__care_at_home_other_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__care_at_home_other_continuation: [0]
+
+- name: Case 37, Care Inspectorate application fee, fostering, adoption or adult placement, small, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__fostering_adoption_small_application: [3]
+  output:
+    # 3 x 2,112 = 6,336.
+    firm_fee__care_inspectorate__fostering_adoption_small_application: [6336]
+
+- name: Case 38, Care Inspectorate application fee, fostering, adoption or adult placement, small, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__fostering_adoption_small_application: [3]
+  output:
+    firm_fee__care_inspectorate__fostering_adoption_small_application: [0]
+
+- name: Case 39, Care Inspectorate application fee, fostering, adoption or adult placement, small, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__fostering_adoption_small_application: [3]
+  output:
+    firm_fee__care_inspectorate__fostering_adoption_small_application: [0]
+
+- name: Case 40, Care Inspectorate annual continuation fee, fostering, adoption or adult placement, small, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__fostering_adoption_small_continuation: [3]
+  output:
+    # 3 x 1,250 = 3,750.
+    firm_fee__care_inspectorate__fostering_adoption_small_continuation: [3750]
+
+- name: Case 41, Care Inspectorate annual continuation fee, fostering, adoption or adult placement, small, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__fostering_adoption_small_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__fostering_adoption_small_continuation: [0]
+
+- name: Case 42, Care Inspectorate annual continuation fee, fostering, adoption or adult placement, small, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__fostering_adoption_small_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__fostering_adoption_small_continuation: [0]
+
+- name: Case 43, Care Inspectorate application fee, fostering, adoption or adult placement, medium, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__fostering_adoption_medium_application: [3]
+  output:
+    # 3 x 3,516 = 10,548.
+    firm_fee__care_inspectorate__fostering_adoption_medium_application: [10_548]
+
+- name: Case 44, Care Inspectorate application fee, fostering, adoption or adult placement, medium, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__fostering_adoption_medium_application: [3]
+  output:
+    firm_fee__care_inspectorate__fostering_adoption_medium_application: [0]
+
+- name: Case 45, Care Inspectorate application fee, fostering, adoption or adult placement, medium, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__fostering_adoption_medium_application: [3]
+  output:
+    firm_fee__care_inspectorate__fostering_adoption_medium_application: [0]
+
+- name: Case 46, Care Inspectorate annual continuation fee, fostering, adoption or adult placement, medium, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__fostering_adoption_medium_continuation: [3]
+  output:
+    # 3 x 3,126 = 9,378.
+    firm_fee__care_inspectorate__fostering_adoption_medium_continuation: [9378]
+
+- name: Case 47, Care Inspectorate annual continuation fee, fostering, adoption or adult placement, medium, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__fostering_adoption_medium_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__fostering_adoption_medium_continuation: [0]
+
+- name: Case 48, Care Inspectorate annual continuation fee, fostering, adoption or adult placement, medium, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__fostering_adoption_medium_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__fostering_adoption_medium_continuation: [0]
+
+- name: Case 49, Care Inspectorate application fee, fostering, adoption or adult placement, other, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__fostering_adoption_other_application: [3]
+  output:
+    # 3 x 4,449 = 13,347.
+    firm_fee__care_inspectorate__fostering_adoption_other_application: [13_347]
+
+- name: Case 50, Care Inspectorate application fee, fostering, adoption or adult placement, other, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__fostering_adoption_other_application: [3]
+  output:
+    firm_fee__care_inspectorate__fostering_adoption_other_application: [0]
+
+- name: Case 51, Care Inspectorate application fee, fostering, adoption or adult placement, other, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__fostering_adoption_other_application: [3]
+  output:
+    firm_fee__care_inspectorate__fostering_adoption_other_application: [0]
+
+- name: Case 52, Care Inspectorate annual continuation fee, fostering, adoption or adult placement, other, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__fostering_adoption_other_continuation: [3]
+  output:
+    # 3 x 4,372 = 13,116.
+    firm_fee__care_inspectorate__fostering_adoption_other_continuation: [13_116]
+
+- name: Case 53, Care Inspectorate annual continuation fee, fostering, adoption or adult placement, other, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__fostering_adoption_other_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__fostering_adoption_other_continuation: [0]
+
+- name: Case 54, Care Inspectorate annual continuation fee, fostering, adoption or adult placement, other, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__fostering_adoption_other_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__fostering_adoption_other_continuation: [0]
+
+- name: Case 55, Care Inspectorate application fee, day care of children, small, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__day_care_children_small_application: [3]
+  output:
+    # 3 x 28 = 84.
+    firm_fee__care_inspectorate__day_care_children_small_application: [84]
+
+- name: Case 56, Care Inspectorate application fee, day care of children, small, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__day_care_children_small_application: [3]
+  output:
+    firm_fee__care_inspectorate__day_care_children_small_application: [0]
+
+- name: Case 57, Care Inspectorate application fee, day care of children, small, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__day_care_children_small_application: [3]
+  output:
+    firm_fee__care_inspectorate__day_care_children_small_application: [0]
+
+- name: Case 58, Care Inspectorate annual continuation fee, day care of children, small, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__day_care_children_small_continuation: [3]
+  output:
+    # 3 x 17 = 51.
+    firm_fee__care_inspectorate__day_care_children_small_continuation: [51]
+
+- name: Case 59, Care Inspectorate annual continuation fee, day care of children, small, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__day_care_children_small_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__day_care_children_small_continuation: [0]
+
+- name: Case 60, Care Inspectorate annual continuation fee, day care of children, small, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__day_care_children_small_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__day_care_children_small_continuation: [0]
+
+- name: Case 61, Care Inspectorate application fee, day care of children, other, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__day_care_children_other_application: [3]
+  output:
+    # 3 x 220 = 660.
+    firm_fee__care_inspectorate__day_care_children_other_application: [660]
+
+- name: Case 62, Care Inspectorate application fee, day care of children, other, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__day_care_children_other_application: [3]
+  output:
+    firm_fee__care_inspectorate__day_care_children_other_application: [0]
+
+- name: Case 63, Care Inspectorate application fee, day care of children, other, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__day_care_children_other_application: [3]
+  output:
+    firm_fee__care_inspectorate__day_care_children_other_application: [0]
+
+- name: Case 64, Care Inspectorate annual continuation fee, day care of children, other, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__day_care_children_other_continuation: [3]
+  output:
+    # 3 x 165 = 495.
+    firm_fee__care_inspectorate__day_care_children_other_continuation: [495]
+
+- name: Case 65, Care Inspectorate annual continuation fee, day care of children, other, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__day_care_children_other_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__day_care_children_other_continuation: [0]
+
+- name: Case 66, Care Inspectorate annual continuation fee, day care of children, other, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__day_care_children_other_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__day_care_children_other_continuation: [0]
+
+- name: Case 67, Care Inspectorate application fee, childminding, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__childminding_application: [3]
+  output:
+    # 3 x 28 = 84.
+    firm_fee__care_inspectorate__childminding_application: [84]
+
+- name: Case 68, Care Inspectorate application fee, childminding, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__childminding_application: [3]
+  output:
+    firm_fee__care_inspectorate__childminding_application: [0]
+
+- name: Case 69, Care Inspectorate application fee, childminding, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__childminding_application: [3]
+  output:
+    firm_fee__care_inspectorate__childminding_application: [0]
+
+- name: Case 70, Care Inspectorate annual continuation fee, childminding, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__childminding_continuation: [3]
+  output:
+    # 3 x 17 = 51.
+    firm_fee__care_inspectorate__childminding_continuation: [51]
+
+- name: Case 71, Care Inspectorate annual continuation fee, childminding, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__childminding_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__childminding_continuation: [0]
+
+- name: Case 72, Care Inspectorate annual continuation fee, childminding, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__childminding_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__childminding_continuation: [0]
+
+- name: Case 73, Care Inspectorate application fee, nurse agency, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__nurse_agency_application: [3]
+  output:
+    # 3 x 1,399 = 4,197.
+    firm_fee__care_inspectorate__nurse_agency_application: [4197]
+
+- name: Case 74, Care Inspectorate application fee, nurse agency, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__nurse_agency_application: [3]
+  output:
+    firm_fee__care_inspectorate__nurse_agency_application: [0]
+
+- name: Case 75, Care Inspectorate application fee, nurse agency, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__nurse_agency_application: [3]
+  output:
+    firm_fee__care_inspectorate__nurse_agency_application: [0]
+
+- name: Case 76, Care Inspectorate annual continuation fee, nurse agency, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__nurse_agency_continuation: [3]
+  output:
+    # 3 x 699 = 2,097.
+    firm_fee__care_inspectorate__nurse_agency_continuation: [2097]
+
+- name: Case 77, Care Inspectorate annual continuation fee, nurse agency, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__nurse_agency_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__nurse_agency_continuation: [0]
+
+- name: Case 78, Care Inspectorate annual continuation fee, nurse agency, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__nurse_agency_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__nurse_agency_continuation: [0]
+
+- name: Case 79, Care Inspectorate application fee, support service day care, small, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__support_day_care_small_application: [3]
+  output:
+    # 3 x 1,711 = 5,133.
+    firm_fee__care_inspectorate__support_day_care_small_application: [5133]
+
+- name: Case 80, Care Inspectorate application fee, support service day care, small, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__support_day_care_small_application: [3]
+  output:
+    firm_fee__care_inspectorate__support_day_care_small_application: [0]
+
+- name: Case 81, Care Inspectorate application fee, support service day care, small, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__support_day_care_small_application: [3]
+  output:
+    firm_fee__care_inspectorate__support_day_care_small_application: [0]
+
+- name: Case 82, Care Inspectorate annual continuation fee, support service day care, small, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__support_day_care_small_continuation: [3]
+  output:
+    # 3 x 856 = 2,568.
+    firm_fee__care_inspectorate__support_day_care_small_continuation: [2568]
+
+- name: Case 83, Care Inspectorate annual continuation fee, support service day care, small, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__support_day_care_small_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__support_day_care_small_continuation: [0]
+
+- name: Case 84, Care Inspectorate annual continuation fee, support service day care, small, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__support_day_care_small_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__support_day_care_small_continuation: [0]
+
+- name: Case 85, Care Inspectorate application fee, support service day care, other, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__support_day_care_other_application: [3]
+  output:
+    # 3 x 3,422 = 10,266.
+    firm_fee__care_inspectorate__support_day_care_other_application: [10_266]
+
+- name: Case 86, Care Inspectorate application fee, support service day care, other, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__support_day_care_other_application: [3]
+  output:
+    firm_fee__care_inspectorate__support_day_care_other_application: [0]
+
+- name: Case 87, Care Inspectorate application fee, support service day care, other, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__support_day_care_other_application: [3]
+  output:
+    firm_fee__care_inspectorate__support_day_care_other_application: [0]
+
+- name: Case 88, Care Inspectorate annual continuation fee, support service day care, other, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__support_day_care_other_continuation: [3]
+  output:
+    # 3 x 1,711 = 5,133.
+    firm_fee__care_inspectorate__support_day_care_other_continuation: [5133]
+
+- name: Case 89, Care Inspectorate annual continuation fee, support service day care, other, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__support_day_care_other_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__support_day_care_other_continuation: [0]
+
+- name: Case 90, Care Inspectorate annual continuation fee, support service day care, other, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__support_day_care_other_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__support_day_care_other_continuation: [0]
+
+- name: Case 91, Care Inspectorate application fee, child care agency, small, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__child_care_agency_small_application: [3]
+  output:
+    # 3 x 1,087 = 3,261.
+    firm_fee__care_inspectorate__child_care_agency_small_application: [3261]
+
+- name: Case 92, Care Inspectorate application fee, child care agency, small, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__child_care_agency_small_application: [3]
+  output:
+    firm_fee__care_inspectorate__child_care_agency_small_application: [0]
+
+- name: Case 93, Care Inspectorate application fee, child care agency, small, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__child_care_agency_small_application: [3]
+  output:
+    firm_fee__care_inspectorate__child_care_agency_small_application: [0]
+
+- name: Case 94, Care Inspectorate annual continuation fee, child care agency, small, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__child_care_agency_small_continuation: [3]
+  output:
+    # 3 x 676 = 2,028.
+    firm_fee__care_inspectorate__child_care_agency_small_continuation: [2028]
+
+- name: Case 95, Care Inspectorate annual continuation fee, child care agency, small, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__child_care_agency_small_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__child_care_agency_small_continuation: [0]
+
+- name: Case 96, Care Inspectorate annual continuation fee, child care agency, small, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__child_care_agency_small_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__child_care_agency_small_continuation: [0]
+
+- name: Case 97, Care Inspectorate application fee, child care agency, other, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__child_care_agency_other_application: [3]
+  output:
+    # 3 x 2,624 = 7,872.
+    firm_fee__care_inspectorate__child_care_agency_other_application: [7872]
+
+- name: Case 98, Care Inspectorate application fee, child care agency, other, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__child_care_agency_other_application: [3]
+  output:
+    firm_fee__care_inspectorate__child_care_agency_other_application: [0]
+
+- name: Case 99, Care Inspectorate application fee, child care agency, other, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__child_care_agency_other_application: [3]
+  output:
+    firm_fee__care_inspectorate__child_care_agency_other_application: [0]
+
+- name: Case 100, Care Inspectorate annual continuation fee, child care agency, other, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__child_care_agency_other_continuation: [3]
+  output:
+    # 3 x 2,255 = 6,765.
+    firm_fee__care_inspectorate__child_care_agency_other_continuation: [6765]
+
+- name: Case 101, Care Inspectorate annual continuation fee, child care agency, other, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__child_care_agency_other_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__child_care_agency_other_continuation: [0]
+
+- name: Case 102, Care Inspectorate annual continuation fee, child care agency, other, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__child_care_agency_other_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__child_care_agency_other_continuation: [0]
+
+- name: Case 103, Care Inspectorate application fee, school care accommodation, small, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__school_care_small_application: [3]
+  output:
+    # 3 x 4,340 = 13,020.
+    firm_fee__care_inspectorate__school_care_small_application: [13_020]
+
+- name: Case 104, Care Inspectorate application fee, school care accommodation, small, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__school_care_small_application: [3]
+  output:
+    firm_fee__care_inspectorate__school_care_small_application: [0]
+
+- name: Case 105, Care Inspectorate application fee, school care accommodation, small, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__school_care_small_application: [3]
+  output:
+    firm_fee__care_inspectorate__school_care_small_application: [0]
+
+- name: Case 106, Care Inspectorate annual continuation fee, school care accommodation, small, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__school_care_small_continuation: [3]
+  output:
+    # 3 x 3,472 = 10,416.
+    firm_fee__care_inspectorate__school_care_small_continuation: [10_416]
+
+- name: Case 107, Care Inspectorate annual continuation fee, school care accommodation, small, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__school_care_small_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__school_care_small_continuation: [0]
+
+- name: Case 108, Care Inspectorate annual continuation fee, school care accommodation, small, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__school_care_small_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__school_care_small_continuation: [0]
+
+- name: Case 109, Care Inspectorate application fee, school care accommodation, medium, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__school_care_medium_application: [3]
+  output:
+    # 3 x 5,952 = 17,856.
+    firm_fee__care_inspectorate__school_care_medium_application: [17_856]
+
+- name: Case 110, Care Inspectorate application fee, school care accommodation, medium, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__school_care_medium_application: [3]
+  output:
+    firm_fee__care_inspectorate__school_care_medium_application: [0]
+
+- name: Case 111, Care Inspectorate application fee, school care accommodation, medium, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__school_care_medium_application: [3]
+  output:
+    firm_fee__care_inspectorate__school_care_medium_application: [0]
+
+- name: Case 112, Care Inspectorate annual continuation fee, school care accommodation, medium, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__school_care_medium_continuation: [3]
+  output:
+    # 3 x 4,920 = 14,760.
+    firm_fee__care_inspectorate__school_care_medium_continuation: [14_760]
+
+- name: Case 113, Care Inspectorate annual continuation fee, school care accommodation, medium, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__school_care_medium_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__school_care_medium_continuation: [0]
+
+- name: Case 114, Care Inspectorate annual continuation fee, school care accommodation, medium, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__school_care_medium_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__school_care_medium_continuation: [0]
+
+- name: Case 115, Care Inspectorate application fee, school care accommodation, other, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__school_care_other_application: [3]
+  output:
+    # 3 x 8,841 = 26,523.
+    firm_fee__care_inspectorate__school_care_other_application: [26_523]
+
+- name: Case 116, Care Inspectorate application fee, school care accommodation, other, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__school_care_other_application: [3]
+  output:
+    firm_fee__care_inspectorate__school_care_other_application: [0]
+
+- name: Case 117, Care Inspectorate application fee, school care accommodation, other, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__school_care_other_application: [3]
+  output:
+    firm_fee__care_inspectorate__school_care_other_application: [0]
+
+- name: Case 118, Care Inspectorate annual continuation fee, school care accommodation, other, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__school_care_other_continuation: [3]
+  output:
+    # 3 x 7,688 = 23,064.
+    firm_fee__care_inspectorate__school_care_other_continuation: [23_064]
+
+- name: Case 119, Care Inspectorate annual continuation fee, school care accommodation, other, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__care_inspectorate__school_care_other_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__school_care_other_continuation: [0]
+
+- name: Case 120, Care Inspectorate annual continuation fee, school care accommodation, other, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__care_inspectorate__school_care_other_continuation: [3]
+  output:
+    firm_fee__care_inspectorate__school_care_other_continuation: [0]

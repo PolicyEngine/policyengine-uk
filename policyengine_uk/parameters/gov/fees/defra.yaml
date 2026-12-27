@@ -1,0 +1,472 @@
+description: "Statutory biodiversity credits, the border common user charge and the digital waste tracking charge Defra sets."
+metadata:
+  label: "Department for Environment, Food and Rural Affairs"
+# Latest published prices and charges, carried forward, not a forecast.
+biodiversity_credit_a1:
+  description: "Statutory biodiversity credit, tier A1: £42,000 a credit. Prices unchanged since confirmed on 29 November 2023 (biodiversity net gain mandatory from 12 February 2024); reviewed every six months, no change announced at 3 November 2026, so carried forward, not a forecast. Fractions of a credit to two decimal places; no VAT."
+  metadata:
+    label: "Statutory biodiversity credit, tier A1"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Environment, Food and Rural Affairs"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Statutory biodiversity credits bought in tier A1 (two credits per biodiversity unit short)"
+          unit: credit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-02-12: true
+    metadata:
+      unit: bool
+      label: "Statutory biodiversity credit, tier A1 in force"
+      reference:
+        - title: "GOV.UK, statutory biodiversity credit prices"
+          href: https://www.gov.uk/guidance/statutory-biodiversity-credit-prices
+  amount:
+    description: "Statutory biodiversity credit, tier A1."
+    values:
+      2024-02-12:
+        value: 42_000
+        metadata:
+          reference:
+            - title: "GOV.UK, statutory biodiversity credit prices"
+              href: https://www.gov.uk/guidance/statutory-biodiversity-credit-prices
+    metadata:
+      unit: currency-GBP
+      label: "Statutory biodiversity credit, tier A1"
+      reference:
+        - title: "GOV.UK, statutory biodiversity credit prices"
+          href: https://www.gov.uk/guidance/statutory-biodiversity-credit-prices
+biodiversity_credit_a2:
+  description: "Statutory biodiversity credit, tier A2: £48,000 a credit. Prices unchanged since confirmed on 29 November 2023 (biodiversity net gain mandatory from 12 February 2024); reviewed every six months, no change announced at 3 November 2026, so carried forward, not a forecast. Fractions of a credit to two decimal places; no VAT."
+  metadata:
+    label: "Statutory biodiversity credit, tier A2"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Environment, Food and Rural Affairs"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Credits bought in tier A2"
+          unit: credit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-02-12: true
+    metadata:
+      unit: bool
+      label: "Statutory biodiversity credit, tier A2 in force"
+      reference:
+        - title: "GOV.UK, statutory biodiversity credit prices"
+          href: https://www.gov.uk/guidance/statutory-biodiversity-credit-prices
+  amount:
+    description: "Statutory biodiversity credit, tier A2."
+    values:
+      2024-02-12:
+        value: 48_000
+        metadata:
+          reference:
+            - title: "GOV.UK, statutory biodiversity credit prices"
+              href: https://www.gov.uk/guidance/statutory-biodiversity-credit-prices
+    metadata:
+      unit: currency-GBP
+      label: "Statutory biodiversity credit, tier A2"
+      reference:
+        - title: "GOV.UK, statutory biodiversity credit prices"
+          href: https://www.gov.uk/guidance/statutory-biodiversity-credit-prices
+biodiversity_credit_a3:
+  description: "Statutory biodiversity credit, tier A3: £66,000 a credit. Prices unchanged since confirmed on 29 November 2023 (biodiversity net gain mandatory from 12 February 2024); reviewed every six months, no change announced at 3 November 2026, so carried forward, not a forecast. Fractions of a credit to two decimal places; no VAT."
+  metadata:
+    label: "Statutory biodiversity credit, tier A3"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Environment, Food and Rural Affairs"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Credits bought in tier A3"
+          unit: credit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-02-12: true
+    metadata:
+      unit: bool
+      label: "Statutory biodiversity credit, tier A3 in force"
+      reference:
+        - title: "GOV.UK, statutory biodiversity credit prices"
+          href: https://www.gov.uk/guidance/statutory-biodiversity-credit-prices
+  amount:
+    description: "Statutory biodiversity credit, tier A3."
+    values:
+      2024-02-12:
+        value: 66_000
+        metadata:
+          reference:
+            - title: "GOV.UK, statutory biodiversity credit prices"
+              href: https://www.gov.uk/guidance/statutory-biodiversity-credit-prices
+    metadata:
+      unit: currency-GBP
+      label: "Statutory biodiversity credit, tier A3"
+      reference:
+        - title: "GOV.UK, statutory biodiversity credit prices"
+          href: https://www.gov.uk/guidance/statutory-biodiversity-credit-prices
+biodiversity_credit_a4:
+  description: "Statutory biodiversity credit, tier A4: £125,000 a credit. Prices unchanged since confirmed on 29 November 2023 (biodiversity net gain mandatory from 12 February 2024); reviewed every six months, no change announced at 3 November 2026, so carried forward, not a forecast. Fractions of a credit to two decimal places; no VAT."
+  metadata:
+    label: "Statutory biodiversity credit, tier A4"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Environment, Food and Rural Affairs"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Credits bought in tier A4"
+          unit: credit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-02-12: true
+    metadata:
+      unit: bool
+      label: "Statutory biodiversity credit, tier A4 in force"
+      reference:
+        - title: "GOV.UK, statutory biodiversity credit prices"
+          href: https://www.gov.uk/guidance/statutory-biodiversity-credit-prices
+  amount:
+    description: "Statutory biodiversity credit, tier A4."
+    values:
+      2024-02-12:
+        value: 125_000
+        metadata:
+          reference:
+            - title: "GOV.UK, statutory biodiversity credit prices"
+              href: https://www.gov.uk/guidance/statutory-biodiversity-credit-prices
+    metadata:
+      unit: currency-GBP
+      label: "Statutory biodiversity credit, tier A4"
+      reference:
+        - title: "GOV.UK, statutory biodiversity credit prices"
+          href: https://www.gov.uk/guidance/statutory-biodiversity-credit-prices
+biodiversity_credit_a5:
+  description: "Statutory biodiversity credit, tier A5: £650,000 a credit. Prices unchanged since confirmed on 29 November 2023 (biodiversity net gain mandatory from 12 February 2024); reviewed every six months, no change announced at 3 November 2026, so carried forward, not a forecast. Fractions of a credit to two decimal places; no VAT."
+  metadata:
+    label: "Statutory biodiversity credit, tier A5"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Environment, Food and Rural Affairs"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Credits bought in tier A5"
+          unit: credit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-02-12: true
+    metadata:
+      unit: bool
+      label: "Statutory biodiversity credit, tier A5 in force"
+      reference:
+        - title: "GOV.UK, statutory biodiversity credit prices"
+          href: https://www.gov.uk/guidance/statutory-biodiversity-credit-prices
+  amount:
+    description: "Statutory biodiversity credit, tier A5."
+    values:
+      2024-02-12:
+        value: 650_000
+        metadata:
+          reference:
+            - title: "GOV.UK, statutory biodiversity credit prices"
+              href: https://www.gov.uk/guidance/statutory-biodiversity-credit-prices
+    metadata:
+      unit: currency-GBP
+      label: "Statutory biodiversity credit, tier A5"
+      reference:
+        - title: "GOV.UK, statutory biodiversity credit prices"
+          href: https://www.gov.uk/guidance/statutory-biodiversity-credit-prices
+biodiversity_credit_hedgerow:
+  description: "Statutory biodiversity credit, hedgerow: £44,000 a credit. Prices unchanged since confirmed on 29 November 2023 (biodiversity net gain mandatory from 12 February 2024); reviewed every six months, no change announced at 3 November 2026, so carried forward, not a forecast. Fractions of a credit to two decimal places; no VAT."
+  metadata:
+    label: "Statutory biodiversity credit, hedgerow"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Environment, Food and Rural Affairs"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Hedgerow credits bought"
+          unit: credit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-02-12: true
+    metadata:
+      unit: bool
+      label: "Statutory biodiversity credit, hedgerow in force"
+      reference:
+        - title: "GOV.UK, statutory biodiversity credit prices"
+          href: https://www.gov.uk/guidance/statutory-biodiversity-credit-prices
+  amount:
+    description: "Statutory biodiversity credit, hedgerow."
+    values:
+      2024-02-12:
+        value: 44_000
+        metadata:
+          reference:
+            - title: "GOV.UK, statutory biodiversity credit prices"
+              href: https://www.gov.uk/guidance/statutory-biodiversity-credit-prices
+    metadata:
+      unit: currency-GBP
+      label: "Statutory biodiversity credit, hedgerow"
+      reference:
+        - title: "GOV.UK, statutory biodiversity credit prices"
+          href: https://www.gov.uk/guidance/statutory-biodiversity-credit-prices
+biodiversity_credit_watercourse:
+  description: "Statutory biodiversity credit, watercourse: £230,000 a credit. Prices unchanged since confirmed on 29 November 2023 (biodiversity net gain mandatory from 12 February 2024); reviewed every six months, no change announced at 3 November 2026, so carried forward, not a forecast. Fractions of a credit to two decimal places; no VAT."
+  metadata:
+    label: "Statutory biodiversity credit, watercourse"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Environment, Food and Rural Affairs"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Watercourse credits bought"
+          unit: credit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-02-12: true
+    metadata:
+      unit: bool
+      label: "Statutory biodiversity credit, watercourse in force"
+      reference:
+        - title: "GOV.UK, statutory biodiversity credit prices"
+          href: https://www.gov.uk/guidance/statutory-biodiversity-credit-prices
+  amount:
+    description: "Statutory biodiversity credit, watercourse."
+    values:
+      2024-02-12:
+        value: 230_000
+        metadata:
+          reference:
+            - title: "GOV.UK, statutory biodiversity credit prices"
+              href: https://www.gov.uk/guidance/statutory-biodiversity-credit-prices
+    metadata:
+      unit: currency-GBP
+      label: "Statutory biodiversity credit, watercourse"
+      reference:
+        - title: "GOV.UK, statutory biodiversity credit prices"
+          href: https://www.gov.uk/guidance/statutory-biodiversity-credit-prices
+common_user_charge_import:
+  description: "Common user charge, import commodity line (medium or high risk): £29 a line. From 30 April 2024; the rates were set for 2024-25 and no later rates are published, so they carry forward, not a forecast. Low risk and medium risk B plants are free; at most 5 lines are charged on a CHED (so at most £145 or £50)."
+  metadata:
+    label: "Common user charge, import commodity line (medium or high risk)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Environment, Food and Rural Affairs"
+      nations: GB
+      units:
+        input:
+          label: "Commodity lines on CHEDs for medium and high risk animal products, HRFNAO, and medium risk A and high risk plants through Dover or Eurotunnel (at most 5 lines a CHED)"
+          unit: line
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-30: true
+    metadata:
+      unit: bool
+      label: "Common user charge, import commodity line (medium or high risk) in force"
+      reference:
+        - title: "GOV.UK, common user charge rates and eligibility"
+          href: https://www.gov.uk/guidance/common-user-charge-rates-and-eligibility
+  amount:
+    description: "Common user charge, import commodity line (medium or high risk)."
+    values:
+      2024-04-30:
+        value: 29
+        metadata:
+          reference:
+            - title: "GOV.UK, common user charge rates and eligibility"
+              href: https://www.gov.uk/guidance/common-user-charge-rates-and-eligibility
+    metadata:
+      unit: currency-GBP
+      label: "Common user charge, import commodity line (medium or high risk)"
+      reference:
+        - title: "GOV.UK, common user charge rates and eligibility"
+          href: https://www.gov.uk/guidance/common-user-charge-rates-and-eligibility
+common_user_charge_low_risk_animal:
+  description: "Common user charge, low risk animal product line: £10 a line. From 30 April 2024; the rates were set for 2024-25 and no later rates are published, so they carry forward, not a forecast. Low risk and medium risk B plants are free; at most 5 lines are charged on a CHED (so at most £145 or £50)."
+  metadata:
+    label: "Common user charge, low risk animal product line"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Environment, Food and Rural Affairs"
+      nations: GB
+      units:
+        input:
+          label: "Commodity lines on CHEDs for low risk animal products (at most 5 lines a CHED)"
+          unit: line
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-30: true
+    metadata:
+      unit: bool
+      label: "Common user charge, low risk animal product line in force"
+      reference:
+        - title: "GOV.UK, common user charge rates and eligibility"
+          href: https://www.gov.uk/guidance/common-user-charge-rates-and-eligibility
+  amount:
+    description: "Common user charge, low risk animal product line."
+    values:
+      2024-04-30:
+        value: 10
+        metadata:
+          reference:
+            - title: "GOV.UK, common user charge rates and eligibility"
+              href: https://www.gov.uk/guidance/common-user-charge-rates-and-eligibility
+    metadata:
+      unit: currency-GBP
+      label: "Common user charge, low risk animal product line"
+      reference:
+        - title: "GOV.UK, common user charge rates and eligibility"
+          href: https://www.gov.uk/guidance/common-user-charge-rates-and-eligibility
+common_user_charge_transit:
+  description: "Common user charge, transit line (animal products): £10 a line. From 30 April 2024; the rates were set for 2024-25 and no later rates are published, so they carry forward, not a forecast. Low risk and medium risk B plants are free; at most 5 lines are charged on a CHED (so at most £145 or £50)."
+  metadata:
+    label: "Common user charge, transit line (animal products)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Environment, Food and Rural Affairs"
+      nations: GB
+      units:
+        input:
+          label: "Commodity lines on CHEDs for animal products in transit (at most 5 lines a CHED)"
+          unit: line
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-30: true
+    metadata:
+      unit: bool
+      label: "Common user charge, transit line (animal products) in force"
+      reference:
+        - title: "GOV.UK, common user charge rates and eligibility"
+          href: https://www.gov.uk/guidance/common-user-charge-rates-and-eligibility
+  amount:
+    description: "Common user charge, transit line (animal products)."
+    values:
+      2024-04-30:
+        value: 10
+        metadata:
+          reference:
+            - title: "GOV.UK, common user charge rates and eligibility"
+              href: https://www.gov.uk/guidance/common-user-charge-rates-and-eligibility
+    metadata:
+      unit: currency-GBP
+      label: "Common user charge, transit line (animal products)"
+      reference:
+        - title: "GOV.UK, common user charge rates and eligibility"
+          href: https://www.gov.uk/guidance/common-user-charge-rates-and-eligibility
+digital_waste_tracking_england_wales:
+  description: "The £26 a year each organisation pays for the digital waste tracking service, covering all its waste-receiving sites, charged in full even if it registers part-way through the year (England and Wales, mandatory from October 2026; first payment due by 31 January 2027). No later amount published, so carried forward, not a forecast."
+  metadata:
+    label: "Digital waste tracking service charge, England and Wales"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Environment, Food and Rural Affairs"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Organisations registered as licensed or permitted waste receivers (1 if so)"
+          unit: organisation
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Digital waste tracking service charge, England and Wales in force"
+      reference:
+        - title: "GOV.UK, report receipt of waste"
+          href: https://www.gov.uk/guidance/report-receipt-of-waste
+  amount:
+    description: "Digital waste tracking service charge, England and Wales."
+    values:
+      2026-10-01:
+        value: 26
+        metadata:
+          reference:
+            - title: "GOV.UK, report receipt of waste"
+              href: https://www.gov.uk/guidance/report-receipt-of-waste
+    metadata:
+      unit: currency-GBP
+      label: "Digital waste tracking service charge, England and Wales"
+      reference:
+        - title: "GOV.UK, report receipt of waste"
+          href: https://www.gov.uk/guidance/report-receipt-of-waste
+digital_waste_tracking_scotland_ni:
+  description: "The £26 a year each organisation pays for the digital waste tracking service, covering all its waste-receiving sites, charged in full even if it registers part-way through the year (Scotland and Northern Ireland, mandatory from January 2027; first payment due by 31 January 2027). No later amount published, so carried forward, not a forecast."
+  metadata:
+    label: "Digital waste tracking service charge, Scotland and Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Environment, Food and Rural Affairs"
+      nations: [SCOTLAND, NORTHERN_IRELAND]
+      units:
+        input:
+          label: "Organisations registered as licensed or permitted waste receivers (1 if so)"
+          unit: organisation
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "Digital waste tracking service charge, Scotland and Northern Ireland in force"
+      reference:
+        - title: "GOV.UK, report receipt of waste"
+          href: https://www.gov.uk/guidance/report-receipt-of-waste
+  amount:
+    description: "Digital waste tracking service charge, Scotland and Northern Ireland."
+    values:
+      2027-01-01:
+        value: 26
+        metadata:
+          reference:
+            - title: "GOV.UK, report receipt of waste"
+              href: https://www.gov.uk/guidance/report-receipt-of-waste
+    metadata:
+      unit: currency-GBP
+      label: "Digital waste tracking service charge, Scotland and Northern Ireland"
+      reference:
+        - title: "GOV.UK, report receipt of waste"
+          href: https://www.gov.uk/guidance/report-receipt-of-waste

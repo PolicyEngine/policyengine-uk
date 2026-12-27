@@ -1,0 +1,29 @@
+description: 'FCA periodic fee, fee block A.13 advisers, arrangers, dealers or brokers: fee per £ thousand of annual income above £100 thousand (FEES 4 Annex 2A Part 1).'
+metadata:
+  label: 'FCA periodic fee rate, A13 (per £ thousand of annual income)'
+  threshold_unit: /1
+  rate_unit: currency-GBP
+  reference:
+    - title: 'FCA Handbook FEES 4 Annex 2A, FCA fee rates for the period from 1 April 2026 to 31 March 2027'
+      href: https://handbook.fca.org.uk/handbook/fees4/fees4s20
+brackets:
+  - threshold:
+      values:
+        2026-04-01: 0
+      metadata:
+        unit: /1
+    rate:
+      values:
+        2026-04-01: 0
+      metadata:
+        unit: currency-GBP
+  - threshold:
+      values:
+        2026-04-01: 100
+      metadata:
+        unit: /1
+    rate:
+      values:
+        2026-04-01: 2.697
+      metadata:
+        unit: currency-GBP

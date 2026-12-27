@@ -1,0 +1,433 @@
+description: "Tobacco and herbal smoking product notification fees paid to OHID."
+metadata:
+  label: "Office for Health Improvement and Disparities"
+# Carried forward, not a forecast.
+cigarettes_notification:
+  description: "Tobacco notification fee, cigarettes, hand-rolling or novel tobacco: £200. Amounts on GOV.UK (updated 20 October 2026); the start date was not read, so dated from 2026-27. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Tobacco notification fee, cigarettes, hand-rolling or novel tobacco"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Office for Health Improvement and Disparities"
+      nations: UK
+      units:
+        input:
+          label: "Products notified: cigarettes, hand-rolling or novel tobacco"
+          unit: product
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Tobacco notification fee, cigarettes, hand-rolling or novel tobacco in force"
+      reference:
+        - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+          href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+  amount:
+    description: "Tobacco notification fee, cigarettes, hand-rolling or novel tobacco."
+    values:
+      2026-04-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+              href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco notification fee, cigarettes, hand-rolling or novel tobacco"
+      reference:
+        - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+          href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+cigarettes_modification:
+  description: "Tobacco modification fee, cigarettes, hand-rolling or novel tobacco: £100. Amounts on GOV.UK (updated 20 October 2026); the start date was not read, so dated from 2026-27. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Tobacco modification fee, cigarettes, hand-rolling or novel tobacco"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Office for Health Improvement and Disparities"
+      nations: UK
+      units:
+        input:
+          label: "Product modifications notified: cigarettes, hand-rolling or novel tobacco"
+          unit: product
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Tobacco modification fee, cigarettes, hand-rolling or novel tobacco in force"
+      reference:
+        - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+          href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+  amount:
+    description: "Tobacco modification fee, cigarettes, hand-rolling or novel tobacco."
+    values:
+      2026-04-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+              href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco modification fee, cigarettes, hand-rolling or novel tobacco"
+      reference:
+        - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+          href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+cigarettes_annual_report:
+  description: "Tobacco annual reporting fee, cigarettes, hand-rolling or novel tobacco: £100. Amounts on GOV.UK (updated 20 October 2026); the start date was not read, so dated from 2026-27. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Tobacco annual reporting fee, cigarettes, hand-rolling or novel tobacco"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Office for Health Improvement and Disparities"
+      nations: UK
+      units:
+        input:
+          label: "Annual product reports: cigarettes, hand-rolling or novel tobacco"
+          unit: product
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Tobacco annual reporting fee, cigarettes, hand-rolling or novel tobacco in force"
+      reference:
+        - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+          href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+  amount:
+    description: "Tobacco annual reporting fee, cigarettes, hand-rolling or novel tobacco."
+    values:
+      2026-04-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+              href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco annual reporting fee, cigarettes, hand-rolling or novel tobacco"
+      reference:
+        - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+          href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+cigars_pipe_notification:
+  description: "Tobacco notification fee, cigars, cigarillos, pipe or other tobacco: £100. Amounts on GOV.UK (updated 20 October 2026); the start date was not read, so dated from 2026-27. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Tobacco notification fee, cigars, cigarillos, pipe or other tobacco"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Office for Health Improvement and Disparities"
+      nations: UK
+      units:
+        input:
+          label: "Products notified: cigars, cigarillos, pipe or other tobacco"
+          unit: product
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Tobacco notification fee, cigars, cigarillos, pipe or other tobacco in force"
+      reference:
+        - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+          href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+  amount:
+    description: "Tobacco notification fee, cigars, cigarillos, pipe or other tobacco."
+    values:
+      2026-04-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+              href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco notification fee, cigars, cigarillos, pipe or other tobacco"
+      reference:
+        - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+          href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+cigars_pipe_modification:
+  description: "Tobacco modification fee, cigars, cigarillos, pipe or other tobacco: £50. Amounts on GOV.UK (updated 20 October 2026); the start date was not read, so dated from 2026-27. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Tobacco modification fee, cigars, cigarillos, pipe or other tobacco"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Office for Health Improvement and Disparities"
+      nations: UK
+      units:
+        input:
+          label: "Product modifications notified: cigars, cigarillos, pipe or other tobacco"
+          unit: product
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Tobacco modification fee, cigars, cigarillos, pipe or other tobacco in force"
+      reference:
+        - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+          href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+  amount:
+    description: "Tobacco modification fee, cigars, cigarillos, pipe or other tobacco."
+    values:
+      2026-04-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+              href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco modification fee, cigars, cigarillos, pipe or other tobacco"
+      reference:
+        - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+          href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+cigars_pipe_annual_report:
+  description: "Tobacco annual reporting fee, cigars, cigarillos, pipe or other tobacco: £50. Amounts on GOV.UK (updated 20 October 2026); the start date was not read, so dated from 2026-27. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Tobacco annual reporting fee, cigars, cigarillos, pipe or other tobacco"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Office for Health Improvement and Disparities"
+      nations: UK
+      units:
+        input:
+          label: "Annual product reports: cigars, cigarillos, pipe or other tobacco"
+          unit: product
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Tobacco annual reporting fee, cigars, cigarillos, pipe or other tobacco in force"
+      reference:
+        - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+          href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+  amount:
+    description: "Tobacco annual reporting fee, cigars, cigarillos, pipe or other tobacco."
+    values:
+      2026-04-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+              href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco annual reporting fee, cigars, cigarillos, pipe or other tobacco"
+      reference:
+        - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+          href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+herbal_notification:
+  description: "Tobacco notification fee, herbal smoking products: £60. Amounts on GOV.UK (updated 20 October 2026); the start date was not read, so dated from 2026-27. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Tobacco notification fee, herbal smoking products"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Office for Health Improvement and Disparities"
+      nations: UK
+      units:
+        input:
+          label: "Products notified: herbal smoking products"
+          unit: product
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Tobacco notification fee, herbal smoking products in force"
+      reference:
+        - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+          href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+  amount:
+    description: "Tobacco notification fee, herbal smoking products."
+    values:
+      2026-04-01:
+        value: 60
+        metadata:
+          reference:
+            - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+              href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco notification fee, herbal smoking products"
+      reference:
+        - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+          href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+herbal_modification:
+  description: "Tobacco modification fee, herbal smoking products: £30. Amounts on GOV.UK (updated 20 October 2026); the start date was not read, so dated from 2026-27. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Tobacco modification fee, herbal smoking products"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Office for Health Improvement and Disparities"
+      nations: UK
+      units:
+        input:
+          label: "Product modifications notified: herbal smoking products"
+          unit: product
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Tobacco modification fee, herbal smoking products in force"
+      reference:
+        - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+          href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+  amount:
+    description: "Tobacco modification fee, herbal smoking products."
+    values:
+      2026-04-01:
+        value: 30
+        metadata:
+          reference:
+            - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+              href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco modification fee, herbal smoking products"
+      reference:
+        - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+          href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+herbal_annual_report:
+  description: "Tobacco annual reporting fee, herbal smoking products: £30. Amounts on GOV.UK (updated 20 October 2026); the start date was not read, so dated from 2026-27. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Tobacco annual reporting fee, herbal smoking products"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Office for Health Improvement and Disparities"
+      nations: UK
+      units:
+        input:
+          label: "Annual product reports: herbal smoking products"
+          unit: product
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Tobacco annual reporting fee, herbal smoking products in force"
+      reference:
+        - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+          href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+  amount:
+    description: "Tobacco annual reporting fee, herbal smoking products."
+    values:
+      2026-04-01:
+        value: 30
+        metadata:
+          reference:
+            - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+              href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco annual reporting fee, herbal smoking products"
+      reference:
+        - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+          href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+cigarettes_annual_testing:
+  description: "Cigarette annual testing fee, brand variant tested in all 6 periods: £1,000. Amounts on GOV.UK (updated 20 October 2026); the start date was not read, so dated from 2026-27. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Cigarette annual testing fee, brand variant tested in all 6 periods"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Office for Health Improvement and Disparities"
+      nations: UK
+      units:
+        input:
+          label: "Cigarette brand variants tested in all 6 periods"
+          unit: variant
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Cigarette annual testing fee, brand variant tested in all 6 periods in force"
+      reference:
+        - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+          href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+  amount:
+    description: "Cigarette annual testing fee, brand variant tested in all 6 periods."
+    values:
+      2026-04-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+              href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+    metadata:
+      unit: currency-GBP
+      label: "Cigarette annual testing fee, brand variant tested in all 6 periods"
+      reference:
+        - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+          href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+cigarettes_testing_per_test:
+  description: "Cigarette annual testing fee, per test: £167. Amounts on GOV.UK (updated 20 October 2026); the start date was not read, so dated from 2026-27. No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Cigarette annual testing fee, per test"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Office for Health Improvement and Disparities"
+      nations: UK
+      units:
+        input:
+          label: "Other cigarette tests"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Cigarette annual testing fee, per test in force"
+      reference:
+        - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+          href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+  amount:
+    description: "Cigarette annual testing fee, per test."
+    values:
+      2026-04-01:
+        value: 167
+        metadata:
+          reference:
+            - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+              href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk
+    metadata:
+      unit: currency-GBP
+      label: "Cigarette annual testing fee, per test"
+      reference:
+        - title: "GOV.UK, notification of tobacco products and herbal products for sale in the UK"
+          href: https://www.gov.uk/government/publications/notification-of-tobacco-or-herbal-products-for-smoking/notification-of-tobacco-products-and-herbal-products-for-sale-in-the-uk

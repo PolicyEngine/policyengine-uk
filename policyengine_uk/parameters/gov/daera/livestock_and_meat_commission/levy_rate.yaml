@@ -1,0 +1,52 @@
+description: Rates of the Livestock and Meat Commission levy (Northern Ireland) (Livestock and Meat Commission (Levy) (No. 2) Regulations (Northern Ireland) 2003 (SR 2003/104) reg 2).
+# SR 2003/104 reg 2(3) and (4), in operation 28 February 2003 (reg 1). Made
+# text only: legislation.gov.uk has no revised version and lists 0 changes
+# (https://www.legislation.gov.uk/changes/affected/nisr/2003/104); no later
+# levy regulations appear in its title search. No end date. No value before
+# 28 February 2003 (earlier regulations not read).
+metadata:
+  label: Livestock and Meat Commission levy (Northern Ireland) rates
+owner_bovine:
+  description: Livestock and Meat Commission levy (Northern Ireland) per head of bovine animals as owner.
+  values:
+    2003-02-28: 1
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Livestock and Meat Commission levy (Northern Ireland) rate, bovine animals as owner
+    reference:
+      - title: Livestock and Meat Commission (Levy) (No. 2) Regulations (Northern Ireland) 2003 (SR 2003/104) reg 2
+        href: https://www.legislation.gov.uk/nisr/2003/104/regulation/2/made
+owner_sheep:
+  description: Livestock and Meat Commission levy (Northern Ireland) per head of sheep as owner.
+  values:
+    2003-02-28: 0.2
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Livestock and Meat Commission levy (Northern Ireland) rate, sheep as owner
+    reference:
+      - title: Livestock and Meat Commission (Levy) (No. 2) Regulations (Northern Ireland) 2003 (SR 2003/104) reg 2
+        href: https://www.legislation.gov.uk/nisr/2003/104/regulation/2/made
+premises_bovine:
+  description: Livestock and Meat Commission levy (Northern Ireland) per head of bovine animals slaughtered at the firm's premises.
+  values:
+    2003-02-28: 1
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Livestock and Meat Commission levy (Northern Ireland) rate, bovine animals slaughtered at the firm's premises
+    reference:
+      - title: Livestock and Meat Commission (Levy) (No. 2) Regulations (Northern Ireland) 2003 (SR 2003/104) reg 2
+        href: https://www.legislation.gov.uk/nisr/2003/104/regulation/2/made
+premises_sheep:
+  description: Livestock and Meat Commission levy (Northern Ireland) per head of sheep slaughtered at the firm's premises.
+  values:
+    2003-02-28: 0.1
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Livestock and Meat Commission levy (Northern Ireland) rate, sheep slaughtered at the firm's premises
+    reference:
+      - title: Livestock and Meat Commission (Levy) (No. 2) Regulations (Northern Ireland) 2003 (SR 2003/104) reg 2
+        href: https://www.legislation.gov.uk/nisr/2003/104/regulation/2/made

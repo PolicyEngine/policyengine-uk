@@ -1,0 +1,27 @@
+# Worked cases for the Office of Rail and Road rows of the fee table.
+
+- name: Case 1, the variable row puts firm_railway_safety_levy_paid into firm_statutory_levies.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_railway_safety_levy_paid: [1000]
+  output:
+    firm_statutory_levies: [1000]
+
+- name: Case 2, the variable row puts firm_orr_licence_fee_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_orr_licence_fee_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 3, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_railway_safety_levy_paid: [1000]
+    firm_orr_licence_fee_paid: [2000]
+  output:
+    firm_fee_body__office_of_rail_and_road: [3000]

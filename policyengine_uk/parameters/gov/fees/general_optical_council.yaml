@@ -1,0 +1,121 @@
+description: "Business registration fees the General Optical Council charges bodies corporate."
+metadata:
+  label: "General Optical Council"
+# Carried forward, not a forecast.
+business_renewal:
+  description: "GOC business registration annual renewal: £425.00. Registration year 1 April 2026 to 31 March 2027; the 2027-28 fees are not published, so carried forward, not a forecast."
+  metadata:
+    label: "GOC business registration annual renewal"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "General Optical Council"
+      nations: UK
+      units:
+        input:
+          label: "Bodies corporate registered with the GOC"
+          unit: body
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "GOC business registration annual renewal in force"
+      reference:
+        - title: "GOC, registration fees 2026-27"
+          href: https://optical.org/registration/registration-fees-2026-27.html
+  amount:
+    description: "GOC business registration annual renewal."
+    values:
+      2026-04-01:
+        value: 425
+        metadata:
+          reference:
+            - title: "GOC, registration fees 2026-27"
+              href: https://optical.org/registration/registration-fees-2026-27.html
+    metadata:
+      unit: currency-GBP
+      label: "GOC business registration annual renewal"
+      reference:
+        - title: "GOC, registration fees 2026-27"
+          href: https://optical.org/registration/registration-fees-2026-27.html
+business_application:
+  description: "GOC business registration initial application: £80.00. Registration year 1 April 2026 to 31 March 2027; the 2027-28 fees are not published, so carried forward, not a forecast."
+  metadata:
+    label: "GOC business registration initial application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "General Optical Council"
+      nations: UK
+      units:
+        input:
+          label: "Initial business registration applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "GOC business registration initial application in force"
+      reference:
+        - title: "GOC, registration fees 2026-27"
+          href: https://optical.org/registration/registration-fees-2026-27.html
+  amount:
+    description: "GOC business registration initial application."
+    values:
+      2026-04-01:
+        value: 80
+        metadata:
+          reference:
+            - title: "GOC, registration fees 2026-27"
+              href: https://optical.org/registration/registration-fees-2026-27.html
+    metadata:
+      unit: currency-GBP
+      label: "GOC business registration initial application"
+      reference:
+        - title: "GOC, registration fees 2026-27"
+          href: https://optical.org/registration/registration-fees-2026-27.html
+business_in_year_quarter:
+  description: "GOC business registration joining in-year, per quarter: £106.25. Registration year 1 April 2026 to 31 March 2027; the 2027-28 fees are not published, so carried forward, not a forecast."
+  metadata:
+    label: "GOC business registration joining in-year, per quarter"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "General Optical Council"
+      nations: UK
+      units:
+        input:
+          label: "Quarters or part quarters of in-year registration for bodies joining"
+          unit: quarter
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "GOC business registration joining in-year, per quarter in force"
+      reference:
+        - title: "GOC, registration fees 2026-27"
+          href: https://optical.org/registration/registration-fees-2026-27.html
+  amount:
+    description: "GOC business registration joining in-year, per quarter."
+    values:
+      2026-04-01:
+        value: 106.25
+        metadata:
+          reference:
+            - title: "GOC, registration fees 2026-27"
+              href: https://optical.org/registration/registration-fees-2026-27.html
+    metadata:
+      unit: currency-GBP
+      label: "GOC business registration joining in-year, per quarter"
+      reference:
+        - title: "GOC, registration fees 2026-27"
+          href: https://optical.org/registration/registration-fees-2026-27.html

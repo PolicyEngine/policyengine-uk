@@ -1,0 +1,1700 @@
+description: "Part B environmental permit charges and council-set licence fees."
+metadata:
+  label: "Councils"
+# Part B charges 2026/27, carried forward, not a forecast; other council fees supplied by the firm.
+part_b_application_standard:
+  description: "Part B permit application, standard process: £1,650. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B permit application, standard process"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Part B permit applications for standard processes"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B permit application, standard process in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B permit application, standard process."
+    values:
+      2026-04-01:
+        value: 1650
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B permit application, standard process"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_application_pvr1_dry_cleaner:
+  description: "Part B permit application, PVR I or dry cleaner: £155. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B permit application, PVR I or dry cleaner"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "PVR I or dry cleaner permit applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B permit application, PVR I or dry cleaner in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B permit application, PVR I or dry cleaner."
+    values:
+      2026-04-01:
+        value: 155
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B permit application, PVR I or dry cleaner"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_application_pvr1_2:
+  description: "Part B permit application, PVR I and II: £257. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B permit application, PVR I and II"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "PVR I and II permit applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B permit application, PVR I and II in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B permit application, PVR I and II."
+    values:
+      2026-04-01:
+        value: 257
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B permit application, PVR I and II"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_application_reduced:
+  description: "Part B permit application, vehicle refinisher or other reduced-fee activity: £362. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B permit application, vehicle refinisher or other reduced-fee activity"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Vehicle refinisher or other reduced-fee permit applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B permit application, vehicle refinisher or other reduced-fee activity in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B permit application, vehicle refinisher or other reduced-fee activity."
+    values:
+      2026-04-01:
+        value: 362
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B permit application, vehicle refinisher or other reduced-fee activity"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_application_mobile_1_2:
+  description: "Part B permit application, mobile plant, first or second permit: £1,650. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B permit application, mobile plant, first or second permit"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "First and second mobile plant permit applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B permit application, mobile plant, first or second permit in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B permit application, mobile plant, first or second permit."
+    values:
+      2026-04-01:
+        value: 1650
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B permit application, mobile plant, first or second permit"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_application_mobile_3_7:
+  description: "Part B permit application, mobile plant, third to seventh permit: £985. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B permit application, mobile plant, third to seventh permit"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Third to seventh mobile plant permit applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B permit application, mobile plant, third to seventh permit in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B permit application, mobile plant, third to seventh permit."
+    values:
+      2026-04-01:
+        value: 985
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B permit application, mobile plant, third to seventh permit"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_application_mobile_8_plus:
+  description: "Part B permit application, mobile plant, eighth and later permit: £498. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B permit application, mobile plant, eighth and later permit"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Eighth and later mobile plant permit applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B permit application, mobile plant, eighth and later permit in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B permit application, mobile plant, eighth and later permit."
+    values:
+      2026-04-01:
+        value: 498
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B permit application, mobile plant, eighth and later permit"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_application_combined_waste:
+  description: "Part B permit application, combined Part B and waste, extra: £310. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B permit application, combined Part B and waste, extra"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Applications combining Part B and waste activities"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B permit application, combined Part B and waste, extra in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B permit application, combined Part B and waste, extra."
+    values:
+      2026-04-01:
+        value: 310
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B permit application, combined Part B and waste, extra"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_late_payment:
+  description: "Part B permit late payment fee: £52. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B permit late payment fee"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Late subsistence payments"
+          unit: payment
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B permit late payment fee in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B permit late payment fee."
+    values:
+      2026-04-01:
+        value: 52
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B permit late payment fee"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_substantial_change:
+  description: "Part B permit substantial change, standard process: £1,050. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B permit substantial change, standard process"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Substantial change applications for standard processes"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B permit substantial change, standard process in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B permit substantial change, standard process."
+    values:
+      2026-04-01:
+        value: 1050
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B permit substantial change, standard process"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_transfer:
+  description: "Part B permit transfer, standard process: £169. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B permit transfer, standard process"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Permit transfers for standard processes"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B permit transfer, standard process in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B permit transfer, standard process."
+    values:
+      2026-04-01:
+        value: 169
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B permit transfer, standard process"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_subsistence_standard_low:
+  description: "Part B annual subsistence, standard process, low risk: £772 a year. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B annual subsistence, standard process, low risk"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Part B permits (standard process) rated low risk"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B annual subsistence, standard process, low risk in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B annual subsistence, standard process, low risk."
+    values:
+      2026-04-01:
+        value: 772
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B annual subsistence, standard process, low risk"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_subsistence_standard_medium:
+  description: "Part B annual subsistence, standard process, medium risk: £1,161 a year. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B annual subsistence, standard process, medium risk"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Part B permits (standard process) rated medium risk"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B annual subsistence, standard process, medium risk in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B annual subsistence, standard process, medium risk."
+    values:
+      2026-04-01:
+        value: 1161
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B annual subsistence, standard process, medium risk"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_subsistence_standard_high:
+  description: "Part B annual subsistence, standard process, high risk: £1,747 a year. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B annual subsistence, standard process, high risk"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Part B permits (standard process) rated high risk"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B annual subsistence, standard process, high risk in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B annual subsistence, standard process, high risk."
+    values:
+      2026-04-01:
+        value: 1747
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B annual subsistence, standard process, high risk"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_subsistence_combined_waste_low:
+  description: "Part B annual subsistence, combined Part B and waste, extra, low risk: £104 a year. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B annual subsistence, combined Part B and waste, extra, low risk"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Part B permits (combined Part B and waste, extra) rated low risk"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B annual subsistence, combined Part B and waste, extra, low risk in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B annual subsistence, combined Part B and waste, extra, low risk."
+    values:
+      2026-04-01:
+        value: 104
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B annual subsistence, combined Part B and waste, extra, low risk"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_subsistence_combined_waste_medium:
+  description: "Part B annual subsistence, combined Part B and waste, extra, medium risk: £156 a year. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B annual subsistence, combined Part B and waste, extra, medium risk"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Part B permits (combined Part B and waste, extra) rated medium risk"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B annual subsistence, combined Part B and waste, extra, medium risk in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B annual subsistence, combined Part B and waste, extra, medium risk."
+    values:
+      2026-04-01:
+        value: 156
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B annual subsistence, combined Part B and waste, extra, medium risk"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_subsistence_combined_waste_high:
+  description: "Part B annual subsistence, combined Part B and waste, extra, high risk: £207 a year. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B annual subsistence, combined Part B and waste, extra, high risk"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Part B permits (combined Part B and waste, extra) rated high risk"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B annual subsistence, combined Part B and waste, extra, high risk in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B annual subsistence, combined Part B and waste, extra, high risk."
+    values:
+      2026-04-01:
+        value: 207
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B annual subsistence, combined Part B and waste, extra, high risk"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_subsistence_pvr1_dry_cleaner_low:
+  description: "Part B annual subsistence, dry cleaner or PVR I, low risk: £79 a year. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B annual subsistence, dry cleaner or PVR I, low risk"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Part B permits (dry cleaner or PVR I) rated low risk"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B annual subsistence, dry cleaner or PVR I, low risk in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B annual subsistence, dry cleaner or PVR I, low risk."
+    values:
+      2026-04-01:
+        value: 79
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B annual subsistence, dry cleaner or PVR I, low risk"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_subsistence_pvr1_dry_cleaner_medium:
+  description: "Part B annual subsistence, dry cleaner or PVR I, medium risk: £158 a year. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B annual subsistence, dry cleaner or PVR I, medium risk"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Part B permits (dry cleaner or PVR I) rated medium risk"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B annual subsistence, dry cleaner or PVR I, medium risk in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B annual subsistence, dry cleaner or PVR I, medium risk."
+    values:
+      2026-04-01:
+        value: 158
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B annual subsistence, dry cleaner or PVR I, medium risk"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_subsistence_pvr1_dry_cleaner_high:
+  description: "Part B annual subsistence, dry cleaner or PVR I, high risk: £237 a year. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B annual subsistence, dry cleaner or PVR I, high risk"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Part B permits (dry cleaner or PVR I) rated high risk"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B annual subsistence, dry cleaner or PVR I, high risk in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B annual subsistence, dry cleaner or PVR I, high risk."
+    values:
+      2026-04-01:
+        value: 237
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B annual subsistence, dry cleaner or PVR I, high risk"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_subsistence_pvr1_2_low:
+  description: "Part B annual subsistence, PVR I and II, low risk: £113 a year. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B annual subsistence, PVR I and II, low risk"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Part B permits (PVR I and II) rated low risk"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B annual subsistence, PVR I and II, low risk in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B annual subsistence, PVR I and II, low risk."
+    values:
+      2026-04-01:
+        value: 113
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B annual subsistence, PVR I and II, low risk"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_subsistence_pvr1_2_medium:
+  description: "Part B annual subsistence, PVR I and II, medium risk: £226 a year. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B annual subsistence, PVR I and II, medium risk"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Part B permits (PVR I and II) rated medium risk"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B annual subsistence, PVR I and II, medium risk in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B annual subsistence, PVR I and II, medium risk."
+    values:
+      2026-04-01:
+        value: 226
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B annual subsistence, PVR I and II, medium risk"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_subsistence_pvr1_2_high:
+  description: "Part B annual subsistence, PVR I and II, high risk: £341 a year. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B annual subsistence, PVR I and II, high risk"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Part B permits (PVR I and II) rated high risk"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B annual subsistence, PVR I and II, high risk in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B annual subsistence, PVR I and II, high risk."
+    values:
+      2026-04-01:
+        value: 341
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B annual subsistence, PVR I and II, high risk"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_subsistence_reduced_low:
+  description: "Part B annual subsistence, vehicle refinisher or other reduced-fee activity, low risk: £228 a year. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B annual subsistence, vehicle refinisher or other reduced-fee activity, low risk"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Part B permits (vehicle refinisher or other reduced-fee activity) rated low risk"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B annual subsistence, vehicle refinisher or other reduced-fee activity, low risk in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B annual subsistence, vehicle refinisher or other reduced-fee activity, low risk."
+    values:
+      2026-04-01:
+        value: 228
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B annual subsistence, vehicle refinisher or other reduced-fee activity, low risk"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_subsistence_reduced_medium:
+  description: "Part B annual subsistence, vehicle refinisher or other reduced-fee activity, medium risk: £365 a year. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B annual subsistence, vehicle refinisher or other reduced-fee activity, medium risk"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Part B permits (vehicle refinisher or other reduced-fee activity) rated medium risk"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B annual subsistence, vehicle refinisher or other reduced-fee activity, medium risk in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B annual subsistence, vehicle refinisher or other reduced-fee activity, medium risk."
+    values:
+      2026-04-01:
+        value: 365
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B annual subsistence, vehicle refinisher or other reduced-fee activity, medium risk"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_subsistence_reduced_high:
+  description: "Part B annual subsistence, vehicle refinisher or other reduced-fee activity, high risk: £548 a year. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B annual subsistence, vehicle refinisher or other reduced-fee activity, high risk"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Part B permits (vehicle refinisher or other reduced-fee activity) rated high risk"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B annual subsistence, vehicle refinisher or other reduced-fee activity, high risk in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B annual subsistence, vehicle refinisher or other reduced-fee activity, high risk."
+    values:
+      2026-04-01:
+        value: 548
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B annual subsistence, vehicle refinisher or other reduced-fee activity, high risk"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_subsistence_mobile_3_7_low:
+  description: "Part B annual subsistence, mobile plant, third to seventh permit, low risk: £385 a year. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B annual subsistence, mobile plant, third to seventh permit, low risk"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Part B permits (mobile plant, third to seventh permit) rated low risk"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B annual subsistence, mobile plant, third to seventh permit, low risk in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B annual subsistence, mobile plant, third to seventh permit, low risk."
+    values:
+      2026-04-01:
+        value: 385
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B annual subsistence, mobile plant, third to seventh permit, low risk"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_subsistence_mobile_3_7_medium:
+  description: "Part B annual subsistence, mobile plant, third to seventh permit, medium risk: £617 a year. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B annual subsistence, mobile plant, third to seventh permit, medium risk"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Part B permits (mobile plant, third to seventh permit) rated medium risk"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B annual subsistence, mobile plant, third to seventh permit, medium risk in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B annual subsistence, mobile plant, third to seventh permit, medium risk."
+    values:
+      2026-04-01:
+        value: 617
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B annual subsistence, mobile plant, third to seventh permit, medium risk"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_subsistence_mobile_3_7_high:
+  description: "Part B annual subsistence, mobile plant, third to seventh permit, high risk: £924 a year. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B annual subsistence, mobile plant, third to seventh permit, high risk"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Part B permits (mobile plant, third to seventh permit) rated high risk"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B annual subsistence, mobile plant, third to seventh permit, high risk in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B annual subsistence, mobile plant, third to seventh permit, high risk."
+    values:
+      2026-04-01:
+        value: 924
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B annual subsistence, mobile plant, third to seventh permit, high risk"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_subsistence_mobile_8_plus_low:
+  description: "Part B annual subsistence, mobile plant, eighth and later permit, low risk: £198 a year. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B annual subsistence, mobile plant, eighth and later permit, low risk"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Part B permits (mobile plant, eighth and later permit) rated low risk"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B annual subsistence, mobile plant, eighth and later permit, low risk in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B annual subsistence, mobile plant, eighth and later permit, low risk."
+    values:
+      2026-04-01:
+        value: 198
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B annual subsistence, mobile plant, eighth and later permit, low risk"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_subsistence_mobile_8_plus_medium:
+  description: "Part B annual subsistence, mobile plant, eighth and later permit, medium risk: £316 a year. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B annual subsistence, mobile plant, eighth and later permit, medium risk"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Part B permits (mobile plant, eighth and later permit) rated medium risk"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B annual subsistence, mobile plant, eighth and later permit, medium risk in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B annual subsistence, mobile plant, eighth and later permit, medium risk."
+    values:
+      2026-04-01:
+        value: 316
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B annual subsistence, mobile plant, eighth and later permit, medium risk"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_subsistence_mobile_8_plus_high:
+  description: "Part B annual subsistence, mobile plant, eighth and later permit, high risk: £473 a year. Defra's 2026/27 scale from 1 April 2026, read from council pages (the scheme itself was not found online); 2027-28 is not published, so carried forward, not a forecast."
+  metadata:
+    label: "Part B annual subsistence, mobile plant, eighth and later permit, high risk"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Part B permits (mobile plant, eighth and later permit) rated high risk"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B annual subsistence, mobile plant, eighth and later permit, high risk in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+  amount:
+    description: "Part B annual subsistence, mobile plant, eighth and later permit, high risk."
+    values:
+      2026-04-01:
+        value: 473
+        metadata:
+          reference:
+            - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+              href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+            - title: "Chelmsford City Council, environmental permit fees"
+              href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+    metadata:
+      unit: currency-GBP
+      label: "Part B annual subsistence, mobile plant, eighth and later permit, high risk"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+part_b_fees_other:
+  description: "Part B permit charges not computed by a row, supplied by the firm (firm_part_b_permit_fees_other_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Part B permit charges not computed by a row"
+    fee:
+      shape: variable
+      variable: firm_part_b_permit_fees_other_paid
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Part B permit charges not computed by a row in force"
+      reference:
+        - title: "Herefordshire Council, environmental permits (2026/27 fees)"
+          href: https://www.herefordshire.gov.uk/directories/licences-and-permissions/environmental-permits/
+        - title: "Chelmsford City Council, environmental permit fees"
+          href: https://www.chelmsford.gov.uk/business/licensing/environmental-permits/apply-for-an-environmental-permit/environmental-permit-fees
+pavement_licence:
+  description: "Pavement licence fees (England), supplied by the firm (firm_pavement_licence_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Pavement licence fees (England)"
+    fee:
+      shape: variable
+      variable: firm_pavement_licence_fees_paid
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2024-03-31: true
+    metadata:
+      unit: bool
+      label: "Pavement licence fees (England) in force"
+      reference:
+        - title: "Business and Planning Act 2020, section 2"
+          href: https://www.legislation.gov.uk/ukpga/2020/16/section/2
+scrap_metal_licence:
+  description: "Scrap metal dealer licence fees, supplied by the firm (firm_scrap_metal_dealer_licence_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Scrap metal dealer licence fees"
+    fee:
+      shape: variable
+      variable: firm_scrap_metal_dealer_licence_fees_paid
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: [ENGLAND, WALES]
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2013-09-01: true
+    metadata:
+      unit: bool
+      label: "Scrap metal dealer licence fees in force"
+      reference:
+        - title: "Scrap Metal Dealers Act 2013, Schedule 1"
+          href: https://www.legislation.gov.uk/ukpga/2013/10/schedule/1
+animal_activity_licence:
+  description: "Animal activity licence fees (England), supplied by the firm (firm_animal_activity_licence_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Animal activity licence fees (England)"
+    fee:
+      shape: variable
+      variable: firm_animal_activity_licence_fees_paid
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2018-10-01: true
+    metadata:
+      unit: bool
+      label: "Animal activity licence fees (England) in force"
+      reference:
+        - title: "The Animal Welfare (Licensing of Activities Involving Animals) (England) Regulations 2018 (SI 2018/486), regulation 13"
+          href: https://www.legislation.gov.uk/uksi/2018/486/regulation/13
+sex_establishment_licence:
+  description: "Sex establishment licence fees, supplied by the firm (firm_sex_establishment_licence_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Sex establishment licence fees"
+    fee:
+      shape: variable
+      variable: firm_sex_establishment_licence_fees_paid
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: [ENGLAND, WALES]
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Sex establishment licence fees in force"
+      reference:
+        - title: "Local Government (Miscellaneous Provisions) Act 1982, Schedule 3 paragraph 19"
+          href: https://www.legislation.gov.uk/ukpga/1982/30/schedule/3/paragraph/19
+skin_piercing_registration:
+  description: "Skin piercing and tattooing registration fees, supplied by the firm (firm_skin_piercing_registration_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Skin piercing and tattooing registration fees"
+    fee:
+      shape: variable
+      variable: firm_skin_piercing_registration_fees_paid
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Skin piercing and tattooing registration fees in force"
+      reference:
+        - title: "Local Government (Miscellaneous Provisions) Act 1982, Part VIII"
+          href: https://www.legislation.gov.uk/ukpga/1982/30/part/VIII
+street_trading_licence:
+  description: "Street trading licence fees (England and Wales), supplied by the firm (firm_street_trading_licence_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Street trading licence fees (England and Wales)"
+    fee:
+      shape: variable
+      variable: firm_street_trading_licence_fees_paid
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: [ENGLAND, WALES]
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Street trading licence fees (England and Wales) in force"
+      reference:
+        - title: "Local Government (Miscellaneous Provisions) Act 1982, Schedule 4 paragraph 9"
+          href: https://www.legislation.gov.uk/ukpga/1982/30/schedule/4/paragraph/9
+food_hygiene_rerating:
+  description: "Food hygiene re-rating visit fees, supplied by the firm (firm_food_hygiene_rerating_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Food hygiene re-rating visit fees"
+    fee:
+      shape: variable
+      variable: firm_food_hygiene_rerating_fees_paid
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: [ENGLAND, WALES, NORTHERN_IRELAND]
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Food hygiene re-rating visit fees in force"
+      reference:
+        - title: "The Food Hygiene Rating (Fee and Fixed Penalty Amount) Order (Northern Ireland) 2016 (SR 2016/425)"
+          href: https://www.legislation.gov.uk/nisr/2016/425/made
+        - title: "Food Hygiene Rating (Wales) Act 2013, section 13"
+          href: https://www.legislation.gov.uk/anaw/2013/2/section/13
+mobile_home_site_licence:
+  description: "Mobile home site licence and annual fees (England), supplied by the firm (firm_mobile_home_site_licence_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Mobile home site licence and annual fees (England)"
+    fee:
+      shape: variable
+      variable: firm_mobile_home_site_licence_fees_paid
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: ENGLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Mobile home site licence and annual fees (England) in force"
+      reference:
+        - title: "Caravan Sites and Control of Development Act 1960, section 5A"
+          href: https://www.legislation.gov.uk/ukpga/1960/62/section/5A
+venue_approval:
+  description: "Marriage and civil partnership venue approval fees, supplied by the firm (firm_marriage_venue_approval_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Marriage and civil partnership venue approval fees"
+    fee:
+      shape: variable
+      variable: firm_marriage_venue_approval_fees_paid
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: [ENGLAND, WALES]
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Marriage and civil partnership venue approval fees in force"
+      reference:
+        - title: "The Marriages and Civil Partnerships (Approved Premises) Regulations 2005 (SI 2005/3168), regulation 12"
+          href: https://www.legislation.gov.uk/uksi/2005/3168/regulation/12
+sports_ground_certificate:
+  description: "Sports ground safety certificate fees, supplied by the firm (firm_sports_ground_certificate_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Sports ground safety certificate fees"
+    fee:
+      shape: variable
+      variable: firm_sports_ground_certificate_fees_paid
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: [ENGLAND, WALES]
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Sports ground safety certificate fees in force"
+      reference:
+        - title: "The Safety of Sports Grounds Regulations 1987 (SI 1987/1941)"
+          href: https://www.legislation.gov.uk/uksi/1987/1941/made
+zoo_licence:
+  description: "Zoo licence fees, supplied by the firm (firm_zoo_licence_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Zoo licence fees"
+    fee:
+      shape: variable
+      variable: firm_zoo_licence_fees_paid
+      total: firm_statutory_fees
+      payee: "Councils"
+      nations: [ENGLAND, WALES]
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Zoo licence fees in force"
+      reference:
+        - title: "Zoo Licensing Act 1981, section 15"
+          href: https://www.legislation.gov.uk/ukpga/1981/37/section/15/2024-01-01

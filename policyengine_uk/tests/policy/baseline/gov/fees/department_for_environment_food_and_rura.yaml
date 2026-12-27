@@ -1,0 +1,29 @@
+# Worked cases for the Department for Environment, Food and Rural Affairs rows of the fee table.
+
+- name: Case 1, RoHS exemption application fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_environment_food_and_rura__rohs_exemption_application: [3]
+  output:
+    # 3 x 39,721 = 119,163.
+    firm_fee__department_for_environment_food_and_rura__rohs_exemption_application: [119_163]
+
+- name: Case 2, RoHS exemption application fee, nothing before 6 Apr 2023.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__department_for_environment_food_and_rura__rohs_exemption_application: [3]
+  output:
+    firm_fee__department_for_environment_food_and_rura__rohs_exemption_application: [0]
+
+- name: Case 3, RoHS exemption application fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_environment_food_and_rura__rohs_exemption_application: [3]
+  output:
+    firm_fee__department_for_environment_food_and_rura__rohs_exemption_application: [0]

@@ -1,0 +1,270 @@
+# Worked cases for the Rent Smart Wales rows of the fee table.
+
+- name: Case 1, Rent Smart Wales landlord registration, new, online, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__rent_smart_wales__registration_online: [3]
+  output:
+    # 3 x 60 = 180.
+    firm_fee__rent_smart_wales__registration_online: [180]
+
+- name: Case 2, Rent Smart Wales landlord registration, new, online, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__rent_smart_wales__registration_online: [3]
+  output:
+    firm_fee__rent_smart_wales__registration_online: [0]
+
+- name: Case 3, Rent Smart Wales landlord registration, new, online, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__rent_smart_wales__registration_online: [3]
+  output:
+    firm_fee__rent_smart_wales__registration_online: [0]
+
+- name: Case 4, Rent Smart Wales landlord registration, new, paper, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__rent_smart_wales__registration_paper: [3]
+  output:
+    # 3 x 102 = 306.
+    firm_fee__rent_smart_wales__registration_paper: [306]
+
+- name: Case 5, Rent Smart Wales landlord registration, new, paper, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__rent_smart_wales__registration_paper: [3]
+  output:
+    firm_fee__rent_smart_wales__registration_paper: [0]
+
+- name: Case 6, Rent Smart Wales landlord registration, new, paper, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__rent_smart_wales__registration_paper: [3]
+  output:
+    firm_fee__rent_smart_wales__registration_paper: [0]
+
+- name: Case 7, Rent Smart Wales registration renewal, online, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__rent_smart_wales__registration_renewal_online: [3]
+  output:
+    # 3 x 48 = 144.
+    firm_fee__rent_smart_wales__registration_renewal_online: [144]
+
+- name: Case 8, Rent Smart Wales registration renewal, online, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__rent_smart_wales__registration_renewal_online: [3]
+  output:
+    firm_fee__rent_smart_wales__registration_renewal_online: [0]
+
+- name: Case 9, Rent Smart Wales registration renewal, online, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__rent_smart_wales__registration_renewal_online: [3]
+  output:
+    firm_fee__rent_smart_wales__registration_renewal_online: [0]
+
+- name: Case 10, Rent Smart Wales registration renewal, paper, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__rent_smart_wales__registration_renewal_paper: [3]
+  output:
+    # 3 x 87 = 261.
+    firm_fee__rent_smart_wales__registration_renewal_paper: [261]
+
+- name: Case 11, Rent Smart Wales registration renewal, paper, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__rent_smart_wales__registration_renewal_paper: [3]
+  output:
+    firm_fee__rent_smart_wales__registration_renewal_paper: [0]
+
+- name: Case 12, Rent Smart Wales registration renewal, paper, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__rent_smart_wales__registration_renewal_paper: [3]
+  output:
+    firm_fee__rent_smart_wales__registration_renewal_paper: [0]
+
+- name: Case 13, Rent Smart Wales landlord licence, online, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__rent_smart_wales__licence_online: [3]
+  output:
+    # 3 x 254 = 762.
+    firm_fee__rent_smart_wales__licence_online: [762]
+
+- name: Case 14, Rent Smart Wales landlord licence, online, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__rent_smart_wales__licence_online: [3]
+  output:
+    firm_fee__rent_smart_wales__licence_online: [0]
+
+- name: Case 15, Rent Smart Wales landlord licence, online, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__rent_smart_wales__licence_online: [3]
+  output:
+    firm_fee__rent_smart_wales__licence_online: [0]
+
+- name: Case 16, Rent Smart Wales landlord licence, paper, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__rent_smart_wales__licence_paper: [3]
+  output:
+    # 3 x 327 = 981.
+    firm_fee__rent_smart_wales__licence_paper: [981]
+
+- name: Case 17, Rent Smart Wales landlord licence, paper, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__rent_smart_wales__licence_paper: [3]
+  output:
+    firm_fee__rent_smart_wales__licence_paper: [0]
+
+- name: Case 18, Rent Smart Wales landlord licence, paper, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__rent_smart_wales__licence_paper: [3]
+  output:
+    firm_fee__rent_smart_wales__licence_paper: [0]
+
+- name: Case 19, Rent Smart Wales early-renewal licence, online, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__rent_smart_wales__licence_early_renewal_online: [3]
+  output:
+    # 3 x 230 = 690.
+    firm_fee__rent_smart_wales__licence_early_renewal_online: [690]
+
+- name: Case 20, Rent Smart Wales early-renewal licence, online, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__rent_smart_wales__licence_early_renewal_online: [3]
+  output:
+    firm_fee__rent_smart_wales__licence_early_renewal_online: [0]
+
+- name: Case 21, Rent Smart Wales early-renewal licence, online, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__rent_smart_wales__licence_early_renewal_online: [3]
+  output:
+    firm_fee__rent_smart_wales__licence_early_renewal_online: [0]
+
+- name: Case 22, Rent Smart Wales early-renewal licence, paper, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__rent_smart_wales__licence_early_renewal_paper: [3]
+  output:
+    # 3 x 302 = 906.
+    firm_fee__rent_smart_wales__licence_early_renewal_paper: [906]
+
+- name: Case 23, Rent Smart Wales early-renewal licence, paper, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__rent_smart_wales__licence_early_renewal_paper: [3]
+  output:
+    firm_fee__rent_smart_wales__licence_early_renewal_paper: [0]
+
+- name: Case 24, Rent Smart Wales early-renewal licence, paper, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__rent_smart_wales__licence_early_renewal_paper: [3]
+  output:
+    firm_fee__rent_smart_wales__licence_early_renewal_paper: [0]
+
+- name: Case 25, Rent Smart Wales split licence payment surcharge, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__rent_smart_wales__licence_split_payment: [3]
+  output:
+    # 3 x 48 = 144.
+    firm_fee__rent_smart_wales__licence_split_payment: [144]
+
+- name: Case 26, Rent Smart Wales split licence payment surcharge, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__rent_smart_wales__licence_split_payment: [3]
+  output:
+    firm_fee__rent_smart_wales__licence_split_payment: [0]
+
+- name: Case 27, Rent Smart Wales split licence payment surcharge, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__rent_smart_wales__licence_split_payment: [3]
+  output:
+    firm_fee__rent_smart_wales__licence_split_payment: [0]
+
+- name: Case 28, the variable row puts firm_rent_smart_wales_agent_licence_fees_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_rent_smart_wales_agent_licence_fees_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 29, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_rent_smart_wales_agent_licence_fees_paid: [1000]
+  output:
+    firm_fee_body__rent_smart_wales: [1000]

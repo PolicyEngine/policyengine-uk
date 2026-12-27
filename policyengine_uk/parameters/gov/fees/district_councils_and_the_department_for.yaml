@@ -1,0 +1,767 @@
+description: "Planning application fees in Northern Ireland."
+metadata:
+  label: "District councils and the Department for Infrastructure"
+# From 1 April 2025 (SR 2025/49), carried forward, not a forecast. Category labels follow SR 2025/49
+# (check_*.csv disagreed with the ledger's 'no buildings' label for the plant and machinery scale).
+single_dwelling:
+  description: "NI planning fee, full application for one dwelling: £1,035. Per-unit rows: the maximum is kept by limiting the units entered. From 1 April 2025 (SR 2025/49); no later rule found and 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NI planning fee, full application for one dwelling"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District councils and the Department for Infrastructure"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Full applications for a single dwelling"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "NI planning fee, full application for one dwelling in force"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+  amount:
+    description: "NI planning fee, full application for one dwelling."
+    values:
+      2025-04-01:
+        value: 1035
+        metadata:
+          reference:
+            - title: "SR 2025/49"
+              href: https://www.legislation.gov.uk/nisr/2025/49/made
+    metadata:
+      unit: currency-GBP
+      label: "NI planning fee, full application for one dwelling"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+single_dwelling_outline:
+  description: "NI planning fee, outline application for one dwelling: £515. Per-unit rows: the maximum is kept by limiting the units entered. From 1 April 2025 (SR 2025/49); no later rule found and 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NI planning fee, outline application for one dwelling"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District councils and the Department for Infrastructure"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Outline applications for a single dwelling"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "NI planning fee, outline application for one dwelling in force"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+  amount:
+    description: "NI planning fee, outline application for one dwelling."
+    values:
+      2025-04-01:
+        value: 515
+        metadata:
+          reference:
+            - title: "SR 2025/49"
+              href: https://www.legislation.gov.uk/nisr/2025/49/made
+    metadata:
+      unit: currency-GBP
+      label: "NI planning fee, outline application for one dwelling"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+dwellings_2_to_50_base:
+  description: "NI planning fee, 2 to 50 dwellings, first two: £1,215. Per-unit rows: the maximum is kept by limiting the units entered. From 1 April 2025 (SR 2025/49); no later rule found and 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NI planning fee, 2 to 50 dwellings, first two"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District councils and the Department for Infrastructure"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Full applications for 2 to 50 dwellings"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "NI planning fee, 2 to 50 dwellings, first two in force"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+  amount:
+    description: "NI planning fee, 2 to 50 dwellings, first two."
+    values:
+      2025-04-01:
+        value: 1215
+        metadata:
+          reference:
+            - title: "SR 2025/49"
+              href: https://www.legislation.gov.uk/nisr/2025/49/made
+    metadata:
+      unit: currency-GBP
+      label: "NI planning fee, 2 to 50 dwellings, first two"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+dwellings_2_to_50_each:
+  description: "NI planning fee, 2 to 50 dwellings, each dwelling after two: £434. Per-unit rows: the maximum is kept by limiting the units entered. From 1 April 2025 (SR 2025/49); no later rule found and 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NI planning fee, 2 to 50 dwellings, each dwelling after two"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District councils and the Department for Infrastructure"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Dwellings after the first two in applications for 2 to 50 dwellings"
+          unit: dwelling
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "NI planning fee, 2 to 50 dwellings, each dwelling after two in force"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+  amount:
+    description: "NI planning fee, 2 to 50 dwellings, each dwelling after two."
+    values:
+      2025-04-01:
+        value: 434
+        metadata:
+          reference:
+            - title: "SR 2025/49"
+              href: https://www.legislation.gov.uk/nisr/2025/49/made
+    metadata:
+      unit: currency-GBP
+      label: "NI planning fee, 2 to 50 dwellings, each dwelling after two"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+dwellings_over_50_base:
+  description: "NI planning fee, more than 50 dwellings, base: £22,047. Per-unit rows: the maximum is kept by limiting the units entered. From 1 April 2025 (SR 2025/49); no later rule found and 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NI planning fee, more than 50 dwellings, base"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District councils and the Department for Infrastructure"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Full applications for more than 50 dwellings"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "NI planning fee, more than 50 dwellings, base in force"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+  amount:
+    description: "NI planning fee, more than 50 dwellings, base."
+    values:
+      2025-04-01:
+        value: 22_047
+        metadata:
+          reference:
+            - title: "SR 2025/49"
+              href: https://www.legislation.gov.uk/nisr/2025/49/made
+    metadata:
+      unit: currency-GBP
+      label: "NI planning fee, more than 50 dwellings, base"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+dwellings_over_50_each:
+  description: "NI planning fee, more than 50 dwellings, each dwelling above 50: £129. Per-unit rows: the maximum is kept by limiting the units entered. From 1 April 2025 (SR 2025/49); no later rule found and 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NI planning fee, more than 50 dwellings, each dwelling above 50"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District councils and the Department for Infrastructure"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Dwellings above 50 in such applications (fee at most £323,133 an application)"
+          unit: dwelling
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "NI planning fee, more than 50 dwellings, each dwelling above 50 in force"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+  amount:
+    description: "NI planning fee, more than 50 dwellings, each dwelling above 50."
+    values:
+      2025-04-01:
+        value: 129
+        metadata:
+          reference:
+            - title: "SR 2025/49"
+              href: https://www.legislation.gov.uk/nisr/2025/49/made
+    metadata:
+      unit: currency-GBP
+      label: "NI planning fee, more than 50 dwellings, each dwelling above 50"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+buildings_up_to_40sqm:
+  description: "NI planning fee, building with no floorspace or up to 40 sq m (category 5): £220. Per-unit rows: the maximum is kept by limiting the units entered. From 1 April 2025 (SR 2025/49); no later rule found and 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NI planning fee, building with no floorspace or up to 40 sq m (category 5)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District councils and the Department for Infrastructure"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Applications for buildings with no floorspace or up to 40 sq m"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "NI planning fee, building with no floorspace or up to 40 sq m (category 5) in force"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+  amount:
+    description: "NI planning fee, building with no floorspace or up to 40 sq m (category 5)."
+    values:
+      2025-04-01:
+        value: 220
+        metadata:
+          reference:
+            - title: "SR 2025/49"
+              href: https://www.legislation.gov.uk/nisr/2025/49/made
+    metadata:
+      unit: currency-GBP
+      label: "NI planning fee, building with no floorspace or up to 40 sq m (category 5)"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+buildings_41_to_75sqm:
+  description: "NI planning fee, building of 41 to 75 sq m: £434. Per-unit rows: the maximum is kept by limiting the units entered. From 1 April 2025 (SR 2025/49); no later rule found and 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NI planning fee, building of 41 to 75 sq m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District councils and the Department for Infrastructure"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Applications for buildings of 41 to 75 sq m"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "NI planning fee, building of 41 to 75 sq m in force"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+  amount:
+    description: "NI planning fee, building of 41 to 75 sq m."
+    values:
+      2025-04-01:
+        value: 434
+        metadata:
+          reference:
+            - title: "SR 2025/49"
+              href: https://www.legislation.gov.uk/nisr/2025/49/made
+    metadata:
+      unit: currency-GBP
+      label: "NI planning fee, building of 41 to 75 sq m"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+buildings_76_to_3750sqm:
+  description: "NI planning fee, building of 76 to 3,750 sq m, per 75 sq m: £434. Per-unit rows: the maximum is kept by limiting the units entered. From 1 April 2025 (SR 2025/49); no later rule found and 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NI planning fee, building of 76 to 3,750 sq m, per 75 sq m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District councils and the Department for Infrastructure"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Units of 75 sq m (or part) of gross floorspace in applications for 76 to 3,750 sq m"
+          unit: 75 sq m
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "NI planning fee, building of 76 to 3,750 sq m, per 75 sq m in force"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+  amount:
+    description: "NI planning fee, building of 76 to 3,750 sq m, per 75 sq m."
+    values:
+      2025-04-01:
+        value: 434
+        metadata:
+          reference:
+            - title: "SR 2025/49"
+              href: https://www.legislation.gov.uk/nisr/2025/49/made
+    metadata:
+      unit: currency-GBP
+      label: "NI planning fee, building of 76 to 3,750 sq m, per 75 sq m"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+buildings_over_3750sqm_base:
+  description: "NI planning fee, building over 3,750 sq m, base: £21,700. Per-unit rows: the maximum is kept by limiting the units entered. From 1 April 2025 (SR 2025/49); no later rule found and 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NI planning fee, building over 3,750 sq m, base"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District councils and the Department for Infrastructure"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Applications for buildings over 3,750 sq m"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "NI planning fee, building over 3,750 sq m, base in force"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+  amount:
+    description: "NI planning fee, building over 3,750 sq m, base."
+    values:
+      2025-04-01:
+        value: 21_700
+        metadata:
+          reference:
+            - title: "SR 2025/49"
+              href: https://www.legislation.gov.uk/nisr/2025/49/made
+    metadata:
+      unit: currency-GBP
+      label: "NI planning fee, building over 3,750 sq m, base"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+buildings_over_3750sqm_each:
+  description: "NI planning fee, building over 3,750 sq m, per 75 sq m above: £129. Per-unit rows: the maximum is kept by limiting the units entered. From 1 April 2025 (SR 2025/49); no later rule found and 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NI planning fee, building over 3,750 sq m, per 75 sq m above"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District councils and the Department for Infrastructure"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Units of 75 sq m above 3,750 sq m (fee at most £322,915 an application)"
+          unit: 75 sq m
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "NI planning fee, building over 3,750 sq m, per 75 sq m above in force"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+  amount:
+    description: "NI planning fee, building over 3,750 sq m, per 75 sq m above."
+    values:
+      2025-04-01:
+        value: 129
+        metadata:
+          reference:
+            - title: "SR 2025/49"
+              href: https://www.legislation.gov.uk/nisr/2025/49/made
+    metadata:
+      unit: currency-GBP
+      label: "NI planning fee, building over 3,750 sq m, per 75 sq m above"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+plant_machinery_up_to_5ha:
+  description: "NI planning fee, plant and machinery (category 6), per 0.1 ha up to 5 ha: £434. Per-unit rows: the maximum is kept by limiting the units entered. From 1 April 2025 (SR 2025/49); no later rule found and 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NI planning fee, plant and machinery (category 6), per 0.1 ha up to 5 ha"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District councils and the Department for Infrastructure"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Units of 0.1 ha of site area, up to 5 ha, in plant and machinery applications"
+          unit: 0.1 ha
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "NI planning fee, plant and machinery (category 6), per 0.1 ha up to 5 ha in force"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+  amount:
+    description: "NI planning fee, plant and machinery (category 6), per 0.1 ha up to 5 ha."
+    values:
+      2025-04-01:
+        value: 434
+        metadata:
+          reference:
+            - title: "SR 2025/49"
+              href: https://www.legislation.gov.uk/nisr/2025/49/made
+    metadata:
+      unit: currency-GBP
+      label: "NI planning fee, plant and machinery (category 6), per 0.1 ha up to 5 ha"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+plant_machinery_over_5ha_base:
+  description: "NI planning fee, plant and machinery over 5 ha, base: £21,700. Per-unit rows: the maximum is kept by limiting the units entered. From 1 April 2025 (SR 2025/49); no later rule found and 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NI planning fee, plant and machinery over 5 ha, base"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District councils and the Department for Infrastructure"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Plant and machinery applications over 5 ha"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "NI planning fee, plant and machinery over 5 ha, base in force"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+  amount:
+    description: "NI planning fee, plant and machinery over 5 ha, base."
+    values:
+      2025-04-01:
+        value: 21_700
+        metadata:
+          reference:
+            - title: "SR 2025/49"
+              href: https://www.legislation.gov.uk/nisr/2025/49/made
+    metadata:
+      unit: currency-GBP
+      label: "NI planning fee, plant and machinery over 5 ha, base"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+plant_machinery_over_5ha_each:
+  description: "NI planning fee, plant and machinery, per 0.1 ha above 5 ha: £129. Per-unit rows: the maximum is kept by limiting the units entered. From 1 April 2025 (SR 2025/49); no later rule found and 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NI planning fee, plant and machinery, per 0.1 ha above 5 ha"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District councils and the Department for Infrastructure"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Units of 0.1 ha above 5 ha (fee at most £322,915 an application)"
+          unit: 0.1 ha
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "NI planning fee, plant and machinery, per 0.1 ha above 5 ha in force"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+  amount:
+    description: "NI planning fee, plant and machinery, per 0.1 ha above 5 ha."
+    values:
+      2025-04-01:
+        value: 129
+        metadata:
+          reference:
+            - title: "SR 2025/49"
+              href: https://www.legislation.gov.uk/nisr/2025/49/made
+    metadata:
+      unit: currency-GBP
+      label: "NI planning fee, plant and machinery, per 0.1 ha above 5 ha"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+outline_site_area:
+  description: "NI planning fee, outline application by site area (category 1), per 0.1 ha: £307. Per-unit rows: the maximum is kept by limiting the units entered. From 1 April 2025 (SR 2025/49); no later rule found and 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NI planning fee, outline application by site area (category 1), per 0.1 ha"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District councils and the Department for Infrastructure"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Units of 0.1 ha in outline applications by site area (fee at most £12,280)"
+          unit: 0.1 ha
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "NI planning fee, outline application by site area (category 1), per 0.1 ha in force"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+  amount:
+    description: "NI planning fee, outline application by site area (category 1), per 0.1 ha."
+    values:
+      2025-04-01:
+        value: 307
+        metadata:
+          reference:
+            - title: "SR 2025/49"
+              href: https://www.legislation.gov.uk/nisr/2025/49/made
+    metadata:
+      unit: currency-GBP
+      label: "NI planning fee, outline application by site area (category 1), per 0.1 ha"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+other_operations:
+  description: "NI planning fee, other operations (category 9), per 0.1 ha: £444. Per-unit rows: the maximum is kept by limiting the units entered. From 1 April 2025 (SR 2025/49); no later rule found and 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NI planning fee, other operations (category 9), per 0.1 ha"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District councils and the Department for Infrastructure"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Units of 0.1 ha in applications for other operations (fee at most £49,728)"
+          unit: 0.1 ha
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "NI planning fee, other operations (category 9), per 0.1 ha in force"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+  amount:
+    description: "NI planning fee, other operations (category 9), per 0.1 ha."
+    values:
+      2025-04-01:
+        value: 444
+        metadata:
+          reference:
+            - title: "SR 2025/49"
+              href: https://www.legislation.gov.uk/nisr/2025/49/made
+    metadata:
+      unit: currency-GBP
+      label: "NI planning fee, other operations (category 9), per 0.1 ha"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+change_of_use:
+  description: "NI planning fee, change of use, per 75 sq m: £307. Per-unit rows: the maximum is kept by limiting the units entered. From 1 April 2025 (SR 2025/49); no later rule found and 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NI planning fee, change of use, per 75 sq m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District councils and the Department for Infrastructure"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Units of 75 sq m in change of use applications (fee at most £15,350)"
+          unit: 75 sq m
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "NI planning fee, change of use, per 75 sq m in force"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+  amount:
+    description: "NI planning fee, change of use, per 75 sq m."
+    values:
+      2025-04-01:
+        value: 307
+        metadata:
+          reference:
+            - title: "SR 2025/49"
+              href: https://www.legislation.gov.uk/nisr/2025/49/made
+    metadata:
+      unit: currency-GBP
+      label: "NI planning fee, change of use, per 75 sq m"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+eia_development:
+  description: "NI planning fee, EIA development: £12,924. Per-unit rows: the maximum is kept by limiting the units entered. From 1 April 2025 (SR 2025/49); no later rule found and 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NI planning fee, EIA development"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District councils and the Department for Infrastructure"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Applications for EIA development"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "NI planning fee, EIA development in force"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+  amount:
+    description: "NI planning fee, EIA development."
+    values:
+      2025-04-01:
+        value: 12_924
+        metadata:
+          reference:
+            - title: "SR 2025/49"
+              href: https://www.legislation.gov.uk/nisr/2025/49/made
+    metadata:
+      unit: currency-GBP
+      label: "NI planning fee, EIA development"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+other_application:
+  description: "NI planning fee, other application: £1,010. Per-unit rows: the maximum is kept by limiting the units entered. From 1 April 2025 (SR 2025/49); no later rule found and 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NI planning fee, other application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District councils and the Department for Infrastructure"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Other applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "NI planning fee, other application in force"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+  amount:
+    description: "NI planning fee, other application."
+    values:
+      2025-04-01:
+        value: 1010
+        metadata:
+          reference:
+            - title: "SR 2025/49"
+              href: https://www.legislation.gov.uk/nisr/2025/49/made
+    metadata:
+      unit: currency-GBP
+      label: "NI planning fee, other application"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made
+planning_fees_other:
+  description: "NI planning application fees not computed by a row, supplied by the firm (firm_ni_planning_application_fees_other_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "NI planning application fees not computed by a row"
+    fee:
+      shape: variable
+      variable: firm_ni_planning_application_fees_other_paid
+      total: firm_statutory_fees
+      payee: "District councils and the Department for Infrastructure"
+      nations: NORTHERN_IRELAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "NI planning application fees not computed by a row in force"
+      reference:
+        - title: "SR 2025/49"
+          href: https://www.legislation.gov.uk/nisr/2025/49/made

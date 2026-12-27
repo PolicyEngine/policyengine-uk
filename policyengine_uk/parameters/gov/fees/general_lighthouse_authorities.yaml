@@ -1,0 +1,175 @@
+description: "Light dues shipowners pay to the General Lighthouse Fund."
+metadata:
+  label: "General Lighthouse Authorities (General Lighthouse Fund)"
+# Per-voyage rate from SI 2026/234 (46p from 1 April 2026, 47p from 1 April
+# 2027); periodic dues for tugs, fishing and pleasure vessels from SI 2025/278.
+voyage_tonnage:
+  description: "Light dues on a ship's voyage ending at a UK port: 46p per registered ton from 1 April 2026 and 47p from 1 April 2027, for at most nine chargeable voyages a ship a year. The minimum (£60) and maximum (£23,000, then £23,500) per voyage are not modelled. Later years carry 47p forward (carried forward, not a forecast)."
+  metadata:
+    label: "Light dues per registered ton per voyage"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "General Lighthouse Authorities (General Lighthouse Fund)"
+      nations: UK
+      units:
+        input:
+          label: "Registered (net) tons times chargeable voyages ending at UK ports (at most 9 voyages a ship a year)"
+          unit: ton-voyage
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Light dues per registered ton per voyage in force"
+      reference:
+        - title: "The Merchant Shipping (Light Dues) (Amendment) Regulations 2026 (SI 2026/234)"
+          href: https://www.legislation.gov.uk/uksi/2026/234/made
+        - title: "The Merchant Shipping (Light Dues) Regulations 2025 (SI 2025/278)"
+          href: https://www.legislation.gov.uk/uksi/2025/278
+        - title: "GOV.UK, updating light dues payment rates"
+          href: https://www.gov.uk/government/speeches/updating-light-dues-payment-rates
+  amount:
+    description: "Light dues per registered ton per voyage."
+    values:
+      2026-04-01:
+        value: 0.46
+        metadata:
+          reference:
+            - title: "The Merchant Shipping (Light Dues) (Amendment) Regulations 2026 (SI 2026/234)"
+              href: https://www.legislation.gov.uk/uksi/2026/234/made
+      2027-04-01:
+        value: 0.47
+        metadata:
+          reference:
+            - title: "The Merchant Shipping (Light Dues) (Amendment) Regulations 2026 (SI 2026/234)"
+              href: https://www.legislation.gov.uk/uksi/2026/234/made
+    metadata:
+      unit: currency-GBP
+      label: "Light dues per registered ton per voyage"
+      reference:
+        - title: "The Merchant Shipping (Light Dues) (Amendment) Regulations 2026 (SI 2026/234)"
+          href: https://www.legislation.gov.uk/uksi/2026/234/made
+        - title: "The Merchant Shipping (Light Dues) Regulations 2025 (SI 2025/278)"
+          href: https://www.legislation.gov.uk/uksi/2025/278
+        - title: "GOV.UK, updating light dues payment rates"
+          href: https://www.gov.uk/government/speeches/updating-light-dues-payment-rates
+tug_or_fishing_vessel:
+  description: "Light dues, tug or fishing vessel, yearly: £190. From the Merchant Shipping (Light Dues) Regulations 2025, dated here from 1 April 2026, the first value year read; no change is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Light dues, tug or fishing vessel, yearly"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "General Lighthouse Authorities (General Lighthouse Fund)"
+      nations: UK
+      units:
+        input:
+          label: "Tugs and fishing vessels paying light dues yearly"
+          unit: vessel
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Light dues, tug or fishing vessel, yearly in force"
+      reference:
+        - title: "The Merchant Shipping (Light Dues) Regulations 2025 (SI 2025/278)"
+          href: https://www.legislation.gov.uk/uksi/2025/278
+  amount:
+    description: "Light dues, tug or fishing vessel, yearly."
+    values:
+      2026-04-01:
+        value: 190
+        metadata:
+          reference:
+            - title: "The Merchant Shipping (Light Dues) Regulations 2025 (SI 2025/278)"
+              href: https://www.legislation.gov.uk/uksi/2025/278
+    metadata:
+      unit: currency-GBP
+      label: "Light dues, tug or fishing vessel, yearly"
+      reference:
+        - title: "The Merchant Shipping (Light Dues) Regulations 2025 (SI 2025/278)"
+          href: https://www.legislation.gov.uk/uksi/2025/278
+tug_or_fishing_per_metre:
+  description: "Light dues, tug or fishing vessel, per metre over 10 m, yearly: £20. From the Merchant Shipping (Light Dues) Regulations 2025, dated here from 1 April 2026, the first value year read; no change is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Light dues, tug or fishing vessel, per metre over 10 m, yearly"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "General Lighthouse Authorities (General Lighthouse Fund)"
+      nations: UK
+      units:
+        input:
+          label: "Metres of registered length over 10 m of those vessels"
+          unit: metre
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Light dues, tug or fishing vessel, per metre over 10 m, yearly in force"
+      reference:
+        - title: "The Merchant Shipping (Light Dues) Regulations 2025 (SI 2025/278)"
+          href: https://www.legislation.gov.uk/uksi/2025/278
+  amount:
+    description: "Light dues, tug or fishing vessel, per metre over 10 m, yearly."
+    values:
+      2026-04-01:
+        value: 20
+        metadata:
+          reference:
+            - title: "The Merchant Shipping (Light Dues) Regulations 2025 (SI 2025/278)"
+              href: https://www.legislation.gov.uk/uksi/2025/278
+    metadata:
+      unit: currency-GBP
+      label: "Light dues, tug or fishing vessel, per metre over 10 m, yearly"
+      reference:
+        - title: "The Merchant Shipping (Light Dues) Regulations 2025 (SI 2025/278)"
+          href: https://www.legislation.gov.uk/uksi/2025/278
+pleasure_vessel:
+  description: "Light dues, pleasure vessel, yearly: £77. From the Merchant Shipping (Light Dues) Regulations 2025, dated here from 1 April 2026, the first value year read; no change is published, so it carries forward (carried forward, not a forecast)."
+  metadata:
+    label: "Light dues, pleasure vessel, yearly"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "General Lighthouse Authorities (General Lighthouse Fund)"
+      nations: UK
+      units:
+        input:
+          label: "Pleasure vessels paying light dues"
+          unit: vessel
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Light dues, pleasure vessel, yearly in force"
+      reference:
+        - title: "The Merchant Shipping (Light Dues) Regulations 2025 (SI 2025/278)"
+          href: https://www.legislation.gov.uk/uksi/2025/278
+  amount:
+    description: "Light dues, pleasure vessel, yearly."
+    values:
+      2026-04-01:
+        value: 77
+        metadata:
+          reference:
+            - title: "The Merchant Shipping (Light Dues) Regulations 2025 (SI 2025/278)"
+              href: https://www.legislation.gov.uk/uksi/2025/278
+    metadata:
+      unit: currency-GBP
+      label: "Light dues, pleasure vessel, yearly"
+      reference:
+        - title: "The Merchant Shipping (Light Dues) Regulations 2025 (SI 2025/278)"
+          href: https://www.legislation.gov.uk/uksi/2025/278

@@ -1,0 +1,732 @@
+description: "Building warrant and landlord registration fees Scottish councils charge."
+metadata:
+  label: "Scottish local authorities"
+# Building warrant fees from 1 April 2026 (SSI 2026/7). Landlord registration
+# fees as shown on the register's undated fee page, treated as 2026-27. Both carry
+# forward (carried forward, not a forecast).
+warrant_up_to_5k:
+  description: "Building warrant, work up to £5,000 (and conversion or demolition only): £215. SSI 2004/508 Schedule as amended by SSI 2026/7, from 1 April 2026. Earlier fees are not coded. A warrant's fee is the base for its band plus the increment for each part of the step above the band start: enter the warrant under its band and the number of steps."
+  metadata:
+    label: "Building warrant, work up to £5,000 (and conversion or demolition only)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Building warrants for work up to £5,000, or for conversion or demolition only"
+          unit: warrant
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Building warrant, work up to £5,000 (and conversion or demolition only) in force"
+      reference:
+        - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+          href: https://www.legislation.gov.uk/ssi/2026/7/made
+  amount:
+    description: "Building warrant, work up to £5,000 (and conversion or demolition only)."
+    values:
+      2026-04-01:
+        value: 215
+        metadata:
+          reference:
+            - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+              href: https://www.legislation.gov.uk/ssi/2026/7/made
+    metadata:
+      unit: currency-GBP
+      label: "Building warrant, work up to £5,000 (and conversion or demolition only)"
+      reference:
+        - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+          href: https://www.legislation.gov.uk/ssi/2026/7/made
+warrant_5k_to_10k:
+  description: "Building warrant, £5,000 to £10,000 (base): £215. SSI 2004/508 Schedule as amended by SSI 2026/7, from 1 April 2026. Earlier fees are not coded. A warrant's fee is the base for its band plus the increment for each part of the step above the band start: enter the warrant under its band and the number of steps."
+  metadata:
+    label: "Building warrant, £5,000 to £10,000 (base)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Building warrants for work of £5,000 to £10,000"
+          unit: warrant
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Building warrant, £5,000 to £10,000 (base) in force"
+      reference:
+        - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+          href: https://www.legislation.gov.uk/ssi/2026/7/made
+  amount:
+    description: "Building warrant, £5,000 to £10,000 (base)."
+    values:
+      2026-04-01:
+        value: 215
+        metadata:
+          reference:
+            - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+              href: https://www.legislation.gov.uk/ssi/2026/7/made
+    metadata:
+      unit: currency-GBP
+      label: "Building warrant, £5,000 to £10,000 (base)"
+      reference:
+        - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+          href: https://www.legislation.gov.uk/ssi/2026/7/made
+warrant_5k_to_10k_step:
+  description: "Building warrant, £5,000 to £10,000, each £500 or part above £5,000: £22. SSI 2004/508 Schedule as amended by SSI 2026/7, from 1 April 2026. Earlier fees are not coded. A warrant's fee is the base for its band plus the increment for each part of the step above the band start: enter the warrant under its band and the number of steps."
+  metadata:
+    label: "Building warrant, £5,000 to £10,000, each £500 or part above £5,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "£500 steps (or part) above £5,000 on such warrants"
+          unit: step
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Building warrant, £5,000 to £10,000, each £500 or part above £5,000 in force"
+      reference:
+        - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+          href: https://www.legislation.gov.uk/ssi/2026/7/made
+  amount:
+    description: "Building warrant, £5,000 to £10,000, each £500 or part above £5,000."
+    values:
+      2026-04-01:
+        value: 22
+        metadata:
+          reference:
+            - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+              href: https://www.legislation.gov.uk/ssi/2026/7/made
+    metadata:
+      unit: currency-GBP
+      label: "Building warrant, £5,000 to £10,000, each £500 or part above £5,000"
+      reference:
+        - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+          href: https://www.legislation.gov.uk/ssi/2026/7/made
+warrant_10k_to_20k:
+  description: "Building warrant, £10,000 to £20,000 (base): £435. SSI 2004/508 Schedule as amended by SSI 2026/7, from 1 April 2026. Earlier fees are not coded. A warrant's fee is the base for its band plus the increment for each part of the step above the band start: enter the warrant under its band and the number of steps."
+  metadata:
+    label: "Building warrant, £10,000 to £20,000 (base)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Building warrants for work of £10,000 to £20,000"
+          unit: warrant
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Building warrant, £10,000 to £20,000 (base) in force"
+      reference:
+        - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+          href: https://www.legislation.gov.uk/ssi/2026/7/made
+  amount:
+    description: "Building warrant, £10,000 to £20,000 (base)."
+    values:
+      2026-04-01:
+        value: 435
+        metadata:
+          reference:
+            - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+              href: https://www.legislation.gov.uk/ssi/2026/7/made
+    metadata:
+      unit: currency-GBP
+      label: "Building warrant, £10,000 to £20,000 (base)"
+      reference:
+        - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+          href: https://www.legislation.gov.uk/ssi/2026/7/made
+warrant_10k_to_20k_step:
+  description: "Building warrant, £10,000 to £20,000, each £1,000 or part above £10,000: £26. SSI 2004/508 Schedule as amended by SSI 2026/7, from 1 April 2026. Earlier fees are not coded. A warrant's fee is the base for its band plus the increment for each part of the step above the band start: enter the warrant under its band and the number of steps."
+  metadata:
+    label: "Building warrant, £10,000 to £20,000, each £1,000 or part above £10,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "£1,000 steps (or part) above £10,000 on such warrants"
+          unit: step
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Building warrant, £10,000 to £20,000, each £1,000 or part above £10,000 in force"
+      reference:
+        - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+          href: https://www.legislation.gov.uk/ssi/2026/7/made
+  amount:
+    description: "Building warrant, £10,000 to £20,000, each £1,000 or part above £10,000."
+    values:
+      2026-04-01:
+        value: 26
+        metadata:
+          reference:
+            - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+              href: https://www.legislation.gov.uk/ssi/2026/7/made
+    metadata:
+      unit: currency-GBP
+      label: "Building warrant, £10,000 to £20,000, each £1,000 or part above £10,000"
+      reference:
+        - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+          href: https://www.legislation.gov.uk/ssi/2026/7/made
+warrant_20k_to_100k:
+  description: "Building warrant, £20,000 to £100,000 (base): £695. SSI 2004/508 Schedule as amended by SSI 2026/7, from 1 April 2026. Earlier fees are not coded. A warrant's fee is the base for its band plus the increment for each part of the step above the band start: enter the warrant under its band and the number of steps."
+  metadata:
+    label: "Building warrant, £20,000 to £100,000 (base)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Building warrants for work of £20,000 to £100,000"
+          unit: warrant
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Building warrant, £20,000 to £100,000 (base) in force"
+      reference:
+        - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+          href: https://www.legislation.gov.uk/ssi/2026/7/made
+  amount:
+    description: "Building warrant, £20,000 to £100,000 (base)."
+    values:
+      2026-04-01:
+        value: 695
+        metadata:
+          reference:
+            - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+              href: https://www.legislation.gov.uk/ssi/2026/7/made
+    metadata:
+      unit: currency-GBP
+      label: "Building warrant, £20,000 to £100,000 (base)"
+      reference:
+        - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+          href: https://www.legislation.gov.uk/ssi/2026/7/made
+warrant_20k_to_100k_step:
+  description: "Building warrant, £20,000 to £100,000, each £10,000 or part above £20,000: £85. SSI 2004/508 Schedule as amended by SSI 2026/7, from 1 April 2026. Earlier fees are not coded. A warrant's fee is the base for its band plus the increment for each part of the step above the band start: enter the warrant under its band and the number of steps."
+  metadata:
+    label: "Building warrant, £20,000 to £100,000, each £10,000 or part above £20,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "£10,000 steps (or part) above £20,000 on such warrants"
+          unit: step
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Building warrant, £20,000 to £100,000, each £10,000 or part above £20,000 in force"
+      reference:
+        - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+          href: https://www.legislation.gov.uk/ssi/2026/7/made
+  amount:
+    description: "Building warrant, £20,000 to £100,000, each £10,000 or part above £20,000."
+    values:
+      2026-04-01:
+        value: 85
+        metadata:
+          reference:
+            - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+              href: https://www.legislation.gov.uk/ssi/2026/7/made
+    metadata:
+      unit: currency-GBP
+      label: "Building warrant, £20,000 to £100,000, each £10,000 or part above £20,000"
+      reference:
+        - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+          href: https://www.legislation.gov.uk/ssi/2026/7/made
+warrant_100k_to_500k:
+  description: "Building warrant, £100,000 to £500,000 (base): £1,375. SSI 2004/508 Schedule as amended by SSI 2026/7, from 1 April 2026. Earlier fees are not coded. A warrant's fee is the base for its band plus the increment for each part of the step above the band start: enter the warrant under its band and the number of steps."
+  metadata:
+    label: "Building warrant, £100,000 to £500,000 (base)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Building warrants for work of £100,000 to £500,000"
+          unit: warrant
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Building warrant, £100,000 to £500,000 (base) in force"
+      reference:
+        - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+          href: https://www.legislation.gov.uk/ssi/2026/7/made
+  amount:
+    description: "Building warrant, £100,000 to £500,000 (base)."
+    values:
+      2026-04-01:
+        value: 1375
+        metadata:
+          reference:
+            - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+              href: https://www.legislation.gov.uk/ssi/2026/7/made
+    metadata:
+      unit: currency-GBP
+      label: "Building warrant, £100,000 to £500,000 (base)"
+      reference:
+        - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+          href: https://www.legislation.gov.uk/ssi/2026/7/made
+warrant_100k_to_500k_step:
+  description: "Building warrant, £100,000 to £500,000, each £20,000 or part above £100,000: £138. SSI 2004/508 Schedule as amended by SSI 2026/7, from 1 April 2026. Earlier fees are not coded. A warrant's fee is the base for its band plus the increment for each part of the step above the band start: enter the warrant under its band and the number of steps."
+  metadata:
+    label: "Building warrant, £100,000 to £500,000, each £20,000 or part above £100,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "£20,000 steps (or part) above £100,000 on such warrants"
+          unit: step
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Building warrant, £100,000 to £500,000, each £20,000 or part above £100,000 in force"
+      reference:
+        - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+          href: https://www.legislation.gov.uk/ssi/2026/7/made
+  amount:
+    description: "Building warrant, £100,000 to £500,000, each £20,000 or part above £100,000."
+    values:
+      2026-04-01:
+        value: 138
+        metadata:
+          reference:
+            - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+              href: https://www.legislation.gov.uk/ssi/2026/7/made
+    metadata:
+      unit: currency-GBP
+      label: "Building warrant, £100,000 to £500,000, each £20,000 or part above £100,000"
+      reference:
+        - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+          href: https://www.legislation.gov.uk/ssi/2026/7/made
+warrant_500k_to_1m:
+  description: "Building warrant, £500,000 to £1m (base): £4,135. SSI 2004/508 Schedule as amended by SSI 2026/7, from 1 April 2026. Earlier fees are not coded. A warrant's fee is the base for its band plus the increment for each part of the step above the band start: enter the warrant under its band and the number of steps."
+  metadata:
+    label: "Building warrant, £500,000 to £1m (base)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Building warrants for work of £500,000 to £1m"
+          unit: warrant
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Building warrant, £500,000 to £1m (base) in force"
+      reference:
+        - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+          href: https://www.legislation.gov.uk/ssi/2026/7/made
+  amount:
+    description: "Building warrant, £500,000 to £1m (base)."
+    values:
+      2026-04-01:
+        value: 4135
+        metadata:
+          reference:
+            - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+              href: https://www.legislation.gov.uk/ssi/2026/7/made
+    metadata:
+      unit: currency-GBP
+      label: "Building warrant, £500,000 to £1m (base)"
+      reference:
+        - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+          href: https://www.legislation.gov.uk/ssi/2026/7/made
+warrant_500k_to_1m_step:
+  description: "Building warrant, £500,000 to £1m, each £50,000 or part above £500,000: £239. SSI 2004/508 Schedule as amended by SSI 2026/7, from 1 April 2026. Earlier fees are not coded. A warrant's fee is the base for its band plus the increment for each part of the step above the band start: enter the warrant under its band and the number of steps."
+  metadata:
+    label: "Building warrant, £500,000 to £1m, each £50,000 or part above £500,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "£50,000 steps (or part) above £500,000 on such warrants"
+          unit: step
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Building warrant, £500,000 to £1m, each £50,000 or part above £500,000 in force"
+      reference:
+        - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+          href: https://www.legislation.gov.uk/ssi/2026/7/made
+  amount:
+    description: "Building warrant, £500,000 to £1m, each £50,000 or part above £500,000."
+    values:
+      2026-04-01:
+        value: 239
+        metadata:
+          reference:
+            - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+              href: https://www.legislation.gov.uk/ssi/2026/7/made
+    metadata:
+      unit: currency-GBP
+      label: "Building warrant, £500,000 to £1m, each £50,000 or part above £500,000"
+      reference:
+        - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+          href: https://www.legislation.gov.uk/ssi/2026/7/made
+warrant_over_1m:
+  description: "Building warrant, above £1m (base): £6,525. SSI 2004/508 Schedule as amended by SSI 2026/7, from 1 April 2026. Earlier fees are not coded. A warrant's fee is the base for its band plus the increment for each part of the step above the band start: enter the warrant under its band and the number of steps."
+  metadata:
+    label: "Building warrant, above £1m (base)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Building warrants for work above £1m"
+          unit: warrant
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Building warrant, above £1m (base) in force"
+      reference:
+        - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+          href: https://www.legislation.gov.uk/ssi/2026/7/made
+  amount:
+    description: "Building warrant, above £1m (base)."
+    values:
+      2026-04-01:
+        value: 6525
+        metadata:
+          reference:
+            - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+              href: https://www.legislation.gov.uk/ssi/2026/7/made
+    metadata:
+      unit: currency-GBP
+      label: "Building warrant, above £1m (base)"
+      reference:
+        - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+          href: https://www.legislation.gov.uk/ssi/2026/7/made
+warrant_over_1m_step:
+  description: "Building warrant, above £1m, each £100,000 or part above £1m: £339. SSI 2004/508 Schedule as amended by SSI 2026/7, from 1 April 2026. Earlier fees are not coded. A warrant's fee is the base for its band plus the increment for each part of the step above the band start: enter the warrant under its band and the number of steps."
+  metadata:
+    label: "Building warrant, above £1m, each £100,000 or part above £1m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "£100,000 steps (or part) above £1m on such warrants"
+          unit: step
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Building warrant, above £1m, each £100,000 or part above £1m in force"
+      reference:
+        - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+          href: https://www.legislation.gov.uk/ssi/2026/7/made
+  amount:
+    description: "Building warrant, above £1m, each £100,000 or part above £1m."
+    values:
+      2026-04-01:
+        value: 339
+        metadata:
+          reference:
+            - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+              href: https://www.legislation.gov.uk/ssi/2026/7/made
+    metadata:
+      unit: currency-GBP
+      label: "Building warrant, above £1m, each £100,000 or part above £1m"
+      reference:
+        - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+          href: https://www.legislation.gov.uk/ssi/2026/7/made
+warrant_amendment:
+  description: "Building warrant amendment or extension: £150. SSI 2004/508 Schedule as amended by SSI 2026/7, from 1 April 2026. Earlier fees are not coded. A warrant's fee is the base for its band plus the increment for each part of the step above the band start: enter the warrant under its band and the number of steps."
+  metadata:
+    label: "Building warrant amendment or extension"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Warrant amendments or extensions"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Building warrant amendment or extension in force"
+      reference:
+        - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+          href: https://www.legislation.gov.uk/ssi/2026/7/made
+  amount:
+    description: "Building warrant amendment or extension."
+    values:
+      2026-04-01:
+        value: 150
+        metadata:
+          reference:
+            - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+              href: https://www.legislation.gov.uk/ssi/2026/7/made
+    metadata:
+      unit: currency-GBP
+      label: "Building warrant amendment or extension"
+      reference:
+        - title: "The Building (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/7)"
+          href: https://www.legislation.gov.uk/ssi/2026/7/made
+landlord_principal_fee:
+  description: "Landlord registration principal fee, one council: £85.00. Amounts on the Landlord Registration Scotland fee page, which is undated; the build ledger treats them as the 2026-27 amounts (uprated each 1 April by CPI under SSI 2019/160 reg 3). The 2027-28 uprating is not published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Landlord registration principal fee, one council"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Landlord registration applications to one council"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Landlord registration principal fee, one council in force"
+      reference:
+        - title: "Landlord Registration Scotland, fees information"
+          href: https://landlordregistrationscotland.gov.uk/fees-information
+        - title: "The Private Landlord Registration (Fees) (Scotland) Regulations 2019 (SSI 2019/160), regulation 3"
+          href: https://www.legislation.gov.uk/ssi/2019/160/regulation/3
+  amount:
+    description: "Landlord registration principal fee, one council."
+    values:
+      2026-04-01:
+        value: 85
+        metadata:
+          reference:
+            - title: "Landlord Registration Scotland, fees information"
+              href: https://landlordregistrationscotland.gov.uk/fees-information
+            - title: "The Private Landlord Registration (Fees) (Scotland) Regulations 2019 (SSI 2019/160), regulation 3"
+              href: https://www.legislation.gov.uk/ssi/2019/160/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "Landlord registration principal fee, one council"
+      reference:
+        - title: "Landlord Registration Scotland, fees information"
+          href: https://landlordregistrationscotland.gov.uk/fees-information
+        - title: "The Private Landlord Registration (Fees) (Scotland) Regulations 2019 (SSI 2019/160), regulation 3"
+          href: https://www.legislation.gov.uk/ssi/2019/160/regulation/3
+landlord_principal_fee_multi:
+  description: "Landlord registration principal fee per council, online to two or more councils: £42.50. Amounts on the Landlord Registration Scotland fee page, which is undated; the build ledger treats them as the 2026-27 amounts (uprated each 1 April by CPI under SSI 2019/160 reg 3). The 2027-28 uprating is not published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Landlord registration principal fee per council, online to two or more councils"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Councils applied to in online applications to two or more councils"
+          unit: council
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Landlord registration principal fee per council, online to two or more councils in force"
+      reference:
+        - title: "Landlord Registration Scotland, fees information"
+          href: https://landlordregistrationscotland.gov.uk/fees-information
+        - title: "The Private Landlord Registration (Fees) (Scotland) Regulations 2019 (SSI 2019/160), regulation 3"
+          href: https://www.legislation.gov.uk/ssi/2019/160/regulation/3
+  amount:
+    description: "Landlord registration principal fee per council, online to two or more councils."
+    values:
+      2026-04-01:
+        value: 42.5
+        metadata:
+          reference:
+            - title: "Landlord Registration Scotland, fees information"
+              href: https://landlordregistrationscotland.gov.uk/fees-information
+            - title: "The Private Landlord Registration (Fees) (Scotland) Regulations 2019 (SSI 2019/160), regulation 3"
+              href: https://www.legislation.gov.uk/ssi/2019/160/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "Landlord registration principal fee per council, online to two or more councils"
+      reference:
+        - title: "Landlord Registration Scotland, fees information"
+          href: https://landlordregistrationscotland.gov.uk/fees-information
+        - title: "The Private Landlord Registration (Fees) (Scotland) Regulations 2019 (SSI 2019/160), regulation 3"
+          href: https://www.legislation.gov.uk/ssi/2019/160/regulation/3
+landlord_property_fee:
+  description: "Landlord registration fee per property let: £20.00. Amounts on the Landlord Registration Scotland fee page, which is undated; the build ledger treats them as the 2026-27 amounts (uprated each 1 April by CPI under SSI 2019/160 reg 3). The 2027-28 uprating is not published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Landlord registration fee per property let"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Properties let (not HMOs) on the firm's registrations"
+          unit: property
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Landlord registration fee per property let in force"
+      reference:
+        - title: "Landlord Registration Scotland, fees information"
+          href: https://landlordregistrationscotland.gov.uk/fees-information
+        - title: "The Private Landlord Registration (Fees) (Scotland) Regulations 2019 (SSI 2019/160), regulation 3"
+          href: https://www.legislation.gov.uk/ssi/2019/160/regulation/3
+  amount:
+    description: "Landlord registration fee per property let."
+    values:
+      2026-04-01:
+        value: 20
+        metadata:
+          reference:
+            - title: "Landlord Registration Scotland, fees information"
+              href: https://landlordregistrationscotland.gov.uk/fees-information
+            - title: "The Private Landlord Registration (Fees) (Scotland) Regulations 2019 (SSI 2019/160), regulation 3"
+              href: https://www.legislation.gov.uk/ssi/2019/160/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "Landlord registration fee per property let"
+      reference:
+        - title: "Landlord Registration Scotland, fees information"
+          href: https://landlordregistrationscotland.gov.uk/fees-information
+        - title: "The Private Landlord Registration (Fees) (Scotland) Regulations 2019 (SSI 2019/160), regulation 3"
+          href: https://www.legislation.gov.uk/ssi/2019/160/regulation/3
+landlord_late_fee:
+  description: "Landlord registration late application fee: £170.00. Amounts on the Landlord Registration Scotland fee page, which is undated; the build ledger treats them as the 2026-27 amounts (uprated each 1 April by CPI under SSI 2019/160 reg 3). The 2027-28 uprating is not published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Landlord registration late application fee"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Scottish local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Late applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Landlord registration late application fee in force"
+      reference:
+        - title: "Landlord Registration Scotland, fees information"
+          href: https://landlordregistrationscotland.gov.uk/fees-information
+        - title: "The Private Landlord Registration (Fees) (Scotland) Regulations 2019 (SSI 2019/160), regulation 3"
+          href: https://www.legislation.gov.uk/ssi/2019/160/regulation/3
+  amount:
+    description: "Landlord registration late application fee."
+    values:
+      2026-04-01:
+        value: 170
+        metadata:
+          reference:
+            - title: "Landlord Registration Scotland, fees information"
+              href: https://landlordregistrationscotland.gov.uk/fees-information
+            - title: "The Private Landlord Registration (Fees) (Scotland) Regulations 2019 (SSI 2019/160), regulation 3"
+              href: https://www.legislation.gov.uk/ssi/2019/160/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "Landlord registration late application fee"
+      reference:
+        - title: "Landlord Registration Scotland, fees information"
+          href: https://landlordregistrationscotland.gov.uk/fees-information
+        - title: "The Private Landlord Registration (Fees) (Scotland) Regulations 2019 (SSI 2019/160), regulation 3"
+          href: https://www.legislation.gov.uk/ssi/2019/160/regulation/3

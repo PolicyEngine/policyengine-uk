@@ -1,0 +1,85 @@
+# Worked cases for the Financial Ombudsman Service rows of the fee table.
+
+- name: Case 1, FOS case fee for a firm, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_ombudsman_service__case_fee: [3]
+  output:
+    # 3 x 680 = 2,040.
+    firm_fee__financial_ombudsman_service__case_fee: [2040]
+
+- name: Case 2, FOS case fee for a firm, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_ombudsman_service__case_fee: [3]
+  output:
+    firm_fee__financial_ombudsman_service__case_fee: [0]
+
+- name: Case 3, FOS case fee for a firm, reduced, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_ombudsman_service__case_fee_reduced: [3]
+  output:
+    # 3 x 500 = 1,500.
+    firm_fee__financial_ombudsman_service__case_fee_reduced: [1500]
+
+- name: Case 4, FOS case fee for a firm, reduced, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_ombudsman_service__case_fee_reduced: [3]
+  output:
+    firm_fee__financial_ombudsman_service__case_fee_reduced: [0]
+
+- name: Case 5, FOS case fee for a professional representative, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_ombudsman_service__professional_representative_case_fee: [3]
+  output:
+    # 3 x 260 = 780.
+    firm_fee__financial_ombudsman_service__professional_representative_case_fee: [780]
+
+- name: Case 6, FOS case fee for a professional representative, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_ombudsman_service__professional_representative_case_fee: [3]
+  output:
+    firm_fee__financial_ombudsman_service__professional_representative_case_fee: [0]
+
+- name: Case 7, FOS case fee for a professional representative, reduced, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_ombudsman_service__professional_representative_case_fee_reduced: [3]
+  output:
+    # 3 x 80 = 240.
+    firm_fee__financial_ombudsman_service__professional_representative_case_fee_reduced: [240]
+
+- name: Case 8, FOS case fee for a professional representative, reduced, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_ombudsman_service__professional_representative_case_fee_reduced: [3]
+  output:
+    firm_fee__financial_ombudsman_service__professional_representative_case_fee_reduced: [0]
+
+- name: Case 9, the variable row puts firm_fos_levy into firm_statutory_levies.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fos_levy: [1000]
+  output:
+    firm_statutory_levies: [1000]
+
+- name: Case 10, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fos_levy: [1000]
+  output:
+    firm_fee_body__financial_ombudsman_service: [1000]

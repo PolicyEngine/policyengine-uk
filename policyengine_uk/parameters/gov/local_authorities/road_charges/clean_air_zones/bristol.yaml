@@ -1,0 +1,50 @@
+description: Bristol Clean Air Zone daily charge for a vehicle that does not meet the zone's emission standards, set by Bristol City Council under its charging scheme order (Transport Act 2000 Part 3).
+metadata:
+  label: Bristol Clean Air Zone charges
+# Amounts as read on the council's page, 22 December 2026. No change to them
+# was found; amounts before that date were not read. Each is dated from the
+# zone's charging start (GOV.UK page history), with no charge before it.
+# Carried forward to 2027 (not a forecast). Discounts, exemptions and
+# sunset periods are not modelled.
+heavy:
+  description: Bristol Clean Air Zone daily charge for non-compliant heavy goods vehicles, buses and coaches.
+  values:
+    2000-01-01: 0
+    2022-11-28: 100
+  metadata:
+    unit: currency-GBP
+    period: day
+    label: Bristol CAZ daily charge, heavy goods vehicles, buses and coaches
+    reference:
+      - title: "Bristol City Council, Bristol's Clean Air Zone charges (read 22 December 2026; zone started 28 November 2022)"
+        href: https://bristol.gov.uk/streets-travel/bristol-caz/charges-and-checker
+      - title: GOV.UK, Driving in a clean air zone (zone list and dated page history giving each zone's charging start)
+        href: https://www.gov.uk/guidance/driving-in-a-clean-air-zone
+light:
+  description: Bristol Clean Air Zone daily charge for non-compliant private cars and light goods vehicles under 3.5 tonnes.
+  values:
+    2000-01-01: 0
+    2022-11-28: 9
+  metadata:
+    unit: currency-GBP
+    period: day
+    label: Bristol CAZ daily charge, private cars and light goods vehicles under 3.5 tonnes
+    reference:
+      - title: "Bristol City Council, Bristol's Clean Air Zone charges (read 22 December 2026; zone started 28 November 2022)"
+        href: https://bristol.gov.uk/streets-travel/bristol-caz/charges-and-checker
+      - title: GOV.UK, Driving in a clean air zone (zone list and dated page history giving each zone's charging start)
+        href: https://www.gov.uk/guidance/driving-in-a-clean-air-zone
+taxi:
+  description: Bristol Clean Air Zone daily charge for non-compliant taxis.
+  values:
+    2000-01-01: 0
+    2022-11-28: 9
+  metadata:
+    unit: currency-GBP
+    period: day
+    label: Bristol CAZ daily charge, taxis
+    reference:
+      - title: "Bristol City Council, Bristol's Clean Air Zone charges (read 22 December 2026; zone started 28 November 2022)"
+        href: https://bristol.gov.uk/streets-travel/bristol-caz/charges-and-checker
+      - title: GOV.UK, Driving in a clean air zone (zone list and dated page history giving each zone's charging start)
+        href: https://www.gov.uk/guidance/driving-in-a-clean-air-zone

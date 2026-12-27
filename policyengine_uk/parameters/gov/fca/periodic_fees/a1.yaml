@@ -1,0 +1,49 @@
+description: 'FCA periodic fee, fee block A.1 deposit acceptors: fee per £ million or part £ million of modified eligible liabilities, by tranche; nothing on the first £10 million (FEES 4 Annex 2A Part 1).'
+metadata:
+  label: 'FCA periodic fee rate, A1 (per £m of MELs)'
+  threshold_unit: /1
+  rate_unit: currency-GBP
+  reference:
+    - title: 'FCA Handbook FEES 4 Annex 2A, FCA fee rates for the period from 1 April 2026 to 31 March 2027'
+      href: https://handbook.fca.org.uk/handbook/fees4/fees4s20
+brackets:
+  - threshold:
+      values:
+        2026-04-01: 0
+      metadata:
+        unit: /1
+    rate:
+      values:
+        2026-04-01: 0
+      metadata:
+        unit: currency-GBP
+  - threshold:
+      values:
+        2026-04-01: 10
+      metadata:
+        unit: /1
+    rate:
+      values:
+        2026-04-01: 16.092
+      metadata:
+        unit: currency-GBP
+  - threshold:
+      values:
+        2026-04-01: 1580
+      metadata:
+        unit: /1
+    rate:
+      values:
+        2026-04-01: 20.115
+      metadata:
+        unit: currency-GBP
+  - threshold:
+      values:
+        2026-04-01: 13400
+      metadata:
+        unit: /1
+    rate:
+      values:
+        2026-04-01: 26.552
+      metadata:
+        unit: currency-GBP

@@ -1,0 +1,454 @@
+description: "Customs attendance and transit parking fees HMRC charges."
+metadata:
+  label: "HM Revenue and Customs"
+# Rates from 1 January 2021, carried forward, not a forecast.
+customs_attendance_flat:
+  description: "Customs attendance flat rate charge: £60.00. Rates with effect from 1 January 2021; capped at HMRC's costs and may be reduced or waived (regs 140-141). No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Customs attendance flat rate charge"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Customs attendances or services requested"
+          unit: attendance
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-01-01: true
+    metadata:
+      unit: bool
+      label: "Customs attendance flat rate charge in force"
+      reference:
+        - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+          href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+        - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+          href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+  amount:
+    description: "Customs attendance flat rate charge."
+    values:
+      2021-01-01:
+        value: 60
+        metadata:
+          reference:
+            - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+              href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+            - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+              href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+    metadata:
+      unit: currency-GBP
+      label: "Customs attendance flat rate charge"
+      reference:
+        - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+          href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+        - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+          href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+customs_attendance_senior_officer_weekday:
+  description: "Customs attendance, Senior Officer hour, Monday to Saturday: £32.00. Rates with effect from 1 January 2021; capped at HMRC's costs and may be reduced or waived (regs 140-141). No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Customs attendance, Senior Officer hour, Monday to Saturday"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Senior Officer hours, Monday to Saturday"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-01-01: true
+    metadata:
+      unit: bool
+      label: "Customs attendance, Senior Officer hour, Monday to Saturday in force"
+      reference:
+        - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+          href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+        - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+          href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+  amount:
+    description: "Customs attendance, Senior Officer hour, Monday to Saturday."
+    values:
+      2021-01-01:
+        value: 32
+        metadata:
+          reference:
+            - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+              href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+            - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+              href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+    metadata:
+      unit: currency-GBP
+      label: "Customs attendance, Senior Officer hour, Monday to Saturday"
+      reference:
+        - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+          href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+        - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+          href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+customs_attendance_senior_officer_sunday:
+  description: "Customs attendance, Senior Officer hour, Sunday or public holiday: £48.00. Rates with effect from 1 January 2021; capped at HMRC's costs and may be reduced or waived (regs 140-141). No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Customs attendance, Senior Officer hour, Sunday or public holiday"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Senior Officer hours on Sundays and public holidays"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-01-01: true
+    metadata:
+      unit: bool
+      label: "Customs attendance, Senior Officer hour, Sunday or public holiday in force"
+      reference:
+        - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+          href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+        - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+          href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+  amount:
+    description: "Customs attendance, Senior Officer hour, Sunday or public holiday."
+    values:
+      2021-01-01:
+        value: 48
+        metadata:
+          reference:
+            - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+              href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+            - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+              href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+    metadata:
+      unit: currency-GBP
+      label: "Customs attendance, Senior Officer hour, Sunday or public holiday"
+      reference:
+        - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+          href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+        - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+          href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+customs_attendance_higher_officer_weekday:
+  description: "Customs attendance, Higher Officer hour, Monday to Saturday: £25.00. Rates with effect from 1 January 2021; capped at HMRC's costs and may be reduced or waived (regs 140-141). No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Customs attendance, Higher Officer hour, Monday to Saturday"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Higher Officer hours, Monday to Saturday"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-01-01: true
+    metadata:
+      unit: bool
+      label: "Customs attendance, Higher Officer hour, Monday to Saturday in force"
+      reference:
+        - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+          href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+        - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+          href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+  amount:
+    description: "Customs attendance, Higher Officer hour, Monday to Saturday."
+    values:
+      2021-01-01:
+        value: 25
+        metadata:
+          reference:
+            - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+              href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+            - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+              href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+    metadata:
+      unit: currency-GBP
+      label: "Customs attendance, Higher Officer hour, Monday to Saturday"
+      reference:
+        - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+          href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+        - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+          href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+customs_attendance_higher_officer_sunday:
+  description: "Customs attendance, Higher Officer hour, Sunday or public holiday: £37.50. Rates with effect from 1 January 2021; capped at HMRC's costs and may be reduced or waived (regs 140-141). No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Customs attendance, Higher Officer hour, Sunday or public holiday"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Higher Officer hours on Sundays and public holidays"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-01-01: true
+    metadata:
+      unit: bool
+      label: "Customs attendance, Higher Officer hour, Sunday or public holiday in force"
+      reference:
+        - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+          href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+        - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+          href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+  amount:
+    description: "Customs attendance, Higher Officer hour, Sunday or public holiday."
+    values:
+      2021-01-01:
+        value: 37.5
+        metadata:
+          reference:
+            - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+              href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+            - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+              href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+    metadata:
+      unit: currency-GBP
+      label: "Customs attendance, Higher Officer hour, Sunday or public holiday"
+      reference:
+        - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+          href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+        - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+          href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+customs_attendance_officer_weekday:
+  description: "Customs attendance, Officer hour, Monday to Saturday: £20.00. Rates with effect from 1 January 2021; capped at HMRC's costs and may be reduced or waived (regs 140-141). No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Customs attendance, Officer hour, Monday to Saturday"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Officer hours, Monday to Saturday"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-01-01: true
+    metadata:
+      unit: bool
+      label: "Customs attendance, Officer hour, Monday to Saturday in force"
+      reference:
+        - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+          href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+        - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+          href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+  amount:
+    description: "Customs attendance, Officer hour, Monday to Saturday."
+    values:
+      2021-01-01:
+        value: 20
+        metadata:
+          reference:
+            - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+              href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+            - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+              href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+    metadata:
+      unit: currency-GBP
+      label: "Customs attendance, Officer hour, Monday to Saturday"
+      reference:
+        - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+          href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+        - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+          href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+customs_attendance_officer_sunday:
+  description: "Customs attendance, Officer hour, Sunday or public holiday: £30.00. Rates with effect from 1 January 2021; capped at HMRC's costs and may be reduced or waived (regs 140-141). No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Customs attendance, Officer hour, Sunday or public holiday"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Officer hours on Sundays and public holidays"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-01-01: true
+    metadata:
+      unit: bool
+      label: "Customs attendance, Officer hour, Sunday or public holiday in force"
+      reference:
+        - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+          href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+        - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+          href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+  amount:
+    description: "Customs attendance, Officer hour, Sunday or public holiday."
+    values:
+      2021-01-01:
+        value: 30
+        metadata:
+          reference:
+            - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+              href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+            - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+              href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+    metadata:
+      unit: currency-GBP
+      label: "Customs attendance, Officer hour, Sunday or public holiday"
+      reference:
+        - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+          href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+        - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+          href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+customs_attendance_assistant_officer_weekday:
+  description: "Customs attendance, Assistant Officer hour, Monday to Saturday: £15.00. Rates with effect from 1 January 2021; capped at HMRC's costs and may be reduced or waived (regs 140-141). No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Customs attendance, Assistant Officer hour, Monday to Saturday"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Assistant Officer hours, Monday to Saturday"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-01-01: true
+    metadata:
+      unit: bool
+      label: "Customs attendance, Assistant Officer hour, Monday to Saturday in force"
+      reference:
+        - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+          href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+        - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+          href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+  amount:
+    description: "Customs attendance, Assistant Officer hour, Monday to Saturday."
+    values:
+      2021-01-01:
+        value: 15
+        metadata:
+          reference:
+            - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+              href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+            - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+              href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+    metadata:
+      unit: currency-GBP
+      label: "Customs attendance, Assistant Officer hour, Monday to Saturday"
+      reference:
+        - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+          href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+        - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+          href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+customs_attendance_assistant_officer_sunday:
+  description: "Customs attendance, Assistant Officer hour, Sunday or public holiday: £22.50. Rates with effect from 1 January 2021; capped at HMRC's costs and may be reduced or waived (regs 140-141). No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Customs attendance, Assistant Officer hour, Sunday or public holiday"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Assistant Officer hours on Sundays and public holidays"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-01-01: true
+    metadata:
+      unit: bool
+      label: "Customs attendance, Assistant Officer hour, Sunday or public holiday in force"
+      reference:
+        - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+          href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+        - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+          href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+  amount:
+    description: "Customs attendance, Assistant Officer hour, Sunday or public holiday."
+    values:
+      2021-01-01:
+        value: 22.5
+        metadata:
+          reference:
+            - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+              href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+            - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+              href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+    metadata:
+      unit: currency-GBP
+      label: "Customs attendance, Assistant Officer hour, Sunday or public holiday"
+      reference:
+        - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+          href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+        - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+          href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+transit_parking:
+  description: "Transit vehicle parking at HMRC premises, 2 to 24 hours and each further 24 hours: £50.00. Rates with effect from 1 January 2021; capped at HMRC's costs and may be reduced or waived (regs 140-141). No change published, so carried forward, not a forecast."
+  metadata:
+    label: "Transit vehicle parking at HMRC premises, 2 to 24 hours and each further 24 hours"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Vehicle parking periods over 2 hours: one for 2 to 24 hours plus one for each further 24 hours or part (the first 2 hours are free)"
+          unit: period
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2021-01-01: true
+    metadata:
+      unit: bool
+      label: "Transit vehicle parking at HMRC premises, 2 to 24 hours and each further 24 hours in force"
+      reference:
+        - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+          href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+        - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+          href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+  amount:
+    description: "Transit vehicle parking at HMRC premises, 2 to 24 hours and each further 24 hours."
+    values:
+      2021-01-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+              href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+            - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+              href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+    metadata:
+      unit: currency-GBP
+      label: "Transit vehicle parking at HMRC premises, 2 to 24 hours and each further 24 hours"
+      reference:
+        - title: "HMRC, notices made under the Customs (Import Duty) (EU Exit) Regulations 2018 (paragraphs 69 to 71)"
+          href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
+        - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
+          href: https://www.legislation.gov.uk/uksi/2018/1248/part/14

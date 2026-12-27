@@ -1,0 +1,1253 @@
+description: "Registration and annual fees Healthcare Inspectorate Wales charges independent healthcare providers and private dental practices."
+metadata:
+  label: "Healthcare Inspectorate Wales"
+# HIW's pages give no date for the current amounts, so they are dated from 1 April
+# 2026, the first value year read. Per-bed amounts are marginal, one row a tranche.
+non_acute_hospital:
+  description: "Annual fee, non-acute hospital (base): £1,500. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Annual fee, non-acute hospital (base)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Registered non-acute hospitals"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Annual fee, non-acute hospital (base) in force"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+  amount:
+    description: "Annual fee, non-acute hospital (base)."
+    values:
+      2026-04-01:
+        value: 1500
+        metadata:
+          reference:
+            - title: "HIW, independent healthcare fees"
+              href: https://hiw.org.uk/independent-healthcare-fees
+    metadata:
+      unit: currency-GBP
+      label: "Annual fee, non-acute hospital (base)"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+non_acute_beds_1_to_25:
+  description: "Annual fee, non-acute hospital, per bed 1 to 25: £200. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Annual fee, non-acute hospital, per bed 1 to 25"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Approved overnight beds 1 to 25 in non-acute hospitals"
+          unit: bed
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Annual fee, non-acute hospital, per bed 1 to 25 in force"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+  amount:
+    description: "Annual fee, non-acute hospital, per bed 1 to 25."
+    values:
+      2026-04-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "HIW, independent healthcare fees"
+              href: https://hiw.org.uk/independent-healthcare-fees
+    metadata:
+      unit: currency-GBP
+      label: "Annual fee, non-acute hospital, per bed 1 to 25"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+non_acute_beds_26_plus:
+  description: "Annual fee, non-acute hospital, per bed from 26: £100. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Annual fee, non-acute hospital, per bed from 26"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Approved overnight beds from the 26th in non-acute hospitals"
+          unit: bed
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Annual fee, non-acute hospital, per bed from 26 in force"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+  amount:
+    description: "Annual fee, non-acute hospital, per bed from 26."
+    values:
+      2026-04-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "HIW, independent healthcare fees"
+              href: https://hiw.org.uk/independent-healthcare-fees
+    metadata:
+      unit: currency-GBP
+      label: "Annual fee, non-acute hospital, per bed from 26"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+acute_or_mental_health_hospital:
+  description: "Annual fee, acute or mental health hospital (base): £2,000. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Annual fee, acute or mental health hospital (base)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Registered acute or mental health hospitals"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Annual fee, acute or mental health hospital (base) in force"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+  amount:
+    description: "Annual fee, acute or mental health hospital (base)."
+    values:
+      2026-04-01:
+        value: 2000
+        metadata:
+          reference:
+            - title: "HIW, independent healthcare fees"
+              href: https://hiw.org.uk/independent-healthcare-fees
+    metadata:
+      unit: currency-GBP
+      label: "Annual fee, acute or mental health hospital (base)"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+acute_beds_1_to_25:
+  description: "Annual fee, acute or mental health hospital, per bed 1 to 25: £200. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Annual fee, acute or mental health hospital, per bed 1 to 25"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Beds 1 to 25 in acute or mental health hospitals"
+          unit: bed
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Annual fee, acute or mental health hospital, per bed 1 to 25 in force"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+  amount:
+    description: "Annual fee, acute or mental health hospital, per bed 1 to 25."
+    values:
+      2026-04-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "HIW, independent healthcare fees"
+              href: https://hiw.org.uk/independent-healthcare-fees
+    metadata:
+      unit: currency-GBP
+      label: "Annual fee, acute or mental health hospital, per bed 1 to 25"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+acute_beds_26_to_59:
+  description: "Annual fee, acute or mental health hospital, per bed 26 to 59: £100. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Annual fee, acute or mental health hospital, per bed 26 to 59"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Beds 26 to 59 in acute or mental health hospitals"
+          unit: bed
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Annual fee, acute or mental health hospital, per bed 26 to 59 in force"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+  amount:
+    description: "Annual fee, acute or mental health hospital, per bed 26 to 59."
+    values:
+      2026-04-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "HIW, independent healthcare fees"
+              href: https://hiw.org.uk/independent-healthcare-fees
+    metadata:
+      unit: currency-GBP
+      label: "Annual fee, acute or mental health hospital, per bed 26 to 59"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+acute_beds_60_to_99:
+  description: "Annual fee, acute or mental health hospital, per bed 60 to 99: £50. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Annual fee, acute or mental health hospital, per bed 60 to 99"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Beds 60 to 99 in acute or mental health hospitals"
+          unit: bed
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Annual fee, acute or mental health hospital, per bed 60 to 99 in force"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+  amount:
+    description: "Annual fee, acute or mental health hospital, per bed 60 to 99."
+    values:
+      2026-04-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "HIW, independent healthcare fees"
+              href: https://hiw.org.uk/independent-healthcare-fees
+    metadata:
+      unit: currency-GBP
+      label: "Annual fee, acute or mental health hospital, per bed 60 to 99"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+acute_beds_100_plus:
+  description: "Annual fee, acute or mental health hospital, per bed from 100: £25. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Annual fee, acute or mental health hospital, per bed from 100"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Beds from the 100th in acute or mental health hospitals"
+          unit: bed
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Annual fee, acute or mental health hospital, per bed from 100 in force"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+  amount:
+    description: "Annual fee, acute or mental health hospital, per bed from 100."
+    values:
+      2026-04-01:
+        value: 25
+        metadata:
+          reference:
+            - title: "HIW, independent healthcare fees"
+              href: https://hiw.org.uk/independent-healthcare-fees
+    metadata:
+      unit: currency-GBP
+      label: "Annual fee, acute or mental health hospital, per bed from 100"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+maternity_hospital:
+  description: "Annual fee, maternity hospital (base): £2,000. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Annual fee, maternity hospital (base)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Registered maternity hospitals"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Annual fee, maternity hospital (base) in force"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+  amount:
+    description: "Annual fee, maternity hospital (base)."
+    values:
+      2026-04-01:
+        value: 2000
+        metadata:
+          reference:
+            - title: "HIW, independent healthcare fees"
+              href: https://hiw.org.uk/independent-healthcare-fees
+    metadata:
+      unit: currency-GBP
+      label: "Annual fee, maternity hospital (base)"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+maternity_beds_1_to_25:
+  description: "Annual fee, maternity hospital, per bed 1 to 25: £200. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Annual fee, maternity hospital, per bed 1 to 25"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Beds 1 to 25 in maternity hospitals"
+          unit: bed
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Annual fee, maternity hospital, per bed 1 to 25 in force"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+  amount:
+    description: "Annual fee, maternity hospital, per bed 1 to 25."
+    values:
+      2026-04-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "HIW, independent healthcare fees"
+              href: https://hiw.org.uk/independent-healthcare-fees
+    metadata:
+      unit: currency-GBP
+      label: "Annual fee, maternity hospital, per bed 1 to 25"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+maternity_beds_26_plus:
+  description: "Annual fee, maternity hospital, per bed from 26: £100. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Annual fee, maternity hospital, per bed from 26"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Beds from the 26th in maternity hospitals"
+          unit: bed
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Annual fee, maternity hospital, per bed from 26 in force"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+  amount:
+    description: "Annual fee, maternity hospital, per bed from 26."
+    values:
+      2026-04-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "HIW, independent healthcare fees"
+              href: https://hiw.org.uk/independent-healthcare-fees
+    metadata:
+      unit: currency-GBP
+      label: "Annual fee, maternity hospital, per bed from 26"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+cosmetic_surgery_hospital:
+  description: "Annual fee, cosmetic surgery hospital (base): £2,000. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Annual fee, cosmetic surgery hospital (base)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Registered cosmetic surgery hospitals"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Annual fee, cosmetic surgery hospital (base) in force"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+  amount:
+    description: "Annual fee, cosmetic surgery hospital (base)."
+    values:
+      2026-04-01:
+        value: 2000
+        metadata:
+          reference:
+            - title: "HIW, independent healthcare fees"
+              href: https://hiw.org.uk/independent-healthcare-fees
+    metadata:
+      unit: currency-GBP
+      label: "Annual fee, cosmetic surgery hospital (base)"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+cosmetic_beds_1_to_25:
+  description: "Annual fee, cosmetic surgery hospital, per bed 1 to 25: £200. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Annual fee, cosmetic surgery hospital, per bed 1 to 25"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Beds 1 to 25 in cosmetic surgery hospitals"
+          unit: bed
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Annual fee, cosmetic surgery hospital, per bed 1 to 25 in force"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+  amount:
+    description: "Annual fee, cosmetic surgery hospital, per bed 1 to 25."
+    values:
+      2026-04-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "HIW, independent healthcare fees"
+              href: https://hiw.org.uk/independent-healthcare-fees
+    metadata:
+      unit: currency-GBP
+      label: "Annual fee, cosmetic surgery hospital, per bed 1 to 25"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+cosmetic_beds_26_plus:
+  description: "Annual fee, cosmetic surgery hospital, per bed from 26: £50. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Annual fee, cosmetic surgery hospital, per bed from 26"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Beds from the 26th in cosmetic surgery hospitals"
+          unit: bed
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Annual fee, cosmetic surgery hospital, per bed from 26 in force"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+  amount:
+    description: "Annual fee, cosmetic surgery hospital, per bed from 26."
+    values:
+      2026-04-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "HIW, independent healthcare fees"
+              href: https://hiw.org.uk/independent-healthcare-fees
+    metadata:
+      unit: currency-GBP
+      label: "Annual fee, cosmetic surgery hospital, per bed from 26"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+termination_of_pregnancy:
+  description: "Annual fee, termination of pregnancy service: £1,500. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Annual fee, termination of pregnancy service"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Registered termination of pregnancy services"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Annual fee, termination of pregnancy service in force"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+  amount:
+    description: "Annual fee, termination of pregnancy service."
+    values:
+      2026-04-01:
+        value: 1500
+        metadata:
+          reference:
+            - title: "HIW, independent healthcare fees"
+              href: https://hiw.org.uk/independent-healthcare-fees
+    metadata:
+      unit: currency-GBP
+      label: "Annual fee, termination of pregnancy service"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+local_anaesthesia_treatment:
+  description: "Annual fee, treatment under local anaesthesia: £750. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Annual fee, treatment under local anaesthesia"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Registered local anaesthesia treatment services"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Annual fee, treatment under local anaesthesia in force"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+  amount:
+    description: "Annual fee, treatment under local anaesthesia."
+    values:
+      2026-04-01:
+        value: 750
+        metadata:
+          reference:
+            - title: "HIW, independent healthcare fees"
+              href: https://hiw.org.uk/independent-healthcare-fees
+    metadata:
+      unit: currency-GBP
+      label: "Annual fee, treatment under local anaesthesia"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+dental_under_general_anaesthesia:
+  description: "Annual fee, dental treatment under general anaesthesia: £1,500. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Annual fee, dental treatment under general anaesthesia"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Registered dental services under general anaesthesia"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Annual fee, dental treatment under general anaesthesia in force"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+  amount:
+    description: "Annual fee, dental treatment under general anaesthesia."
+    values:
+      2026-04-01:
+        value: 1500
+        metadata:
+          reference:
+            - title: "HIW, independent healthcare fees"
+              href: https://hiw.org.uk/independent-healthcare-fees
+    metadata:
+      unit: currency-GBP
+      label: "Annual fee, dental treatment under general anaesthesia"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+ivf_dialysis_endoscopy_hyperbaric:
+  description: "Annual fee, IVF, dialysis, endoscopy or hyperbaric service: £1,500. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Annual fee, IVF, dialysis, endoscopy or hyperbaric service"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Registered IVF, dialysis, endoscopy or hyperbaric services"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Annual fee, IVF, dialysis, endoscopy or hyperbaric service in force"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+  amount:
+    description: "Annual fee, IVF, dialysis, endoscopy or hyperbaric service."
+    values:
+      2026-04-01:
+        value: 1500
+        metadata:
+          reference:
+            - title: "HIW, independent healthcare fees"
+              href: https://hiw.org.uk/independent-healthcare-fees
+    metadata:
+      unit: currency-GBP
+      label: "Annual fee, IVF, dialysis, endoscopy or hyperbaric service"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+laser_ipl_circumcision:
+  description: "Annual fee, non-surgical laser, IPL or male circumcision service: £500. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Annual fee, non-surgical laser, IPL or male circumcision service"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Registered non-surgical laser, IPL or male circumcision services"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Annual fee, non-surgical laser, IPL or male circumcision service in force"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+  amount:
+    description: "Annual fee, non-surgical laser, IPL or male circumcision service."
+    values:
+      2026-04-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "HIW, independent healthcare fees"
+              href: https://hiw.org.uk/independent-healthcare-fees
+    metadata:
+      unit: currency-GBP
+      label: "Annual fee, non-surgical laser, IPL or male circumcision service"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+laser_surgical:
+  description: "Annual fee, surgical laser service: £750. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Annual fee, surgical laser service"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Registered surgical laser services"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Annual fee, surgical laser service in force"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+  amount:
+    description: "Annual fee, surgical laser service."
+    values:
+      2026-04-01:
+        value: 750
+        metadata:
+          reference:
+            - title: "HIW, independent healthcare fees"
+              href: https://hiw.org.uk/independent-healthcare-fees
+    metadata:
+      unit: currency-GBP
+      label: "Annual fee, surgical laser service"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+independent_clinic:
+  description: "Annual fee, independent clinic: £500. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Annual fee, independent clinic"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Registered independent clinics"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Annual fee, independent clinic in force"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+  amount:
+    description: "Annual fee, independent clinic."
+    values:
+      2026-04-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "HIW, independent healthcare fees"
+              href: https://hiw.org.uk/independent-healthcare-fees
+    metadata:
+      unit: currency-GBP
+      label: "Annual fee, independent clinic"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+medical_agency:
+  description: "Annual fee, independent medical agency: £500. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Annual fee, independent medical agency"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Registered independent medical agencies"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Annual fee, independent medical agency in force"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+  amount:
+    description: "Annual fee, independent medical agency."
+    values:
+      2026-04-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "HIW, independent healthcare fees"
+              href: https://hiw.org.uk/independent-healthcare-fees
+    metadata:
+      unit: currency-GBP
+      label: "Annual fee, independent medical agency"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+manager_application:
+  description: "Application fee per registered manager: £100. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Application fee per registered manager"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Registered manager applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Application fee per registered manager in force"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+  amount:
+    description: "Application fee per registered manager."
+    values:
+      2026-04-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "HIW, independent healthcare fees"
+              href: https://hiw.org.uk/independent-healthcare-fees
+    metadata:
+      unit: currency-GBP
+      label: "Application fee per registered manager"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+variation_minor:
+  description: "Variation of registration, minor: £250. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Variation of registration, minor"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Minor variations"
+          unit: variation
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Variation of registration, minor in force"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+  amount:
+    description: "Variation of registration, minor."
+    values:
+      2026-04-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "HIW, independent healthcare fees"
+              href: https://hiw.org.uk/independent-healthcare-fees
+    metadata:
+      unit: currency-GBP
+      label: "Variation of registration, minor"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+variation_major:
+  description: "Variation of registration, major: £500. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Variation of registration, major"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Major variations"
+          unit: variation
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Variation of registration, major in force"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+  amount:
+    description: "Variation of registration, major."
+    values:
+      2026-04-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "HIW, independent healthcare fees"
+              href: https://hiw.org.uk/independent-healthcare-fees
+    metadata:
+      unit: currency-GBP
+      label: "Variation of registration, major"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+remove_condition:
+  description: "Variation to remove a condition: £50. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Variation to remove a condition"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Applications to remove a condition"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Variation to remove a condition in force"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+  amount:
+    description: "Variation to remove a condition."
+    values:
+      2026-04-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "HIW, independent healthcare fees"
+              href: https://hiw.org.uk/independent-healthcare-fees
+    metadata:
+      unit: currency-GBP
+      label: "Variation to remove a condition"
+      reference:
+        - title: "HIW, independent healthcare fees"
+          href: https://hiw.org.uk/independent-healthcare-fees
+dental_private_only:
+  description: "Private dental practice annual fee, private only: £500. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Private dental practice annual fee, private only"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Private-only dental practices registered"
+          unit: practice
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Private dental practice annual fee, private only in force"
+      reference:
+        - title: "HIW, private dental practice fees"
+          href: https://www.hiw.org.uk/private-dental-practice-fees
+  amount:
+    description: "Private dental practice annual fee, private only."
+    values:
+      2026-04-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "HIW, private dental practice fees"
+              href: https://www.hiw.org.uk/private-dental-practice-fees
+    metadata:
+      unit: currency-GBP
+      label: "Private dental practice annual fee, private only"
+      reference:
+        - title: "HIW, private dental practice fees"
+          href: https://www.hiw.org.uk/private-dental-practice-fees
+dental_mixed_two_or_more_dentists:
+  description: "Private dental practice annual fee, NHS and private, two or more dentists: £500. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Private dental practice annual fee, NHS and private, two or more dentists"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "NHS and private practices with two or more dentists"
+          unit: practice
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Private dental practice annual fee, NHS and private, two or more dentists in force"
+      reference:
+        - title: "HIW, private dental practice fees"
+          href: https://www.hiw.org.uk/private-dental-practice-fees
+  amount:
+    description: "Private dental practice annual fee, NHS and private, two or more dentists."
+    values:
+      2026-04-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "HIW, private dental practice fees"
+              href: https://www.hiw.org.uk/private-dental-practice-fees
+    metadata:
+      unit: currency-GBP
+      label: "Private dental practice annual fee, NHS and private, two or more dentists"
+      reference:
+        - title: "HIW, private dental practice fees"
+          href: https://www.hiw.org.uk/private-dental-practice-fees
+dental_mixed_one_dentist:
+  description: "Private dental practice annual fee, NHS and private, no more than one dentist: £300. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Private dental practice annual fee, NHS and private, no more than one dentist"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "NHS and private practices with no more than one dentist"
+          unit: practice
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Private dental practice annual fee, NHS and private, no more than one dentist in force"
+      reference:
+        - title: "HIW, private dental practice fees"
+          href: https://www.hiw.org.uk/private-dental-practice-fees
+  amount:
+    description: "Private dental practice annual fee, NHS and private, no more than one dentist."
+    values:
+      2026-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "HIW, private dental practice fees"
+              href: https://www.hiw.org.uk/private-dental-practice-fees
+    metadata:
+      unit: currency-GBP
+      label: "Private dental practice annual fee, NHS and private, no more than one dentist"
+      reference:
+        - title: "HIW, private dental practice fees"
+          href: https://www.hiw.org.uk/private-dental-practice-fees
+dental_variation_minor:
+  description: "Private dental practice variation, minor: £250. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Private dental practice variation, minor"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Minor variations"
+          unit: variation
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Private dental practice variation, minor in force"
+      reference:
+        - title: "HIW, private dental practice fees"
+          href: https://www.hiw.org.uk/private-dental-practice-fees
+  amount:
+    description: "Private dental practice variation, minor."
+    values:
+      2026-04-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "HIW, private dental practice fees"
+              href: https://www.hiw.org.uk/private-dental-practice-fees
+    metadata:
+      unit: currency-GBP
+      label: "Private dental practice variation, minor"
+      reference:
+        - title: "HIW, private dental practice fees"
+          href: https://www.hiw.org.uk/private-dental-practice-fees
+dental_variation_major:
+  description: "Private dental practice variation, major: £500. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Private dental practice variation, major"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Major variations"
+          unit: variation
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Private dental practice variation, major in force"
+      reference:
+        - title: "HIW, private dental practice fees"
+          href: https://www.hiw.org.uk/private-dental-practice-fees
+  amount:
+    description: "Private dental practice variation, major."
+    values:
+      2026-04-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "HIW, private dental practice fees"
+              href: https://www.hiw.org.uk/private-dental-practice-fees
+    metadata:
+      unit: currency-GBP
+      label: "Private dental practice variation, major"
+      reference:
+        - title: "HIW, private dental practice fees"
+          href: https://www.hiw.org.uk/private-dental-practice-fees
+dental_remove_condition:
+  description: "Private dental practice variation to remove a condition: £50. HIW gives no date for the current amounts, so they are dated from 1 April 2026, the first value year in the build ledger; no change is published, so they carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "Private dental practice variation to remove a condition"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Healthcare Inspectorate Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Applications to remove a condition"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Private dental practice variation to remove a condition in force"
+      reference:
+        - title: "HIW, private dental practice fees"
+          href: https://www.hiw.org.uk/private-dental-practice-fees
+  amount:
+    description: "Private dental practice variation to remove a condition."
+    values:
+      2026-04-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "HIW, private dental practice fees"
+              href: https://www.hiw.org.uk/private-dental-practice-fees
+    metadata:
+      unit: currency-GBP
+      label: "Private dental practice variation to remove a condition"
+      reference:
+        - title: "HIW, private dental practice fees"
+          href: https://www.hiw.org.uk/private-dental-practice-fees

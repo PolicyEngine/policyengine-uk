@@ -1,0 +1,2724 @@
+description: "Test, approval and permit fees the Driver and Vehicle Standards Agency charges firms in Great Britain."
+metadata:
+  label: "Driver and Vehicle Standards Agency"
+# Amounts as read on GOV.UK or legislation.gov.uk. A fee whose page gives no date
+# for the amount is dated from the page update or the day it was read, so
+# earlier years give 0 rather than a backdated amount. No later amount is
+# published, so each carries forward (carried forward, not a forecast).
+# Charges the ledger bands by vehicle size or category are one flat row per
+# band, because the band belongs to each vehicle, not to the firm.
+bus_test_up_to_22:
+  description: "Bus or coach annual test, up to 22 passengers: £103.00. DVSA's fee at an authorised testing facility (GOV.UK, updated 15 July 2026). The facility's own service charge is not included; DVSA test-centre fees differ."
+  metadata:
+    label: "Bus or coach annual test, up to 22 passengers"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Annual tests of buses and coaches with up to 22 passenger seats"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-15: true
+    metadata:
+      unit: bool
+      label: "Bus or coach annual test, up to 22 passengers in force"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: buses and coaches at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/public-service-vehicle-fees/vehicle-test-and-certificate-costs-buses-and-coaches-at-authorised-testing-facilities
+        - title: "The Motor Vehicles (Tests) Regulations 1981 (SI 1981/1694), Part V"
+          href: https://www.legislation.gov.uk/uksi/1981/1694/part/V
+  amount:
+    description: "Bus or coach annual test, up to 22 passengers."
+    values:
+      2026-07-15:
+        value: 103
+        metadata:
+          reference:
+            - title: "GOV.UK, vehicle test and certificate costs: buses and coaches at authorised testing facilities"
+              href: https://www.gov.uk/government/publications/public-service-vehicle-fees/vehicle-test-and-certificate-costs-buses-and-coaches-at-authorised-testing-facilities
+            - title: "The Motor Vehicles (Tests) Regulations 1981 (SI 1981/1694), Part V"
+              href: https://www.legislation.gov.uk/uksi/1981/1694/part/V
+    metadata:
+      unit: currency-GBP
+      label: "Bus or coach annual test, up to 22 passengers"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: buses and coaches at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/public-service-vehicle-fees/vehicle-test-and-certificate-costs-buses-and-coaches-at-authorised-testing-facilities
+        - title: "The Motor Vehicles (Tests) Regulations 1981 (SI 1981/1694), Part V"
+          href: https://www.legislation.gov.uk/uksi/1981/1694/part/V
+bus_test_23_plus:
+  description: "Bus or coach annual test, 23 or more passengers: £128.00. DVSA's fee at an authorised testing facility (GOV.UK, updated 15 July 2026). The facility's own service charge is not included; DVSA test-centre fees differ."
+  metadata:
+    label: "Bus or coach annual test, 23 or more passengers"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Annual tests of buses and coaches with 23 or more passenger seats"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-15: true
+    metadata:
+      unit: bool
+      label: "Bus or coach annual test, 23 or more passengers in force"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: buses and coaches at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/public-service-vehicle-fees/vehicle-test-and-certificate-costs-buses-and-coaches-at-authorised-testing-facilities
+        - title: "The Motor Vehicles (Tests) Regulations 1981 (SI 1981/1694), Part V"
+          href: https://www.legislation.gov.uk/uksi/1981/1694/part/V
+  amount:
+    description: "Bus or coach annual test, 23 or more passengers."
+    values:
+      2026-07-15:
+        value: 128
+        metadata:
+          reference:
+            - title: "GOV.UK, vehicle test and certificate costs: buses and coaches at authorised testing facilities"
+              href: https://www.gov.uk/government/publications/public-service-vehicle-fees/vehicle-test-and-certificate-costs-buses-and-coaches-at-authorised-testing-facilities
+            - title: "The Motor Vehicles (Tests) Regulations 1981 (SI 1981/1694), Part V"
+              href: https://www.legislation.gov.uk/uksi/1981/1694/part/V
+    metadata:
+      unit: currency-GBP
+      label: "Bus or coach annual test, 23 or more passengers"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: buses and coaches at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/public-service-vehicle-fees/vehicle-test-and-certificate-costs-buses-and-coaches-at-authorised-testing-facilities
+        - title: "The Motor Vehicles (Tests) Regulations 1981 (SI 1981/1694), Part V"
+          href: https://www.legislation.gov.uk/uksi/1981/1694/part/V
+bus_retest_up_to_22:
+  description: "Bus or coach retest within 14 days, up to 22 passengers: £39.00. DVSA's fee at an authorised testing facility (GOV.UK, updated 15 July 2026). The facility's own service charge is not included; DVSA test-centre fees differ."
+  metadata:
+    label: "Bus or coach retest within 14 days, up to 22 passengers"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Retests within 14 days of buses and coaches with up to 22 passenger seats"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-15: true
+    metadata:
+      unit: bool
+      label: "Bus or coach retest within 14 days, up to 22 passengers in force"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: buses and coaches at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/public-service-vehicle-fees/vehicle-test-and-certificate-costs-buses-and-coaches-at-authorised-testing-facilities
+        - title: "The Motor Vehicles (Tests) Regulations 1981 (SI 1981/1694), Part V"
+          href: https://www.legislation.gov.uk/uksi/1981/1694/part/V
+  amount:
+    description: "Bus or coach retest within 14 days, up to 22 passengers."
+    values:
+      2026-07-15:
+        value: 39
+        metadata:
+          reference:
+            - title: "GOV.UK, vehicle test and certificate costs: buses and coaches at authorised testing facilities"
+              href: https://www.gov.uk/government/publications/public-service-vehicle-fees/vehicle-test-and-certificate-costs-buses-and-coaches-at-authorised-testing-facilities
+            - title: "The Motor Vehicles (Tests) Regulations 1981 (SI 1981/1694), Part V"
+              href: https://www.legislation.gov.uk/uksi/1981/1694/part/V
+    metadata:
+      unit: currency-GBP
+      label: "Bus or coach retest within 14 days, up to 22 passengers"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: buses and coaches at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/public-service-vehicle-fees/vehicle-test-and-certificate-costs-buses-and-coaches-at-authorised-testing-facilities
+        - title: "The Motor Vehicles (Tests) Regulations 1981 (SI 1981/1694), Part V"
+          href: https://www.legislation.gov.uk/uksi/1981/1694/part/V
+bus_retest_23_plus:
+  description: "Bus or coach retest within 14 days, 23 or more passengers: £56.00. DVSA's fee at an authorised testing facility (GOV.UK, updated 15 July 2026). The facility's own service charge is not included; DVSA test-centre fees differ."
+  metadata:
+    label: "Bus or coach retest within 14 days, 23 or more passengers"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Retests within 14 days of buses and coaches with 23 or more passenger seats"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-15: true
+    metadata:
+      unit: bool
+      label: "Bus or coach retest within 14 days, 23 or more passengers in force"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: buses and coaches at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/public-service-vehicle-fees/vehicle-test-and-certificate-costs-buses-and-coaches-at-authorised-testing-facilities
+        - title: "The Motor Vehicles (Tests) Regulations 1981 (SI 1981/1694), Part V"
+          href: https://www.legislation.gov.uk/uksi/1981/1694/part/V
+  amount:
+    description: "Bus or coach retest within 14 days, 23 or more passengers."
+    values:
+      2026-07-15:
+        value: 56
+        metadata:
+          reference:
+            - title: "GOV.UK, vehicle test and certificate costs: buses and coaches at authorised testing facilities"
+              href: https://www.gov.uk/government/publications/public-service-vehicle-fees/vehicle-test-and-certificate-costs-buses-and-coaches-at-authorised-testing-facilities
+            - title: "The Motor Vehicles (Tests) Regulations 1981 (SI 1981/1694), Part V"
+              href: https://www.legislation.gov.uk/uksi/1981/1694/part/V
+    metadata:
+      unit: currency-GBP
+      label: "Bus or coach retest within 14 days, 23 or more passengers"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: buses and coaches at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/public-service-vehicle-fees/vehicle-test-and-certificate-costs-buses-and-coaches-at-authorised-testing-facilities
+        - title: "The Motor Vehicles (Tests) Regulations 1981 (SI 1981/1694), Part V"
+          href: https://www.legislation.gov.uk/uksi/1981/1694/part/V
+bus_part_paid_retest:
+  description: "Bus or coach part-paid retest: £12.00. DVSA's fee at an authorised testing facility (GOV.UK, updated 15 July 2026). The facility's own service charge is not included; DVSA test-centre fees differ."
+  metadata:
+    label: "Bus or coach part-paid retest"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Part-paid retests of buses and coaches"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-15: true
+    metadata:
+      unit: bool
+      label: "Bus or coach part-paid retest in force"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: buses and coaches at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/public-service-vehicle-fees/vehicle-test-and-certificate-costs-buses-and-coaches-at-authorised-testing-facilities
+        - title: "The Motor Vehicles (Tests) Regulations 1981 (SI 1981/1694), Part V"
+          href: https://www.legislation.gov.uk/uksi/1981/1694/part/V
+  amount:
+    description: "Bus or coach part-paid retest."
+    values:
+      2026-07-15:
+        value: 12
+        metadata:
+          reference:
+            - title: "GOV.UK, vehicle test and certificate costs: buses and coaches at authorised testing facilities"
+              href: https://www.gov.uk/government/publications/public-service-vehicle-fees/vehicle-test-and-certificate-costs-buses-and-coaches-at-authorised-testing-facilities
+            - title: "The Motor Vehicles (Tests) Regulations 1981 (SI 1981/1694), Part V"
+              href: https://www.legislation.gov.uk/uksi/1981/1694/part/V
+    metadata:
+      unit: currency-GBP
+      label: "Bus or coach part-paid retest"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: buses and coaches at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/public-service-vehicle-fees/vehicle-test-and-certificate-costs-buses-and-coaches-at-authorised-testing-facilities
+        - title: "The Motor Vehicles (Tests) Regulations 1981 (SI 1981/1694), Part V"
+          href: https://www.legislation.gov.uk/uksi/1981/1694/part/V
+hgv_test_2_axles:
+  description: "Lorry annual test, 2 axles: £91.00. DVSA's fee at an authorised testing facility (GOV.UK, updated 15 July 2026). The facility's own service charge is not included."
+  metadata:
+    label: "Lorry annual test, 2 axles"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Annual tests of 2-axle lorries"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-15: true
+    metadata:
+      unit: bool
+      label: "Lorry annual test, 2 axles in force"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+  amount:
+    description: "Lorry annual test, 2 axles."
+    values:
+      2026-07-15:
+        value: 91
+        metadata:
+          reference:
+            - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+              href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+    metadata:
+      unit: currency-GBP
+      label: "Lorry annual test, 2 axles"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+hgv_test_3_axles:
+  description: "Lorry annual test, 3 axles: £113.00. DVSA's fee at an authorised testing facility (GOV.UK, updated 15 July 2026). The facility's own service charge is not included."
+  metadata:
+    label: "Lorry annual test, 3 axles"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Annual tests of 3-axle lorries"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-15: true
+    metadata:
+      unit: bool
+      label: "Lorry annual test, 3 axles in force"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+  amount:
+    description: "Lorry annual test, 3 axles."
+    values:
+      2026-07-15:
+        value: 113
+        metadata:
+          reference:
+            - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+              href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+    metadata:
+      unit: currency-GBP
+      label: "Lorry annual test, 3 axles"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+hgv_test_4_plus_axles:
+  description: "Lorry annual test, 4 or more axles: £137.00. DVSA's fee at an authorised testing facility (GOV.UK, updated 15 July 2026). The facility's own service charge is not included."
+  metadata:
+    label: "Lorry annual test, 4 or more axles"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Annual tests of lorries with 4 or more axles"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-15: true
+    metadata:
+      unit: bool
+      label: "Lorry annual test, 4 or more axles in force"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+  amount:
+    description: "Lorry annual test, 4 or more axles."
+    values:
+      2026-07-15:
+        value: 137
+        metadata:
+          reference:
+            - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+              href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+    metadata:
+      unit: currency-GBP
+      label: "Lorry annual test, 4 or more axles"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+hgv_retest_2_axles:
+  description: "Lorry retest within 14 days, 2 axles: £35.00. DVSA's fee at an authorised testing facility (GOV.UK, updated 15 July 2026). The facility's own service charge is not included."
+  metadata:
+    label: "Lorry retest within 14 days, 2 axles"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Retests of 2-axle lorries"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-15: true
+    metadata:
+      unit: bool
+      label: "Lorry retest within 14 days, 2 axles in force"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+  amount:
+    description: "Lorry retest within 14 days, 2 axles."
+    values:
+      2026-07-15:
+        value: 35
+        metadata:
+          reference:
+            - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+              href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+    metadata:
+      unit: currency-GBP
+      label: "Lorry retest within 14 days, 2 axles"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+hgv_retest_3_axles:
+  description: "Lorry retest within 14 days, 3 axles: £49.00. DVSA's fee at an authorised testing facility (GOV.UK, updated 15 July 2026). The facility's own service charge is not included."
+  metadata:
+    label: "Lorry retest within 14 days, 3 axles"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Retests of 3-axle lorries"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-15: true
+    metadata:
+      unit: bool
+      label: "Lorry retest within 14 days, 3 axles in force"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+  amount:
+    description: "Lorry retest within 14 days, 3 axles."
+    values:
+      2026-07-15:
+        value: 49
+        metadata:
+          reference:
+            - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+              href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+    metadata:
+      unit: currency-GBP
+      label: "Lorry retest within 14 days, 3 axles"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+hgv_retest_4_plus_axles:
+  description: "Lorry retest within 14 days, 4 or more axles: £65.00. DVSA's fee at an authorised testing facility (GOV.UK, updated 15 July 2026). The facility's own service charge is not included."
+  metadata:
+    label: "Lorry retest within 14 days, 4 or more axles"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Retests of lorries with 4 or more axles"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-15: true
+    metadata:
+      unit: bool
+      label: "Lorry retest within 14 days, 4 or more axles in force"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+  amount:
+    description: "Lorry retest within 14 days, 4 or more axles."
+    values:
+      2026-07-15:
+        value: 65
+        metadata:
+          reference:
+            - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+              href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+    metadata:
+      unit: currency-GBP
+      label: "Lorry retest within 14 days, 4 or more axles"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+trailer_test_1_axle:
+  description: "Trailer annual test, 1 axle: £41.00. DVSA's fee at an authorised testing facility (GOV.UK, updated 15 July 2026). The facility's own service charge is not included."
+  metadata:
+    label: "Trailer annual test, 1 axle"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Annual tests of 1-axle trailers"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-15: true
+    metadata:
+      unit: bool
+      label: "Trailer annual test, 1 axle in force"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+  amount:
+    description: "Trailer annual test, 1 axle."
+    values:
+      2026-07-15:
+        value: 41
+        metadata:
+          reference:
+            - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+              href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+    metadata:
+      unit: currency-GBP
+      label: "Trailer annual test, 1 axle"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+trailer_test_2_axles:
+  description: "Trailer annual test, 2 axles: £54.00. DVSA's fee at an authorised testing facility (GOV.UK, updated 15 July 2026). The facility's own service charge is not included."
+  metadata:
+    label: "Trailer annual test, 2 axles"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Annual tests of 2-axle trailers"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-15: true
+    metadata:
+      unit: bool
+      label: "Trailer annual test, 2 axles in force"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+  amount:
+    description: "Trailer annual test, 2 axles."
+    values:
+      2026-07-15:
+        value: 54
+        metadata:
+          reference:
+            - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+              href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+    metadata:
+      unit: currency-GBP
+      label: "Trailer annual test, 2 axles"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+trailer_test_3_to_5_axles:
+  description: "Trailer annual test, 3 to 5 axles: £64.00. DVSA's fee at an authorised testing facility (GOV.UK, updated 15 July 2026). The facility's own service charge is not included."
+  metadata:
+    label: "Trailer annual test, 3 to 5 axles"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Annual tests of trailers with 3 to 5 axles"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-15: true
+    metadata:
+      unit: bool
+      label: "Trailer annual test, 3 to 5 axles in force"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+  amount:
+    description: "Trailer annual test, 3 to 5 axles."
+    values:
+      2026-07-15:
+        value: 64
+        metadata:
+          reference:
+            - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+              href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+    metadata:
+      unit: currency-GBP
+      label: "Trailer annual test, 3 to 5 axles"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+trailer_retest_1_axle:
+  description: "Trailer retest within 14 days, 1 axle: £18.00. DVSA's fee at an authorised testing facility (GOV.UK, updated 15 July 2026). The facility's own service charge is not included."
+  metadata:
+    label: "Trailer retest within 14 days, 1 axle"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Retests of 1-axle trailers"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-15: true
+    metadata:
+      unit: bool
+      label: "Trailer retest within 14 days, 1 axle in force"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+  amount:
+    description: "Trailer retest within 14 days, 1 axle."
+    values:
+      2026-07-15:
+        value: 18
+        metadata:
+          reference:
+            - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+              href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+    metadata:
+      unit: currency-GBP
+      label: "Trailer retest within 14 days, 1 axle"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+trailer_retest_2_axles:
+  description: "Trailer retest within 14 days, 2 axles: £25.00. DVSA's fee at an authorised testing facility (GOV.UK, updated 15 July 2026). The facility's own service charge is not included."
+  metadata:
+    label: "Trailer retest within 14 days, 2 axles"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Retests of 2-axle trailers"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-15: true
+    metadata:
+      unit: bool
+      label: "Trailer retest within 14 days, 2 axles in force"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+  amount:
+    description: "Trailer retest within 14 days, 2 axles."
+    values:
+      2026-07-15:
+        value: 25
+        metadata:
+          reference:
+            - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+              href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+    metadata:
+      unit: currency-GBP
+      label: "Trailer retest within 14 days, 2 axles"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+trailer_retest_3_to_5_axles:
+  description: "Trailer retest within 14 days, 3 to 5 axles: £33.00. DVSA's fee at an authorised testing facility (GOV.UK, updated 15 July 2026). The facility's own service charge is not included."
+  metadata:
+    label: "Trailer retest within 14 days, 3 to 5 axles"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Retests of trailers with 3 to 5 axles"
+          unit: test
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-15: true
+    metadata:
+      unit: bool
+      label: "Trailer retest within 14 days, 3 to 5 axles in force"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+  amount:
+    description: "Trailer retest within 14 days, 3 to 5 axles."
+    values:
+      2026-07-15:
+        value: 33
+        metadata:
+          reference:
+            - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+              href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+    metadata:
+      unit: currency-GBP
+      label: "Trailer retest within 14 days, 3 to 5 axles"
+      reference:
+        - title: "GOV.UK, vehicle test and certificate costs: lorries and trailers at authorised testing facilities"
+          href: https://www.gov.uk/government/publications/heavy-goods-vehicle-fees/vehicle-test-and-certificate-costs-lorries-and-trailers-at-authorised-testing-facilities
+mot_test_slot:
+  description: "MOT test slot fee: £2.05. DVSA charges an MOT testing business one slot for each test pass it records (no VAT). The page gives no date for the amount, so it is dated from when it was read."
+  metadata:
+    label: "MOT test slot fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "MOT test passes the firm records as an authorised examiner"
+          unit: slot
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-12-22: true
+    metadata:
+      unit: bool
+      label: "MOT test slot fee in force"
+      reference:
+        - title: "GOV.UK, buy and manage MOT slots for your MOT testing business"
+          href: https://www.gov.uk/guidance/buy-and-manage-mot-slots-for-your-mot-testing-business
+  amount:
+    description: "MOT test slot fee."
+    values:
+      2026-12-22:
+        value: 2.05
+        metadata:
+          reference:
+            - title: "GOV.UK, buy and manage MOT slots for your MOT testing business"
+              href: https://www.gov.uk/guidance/buy-and-manage-mot-slots-for-your-mot-testing-business
+    metadata:
+      unit: currency-GBP
+      label: "MOT test slot fee"
+      reference:
+        - title: "GOV.UK, buy and manage MOT slots for your MOT testing business"
+          href: https://www.gov.uk/guidance/buy-and-manage-mot-slots-for-your-mot-testing-business
+cpc_centre_approval:
+  description: "Driver CPC training centre approval: £1,500.00. Read on GOV.UK; the page gives no date, so the amount is dated from when it was read."
+  metadata:
+    label: "Driver CPC training centre approval"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Driver CPC training centre approval applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-12-22: true
+    metadata:
+      unit: bool
+      label: "Driver CPC training centre approval in force"
+      reference:
+        - title: "GOV.UK, set up a Driver CPC training centre"
+          href: https://www.gov.uk/guidance/set-up-a-driver-cpc-training-centre
+        - title: "GOV.UK, get a Driver CPC training course approved by DVSA"
+          href: https://www.gov.uk/guidance/get-a-driver-cpc-training-course-approved-by-dvsa
+  amount:
+    description: "Driver CPC training centre approval."
+    values:
+      2026-12-22:
+        value: 1500
+        metadata:
+          reference:
+            - title: "GOV.UK, set up a Driver CPC training centre"
+              href: https://www.gov.uk/guidance/set-up-a-driver-cpc-training-centre
+            - title: "GOV.UK, get a Driver CPC training course approved by DVSA"
+              href: https://www.gov.uk/guidance/get-a-driver-cpc-training-course-approved-by-dvsa
+    metadata:
+      unit: currency-GBP
+      label: "Driver CPC training centre approval"
+      reference:
+        - title: "GOV.UK, set up a Driver CPC training centre"
+          href: https://www.gov.uk/guidance/set-up-a-driver-cpc-training-centre
+        - title: "GOV.UK, get a Driver CPC training course approved by DVSA"
+          href: https://www.gov.uk/guidance/get-a-driver-cpc-training-course-approved-by-dvsa
+cpc_course_approval_hours:
+  description: "Driver CPC course approval, per hour of course: £36.00. Read on GOV.UK; the page gives no date, so the amount is dated from when it was read."
+  metadata:
+    label: "Driver CPC course approval, per hour of course"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Hours of course length submitted for Driver CPC course approval (half-hours rounded up)"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-12-22: true
+    metadata:
+      unit: bool
+      label: "Driver CPC course approval, per hour of course in force"
+      reference:
+        - title: "GOV.UK, set up a Driver CPC training centre"
+          href: https://www.gov.uk/guidance/set-up-a-driver-cpc-training-centre
+        - title: "GOV.UK, get a Driver CPC training course approved by DVSA"
+          href: https://www.gov.uk/guidance/get-a-driver-cpc-training-course-approved-by-dvsa
+  amount:
+    description: "Driver CPC course approval, per hour of course."
+    values:
+      2026-12-22:
+        value: 36
+        metadata:
+          reference:
+            - title: "GOV.UK, set up a Driver CPC training centre"
+              href: https://www.gov.uk/guidance/set-up-a-driver-cpc-training-centre
+            - title: "GOV.UK, get a Driver CPC training course approved by DVSA"
+              href: https://www.gov.uk/guidance/get-a-driver-cpc-training-course-approved-by-dvsa
+    metadata:
+      unit: currency-GBP
+      label: "Driver CPC course approval, per hour of course"
+      reference:
+        - title: "GOV.UK, set up a Driver CPC training centre"
+          href: https://www.gov.uk/guidance/set-up-a-driver-cpc-training-centre
+        - title: "GOV.UK, get a Driver CPC training course approved by DVSA"
+          href: https://www.gov.uk/guidance/get-a-driver-cpc-training-course-approved-by-dvsa
+adr_inspection_dvsa:
+  description: "ADR certificate inspection at a DVSA test station: £116.00. SI 1988/370 as substituted by SI 2014/2117, in force from 1 October 2014 and still shown on GOV.UK (updated 21 January 2026). The facility's own service charge is not included."
+  metadata:
+    label: "ADR certificate inspection at a DVSA test station"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Dangerous goods vehicles inspected for an ADR certificate at a DVSA test station"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2014-10-01: true
+    metadata:
+      unit: bool
+      label: "ADR certificate inspection at a DVSA test station in force"
+      reference:
+        - title: "The International Carriage of Dangerous Goods by Road (Fees) (Amendment) Regulations 2014 (SI 2014/2117)"
+          href: https://www.legislation.gov.uk/uksi/2014/2117
+        - title: "GOV.UK, dangerous goods vehicles: get an MOT and ADR test"
+          href: https://www.gov.uk/guidance/dangerous-goods-vehicles-get-an-mot-and-adr-test
+  amount:
+    description: "ADR certificate inspection at a DVSA test station."
+    values:
+      2014-10-01:
+        value: 116
+        metadata:
+          reference:
+            - title: "The International Carriage of Dangerous Goods by Road (Fees) (Amendment) Regulations 2014 (SI 2014/2117)"
+              href: https://www.legislation.gov.uk/uksi/2014/2117
+            - title: "GOV.UK, dangerous goods vehicles: get an MOT and ADR test"
+              href: https://www.gov.uk/guidance/dangerous-goods-vehicles-get-an-mot-and-adr-test
+    metadata:
+      unit: currency-GBP
+      label: "ADR certificate inspection at a DVSA test station"
+      reference:
+        - title: "The International Carriage of Dangerous Goods by Road (Fees) (Amendment) Regulations 2014 (SI 2014/2117)"
+          href: https://www.legislation.gov.uk/uksi/2014/2117
+        - title: "GOV.UK, dangerous goods vehicles: get an MOT and ADR test"
+          href: https://www.gov.uk/guidance/dangerous-goods-vehicles-get-an-mot-and-adr-test
+adr_inspection_atf:
+  description: "ADR certificate inspection at an authorised testing facility: £83.00. SI 1988/370 as substituted by SI 2014/2117, in force from 1 October 2014 and still shown on GOV.UK (updated 21 January 2026). The facility's own service charge is not included."
+  metadata:
+    label: "ADR certificate inspection at an authorised testing facility"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Dangerous goods vehicles inspected for an ADR certificate at an authorised testing facility"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2014-10-01: true
+    metadata:
+      unit: bool
+      label: "ADR certificate inspection at an authorised testing facility in force"
+      reference:
+        - title: "The International Carriage of Dangerous Goods by Road (Fees) (Amendment) Regulations 2014 (SI 2014/2117)"
+          href: https://www.legislation.gov.uk/uksi/2014/2117
+        - title: "GOV.UK, dangerous goods vehicles: get an MOT and ADR test"
+          href: https://www.gov.uk/guidance/dangerous-goods-vehicles-get-an-mot-and-adr-test
+  amount:
+    description: "ADR certificate inspection at an authorised testing facility."
+    values:
+      2014-10-01:
+        value: 83
+        metadata:
+          reference:
+            - title: "The International Carriage of Dangerous Goods by Road (Fees) (Amendment) Regulations 2014 (SI 2014/2117)"
+              href: https://www.legislation.gov.uk/uksi/2014/2117
+            - title: "GOV.UK, dangerous goods vehicles: get an MOT and ADR test"
+              href: https://www.gov.uk/guidance/dangerous-goods-vehicles-get-an-mot-and-adr-test
+    metadata:
+      unit: currency-GBP
+      label: "ADR certificate inspection at an authorised testing facility"
+      reference:
+        - title: "The International Carriage of Dangerous Goods by Road (Fees) (Amendment) Regulations 2014 (SI 2014/2117)"
+          href: https://www.legislation.gov.uk/uksi/2014/2117
+        - title: "GOV.UK, dangerous goods vehicles: get an MOT and ADR test"
+          href: https://www.gov.uk/guidance/dangerous-goods-vehicles-get-an-mot-and-adr-test
+adr_reinspection_dvsa:
+  description: "ADR re-inspection within 14 days at a DVSA test station: £63.00. SI 1988/370 as substituted by SI 2014/2117, in force from 1 October 2014 and still shown on GOV.UK (updated 21 January 2026). The facility's own service charge is not included."
+  metadata:
+    label: "ADR re-inspection within 14 days at a DVSA test station"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "ADR re-inspections at a DVSA test station"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2014-10-01: true
+    metadata:
+      unit: bool
+      label: "ADR re-inspection within 14 days at a DVSA test station in force"
+      reference:
+        - title: "The International Carriage of Dangerous Goods by Road (Fees) (Amendment) Regulations 2014 (SI 2014/2117)"
+          href: https://www.legislation.gov.uk/uksi/2014/2117
+        - title: "GOV.UK, dangerous goods vehicles: get an MOT and ADR test"
+          href: https://www.gov.uk/guidance/dangerous-goods-vehicles-get-an-mot-and-adr-test
+  amount:
+    description: "ADR re-inspection within 14 days at a DVSA test station."
+    values:
+      2014-10-01:
+        value: 63
+        metadata:
+          reference:
+            - title: "The International Carriage of Dangerous Goods by Road (Fees) (Amendment) Regulations 2014 (SI 2014/2117)"
+              href: https://www.legislation.gov.uk/uksi/2014/2117
+            - title: "GOV.UK, dangerous goods vehicles: get an MOT and ADR test"
+              href: https://www.gov.uk/guidance/dangerous-goods-vehicles-get-an-mot-and-adr-test
+    metadata:
+      unit: currency-GBP
+      label: "ADR re-inspection within 14 days at a DVSA test station"
+      reference:
+        - title: "The International Carriage of Dangerous Goods by Road (Fees) (Amendment) Regulations 2014 (SI 2014/2117)"
+          href: https://www.legislation.gov.uk/uksi/2014/2117
+        - title: "GOV.UK, dangerous goods vehicles: get an MOT and ADR test"
+          href: https://www.gov.uk/guidance/dangerous-goods-vehicles-get-an-mot-and-adr-test
+adr_reinspection_atf:
+  description: "ADR re-inspection within 14 days at an authorised testing facility: £39.00. SI 1988/370 as substituted by SI 2014/2117, in force from 1 October 2014 and still shown on GOV.UK (updated 21 January 2026). The facility's own service charge is not included."
+  metadata:
+    label: "ADR re-inspection within 14 days at an authorised testing facility"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "ADR re-inspections at an authorised testing facility"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2014-10-01: true
+    metadata:
+      unit: bool
+      label: "ADR re-inspection within 14 days at an authorised testing facility in force"
+      reference:
+        - title: "The International Carriage of Dangerous Goods by Road (Fees) (Amendment) Regulations 2014 (SI 2014/2117)"
+          href: https://www.legislation.gov.uk/uksi/2014/2117
+        - title: "GOV.UK, dangerous goods vehicles: get an MOT and ADR test"
+          href: https://www.gov.uk/guidance/dangerous-goods-vehicles-get-an-mot-and-adr-test
+  amount:
+    description: "ADR re-inspection within 14 days at an authorised testing facility."
+    values:
+      2014-10-01:
+        value: 39
+        metadata:
+          reference:
+            - title: "The International Carriage of Dangerous Goods by Road (Fees) (Amendment) Regulations 2014 (SI 2014/2117)"
+              href: https://www.legislation.gov.uk/uksi/2014/2117
+            - title: "GOV.UK, dangerous goods vehicles: get an MOT and ADR test"
+              href: https://www.gov.uk/guidance/dangerous-goods-vehicles-get-an-mot-and-adr-test
+    metadata:
+      unit: currency-GBP
+      label: "ADR re-inspection within 14 days at an authorised testing facility"
+      reference:
+        - title: "The International Carriage of Dangerous Goods by Road (Fees) (Amendment) Regulations 2014 (SI 2014/2117)"
+          href: https://www.legislation.gov.uk/uksi/2014/2117
+        - title: "GOV.UK, dangerous goods vehicles: get an MOT and ADR test"
+          href: https://www.gov.uk/guidance/dangerous-goods-vehicles-get-an-mot-and-adr-test
+adr_artic_tractor_certificate:
+  description: "ADR certificate for a new type-approved articulated tractor: £28.00. Listed on GOV.UK (updated 21 January 2026)."
+  metadata:
+    label: "ADR certificate for a new type-approved articulated tractor"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "ADR certificates for new type-approved articulated tractors"
+          unit: certificate
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-01-21: true
+    metadata:
+      unit: bool
+      label: "ADR certificate for a new type-approved articulated tractor in force"
+      reference:
+        - title: "GOV.UK, dangerous goods vehicles: get an MOT and ADR test"
+          href: https://www.gov.uk/guidance/dangerous-goods-vehicles-get-an-mot-and-adr-test
+  amount:
+    description: "ADR certificate for a new type-approved articulated tractor."
+    values:
+      2026-01-21:
+        value: 28
+        metadata:
+          reference:
+            - title: "GOV.UK, dangerous goods vehicles: get an MOT and ADR test"
+              href: https://www.gov.uk/guidance/dangerous-goods-vehicles-get-an-mot-and-adr-test
+    metadata:
+      unit: currency-GBP
+      label: "ADR certificate for a new type-approved articulated tractor"
+      reference:
+        - title: "GOV.UK, dangerous goods vehicles: get an MOT and ADR test"
+          href: https://www.gov.uk/guidance/dangerous-goods-vehicles-get-an-mot-and-adr-test
+ecmt_annual_application:
+  description: "ECMT annual permit application fee: £10.00. SI 2024/679 Schedule 3, from 11 June 2024; the same amounts are shown on GOV.UK for 2027 permits. A granted permit pays both the application and the grant fee."
+  metadata:
+    label: "ECMT annual permit application fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: UK
+      units:
+        input:
+          label: "ECMT annual permit applications"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-06-11: true
+    metadata:
+      unit: bool
+      label: "ECMT annual permit application fee in force"
+      reference:
+        - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+        - title: "GOV.UK, ECMT international road haulage permits"
+          href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+  amount:
+    description: "ECMT annual permit application fee."
+    values:
+      2024-06-11:
+        value: 10
+        metadata:
+          reference:
+            - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+              href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+            - title: "GOV.UK, ECMT international road haulage permits"
+              href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+    metadata:
+      unit: currency-GBP
+      label: "ECMT annual permit application fee"
+      reference:
+        - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+        - title: "GOV.UK, ECMT international road haulage permits"
+          href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+ecmt_short_term_application:
+  description: "ECMT short-term permit application fee: £10.00. SI 2024/679 Schedule 3, from 11 June 2024; the same amounts are shown on GOV.UK for 2027 permits. A granted permit pays both the application and the grant fee."
+  metadata:
+    label: "ECMT short-term permit application fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: UK
+      units:
+        input:
+          label: "ECMT short-term permit applications"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-06-11: true
+    metadata:
+      unit: bool
+      label: "ECMT short-term permit application fee in force"
+      reference:
+        - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+        - title: "GOV.UK, ECMT international road haulage permits"
+          href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+  amount:
+    description: "ECMT short-term permit application fee."
+    values:
+      2024-06-11:
+        value: 10
+        metadata:
+          reference:
+            - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+              href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+            - title: "GOV.UK, ECMT international road haulage permits"
+              href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+    metadata:
+      unit: currency-GBP
+      label: "ECMT short-term permit application fee"
+      reference:
+        - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+        - title: "GOV.UK, ECMT international road haulage permits"
+          href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+bilateral_multiple_use_application:
+  description: "Bilateral multiple-use permit application fee: £5.00. SI 2024/679 Schedule 3, from 11 June 2024; the same amounts are shown on GOV.UK for 2027 permits. A granted permit pays both the application and the grant fee."
+  metadata:
+    label: "Bilateral multiple-use permit application fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: UK
+      units:
+        input:
+          label: "Bilateral multiple-use permit applications"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-06-11: true
+    metadata:
+      unit: bool
+      label: "Bilateral multiple-use permit application fee in force"
+      reference:
+        - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+        - title: "GOV.UK, ECMT international road haulage permits"
+          href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+  amount:
+    description: "Bilateral multiple-use permit application fee."
+    values:
+      2024-06-11:
+        value: 5
+        metadata:
+          reference:
+            - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+              href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+            - title: "GOV.UK, ECMT international road haulage permits"
+              href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+    metadata:
+      unit: currency-GBP
+      label: "Bilateral multiple-use permit application fee"
+      reference:
+        - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+        - title: "GOV.UK, ECMT international road haulage permits"
+          href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+bilateral_single_use_application:
+  description: "Bilateral single-use permit application fee: £2.00. SI 2024/679 Schedule 3, from 11 June 2024; the same amounts are shown on GOV.UK for 2027 permits. A granted permit pays both the application and the grant fee."
+  metadata:
+    label: "Bilateral single-use permit application fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: UK
+      units:
+        input:
+          label: "Bilateral single-use permit applications"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-06-11: true
+    metadata:
+      unit: bool
+      label: "Bilateral single-use permit application fee in force"
+      reference:
+        - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+        - title: "GOV.UK, ECMT international road haulage permits"
+          href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+  amount:
+    description: "Bilateral single-use permit application fee."
+    values:
+      2024-06-11:
+        value: 2
+        metadata:
+          reference:
+            - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+              href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+            - title: "GOV.UK, ECMT international road haulage permits"
+              href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+    metadata:
+      unit: currency-GBP
+      label: "Bilateral single-use permit application fee"
+      reference:
+        - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+        - title: "GOV.UK, ECMT international road haulage permits"
+          href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+ecmt_annual_grant_9_months_plus:
+  description: "ECMT annual permit grant fee, 9 months or more: £123.00. SI 2024/679 Schedule 3, from 11 June 2024; the same amounts are shown on GOV.UK for 2027 permits. A granted permit pays both the application and the grant fee."
+  metadata:
+    label: "ECMT annual permit grant fee, 9 months or more"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: UK
+      units:
+        input:
+          label: "ECMT annual permits granted for 9 months or more"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-06-11: true
+    metadata:
+      unit: bool
+      label: "ECMT annual permit grant fee, 9 months or more in force"
+      reference:
+        - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+        - title: "GOV.UK, ECMT international road haulage permits"
+          href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+  amount:
+    description: "ECMT annual permit grant fee, 9 months or more."
+    values:
+      2024-06-11:
+        value: 123
+        metadata:
+          reference:
+            - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+              href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+            - title: "GOV.UK, ECMT international road haulage permits"
+              href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+    metadata:
+      unit: currency-GBP
+      label: "ECMT annual permit grant fee, 9 months or more"
+      reference:
+        - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+        - title: "GOV.UK, ECMT international road haulage permits"
+          href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+ecmt_annual_grant_6_to_9_months:
+  description: "ECMT annual permit grant fee, 6 to 9 months: £93.00. SI 2024/679 Schedule 3, from 11 June 2024; the same amounts are shown on GOV.UK for 2027 permits. A granted permit pays both the application and the grant fee."
+  metadata:
+    label: "ECMT annual permit grant fee, 6 to 9 months"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: UK
+      units:
+        input:
+          label: "ECMT annual permits granted for 6 to 9 months"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-06-11: true
+    metadata:
+      unit: bool
+      label: "ECMT annual permit grant fee, 6 to 9 months in force"
+      reference:
+        - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+        - title: "GOV.UK, ECMT international road haulage permits"
+          href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+  amount:
+    description: "ECMT annual permit grant fee, 6 to 9 months."
+    values:
+      2024-06-11:
+        value: 93
+        metadata:
+          reference:
+            - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+              href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+            - title: "GOV.UK, ECMT international road haulage permits"
+              href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+    metadata:
+      unit: currency-GBP
+      label: "ECMT annual permit grant fee, 6 to 9 months"
+      reference:
+        - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+        - title: "GOV.UK, ECMT international road haulage permits"
+          href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+ecmt_annual_grant_3_to_6_months:
+  description: "ECMT annual permit grant fee, 3 to 6 months: £62.00. SI 2024/679 Schedule 3, from 11 June 2024; the same amounts are shown on GOV.UK for 2027 permits. A granted permit pays both the application and the grant fee."
+  metadata:
+    label: "ECMT annual permit grant fee, 3 to 6 months"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: UK
+      units:
+        input:
+          label: "ECMT annual permits granted for 3 to 6 months"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-06-11: true
+    metadata:
+      unit: bool
+      label: "ECMT annual permit grant fee, 3 to 6 months in force"
+      reference:
+        - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+        - title: "GOV.UK, ECMT international road haulage permits"
+          href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+  amount:
+    description: "ECMT annual permit grant fee, 3 to 6 months."
+    values:
+      2024-06-11:
+        value: 62
+        metadata:
+          reference:
+            - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+              href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+            - title: "GOV.UK, ECMT international road haulage permits"
+              href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+    metadata:
+      unit: currency-GBP
+      label: "ECMT annual permit grant fee, 3 to 6 months"
+      reference:
+        - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+        - title: "GOV.UK, ECMT international road haulage permits"
+          href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+ecmt_annual_grant_up_to_3_months:
+  description: "ECMT annual permit grant fee, 3 months or less: £31.00. SI 2024/679 Schedule 3, from 11 June 2024; the same amounts are shown on GOV.UK for 2027 permits. A granted permit pays both the application and the grant fee."
+  metadata:
+    label: "ECMT annual permit grant fee, 3 months or less"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: UK
+      units:
+        input:
+          label: "ECMT annual permits granted for 3 months or less"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-06-11: true
+    metadata:
+      unit: bool
+      label: "ECMT annual permit grant fee, 3 months or less in force"
+      reference:
+        - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+        - title: "GOV.UK, ECMT international road haulage permits"
+          href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+  amount:
+    description: "ECMT annual permit grant fee, 3 months or less."
+    values:
+      2024-06-11:
+        value: 31
+        metadata:
+          reference:
+            - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+              href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+            - title: "GOV.UK, ECMT international road haulage permits"
+              href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+    metadata:
+      unit: currency-GBP
+      label: "ECMT annual permit grant fee, 3 months or less"
+      reference:
+        - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+        - title: "GOV.UK, ECMT international road haulage permits"
+          href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+ecmt_removal_grant:
+  description: "ECMT international removal permit grant fee: £18.00. SI 2024/679 Schedule 3, from 11 June 2024; the same amounts are shown on GOV.UK for 2027 permits. A granted permit pays both the application and the grant fee."
+  metadata:
+    label: "ECMT international removal permit grant fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: UK
+      units:
+        input:
+          label: "ECMT international removal permits granted"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-06-11: true
+    metadata:
+      unit: bool
+      label: "ECMT international removal permit grant fee in force"
+      reference:
+        - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+        - title: "GOV.UK, ECMT international road haulage permits"
+          href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+  amount:
+    description: "ECMT international removal permit grant fee."
+    values:
+      2024-06-11:
+        value: 18
+        metadata:
+          reference:
+            - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+              href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+            - title: "GOV.UK, ECMT international road haulage permits"
+              href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+    metadata:
+      unit: currency-GBP
+      label: "ECMT international removal permit grant fee"
+      reference:
+        - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+        - title: "GOV.UK, ECMT international road haulage permits"
+          href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+ecmt_short_term_grant:
+  description: "ECMT short-term permit grant fee: £10.00. SI 2024/679 Schedule 3, from 11 June 2024; the same amounts are shown on GOV.UK for 2027 permits. A granted permit pays both the application and the grant fee."
+  metadata:
+    label: "ECMT short-term permit grant fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: UK
+      units:
+        input:
+          label: "ECMT short-term (30 day) permits granted"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-06-11: true
+    metadata:
+      unit: bool
+      label: "ECMT short-term permit grant fee in force"
+      reference:
+        - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+        - title: "GOV.UK, ECMT international road haulage permits"
+          href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+  amount:
+    description: "ECMT short-term permit grant fee."
+    values:
+      2024-06-11:
+        value: 10
+        metadata:
+          reference:
+            - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+              href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+            - title: "GOV.UK, ECMT international road haulage permits"
+              href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+    metadata:
+      unit: currency-GBP
+      label: "ECMT short-term permit grant fee"
+      reference:
+        - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+        - title: "GOV.UK, ECMT international road haulage permits"
+          href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+bilateral_multiple_use_grant:
+  description: "Bilateral multiple-use permit grant fee: £45.00. SI 2024/679 Schedule 3, from 11 June 2024; the same amounts are shown on GOV.UK for 2027 permits. A granted permit pays both the application and the grant fee."
+  metadata:
+    label: "Bilateral multiple-use permit grant fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: UK
+      units:
+        input:
+          label: "Bilateral multiple-use permits granted"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-06-11: true
+    metadata:
+      unit: bool
+      label: "Bilateral multiple-use permit grant fee in force"
+      reference:
+        - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+        - title: "GOV.UK, ECMT international road haulage permits"
+          href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+  amount:
+    description: "Bilateral multiple-use permit grant fee."
+    values:
+      2024-06-11:
+        value: 45
+        metadata:
+          reference:
+            - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+              href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+            - title: "GOV.UK, ECMT international road haulage permits"
+              href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+    metadata:
+      unit: currency-GBP
+      label: "Bilateral multiple-use permit grant fee"
+      reference:
+        - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+        - title: "GOV.UK, ECMT international road haulage permits"
+          href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+bilateral_single_use_grant:
+  description: "Bilateral single-use permit grant fee: £6.00. SI 2024/679 Schedule 3, from 11 June 2024; the same amounts are shown on GOV.UK for 2027 permits. A granted permit pays both the application and the grant fee."
+  metadata:
+    label: "Bilateral single-use permit grant fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: UK
+      units:
+        input:
+          label: "Bilateral single-use permits granted"
+          unit: permit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-06-11: true
+    metadata:
+      unit: bool
+      label: "Bilateral single-use permit grant fee in force"
+      reference:
+        - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+        - title: "GOV.UK, ECMT international road haulage permits"
+          href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+  amount:
+    description: "Bilateral single-use permit grant fee."
+    values:
+      2024-06-11:
+        value: 6
+        metadata:
+          reference:
+            - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+              href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+            - title: "GOV.UK, ECMT international road haulage permits"
+              href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+    metadata:
+      unit: currency-GBP
+      label: "Bilateral single-use permit grant fee"
+      reference:
+        - title: "The Goods Vehicles (International Road Transport Permits and Haulage Within the EU) Regulations 2024 (SI 2024/679), Schedule 3"
+          href: https://www.legislation.gov.uk/uksi/2024/679/schedule/3
+        - title: "GOV.UK, ECMT international road haulage permits"
+          href: https://www.gov.uk/guidance/ecmt-international-road-haulage-permits
+iva_m1_n1:
+  description: "IVA inspection, M1 or N1: £199.00. The statutory individual vehicle approval fee (SI 2009/718), as shown on GOV.UK (updated 30 October 2026). An appeal costs the same as an inspection."
+  metadata:
+    label: "IVA inspection, M1 or N1"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Count of individual vehicle approval inspection, M1 or N1"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-30: true
+    metadata:
+      unit: bool
+      label: "IVA inspection, M1 or N1 in force"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+  amount:
+    description: "IVA inspection, M1 or N1."
+    values:
+      2026-10-30:
+        value: 199
+        metadata:
+          reference:
+            - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+              href: https://www.legislation.gov.uk/uksi/2009/718/body
+            - title: "GOV.UK, individual vehicle approval inspection fees"
+              href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+    metadata:
+      unit: currency-GBP
+      label: "IVA inspection, M1 or N1"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+iva_m1_n1_acs:
+  description: "IVA inspection, M1 or N1 amateur built, rebuilt or 'C' class: £450.00. The statutory individual vehicle approval fee (SI 2009/718), as shown on GOV.UK (updated 30 October 2026). An appeal costs the same as an inspection."
+  metadata:
+    label: "IVA inspection, M1 or N1 amateur built, rebuilt or 'C' class"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Count of individual vehicle approval inspection, M1 or N1 amateur built, rebuilt or 'C' class"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-30: true
+    metadata:
+      unit: bool
+      label: "IVA inspection, M1 or N1 amateur built, rebuilt or 'C' class in force"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+  amount:
+    description: "IVA inspection, M1 or N1 amateur built, rebuilt or 'C' class."
+    values:
+      2026-10-30:
+        value: 450
+        metadata:
+          reference:
+            - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+              href: https://www.legislation.gov.uk/uksi/2009/718/body
+            - title: "GOV.UK, individual vehicle approval inspection fees"
+              href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+    metadata:
+      unit: currency-GBP
+      label: "IVA inspection, M1 or N1 amateur built, rebuilt or 'C' class"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+iva_m2:
+  description: "IVA inspection, M2: £250.00. The statutory individual vehicle approval fee (SI 2009/718), as shown on GOV.UK (updated 30 October 2026). An appeal costs the same as an inspection."
+  metadata:
+    label: "IVA inspection, M2"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Count of individual vehicle approval inspection, M2"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-30: true
+    metadata:
+      unit: bool
+      label: "IVA inspection, M2 in force"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+  amount:
+    description: "IVA inspection, M2."
+    values:
+      2026-10-30:
+        value: 250
+        metadata:
+          reference:
+            - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+              href: https://www.legislation.gov.uk/uksi/2009/718/body
+            - title: "GOV.UK, individual vehicle approval inspection fees"
+              href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+    metadata:
+      unit: currency-GBP
+      label: "IVA inspection, M2"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+iva_m3:
+  description: "IVA inspection, M3: £360.00. The statutory individual vehicle approval fee (SI 2009/718), as shown on GOV.UK (updated 30 October 2026). An appeal costs the same as an inspection."
+  metadata:
+    label: "IVA inspection, M3"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Count of individual vehicle approval inspection, M3"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-30: true
+    metadata:
+      unit: bool
+      label: "IVA inspection, M3 in force"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+  amount:
+    description: "IVA inspection, M3."
+    values:
+      2026-10-30:
+        value: 360
+        metadata:
+          reference:
+            - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+              href: https://www.legislation.gov.uk/uksi/2009/718/body
+            - title: "GOV.UK, individual vehicle approval inspection fees"
+              href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+    metadata:
+      unit: currency-GBP
+      label: "IVA inspection, M3"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+iva_n2_n3:
+  description: "IVA inspection, N2 or N3: £230.00. The statutory individual vehicle approval fee (SI 2009/718), as shown on GOV.UK (updated 30 October 2026). An appeal costs the same as an inspection."
+  metadata:
+    label: "IVA inspection, N2 or N3"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Count of individual vehicle approval inspection, N2 or N3"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-30: true
+    metadata:
+      unit: bool
+      label: "IVA inspection, N2 or N3 in force"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+  amount:
+    description: "IVA inspection, N2 or N3."
+    values:
+      2026-10-30:
+        value: 230
+        metadata:
+          reference:
+            - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+              href: https://www.legislation.gov.uk/uksi/2009/718/body
+            - title: "GOV.UK, individual vehicle approval inspection fees"
+              href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+    metadata:
+      unit: currency-GBP
+      label: "IVA inspection, N2 or N3"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+iva_o1_o2:
+  description: "IVA inspection, O1 or O2 trailer: £70.00. The statutory individual vehicle approval fee (SI 2009/718), as shown on GOV.UK (updated 30 October 2026). An appeal costs the same as an inspection."
+  metadata:
+    label: "IVA inspection, O1 or O2 trailer"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Count of individual vehicle approval inspection, O1 or O2 trailer"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-30: true
+    metadata:
+      unit: bool
+      label: "IVA inspection, O1 or O2 trailer in force"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+  amount:
+    description: "IVA inspection, O1 or O2 trailer."
+    values:
+      2026-10-30:
+        value: 70
+        metadata:
+          reference:
+            - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+              href: https://www.legislation.gov.uk/uksi/2009/718/body
+            - title: "GOV.UK, individual vehicle approval inspection fees"
+              href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+    metadata:
+      unit: currency-GBP
+      label: "IVA inspection, O1 or O2 trailer"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+iva_o3_o4:
+  description: "IVA inspection, O3 or O4 trailer: £145.00. The statutory individual vehicle approval fee (SI 2009/718), as shown on GOV.UK (updated 30 October 2026). An appeal costs the same as an inspection."
+  metadata:
+    label: "IVA inspection, O3 or O4 trailer"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Count of individual vehicle approval inspection, O3 or O4 trailer"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-30: true
+    metadata:
+      unit: bool
+      label: "IVA inspection, O3 or O4 trailer in force"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+  amount:
+    description: "IVA inspection, O3 or O4 trailer."
+    values:
+      2026-10-30:
+        value: 145
+        metadata:
+          reference:
+            - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+              href: https://www.legislation.gov.uk/uksi/2009/718/body
+            - title: "GOV.UK, individual vehicle approval inspection fees"
+              href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+    metadata:
+      unit: currency-GBP
+      label: "IVA inspection, O3 or O4 trailer"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+iva_reg_18_3:
+  description: "IVA inspection, application under reg 18(3) of the Approval Regulations: £100.00. The statutory individual vehicle approval fee (SI 2009/718), as shown on GOV.UK (updated 30 October 2026). An appeal costs the same as an inspection."
+  metadata:
+    label: "IVA inspection, application under reg 18(3) of the Approval Regulations"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Count of individual vehicle approval inspection, application under reg 18(3) of the Approval Regulations"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-30: true
+    metadata:
+      unit: bool
+      label: "IVA inspection, application under reg 18(3) of the Approval Regulations in force"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+  amount:
+    description: "IVA inspection, application under reg 18(3) of the Approval Regulations."
+    values:
+      2026-10-30:
+        value: 100
+        metadata:
+          reference:
+            - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+              href: https://www.legislation.gov.uk/uksi/2009/718/body
+            - title: "GOV.UK, individual vehicle approval inspection fees"
+              href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+    metadata:
+      unit: currency-GBP
+      label: "IVA inspection, application under reg 18(3) of the Approval Regulations"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+iva_reinspection_m1_n1:
+  description: "IVA re-inspection, M1 or N1: £40.00. The statutory individual vehicle approval fee (SI 2009/718), as shown on GOV.UK (updated 30 October 2026). An appeal costs the same as an inspection."
+  metadata:
+    label: "IVA re-inspection, M1 or N1"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Count of individual vehicle approval re-inspection, M1 or N1"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-30: true
+    metadata:
+      unit: bool
+      label: "IVA re-inspection, M1 or N1 in force"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+  amount:
+    description: "IVA re-inspection, M1 or N1."
+    values:
+      2026-10-30:
+        value: 40
+        metadata:
+          reference:
+            - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+              href: https://www.legislation.gov.uk/uksi/2009/718/body
+            - title: "GOV.UK, individual vehicle approval inspection fees"
+              href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+    metadata:
+      unit: currency-GBP
+      label: "IVA re-inspection, M1 or N1"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+iva_reinspection_m1_n1_acs:
+  description: "IVA re-inspection, M1 or N1 amateur built, rebuilt or 'C' class: £90.00. The statutory individual vehicle approval fee (SI 2009/718), as shown on GOV.UK (updated 30 October 2026). An appeal costs the same as an inspection."
+  metadata:
+    label: "IVA re-inspection, M1 or N1 amateur built, rebuilt or 'C' class"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Count of individual vehicle approval re-inspection, M1 or N1 amateur built, rebuilt or 'C' class"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-30: true
+    metadata:
+      unit: bool
+      label: "IVA re-inspection, M1 or N1 amateur built, rebuilt or 'C' class in force"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+  amount:
+    description: "IVA re-inspection, M1 or N1 amateur built, rebuilt or 'C' class."
+    values:
+      2026-10-30:
+        value: 90
+        metadata:
+          reference:
+            - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+              href: https://www.legislation.gov.uk/uksi/2009/718/body
+            - title: "GOV.UK, individual vehicle approval inspection fees"
+              href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+    metadata:
+      unit: currency-GBP
+      label: "IVA re-inspection, M1 or N1 amateur built, rebuilt or 'C' class"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+iva_reinspection_m2:
+  description: "IVA re-inspection, M2: £50.00. The statutory individual vehicle approval fee (SI 2009/718), as shown on GOV.UK (updated 30 October 2026). An appeal costs the same as an inspection."
+  metadata:
+    label: "IVA re-inspection, M2"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Count of individual vehicle approval re-inspection, M2"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-30: true
+    metadata:
+      unit: bool
+      label: "IVA re-inspection, M2 in force"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+  amount:
+    description: "IVA re-inspection, M2."
+    values:
+      2026-10-30:
+        value: 50
+        metadata:
+          reference:
+            - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+              href: https://www.legislation.gov.uk/uksi/2009/718/body
+            - title: "GOV.UK, individual vehicle approval inspection fees"
+              href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+    metadata:
+      unit: currency-GBP
+      label: "IVA re-inspection, M2"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+iva_reinspection_m3:
+  description: "IVA re-inspection, M3: £72.00. The statutory individual vehicle approval fee (SI 2009/718), as shown on GOV.UK (updated 30 October 2026). An appeal costs the same as an inspection."
+  metadata:
+    label: "IVA re-inspection, M3"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Count of individual vehicle approval re-inspection, M3"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-30: true
+    metadata:
+      unit: bool
+      label: "IVA re-inspection, M3 in force"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+  amount:
+    description: "IVA re-inspection, M3."
+    values:
+      2026-10-30:
+        value: 72
+        metadata:
+          reference:
+            - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+              href: https://www.legislation.gov.uk/uksi/2009/718/body
+            - title: "GOV.UK, individual vehicle approval inspection fees"
+              href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+    metadata:
+      unit: currency-GBP
+      label: "IVA re-inspection, M3"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+iva_reinspection_n2_n3:
+  description: "IVA re-inspection, N2 or N3: £46.00. The statutory individual vehicle approval fee (SI 2009/718), as shown on GOV.UK (updated 30 October 2026). An appeal costs the same as an inspection."
+  metadata:
+    label: "IVA re-inspection, N2 or N3"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Count of individual vehicle approval re-inspection, N2 or N3"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-30: true
+    metadata:
+      unit: bool
+      label: "IVA re-inspection, N2 or N3 in force"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+  amount:
+    description: "IVA re-inspection, N2 or N3."
+    values:
+      2026-10-30:
+        value: 46
+        metadata:
+          reference:
+            - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+              href: https://www.legislation.gov.uk/uksi/2009/718/body
+            - title: "GOV.UK, individual vehicle approval inspection fees"
+              href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+    metadata:
+      unit: currency-GBP
+      label: "IVA re-inspection, N2 or N3"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+iva_reinspection_o1_o2:
+  description: "IVA re-inspection, O1 or O2 trailer: £14.00. The statutory individual vehicle approval fee (SI 2009/718), as shown on GOV.UK (updated 30 October 2026). An appeal costs the same as an inspection."
+  metadata:
+    label: "IVA re-inspection, O1 or O2 trailer"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Count of individual vehicle approval re-inspection, O1 or O2 trailer"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-30: true
+    metadata:
+      unit: bool
+      label: "IVA re-inspection, O1 or O2 trailer in force"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+  amount:
+    description: "IVA re-inspection, O1 or O2 trailer."
+    values:
+      2026-10-30:
+        value: 14
+        metadata:
+          reference:
+            - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+              href: https://www.legislation.gov.uk/uksi/2009/718/body
+            - title: "GOV.UK, individual vehicle approval inspection fees"
+              href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+    metadata:
+      unit: currency-GBP
+      label: "IVA re-inspection, O1 or O2 trailer"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+iva_reinspection_o3_o4:
+  description: "IVA re-inspection, O3 or O4 trailer: £29.00. The statutory individual vehicle approval fee (SI 2009/718), as shown on GOV.UK (updated 30 October 2026). An appeal costs the same as an inspection."
+  metadata:
+    label: "IVA re-inspection, O3 or O4 trailer"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Count of individual vehicle approval re-inspection, O3 or O4 trailer"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-30: true
+    metadata:
+      unit: bool
+      label: "IVA re-inspection, O3 or O4 trailer in force"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+  amount:
+    description: "IVA re-inspection, O3 or O4 trailer."
+    values:
+      2026-10-30:
+        value: 29
+        metadata:
+          reference:
+            - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+              href: https://www.legislation.gov.uk/uksi/2009/718/body
+            - title: "GOV.UK, individual vehicle approval inspection fees"
+              href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+    metadata:
+      unit: currency-GBP
+      label: "IVA re-inspection, O3 or O4 trailer"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+iva_reinspection_reg_18_3:
+  description: "IVA re-inspection, reg 18(3) application: £25.00. The statutory individual vehicle approval fee (SI 2009/718), as shown on GOV.UK (updated 30 October 2026). An appeal costs the same as an inspection."
+  metadata:
+    label: "IVA re-inspection, reg 18(3) application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Count of individual vehicle approval re-inspection, reg 18(3) application"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-30: true
+    metadata:
+      unit: bool
+      label: "IVA re-inspection, reg 18(3) application in force"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+  amount:
+    description: "IVA re-inspection, reg 18(3) application."
+    values:
+      2026-10-30:
+        value: 25
+        metadata:
+          reference:
+            - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+              href: https://www.legislation.gov.uk/uksi/2009/718/body
+            - title: "GOV.UK, individual vehicle approval inspection fees"
+              href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+    metadata:
+      unit: currency-GBP
+      label: "IVA re-inspection, reg 18(3) application"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+iva_out_of_hours_inspection:
+  description: "IVA out of hours supplement, inspection: £95.00. The statutory individual vehicle approval fee (SI 2009/718), as shown on GOV.UK (updated 30 October 2026). An appeal costs the same as an inspection."
+  metadata:
+    label: "IVA out of hours supplement, inspection"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Count of individual vehicle approval out of hours supplement, inspection"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-30: true
+    metadata:
+      unit: bool
+      label: "IVA out of hours supplement, inspection in force"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+  amount:
+    description: "IVA out of hours supplement, inspection."
+    values:
+      2026-10-30:
+        value: 95
+        metadata:
+          reference:
+            - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+              href: https://www.legislation.gov.uk/uksi/2009/718/body
+            - title: "GOV.UK, individual vehicle approval inspection fees"
+              href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+    metadata:
+      unit: currency-GBP
+      label: "IVA out of hours supplement, inspection"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+iva_out_of_hours_reinspection:
+  description: "IVA out of hours supplement, re-inspection: £19.00. The statutory individual vehicle approval fee (SI 2009/718), as shown on GOV.UK (updated 30 October 2026). An appeal costs the same as an inspection."
+  metadata:
+    label: "IVA out of hours supplement, re-inspection"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Count of individual vehicle approval out of hours supplement, re-inspection"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-30: true
+    metadata:
+      unit: bool
+      label: "IVA out of hours supplement, re-inspection in force"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+  amount:
+    description: "IVA out of hours supplement, re-inspection."
+    values:
+      2026-10-30:
+        value: 19
+        metadata:
+          reference:
+            - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+              href: https://www.legislation.gov.uk/uksi/2009/718/body
+            - title: "GOV.UK, individual vehicle approval inspection fees"
+              href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+    metadata:
+      unit: currency-GBP
+      label: "IVA out of hours supplement, re-inspection"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+iva_late_cancellation:
+  description: "IVA late cancellation: £100.00. The statutory individual vehicle approval fee (SI 2009/718), as shown on GOV.UK (updated 30 October 2026). An appeal costs the same as an inspection."
+  metadata:
+    label: "IVA late cancellation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Count of individual vehicle approval late cancellation"
+          unit: item
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-30: true
+    metadata:
+      unit: bool
+      label: "IVA late cancellation in force"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+  amount:
+    description: "IVA late cancellation."
+    values:
+      2026-10-30:
+        value: 100
+        metadata:
+          reference:
+            - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+              href: https://www.legislation.gov.uk/uksi/2009/718/body
+            - title: "GOV.UK, individual vehicle approval inspection fees"
+              href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+    metadata:
+      unit: currency-GBP
+      label: "IVA late cancellation"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+iva_replacement_certificate:
+  description: "IVA replacement certificate: £25.00. The statutory individual vehicle approval fee (SI 2009/718), as shown on GOV.UK (updated 30 October 2026). An appeal costs the same as an inspection."
+  metadata:
+    label: "IVA replacement certificate"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Count of individual vehicle approval replacement certificate"
+          unit: item
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-30: true
+    metadata:
+      unit: bool
+      label: "IVA replacement certificate in force"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+  amount:
+    description: "IVA replacement certificate."
+    values:
+      2026-10-30:
+        value: 25
+        metadata:
+          reference:
+            - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+              href: https://www.legislation.gov.uk/uksi/2009/718/body
+            - title: "GOV.UK, individual vehicle approval inspection fees"
+              href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+    metadata:
+      unit: currency-GBP
+      label: "IVA replacement certificate"
+      reference:
+        - title: "The Road Vehicles (Individual Approval) (Fees) Regulations 2009 (SI 2009/718)"
+          href: https://www.legislation.gov.uk/uksi/2009/718/body
+        - title: "GOV.UK, individual vehicle approval inspection fees"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-approval-test-costs-cars
+msva_moped:
+  description: "Motorcycle single vehicle approval, moped: £55.00. As shown on GOV.UK (updated 30 October 2026)."
+  metadata:
+    label: "Motorcycle single vehicle approval, moped"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Motorcycle single vehicle approvals of mopeds"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-30: true
+    metadata:
+      unit: bool
+      label: "Motorcycle single vehicle approval, moped in force"
+      reference:
+        - title: "GOV.UK, vehicle test costs: motorcycles"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-test-costs-motorcycles
+  amount:
+    description: "Motorcycle single vehicle approval, moped."
+    values:
+      2026-10-30:
+        value: 55
+        metadata:
+          reference:
+            - title: "GOV.UK, vehicle test costs: motorcycles"
+              href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-test-costs-motorcycles
+    metadata:
+      unit: currency-GBP
+      label: "Motorcycle single vehicle approval, moped"
+      reference:
+        - title: "GOV.UK, vehicle test costs: motorcycles"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-test-costs-motorcycles
+msva_two_wheeler:
+  description: "Motorcycle single vehicle approval, 2-wheeler: £85.00. As shown on GOV.UK (updated 30 October 2026)."
+  metadata:
+    label: "Motorcycle single vehicle approval, 2-wheeler"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Motorcycle single vehicle approvals of 2-wheelers"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-30: true
+    metadata:
+      unit: bool
+      label: "Motorcycle single vehicle approval, 2-wheeler in force"
+      reference:
+        - title: "GOV.UK, vehicle test costs: motorcycles"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-test-costs-motorcycles
+  amount:
+    description: "Motorcycle single vehicle approval, 2-wheeler."
+    values:
+      2026-10-30:
+        value: 85
+        metadata:
+          reference:
+            - title: "GOV.UK, vehicle test costs: motorcycles"
+              href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-test-costs-motorcycles
+    metadata:
+      unit: currency-GBP
+      label: "Motorcycle single vehicle approval, 2-wheeler"
+      reference:
+        - title: "GOV.UK, vehicle test costs: motorcycles"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-test-costs-motorcycles
+msva_three_four_wheeler:
+  description: "Motorcycle single vehicle approval, 3 or 4-wheeler: £104.00. As shown on GOV.UK (updated 30 October 2026)."
+  metadata:
+    label: "Motorcycle single vehicle approval, 3 or 4-wheeler"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Motorcycle single vehicle approvals of 3 or 4-wheelers"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-30: true
+    metadata:
+      unit: bool
+      label: "Motorcycle single vehicle approval, 3 or 4-wheeler in force"
+      reference:
+        - title: "GOV.UK, vehicle test costs: motorcycles"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-test-costs-motorcycles
+  amount:
+    description: "Motorcycle single vehicle approval, 3 or 4-wheeler."
+    values:
+      2026-10-30:
+        value: 104
+        metadata:
+          reference:
+            - title: "GOV.UK, vehicle test costs: motorcycles"
+              href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-test-costs-motorcycles
+    metadata:
+      unit: currency-GBP
+      label: "Motorcycle single vehicle approval, 3 or 4-wheeler"
+      reference:
+        - title: "GOV.UK, vehicle test costs: motorcycles"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-test-costs-motorcycles
+msva_reinspection:
+  description: "Motorcycle single vehicle approval, paid re-inspection: £17.00. As shown on GOV.UK (updated 30 October 2026)."
+  metadata:
+    label: "Motorcycle single vehicle approval, paid re-inspection"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Paid motorcycle single vehicle approval re-inspections"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-30: true
+    metadata:
+      unit: bool
+      label: "Motorcycle single vehicle approval, paid re-inspection in force"
+      reference:
+        - title: "GOV.UK, vehicle test costs: motorcycles"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-test-costs-motorcycles
+  amount:
+    description: "Motorcycle single vehicle approval, paid re-inspection."
+    values:
+      2026-10-30:
+        value: 17
+        metadata:
+          reference:
+            - title: "GOV.UK, vehicle test costs: motorcycles"
+              href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-test-costs-motorcycles
+    metadata:
+      unit: currency-GBP
+      label: "Motorcycle single vehicle approval, paid re-inspection"
+      reference:
+        - title: "GOV.UK, vehicle test costs: motorcycles"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-test-costs-motorcycles
+msva_duplicate_certificate:
+  description: "Motorcycle single vehicle approval, duplicate certificate: £12.00. As shown on GOV.UK (updated 30 October 2026)."
+  metadata:
+    label: "Motorcycle single vehicle approval, duplicate certificate"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Duplicate motorcycle single vehicle approval certificates"
+          unit: certificate
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-30: true
+    metadata:
+      unit: bool
+      label: "Motorcycle single vehicle approval, duplicate certificate in force"
+      reference:
+        - title: "GOV.UK, vehicle test costs: motorcycles"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-test-costs-motorcycles
+  amount:
+    description: "Motorcycle single vehicle approval, duplicate certificate."
+    values:
+      2026-10-30:
+        value: 12
+        metadata:
+          reference:
+            - title: "GOV.UK, vehicle test costs: motorcycles"
+              href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-test-costs-motorcycles
+    metadata:
+      unit: currency-GBP
+      label: "Motorcycle single vehicle approval, duplicate certificate"
+      reference:
+        - title: "GOV.UK, vehicle test costs: motorcycles"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-test-costs-motorcycles
+msva_out_of_hours:
+  description: "Motorcycle single vehicle approval, out of hours supplement: £24.00. As shown on GOV.UK (updated 30 October 2026)."
+  metadata:
+    label: "Motorcycle single vehicle approval, out of hours supplement"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Standards Agency"
+      nations: GB
+      units:
+        input:
+          label: "Motorcycle single vehicle approvals done out of hours"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-10-30: true
+    metadata:
+      unit: bool
+      label: "Motorcycle single vehicle approval, out of hours supplement in force"
+      reference:
+        - title: "GOV.UK, vehicle test costs: motorcycles"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-test-costs-motorcycles
+  amount:
+    description: "Motorcycle single vehicle approval, out of hours supplement."
+    values:
+      2026-10-30:
+        value: 24
+        metadata:
+          reference:
+            - title: "GOV.UK, vehicle test costs: motorcycles"
+              href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-test-costs-motorcycles
+    metadata:
+      unit: currency-GBP
+      label: "Motorcycle single vehicle approval, out of hours supplement"
+      reference:
+        - title: "GOV.UK, vehicle test costs: motorcycles"
+          href: https://www.gov.uk/government/publications/individual-vehicle-approval-inspection-fees/vehicle-test-costs-motorcycles

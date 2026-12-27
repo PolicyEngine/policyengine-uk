@@ -1,0 +1,10 @@
+description: 'Industry block 1 (deposit acceptors, home finance providers and administrators): levy per relevant account. FEES 5 Annex 1R (2026/27).'
+values:
+  2026-04-01: 0.0859
+metadata:
+  unit: currency-GBP
+  period: year
+  label: 'FOS levy rate, block 1 (per account)'
+  reference:
+    - title: 'FCA Handbook FEES 5 Annex 1R, Annual general levy payable in relation to the compulsory jurisdiction for 2026/27'
+      href: https://handbook.fca.org.uk/handbook/fees5/fees5s10

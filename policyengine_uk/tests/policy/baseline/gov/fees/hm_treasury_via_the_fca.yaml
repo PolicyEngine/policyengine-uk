@@ -1,0 +1,17 @@
+# Worked cases for the HM Treasury (levies collected by the FCA) rows of the fee table.
+
+- name: Case 1, the variable row puts firm_illegal_money_lending_levy into firm_statutory_levies.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_illegal_money_lending_levy: [1000]
+  output:
+    firm_statutory_levies: [1000]
+
+- name: Case 2, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_illegal_money_lending_levy: [1000]
+  output:
+    firm_fee_body__hm_treasury_via_the_fca: [1000]

@@ -1,0 +1,12 @@
+description: Energy content of relevant aviation turbine fuel, in terajoules, a supplier must supply in an obligation period to be under the SAF obligation. Documentation and reform lever only.
+# Art 3(2). Under art 3(6) a supplier of less than 344 TJ deducts the first
+# 15.9 TJ from its obligated amount.
+values:
+  2025-01-01: 15.9
+metadata:
+  unit: /1
+  period: year
+  label: SAF mandate obligated supplier threshold (TJ)
+  reference:
+    - title: The Renewable Transport Fuel Obligations (Sustainable Aviation Fuel) Order 2024 (SI 2024/1187), latest available revised text
+      href: https://www.legislation.gov.uk/uksi/2024/1187

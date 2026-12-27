@@ -1,0 +1,705 @@
+description: "Film and video age rating fees the BBFC charges."
+metadata:
+  label: "British Board of Film Classification"
+cinema_feature_up_to_30_venues:
+  description: "BBFC cinema feature, up to 30 venues: £850.00. BBFC 2027 tariff, standard turnaround unless stated, excluding VAT, for works with a requested classification date from 1 January 2027. The 2026 tariff is not confirmed and not coded. No 2028 tariff is published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "BBFC cinema feature, up to 30 venues"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "British Board of Film Classification"
+      nations: UK
+      units:
+        input:
+          label: "Cinema features released to up to 30 polled venues"
+          unit: work
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "BBFC cinema feature, up to 30 venues in force"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+  amount:
+    description: "BBFC cinema feature, up to 30 venues."
+    values:
+      2027-01-01:
+        value: 850
+        metadata:
+          reference:
+            - title: "BBFC, fee tariffs"
+              href: https://www.bbfc.co.uk/fee-tariffs
+    metadata:
+      unit: currency-GBP
+      label: "BBFC cinema feature, up to 30 venues"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+cinema_feature_31_to_60_venues:
+  description: "BBFC cinema feature, 31 to 60 venues: £1,388.00. BBFC 2027 tariff, standard turnaround unless stated, excluding VAT, for works with a requested classification date from 1 January 2027. The 2026 tariff is not confirmed and not coded. No 2028 tariff is published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "BBFC cinema feature, 31 to 60 venues"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "British Board of Film Classification"
+      nations: UK
+      units:
+        input:
+          label: "Cinema features released to 31 to 60 venues"
+          unit: work
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "BBFC cinema feature, 31 to 60 venues in force"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+  amount:
+    description: "BBFC cinema feature, 31 to 60 venues."
+    values:
+      2027-01-01:
+        value: 1388
+        metadata:
+          reference:
+            - title: "BBFC, fee tariffs"
+              href: https://www.bbfc.co.uk/fee-tariffs
+    metadata:
+      unit: currency-GBP
+      label: "BBFC cinema feature, 31 to 60 venues"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+cinema_feature_61_plus_venues:
+  description: "BBFC cinema feature, 61 or more venues: £2,855.00. BBFC 2027 tariff, standard turnaround unless stated, excluding VAT, for works with a requested classification date from 1 January 2027. The 2026 tariff is not confirmed and not coded. No 2028 tariff is published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "BBFC cinema feature, 61 or more venues"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "British Board of Film Classification"
+      nations: UK
+      units:
+        input:
+          label: "Cinema features released to 61 or more venues"
+          unit: work
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "BBFC cinema feature, 61 or more venues in force"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+  amount:
+    description: "BBFC cinema feature, 61 or more venues."
+    values:
+      2027-01-01:
+        value: 2855
+        metadata:
+          reference:
+            - title: "BBFC, fee tariffs"
+              href: https://www.bbfc.co.uk/fee-tariffs
+    metadata:
+      unit: currency-GBP
+      label: "BBFC cinema feature, 61 or more venues"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+cinema_feature_up_to_30_express:
+  description: "BBFC cinema feature, up to 30 venues, Express: £1,020.00. BBFC 2027 tariff, standard turnaround unless stated, excluding VAT, for works with a requested classification date from 1 January 2027. The 2026 tariff is not confirmed and not coded. No 2028 tariff is published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "BBFC cinema feature, up to 30 venues, Express"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "British Board of Film Classification"
+      nations: UK
+      units:
+        input:
+          label: "Express cinema features, up to 30 venues"
+          unit: work
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "BBFC cinema feature, up to 30 venues, Express in force"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+  amount:
+    description: "BBFC cinema feature, up to 30 venues, Express."
+    values:
+      2027-01-01:
+        value: 1020
+        metadata:
+          reference:
+            - title: "BBFC, fee tariffs"
+              href: https://www.bbfc.co.uk/fee-tariffs
+    metadata:
+      unit: currency-GBP
+      label: "BBFC cinema feature, up to 30 venues, Express"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+cinema_feature_31_to_60_express:
+  description: "BBFC cinema feature, 31 to 60 venues, Express: £1,665.60. BBFC 2027 tariff, standard turnaround unless stated, excluding VAT, for works with a requested classification date from 1 January 2027. The 2026 tariff is not confirmed and not coded. No 2028 tariff is published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "BBFC cinema feature, 31 to 60 venues, Express"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "British Board of Film Classification"
+      nations: UK
+      units:
+        input:
+          label: "Express cinema features, 31 to 60 venues"
+          unit: work
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "BBFC cinema feature, 31 to 60 venues, Express in force"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+  amount:
+    description: "BBFC cinema feature, 31 to 60 venues, Express."
+    values:
+      2027-01-01:
+        value: 1665.6
+        metadata:
+          reference:
+            - title: "BBFC, fee tariffs"
+              href: https://www.bbfc.co.uk/fee-tariffs
+    metadata:
+      unit: currency-GBP
+      label: "BBFC cinema feature, 31 to 60 venues, Express"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+cinema_feature_61_plus_express:
+  description: "BBFC cinema feature, 61 or more venues, Express: £3,426.00. BBFC 2027 tariff, standard turnaround unless stated, excluding VAT, for works with a requested classification date from 1 January 2027. The 2026 tariff is not confirmed and not coded. No 2028 tariff is published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "BBFC cinema feature, 61 or more venues, Express"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "British Board of Film Classification"
+      nations: UK
+      units:
+        input:
+          label: "Express cinema features, 61 or more venues"
+          unit: work
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "BBFC cinema feature, 61 or more venues, Express in force"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+  amount:
+    description: "BBFC cinema feature, 61 or more venues, Express."
+    values:
+      2027-01-01:
+        value: 3426
+        metadata:
+          reference:
+            - title: "BBFC, fee tariffs"
+              href: https://www.bbfc.co.uk/fee-tariffs
+    metadata:
+      unit: currency-GBP
+      label: "BBFC cinema feature, 61 or more venues, Express"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+cinema_feature_up_to_30_next_day:
+  description: "BBFC cinema feature, up to 30 venues, Next Day: £1,275.00. BBFC 2027 tariff, standard turnaround unless stated, excluding VAT, for works with a requested classification date from 1 January 2027. The 2026 tariff is not confirmed and not coded. No 2028 tariff is published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "BBFC cinema feature, up to 30 venues, Next Day"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "British Board of Film Classification"
+      nations: UK
+      units:
+        input:
+          label: "Next Day cinema features, up to 30 venues"
+          unit: work
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "BBFC cinema feature, up to 30 venues, Next Day in force"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+  amount:
+    description: "BBFC cinema feature, up to 30 venues, Next Day."
+    values:
+      2027-01-01:
+        value: 1275
+        metadata:
+          reference:
+            - title: "BBFC, fee tariffs"
+              href: https://www.bbfc.co.uk/fee-tariffs
+    metadata:
+      unit: currency-GBP
+      label: "BBFC cinema feature, up to 30 venues, Next Day"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+cinema_feature_31_to_60_next_day:
+  description: "BBFC cinema feature, 31 to 60 venues, Next Day: £2,082.00. BBFC 2027 tariff, standard turnaround unless stated, excluding VAT, for works with a requested classification date from 1 January 2027. The 2026 tariff is not confirmed and not coded. No 2028 tariff is published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "BBFC cinema feature, 31 to 60 venues, Next Day"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "British Board of Film Classification"
+      nations: UK
+      units:
+        input:
+          label: "Next Day cinema features, 31 to 60 venues"
+          unit: work
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "BBFC cinema feature, 31 to 60 venues, Next Day in force"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+  amount:
+    description: "BBFC cinema feature, 31 to 60 venues, Next Day."
+    values:
+      2027-01-01:
+        value: 2082
+        metadata:
+          reference:
+            - title: "BBFC, fee tariffs"
+              href: https://www.bbfc.co.uk/fee-tariffs
+    metadata:
+      unit: currency-GBP
+      label: "BBFC cinema feature, 31 to 60 venues, Next Day"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+cinema_feature_61_plus_next_day:
+  description: "BBFC cinema feature, 61 or more venues, Next Day: £4,282.50. BBFC 2027 tariff, standard turnaround unless stated, excluding VAT, for works with a requested classification date from 1 January 2027. The 2026 tariff is not confirmed and not coded. No 2028 tariff is published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "BBFC cinema feature, 61 or more venues, Next Day"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "British Board of Film Classification"
+      nations: UK
+      units:
+        input:
+          label: "Next Day cinema features, 61 or more venues"
+          unit: work
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "BBFC cinema feature, 61 or more venues, Next Day in force"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+  amount:
+    description: "BBFC cinema feature, 61 or more venues, Next Day."
+    values:
+      2027-01-01:
+        value: 4282.5
+        metadata:
+          reference:
+            - title: "BBFC, fee tariffs"
+              href: https://www.bbfc.co.uk/fee-tariffs
+    metadata:
+      unit: currency-GBP
+      label: "BBFC cinema feature, 61 or more venues, Next Day"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+cinema_trailer_or_advert:
+  description: "BBFC cinema trailer, advert or public information film: £190.00. BBFC 2027 tariff, standard turnaround unless stated, excluding VAT, for works with a requested classification date from 1 January 2027. The 2026 tariff is not confirmed and not coded. No 2028 tariff is published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "BBFC cinema trailer, advert or public information film"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "British Board of Film Classification"
+      nations: UK
+      units:
+        input:
+          label: "Cinema trailers, adverts and public information films"
+          unit: work
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "BBFC cinema trailer, advert or public information film in force"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+  amount:
+    description: "BBFC cinema trailer, advert or public information film."
+    values:
+      2027-01-01:
+        value: 190
+        metadata:
+          reference:
+            - title: "BBFC, fee tariffs"
+              href: https://www.bbfc.co.uk/fee-tariffs
+    metadata:
+      unit: currency-GBP
+      label: "BBFC cinema trailer, advert or public information film"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+cinema_trailer_or_advert_express:
+  description: "BBFC cinema trailer or advert, Express: £228.00. BBFC 2027 tariff, standard turnaround unless stated, excluding VAT, for works with a requested classification date from 1 January 2027. The 2026 tariff is not confirmed and not coded. No 2028 tariff is published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "BBFC cinema trailer or advert, Express"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "British Board of Film Classification"
+      nations: UK
+      units:
+        input:
+          label: "Express cinema trailers and adverts"
+          unit: work
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "BBFC cinema trailer or advert, Express in force"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+  amount:
+    description: "BBFC cinema trailer or advert, Express."
+    values:
+      2027-01-01:
+        value: 228
+        metadata:
+          reference:
+            - title: "BBFC, fee tariffs"
+              href: https://www.bbfc.co.uk/fee-tariffs
+    metadata:
+      unit: currency-GBP
+      label: "BBFC cinema trailer or advert, Express"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+cinema_trailer_or_advert_next_day:
+  description: "BBFC cinema trailer or advert, Next Day: £285.00. BBFC 2027 tariff, standard turnaround unless stated, excluding VAT, for works with a requested classification date from 1 January 2027. The 2026 tariff is not confirmed and not coded. No 2028 tariff is published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "BBFC cinema trailer or advert, Next Day"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "British Board of Film Classification"
+      nations: UK
+      units:
+        input:
+          label: "Next Day cinema trailers and adverts"
+          unit: work
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "BBFC cinema trailer or advert, Next Day in force"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+  amount:
+    description: "BBFC cinema trailer or advert, Next Day."
+    values:
+      2027-01-01:
+        value: 285
+        metadata:
+          reference:
+            - title: "BBFC, fee tariffs"
+              href: https://www.bbfc.co.uk/fee-tariffs
+    metadata:
+      unit: currency-GBP
+      label: "BBFC cinema trailer or advert, Next Day"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+event_cinema:
+  description: "BBFC event cinema: £850.00. BBFC 2027 tariff, standard turnaround unless stated, excluding VAT, for works with a requested classification date from 1 January 2027. The 2026 tariff is not confirmed and not coded. No 2028 tariff is published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "BBFC event cinema"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "British Board of Film Classification"
+      nations: UK
+      units:
+        input:
+          label: "Event cinema works"
+          unit: work
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "BBFC event cinema in force"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+  amount:
+    description: "BBFC event cinema."
+    values:
+      2027-01-01:
+        value: 850
+        metadata:
+          reference:
+            - title: "BBFC, fee tariffs"
+              href: https://www.bbfc.co.uk/fee-tariffs
+    metadata:
+      unit: currency-GBP
+      label: "BBFC event cinema"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+packaged_media_minutes:
+  description: "BBFC packaged media, per minute: £9.98. BBFC 2027 tariff, standard turnaround unless stated, excluding VAT, for works with a requested classification date from 1 January 2027. The 2026 tariff is not confirmed and not coded. No 2028 tariff is published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "BBFC packaged media, per minute"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "British Board of Film Classification"
+      nations: UK
+      units:
+        input:
+          label: "Running minutes of packaged media works (DVD or Blu-ray) at standard turnaround"
+          unit: minute
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "BBFC packaged media, per minute in force"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+  amount:
+    description: "BBFC packaged media, per minute."
+    values:
+      2027-01-01:
+        value: 9.98
+        metadata:
+          reference:
+            - title: "BBFC, fee tariffs"
+              href: https://www.bbfc.co.uk/fee-tariffs
+    metadata:
+      unit: currency-GBP
+      label: "BBFC packaged media, per minute"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+packaged_media_minutes_express:
+  description: "BBFC packaged media, per minute, Express: £10.98. BBFC 2027 tariff, standard turnaround unless stated, excluding VAT, for works with a requested classification date from 1 January 2027. The 2026 tariff is not confirmed and not coded. No 2028 tariff is published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "BBFC packaged media, per minute, Express"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "British Board of Film Classification"
+      nations: UK
+      units:
+        input:
+          label: "Running minutes of packaged media works at Express turnaround"
+          unit: minute
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "BBFC packaged media, per minute, Express in force"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+  amount:
+    description: "BBFC packaged media, per minute, Express."
+    values:
+      2027-01-01:
+        value: 10.98
+        metadata:
+          reference:
+            - title: "BBFC, fee tariffs"
+              href: https://www.bbfc.co.uk/fee-tariffs
+    metadata:
+      unit: currency-GBP
+      label: "BBFC packaged media, per minute, Express"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+packaged_media_minutes_next_day:
+  description: "BBFC packaged media, per minute, Next Day: £14.97. BBFC 2027 tariff, standard turnaround unless stated, excluding VAT, for works with a requested classification date from 1 January 2027. The 2026 tariff is not confirmed and not coded. No 2028 tariff is published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "BBFC packaged media, per minute, Next Day"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "British Board of Film Classification"
+      nations: UK
+      units:
+        input:
+          label: "Running minutes of packaged media works at Next Day turnaround"
+          unit: minute
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "BBFC packaged media, per minute, Next Day in force"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+  amount:
+    description: "BBFC packaged media, per minute, Next Day."
+    values:
+      2027-01-01:
+        value: 14.97
+        metadata:
+          reference:
+            - title: "BBFC, fee tariffs"
+              href: https://www.bbfc.co.uk/fee-tariffs
+    metadata:
+      unit: currency-GBP
+      label: "BBFC packaged media, per minute, Next Day"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+packaged_media_trailer:
+  description: "BBFC packaged media trailer: £99.80. BBFC 2027 tariff, standard turnaround unless stated, excluding VAT, for works with a requested classification date from 1 January 2027. The 2026 tariff is not confirmed and not coded. No 2028 tariff is published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "BBFC packaged media trailer"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "British Board of Film Classification"
+      nations: UK
+      units:
+        input:
+          label: "Packaged media trailers"
+          unit: work
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "BBFC packaged media trailer in force"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+  amount:
+    description: "BBFC packaged media trailer."
+    values:
+      2027-01-01:
+        value: 99.8
+        metadata:
+          reference:
+            - title: "BBFC, fee tariffs"
+              href: https://www.bbfc.co.uk/fee-tariffs
+    metadata:
+      unit: currency-GBP
+      label: "BBFC packaged media trailer"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+transcode_fee:
+  description: "BBFC transcode fee per disc submission: £50.00. BBFC 2027 tariff, standard turnaround unless stated, excluding VAT, for works with a requested classification date from 1 January 2027. The 2026 tariff is not confirmed and not coded. No 2028 tariff is published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "BBFC transcode fee per disc submission"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "British Board of Film Classification"
+      nations: UK
+      units:
+        input:
+          label: "Disc submissions needing a transcode"
+          unit: submission
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "BBFC transcode fee per disc submission in force"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs
+  amount:
+    description: "BBFC transcode fee per disc submission."
+    values:
+      2027-01-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "BBFC, fee tariffs"
+              href: https://www.bbfc.co.uk/fee-tariffs
+    metadata:
+      unit: currency-GBP
+      label: "BBFC transcode fee per disc submission"
+      reference:
+        - title: "BBFC, fee tariffs"
+          href: https://www.bbfc.co.uk/fee-tariffs

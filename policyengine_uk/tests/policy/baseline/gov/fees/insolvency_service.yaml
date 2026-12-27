@@ -1,0 +1,197 @@
+# Worked cases for the Insolvency Service rows of the fee table.
+
+- name: Case 1, Official receiver administration fee, compulsory winding up, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__insolvency_service__or_administration_winding_up: [3]
+  output:
+    # 3 x 6,000 = 18,000.
+    firm_fee__insolvency_service__or_administration_winding_up: [18_000]
+
+- name: Case 2, Official receiver administration fee, compulsory winding up, nothing before 9 Jan 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__insolvency_service__or_administration_winding_up: [3]
+  output:
+    firm_fee__insolvency_service__or_administration_winding_up: [0]
+
+- name: Case 3, Official receiver administration fee, compulsory winding up, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__insolvency_service__or_administration_winding_up: [3]
+  output:
+    firm_fee__insolvency_service__or_administration_winding_up: [0]
+
+- name: Case 4, Official receiver administration fee, winding up on a public interest petition (s124A), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__insolvency_service__or_administration_public_interest: [3]
+  output:
+    # 3 x 13,500 = 40,500.
+    firm_fee__insolvency_service__or_administration_public_interest: [40_500]
+
+- name: Case 5, Official receiver administration fee, winding up on a public interest petition (s124A), nothing before 9 Jan 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__insolvency_service__or_administration_public_interest: [3]
+  output:
+    firm_fee__insolvency_service__or_administration_public_interest: [0]
+
+- name: Case 6, Official receiver administration fee, winding up on a public interest petition (s124A), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__insolvency_service__or_administration_public_interest: [3]
+  output:
+    firm_fee__insolvency_service__or_administration_public_interest: [0]
+
+- name: Case 7, Official receiver general fee, compulsory winding up, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__insolvency_service__or_general_fee_winding_up: [3]
+  output:
+    # 3 x 7,200 = 21,600.
+    firm_fee__insolvency_service__or_general_fee_winding_up: [21_600]
+
+- name: Case 8, Official receiver general fee, compulsory winding up, nothing before 9 Jan 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__insolvency_service__or_general_fee_winding_up: [3]
+  output:
+    firm_fee__insolvency_service__or_general_fee_winding_up: [0]
+
+- name: Case 9, Official receiver general fee, compulsory winding up, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__insolvency_service__or_general_fee_winding_up: [3]
+  output:
+    firm_fee__insolvency_service__or_general_fee_winding_up: [0]
+
+- name: Case 10, Official receiver administration fee, bankruptcy on a debtor's application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__insolvency_service__or_administration_bankruptcy_debtor: [3]
+  output:
+    # 3 x 2,390 = 7,170.
+    firm_fee__insolvency_service__or_administration_bankruptcy_debtor: [7170]
+
+- name: Case 11, Official receiver administration fee, bankruptcy on a debtor's application, nothing before 9 Jan 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__insolvency_service__or_administration_bankruptcy_debtor: [3]
+  output:
+    firm_fee__insolvency_service__or_administration_bankruptcy_debtor: [0]
+
+- name: Case 12, Official receiver administration fee, bankruptcy on a debtor's application, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__insolvency_service__or_administration_bankruptcy_debtor: [3]
+  output:
+    firm_fee__insolvency_service__or_administration_bankruptcy_debtor: [0]
+
+- name: Case 13, Official receiver administration fee, bankruptcy on a creditor's petition, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__insolvency_service__or_administration_bankruptcy_creditor: [3]
+  output:
+    # 3 x 3,300 = 9,900.
+    firm_fee__insolvency_service__or_administration_bankruptcy_creditor: [9900]
+
+- name: Case 14, Official receiver administration fee, bankruptcy on a creditor's petition, nothing before 9 Jan 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__insolvency_service__or_administration_bankruptcy_creditor: [3]
+  output:
+    firm_fee__insolvency_service__or_administration_bankruptcy_creditor: [0]
+
+- name: Case 15, Official receiver administration fee, bankruptcy on a creditor's petition, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__insolvency_service__or_administration_bankruptcy_creditor: [3]
+  output:
+    firm_fee__insolvency_service__or_administration_bankruptcy_creditor: [0]
+
+- name: Case 16, Official receiver general fee, bankruptcy, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__insolvency_service__or_general_fee_bankruptcy: [3]
+  output:
+    # 3 x 7,200 = 21,600.
+    firm_fee__insolvency_service__or_general_fee_bankruptcy: [21_600]
+
+- name: Case 17, Official receiver general fee, bankruptcy, nothing before 9 Jan 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__insolvency_service__or_general_fee_bankruptcy: [3]
+  output:
+    firm_fee__insolvency_service__or_general_fee_bankruptcy: [0]
+
+- name: Case 18, Official receiver general fee, bankruptcy, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__insolvency_service__or_general_fee_bankruptcy: [3]
+  output:
+    firm_fee__insolvency_service__or_general_fee_bankruptcy: [0]
+
+- name: Case 19, Official receiver fee on chargeable receipts realised, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__insolvency_service__or_realisation_fee: [1_000_000]
+  output:
+    # 1,000,000 x 0.15 = 150,000.
+    firm_fee__insolvency_service__or_realisation_fee: [150_000]
+
+- name: Case 20, Official receiver fee on chargeable receipts realised, nothing before 9 Jan 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__insolvency_service__or_realisation_fee: [1_000_000]
+  output:
+    firm_fee__insolvency_service__or_realisation_fee: [0]
+
+- name: Case 21, Official receiver fee on chargeable receipts realised, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__insolvency_service__or_realisation_fee: [1_000_000]
+  output:
+    firm_fee__insolvency_service__or_realisation_fee: [0]

@@ -1,0 +1,30 @@
+description: "The levy the Financial Services Compensation Scheme raises on authorised firms."
+metadata:
+  label: "Financial Services Compensation Scheme"
+# firm_fscs_levy is an amount supplied by the firm (firm_fscs_levy_amount), not a
+# computed rule: the class totals are only in the FSCS Outlook PDF and the class
+# tariff bases are not published on HTML. A variable row is not switched by
+# in_force or nations.
+levy:
+  description: "FSCS levy, computed by firm_fscs_levy. This row puts it in firm_statutory_levies."
+  metadata:
+    label: "FSCS levy"
+    fee:
+      shape: variable
+      variable: firm_fscs_levy
+      total: firm_statutory_levies
+      payee: "Financial Services Compensation Scheme"
+      nations: UK
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FSCS levy in force"
+      reference:
+        - title: "FSCS, levy information"
+          href: https://www.fscs.org.uk/about-us/funding/levy-info/
+        - title: "FSCS, Spring forecast sets levy at £247m for 2026/27"
+          href: https://protected.fscs.org.uk/media/press/2026/may/fscs-spring-forecast-sets-levy-at-247m-for-202627/

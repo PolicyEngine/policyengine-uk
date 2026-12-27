@@ -1,0 +1,87 @@
+description: Rates of the Seafish levy (Sea Fish Industry Authority (Levy) Regulations 1995 as amended by the Sea Fish Industry Authority (Levy) (Amendment) Regulations 1998, confirmed by SI 1999/837).
+# Rates set by the Sea Fish Industry Authority (Levy) (Amendment) Regulations
+# 1998, confirmed by SI 1999/837, in force 9 April 1999. No later
+# confirmatory order in the legislation.gov.uk title search "sea fish industry
+# authority"; Seafish's levy-payer page gives the same rates "as of September
+# 2020". No end date. No value before 9 April 1999 (earlier rates not read).
+# Stored in pounds per kilogram (0.9030p = 0.009030).
+metadata:
+  label: Seafish levy rates
+sea_fish:
+  description: Seafish levy per kg of sea fish at the general rate (0.9030p per kg).
+  values:
+    1999-04-09: 0.009030
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Seafish levy rate, sea fish at the general rate
+    reference:
+      - title: Sea Fish Industry Authority (Levy) Regulations 1995 as amended by the Sea Fish Industry Authority (Levy) (Amendment) Regulations 1998, confirmed by SI 1999/837
+        href: https://www.legislation.gov.uk/uksi/1999/837/made
+      - title: Seafish, information for Seafish levy payers (rates as of September 2020)
+        href: https://seafish.org/about-us/the-seafish-levy/information-for-seafish-levy-payers
+cockles_mussels:
+  description: Seafish levy per kg of cockles or mussels (0.2580p per kg).
+  values:
+    1999-04-09: 0.002580
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Seafish levy rate, cockles or mussels
+    reference:
+      - title: Sea Fish Industry Authority (Levy) Regulations 1995 as amended by the Sea Fish Industry Authority (Levy) (Amendment) Regulations 1998, confirmed by SI 1999/837
+        href: https://www.legislation.gov.uk/uksi/1999/837/made
+      - title: Seafish, information for Seafish levy payers (rates as of September 2020)
+        href: https://seafish.org/about-us/the-seafish-levy/information-for-seafish-levy-payers
+whelks:
+  description: Seafish levy per kg of whelks (0.4515p per kg).
+  values:
+    1999-04-09: 0.004515
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Seafish levy rate, whelks
+    reference:
+      - title: Sea Fish Industry Authority (Levy) Regulations 1995 as amended by the Sea Fish Industry Authority (Levy) (Amendment) Regulations 1998, confirmed by SI 1999/837
+        href: https://www.legislation.gov.uk/uksi/1999/837/made
+      - title: Seafish, information for Seafish levy payers (rates as of September 2020)
+        href: https://seafish.org/about-us/the-seafish-levy/information-for-seafish-levy-payers
+pelagic_fish:
+  description: Seafish levy per kg of pelagic fish (0.2580p per kg).
+  values:
+    1999-04-09: 0.002580
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Seafish levy rate, pelagic fish
+    reference:
+      - title: Sea Fish Industry Authority (Levy) Regulations 1995 as amended by the Sea Fish Industry Authority (Levy) (Amendment) Regulations 1998, confirmed by SI 1999/837
+        href: https://www.legislation.gov.uk/uksi/1999/837/made
+      - title: Seafish, information for Seafish levy payers (rates as of September 2020)
+        href: https://seafish.org/about-us/the-seafish-levy/information-for-seafish-levy-payers
+sea_fish_for_fishmeal:
+  description: Seafish levy per kg of sea fish for fishmeal (0.0350p per kg).
+  values:
+    1999-04-09: 0.000350
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Seafish levy rate, sea fish for fishmeal
+    reference:
+      - title: Sea Fish Industry Authority (Levy) Regulations 1995 as amended by the Sea Fish Industry Authority (Levy) (Amendment) Regulations 1998, confirmed by SI 1999/837
+        href: https://www.legislation.gov.uk/uksi/1999/837/made
+      - title: Seafish, information for Seafish levy payers (rates as of September 2020)
+        href: https://seafish.org/about-us/the-seafish-levy/information-for-seafish-levy-payers
+sea_fishmeal:
+  description: Seafish levy per kg of sea fishmeal (0.1750p per kg).
+  values:
+    1999-04-09: 0.001750
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Seafish levy rate, sea fishmeal
+    reference:
+      - title: Sea Fish Industry Authority (Levy) Regulations 1995 as amended by the Sea Fish Industry Authority (Levy) (Amendment) Regulations 1998, confirmed by SI 1999/837
+        href: https://www.legislation.gov.uk/uksi/1999/837/made
+      - title: Seafish, information for Seafish levy payers (rates as of September 2020)
+        href: https://seafish.org/about-us/the-seafish-levy/information-for-seafish-levy-payers

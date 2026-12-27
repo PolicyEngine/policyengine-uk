@@ -1,0 +1,397 @@
+description: "Planning application fees and planning obligation payments firms make to Scottish planning authorities."
+metadata:
+  label: "Planning authorities (Scotland)"
+# Planning fees from 1 April 2026 (SSI 2026/49), carried forward, not a forecast.
+section_75_obligations:
+  description: "Section 75 planning obligation payments (Scotland), supplied by the firm (firm_section_75_payments_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Section 75 planning obligation payments (Scotland)"
+    fee:
+      shape: variable
+      variable: firm_section_75_payments_paid
+      total: firm_statutory_fees
+      payee: "Planning authority (Scotland)"
+      nations: SCOTLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Section 75 planning obligation payments (Scotland) in force"
+      reference:
+        - title: "Town and Country Planning (Scotland) Act 1997, section 75"
+          href: https://www.legislation.gov.uk/ukpga/1997/8/section/75
+planning_dwellings_first_10:
+  description: "Planning application fee (Scotland), each of the first 10 dwellings: £742. The Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, Schedule 1, as amended by SSI 2026/49 from 1 April 2026; no 2027-28 uprating seen, so carried forward, not a forecast. Each application's fee is capped (£185,524; £92,762 for permission in principle), which the rows do not apply."
+  metadata:
+    label: "Planning application fee (Scotland), each of the first 10 dwellings"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Planning authority (Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Dwellings 1 to 10 in each application for new dwellings"
+          unit: dwelling
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning application fee (Scotland), each of the first 10 dwellings in force"
+      reference:
+        - title: "SSI 2026/49, amending the Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, as made"
+          href: https://www.legislation.gov.uk/ssi/2026/49/made
+  amount:
+    description: "Planning application fee (Scotland), each of the first 10 dwellings."
+    values:
+      2026-04-01:
+        value: 742
+        metadata:
+          reference:
+            - title: "SSI 2026/49, amending the Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, as made"
+              href: https://www.legislation.gov.uk/ssi/2026/49/made
+    metadata:
+      unit: currency-GBP
+      label: "Planning application fee (Scotland), each of the first 10 dwellings"
+      reference:
+        - title: "SSI 2026/49, amending the Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, as made"
+          href: https://www.legislation.gov.uk/ssi/2026/49/made
+planning_dwellings_11_to_49:
+  description: "Planning application fee (Scotland), each dwelling from the 11th to the 49th: £557. The Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, Schedule 1, as amended by SSI 2026/49 from 1 April 2026; no 2027-28 uprating seen, so carried forward, not a forecast. Each application's fee is capped (£185,524; £92,762 for permission in principle), which the rows do not apply."
+  metadata:
+    label: "Planning application fee (Scotland), each dwelling from the 11th to the 49th"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Planning authority (Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Dwellings 11 to 49 in each application for new dwellings"
+          unit: dwelling
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning application fee (Scotland), each dwelling from the 11th to the 49th in force"
+      reference:
+        - title: "SSI 2026/49, amending the Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, as made"
+          href: https://www.legislation.gov.uk/ssi/2026/49/made
+  amount:
+    description: "Planning application fee (Scotland), each dwelling from the 11th to the 49th."
+    values:
+      2026-04-01:
+        value: 557
+        metadata:
+          reference:
+            - title: "SSI 2026/49, amending the Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, as made"
+              href: https://www.legislation.gov.uk/ssi/2026/49/made
+    metadata:
+      unit: currency-GBP
+      label: "Planning application fee (Scotland), each dwelling from the 11th to the 49th"
+      reference:
+        - title: "SSI 2026/49, amending the Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, as made"
+          href: https://www.legislation.gov.uk/ssi/2026/49/made
+planning_dwellings_over_49:
+  description: "Planning application fee (Scotland), each dwelling above 49: £310. The Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, Schedule 1, as amended by SSI 2026/49 from 1 April 2026; no 2027-28 uprating seen, so carried forward, not a forecast. Each application's fee is capped (£185,524; £92,762 for permission in principle), which the rows do not apply."
+  metadata:
+    label: "Planning application fee (Scotland), each dwelling above 49"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Planning authority (Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Dwellings above 49 in each application for new dwellings (stop at the £185,524 maximum)"
+          unit: dwelling
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning application fee (Scotland), each dwelling above 49 in force"
+      reference:
+        - title: "SSI 2026/49, amending the Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, as made"
+          href: https://www.legislation.gov.uk/ssi/2026/49/made
+  amount:
+    description: "Planning application fee (Scotland), each dwelling above 49."
+    values:
+      2026-04-01:
+        value: 310
+        metadata:
+          reference:
+            - title: "SSI 2026/49, amending the Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, as made"
+              href: https://www.legislation.gov.uk/ssi/2026/49/made
+    metadata:
+      unit: currency-GBP
+      label: "Planning application fee (Scotland), each dwelling above 49"
+      reference:
+        - title: "SSI 2026/49, amending the Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, as made"
+          href: https://www.legislation.gov.uk/ssi/2026/49/made
+planning_non_residential_up_to_50_sqm:
+  description: "Planning application fee (Scotland), non-residential floorspace up to 50 sq m: £371. The Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, Schedule 1, as amended by SSI 2026/49 from 1 April 2026; no 2027-28 uprating seen, so carried forward, not a forecast. Each application's fee is capped (£185,524; £92,762 for permission in principle), which the rows do not apply."
+  metadata:
+    label: "Planning application fee (Scotland), non-residential floorspace up to 50 sq m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Planning authority (Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Applications for non-residential buildings with gross floorspace up to 50 sq m"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning application fee (Scotland), non-residential floorspace up to 50 sq m in force"
+      reference:
+        - title: "SSI 2026/49, amending the Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, as made"
+          href: https://www.legislation.gov.uk/ssi/2026/49/made
+  amount:
+    description: "Planning application fee (Scotland), non-residential floorspace up to 50 sq m."
+    values:
+      2026-04-01:
+        value: 371
+        metadata:
+          reference:
+            - title: "SSI 2026/49, amending the Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, as made"
+              href: https://www.legislation.gov.uk/ssi/2026/49/made
+    metadata:
+      unit: currency-GBP
+      label: "Planning application fee (Scotland), non-residential floorspace up to 50 sq m"
+      reference:
+        - title: "SSI 2026/49, amending the Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, as made"
+          href: https://www.legislation.gov.uk/ssi/2026/49/made
+planning_non_residential_per_100_sqm:
+  description: "Planning application fee (Scotland), non-residential floorspace above 50 sq m, per 100 sq m up to 4,000 sq m: £742. The Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, Schedule 1, as amended by SSI 2026/49 from 1 April 2026; no 2027-28 uprating seen, so carried forward, not a forecast. Each application's fee is capped (£185,524; £92,762 for permission in principle), which the rows do not apply."
+  metadata:
+    label: "Planning application fee (Scotland), non-residential floorspace above 50 sq m, per 100 sq m up to 4,000 sq m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Planning authority (Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Units of 100 sq m (or part) of gross floorspace up to 4,000 sq m in applications for non-residential buildings above 50 sq m"
+          unit: 100 sq m
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning application fee (Scotland), non-residential floorspace above 50 sq m, per 100 sq m up to 4,000 sq m in force"
+      reference:
+        - title: "SSI 2026/49, amending the Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, as made"
+          href: https://www.legislation.gov.uk/ssi/2026/49/made
+  amount:
+    description: "Planning application fee (Scotland), non-residential floorspace above 50 sq m, per 100 sq m up to 4,000 sq m."
+    values:
+      2026-04-01:
+        value: 742
+        metadata:
+          reference:
+            - title: "SSI 2026/49, amending the Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, as made"
+              href: https://www.legislation.gov.uk/ssi/2026/49/made
+    metadata:
+      unit: currency-GBP
+      label: "Planning application fee (Scotland), non-residential floorspace above 50 sq m, per 100 sq m up to 4,000 sq m"
+      reference:
+        - title: "SSI 2026/49, amending the Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, as made"
+          href: https://www.legislation.gov.uk/ssi/2026/49/made
+planning_non_residential_over_4000_sqm:
+  description: "Planning application fee (Scotland), non-residential floorspace above 4,000 sq m, per 100 sq m: £369. The Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, Schedule 1, as amended by SSI 2026/49 from 1 April 2026; no 2027-28 uprating seen, so carried forward, not a forecast. Each application's fee is capped (£185,524; £92,762 for permission in principle), which the rows do not apply."
+  metadata:
+    label: "Planning application fee (Scotland), non-residential floorspace above 4,000 sq m, per 100 sq m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Planning authority (Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Units of 100 sq m (or part) of gross floorspace above 4,000 sq m (stop at the £185,524 maximum)"
+          unit: 100 sq m
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning application fee (Scotland), non-residential floorspace above 4,000 sq m, per 100 sq m in force"
+      reference:
+        - title: "SSI 2026/49, amending the Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, as made"
+          href: https://www.legislation.gov.uk/ssi/2026/49/made
+  amount:
+    description: "Planning application fee (Scotland), non-residential floorspace above 4,000 sq m, per 100 sq m."
+    values:
+      2026-04-01:
+        value: 369
+        metadata:
+          reference:
+            - title: "SSI 2026/49, amending the Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, as made"
+              href: https://www.legislation.gov.uk/ssi/2026/49/made
+    metadata:
+      unit: currency-GBP
+      label: "Planning application fee (Scotland), non-residential floorspace above 4,000 sq m, per 100 sq m"
+      reference:
+        - title: "SSI 2026/49, amending the Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, as made"
+          href: https://www.legislation.gov.uk/ssi/2026/49/made
+planning_no_buildings:
+  description: "Planning application fee (Scotland), development with no buildings, per 0.1 ha: £742. The Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, Schedule 1, as amended by SSI 2026/49 from 1 April 2026; no 2027-28 uprating seen, so carried forward, not a forecast. Each application's fee is capped (£185,524; £92,762 for permission in principle), which the rows do not apply."
+  metadata:
+    label: "Planning application fee (Scotland), development with no buildings, per 0.1 ha"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Planning authority (Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Units of 0.1 ha of site area in applications for development with no buildings"
+          unit: 0.1 ha
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning application fee (Scotland), development with no buildings, per 0.1 ha in force"
+      reference:
+        - title: "SSI 2026/49, amending the Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, as made"
+          href: https://www.legislation.gov.uk/ssi/2026/49/made
+  amount:
+    description: "Planning application fee (Scotland), development with no buildings, per 0.1 ha."
+    values:
+      2026-04-01:
+        value: 742
+        metadata:
+          reference:
+            - title: "SSI 2026/49, amending the Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, as made"
+              href: https://www.legislation.gov.uk/ssi/2026/49/made
+    metadata:
+      unit: currency-GBP
+      label: "Planning application fee (Scotland), development with no buildings, per 0.1 ha"
+      reference:
+        - title: "SSI 2026/49, amending the Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, as made"
+          href: https://www.legislation.gov.uk/ssi/2026/49/made
+planning_in_principle_up_to_2_5_ha:
+  description: "Planning permission in principle fee (Scotland), dwellings, per 0.1 ha up to 2.5 ha: £742. The Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, Schedule 1, as amended by SSI 2026/49 from 1 April 2026; no 2027-28 uprating seen, so carried forward, not a forecast. Each application's fee is capped (£185,524; £92,762 for permission in principle), which the rows do not apply."
+  metadata:
+    label: "Planning permission in principle fee (Scotland), dwellings, per 0.1 ha up to 2.5 ha"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Planning authority (Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Units of 0.1 ha of site area up to 2.5 ha in applications for permission in principle for dwellings"
+          unit: 0.1 ha
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning permission in principle fee (Scotland), dwellings, per 0.1 ha up to 2.5 ha in force"
+      reference:
+        - title: "SSI 2026/49, amending the Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, as made"
+          href: https://www.legislation.gov.uk/ssi/2026/49/made
+  amount:
+    description: "Planning permission in principle fee (Scotland), dwellings, per 0.1 ha up to 2.5 ha."
+    values:
+      2026-04-01:
+        value: 742
+        metadata:
+          reference:
+            - title: "SSI 2026/49, amending the Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, as made"
+              href: https://www.legislation.gov.uk/ssi/2026/49/made
+    metadata:
+      unit: currency-GBP
+      label: "Planning permission in principle fee (Scotland), dwellings, per 0.1 ha up to 2.5 ha"
+      reference:
+        - title: "SSI 2026/49, amending the Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, as made"
+          href: https://www.legislation.gov.uk/ssi/2026/49/made
+planning_in_principle_over_2_5_ha:
+  description: "Planning permission in principle fee (Scotland), dwellings, per 0.1 ha above 2.5 ha: £371. The Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, Schedule 1, as amended by SSI 2026/49 from 1 April 2026; no 2027-28 uprating seen, so carried forward, not a forecast. Each application's fee is capped (£185,524; £92,762 for permission in principle), which the rows do not apply."
+  metadata:
+    label: "Planning permission in principle fee (Scotland), dwellings, per 0.1 ha above 2.5 ha"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Planning authority (Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Units of 0.1 ha of site area above 2.5 ha in applications for permission in principle for dwellings (stop at the £92,762 maximum)"
+          unit: 0.1 ha
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning permission in principle fee (Scotland), dwellings, per 0.1 ha above 2.5 ha in force"
+      reference:
+        - title: "SSI 2026/49, amending the Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, as made"
+          href: https://www.legislation.gov.uk/ssi/2026/49/made
+  amount:
+    description: "Planning permission in principle fee (Scotland), dwellings, per 0.1 ha above 2.5 ha."
+    values:
+      2026-04-01:
+        value: 371
+        metadata:
+          reference:
+            - title: "SSI 2026/49, amending the Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, as made"
+              href: https://www.legislation.gov.uk/ssi/2026/49/made
+    metadata:
+      unit: currency-GBP
+      label: "Planning permission in principle fee (Scotland), dwellings, per 0.1 ha above 2.5 ha"
+      reference:
+        - title: "SSI 2026/49, amending the Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, as made"
+          href: https://www.legislation.gov.uk/ssi/2026/49/made
+planning_application_fees_other:
+  description: "Planning application fees (Scotland) not computed by a row, supplied by the firm (firm_scottish_planning_fees_other_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Planning application fees (Scotland) not computed by a row"
+    fee:
+      shape: variable
+      variable: firm_scottish_planning_fees_other_paid
+      total: firm_statutory_fees
+      payee: "Planning authority (Scotland)"
+      nations: SCOTLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Planning application fees (Scotland) not computed by a row in force"
+      reference:
+        - title: "SSI 2026/49, amending the Town and Country Planning (Fees for Applications) (Scotland) Regulations 2022, as made"
+          href: https://www.legislation.gov.uk/ssi/2026/49/made

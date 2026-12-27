@@ -1,0 +1,706 @@
+description: "Authorisation and renewal fees for entities the Bar Standards Board regulates."
+metadata:
+  label: "Bar Standards Board"
+# 2026-27 fees, carried forward, not a forecast.
+authorised_renewal_single:
+  description: "BSB authorised body annual renewal, single person: £506. Renewal fees from 8 April 2026. 2026-27 fees; the 2027-28 fees are not published, so carried forward, not a forecast."
+  metadata:
+    label: "BSB authorised body annual renewal, single person"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Bar Standards Board"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Single-person authorised bodies renewing"
+          unit: body
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-08: true
+    metadata:
+      unit: bool
+      label: "BSB authorised body annual renewal, single person in force"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+  amount:
+    description: "BSB authorised body annual renewal, single person."
+    values:
+      2026-04-08:
+        value: 506
+        metadata:
+          reference:
+            - title: "BSB, fees and charges for BSB entities"
+              href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+    metadata:
+      unit: currency-GBP
+      label: "BSB authorised body annual renewal, single person"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+authorised_renewal_2_to_5:
+  description: "BSB authorised body annual renewal, 2 to 5 persons: £1,386. Renewal fees from 8 April 2026. 2026-27 fees; the 2027-28 fees are not published, so carried forward, not a forecast."
+  metadata:
+    label: "BSB authorised body annual renewal, 2 to 5 persons"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Bar Standards Board"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Authorised bodies of 2 to 5 persons renewing"
+          unit: body
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-08: true
+    metadata:
+      unit: bool
+      label: "BSB authorised body annual renewal, 2 to 5 persons in force"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+  amount:
+    description: "BSB authorised body annual renewal, 2 to 5 persons."
+    values:
+      2026-04-08:
+        value: 1386
+        metadata:
+          reference:
+            - title: "BSB, fees and charges for BSB entities"
+              href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+    metadata:
+      unit: currency-GBP
+      label: "BSB authorised body annual renewal, 2 to 5 persons"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+authorised_renewal_6_to_15_simple:
+  description: "BSB authorised body annual renewal, 6 to 15 persons, simple: £2,010. Renewal fees from 8 April 2026. 2026-27 fees; the 2027-28 fees are not published, so carried forward, not a forecast."
+  metadata:
+    label: "BSB authorised body annual renewal, 6 to 15 persons, simple"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Bar Standards Board"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Simple authorised bodies of 6 to 15 persons renewing"
+          unit: body
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-08: true
+    metadata:
+      unit: bool
+      label: "BSB authorised body annual renewal, 6 to 15 persons, simple in force"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+  amount:
+    description: "BSB authorised body annual renewal, 6 to 15 persons, simple."
+    values:
+      2026-04-08:
+        value: 2010
+        metadata:
+          reference:
+            - title: "BSB, fees and charges for BSB entities"
+              href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+    metadata:
+      unit: currency-GBP
+      label: "BSB authorised body annual renewal, 6 to 15 persons, simple"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+authorised_renewal_6_to_15_complex:
+  description: "BSB authorised body annual renewal, 6 to 15 persons, complex: £2,772. Renewal fees from 8 April 2026. 2026-27 fees; the 2027-28 fees are not published, so carried forward, not a forecast."
+  metadata:
+    label: "BSB authorised body annual renewal, 6 to 15 persons, complex"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Bar Standards Board"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Complex authorised bodies of 6 to 15 persons renewing"
+          unit: body
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-08: true
+    metadata:
+      unit: bool
+      label: "BSB authorised body annual renewal, 6 to 15 persons, complex in force"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+  amount:
+    description: "BSB authorised body annual renewal, 6 to 15 persons, complex."
+    values:
+      2026-04-08:
+        value: 2772
+        metadata:
+          reference:
+            - title: "BSB, fees and charges for BSB entities"
+              href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+    metadata:
+      unit: currency-GBP
+      label: "BSB authorised body annual renewal, 6 to 15 persons, complex"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+authorised_renewal_over_15:
+  description: "BSB authorised body annual renewal, more than 15 persons: £4,019. Renewal fees from 8 April 2026. 2026-27 fees; the 2027-28 fees are not published, so carried forward, not a forecast."
+  metadata:
+    label: "BSB authorised body annual renewal, more than 15 persons"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Bar Standards Board"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Authorised bodies of more than 15 persons renewing"
+          unit: body
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-08: true
+    metadata:
+      unit: bool
+      label: "BSB authorised body annual renewal, more than 15 persons in force"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+  amount:
+    description: "BSB authorised body annual renewal, more than 15 persons."
+    values:
+      2026-04-08:
+        value: 4019
+        metadata:
+          reference:
+            - title: "BSB, fees and charges for BSB entities"
+              href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+    metadata:
+      unit: currency-GBP
+      label: "BSB authorised body annual renewal, more than 15 persons"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+licensed_renewal_2_to_5:
+  description: "BSB licensed body annual renewal, 2 to 5 persons: £2,374. Renewal fees from 8 April 2026. 2026-27 fees; the 2027-28 fees are not published, so carried forward, not a forecast."
+  metadata:
+    label: "BSB licensed body annual renewal, 2 to 5 persons"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Bar Standards Board"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Licensed bodies of 2 to 5 persons renewing"
+          unit: body
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-08: true
+    metadata:
+      unit: bool
+      label: "BSB licensed body annual renewal, 2 to 5 persons in force"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+  amount:
+    description: "BSB licensed body annual renewal, 2 to 5 persons."
+    values:
+      2026-04-08:
+        value: 2374
+        metadata:
+          reference:
+            - title: "BSB, fees and charges for BSB entities"
+              href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+    metadata:
+      unit: currency-GBP
+      label: "BSB licensed body annual renewal, 2 to 5 persons"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+licensed_renewal_6_to_15:
+  description: "BSB licensed body annual renewal, 6 to 15 persons: £4,026. Renewal fees from 8 April 2026. 2026-27 fees; the 2027-28 fees are not published, so carried forward, not a forecast."
+  metadata:
+    label: "BSB licensed body annual renewal, 6 to 15 persons"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Bar Standards Board"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Licensed bodies of 6 to 15 persons renewing"
+          unit: body
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-08: true
+    metadata:
+      unit: bool
+      label: "BSB licensed body annual renewal, 6 to 15 persons in force"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+  amount:
+    description: "BSB licensed body annual renewal, 6 to 15 persons."
+    values:
+      2026-04-08:
+        value: 4026
+        metadata:
+          reference:
+            - title: "BSB, fees and charges for BSB entities"
+              href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+    metadata:
+      unit: currency-GBP
+      label: "BSB licensed body annual renewal, 6 to 15 persons"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+licensed_renewal_over_15:
+  description: "BSB licensed body annual renewal, more than 15 persons: £5,774. Renewal fees from 8 April 2026. 2026-27 fees; the 2027-28 fees are not published, so carried forward, not a forecast."
+  metadata:
+    label: "BSB licensed body annual renewal, more than 15 persons"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Bar Standards Board"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Licensed bodies of more than 15 persons renewing"
+          unit: body
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-08: true
+    metadata:
+      unit: bool
+      label: "BSB licensed body annual renewal, more than 15 persons in force"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+  amount:
+    description: "BSB licensed body annual renewal, more than 15 persons."
+    values:
+      2026-04-08:
+        value: 5774
+        metadata:
+          reference:
+            - title: "BSB, fees and charges for BSB entities"
+              href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+    metadata:
+      unit: currency-GBP
+      label: "BSB licensed body annual renewal, more than 15 persons"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+authorised_new_single:
+  description: "BSB new authorised body, single person (application and authorisation): £818. New-entity fees from 4 April 2026. 2026-27 fees; the 2027-28 fees are not published, so carried forward, not a forecast."
+  metadata:
+    label: "BSB new authorised body, single person (application and authorisation)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Bar Standards Board"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "New single-person authorised bodies"
+          unit: body
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-04: true
+    metadata:
+      unit: bool
+      label: "BSB new authorised body, single person (application and authorisation) in force"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+  amount:
+    description: "BSB new authorised body, single person (application and authorisation)."
+    values:
+      2026-04-04:
+        value: 818
+        metadata:
+          reference:
+            - title: "BSB, fees and charges for BSB entities"
+              href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+    metadata:
+      unit: currency-GBP
+      label: "BSB new authorised body, single person (application and authorisation)"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+authorised_new_2_to_5:
+  description: "BSB new authorised body, 2 to 5 persons: £2,218. New-entity fees from 4 April 2026. 2026-27 fees; the 2027-28 fees are not published, so carried forward, not a forecast."
+  metadata:
+    label: "BSB new authorised body, 2 to 5 persons"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Bar Standards Board"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "New authorised bodies of 2 to 5 persons"
+          unit: body
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-04: true
+    metadata:
+      unit: bool
+      label: "BSB new authorised body, 2 to 5 persons in force"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+  amount:
+    description: "BSB new authorised body, 2 to 5 persons."
+    values:
+      2026-04-04:
+        value: 2218
+        metadata:
+          reference:
+            - title: "BSB, fees and charges for BSB entities"
+              href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+    metadata:
+      unit: currency-GBP
+      label: "BSB new authorised body, 2 to 5 persons"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+authorised_new_6_to_15_simple:
+  description: "BSB new authorised body, 6 to 15 persons, simple: £3,049. New-entity fees from 4 April 2026. 2026-27 fees; the 2027-28 fees are not published, so carried forward, not a forecast."
+  metadata:
+    label: "BSB new authorised body, 6 to 15 persons, simple"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Bar Standards Board"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "New simple authorised bodies of 6 to 15 persons"
+          unit: body
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-04: true
+    metadata:
+      unit: bool
+      label: "BSB new authorised body, 6 to 15 persons, simple in force"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+  amount:
+    description: "BSB new authorised body, 6 to 15 persons, simple."
+    values:
+      2026-04-04:
+        value: 3049
+        metadata:
+          reference:
+            - title: "BSB, fees and charges for BSB entities"
+              href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+    metadata:
+      unit: currency-GBP
+      label: "BSB new authorised body, 6 to 15 persons, simple"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+authorised_new_6_to_15_complex:
+  description: "BSB new authorised body, 6 to 15 persons, complex: £4,089. New-entity fees from 4 April 2026. 2026-27 fees; the 2027-28 fees are not published, so carried forward, not a forecast."
+  metadata:
+    label: "BSB new authorised body, 6 to 15 persons, complex"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Bar Standards Board"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "New complex authorised bodies of 6 to 15 persons"
+          unit: body
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-04: true
+    metadata:
+      unit: bool
+      label: "BSB new authorised body, 6 to 15 persons, complex in force"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+  amount:
+    description: "BSB new authorised body, 6 to 15 persons, complex."
+    values:
+      2026-04-04:
+        value: 4089
+        metadata:
+          reference:
+            - title: "BSB, fees and charges for BSB entities"
+              href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+    metadata:
+      unit: currency-GBP
+      label: "BSB new authorised body, 6 to 15 persons, complex"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+authorised_new_over_15:
+  description: "BSB new authorised body, more than 15 persons: £5,891. New-entity fees from 4 April 2026. 2026-27 fees; the 2027-28 fees are not published, so carried forward, not a forecast."
+  metadata:
+    label: "BSB new authorised body, more than 15 persons"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Bar Standards Board"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "New authorised bodies of more than 15 persons"
+          unit: body
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-04: true
+    metadata:
+      unit: bool
+      label: "BSB new authorised body, more than 15 persons in force"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+  amount:
+    description: "BSB new authorised body, more than 15 persons."
+    values:
+      2026-04-04:
+        value: 5891
+        metadata:
+          reference:
+            - title: "BSB, fees and charges for BSB entities"
+              href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+    metadata:
+      unit: currency-GBP
+      label: "BSB new authorised body, more than 15 persons"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+licensed_new_2_to_5:
+  description: "BSB new licensed body, 2 to 5 persons: £3,647. New-entity fees from 4 April 2026. 2026-27 fees; the 2027-28 fees are not published, so carried forward, not a forecast."
+  metadata:
+    label: "BSB new licensed body, 2 to 5 persons"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Bar Standards Board"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "New licensed bodies of 2 to 5 persons"
+          unit: body
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-04: true
+    metadata:
+      unit: bool
+      label: "BSB new licensed body, 2 to 5 persons in force"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+  amount:
+    description: "BSB new licensed body, 2 to 5 persons."
+    values:
+      2026-04-04:
+        value: 3647
+        metadata:
+          reference:
+            - title: "BSB, fees and charges for BSB entities"
+              href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+    metadata:
+      unit: currency-GBP
+      label: "BSB new licensed body, 2 to 5 persons"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+licensed_new_6_to_15:
+  description: "BSB new licensed body, 6 to 15 persons: £6,194. New-entity fees from 4 April 2026. 2026-27 fees; the 2027-28 fees are not published, so carried forward, not a forecast."
+  metadata:
+    label: "BSB new licensed body, 6 to 15 persons"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Bar Standards Board"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "New licensed bodies of 6 to 15 persons"
+          unit: body
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-04: true
+    metadata:
+      unit: bool
+      label: "BSB new licensed body, 6 to 15 persons in force"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+  amount:
+    description: "BSB new licensed body, 6 to 15 persons."
+    values:
+      2026-04-04:
+        value: 6194
+        metadata:
+          reference:
+            - title: "BSB, fees and charges for BSB entities"
+              href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+    metadata:
+      unit: currency-GBP
+      label: "BSB new licensed body, 6 to 15 persons"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+licensed_new_over_15:
+  description: "BSB new licensed body, more than 15 persons: £8,878. New-entity fees from 4 April 2026. 2026-27 fees; the 2027-28 fees are not published, so carried forward, not a forecast."
+  metadata:
+    label: "BSB new licensed body, more than 15 persons"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Bar Standards Board"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "New licensed bodies of more than 15 persons"
+          unit: body
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-04: true
+    metadata:
+      unit: bool
+      label: "BSB new licensed body, more than 15 persons in force"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+  amount:
+    description: "BSB new licensed body, more than 15 persons."
+    values:
+      2026-04-04:
+        value: 8878
+        metadata:
+          reference:
+            - title: "BSB, fees and charges for BSB entities"
+              href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+    metadata:
+      unit: currency-GBP
+      label: "BSB new licensed body, more than 15 persons"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+litigation_authorisation:
+  description: "BSB litigation authorisation: £90. New-entity fees from 4 April 2026. 2026-27 fees; the 2027-28 fees are not published, so carried forward, not a forecast."
+  metadata:
+    label: "BSB litigation authorisation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Bar Standards Board"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Litigation authorisations (one-off)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-04: true
+    metadata:
+      unit: bool
+      label: "BSB litigation authorisation in force"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+  amount:
+    description: "BSB litigation authorisation."
+    values:
+      2026-04-04:
+        value: 90
+        metadata:
+          reference:
+            - title: "BSB, fees and charges for BSB entities"
+              href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+    metadata:
+      unit: currency-GBP
+      label: "BSB litigation authorisation"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+material_change:
+  description: "BSB material change application: £90. New-entity fees from 4 April 2026. 2026-27 fees; the 2027-28 fees are not published, so carried forward, not a forecast."
+  metadata:
+    label: "BSB material change application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Bar Standards Board"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Material change applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-04: true
+    metadata:
+      unit: bool
+      label: "BSB material change application in force"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+  amount:
+    description: "BSB material change application."
+    values:
+      2026-04-04:
+        value: 90
+        metadata:
+          reference:
+            - title: "BSB, fees and charges for BSB entities"
+              href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html
+    metadata:
+      unit: currency-GBP
+      label: "BSB material change application"
+      reference:
+        - title: "BSB, fees and charges for BSB entities"
+          href: https://www.barstandardsboard.org.uk/for-barristers/bsb-entities/fees-and-charges-for-bsb-entities.html

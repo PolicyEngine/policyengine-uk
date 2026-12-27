@@ -1,0 +1,199 @@
+description: "Medical device registration and e-cigarette notification fees the MHRA charges."
+metadata:
+  label: "Medicines and Healthcare products Regulatory Agency"
+# Device fees from 1 April 2026; e-cigarette fees since 2016. Carried forward, not a forecast.
+device_registration_annual:
+  description: "The £300 annual fee per device registration category, new from 1 April 2026 (SI 2026/197); further devices in the same category pay nothing. No later fee published, so carried forward, not a forecast."
+  metadata:
+    label: "MHRA medical device annual registration fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Device registration categories registered with the MHRA in the fee period"
+          unit: category
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "MHRA medical device annual registration fee in force"
+      reference:
+        - title: "The Medical Devices (Fees Amendment) Regulations 2026 (SI 2026/197)"
+          href: https://www.legislation.gov.uk/uksi/2026/197/made
+  amount:
+    description: "MHRA medical device annual registration fee."
+    values:
+      2026-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "The Medical Devices (Fees Amendment) Regulations 2026 (SI 2026/197)"
+              href: https://www.legislation.gov.uk/uksi/2026/197/made
+    metadata:
+      unit: currency-GBP
+      label: "MHRA medical device annual registration fee"
+      reference:
+        - title: "The Medical Devices (Fees Amendment) Regulations 2026 (SI 2026/197)"
+          href: https://www.legislation.gov.uk/uksi/2026/197/made
+device_registration_first:
+  description: "The £300 one-off fee on first registration of a device category from 1 April 2026 (was £261). Carried forward, not a forecast."
+  metadata:
+    label: "MHRA medical device first registration fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Device registration categories registered for the first time"
+          unit: category
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "MHRA medical device first registration fee in force"
+      reference:
+        - title: "The Medical Devices (Fees Amendment) Regulations 2026 (SI 2026/197)"
+          href: https://www.legislation.gov.uk/uksi/2026/197/made
+  amount:
+    description: "MHRA medical device first registration fee."
+    values:
+      2026-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "The Medical Devices (Fees Amendment) Regulations 2026 (SI 2026/197)"
+              href: https://www.legislation.gov.uk/uksi/2026/197/made
+    metadata:
+      unit: currency-GBP
+      label: "MHRA medical device first registration fee"
+      reference:
+        - title: "The Medical Devices (Fees Amendment) Regulations 2026 (SI 2026/197)"
+          href: https://www.legislation.gov.uk/uksi/2026/197/made
+ecig_notification:
+  description: "E-cigarette product notification: £150. In force since 20 May 2016; one fee where a product is notified in both GB and Northern Ireland. The Tobacco and Vapes Act 2026 Sch 21 omits the notification duty from a date not checked, so the fee may end when the new registration scheme starts; carried forward, not a forecast."
+  metadata:
+    label: "E-cigarette product notification"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "E-cigarette and refill products notified"
+          unit: product
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2016-05-20: true
+    metadata:
+      unit: bool
+      label: "E-cigarette product notification in force"
+      reference:
+        - title: "The Electronic Cigarettes etc. (Fees) Regulations 2016 (SI 2016/521)"
+          href: https://www.legislation.gov.uk/uksi/2016/521/body
+  amount:
+    description: "E-cigarette product notification."
+    values:
+      2016-05-20:
+        value: 150
+        metadata:
+          reference:
+            - title: "The Electronic Cigarettes etc. (Fees) Regulations 2016 (SI 2016/521)"
+              href: https://www.legislation.gov.uk/uksi/2016/521/body
+    metadata:
+      unit: currency-GBP
+      label: "E-cigarette product notification"
+      reference:
+        - title: "The Electronic Cigarettes etc. (Fees) Regulations 2016 (SI 2016/521)"
+          href: https://www.legislation.gov.uk/uksi/2016/521/body
+ecig_notification_modified:
+  description: "E-cigarette notification of a substantially modified product: £80. In force since 20 May 2016; one fee where a product is notified in both GB and Northern Ireland. The Tobacco and Vapes Act 2026 Sch 21 omits the notification duty from a date not checked, so the fee may end when the new registration scheme starts; carried forward, not a forecast."
+  metadata:
+    label: "E-cigarette notification of a substantially modified product"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Substantially modified products notified"
+          unit: product
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2016-05-20: true
+    metadata:
+      unit: bool
+      label: "E-cigarette notification of a substantially modified product in force"
+      reference:
+        - title: "The Electronic Cigarettes etc. (Fees) Regulations 2016 (SI 2016/521)"
+          href: https://www.legislation.gov.uk/uksi/2016/521/body
+  amount:
+    description: "E-cigarette notification of a substantially modified product."
+    values:
+      2016-05-20:
+        value: 80
+        metadata:
+          reference:
+            - title: "The Electronic Cigarettes etc. (Fees) Regulations 2016 (SI 2016/521)"
+              href: https://www.legislation.gov.uk/uksi/2016/521/body
+    metadata:
+      unit: currency-GBP
+      label: "E-cigarette notification of a substantially modified product"
+      reference:
+        - title: "The Electronic Cigarettes etc. (Fees) Regulations 2016 (SI 2016/521)"
+          href: https://www.legislation.gov.uk/uksi/2016/521/body
+ecig_annual:
+  description: "E-cigarette annual fee per notified product: £60. In force since 20 May 2016; one fee where a product is notified in both GB and Northern Ireland. The Tobacco and Vapes Act 2026 Sch 21 omits the notification duty from a date not checked, so the fee may end when the new registration scheme starts; carried forward, not a forecast."
+  metadata:
+    label: "E-cigarette annual fee per notified product"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Notified e-cigarette and refill products on the market at 1 April"
+          unit: product
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2016-05-20: true
+    metadata:
+      unit: bool
+      label: "E-cigarette annual fee per notified product in force"
+      reference:
+        - title: "The Electronic Cigarettes etc. (Fees) Regulations 2016 (SI 2016/521)"
+          href: https://www.legislation.gov.uk/uksi/2016/521/body
+  amount:
+    description: "E-cigarette annual fee per notified product."
+    values:
+      2016-05-20:
+        value: 60
+        metadata:
+          reference:
+            - title: "The Electronic Cigarettes etc. (Fees) Regulations 2016 (SI 2016/521)"
+              href: https://www.legislation.gov.uk/uksi/2016/521/body
+    metadata:
+      unit: currency-GBP
+      label: "E-cigarette annual fee per notified product"
+      reference:
+        - title: "The Electronic Cigarettes etc. (Fees) Regulations 2016 (SI 2016/521)"
+          href: https://www.legislation.gov.uk/uksi/2016/521/body

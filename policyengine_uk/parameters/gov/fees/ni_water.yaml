@@ -1,0 +1,160 @@
+description: "Trade effluent charges of NI Water."
+metadata:
+  label: "NI Water"
+# 2026-27 unit costs, carried forward, not a forecast.
+trade_effluent_reception:
+  description: "NI Water's reception (R) unit cost of £0.3722 per cubic metre. 2026-27 unit costs from 1 April 2026; 2027-28 not published, so carried forward, not a forecast. Charged by the Mogden formula R + V + (Ot/260) x B + (St/240) x S per cubic metre, on top of normal non-domestic sewerage charges."
+  metadata:
+    label: "NI Water trade effluent charge, reception (R)"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "NI Water"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Cubic metres of trade effluent discharged"
+          unit: m3
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI Water trade effluent charge, reception (R) in force"
+      reference:
+        - title: "NI Water, trade effluent charges"
+          href: https://www.niwater.com/trade-effluent-charges/
+  rate:
+    description: "NI Water trade effluent charge, reception (R)."
+    values:
+      2026-04-01:
+        value: 0.3722
+        metadata:
+          reference:
+            - title: "NI Water, trade effluent charges"
+              href: https://www.niwater.com/trade-effluent-charges/
+    metadata:
+      unit: currency-GBP
+      label: "NI Water trade effluent charge, reception (R) rate"
+      reference:
+        - title: "NI Water, trade effluent charges"
+          href: https://www.niwater.com/trade-effluent-charges/
+trade_effluent_volumetric:
+  description: "NI Water's volumetric (V) unit cost of £0.4197 per cubic metre. 2026-27 unit costs from 1 April 2026; 2027-28 not published, so carried forward, not a forecast. Charged by the Mogden formula R + V + (Ot/260) x B + (St/240) x S per cubic metre, on top of normal non-domestic sewerage charges."
+  metadata:
+    label: "NI Water trade effluent charge, volumetric (V)"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "NI Water"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Cubic metres of trade effluent discharged"
+          unit: m3
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI Water trade effluent charge, volumetric (V) in force"
+      reference:
+        - title: "NI Water, trade effluent charges"
+          href: https://www.niwater.com/trade-effluent-charges/
+  rate:
+    description: "NI Water trade effluent charge, volumetric (V)."
+    values:
+      2026-04-01:
+        value: 0.4197
+        metadata:
+          reference:
+            - title: "NI Water, trade effluent charges"
+              href: https://www.niwater.com/trade-effluent-charges/
+    metadata:
+      unit: currency-GBP
+      label: "NI Water trade effluent charge, volumetric (V) rate"
+      reference:
+        - title: "NI Water, trade effluent charges"
+          href: https://www.niwater.com/trade-effluent-charges/
+trade_effluent_biological:
+  description: "NI Water's biological (B) unit cost of £0.2778 per cubic metre. 2026-27 unit costs from 1 April 2026; 2027-28 not published, so carried forward, not a forecast. Charged by the Mogden formula R + V + (Ot/260) x B + (St/240) x S per cubic metre, on top of normal non-domestic sewerage charges."
+  metadata:
+    label: "NI Water trade effluent charge, biological (B)"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "NI Water"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Cubic metres discharged times the effluent's settled COD over the standard 260 mg/l (Ot/Os)"
+          unit: m3
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI Water trade effluent charge, biological (B) in force"
+      reference:
+        - title: "NI Water, trade effluent charges"
+          href: https://www.niwater.com/trade-effluent-charges/
+  rate:
+    description: "NI Water trade effluent charge, biological (B)."
+    values:
+      2026-04-01:
+        value: 0.2778
+        metadata:
+          reference:
+            - title: "NI Water, trade effluent charges"
+              href: https://www.niwater.com/trade-effluent-charges/
+    metadata:
+      unit: currency-GBP
+      label: "NI Water trade effluent charge, biological (B) rate"
+      reference:
+        - title: "NI Water, trade effluent charges"
+          href: https://www.niwater.com/trade-effluent-charges/
+trade_effluent_sludge:
+  description: "NI Water's sludge (S) unit cost of £0.3241 per cubic metre. 2026-27 unit costs from 1 April 2026; 2027-28 not published, so carried forward, not a forecast. Charged by the Mogden formula R + V + (Ot/260) x B + (St/240) x S per cubic metre, on top of normal non-domestic sewerage charges."
+  metadata:
+    label: "NI Water trade effluent charge, sludge (S)"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "NI Water"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Cubic metres discharged times the effluent's suspended solids over the standard 240 mg/l (St/Ss)"
+          unit: m3
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI Water trade effluent charge, sludge (S) in force"
+      reference:
+        - title: "NI Water, trade effluent charges"
+          href: https://www.niwater.com/trade-effluent-charges/
+  rate:
+    description: "NI Water trade effluent charge, sludge (S)."
+    values:
+      2026-04-01:
+        value: 0.3241
+        metadata:
+          reference:
+            - title: "NI Water, trade effluent charges"
+              href: https://www.niwater.com/trade-effluent-charges/
+    metadata:
+      unit: currency-GBP
+      label: "NI Water trade effluent charge, sludge (S) rate"
+      reference:
+        - title: "NI Water, trade effluent charges"
+          href: https://www.niwater.com/trade-effluent-charges/

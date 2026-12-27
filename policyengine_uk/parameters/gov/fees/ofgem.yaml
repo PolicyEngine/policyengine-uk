@@ -1,0 +1,768 @@
+description: "Licence application fees and offshore transmission tender payments firms pay to Ofgem."
+metadata:
+  label: "Gas and Electricity Markets Authority (Ofgem)"
+# Gas and electricity licence application fees are SI 2019/1024 and SI 2019/1023,
+# from 5 July 2019, unchanged since. Offshore transmission tender payments are an
+# amount the firm supplies.
+gas_supply_licence:
+  description: "Gas supply licence application, domestic and non-domestic: £2,150. From 5 July 2019 (SI 2019/1024). Where more than one fee applies to an application, only the highest is payable (reg 7(2)): count each application once."
+  metadata:
+    label: "Gas supply licence application, domestic and non-domestic"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Gas and Electricity Markets Authority (Ofgem)"
+      nations: GB
+      units:
+        input:
+          label: "Gas supply licence applications (domestic and non-domestic)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-07-05: true
+    metadata:
+      unit: bool
+      label: "Gas supply licence application, domestic and non-domestic in force"
+      reference:
+        - title: "The Gas (Applications for Licences and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1024)"
+          href: https://www.legislation.gov.uk/uksi/2019/1024/made
+  amount:
+    description: "Gas supply licence application, domestic and non-domestic."
+    values:
+      2019-07-05:
+        value: 2150
+        metadata:
+          reference:
+            - title: "The Gas (Applications for Licences and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1024)"
+              href: https://www.legislation.gov.uk/uksi/2019/1024/made
+    metadata:
+      unit: currency-GBP
+      label: "Gas supply licence application, domestic and non-domestic"
+      reference:
+        - title: "The Gas (Applications for Licences and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1024)"
+          href: https://www.legislation.gov.uk/uksi/2019/1024/made
+gas_supply_licence_non_domestic:
+  description: "Gas supply licence application, non-domestic only: £1,800. From 5 July 2019 (SI 2019/1024). Where more than one fee applies to an application, only the highest is payable (reg 7(2)): count each application once."
+  metadata:
+    label: "Gas supply licence application, non-domestic only"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Gas and Electricity Markets Authority (Ofgem)"
+      nations: GB
+      units:
+        input:
+          label: "Non-domestic gas supply licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-07-05: true
+    metadata:
+      unit: bool
+      label: "Gas supply licence application, non-domestic only in force"
+      reference:
+        - title: "The Gas (Applications for Licences and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1024)"
+          href: https://www.legislation.gov.uk/uksi/2019/1024/made
+  amount:
+    description: "Gas supply licence application, non-domestic only."
+    values:
+      2019-07-05:
+        value: 1800
+        metadata:
+          reference:
+            - title: "The Gas (Applications for Licences and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1024)"
+              href: https://www.legislation.gov.uk/uksi/2019/1024/made
+    metadata:
+      unit: currency-GBP
+      label: "Gas supply licence application, non-domestic only"
+      reference:
+        - title: "The Gas (Applications for Licences and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1024)"
+          href: https://www.legislation.gov.uk/uksi/2019/1024/made
+gas_supply_licence_not_conveyed:
+  description: "Gas supply licence application, gas not conveyed by a transporter: £550. From 5 July 2019 (SI 2019/1024). Where more than one fee applies to an application, only the highest is payable (reg 7(2)): count each application once."
+  metadata:
+    label: "Gas supply licence application, gas not conveyed by a transporter"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Gas and Electricity Markets Authority (Ofgem)"
+      nations: GB
+      units:
+        input:
+          label: "Gas supply licence applications where gas is not conveyed by a transporter"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-07-05: true
+    metadata:
+      unit: bool
+      label: "Gas supply licence application, gas not conveyed by a transporter in force"
+      reference:
+        - title: "The Gas (Applications for Licences and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1024)"
+          href: https://www.legislation.gov.uk/uksi/2019/1024/made
+  amount:
+    description: "Gas supply licence application, gas not conveyed by a transporter."
+    values:
+      2019-07-05:
+        value: 550
+        metadata:
+          reference:
+            - title: "The Gas (Applications for Licences and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1024)"
+              href: https://www.legislation.gov.uk/uksi/2019/1024/made
+    metadata:
+      unit: currency-GBP
+      label: "Gas supply licence application, gas not conveyed by a transporter"
+      reference:
+        - title: "The Gas (Applications for Licences and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1024)"
+          href: https://www.legislation.gov.uk/uksi/2019/1024/made
+gas_supply_extension:
+  description: "Gas supply licence extension: £1,600. From 5 July 2019 (SI 2019/1024). Where more than one fee applies to an application, only the highest is payable (reg 7(2)): count each application once."
+  metadata:
+    label: "Gas supply licence extension"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Gas and Electricity Markets Authority (Ofgem)"
+      nations: GB
+      units:
+        input:
+          label: "Gas supply licence extension applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-07-05: true
+    metadata:
+      unit: bool
+      label: "Gas supply licence extension in force"
+      reference:
+        - title: "The Gas (Applications for Licences and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1024)"
+          href: https://www.legislation.gov.uk/uksi/2019/1024/made
+  amount:
+    description: "Gas supply licence extension."
+    values:
+      2019-07-05:
+        value: 1600
+        metadata:
+          reference:
+            - title: "The Gas (Applications for Licences and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1024)"
+              href: https://www.legislation.gov.uk/uksi/2019/1024/made
+    metadata:
+      unit: currency-GBP
+      label: "Gas supply licence extension"
+      reference:
+        - title: "The Gas (Applications for Licences and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1024)"
+          href: https://www.legislation.gov.uk/uksi/2019/1024/made
+gas_supply_restriction:
+  description: "Gas supply licence restriction: £550. From 5 July 2019 (SI 2019/1024). Where more than one fee applies to an application, only the highest is payable (reg 7(2)): count each application once."
+  metadata:
+    label: "Gas supply licence restriction"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Gas and Electricity Markets Authority (Ofgem)"
+      nations: GB
+      units:
+        input:
+          label: "Gas supply licence restriction applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-07-05: true
+    metadata:
+      unit: bool
+      label: "Gas supply licence restriction in force"
+      reference:
+        - title: "The Gas (Applications for Licences and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1024)"
+          href: https://www.legislation.gov.uk/uksi/2019/1024/made
+  amount:
+    description: "Gas supply licence restriction."
+    values:
+      2019-07-05:
+        value: 550
+        metadata:
+          reference:
+            - title: "The Gas (Applications for Licences and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1024)"
+              href: https://www.legislation.gov.uk/uksi/2019/1024/made
+    metadata:
+      unit: currency-GBP
+      label: "Gas supply licence restriction"
+      reference:
+        - title: "The Gas (Applications for Licences and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1024)"
+          href: https://www.legislation.gov.uk/uksi/2019/1024/made
+gas_shipper_licence:
+  description: "Gas shipper licence application: £550. From 5 July 2019 (SI 2019/1024). Where more than one fee applies to an application, only the highest is payable (reg 7(2)): count each application once."
+  metadata:
+    label: "Gas shipper licence application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Gas and Electricity Markets Authority (Ofgem)"
+      nations: GB
+      units:
+        input:
+          label: "Gas shipper licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-07-05: true
+    metadata:
+      unit: bool
+      label: "Gas shipper licence application in force"
+      reference:
+        - title: "The Gas (Applications for Licences and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1024)"
+          href: https://www.legislation.gov.uk/uksi/2019/1024/made
+  amount:
+    description: "Gas shipper licence application."
+    values:
+      2019-07-05:
+        value: 550
+        metadata:
+          reference:
+            - title: "The Gas (Applications for Licences and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1024)"
+              href: https://www.legislation.gov.uk/uksi/2019/1024/made
+    metadata:
+      unit: currency-GBP
+      label: "Gas shipper licence application"
+      reference:
+        - title: "The Gas (Applications for Licences and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1024)"
+          href: https://www.legislation.gov.uk/uksi/2019/1024/made
+gas_transporter_licence:
+  description: "Gas transporter licence application: £3,200. From 5 July 2019 (SI 2019/1024). Where more than one fee applies to an application, only the highest is payable (reg 7(2)): count each application once."
+  metadata:
+    label: "Gas transporter licence application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Gas and Electricity Markets Authority (Ofgem)"
+      nations: GB
+      units:
+        input:
+          label: "Gas transporter licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-07-05: true
+    metadata:
+      unit: bool
+      label: "Gas transporter licence application in force"
+      reference:
+        - title: "The Gas (Applications for Licences and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1024)"
+          href: https://www.legislation.gov.uk/uksi/2019/1024/made
+  amount:
+    description: "Gas transporter licence application."
+    values:
+      2019-07-05:
+        value: 3200
+        metadata:
+          reference:
+            - title: "The Gas (Applications for Licences and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1024)"
+              href: https://www.legislation.gov.uk/uksi/2019/1024/made
+    metadata:
+      unit: currency-GBP
+      label: "Gas transporter licence application"
+      reference:
+        - title: "The Gas (Applications for Licences and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1024)"
+          href: https://www.legislation.gov.uk/uksi/2019/1024/made
+gas_transporter_extension_restriction:
+  description: "Gas transporter licence extension or restriction: £800. From 5 July 2019 (SI 2019/1024). Where more than one fee applies to an application, only the highest is payable (reg 7(2)): count each application once."
+  metadata:
+    label: "Gas transporter licence extension or restriction"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Gas and Electricity Markets Authority (Ofgem)"
+      nations: GB
+      units:
+        input:
+          label: "Gas transporter licence extension or restriction applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-07-05: true
+    metadata:
+      unit: bool
+      label: "Gas transporter licence extension or restriction in force"
+      reference:
+        - title: "The Gas (Applications for Licences and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1024)"
+          href: https://www.legislation.gov.uk/uksi/2019/1024/made
+  amount:
+    description: "Gas transporter licence extension or restriction."
+    values:
+      2019-07-05:
+        value: 800
+        metadata:
+          reference:
+            - title: "The Gas (Applications for Licences and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1024)"
+              href: https://www.legislation.gov.uk/uksi/2019/1024/made
+    metadata:
+      unit: currency-GBP
+      label: "Gas transporter licence extension or restriction"
+      reference:
+        - title: "The Gas (Applications for Licences and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1024)"
+          href: https://www.legislation.gov.uk/uksi/2019/1024/made
+gas_interconnector_licence:
+  description: "Gas interconnector licence application: £1,050. From 5 July 2019 (SI 2019/1024). Where more than one fee applies to an application, only the highest is payable (reg 7(2)): count each application once."
+  metadata:
+    label: "Gas interconnector licence application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Gas and Electricity Markets Authority (Ofgem)"
+      nations: GB
+      units:
+        input:
+          label: "Gas interconnector licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-07-05: true
+    metadata:
+      unit: bool
+      label: "Gas interconnector licence application in force"
+      reference:
+        - title: "The Gas (Applications for Licences and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1024)"
+          href: https://www.legislation.gov.uk/uksi/2019/1024/made
+  amount:
+    description: "Gas interconnector licence application."
+    values:
+      2019-07-05:
+        value: 1050
+        metadata:
+          reference:
+            - title: "The Gas (Applications for Licences and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1024)"
+              href: https://www.legislation.gov.uk/uksi/2019/1024/made
+    metadata:
+      unit: currency-GBP
+      label: "Gas interconnector licence application"
+      reference:
+        - title: "The Gas (Applications for Licences and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1024)"
+          href: https://www.legislation.gov.uk/uksi/2019/1024/made
+electricity_supply_licence:
+  description: "Electricity supply licence application, domestic and non-domestic: £2,150. From 5 July 2019 (SI 2019/1023). Where more than one fee applies to an application, only the highest is payable (reg 7(2)): count each application once."
+  metadata:
+    label: "Electricity supply licence application, domestic and non-domestic"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Gas and Electricity Markets Authority (Ofgem)"
+      nations: GB
+      units:
+        input:
+          label: "Electricity supply licence applications (domestic and non-domestic)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-07-05: true
+    metadata:
+      unit: bool
+      label: "Electricity supply licence application, domestic and non-domestic in force"
+      reference:
+        - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+          href: https://www.legislation.gov.uk/uksi/2019/1023/made
+  amount:
+    description: "Electricity supply licence application, domestic and non-domestic."
+    values:
+      2019-07-05:
+        value: 2150
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+              href: https://www.legislation.gov.uk/uksi/2019/1023/made
+    metadata:
+      unit: currency-GBP
+      label: "Electricity supply licence application, domestic and non-domestic"
+      reference:
+        - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+          href: https://www.legislation.gov.uk/uksi/2019/1023/made
+electricity_supply_licence_non_domestic:
+  description: "Electricity supply licence application, non-domestic only: £1,800. From 5 July 2019 (SI 2019/1023). Where more than one fee applies to an application, only the highest is payable (reg 7(2)): count each application once."
+  metadata:
+    label: "Electricity supply licence application, non-domestic only"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Gas and Electricity Markets Authority (Ofgem)"
+      nations: GB
+      units:
+        input:
+          label: "Non-domestic electricity supply licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-07-05: true
+    metadata:
+      unit: bool
+      label: "Electricity supply licence application, non-domestic only in force"
+      reference:
+        - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+          href: https://www.legislation.gov.uk/uksi/2019/1023/made
+  amount:
+    description: "Electricity supply licence application, non-domestic only."
+    values:
+      2019-07-05:
+        value: 1800
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+              href: https://www.legislation.gov.uk/uksi/2019/1023/made
+    metadata:
+      unit: currency-GBP
+      label: "Electricity supply licence application, non-domestic only"
+      reference:
+        - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+          href: https://www.legislation.gov.uk/uksi/2019/1023/made
+electricity_supply_extension:
+  description: "Electricity supply licence extension: £1,600. From 5 July 2019 (SI 2019/1023). Where more than one fee applies to an application, only the highest is payable (reg 7(2)): count each application once."
+  metadata:
+    label: "Electricity supply licence extension"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Gas and Electricity Markets Authority (Ofgem)"
+      nations: GB
+      units:
+        input:
+          label: "Electricity supply licence extension applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-07-05: true
+    metadata:
+      unit: bool
+      label: "Electricity supply licence extension in force"
+      reference:
+        - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+          href: https://www.legislation.gov.uk/uksi/2019/1023/made
+  amount:
+    description: "Electricity supply licence extension."
+    values:
+      2019-07-05:
+        value: 1600
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+              href: https://www.legislation.gov.uk/uksi/2019/1023/made
+    metadata:
+      unit: currency-GBP
+      label: "Electricity supply licence extension"
+      reference:
+        - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+          href: https://www.legislation.gov.uk/uksi/2019/1023/made
+electricity_supply_restriction:
+  description: "Electricity supply licence restriction: £550. From 5 July 2019 (SI 2019/1023). Where more than one fee applies to an application, only the highest is payable (reg 7(2)): count each application once."
+  metadata:
+    label: "Electricity supply licence restriction"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Gas and Electricity Markets Authority (Ofgem)"
+      nations: GB
+      units:
+        input:
+          label: "Electricity supply licence restriction applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-07-05: true
+    metadata:
+      unit: bool
+      label: "Electricity supply licence restriction in force"
+      reference:
+        - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+          href: https://www.legislation.gov.uk/uksi/2019/1023/made
+  amount:
+    description: "Electricity supply licence restriction."
+    values:
+      2019-07-05:
+        value: 550
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+              href: https://www.legislation.gov.uk/uksi/2019/1023/made
+    metadata:
+      unit: currency-GBP
+      label: "Electricity supply licence restriction"
+      reference:
+        - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+          href: https://www.legislation.gov.uk/uksi/2019/1023/made
+generation_licence:
+  description: "Electricity generation licence application: £550. From 5 July 2019 (SI 2019/1023). Where more than one fee applies to an application, only the highest is payable (reg 7(2)): count each application once."
+  metadata:
+    label: "Electricity generation licence application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Gas and Electricity Markets Authority (Ofgem)"
+      nations: GB
+      units:
+        input:
+          label: "Generation licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-07-05: true
+    metadata:
+      unit: bool
+      label: "Electricity generation licence application in force"
+      reference:
+        - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+          href: https://www.legislation.gov.uk/uksi/2019/1023/made
+  amount:
+    description: "Electricity generation licence application."
+    values:
+      2019-07-05:
+        value: 550
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+              href: https://www.legislation.gov.uk/uksi/2019/1023/made
+    metadata:
+      unit: currency-GBP
+      label: "Electricity generation licence application"
+      reference:
+        - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+          href: https://www.legislation.gov.uk/uksi/2019/1023/made
+distribution_licence:
+  description: "Electricity distribution licence application: £3,200. From 5 July 2019 (SI 2019/1023). Where more than one fee applies to an application, only the highest is payable (reg 7(2)): count each application once."
+  metadata:
+    label: "Electricity distribution licence application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Gas and Electricity Markets Authority (Ofgem)"
+      nations: GB
+      units:
+        input:
+          label: "Distribution licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-07-05: true
+    metadata:
+      unit: bool
+      label: "Electricity distribution licence application in force"
+      reference:
+        - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+          href: https://www.legislation.gov.uk/uksi/2019/1023/made
+  amount:
+    description: "Electricity distribution licence application."
+    values:
+      2019-07-05:
+        value: 3200
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+              href: https://www.legislation.gov.uk/uksi/2019/1023/made
+    metadata:
+      unit: currency-GBP
+      label: "Electricity distribution licence application"
+      reference:
+        - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+          href: https://www.legislation.gov.uk/uksi/2019/1023/made
+distribution_extension_restriction:
+  description: "Electricity distribution licence extension or restriction: £800. From 5 July 2019 (SI 2019/1023). Where more than one fee applies to an application, only the highest is payable (reg 7(2)): count each application once."
+  metadata:
+    label: "Electricity distribution licence extension or restriction"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Gas and Electricity Markets Authority (Ofgem)"
+      nations: GB
+      units:
+        input:
+          label: "Distribution licence extension or restriction applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-07-05: true
+    metadata:
+      unit: bool
+      label: "Electricity distribution licence extension or restriction in force"
+      reference:
+        - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+          href: https://www.legislation.gov.uk/uksi/2019/1023/made
+  amount:
+    description: "Electricity distribution licence extension or restriction."
+    values:
+      2019-07-05:
+        value: 800
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+              href: https://www.legislation.gov.uk/uksi/2019/1023/made
+    metadata:
+      unit: currency-GBP
+      label: "Electricity distribution licence extension or restriction"
+      reference:
+        - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+          href: https://www.legislation.gov.uk/uksi/2019/1023/made
+transmission_licence:
+  description: "Electricity transmission licence application: £3,200. From 5 July 2019 (SI 2019/1023). Where more than one fee applies to an application, only the highest is payable (reg 7(2)): count each application once."
+  metadata:
+    label: "Electricity transmission licence application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Gas and Electricity Markets Authority (Ofgem)"
+      nations: GB
+      units:
+        input:
+          label: "Transmission licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-07-05: true
+    metadata:
+      unit: bool
+      label: "Electricity transmission licence application in force"
+      reference:
+        - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+          href: https://www.legislation.gov.uk/uksi/2019/1023/made
+  amount:
+    description: "Electricity transmission licence application."
+    values:
+      2019-07-05:
+        value: 3200
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+              href: https://www.legislation.gov.uk/uksi/2019/1023/made
+    metadata:
+      unit: currency-GBP
+      label: "Electricity transmission licence application"
+      reference:
+        - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+          href: https://www.legislation.gov.uk/uksi/2019/1023/made
+transmission_area_modification:
+  description: "Electricity transmission licence area modification: £800. From 5 July 2019 (SI 2019/1023). Where more than one fee applies to an application, only the highest is payable (reg 7(2)): count each application once."
+  metadata:
+    label: "Electricity transmission licence area modification"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Gas and Electricity Markets Authority (Ofgem)"
+      nations: GB
+      units:
+        input:
+          label: "Transmission licence area modification applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-07-05: true
+    metadata:
+      unit: bool
+      label: "Electricity transmission licence area modification in force"
+      reference:
+        - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+          href: https://www.legislation.gov.uk/uksi/2019/1023/made
+  amount:
+    description: "Electricity transmission licence area modification."
+    values:
+      2019-07-05:
+        value: 800
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+              href: https://www.legislation.gov.uk/uksi/2019/1023/made
+    metadata:
+      unit: currency-GBP
+      label: "Electricity transmission licence area modification"
+      reference:
+        - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+          href: https://www.legislation.gov.uk/uksi/2019/1023/made
+electricity_interconnector_licence:
+  description: "Electricity interconnector licence application: £1,050. From 5 July 2019 (SI 2019/1023). Where more than one fee applies to an application, only the highest is payable (reg 7(2)): count each application once."
+  metadata:
+    label: "Electricity interconnector licence application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Gas and Electricity Markets Authority (Ofgem)"
+      nations: GB
+      units:
+        input:
+          label: "Electricity interconnector licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2019-07-05: true
+    metadata:
+      unit: bool
+      label: "Electricity interconnector licence application in force"
+      reference:
+        - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+          href: https://www.legislation.gov.uk/uksi/2019/1023/made
+  amount:
+    description: "Electricity interconnector licence application."
+    values:
+      2019-07-05:
+        value: 1050
+        metadata:
+          reference:
+            - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+              href: https://www.legislation.gov.uk/uksi/2019/1023/made
+    metadata:
+      unit: currency-GBP
+      label: "Electricity interconnector licence application"
+      reference:
+        - title: "The Electricity (Applications for Licences, Modifications of an Area and Extensions and Restrictions of Licences) Regulations 2019 (SI 2019/1023)"
+          href: https://www.legislation.gov.uk/uksi/2019/1023/made
+offshore_transmission_tender_payments:
+  description: "Ofgem offshore transmission tender payments, supplied by the firm (firm_ofgem_offshore_transmission_tender_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Ofgem offshore transmission tender payments"
+    fee:
+      shape: variable
+      variable: firm_ofgem_offshore_transmission_tender_paid
+      total: firm_statutory_fees
+      payee: "Gas and Electricity Markets Authority (Ofgem)"
+      nations: GB
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2015-01-01: true
+    metadata:
+      unit: bool
+      label: "Ofgem offshore transmission tender payments in force"
+      reference:
+        - title: "The Electricity (Competitive Tenders for Offshore Transmission Licences) Regulations 2015 (SI 2015/1555)"
+          href: https://www.legislation.gov.uk/uksi/2015/1555/body

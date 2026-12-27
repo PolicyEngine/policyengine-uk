@@ -1,0 +1,18 @@
+# Worked cases for the NATS (En Route) plc (NERL) rows of the fee table.
+
+- name: Case 1, UK Airspace Design Service charge, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__nats__airspace_design_service_units: [3]
+  output:
+    # 3 x 1.74 = 5.22.
+    firm_fee__nats__airspace_design_service_units: [5.22]
+
+- name: Case 2, UK Airspace Design Service charge, nothing before 1 Jun 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__nats__airspace_design_service_units: [3]
+  output:
+    firm_fee__nats__airspace_design_service_units: [0]

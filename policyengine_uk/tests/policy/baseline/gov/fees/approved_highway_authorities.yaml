@@ -1,0 +1,45 @@
+# Worked cases for the Approved highway authorities (lane rental) rows of the fee table.
+
+# No 'nothing before' case for rows whose year before in force is earlier than 2015
+# (lane_rental_day (from 2012-03-14), lane_rental_single_charge (from 2012-03-14)): the
+# model backdates parameters only to 2015, so before such a date the amount has no value
+# and the fee table formula, which reads the amount before checking in_force, raises an
+# error.
+
+- name: Case 1, Lane rental charge per day of works, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_highway_authorities__lane_rental_day: [3]
+  output:
+    # 3 x 2,500 = 7,500.
+    firm_fee__approved_highway_authorities__lane_rental_day: [7500]
+
+- name: Case 2, Lane rental charge per day of works, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_highway_authorities__lane_rental_day: [3]
+  output:
+    firm_fee__approved_highway_authorities__lane_rental_day: [0]
+
+- name: Case 3, Lane rental single charge (reg 5(5)), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_highway_authorities__lane_rental_single_charge: [3]
+  output:
+    # 3 x 100 = 300.
+    firm_fee__approved_highway_authorities__lane_rental_single_charge: [300]
+
+- name: Case 4, Lane rental single charge (reg 5(5)), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_highway_authorities__lane_rental_single_charge: [3]
+  output:
+    firm_fee__approved_highway_authorities__lane_rental_single_charge: [0]

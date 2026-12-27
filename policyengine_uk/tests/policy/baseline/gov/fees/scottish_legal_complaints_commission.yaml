@@ -1,0 +1,309 @@
+# Worked cases for the Scottish Legal Complaints Commission rows of the fee table.
+
+- name: Case 1, SLCC general levy, private practice solicitor (3+ years PQE), principal or manager, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_principal: [3]
+  output:
+    # 3 x 644 = 1,932.
+    firm_fee__scottish_legal_complaints_commission__general_levy_principal: [1932]
+
+- name: Case 2, SLCC general levy, private practice solicitor (3+ years PQE), principal or manager, nothing before 1 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_principal: [3]
+  output:
+    firm_fee__scottish_legal_complaints_commission__general_levy_principal: [0]
+
+- name: Case 3, SLCC general levy, private practice solicitor (3+ years PQE), principal or manager, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_principal: [3]
+  output:
+    firm_fee__scottish_legal_complaints_commission__general_levy_principal: [0]
+
+- name: Case 4, SLCC general levy, employed solicitor (3+ years PQE), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_employed: [3]
+  output:
+    # 3 x 522 = 1,566.
+    firm_fee__scottish_legal_complaints_commission__general_levy_employed: [1566]
+
+- name: Case 5, SLCC general levy, employed solicitor (3+ years PQE), nothing before 1 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_employed: [3]
+  output:
+    firm_fee__scottish_legal_complaints_commission__general_levy_employed: [0]
+
+- name: Case 6, SLCC general levy, employed solicitor (3+ years PQE), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_employed: [3]
+  output:
+    firm_fee__scottish_legal_complaints_commission__general_levy_employed: [0]
+
+- name: Case 7, SLCC general levy, conveyancing or executry practitioner (3+ years), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_conveyancing_executry: [3]
+  output:
+    # 3 x 522 = 1,566.
+    firm_fee__scottish_legal_complaints_commission__general_levy_conveyancing_executry: [1566]
+
+- name: Case 8, SLCC general levy, conveyancing or executry practitioner (3+ years), nothing before 1 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_conveyancing_executry: [3]
+  output:
+    firm_fee__scottish_legal_complaints_commission__general_levy_conveyancing_executry: [0]
+
+- name: Case 9, SLCC general levy, conveyancing or executry practitioner (3+ years), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_conveyancing_executry: [3]
+  output:
+    firm_fee__scottish_legal_complaints_commission__general_levy_conveyancing_executry: [0]
+
+- name: Case 10, SLCC general levy, solicitor in first 3 years, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_first_3_years: [3]
+  output:
+    # 3 x 221 = 663.
+    firm_fee__scottish_legal_complaints_commission__general_levy_first_3_years: [663]
+
+- name: Case 11, SLCC general levy, solicitor in first 3 years, nothing before 1 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_first_3_years: [3]
+  output:
+    firm_fee__scottish_legal_complaints_commission__general_levy_first_3_years: [0]
+
+- name: Case 12, SLCC general levy, solicitor in first 3 years, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_first_3_years: [3]
+  output:
+    firm_fee__scottish_legal_complaints_commission__general_levy_first_3_years: [0]
+
+- name: Case 13, SLCC general levy, solicitor practising outwith Scotland, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_outwith_scotland: [3]
+  output:
+    # 3 x 156 = 468.
+    firm_fee__scottish_legal_complaints_commission__general_levy_outwith_scotland: [468]
+
+- name: Case 14, SLCC general levy, solicitor practising outwith Scotland, nothing before 1 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_outwith_scotland: [3]
+  output:
+    firm_fee__scottish_legal_complaints_commission__general_levy_outwith_scotland: [0]
+
+- name: Case 15, SLCC general levy, solicitor practising outwith Scotland, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_outwith_scotland: [3]
+  output:
+    firm_fee__scottish_legal_complaints_commission__general_levy_outwith_scotland: [0]
+
+- name: Case 16, SLCC general levy, in-house conveyancing or executry practitioner, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_in_house_conveyancing: [3]
+  output:
+    # 3 x 156 = 468.
+    firm_fee__scottish_legal_complaints_commission__general_levy_in_house_conveyancing: [468]
+
+- name: Case 17, SLCC general levy, in-house conveyancing or executry practitioner, nothing before 1 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_in_house_conveyancing: [3]
+  output:
+    firm_fee__scottish_legal_complaints_commission__general_levy_in_house_conveyancing: [0]
+
+- name: Case 18, SLCC general levy, in-house conveyancing or executry practitioner, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_in_house_conveyancing: [3]
+  output:
+    firm_fee__scottish_legal_complaints_commission__general_levy_in_house_conveyancing: [0]
+
+- name: Case 19, SLCC general levy, in-house lawyer, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_in_house: [3]
+  output:
+    # 3 x 156 = 468.
+    firm_fee__scottish_legal_complaints_commission__general_levy_in_house: [468]
+
+- name: Case 20, SLCC general levy, in-house lawyer, nothing before 1 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_in_house: [3]
+  output:
+    firm_fee__scottish_legal_complaints_commission__general_levy_in_house: [0]
+
+- name: Case 21, SLCC general levy, in-house lawyer, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_in_house: [3]
+  output:
+    firm_fee__scottish_legal_complaints_commission__general_levy_in_house: [0]
+
+- name: Case 22, SLCC general levy, advocate (3+ years), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_advocate: [3]
+  output:
+    # 3 x 246 = 738.
+    firm_fee__scottish_legal_complaints_commission__general_levy_advocate: [738]
+
+- name: Case 23, SLCC general levy, advocate (3+ years), nothing before 1 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_advocate: [3]
+  output:
+    firm_fee__scottish_legal_complaints_commission__general_levy_advocate: [0]
+
+- name: Case 24, SLCC general levy, advocate (3+ years), nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_advocate: [3]
+  output:
+    firm_fee__scottish_legal_complaints_commission__general_levy_advocate: [0]
+
+- name: Case 25, SLCC general levy, advocate in first 3 years, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_advocate_first_3_years: [3]
+  output:
+    # 3 x 207 = 621.
+    firm_fee__scottish_legal_complaints_commission__general_levy_advocate_first_3_years: [621]
+
+- name: Case 26, SLCC general levy, advocate in first 3 years, nothing before 1 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_advocate_first_3_years: [3]
+  output:
+    firm_fee__scottish_legal_complaints_commission__general_levy_advocate_first_3_years: [0]
+
+- name: Case 27, SLCC general levy, advocate in first 3 years, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_advocate_first_3_years: [3]
+  output:
+    firm_fee__scottish_legal_complaints_commission__general_levy_advocate_first_3_years: [0]
+
+- name: Case 28, SLCC general levy, Association of Commercial Attorneys member, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_commercial_attorney: [3]
+  output:
+    # 3 x 165 = 495.
+    firm_fee__scottish_legal_complaints_commission__general_levy_commercial_attorney: [495]
+
+- name: Case 29, SLCC general levy, Association of Commercial Attorneys member, nothing before 1 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_commercial_attorney: [3]
+  output:
+    firm_fee__scottish_legal_complaints_commission__general_levy_commercial_attorney: [0]
+
+- name: Case 30, SLCC general levy, Association of Commercial Attorneys member, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_legal_complaints_commission__general_levy_commercial_attorney: [3]
+  output:
+    firm_fee__scottish_legal_complaints_commission__general_levy_commercial_attorney: [0]
+
+- name: Case 31, SLCC complaints levy, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_legal_complaints_commission__complaints_levy: [3]
+  output:
+    # 3 x 7,000 = 21,000.
+    firm_fee__scottish_legal_complaints_commission__complaints_levy: [21_000]
+
+- name: Case 32, SLCC complaints levy, nothing before 1 Jul 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_legal_complaints_commission__complaints_levy: [3]
+  output:
+    firm_fee__scottish_legal_complaints_commission__complaints_levy: [0]
+
+- name: Case 33, SLCC complaints levy, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_legal_complaints_commission__complaints_levy: [3]
+  output:
+    firm_fee__scottish_legal_complaints_commission__complaints_levy: [0]

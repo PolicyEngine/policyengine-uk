@@ -1,0 +1,18 @@
+# Worked cases for the Local policing bodies rows of the fee table.
+
+- name: Case 1, the variable row puts firm_special_police_services_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_special_police_services_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 2, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_special_police_services_paid: [1000]
+  output:
+    firm_fee_body__local_policing_bodies: [1000]

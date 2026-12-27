@@ -1,0 +1,10 @@
+description: 'Average liability base at or below which no Bank of England levy is payable; above it, only the amount over this threshold counts towards the firm''s share (SI 2024/252 reg 3(1) to (3)).'
+values:
+  2024-03-01: 600_000_000
+metadata:
+  unit: currency-GBP
+  period: year
+  label: 'Bank of England levy threshold'
+  reference:
+    - title: 'The Bank of England Levy (Amount of Levy Payable) Regulations 2024 (SI 2024/252) reg 3'
+      href: https://www.legislation.gov.uk/uksi/2024/252/regulation/3

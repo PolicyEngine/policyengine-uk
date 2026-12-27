@@ -1,0 +1,82 @@
+description: "Charges the Food Standards Agency makes for official controls in meat premises in England and Wales."
+metadata:
+  label: "Food Standards Agency"
+# Temporary 2026-27 hourly rates, gross of the per-business discount.
+official_veterinarian_hours:
+  description: "FSA official veterinarian time in meat premises: £71.40 an hour. Temporary rates for the whole 2026-27 charging year (from 1 April 2026), after the High Court quashed the original rates. The charge is gross of the FSA's per-business discount. The 2027-28 rates are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "FSA official veterinarian time in meat premises"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Food Standards Agency"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Official veterinarian hours charged in the firm's meat establishments"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FSA official veterinarian time in meat premises in force"
+      reference:
+        - title: "GOV.UK, temporary charges guide for England and Wales 2026 to 2027"
+          href: https://www.gov.uk/government/publications/charges-for-controls-in-meat-premises/temporary-charges-guide-for-england-and-wales-2026-to-2027
+  amount:
+    description: "FSA official veterinarian time in meat premises."
+    values:
+      2026-04-01:
+        value: 71.4
+        metadata:
+          reference:
+            - title: "GOV.UK, temporary charges guide for England and Wales 2026 to 2027"
+              href: https://www.gov.uk/government/publications/charges-for-controls-in-meat-premises/temporary-charges-guide-for-england-and-wales-2026-to-2027
+    metadata:
+      unit: currency-GBP
+      label: "FSA official veterinarian time in meat premises"
+      reference:
+        - title: "GOV.UK, temporary charges guide for England and Wales 2026 to 2027"
+          href: https://www.gov.uk/government/publications/charges-for-controls-in-meat-premises/temporary-charges-guide-for-england-and-wales-2026-to-2027
+meat_hygiene_inspector_hours:
+  description: "FSA meat hygiene inspector time in meat premises: £45.00 an hour. Temporary rates for the whole 2026-27 charging year (from 1 April 2026), after the High Court quashed the original rates. The charge is gross of the FSA's per-business discount. The 2027-28 rates are not published, so these carry forward (carried forward, not a forecast)."
+  metadata:
+    label: "FSA meat hygiene inspector time in meat premises"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Food Standards Agency"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Meat hygiene inspector hours charged in the firm's meat establishments"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FSA meat hygiene inspector time in meat premises in force"
+      reference:
+        - title: "GOV.UK, temporary charges guide for England and Wales 2026 to 2027"
+          href: https://www.gov.uk/government/publications/charges-for-controls-in-meat-premises/temporary-charges-guide-for-england-and-wales-2026-to-2027
+  amount:
+    description: "FSA meat hygiene inspector time in meat premises."
+    values:
+      2026-04-01:
+        value: 45
+        metadata:
+          reference:
+            - title: "GOV.UK, temporary charges guide for England and Wales 2026 to 2027"
+              href: https://www.gov.uk/government/publications/charges-for-controls-in-meat-premises/temporary-charges-guide-for-england-and-wales-2026-to-2027
+    metadata:
+      unit: currency-GBP
+      label: "FSA meat hygiene inspector time in meat premises"
+      reference:
+        - title: "GOV.UK, temporary charges guide for England and Wales 2026 to 2027"
+          href: https://www.gov.uk/government/publications/charges-for-controls-in-meat-premises/temporary-charges-guide-for-england-and-wales-2026-to-2027

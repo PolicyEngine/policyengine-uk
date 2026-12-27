@@ -1,0 +1,2167 @@
+description: "Patent, trade mark and registered design fees firms pay the Intellectual Property Office."
+metadata:
+  label: "Intellectual Property Office"
+# Fees from 1 April 2026 (SI 2026/183), read in GOV.UK's HTML previews of the IPO
+# fee tables and checked against the Rules. Earlier fees are not coded, so years
+# before 2026 give 0; no later change is published, so these carry forward
+# (carried forward, not a forecast).
+patent_application_online:
+  description: "Patent application fee, online: £75. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Patent application fee, online"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Patent applications filed online"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Patent application fee, online in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+  amount:
+    description: "Patent application fee, online."
+    values:
+      2026-04-01:
+        value: 75
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, patents: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+    metadata:
+      unit: currency-GBP
+      label: "Patent application fee, online"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+patent_application_paper:
+  description: "Patent application fee, paper: £120. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Patent application fee, paper"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Patent applications filed on paper"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Patent application fee, paper in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+  amount:
+    description: "Patent application fee, paper."
+    values:
+      2026-04-01:
+        value: 120
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, patents: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+    metadata:
+      unit: currency-GBP
+      label: "Patent application fee, paper"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+patent_search_online:
+  description: "Patent search fee (UK application), online: £200. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Patent search fee (UK application), online"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Patent searches requested online"
+          unit: search
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Patent search fee (UK application), online in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+  amount:
+    description: "Patent search fee (UK application), online."
+    values:
+      2026-04-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, patents: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+    metadata:
+      unit: currency-GBP
+      label: "Patent search fee (UK application), online"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+patent_search_paper:
+  description: "Patent search fee (UK application), paper: £240. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Patent search fee (UK application), paper"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Patent searches requested on paper"
+          unit: search
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Patent search fee (UK application), paper in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+  amount:
+    description: "Patent search fee (UK application), paper."
+    values:
+      2026-04-01:
+        value: 240
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, patents: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+    metadata:
+      unit: currency-GBP
+      label: "Patent search fee (UK application), paper"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+patent_examination_online:
+  description: "Patent substantive examination fee, online: £130. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Patent substantive examination fee, online"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Substantive examinations requested online"
+          unit: examination
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Patent substantive examination fee, online in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+  amount:
+    description: "Patent substantive examination fee, online."
+    values:
+      2026-04-01:
+        value: 130
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, patents: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+    metadata:
+      unit: currency-GBP
+      label: "Patent substantive examination fee, online"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+patent_examination_paper:
+  description: "Patent substantive examination fee, paper: £170. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Patent substantive examination fee, paper"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Substantive examinations requested on paper"
+          unit: examination
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Patent substantive examination fee, paper in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+  amount:
+    description: "Patent substantive examination fee, paper."
+    values:
+      2026-04-01:
+        value: 170
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, patents: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+    metadata:
+      unit: currency-GBP
+      label: "Patent substantive examination fee, paper"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+patent_excess_claims:
+  description: "Patent excess claims fee, each claim over 25: £27. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Patent excess claims fee, each claim over 25"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Claims over 25 on the firm's applications"
+          unit: claim
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Patent excess claims fee, each claim over 25 in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+  amount:
+    description: "Patent excess claims fee, each claim over 25."
+    values:
+      2026-04-01:
+        value: 27
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, patents: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+    metadata:
+      unit: currency-GBP
+      label: "Patent excess claims fee, each claim over 25"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+patent_excess_pages:
+  description: "Patent excess pages fee, each page over 35: £13. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Patent excess pages fee, each page over 35"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Pages over 35 on the firm's applications"
+          unit: page
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Patent excess pages fee, each page over 35 in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+  amount:
+    description: "Patent excess pages fee, each page over 35."
+    values:
+      2026-04-01:
+        value: 13
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, patents: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+    metadata:
+      unit: currency-GBP
+      label: "Patent excess pages fee, each page over 35"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+spc_application:
+  description: "Supplementary protection certificate application: £330. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Supplementary protection certificate application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "SPC applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Supplementary protection certificate application in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+  amount:
+    description: "Supplementary protection certificate application."
+    values:
+      2026-04-01:
+        value: 330
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, patents: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+    metadata:
+      unit: currency-GBP
+      label: "Supplementary protection certificate application"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+patent_renewal_year_5:
+  description: "Patent renewal fee, year 5: £90. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Patent renewal fee, year 5"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Patents the firm renews for their year 5"
+          unit: patent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Patent renewal fee, year 5 in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+  amount:
+    description: "Patent renewal fee, year 5."
+    values:
+      2026-04-01:
+        value: 90
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, patents: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+    metadata:
+      unit: currency-GBP
+      label: "Patent renewal fee, year 5"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+patent_renewal_year_6:
+  description: "Patent renewal fee, year 6: £120. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Patent renewal fee, year 6"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Patents the firm renews for their year 6"
+          unit: patent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Patent renewal fee, year 6 in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+  amount:
+    description: "Patent renewal fee, year 6."
+    values:
+      2026-04-01:
+        value: 120
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, patents: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+    metadata:
+      unit: currency-GBP
+      label: "Patent renewal fee, year 6"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+patent_renewal_year_7:
+  description: "Patent renewal fee, year 7: £150. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Patent renewal fee, year 7"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Patents the firm renews for their year 7"
+          unit: patent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Patent renewal fee, year 7 in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+  amount:
+    description: "Patent renewal fee, year 7."
+    values:
+      2026-04-01:
+        value: 150
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, patents: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+    metadata:
+      unit: currency-GBP
+      label: "Patent renewal fee, year 7"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+patent_renewal_year_8:
+  description: "Patent renewal fee, year 8: £170. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Patent renewal fee, year 8"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Patents the firm renews for their year 8"
+          unit: patent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Patent renewal fee, year 8 in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+  amount:
+    description: "Patent renewal fee, year 8."
+    values:
+      2026-04-01:
+        value: 170
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, patents: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+    metadata:
+      unit: currency-GBP
+      label: "Patent renewal fee, year 8"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+patent_renewal_year_9:
+  description: "Patent renewal fee, year 9: £200. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Patent renewal fee, year 9"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Patents the firm renews for their year 9"
+          unit: patent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Patent renewal fee, year 9 in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+  amount:
+    description: "Patent renewal fee, year 9."
+    values:
+      2026-04-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, patents: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+    metadata:
+      unit: currency-GBP
+      label: "Patent renewal fee, year 9"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+patent_renewal_year_10:
+  description: "Patent renewal fee, year 10: £230. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Patent renewal fee, year 10"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Patents the firm renews for their year 10"
+          unit: patent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Patent renewal fee, year 10 in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+  amount:
+    description: "Patent renewal fee, year 10."
+    values:
+      2026-04-01:
+        value: 230
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, patents: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+    metadata:
+      unit: currency-GBP
+      label: "Patent renewal fee, year 10"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+patent_renewal_year_11:
+  description: "Patent renewal fee, year 11: £250. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Patent renewal fee, year 11"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Patents the firm renews for their year 11"
+          unit: patent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Patent renewal fee, year 11 in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+  amount:
+    description: "Patent renewal fee, year 11."
+    values:
+      2026-04-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, patents: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+    metadata:
+      unit: currency-GBP
+      label: "Patent renewal fee, year 11"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+patent_renewal_year_12:
+  description: "Patent renewal fee, year 12: £290. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Patent renewal fee, year 12"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Patents the firm renews for their year 12"
+          unit: patent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Patent renewal fee, year 12 in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+  amount:
+    description: "Patent renewal fee, year 12."
+    values:
+      2026-04-01:
+        value: 290
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, patents: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+    metadata:
+      unit: currency-GBP
+      label: "Patent renewal fee, year 12"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+patent_renewal_year_13:
+  description: "Patent renewal fee, year 13: £340. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Patent renewal fee, year 13"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Patents the firm renews for their year 13"
+          unit: patent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Patent renewal fee, year 13 in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+  amount:
+    description: "Patent renewal fee, year 13."
+    values:
+      2026-04-01:
+        value: 340
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, patents: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+    metadata:
+      unit: currency-GBP
+      label: "Patent renewal fee, year 13"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+patent_renewal_year_14:
+  description: "Patent renewal fee, year 14: £400. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Patent renewal fee, year 14"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Patents the firm renews for their year 14"
+          unit: patent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Patent renewal fee, year 14 in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+  amount:
+    description: "Patent renewal fee, year 14."
+    values:
+      2026-04-01:
+        value: 400
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, patents: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+    metadata:
+      unit: currency-GBP
+      label: "Patent renewal fee, year 14"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+patent_renewal_year_15:
+  description: "Patent renewal fee, year 15: £480. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Patent renewal fee, year 15"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Patents the firm renews for their year 15"
+          unit: patent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Patent renewal fee, year 15 in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+  amount:
+    description: "Patent renewal fee, year 15."
+    values:
+      2026-04-01:
+        value: 480
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, patents: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+    metadata:
+      unit: currency-GBP
+      label: "Patent renewal fee, year 15"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+patent_renewal_year_16:
+  description: "Patent renewal fee, year 16: £560. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Patent renewal fee, year 16"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Patents the firm renews for their year 16"
+          unit: patent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Patent renewal fee, year 16 in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+  amount:
+    description: "Patent renewal fee, year 16."
+    values:
+      2026-04-01:
+        value: 560
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, patents: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+    metadata:
+      unit: currency-GBP
+      label: "Patent renewal fee, year 16"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+patent_renewal_year_17:
+  description: "Patent renewal fee, year 17: £620. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Patent renewal fee, year 17"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Patents the firm renews for their year 17"
+          unit: patent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Patent renewal fee, year 17 in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+  amount:
+    description: "Patent renewal fee, year 17."
+    values:
+      2026-04-01:
+        value: 620
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, patents: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+    metadata:
+      unit: currency-GBP
+      label: "Patent renewal fee, year 17"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+patent_renewal_year_18:
+  description: "Patent renewal fee, year 18: £690. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Patent renewal fee, year 18"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Patents the firm renews for their year 18"
+          unit: patent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Patent renewal fee, year 18 in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+  amount:
+    description: "Patent renewal fee, year 18."
+    values:
+      2026-04-01:
+        value: 690
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, patents: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+    metadata:
+      unit: currency-GBP
+      label: "Patent renewal fee, year 18"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+patent_renewal_year_19:
+  description: "Patent renewal fee, year 19: £760. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Patent renewal fee, year 19"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Patents the firm renews for their year 19"
+          unit: patent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Patent renewal fee, year 19 in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+  amount:
+    description: "Patent renewal fee, year 19."
+    values:
+      2026-04-01:
+        value: 760
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, patents: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+    metadata:
+      unit: currency-GBP
+      label: "Patent renewal fee, year 19"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+patent_renewal_year_20:
+  description: "Patent renewal fee, year 20: £810. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Patent renewal fee, year 20"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Patents the firm renews for their year 20"
+          unit: patent
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Patent renewal fee, year 20 in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+  amount:
+    description: "Patent renewal fee, year 20."
+    values:
+      2026-04-01:
+        value: 810
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, patents: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+    metadata:
+      unit: currency-GBP
+      label: "Patent renewal fee, year 20"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, patents: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/698b663346be5092a1cfd89c/Patents_list_of_current_and_new_fees___4_.csv
+tm_application_online:
+  description: "Trade mark application, online (one class): £205. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Trade mark application, online (one class)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Trade mark applications filed online"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Trade mark application, online (one class) in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, trade marks: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+  amount:
+    description: "Trade mark application, online (one class)."
+    values:
+      2026-04-01:
+        value: 205
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, trade marks: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+    metadata:
+      unit: currency-GBP
+      label: "Trade mark application, online (one class)"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, trade marks: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+tm_application_paper:
+  description: "Trade mark application, paper (one class): £250. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Trade mark application, paper (one class)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Trade mark applications filed on paper"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Trade mark application, paper (one class) in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, trade marks: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+  amount:
+    description: "Trade mark application, paper (one class)."
+    values:
+      2026-04-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, trade marks: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+    metadata:
+      unit: currency-GBP
+      label: "Trade mark application, paper (one class)"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, trade marks: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+tm_extra_class_or_series:
+  description: "Trade mark application, each extra class or series mark: £60. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Trade mark application, each extra class or series mark"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Extra classes or series marks on applications"
+          unit: class
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Trade mark application, each extra class or series mark in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, trade marks: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+  amount:
+    description: "Trade mark application, each extra class or series mark."
+    values:
+      2026-04-01:
+        value: 60
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, trade marks: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+    metadata:
+      unit: currency-GBP
+      label: "Trade mark application, each extra class or series mark"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, trade marks: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+tm_renewal:
+  description: "Trade mark renewal (one class): £245. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Trade mark renewal (one class)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Trade marks renewed"
+          unit: renewal
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Trade mark renewal (one class) in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, trade marks: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+  amount:
+    description: "Trade mark renewal (one class)."
+    values:
+      2026-04-01:
+        value: 245
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, trade marks: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+    metadata:
+      unit: currency-GBP
+      label: "Trade mark renewal (one class)"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, trade marks: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+tm_renewal_extra_class:
+  description: "Trade mark renewal, each extra class: £60. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Trade mark renewal, each extra class"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Extra classes renewed"
+          unit: class
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Trade mark renewal, each extra class in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, trade marks: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+  amount:
+    description: "Trade mark renewal, each extra class."
+    values:
+      2026-04-01:
+        value: 60
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, trade marks: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+    metadata:
+      unit: currency-GBP
+      label: "Trade mark renewal, each extra class"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, trade marks: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+tm_late_renewal:
+  description: "Trade mark late renewal: £60. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Trade mark late renewal"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Late renewals"
+          unit: renewal
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Trade mark late renewal in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, trade marks: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+  amount:
+    description: "Trade mark late renewal."
+    values:
+      2026-04-01:
+        value: 60
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, trade marks: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+    metadata:
+      unit: currency-GBP
+      label: "Trade mark late renewal"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, trade marks: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+tm_expedited_examination:
+  description: "Trade mark expedited examination: £370. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Trade mark expedited examination"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Expedited examinations"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Trade mark expedited examination in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, trade marks: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+  amount:
+    description: "Trade mark expedited examination."
+    values:
+      2026-04-01:
+        value: 370
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, trade marks: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+    metadata:
+      unit: currency-GBP
+      label: "Trade mark expedited examination"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, trade marks: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+tm_opposition_s5_1_2:
+  description: "Trade mark opposition on s5(1) or 5(2) grounds only: £125. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Trade mark opposition on s5(1) or 5(2) grounds only"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Oppositions on s5(1) or 5(2) grounds only"
+          unit: opposition
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Trade mark opposition on s5(1) or 5(2) grounds only in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, trade marks: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+  amount:
+    description: "Trade mark opposition on s5(1) or 5(2) grounds only."
+    values:
+      2026-04-01:
+        value: 125
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, trade marks: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+    metadata:
+      unit: currency-GBP
+      label: "Trade mark opposition on s5(1) or 5(2) grounds only"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, trade marks: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+tm_opposition_other:
+  description: "Trade mark opposition, other grounds: £250. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Trade mark opposition, other grounds"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Oppositions on other grounds"
+          unit: opposition
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Trade mark opposition, other grounds in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, trade marks: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+  amount:
+    description: "Trade mark opposition, other grounds."
+    values:
+      2026-04-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, trade marks: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+    metadata:
+      unit: currency-GBP
+      label: "Trade mark opposition, other grounds"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, trade marks: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+tm_international_application:
+  description: "International trade mark application (UK office fee): £50. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "International trade mark application (UK office fee)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "International applications through the UK office"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "International trade mark application (UK office fee) in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, trade marks: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+  amount:
+    description: "International trade mark application (UK office fee)."
+    values:
+      2026-04-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, trade marks: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+    metadata:
+      unit: currency-GBP
+      label: "International trade mark application (UK office fee)"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, trade marks: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/690a33c57a88fd270a95fda9/Trade_marks_list_of_current_and_new_fees.csv
+design_application_1:
+  description: "Registered design application online, 1 design: £60. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Registered design application online, 1 design"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Online design applications for 1 design"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Registered design application online, 1 design in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, registered designs: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+  amount:
+    description: "Registered design application online, 1 design."
+    values:
+      2026-04-01:
+        value: 60
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, registered designs: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+    metadata:
+      unit: currency-GBP
+      label: "Registered design application online, 1 design"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, registered designs: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+design_application_up_to_10:
+  description: "Registered design application online, 2 to 10 designs: £85. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Registered design application online, 2 to 10 designs"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Online design applications for 2 to 10 designs"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Registered design application online, 2 to 10 designs in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, registered designs: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+  amount:
+    description: "Registered design application online, 2 to 10 designs."
+    values:
+      2026-04-01:
+        value: 85
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, registered designs: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+    metadata:
+      unit: currency-GBP
+      label: "Registered design application online, 2 to 10 designs"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, registered designs: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+design_application_up_to_20:
+  description: "Registered design application online, 11 to 20 designs: £110. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Registered design application online, 11 to 20 designs"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Online design applications for 11 to 20 designs"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Registered design application online, 11 to 20 designs in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, registered designs: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+  amount:
+    description: "Registered design application online, 11 to 20 designs."
+    values:
+      2026-04-01:
+        value: 110
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, registered designs: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+    metadata:
+      unit: currency-GBP
+      label: "Registered design application online, 11 to 20 designs"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, registered designs: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+design_application_up_to_30:
+  description: "Registered design application online, 21 to 30 designs: £135. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Registered design application online, 21 to 30 designs"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Online design applications for 21 to 30 designs"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Registered design application online, 21 to 30 designs in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, registered designs: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+  amount:
+    description: "Registered design application online, 21 to 30 designs."
+    values:
+      2026-04-01:
+        value: 135
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, registered designs: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+    metadata:
+      unit: currency-GBP
+      label: "Registered design application online, 21 to 30 designs"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, registered designs: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+design_application_up_to_40:
+  description: "Registered design application online, 31 to 40 designs: £160. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Registered design application online, 31 to 40 designs"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Online design applications for 31 to 40 designs"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Registered design application online, 31 to 40 designs in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, registered designs: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+  amount:
+    description: "Registered design application online, 31 to 40 designs."
+    values:
+      2026-04-01:
+        value: 160
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, registered designs: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+    metadata:
+      unit: currency-GBP
+      label: "Registered design application online, 31 to 40 designs"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, registered designs: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+design_application_up_to_50:
+  description: "Registered design application online, 41 to 50 designs: £185. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Registered design application online, 41 to 50 designs"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Online design applications for 41 to 50 designs"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Registered design application online, 41 to 50 designs in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, registered designs: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+  amount:
+    description: "Registered design application online, 41 to 50 designs."
+    values:
+      2026-04-01:
+        value: 185
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, registered designs: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+    metadata:
+      unit: currency-GBP
+      label: "Registered design application online, 41 to 50 designs"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, registered designs: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+design_application_paper:
+  description: "Registered design application, paper (first design): £75. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Registered design application, paper (first design)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Paper design applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Registered design application, paper (first design) in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, registered designs: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+  amount:
+    description: "Registered design application, paper (first design)."
+    values:
+      2026-04-01:
+        value: 75
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, registered designs: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+    metadata:
+      unit: currency-GBP
+      label: "Registered design application, paper (first design)"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, registered designs: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+design_application_paper_extra:
+  description: "Registered design application, paper, each extra design: £50. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Registered design application, paper, each extra design"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Extra designs on paper applications"
+          unit: design
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Registered design application, paper, each extra design in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, registered designs: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+  amount:
+    description: "Registered design application, paper, each extra design."
+    values:
+      2026-04-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, registered designs: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+    metadata:
+      unit: currency-GBP
+      label: "Registered design application, paper, each extra design"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, registered designs: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+design_deferred:
+  description: "Registered design deferment: £50. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Registered design deferment"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Designs deferred"
+          unit: design
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Registered design deferment in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, registered designs: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+  amount:
+    description: "Registered design deferment."
+    values:
+      2026-04-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, registered designs: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+    metadata:
+      unit: currency-GBP
+      label: "Registered design deferment"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, registered designs: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+design_renewal_1:
+  description: "Registered design first renewal: £85. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Registered design first renewal"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Designs renewed for the first time"
+          unit: design
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Registered design first renewal in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, registered designs: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+  amount:
+    description: "Registered design first renewal."
+    values:
+      2026-04-01:
+        value: 85
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, registered designs: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+    metadata:
+      unit: currency-GBP
+      label: "Registered design first renewal"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, registered designs: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+design_renewal_2:
+  description: "Registered design second renewal: £110. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Registered design second renewal"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Designs renewed for the second time"
+          unit: design
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Registered design second renewal in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, registered designs: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+  amount:
+    description: "Registered design second renewal."
+    values:
+      2026-04-01:
+        value: 110
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, registered designs: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+    metadata:
+      unit: currency-GBP
+      label: "Registered design second renewal"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, registered designs: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+design_renewal_3:
+  description: "Registered design third renewal: £135. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Registered design third renewal"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Designs renewed for the third time"
+          unit: design
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Registered design third renewal in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, registered designs: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+  amount:
+    description: "Registered design third renewal."
+    values:
+      2026-04-01:
+        value: 135
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, registered designs: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+    metadata:
+      unit: currency-GBP
+      label: "Registered design third renewal"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, registered designs: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+design_renewal_4:
+  description: "Registered design fourth renewal: £170. From 1 April 2026 (SI 2026/183). The earlier fees are not coded, so years before 2026 give 0."
+  metadata:
+    label: "Registered design fourth renewal"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Office"
+      nations: UK
+      units:
+        input:
+          label: "Designs renewed for the fourth time"
+          unit: design
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Registered design fourth renewal in force"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, registered designs: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+  amount:
+    description: "Registered design fourth renewal."
+    values:
+      2026-04-01:
+        value: 170
+        metadata:
+          reference:
+            - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+              href: https://www.legislation.gov.uk/uksi/2026/183/made
+            - title: "GOV.UK, registered designs: list of current and new fees"
+              href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv
+    metadata:
+      unit: currency-GBP
+      label: "Registered design fourth renewal"
+      reference:
+        - title: "The Patents, Trade Marks and Designs (Fees) (Amendment) Rules 2026 (SI 2026/183)"
+          href: https://www.legislation.gov.uk/uksi/2026/183/made
+        - title: "GOV.UK, registered designs: list of current and new fees"
+          href: https://www.gov.uk/csv-preview/694140e158a21370f58f2f98/Registered-Designs-list-of-current-and-new-fees.csv

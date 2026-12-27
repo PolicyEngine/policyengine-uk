@@ -1,0 +1,32 @@
+# Worked cases for the Office for Students rows of the fee table.
+
+- name: Case 1, Office for Students annual registration fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST, NORTH_EAST, NORTH_EAST]
+    firm_fee_units__office_for_students__registration_fee: [1, 1, 1]
+    firm_ofs_fte_students: [25, 26, 25_000]
+  output:
+    # tier 1: 1 x 14,775 = 14,775; tier 2: 1 x 18,283 = 18,283; tier 13: 1 x 222,850 = 222,850.
+    firm_fee__office_for_students__registration_fee: [14_775, 18_283, 222_850]
+
+- name: Case 2, Office for Students annual registration fee, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST, NORTH_EAST, NORTH_EAST]
+    firm_fee_units__office_for_students__registration_fee: [1, 1, 1]
+    firm_ofs_fte_students: [25, 26, 25_000]
+  output:
+    firm_fee__office_for_students__registration_fee: [0, 0, 0]
+
+- name: Case 3, Office for Students annual registration fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_fee_units__office_for_students__registration_fee: [1, 1, 1]
+    firm_ofs_fte_students: [25, 26, 25_000]
+  output:
+    firm_fee__office_for_students__registration_fee: [0, 0, 0]

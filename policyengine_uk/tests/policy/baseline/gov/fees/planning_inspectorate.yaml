@@ -1,0 +1,365 @@
+# Worked cases for the The Planning Inspectorate rows of the fee table.
+
+- name: Case 1, NSIP pre-application service, basic tier, per year, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__planning_inspectorate__nsip_pre_application_basic: [3]
+  output:
+    # 3 x 65,820 = 197,460.
+    firm_fee__planning_inspectorate__nsip_pre_application_basic: [197_460]
+
+- name: Case 2, NSIP pre-application service, basic tier, per year, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__planning_inspectorate__nsip_pre_application_basic: [3]
+  output:
+    firm_fee__planning_inspectorate__nsip_pre_application_basic: [0]
+
+- name: Case 3, NSIP pre-application service, basic tier, per year, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__planning_inspectorate__nsip_pre_application_basic: [3]
+  output:
+    firm_fee__planning_inspectorate__nsip_pre_application_basic: [0]
+
+- name: Case 4, NSIP pre-application service, standard tier, per year, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__planning_inspectorate__nsip_pre_application_standard: [3]
+  output:
+    # 3 x 133,064 = 399,192.
+    firm_fee__planning_inspectorate__nsip_pre_application_standard: [399_192]
+
+- name: Case 5, NSIP pre-application service, standard tier, per year, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__planning_inspectorate__nsip_pre_application_standard: [3]
+  output:
+    firm_fee__planning_inspectorate__nsip_pre_application_standard: [0]
+
+- name: Case 6, NSIP pre-application service, standard tier, per year, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__planning_inspectorate__nsip_pre_application_standard: [3]
+  output:
+    firm_fee__planning_inspectorate__nsip_pre_application_standard: [0]
+
+- name: Case 7, NSIP pre-application service, enhanced tier, per year, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__planning_inspectorate__nsip_pre_application_enhanced: [3]
+  output:
+    # 3 x 220,471 = 661,413.
+    firm_fee__planning_inspectorate__nsip_pre_application_enhanced: [661_413]
+
+- name: Case 8, NSIP pre-application service, enhanced tier, per year, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__planning_inspectorate__nsip_pre_application_enhanced: [3]
+  output:
+    firm_fee__planning_inspectorate__nsip_pre_application_enhanced: [0]
+
+- name: Case 9, NSIP pre-application service, enhanced tier, per year, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__planning_inspectorate__nsip_pre_application_enhanced: [3]
+  output:
+    firm_fee__planning_inspectorate__nsip_pre_application_enhanced: [0]
+
+- name: Case 10, NSIP section 52 or 53 authorisation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__planning_inspectorate__nsip_s52_s53_authorisation: [3]
+  output:
+    # 3 x 2,067 = 6,201.
+    firm_fee__planning_inspectorate__nsip_s52_s53_authorisation: [6201]
+
+- name: Case 11, NSIP section 52 or 53 authorisation, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__planning_inspectorate__nsip_s52_s53_authorisation: [3]
+  output:
+    firm_fee__planning_inspectorate__nsip_s52_s53_authorisation: [0]
+
+- name: Case 12, NSIP section 52 or 53 authorisation, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__planning_inspectorate__nsip_s52_s53_authorisation: [3]
+  output:
+    firm_fee__planning_inspectorate__nsip_s52_s53_authorisation: [0]
+
+- name: Case 13, NSIP acceptance fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__planning_inspectorate__nsip_acceptance: [3]
+  output:
+    # 3 x 9,286 = 27,858.
+    firm_fee__planning_inspectorate__nsip_acceptance: [27_858]
+
+- name: Case 14, NSIP acceptance fee, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__planning_inspectorate__nsip_acceptance: [3]
+  output:
+    firm_fee__planning_inspectorate__nsip_acceptance: [0]
+
+- name: Case 15, NSIP acceptance fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__planning_inspectorate__nsip_acceptance: [3]
+  output:
+    firm_fee__planning_inspectorate__nsip_acceptance: [0]
+
+- name: Case 16, NSIP pre-examination fee, single inspector, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__planning_inspectorate__nsip_pre_examination_single: [3]
+  output:
+    # 3 x 26,879 = 80,637.
+    firm_fee__planning_inspectorate__nsip_pre_examination_single: [80_637]
+
+- name: Case 17, NSIP pre-examination fee, single inspector, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__planning_inspectorate__nsip_pre_examination_single: [3]
+  output:
+    firm_fee__planning_inspectorate__nsip_pre_examination_single: [0]
+
+- name: Case 18, NSIP pre-examination fee, single inspector, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__planning_inspectorate__nsip_pre_examination_single: [3]
+  output:
+    firm_fee__planning_inspectorate__nsip_pre_examination_single: [0]
+
+- name: Case 19, NSIP pre-examination fee, panel of two, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__planning_inspectorate__nsip_pre_examination_two: [3]
+  output:
+    # 3 x 44,451 = 133,353.
+    firm_fee__planning_inspectorate__nsip_pre_examination_two: [133_353]
+
+- name: Case 20, NSIP pre-examination fee, panel of two, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__planning_inspectorate__nsip_pre_examination_two: [3]
+  output:
+    firm_fee__planning_inspectorate__nsip_pre_examination_two: [0]
+
+- name: Case 21, NSIP pre-examination fee, panel of two, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__planning_inspectorate__nsip_pre_examination_two: [3]
+  output:
+    firm_fee__planning_inspectorate__nsip_pre_examination_two: [0]
+
+- name: Case 22, NSIP pre-examination fee, panel of three, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__planning_inspectorate__nsip_pre_examination_three: [3]
+  output:
+    # 3 x 62,024 = 186,072.
+    firm_fee__planning_inspectorate__nsip_pre_examination_three: [186_072]
+
+- name: Case 23, NSIP pre-examination fee, panel of three, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__planning_inspectorate__nsip_pre_examination_three: [3]
+  output:
+    firm_fee__planning_inspectorate__nsip_pre_examination_three: [0]
+
+- name: Case 24, NSIP pre-examination fee, panel of three, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__planning_inspectorate__nsip_pre_examination_three: [3]
+  output:
+    firm_fee__planning_inspectorate__nsip_pre_examination_three: [0]
+
+- name: Case 25, NSIP pre-examination fee, panel of more than three, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__planning_inspectorate__nsip_pre_examination_over_three: [3]
+  output:
+    # 3 x 88,901 = 266,703.
+    firm_fee__planning_inspectorate__nsip_pre_examination_over_three: [266_703]
+
+- name: Case 26, NSIP pre-examination fee, panel of more than three, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__planning_inspectorate__nsip_pre_examination_over_three: [3]
+  output:
+    firm_fee__planning_inspectorate__nsip_pre_examination_over_three: [0]
+
+- name: Case 27, NSIP pre-examination fee, panel of more than three, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__planning_inspectorate__nsip_pre_examination_over_three: [3]
+  output:
+    firm_fee__planning_inspectorate__nsip_pre_examination_over_three: [0]
+
+- name: Case 28, NSIP examination fee per relevant day, single inspector, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__planning_inspectorate__nsip_examination_day_single: [3]
+  output:
+    # 3 x 2,543 = 7,629.
+    firm_fee__planning_inspectorate__nsip_examination_day_single: [7629]
+
+- name: Case 29, NSIP examination fee per relevant day, single inspector, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__planning_inspectorate__nsip_examination_day_single: [3]
+  output:
+    firm_fee__planning_inspectorate__nsip_examination_day_single: [0]
+
+- name: Case 30, NSIP examination fee per relevant day, single inspector, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__planning_inspectorate__nsip_examination_day_single: [3]
+  output:
+    firm_fee__planning_inspectorate__nsip_examination_day_single: [0]
+
+- name: Case 31, NSIP examination fee per relevant day, panel of two, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__planning_inspectorate__nsip_examination_day_two: [3]
+  output:
+    # 3 x 4,044 = 12,132.
+    firm_fee__planning_inspectorate__nsip_examination_day_two: [12_132]
+
+- name: Case 32, NSIP examination fee per relevant day, panel of two, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__planning_inspectorate__nsip_examination_day_two: [3]
+  output:
+    firm_fee__planning_inspectorate__nsip_examination_day_two: [0]
+
+- name: Case 33, NSIP examination fee per relevant day, panel of two, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__planning_inspectorate__nsip_examination_day_two: [3]
+  output:
+    firm_fee__planning_inspectorate__nsip_examination_day_two: [0]
+
+- name: Case 34, NSIP examination fee per relevant day, panel of three, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__planning_inspectorate__nsip_examination_day_three: [3]
+  output:
+    # 3 x 5,541 = 16,623.
+    firm_fee__planning_inspectorate__nsip_examination_day_three: [16_623]
+
+- name: Case 35, NSIP examination fee per relevant day, panel of three, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__planning_inspectorate__nsip_examination_day_three: [3]
+  output:
+    firm_fee__planning_inspectorate__nsip_examination_day_three: [0]
+
+- name: Case 36, NSIP examination fee per relevant day, panel of three, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__planning_inspectorate__nsip_examination_day_three: [3]
+  output:
+    firm_fee__planning_inspectorate__nsip_examination_day_three: [0]
+
+- name: Case 37, NSIP examination fee per relevant day, panel of more than three, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__planning_inspectorate__nsip_examination_day_over_three: [3]
+  output:
+    # 3 x 8,437 = 25,311.
+    firm_fee__planning_inspectorate__nsip_examination_day_over_three: [25_311]
+
+- name: Case 38, NSIP examination fee per relevant day, panel of more than three, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__planning_inspectorate__nsip_examination_day_over_three: [3]
+  output:
+    firm_fee__planning_inspectorate__nsip_examination_day_over_three: [0]
+
+- name: Case 39, NSIP examination fee per relevant day, panel of more than three, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__planning_inspectorate__nsip_examination_day_over_three: [3]
+  output:
+    firm_fee__planning_inspectorate__nsip_examination_day_over_three: [0]

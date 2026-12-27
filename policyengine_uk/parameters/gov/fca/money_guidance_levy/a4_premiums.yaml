@@ -1,0 +1,29 @@
+description: 'SFGB money advice levy, fee block A.4: per £ million of gross written premium above £1 million.'
+metadata:
+  label: 'SFGB money advice levy rate, A4 PREMIUMS (per £m of GWP)'
+  threshold_unit: /1
+  rate_unit: currency-GBP
+  reference:
+    - title: 'FCA Handbook FEES 7A Annex 1, SFGB money advice levy for the period from 1 April 2026 to 31 March 2027'
+      href: https://handbook.fca.org.uk/handbook/fees7a/fees7as5
+brackets:
+  - threshold:
+      values:
+        2026-04-01: 0
+      metadata:
+        unit: /1
+    rate:
+      values:
+        2026-04-01: 0
+      metadata:
+        unit: currency-GBP
+  - threshold:
+      values:
+        2026-04-01: 1
+      metadata:
+        unit: /1
+    rate:
+      values:
+        2026-04-01: 12.04
+      metadata:
+        unit: currency-GBP

@@ -1,0 +1,12 @@
+description: Total net sales income below which a manufacturer or supplier is a small manufacturer or supplier and makes no statutory scheme payments (SI 2018/345 reg 3(6) and Sch 2).
+# £6 million from 1 January 2025 (SI 2024/1277 reg 15), for a twelve-month
+# accounting period; earlier values not encoded, so earlier years read £6m.
+values:
+  2025-01-01: 6_000_000
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Statutory scheme small supplier threshold
+  reference:
+    - title: Branded Health Service Medicines (Costs) Regulations 2018 Sch 2 tables 1 and 2
+      href: https://www.legislation.gov.uk/uksi/2018/345/schedule/2

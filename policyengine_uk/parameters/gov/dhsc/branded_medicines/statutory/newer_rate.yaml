@@ -1,0 +1,39 @@
+description: Statutory scheme payment percentage on net sales income from newer presentations of branded medicines (SI 2018/345 reg 3(1)).
+# The applicable periods are calendar years or half years. The formula reads
+# this parameter at 1 January and at 1 July of the model year and weights the
+# two values by the firm's share of sales in each half year, so a model year
+# is a calendar year. The series starts on 1 January 2025, when the
+# newer/older split began (SI 2024/1277). The earlier single-rate scheme is
+# not encoded, so years before 2025 compute but are not reliable.
+values:
+  2025-01-01:
+    value: 0.155
+    metadata:
+      reference:
+        - title: SI 2018/345 reg 3(1), point in time 1 January 2025 (SI 2024/1277)
+          href: https://www.legislation.gov.uk/uksi/2018/345/regulation/3/2025-01-01
+  2025-07-01:
+    value: 0.234
+    metadata:
+      reference:
+        - title: SI 2018/345 reg 3(1), point in time 1 July 2025 (SI 2025/667)
+          href: https://www.legislation.gov.uk/uksi/2018/345/regulation/3/2025-07-01
+  2026-01-01:
+    value: 0.243
+    metadata:
+      reference:
+        - title: SI 2018/345 reg 3(1), point in time 1 January 2026 (SI 2025/667)
+          href: https://www.legislation.gov.uk/uksi/2018/345/regulation/3/2026-01-01
+  2026-07-01:
+    value: 0.165
+    metadata:
+      reference:
+        - title: SI 2018/345 reg 3(1) as substituted by SI 2026/614 (1 July 2026 to the end of 2026, and 2027 and any later year)
+          href: https://www.legislation.gov.uk/uksi/2018/345/regulation/3
+metadata:
+  unit: /1
+  period: year
+  label: Statutory scheme newer presentation payment percentage
+  reference:
+    - title: Branded Health Service Medicines (Costs) Regulations 2018 reg 3 (latest available)
+      href: https://www.legislation.gov.uk/uksi/2018/345/regulation/3

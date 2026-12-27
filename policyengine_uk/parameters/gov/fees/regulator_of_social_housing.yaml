@@ -1,0 +1,102 @@
+description: "Annual fees registered providers of social housing pay the Regulator of Social Housing."
+metadata:
+  label: "Regulator of Social Housing"
+# Fees for 2026-27 and 2027-28 as set in the Regulator's letters to providers.
+large_provider_per_unit:
+  description: "The Regulator of Social Housing's annual fee for a large private registered provider: £9.98 a unit for 2026-27 and £10.15 for 2027-28 (set by letters of 21 January 2026 and 17 December 2026). Later years carry £10.15 forward (carried forward, not a forecast). Prior-year rebates and surcharges are not modelled."
+  metadata:
+    label: "RSH annual fee, large private registered provider, per unit"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Regulator of Social Housing"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Social housing units owned by the firm, a large private registered provider"
+          unit: unit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "RSH annual fee, large private registered provider, per unit in force"
+      reference:
+        - title: "GOV.UK, letter to registered providers: regulation fees 2026-27 (21 January 2026)"
+          href: https://www.gov.uk/government/publications/letter-to-registered-providers-regulation-fees-2026-27/letter-to-registered-providers-21-january-2026
+        - title: "GOV.UK, letter to registered providers: regulation fees 2027-28 (17 December 2026)"
+          href: https://www.gov.uk/government/publications/letter-to-registered-providers-regulation-fees-2027-28/letter-to-registered-providers-17-december-2026
+  amount:
+    description: "RSH annual fee, large private registered provider, per unit."
+    values:
+      2026-04-01:
+        value: 9.98
+        metadata:
+          reference:
+            - title: "GOV.UK, letter to registered providers: regulation fees 2026-27 (21 January 2026)"
+              href: https://www.gov.uk/government/publications/letter-to-registered-providers-regulation-fees-2026-27/letter-to-registered-providers-21-january-2026
+      2027-04-01:
+        value: 10.15
+        metadata:
+          reference:
+            - title: "GOV.UK, letter to registered providers: regulation fees 2027-28 (17 December 2026)"
+              href: https://www.gov.uk/government/publications/letter-to-registered-providers-regulation-fees-2027-28/letter-to-registered-providers-17-december-2026
+    metadata:
+      unit: currency-GBP
+      label: "RSH annual fee, large private registered provider, per unit"
+      reference:
+        - title: "GOV.UK, letter to registered providers: regulation fees 2026-27 (21 January 2026)"
+          href: https://www.gov.uk/government/publications/letter-to-registered-providers-regulation-fees-2026-27/letter-to-registered-providers-21-january-2026
+        - title: "GOV.UK, letter to registered providers: regulation fees 2027-28 (17 December 2026)"
+          href: https://www.gov.uk/government/publications/letter-to-registered-providers-regulation-fees-2027-28/letter-to-registered-providers-17-december-2026
+small_provider:
+  description: "The Regulator of Social Housing's fixed annual fee for a small private registered provider: £710 for 2026-27 and £730 for 2027-28. Later years carry £730 forward (carried forward, not a forecast)."
+  metadata:
+    label: "RSH annual fee, small private registered provider"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Regulator of Social Housing"
+      nations: ENGLAND
+      units:
+        input:
+          label: "1 if the firm is a small private registered provider"
+          unit: provider
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "RSH annual fee, small private registered provider in force"
+      reference:
+        - title: "GOV.UK, letter to registered providers: regulation fees 2026-27 (21 January 2026)"
+          href: https://www.gov.uk/government/publications/letter-to-registered-providers-regulation-fees-2026-27/letter-to-registered-providers-21-january-2026
+        - title: "GOV.UK, letter to registered providers: regulation fees 2027-28 (17 December 2026)"
+          href: https://www.gov.uk/government/publications/letter-to-registered-providers-regulation-fees-2027-28/letter-to-registered-providers-17-december-2026
+  amount:
+    description: "RSH annual fee, small private registered provider."
+    values:
+      2026-04-01:
+        value: 710
+        metadata:
+          reference:
+            - title: "GOV.UK, letter to registered providers: regulation fees 2026-27 (21 January 2026)"
+              href: https://www.gov.uk/government/publications/letter-to-registered-providers-regulation-fees-2026-27/letter-to-registered-providers-21-january-2026
+      2027-04-01:
+        value: 730
+        metadata:
+          reference:
+            - title: "GOV.UK, letter to registered providers: regulation fees 2027-28 (17 December 2026)"
+              href: https://www.gov.uk/government/publications/letter-to-registered-providers-regulation-fees-2027-28/letter-to-registered-providers-17-december-2026
+    metadata:
+      unit: currency-GBP
+      label: "RSH annual fee, small private registered provider"
+      reference:
+        - title: "GOV.UK, letter to registered providers: regulation fees 2026-27 (21 January 2026)"
+          href: https://www.gov.uk/government/publications/letter-to-registered-providers-regulation-fees-2026-27/letter-to-registered-providers-21-january-2026
+        - title: "GOV.UK, letter to registered providers: regulation fees 2027-28 (17 December 2026)"
+          href: https://www.gov.uk/government/publications/letter-to-registered-providers-regulation-fees-2027-28/letter-to-registered-providers-17-december-2026

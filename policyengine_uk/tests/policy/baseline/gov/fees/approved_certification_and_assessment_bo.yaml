@@ -1,0 +1,841 @@
+# Worked cases for the Approved certification and assessment bodies rows of the fee table.
+
+- name: Case 1, Wood fuel certification, initial application, charitable or not-for-profit, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_initial_charitable: [3]
+  output:
+    # 3 x 215 = 645.
+    firm_fee__approved_certification_and_assessment_bo__wood_initial_charitable: [645]
+
+- name: Case 2, Wood fuel certification, initial application, charitable or not-for-profit, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_initial_charitable: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_initial_charitable: [0]
+
+- name: Case 3, Wood fuel certification, initial application, charitable or not-for-profit, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_initial_charitable: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_initial_charitable: [0]
+
+- name: Case 4, Wood fuel certification, initial application, smaller forester, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_initial_smaller_forester: [3]
+  output:
+    # 3 x 268.75 = 806.25.
+    firm_fee__approved_certification_and_assessment_bo__wood_initial_smaller_forester: [806.25]
+
+- name: Case 5, Wood fuel certification, initial application, smaller forester, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_initial_smaller_forester: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_initial_smaller_forester: [0]
+
+- name: Case 6, Wood fuel certification, initial application, smaller forester, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_initial_smaller_forester: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_initial_smaller_forester: [0]
+
+- name: Case 7, Wood fuel certification, initial application, group scheme or other, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_initial_other: [3]
+  output:
+    # 3 x 455 = 1,365.
+    firm_fee__approved_certification_and_assessment_bo__wood_initial_other: [1365]
+
+- name: Case 8, Wood fuel certification, initial application, group scheme or other, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_initial_other: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_initial_other: [0]
+
+- name: Case 9, Wood fuel certification, initial application, group scheme or other, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_initial_other: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_initial_other: [0]
+
+- name: Case 10, Wood fuel recertification, charitable or not-for-profit, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_recert_charitable: [3]
+  output:
+    # 3 x 215 = 645.
+    firm_fee__approved_certification_and_assessment_bo__wood_recert_charitable: [645]
+
+- name: Case 11, Wood fuel recertification, charitable or not-for-profit, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_recert_charitable: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_recert_charitable: [0]
+
+- name: Case 12, Wood fuel recertification, charitable or not-for-profit, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_recert_charitable: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_recert_charitable: [0]
+
+- name: Case 13, Wood fuel recertification, smaller forester, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_recert_smaller_forester: [3]
+  output:
+    # 3 x 268.75 = 806.25.
+    firm_fee__approved_certification_and_assessment_bo__wood_recert_smaller_forester: [806.25]
+
+- name: Case 14, Wood fuel recertification, smaller forester, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_recert_smaller_forester: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_recert_smaller_forester: [0]
+
+- name: Case 15, Wood fuel recertification, smaller forester, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_recert_smaller_forester: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_recert_smaller_forester: [0]
+
+- name: Case 16, Wood fuel recertification, group scheme, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_recert_group: [3]
+  output:
+    # 3 x 345 = 1,035.
+    firm_fee__approved_certification_and_assessment_bo__wood_recert_group: [1035]
+
+- name: Case 17, Wood fuel recertification, group scheme, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_recert_group: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_recert_group: [0]
+
+- name: Case 18, Wood fuel recertification, group scheme, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_recert_group: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_recert_group: [0]
+
+- name: Case 19, Wood fuel recertification, other, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_recert_other: [3]
+  output:
+    # 3 x 345 = 1,035.
+    firm_fee__approved_certification_and_assessment_bo__wood_recert_other: [1035]
+
+- name: Case 20, Wood fuel recertification, other, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_recert_other: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_recert_other: [0]
+
+- name: Case 21, Wood fuel recertification, other, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_recert_other: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_recert_other: [0]
+
+- name: Case 22, Wood fuel annual compliance charge (maximum), direct standard supplier, up to 2,000 m3, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_direct_up_to_2000: [3]
+  output:
+    # 3 x 125 = 375.
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_direct_up_to_2000: [375]
+
+- name: Case 23, Wood fuel annual compliance charge (maximum), direct standard supplier, up to 2,000 m3, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_direct_up_to_2000: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_direct_up_to_2000: [0]
+
+- name: Case 24, Wood fuel annual compliance charge (maximum), direct standard supplier, up to 2,000 m3, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_direct_up_to_2000: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_direct_up_to_2000: [0]
+
+- name: Case 25, Wood fuel annual compliance charge (maximum), indirect standard supplier, up to 2,000 m3, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_indirect_up_to_2000: [3]
+  output:
+    # 3 x 250 = 750.
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_indirect_up_to_2000: [750]
+
+- name: Case 26, Wood fuel annual compliance charge (maximum), indirect standard supplier, up to 2,000 m3, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_indirect_up_to_2000: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_indirect_up_to_2000: [0]
+
+- name: Case 27, Wood fuel annual compliance charge (maximum), indirect standard supplier, up to 2,000 m3, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_indirect_up_to_2000: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_indirect_up_to_2000: [0]
+
+- name: Case 28, Wood fuel annual compliance charge (maximum), direct standard supplier, 2,001 to 3,500 m3, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_direct_2001_to_3500: [3]
+  output:
+    # 3 x 215 = 645.
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_direct_2001_to_3500: [645]
+
+- name: Case 29, Wood fuel annual compliance charge (maximum), direct standard supplier, 2,001 to 3,500 m3, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_direct_2001_to_3500: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_direct_2001_to_3500: [0]
+
+- name: Case 30, Wood fuel annual compliance charge (maximum), direct standard supplier, 2,001 to 3,500 m3, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_direct_2001_to_3500: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_direct_2001_to_3500: [0]
+
+- name: Case 31, Wood fuel annual compliance charge (maximum), indirect standard supplier, 2,001 to 3,500 m3, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_indirect_2001_to_3500: [3]
+  output:
+    # 3 x 430 = 1,290.
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_indirect_2001_to_3500: [1290]
+
+- name: Case 32, Wood fuel annual compliance charge (maximum), indirect standard supplier, 2,001 to 3,500 m3, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_indirect_2001_to_3500: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_indirect_2001_to_3500: [0]
+
+- name: Case 33, Wood fuel annual compliance charge (maximum), indirect standard supplier, 2,001 to 3,500 m3, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_indirect_2001_to_3500: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_indirect_2001_to_3500: [0]
+
+- name: Case 34, Wood fuel annual compliance charge (maximum), direct standard supplier, 3,501 to 8,500 m3, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_direct_3501_to_8500: [3]
+  output:
+    # 3 x 505 = 1,515.
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_direct_3501_to_8500: [1515]
+
+- name: Case 35, Wood fuel annual compliance charge (maximum), direct standard supplier, 3,501 to 8,500 m3, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_direct_3501_to_8500: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_direct_3501_to_8500: [0]
+
+- name: Case 36, Wood fuel annual compliance charge (maximum), direct standard supplier, 3,501 to 8,500 m3, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_direct_3501_to_8500: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_direct_3501_to_8500: [0]
+
+- name: Case 37, Wood fuel annual compliance charge (maximum), indirect standard supplier, 3,501 to 8,500 m3, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_indirect_3501_to_8500: [3]
+  output:
+    # 3 x 1,010 = 3,030.
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_indirect_3501_to_8500: [3030]
+
+- name: Case 38, Wood fuel annual compliance charge (maximum), indirect standard supplier, 3,501 to 8,500 m3, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_indirect_3501_to_8500: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_indirect_3501_to_8500: [0]
+
+- name: Case 39, Wood fuel annual compliance charge (maximum), indirect standard supplier, 3,501 to 8,500 m3, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_indirect_3501_to_8500: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_indirect_3501_to_8500: [0]
+
+- name: Case 40, Wood fuel annual compliance charge (maximum), direct standard supplier, 8,501 to 20,000 m3, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_direct_8501_to_20000: [3]
+  output:
+    # 3 x 730 = 2,190.
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_direct_8501_to_20000: [2190]
+
+- name: Case 41, Wood fuel annual compliance charge (maximum), direct standard supplier, 8,501 to 20,000 m3, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_direct_8501_to_20000: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_direct_8501_to_20000: [0]
+
+- name: Case 42, Wood fuel annual compliance charge (maximum), direct standard supplier, 8,501 to 20,000 m3, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_direct_8501_to_20000: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_direct_8501_to_20000: [0]
+
+- name: Case 43, Wood fuel annual compliance charge (maximum), indirect standard supplier, 8,501 to 20,000 m3, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_indirect_8501_to_20000: [3]
+  output:
+    # 3 x 1,460 = 4,380.
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_indirect_8501_to_20000: [4380]
+
+- name: Case 44, Wood fuel annual compliance charge (maximum), indirect standard supplier, 8,501 to 20,000 m3, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_indirect_8501_to_20000: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_indirect_8501_to_20000: [0]
+
+- name: Case 45, Wood fuel annual compliance charge (maximum), indirect standard supplier, 8,501 to 20,000 m3, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_indirect_8501_to_20000: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_indirect_8501_to_20000: [0]
+
+- name: Case 46, Wood fuel annual compliance charge (maximum), direct standard supplier, 20,001 to 40,000 m3, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_direct_20001_to_40000: [3]
+  output:
+    # 3 x 1,125 = 3,375.
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_direct_20001_to_40000: [3375]
+
+- name: Case 47, Wood fuel annual compliance charge (maximum), direct standard supplier, 20,001 to 40,000 m3, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_direct_20001_to_40000: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_direct_20001_to_40000: [0]
+
+- name: Case 48, Wood fuel annual compliance charge (maximum), direct standard supplier, 20,001 to 40,000 m3, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_direct_20001_to_40000: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_direct_20001_to_40000: [0]
+
+- name: Case 49, Wood fuel annual compliance charge (maximum), indirect standard supplier, 20,001 to 40,000 m3, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_indirect_20001_to_40000: [3]
+  output:
+    # 3 x 2,250 = 6,750.
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_indirect_20001_to_40000: [6750]
+
+- name: Case 50, Wood fuel annual compliance charge (maximum), indirect standard supplier, 20,001 to 40,000 m3, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_indirect_20001_to_40000: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_indirect_20001_to_40000: [0]
+
+- name: Case 51, Wood fuel annual compliance charge (maximum), indirect standard supplier, 20,001 to 40,000 m3, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_indirect_20001_to_40000: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_indirect_20001_to_40000: [0]
+
+- name: Case 52, Wood fuel annual compliance charge (maximum), direct standard supplier, 40,001 to 80,000 m3, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_direct_40001_to_80000: [3]
+  output:
+    # 3 x 2,120 = 6,360.
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_direct_40001_to_80000: [6360]
+
+- name: Case 53, Wood fuel annual compliance charge (maximum), direct standard supplier, 40,001 to 80,000 m3, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_direct_40001_to_80000: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_direct_40001_to_80000: [0]
+
+- name: Case 54, Wood fuel annual compliance charge (maximum), direct standard supplier, 40,001 to 80,000 m3, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_direct_40001_to_80000: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_direct_40001_to_80000: [0]
+
+- name: Case 55, Wood fuel annual compliance charge (maximum), indirect standard supplier, 40,001 to 80,000 m3, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_indirect_40001_to_80000: [3]
+  output:
+    # 3 x 3,532.5 = 10,597.5.
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_indirect_40001_to_80000: [10597.5]
+
+- name: Case 56, Wood fuel annual compliance charge (maximum), indirect standard supplier, 40,001 to 80,000 m3, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_indirect_40001_to_80000: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_indirect_40001_to_80000: [0]
+
+- name: Case 57, Wood fuel annual compliance charge (maximum), indirect standard supplier, 40,001 to 80,000 m3, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_indirect_40001_to_80000: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_indirect_40001_to_80000: [0]
+
+- name: Case 58, Wood fuel annual compliance charge (maximum), direct standard supplier, above 80,000 m3, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_direct_over_80000: [3]
+  output:
+    # 3 x 3,600 = 10,800.
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_direct_over_80000: [10_800]
+
+- name: Case 59, Wood fuel annual compliance charge (maximum), direct standard supplier, above 80,000 m3, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_direct_over_80000: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_direct_over_80000: [0]
+
+- name: Case 60, Wood fuel annual compliance charge (maximum), direct standard supplier, above 80,000 m3, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_direct_over_80000: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_direct_over_80000: [0]
+
+- name: Case 61, Wood fuel annual compliance charge (maximum), indirect standard supplier, above 80,000 m3, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_indirect_over_80000: [3]
+  output:
+    # 3 x 6,000 = 18,000.
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_indirect_over_80000: [18_000]
+
+- name: Case 62, Wood fuel annual compliance charge (maximum), indirect standard supplier, above 80,000 m3, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_indirect_over_80000: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_indirect_over_80000: [0]
+
+- name: Case 63, Wood fuel annual compliance charge (maximum), indirect standard supplier, above 80,000 m3, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_compliance_indirect_over_80000: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_compliance_indirect_over_80000: [0]
+
+- name: Case 64, Wood fuel non-standard supplier compliance check, direct, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_nonstandard_check_direct: [3]
+  output:
+    # 3 x 125 = 375.
+    firm_fee__approved_certification_and_assessment_bo__wood_nonstandard_check_direct: [375]
+
+- name: Case 65, Wood fuel non-standard supplier compliance check, direct, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_nonstandard_check_direct: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_nonstandard_check_direct: [0]
+
+- name: Case 66, Wood fuel non-standard supplier compliance check, direct, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_nonstandard_check_direct: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_nonstandard_check_direct: [0]
+
+- name: Case 67, Wood fuel non-standard supplier compliance check, indirect, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_nonstandard_check_indirect: [3]
+  output:
+    # 3 x 250 = 750.
+    firm_fee__approved_certification_and_assessment_bo__wood_nonstandard_check_indirect: [750]
+
+- name: Case 68, Wood fuel non-standard supplier compliance check, indirect, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_nonstandard_check_indirect: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_nonstandard_check_indirect: [0]
+
+- name: Case 69, Wood fuel non-standard supplier compliance check, indirect, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__wood_nonstandard_check_indirect: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__wood_nonstandard_check_indirect: [0]
+
+- name: Case 70, Manufactured solid fuel certification, new fuel, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__msf_new_fuel: [3]
+  output:
+    # 3 x 950 = 2,850.
+    firm_fee__approved_certification_and_assessment_bo__msf_new_fuel: [2850]
+
+- name: Case 71, Manufactured solid fuel certification, new fuel, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__msf_new_fuel: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__msf_new_fuel: [0]
+
+- name: Case 72, Manufactured solid fuel certification, new fuel, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__msf_new_fuel: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__msf_new_fuel: [0]
+
+- name: Case 73, Manufactured solid fuel certification, new brand, rebrand or recertification, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__msf_brand: [3]
+  output:
+    # 3 x 475 = 1,425.
+    firm_fee__approved_certification_and_assessment_bo__msf_brand: [1425]
+
+- name: Case 74, Manufactured solid fuel certification, new brand, rebrand or recertification, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__msf_brand: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__msf_brand: [0]
+
+- name: Case 75, Manufactured solid fuel certification, new brand, rebrand or recertification, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__msf_brand: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__msf_brand: [0]
+
+- name: Case 76, Manufactured solid fuel certification audit, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__msf_audit: [3]
+  output:
+    # 3 x 750 = 2,250.
+    firm_fee__approved_certification_and_assessment_bo__msf_audit: [2250]
+
+- name: Case 77, Manufactured solid fuel certification audit, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__msf_audit: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__msf_audit: [0]
+
+- name: Case 78, Manufactured solid fuel certification audit, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__msf_audit: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__msf_audit: [0]
+
+- name: Case 79, Clean Air Act solid fuel assessment, new fuel, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__caa_fuel_new: [3]
+  output:
+    # 3 x 950 = 2,850.
+    firm_fee__approved_certification_and_assessment_bo__caa_fuel_new: [2850]
+
+- name: Case 80, Clean Air Act solid fuel assessment, new fuel, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__caa_fuel_new: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__caa_fuel_new: [0]
+
+- name: Case 81, Clean Air Act solid fuel assessment, new fuel, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__caa_fuel_new: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__caa_fuel_new: [0]
+
+- name: Case 82, Clean Air Act solid fuel assessment, brand, rebrand or recertification, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__caa_fuel_brand: [3]
+  output:
+    # 3 x 475 = 1,425.
+    firm_fee__approved_certification_and_assessment_bo__caa_fuel_brand: [1425]
+
+- name: Case 83, Clean Air Act solid fuel assessment, brand, rebrand or recertification, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__caa_fuel_brand: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__caa_fuel_brand: [0]
+
+- name: Case 84, Clean Air Act solid fuel assessment, brand, rebrand or recertification, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__caa_fuel_brand: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__caa_fuel_brand: [0]
+
+- name: Case 85, Fireplace assessment, initial, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__fireplace_initial: [3]
+  output:
+    # 3 x 1,610 = 4,830.
+    firm_fee__approved_certification_and_assessment_bo__fireplace_initial: [4830]
+
+- name: Case 86, Fireplace assessment, initial, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__fireplace_initial: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__fireplace_initial: [0]
+
+- name: Case 87, Fireplace assessment, initial, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__fireplace_initial: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__fireplace_initial: [0]
+
+- name: Case 88, Fireplace assessment, subsequent, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__fireplace_subsequent: [3]
+  output:
+    # 3 x 470 = 1,410.
+    firm_fee__approved_certification_and_assessment_bo__fireplace_subsequent: [1410]
+
+- name: Case 89, Fireplace assessment, subsequent, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__approved_certification_and_assessment_bo__fireplace_subsequent: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__fireplace_subsequent: [0]
+
+- name: Case 90, Fireplace assessment, subsequent, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__approved_certification_and_assessment_bo__fireplace_subsequent: [3]
+  output:
+    firm_fee__approved_certification_and_assessment_bo__fireplace_subsequent: [0]

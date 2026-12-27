@@ -1,0 +1,817 @@
+# Worked cases for the Intellectual Property Office rows of the fee table.
+
+- name: Case 1, Patent application fee, online, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_application_online: [3]
+  output:
+    # 3 x 75 = 225.
+    firm_fee__intellectual_property_office__patent_application_online: [225]
+
+- name: Case 2, Patent application fee, online, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_application_online: [3]
+  output:
+    firm_fee__intellectual_property_office__patent_application_online: [0]
+
+- name: Case 3, Patent application fee, paper, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_application_paper: [3]
+  output:
+    # 3 x 120 = 360.
+    firm_fee__intellectual_property_office__patent_application_paper: [360]
+
+- name: Case 4, Patent application fee, paper, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_application_paper: [3]
+  output:
+    firm_fee__intellectual_property_office__patent_application_paper: [0]
+
+- name: Case 5, Patent search fee (UK application), online, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_search_online: [3]
+  output:
+    # 3 x 200 = 600.
+    firm_fee__intellectual_property_office__patent_search_online: [600]
+
+- name: Case 6, Patent search fee (UK application), online, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_search_online: [3]
+  output:
+    firm_fee__intellectual_property_office__patent_search_online: [0]
+
+- name: Case 7, Patent search fee (UK application), paper, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_search_paper: [3]
+  output:
+    # 3 x 240 = 720.
+    firm_fee__intellectual_property_office__patent_search_paper: [720]
+
+- name: Case 8, Patent search fee (UK application), paper, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_search_paper: [3]
+  output:
+    firm_fee__intellectual_property_office__patent_search_paper: [0]
+
+- name: Case 9, Patent substantive examination fee, online, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_examination_online: [3]
+  output:
+    # 3 x 130 = 390.
+    firm_fee__intellectual_property_office__patent_examination_online: [390]
+
+- name: Case 10, Patent substantive examination fee, online, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_examination_online: [3]
+  output:
+    firm_fee__intellectual_property_office__patent_examination_online: [0]
+
+- name: Case 11, Patent substantive examination fee, paper, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_examination_paper: [3]
+  output:
+    # 3 x 170 = 510.
+    firm_fee__intellectual_property_office__patent_examination_paper: [510]
+
+- name: Case 12, Patent substantive examination fee, paper, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_examination_paper: [3]
+  output:
+    firm_fee__intellectual_property_office__patent_examination_paper: [0]
+
+- name: Case 13, Patent excess claims fee, each claim over 25, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_excess_claims: [3]
+  output:
+    # 3 x 27 = 81.
+    firm_fee__intellectual_property_office__patent_excess_claims: [81]
+
+- name: Case 14, Patent excess claims fee, each claim over 25, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_excess_claims: [3]
+  output:
+    firm_fee__intellectual_property_office__patent_excess_claims: [0]
+
+- name: Case 15, Patent excess pages fee, each page over 35, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_excess_pages: [3]
+  output:
+    # 3 x 13 = 39.
+    firm_fee__intellectual_property_office__patent_excess_pages: [39]
+
+- name: Case 16, Patent excess pages fee, each page over 35, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_excess_pages: [3]
+  output:
+    firm_fee__intellectual_property_office__patent_excess_pages: [0]
+
+- name: Case 17, Supplementary protection certificate application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__spc_application: [3]
+  output:
+    # 3 x 330 = 990.
+    firm_fee__intellectual_property_office__spc_application: [990]
+
+- name: Case 18, Supplementary protection certificate application, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__spc_application: [3]
+  output:
+    firm_fee__intellectual_property_office__spc_application: [0]
+
+- name: Case 19, Patent renewal fee, year 5, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_5: [3]
+  output:
+    # 3 x 90 = 270.
+    firm_fee__intellectual_property_office__patent_renewal_year_5: [270]
+
+- name: Case 20, Patent renewal fee, year 5, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_5: [3]
+  output:
+    firm_fee__intellectual_property_office__patent_renewal_year_5: [0]
+
+- name: Case 21, Patent renewal fee, year 6, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_6: [3]
+  output:
+    # 3 x 120 = 360.
+    firm_fee__intellectual_property_office__patent_renewal_year_6: [360]
+
+- name: Case 22, Patent renewal fee, year 6, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_6: [3]
+  output:
+    firm_fee__intellectual_property_office__patent_renewal_year_6: [0]
+
+- name: Case 23, Patent renewal fee, year 7, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_7: [3]
+  output:
+    # 3 x 150 = 450.
+    firm_fee__intellectual_property_office__patent_renewal_year_7: [450]
+
+- name: Case 24, Patent renewal fee, year 7, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_7: [3]
+  output:
+    firm_fee__intellectual_property_office__patent_renewal_year_7: [0]
+
+- name: Case 25, Patent renewal fee, year 8, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_8: [3]
+  output:
+    # 3 x 170 = 510.
+    firm_fee__intellectual_property_office__patent_renewal_year_8: [510]
+
+- name: Case 26, Patent renewal fee, year 8, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_8: [3]
+  output:
+    firm_fee__intellectual_property_office__patent_renewal_year_8: [0]
+
+- name: Case 27, Patent renewal fee, year 9, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_9: [3]
+  output:
+    # 3 x 200 = 600.
+    firm_fee__intellectual_property_office__patent_renewal_year_9: [600]
+
+- name: Case 28, Patent renewal fee, year 9, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_9: [3]
+  output:
+    firm_fee__intellectual_property_office__patent_renewal_year_9: [0]
+
+- name: Case 29, Patent renewal fee, year 10, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_10: [3]
+  output:
+    # 3 x 230 = 690.
+    firm_fee__intellectual_property_office__patent_renewal_year_10: [690]
+
+- name: Case 30, Patent renewal fee, year 10, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_10: [3]
+  output:
+    firm_fee__intellectual_property_office__patent_renewal_year_10: [0]
+
+- name: Case 31, Patent renewal fee, year 11, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_11: [3]
+  output:
+    # 3 x 250 = 750.
+    firm_fee__intellectual_property_office__patent_renewal_year_11: [750]
+
+- name: Case 32, Patent renewal fee, year 11, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_11: [3]
+  output:
+    firm_fee__intellectual_property_office__patent_renewal_year_11: [0]
+
+- name: Case 33, Patent renewal fee, year 12, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_12: [3]
+  output:
+    # 3 x 290 = 870.
+    firm_fee__intellectual_property_office__patent_renewal_year_12: [870]
+
+- name: Case 34, Patent renewal fee, year 12, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_12: [3]
+  output:
+    firm_fee__intellectual_property_office__patent_renewal_year_12: [0]
+
+- name: Case 35, Patent renewal fee, year 13, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_13: [3]
+  output:
+    # 3 x 340 = 1,020.
+    firm_fee__intellectual_property_office__patent_renewal_year_13: [1020]
+
+- name: Case 36, Patent renewal fee, year 13, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_13: [3]
+  output:
+    firm_fee__intellectual_property_office__patent_renewal_year_13: [0]
+
+- name: Case 37, Patent renewal fee, year 14, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_14: [3]
+  output:
+    # 3 x 400 = 1,200.
+    firm_fee__intellectual_property_office__patent_renewal_year_14: [1200]
+
+- name: Case 38, Patent renewal fee, year 14, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_14: [3]
+  output:
+    firm_fee__intellectual_property_office__patent_renewal_year_14: [0]
+
+- name: Case 39, Patent renewal fee, year 15, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_15: [3]
+  output:
+    # 3 x 480 = 1,440.
+    firm_fee__intellectual_property_office__patent_renewal_year_15: [1440]
+
+- name: Case 40, Patent renewal fee, year 15, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_15: [3]
+  output:
+    firm_fee__intellectual_property_office__patent_renewal_year_15: [0]
+
+- name: Case 41, Patent renewal fee, year 16, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_16: [3]
+  output:
+    # 3 x 560 = 1,680.
+    firm_fee__intellectual_property_office__patent_renewal_year_16: [1680]
+
+- name: Case 42, Patent renewal fee, year 16, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_16: [3]
+  output:
+    firm_fee__intellectual_property_office__patent_renewal_year_16: [0]
+
+- name: Case 43, Patent renewal fee, year 17, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_17: [3]
+  output:
+    # 3 x 620 = 1,860.
+    firm_fee__intellectual_property_office__patent_renewal_year_17: [1860]
+
+- name: Case 44, Patent renewal fee, year 17, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_17: [3]
+  output:
+    firm_fee__intellectual_property_office__patent_renewal_year_17: [0]
+
+- name: Case 45, Patent renewal fee, year 18, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_18: [3]
+  output:
+    # 3 x 690 = 2,070.
+    firm_fee__intellectual_property_office__patent_renewal_year_18: [2070]
+
+- name: Case 46, Patent renewal fee, year 18, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_18: [3]
+  output:
+    firm_fee__intellectual_property_office__patent_renewal_year_18: [0]
+
+- name: Case 47, Patent renewal fee, year 19, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_19: [3]
+  output:
+    # 3 x 760 = 2,280.
+    firm_fee__intellectual_property_office__patent_renewal_year_19: [2280]
+
+- name: Case 48, Patent renewal fee, year 19, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_19: [3]
+  output:
+    firm_fee__intellectual_property_office__patent_renewal_year_19: [0]
+
+- name: Case 49, Patent renewal fee, year 20, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_20: [3]
+  output:
+    # 3 x 810 = 2,430.
+    firm_fee__intellectual_property_office__patent_renewal_year_20: [2430]
+
+- name: Case 50, Patent renewal fee, year 20, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__patent_renewal_year_20: [3]
+  output:
+    firm_fee__intellectual_property_office__patent_renewal_year_20: [0]
+
+- name: Case 51, Trade mark application, online (one class), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__tm_application_online: [3]
+  output:
+    # 3 x 205 = 615.
+    firm_fee__intellectual_property_office__tm_application_online: [615]
+
+- name: Case 52, Trade mark application, online (one class), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__tm_application_online: [3]
+  output:
+    firm_fee__intellectual_property_office__tm_application_online: [0]
+
+- name: Case 53, Trade mark application, paper (one class), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__tm_application_paper: [3]
+  output:
+    # 3 x 250 = 750.
+    firm_fee__intellectual_property_office__tm_application_paper: [750]
+
+- name: Case 54, Trade mark application, paper (one class), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__tm_application_paper: [3]
+  output:
+    firm_fee__intellectual_property_office__tm_application_paper: [0]
+
+- name: Case 55, Trade mark application, each extra class or series mark, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__tm_extra_class_or_series: [3]
+  output:
+    # 3 x 60 = 180.
+    firm_fee__intellectual_property_office__tm_extra_class_or_series: [180]
+
+- name: Case 56, Trade mark application, each extra class or series mark, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__tm_extra_class_or_series: [3]
+  output:
+    firm_fee__intellectual_property_office__tm_extra_class_or_series: [0]
+
+- name: Case 57, Trade mark renewal (one class), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__tm_renewal: [3]
+  output:
+    # 3 x 245 = 735.
+    firm_fee__intellectual_property_office__tm_renewal: [735]
+
+- name: Case 58, Trade mark renewal (one class), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__tm_renewal: [3]
+  output:
+    firm_fee__intellectual_property_office__tm_renewal: [0]
+
+- name: Case 59, Trade mark renewal, each extra class, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__tm_renewal_extra_class: [3]
+  output:
+    # 3 x 60 = 180.
+    firm_fee__intellectual_property_office__tm_renewal_extra_class: [180]
+
+- name: Case 60, Trade mark renewal, each extra class, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__tm_renewal_extra_class: [3]
+  output:
+    firm_fee__intellectual_property_office__tm_renewal_extra_class: [0]
+
+- name: Case 61, Trade mark late renewal, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__tm_late_renewal: [3]
+  output:
+    # 3 x 60 = 180.
+    firm_fee__intellectual_property_office__tm_late_renewal: [180]
+
+- name: Case 62, Trade mark late renewal, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__tm_late_renewal: [3]
+  output:
+    firm_fee__intellectual_property_office__tm_late_renewal: [0]
+
+- name: Case 63, Trade mark expedited examination, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__tm_expedited_examination: [3]
+  output:
+    # 3 x 370 = 1,110.
+    firm_fee__intellectual_property_office__tm_expedited_examination: [1110]
+
+- name: Case 64, Trade mark expedited examination, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__tm_expedited_examination: [3]
+  output:
+    firm_fee__intellectual_property_office__tm_expedited_examination: [0]
+
+- name: Case 65, Trade mark opposition on s5(1) or 5(2) grounds only, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__tm_opposition_s5_1_2: [3]
+  output:
+    # 3 x 125 = 375.
+    firm_fee__intellectual_property_office__tm_opposition_s5_1_2: [375]
+
+- name: Case 66, Trade mark opposition on s5(1) or 5(2) grounds only, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__tm_opposition_s5_1_2: [3]
+  output:
+    firm_fee__intellectual_property_office__tm_opposition_s5_1_2: [0]
+
+- name: Case 67, Trade mark opposition, other grounds, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__tm_opposition_other: [3]
+  output:
+    # 3 x 250 = 750.
+    firm_fee__intellectual_property_office__tm_opposition_other: [750]
+
+- name: Case 68, Trade mark opposition, other grounds, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__tm_opposition_other: [3]
+  output:
+    firm_fee__intellectual_property_office__tm_opposition_other: [0]
+
+- name: Case 69, International trade mark application (UK office fee), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__tm_international_application: [3]
+  output:
+    # 3 x 50 = 150.
+    firm_fee__intellectual_property_office__tm_international_application: [150]
+
+- name: Case 70, International trade mark application (UK office fee), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__tm_international_application: [3]
+  output:
+    firm_fee__intellectual_property_office__tm_international_application: [0]
+
+- name: Case 71, Registered design application online, 1 design, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__design_application_1: [3]
+  output:
+    # 3 x 60 = 180.
+    firm_fee__intellectual_property_office__design_application_1: [180]
+
+- name: Case 72, Registered design application online, 1 design, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__design_application_1: [3]
+  output:
+    firm_fee__intellectual_property_office__design_application_1: [0]
+
+- name: Case 73, Registered design application online, 2 to 10 designs, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__design_application_up_to_10: [3]
+  output:
+    # 3 x 85 = 255.
+    firm_fee__intellectual_property_office__design_application_up_to_10: [255]
+
+- name: Case 74, Registered design application online, 2 to 10 designs, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__design_application_up_to_10: [3]
+  output:
+    firm_fee__intellectual_property_office__design_application_up_to_10: [0]
+
+- name: Case 75, Registered design application online, 11 to 20 designs, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__design_application_up_to_20: [3]
+  output:
+    # 3 x 110 = 330.
+    firm_fee__intellectual_property_office__design_application_up_to_20: [330]
+
+- name: Case 76, Registered design application online, 11 to 20 designs, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__design_application_up_to_20: [3]
+  output:
+    firm_fee__intellectual_property_office__design_application_up_to_20: [0]
+
+- name: Case 77, Registered design application online, 21 to 30 designs, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__design_application_up_to_30: [3]
+  output:
+    # 3 x 135 = 405.
+    firm_fee__intellectual_property_office__design_application_up_to_30: [405]
+
+- name: Case 78, Registered design application online, 21 to 30 designs, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__design_application_up_to_30: [3]
+  output:
+    firm_fee__intellectual_property_office__design_application_up_to_30: [0]
+
+- name: Case 79, Registered design application online, 31 to 40 designs, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__design_application_up_to_40: [3]
+  output:
+    # 3 x 160 = 480.
+    firm_fee__intellectual_property_office__design_application_up_to_40: [480]
+
+- name: Case 80, Registered design application online, 31 to 40 designs, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__design_application_up_to_40: [3]
+  output:
+    firm_fee__intellectual_property_office__design_application_up_to_40: [0]
+
+- name: Case 81, Registered design application online, 41 to 50 designs, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__design_application_up_to_50: [3]
+  output:
+    # 3 x 185 = 555.
+    firm_fee__intellectual_property_office__design_application_up_to_50: [555]
+
+- name: Case 82, Registered design application online, 41 to 50 designs, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__design_application_up_to_50: [3]
+  output:
+    firm_fee__intellectual_property_office__design_application_up_to_50: [0]
+
+- name: Case 83, Registered design application, paper (first design), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__design_application_paper: [3]
+  output:
+    # 3 x 75 = 225.
+    firm_fee__intellectual_property_office__design_application_paper: [225]
+
+- name: Case 84, Registered design application, paper (first design), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__design_application_paper: [3]
+  output:
+    firm_fee__intellectual_property_office__design_application_paper: [0]
+
+- name: Case 85, Registered design application, paper, each extra design, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__design_application_paper_extra: [3]
+  output:
+    # 3 x 50 = 150.
+    firm_fee__intellectual_property_office__design_application_paper_extra: [150]
+
+- name: Case 86, Registered design application, paper, each extra design, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__design_application_paper_extra: [3]
+  output:
+    firm_fee__intellectual_property_office__design_application_paper_extra: [0]
+
+- name: Case 87, Registered design deferment, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__design_deferred: [3]
+  output:
+    # 3 x 50 = 150.
+    firm_fee__intellectual_property_office__design_deferred: [150]
+
+- name: Case 88, Registered design deferment, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__design_deferred: [3]
+  output:
+    firm_fee__intellectual_property_office__design_deferred: [0]
+
+- name: Case 89, Registered design first renewal, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__design_renewal_1: [3]
+  output:
+    # 3 x 85 = 255.
+    firm_fee__intellectual_property_office__design_renewal_1: [255]
+
+- name: Case 90, Registered design first renewal, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__design_renewal_1: [3]
+  output:
+    firm_fee__intellectual_property_office__design_renewal_1: [0]
+
+- name: Case 91, Registered design second renewal, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__design_renewal_2: [3]
+  output:
+    # 3 x 110 = 330.
+    firm_fee__intellectual_property_office__design_renewal_2: [330]
+
+- name: Case 92, Registered design second renewal, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__design_renewal_2: [3]
+  output:
+    firm_fee__intellectual_property_office__design_renewal_2: [0]
+
+- name: Case 93, Registered design third renewal, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__design_renewal_3: [3]
+  output:
+    # 3 x 135 = 405.
+    firm_fee__intellectual_property_office__design_renewal_3: [405]
+
+- name: Case 94, Registered design third renewal, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__design_renewal_3: [3]
+  output:
+    firm_fee__intellectual_property_office__design_renewal_3: [0]
+
+- name: Case 95, Registered design fourth renewal, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__design_renewal_4: [3]
+  output:
+    # 3 x 170 = 510.
+    firm_fee__intellectual_property_office__design_renewal_4: [510]
+
+- name: Case 96, Registered design fourth renewal, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__intellectual_property_office__design_renewal_4: [3]
+  output:
+    firm_fee__intellectual_property_office__design_renewal_4: [0]

@@ -1,0 +1,12 @@
+description: 'PRA minimum periodic fee for all other firms (Periodic Fees Schedule Table IA). Credit unions with MELs under £2 million and small non-directive friendly societies pay £0, which the model does not distinguish.'
+values:
+  2026-03-01: 600
+metadata:
+  unit: currency-GBP
+  period: year
+  label: 'PRA minimum periodic fee'
+  reference:
+    - title: 'PRA Rulebook, Fees Part, Periodic Fees Schedule: fee rates for the period from 1 March 2026 to 28 February 2027 (Tables IA, IIA and IIIA)'
+      href: https://www.prarulebook.co.uk/pra-rules/fees/periodic-fees-schedule-fee-rates-and-modifications-for-the-period-from-1-march-2023-to-29-february-2/13-07-2026?p=1
+    - title: 'PRA Rulebook, Fees Part, rules 3.3 and 3.4 (periodic fees)'
+      href: https://www.prarulebook.co.uk/pra-rules/fees

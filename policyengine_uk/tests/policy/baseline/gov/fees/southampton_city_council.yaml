@@ -1,0 +1,18 @@
+# Worked cases for the Southampton City Council rows of the fee table.
+
+- name: Case 1, the variable row puts firm_itchen_bridge_tolls into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_itchen_bridge_tolls: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 2, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_itchen_bridge_tolls: [1000]
+  output:
+    firm_fee_body__southampton_city_council: [1000]

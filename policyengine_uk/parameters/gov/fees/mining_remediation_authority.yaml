@@ -1,0 +1,630 @@
+description: "Licence fees, rents and permit fees the Mining Remediation Authority (formerly the Coal Authority) charges."
+metadata:
+  label: "Mining Remediation Authority"
+# Coal licence fees and the production rent are undated on the Authority's page
+# (last updated 23 September 2024), so they are dated from that update. Permit
+# fees are from 1 April 2026. All carry forward (carried forward, not a forecast).
+licence_application_hectares:
+  description: "Coal mining licence application, per hectare: £575. The Authority's page (last updated 23 September 2024) gives no date for its fees, so they are dated from that update."
+  metadata:
+    label: "Coal mining licence application, per hectare"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Mining Remediation Authority"
+      nations: GB
+      units:
+        input:
+          label: "Hectares in the firm's coal mining licence applications"
+          unit: hectare
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-09-23: true
+    metadata:
+      unit: bool
+      label: "Coal mining licence application, per hectare in force"
+      reference:
+        - title: "GOV.UK, surface and underground coal mining licences"
+          href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+  amount:
+    description: "Coal mining licence application, per hectare."
+    values:
+      2024-09-23:
+        value: 575
+        metadata:
+          reference:
+            - title: "GOV.UK, surface and underground coal mining licences"
+              href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+    metadata:
+      unit: currency-GBP
+      label: "Coal mining licence application, per hectare"
+      reference:
+        - title: "GOV.UK, surface and underground coal mining licences"
+          href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+licence_variation:
+  description: "Coal mining licence variation: £575. The Authority's page (last updated 23 September 2024) gives no date for its fees, so they are dated from that update."
+  metadata:
+    label: "Coal mining licence variation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Mining Remediation Authority"
+      nations: GB
+      units:
+        input:
+          label: "Coal mining licence variations (other than area)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-09-23: true
+    metadata:
+      unit: bool
+      label: "Coal mining licence variation in force"
+      reference:
+        - title: "GOV.UK, surface and underground coal mining licences"
+          href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+  amount:
+    description: "Coal mining licence variation."
+    values:
+      2024-09-23:
+        value: 575
+        metadata:
+          reference:
+            - title: "GOV.UK, surface and underground coal mining licences"
+              href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+    metadata:
+      unit: currency-GBP
+      label: "Coal mining licence variation"
+      reference:
+        - title: "GOV.UK, surface and underground coal mining licences"
+          href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+licence_grant:
+  description: "Coal mining licence grant: £1,150. The Authority's page (last updated 23 September 2024) gives no date for its fees, so they are dated from that update."
+  metadata:
+    label: "Coal mining licence grant"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Mining Remediation Authority"
+      nations: GB
+      units:
+        input:
+          label: "Coal mining licences granted"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-09-23: true
+    metadata:
+      unit: bool
+      label: "Coal mining licence grant in force"
+      reference:
+        - title: "GOV.UK, surface and underground coal mining licences"
+          href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+  amount:
+    description: "Coal mining licence grant."
+    values:
+      2024-09-23:
+        value: 1150
+        metadata:
+          reference:
+            - title: "GOV.UK, surface and underground coal mining licences"
+              href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+    metadata:
+      unit: currency-GBP
+      label: "Coal mining licence grant"
+      reference:
+        - title: "GOV.UK, surface and underground coal mining licences"
+          href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+licence_area_variation:
+  description: "Coal mining licence area variation: £575. The Authority's page (last updated 23 September 2024) gives no date for its fees, so they are dated from that update."
+  metadata:
+    label: "Coal mining licence area variation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Mining Remediation Authority"
+      nations: GB
+      units:
+        input:
+          label: "Coal mining licence area variations granted"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-09-23: true
+    metadata:
+      unit: bool
+      label: "Coal mining licence area variation in force"
+      reference:
+        - title: "GOV.UK, surface and underground coal mining licences"
+          href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+  amount:
+    description: "Coal mining licence area variation."
+    values:
+      2024-09-23:
+        value: 575
+        metadata:
+          reference:
+            - title: "GOV.UK, surface and underground coal mining licences"
+              href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+    metadata:
+      unit: currency-GBP
+      label: "Coal mining licence area variation"
+      reference:
+        - title: "GOV.UK, surface and underground coal mining licences"
+          href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+operational_annual_up_to_5000t:
+  description: "Operational coal licence annual fee, up to 5,000 tonnes: £575. The Authority's page (last updated 23 September 2024) gives no date for its fees, so they are dated from that update."
+  metadata:
+    label: "Operational coal licence annual fee, up to 5,000 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Mining Remediation Authority"
+      nations: GB
+      units:
+        input:
+          label: "Operational licences with estimated output up to 5,000 tonnes in the next 12 months"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-09-23: true
+    metadata:
+      unit: bool
+      label: "Operational coal licence annual fee, up to 5,000 tonnes in force"
+      reference:
+        - title: "GOV.UK, surface and underground coal mining licences"
+          href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+  amount:
+    description: "Operational coal licence annual fee, up to 5,000 tonnes."
+    values:
+      2024-09-23:
+        value: 575
+        metadata:
+          reference:
+            - title: "GOV.UK, surface and underground coal mining licences"
+              href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+    metadata:
+      unit: currency-GBP
+      label: "Operational coal licence annual fee, up to 5,000 tonnes"
+      reference:
+        - title: "GOV.UK, surface and underground coal mining licences"
+          href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+operational_annual_5001_to_250000t:
+  description: "Operational coal licence annual fee, 5,001 to 250,000 tonnes: £1,150. The Authority's page (last updated 23 September 2024) gives no date for its fees, so they are dated from that update."
+  metadata:
+    label: "Operational coal licence annual fee, 5,001 to 250,000 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Mining Remediation Authority"
+      nations: GB
+      units:
+        input:
+          label: "Operational licences with estimated output of 5,001 to 250,000 tonnes"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-09-23: true
+    metadata:
+      unit: bool
+      label: "Operational coal licence annual fee, 5,001 to 250,000 tonnes in force"
+      reference:
+        - title: "GOV.UK, surface and underground coal mining licences"
+          href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+  amount:
+    description: "Operational coal licence annual fee, 5,001 to 250,000 tonnes."
+    values:
+      2024-09-23:
+        value: 1150
+        metadata:
+          reference:
+            - title: "GOV.UK, surface and underground coal mining licences"
+              href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+    metadata:
+      unit: currency-GBP
+      label: "Operational coal licence annual fee, 5,001 to 250,000 tonnes"
+      reference:
+        - title: "GOV.UK, surface and underground coal mining licences"
+          href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+operational_annual_over_250000t:
+  description: "Operational coal licence annual fee, over 250,000 tonnes: £5,750. The Authority's page (last updated 23 September 2024) gives no date for its fees, so they are dated from that update."
+  metadata:
+    label: "Operational coal licence annual fee, over 250,000 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Mining Remediation Authority"
+      nations: GB
+      units:
+        input:
+          label: "Operational licences with estimated output over 250,000 tonnes"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-09-23: true
+    metadata:
+      unit: bool
+      label: "Operational coal licence annual fee, over 250,000 tonnes in force"
+      reference:
+        - title: "GOV.UK, surface and underground coal mining licences"
+          href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+  amount:
+    description: "Operational coal licence annual fee, over 250,000 tonnes."
+    values:
+      2024-09-23:
+        value: 5750
+        metadata:
+          reference:
+            - title: "GOV.UK, surface and underground coal mining licences"
+              href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+    metadata:
+      unit: currency-GBP
+      label: "Operational coal licence annual fee, over 250,000 tonnes"
+      reference:
+        - title: "GOV.UK, surface and underground coal mining licences"
+          href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+conditional_annual:
+  description: "Conditional coal licence annual fee: £575. The Authority's page (last updated 23 September 2024) gives no date for its fees, so they are dated from that update."
+  metadata:
+    label: "Conditional coal licence annual fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Mining Remediation Authority"
+      nations: GB
+      units:
+        input:
+          label: "Conditional licences held"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-09-23: true
+    metadata:
+      unit: bool
+      label: "Conditional coal licence annual fee in force"
+      reference:
+        - title: "GOV.UK, surface and underground coal mining licences"
+          href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+  amount:
+    description: "Conditional coal licence annual fee."
+    values:
+      2024-09-23:
+        value: 575
+        metadata:
+          reference:
+            - title: "GOV.UK, surface and underground coal mining licences"
+              href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+    metadata:
+      unit: currency-GBP
+      label: "Conditional coal licence annual fee"
+      reference:
+        - title: "GOV.UK, surface and underground coal mining licences"
+          href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+forest_of_dean_licence:
+  description: "Forest of Dean coal licence: £50. The Authority's page (last updated 23 September 2024) gives no date for its fees, so they are dated from that update."
+  metadata:
+    label: "Forest of Dean coal licence"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Mining Remediation Authority"
+      nations: GB
+      units:
+        input:
+          label: "Forest of Dean licences"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-09-23: true
+    metadata:
+      unit: bool
+      label: "Forest of Dean coal licence in force"
+      reference:
+        - title: "GOV.UK, surface and underground coal mining licences"
+          href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+  amount:
+    description: "Forest of Dean coal licence."
+    values:
+      2024-09-23:
+        value: 50
+        metadata:
+          reference:
+            - title: "GOV.UK, surface and underground coal mining licences"
+              href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+    metadata:
+      unit: currency-GBP
+      label: "Forest of Dean coal licence"
+      reference:
+        - title: "GOV.UK, surface and underground coal mining licences"
+          href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+production_rent:
+  description: "Coal production-related rent: £0.17 a tonne. The Authority's page (last updated 23 September 2024) gives no date for its fees, so they are dated from that update. It is a payment to the Authority as owner of the coal."
+  metadata:
+    label: "Coal production-related rent"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Mining Remediation Authority"
+      nations: GB
+      units:
+        input:
+          label: "Tonnes of coal produced under the firm's operational licences"
+          unit: tonne
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-09-23: true
+    metadata:
+      unit: bool
+      label: "Coal production-related rent in force"
+      reference:
+        - title: "GOV.UK, surface and underground coal mining licences"
+          href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+  amount:
+    description: "Coal production-related rent."
+    values:
+      2024-09-23:
+        value: 0.17
+        metadata:
+          reference:
+            - title: "GOV.UK, surface and underground coal mining licences"
+              href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+    metadata:
+      unit: currency-GBP
+      label: "Coal production-related rent"
+      reference:
+        - title: "GOV.UK, surface and underground coal mining licences"
+          href: https://www.gov.uk/government/publications/surface-and-underground-coal-mining-licences
+permit_area:
+  description: "Coal permit charge, per 0.1 hectare of application area: £167. From 1 April 2026, including VAT."
+  metadata:
+    label: "Coal permit charge, per 0.1 hectare of application area"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Mining Remediation Authority"
+      nations: GB
+      units:
+        input:
+          label: "Tenths of a hectare in the firm's permit applications"
+          unit: 0.1 hectare
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Coal permit charge, per 0.1 hectare of application area in force"
+      reference:
+        - title: "GOV.UK, get a permit to deal with a coal mine on your property"
+          href: https://www.gov.uk/get-a-permit-to-deal-with-a-coal-mine-on-your-property
+  amount:
+    description: "Coal permit charge, per 0.1 hectare of application area."
+    values:
+      2026-04-01:
+        value: 167
+        metadata:
+          reference:
+            - title: "GOV.UK, get a permit to deal with a coal mine on your property"
+              href: https://www.gov.uk/get-a-permit-to-deal-with-a-coal-mine-on-your-property
+    metadata:
+      unit: currency-GBP
+      label: "Coal permit charge, per 0.1 hectare of application area"
+      reference:
+        - title: "GOV.UK, get a permit to deal with a coal mine on your property"
+          href: https://www.gov.uk/get-a-permit-to-deal-with-a-coal-mine-on-your-property
+permit_boreholes:
+  description: "Coal permit charge, per borehole: £84. From 1 April 2026, including VAT."
+  metadata:
+    label: "Coal permit charge, per borehole"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Mining Remediation Authority"
+      nations: GB
+      units:
+        input:
+          label: "Boreholes in the firm's permit applications"
+          unit: borehole
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Coal permit charge, per borehole in force"
+      reference:
+        - title: "GOV.UK, get a permit to deal with a coal mine on your property"
+          href: https://www.gov.uk/get-a-permit-to-deal-with-a-coal-mine-on-your-property
+  amount:
+    description: "Coal permit charge, per borehole."
+    values:
+      2026-04-01:
+        value: 84
+        metadata:
+          reference:
+            - title: "GOV.UK, get a permit to deal with a coal mine on your property"
+              href: https://www.gov.uk/get-a-permit-to-deal-with-a-coal-mine-on-your-property
+    metadata:
+      unit: currency-GBP
+      label: "Coal permit charge, per borehole"
+      reference:
+        - title: "GOV.UK, get a permit to deal with a coal mine on your property"
+          href: https://www.gov.uk/get-a-permit-to-deal-with-a-coal-mine-on-your-property
+permit_mine_entries:
+  description: "Coal permit charge, per mine entry: £167. From 1 April 2026, including VAT."
+  metadata:
+    label: "Coal permit charge, per mine entry"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Mining Remediation Authority"
+      nations: GB
+      units:
+        input:
+          label: "Shafts or adits in the firm's permit applications"
+          unit: mine entry
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Coal permit charge, per mine entry in force"
+      reference:
+        - title: "GOV.UK, get a permit to deal with a coal mine on your property"
+          href: https://www.gov.uk/get-a-permit-to-deal-with-a-coal-mine-on-your-property
+  amount:
+    description: "Coal permit charge, per mine entry."
+    values:
+      2026-04-01:
+        value: 167
+        metadata:
+          reference:
+            - title: "GOV.UK, get a permit to deal with a coal mine on your property"
+              href: https://www.gov.uk/get-a-permit-to-deal-with-a-coal-mine-on-your-property
+    metadata:
+      unit: currency-GBP
+      label: "Coal permit charge, per mine entry"
+      reference:
+        - title: "GOV.UK, get a permit to deal with a coal mine on your property"
+          href: https://www.gov.uk/get-a-permit-to-deal-with-a-coal-mine-on-your-property
+permit_mine_entry_treatment:
+  description: "Coal permit charge, mine entry with treatment: £4,180. From 1 April 2026, including VAT."
+  metadata:
+    label: "Coal permit charge, mine entry with treatment"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Mining Remediation Authority"
+      nations: GB
+      units:
+        input:
+          label: "Shafts or adits to be treated"
+          unit: mine entry
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Coal permit charge, mine entry with treatment in force"
+      reference:
+        - title: "GOV.UK, get a permit to deal with a coal mine on your property"
+          href: https://www.gov.uk/get-a-permit-to-deal-with-a-coal-mine-on-your-property
+  amount:
+    description: "Coal permit charge, mine entry with treatment."
+    values:
+      2026-04-01:
+        value: 4180
+        metadata:
+          reference:
+            - title: "GOV.UK, get a permit to deal with a coal mine on your property"
+              href: https://www.gov.uk/get-a-permit-to-deal-with-a-coal-mine-on-your-property
+    metadata:
+      unit: currency-GBP
+      label: "Coal permit charge, mine entry with treatment"
+      reference:
+        - title: "GOV.UK, get a permit to deal with a coal mine on your property"
+          href: https://www.gov.uk/get-a-permit-to-deal-with-a-coal-mine-on-your-property
+permit_minor_change:
+  description: "Coal permit minor change: £74. From 1 April 2026, including VAT."
+  metadata:
+    label: "Coal permit minor change"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Mining Remediation Authority"
+      nations: GB
+      units:
+        input:
+          label: "Minor changes to permits"
+          unit: change
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Coal permit minor change in force"
+      reference:
+        - title: "GOV.UK, get a permit to deal with a coal mine on your property"
+          href: https://www.gov.uk/get-a-permit-to-deal-with-a-coal-mine-on-your-property
+  amount:
+    description: "Coal permit minor change."
+    values:
+      2026-04-01:
+        value: 74
+        metadata:
+          reference:
+            - title: "GOV.UK, get a permit to deal with a coal mine on your property"
+              href: https://www.gov.uk/get-a-permit-to-deal-with-a-coal-mine-on-your-property
+    metadata:
+      unit: currency-GBP
+      label: "Coal permit minor change"
+      reference:
+        - title: "GOV.UK, get a permit to deal with a coal mine on your property"
+          href: https://www.gov.uk/get-a-permit-to-deal-with-a-coal-mine-on-your-property
+permit_extension:
+  description: "Coal permit extension: £167. From 1 April 2026, including VAT."
+  metadata:
+    label: "Coal permit extension"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Mining Remediation Authority"
+      nations: GB
+      units:
+        input:
+          label: "Permit extensions"
+          unit: extension
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Coal permit extension in force"
+      reference:
+        - title: "GOV.UK, get a permit to deal with a coal mine on your property"
+          href: https://www.gov.uk/get-a-permit-to-deal-with-a-coal-mine-on-your-property
+  amount:
+    description: "Coal permit extension."
+    values:
+      2026-04-01:
+        value: 167
+        metadata:
+          reference:
+            - title: "GOV.UK, get a permit to deal with a coal mine on your property"
+              href: https://www.gov.uk/get-a-permit-to-deal-with-a-coal-mine-on-your-property
+    metadata:
+      unit: currency-GBP
+      label: "Coal permit extension"
+      reference:
+        - title: "GOV.UK, get a permit to deal with a coal mine on your property"
+          href: https://www.gov.uk/get-a-permit-to-deal-with-a-coal-mine-on-your-property

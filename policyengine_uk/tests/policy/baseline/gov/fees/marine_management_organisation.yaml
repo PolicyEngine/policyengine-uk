@@ -1,0 +1,160 @@
+# Worked cases for the Marine Management Organisation rows of the fee table.
+
+- name: Case 1, Marine licence fee, band 1, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__marine_management_organisation__marine_licence_band_1: [3]
+  output:
+    # 3 x 50 = 150.
+    firm_fee__marine_management_organisation__marine_licence_band_1: [150]
+
+- name: Case 2, Marine licence fee, band 1, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__marine_management_organisation__marine_licence_band_1: [3]
+  output:
+    firm_fee__marine_management_organisation__marine_licence_band_1: [0]
+
+- name: Case 3, Marine licence fee, band 1, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__marine_management_organisation__marine_licence_band_1: [3]
+  output:
+    firm_fee__marine_management_organisation__marine_licence_band_1: [0]
+
+- name: Case 4, Marine licence fee, MMO hourly rate, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__marine_management_organisation__marine_licence_hours: [3]
+  output:
+    # 3 x 155 = 465.
+    firm_fee__marine_management_organisation__marine_licence_hours: [465]
+
+- name: Case 5, Marine licence fee, MMO hourly rate, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__marine_management_organisation__marine_licence_hours: [3]
+  output:
+    # 3 x 122 = 366.
+    firm_fee__marine_management_organisation__marine_licence_hours: [366]
+
+- name: Case 6, Marine licence fee, MMO hourly rate, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__marine_management_organisation__marine_licence_hours: [3]
+  output:
+    firm_fee__marine_management_organisation__marine_licence_hours: [0]
+
+- name: Case 7, Marine licence fee, MMO hourly rate, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__marine_management_organisation__marine_licence_hours: [3]
+  output:
+    firm_fee__marine_management_organisation__marine_licence_hours: [0]
+
+- name: Case 8, Marine licence monitoring, hourly rate, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__marine_management_organisation__marine_licence_monitoring_hours: [3]
+  output:
+    # 3 x 155 = 465.
+    firm_fee__marine_management_organisation__marine_licence_monitoring_hours: [465]
+
+- name: Case 9, Marine licence monitoring, hourly rate, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__marine_management_organisation__marine_licence_monitoring_hours: [3]
+  output:
+    # 3 x 94 = 282.
+    firm_fee__marine_management_organisation__marine_licence_monitoring_hours: [282]
+
+- name: Case 10, Marine licence monitoring, hourly rate, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__marine_management_organisation__marine_licence_monitoring_hours: [3]
+  output:
+    firm_fee__marine_management_organisation__marine_licence_monitoring_hours: [0]
+
+- name: Case 11, Marine licence monitoring, hourly rate, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__marine_management_organisation__marine_licence_monitoring_hours: [3]
+  output:
+    firm_fee__marine_management_organisation__marine_licence_monitoring_hours: [0]
+
+- name: Case 12, Marine disposal levy on dredged material, worked amount.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__marine_management_organisation__marine_disposal_levy: [100_000]
+  output:
+    # 100,000 x 0.03 = 3,000.
+    firm_fee__marine_management_organisation__marine_disposal_levy: [3000]
+
+- name: Case 13, Marine disposal levy on dredged material, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__marine_management_organisation__marine_disposal_levy: [100_000]
+  output:
+    # 100,000 x 0.01 = 1,000.
+    firm_fee__marine_management_organisation__marine_disposal_levy: [1000]
+
+- name: Case 14, Marine disposal levy on dredged material, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__marine_management_organisation__marine_disposal_levy: [100_000]
+  output:
+    firm_fee__marine_management_organisation__marine_disposal_levy: [0]
+
+- name: Case 15, Marine disposal levy on dredged material, nothing for a firm in Northern Ireland.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__marine_management_organisation__marine_disposal_levy: [100_000]
+  output:
+    firm_fee__marine_management_organisation__marine_disposal_levy: [0]
+
+- name: Case 16, the variable row puts firm_mmo_marine_licence_fees_other_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_mmo_marine_licence_fees_other_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 17, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_mmo_marine_licence_fees_other_paid: [1000]
+  output:
+    firm_fee_body__marine_management_organisation: [1000]

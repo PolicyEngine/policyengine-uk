@@ -1,0 +1,122 @@
+description: "The merger fees the Competition and Markets Authority charges."
+metadata:
+  label: "Competition and Markets Authority"
+# Carried forward, not a forecast.
+merger_fee:
+  description: "The CMA's merger fee by the UK turnover of the enterprise acquired: £40,000 up to £20m, £80,000 to £70m, £120,000 to £120m and £160,000 above. An acquirer that is small or medium-sized under the Companies Act 2006 thresholds is exempt (enter 0 mergers). The bands date from a 2012 amendment (day not read), so the row is dated from 2026-27, its first value year; no change published, so carried forward, not a forecast."
+  metadata:
+    label: "CMA merger fee"
+    fee:
+      shape: banded
+      total: firm_statutory_fees
+      payee: "Competition and Markets Authority"
+      nations: UK
+      units:
+        input:
+          label: "Mergers on which the CMA issues a phase 1 decision, where the acquirer is not small or medium-sized (1 if so)"
+          unit: merger
+      tiers:
+        measures:
+          turnover: firm_cma_merger_target_uk_turnover
+        combine: lowest
+        upper_inclusive: true
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "CMA merger fee in force"
+      reference:
+        - title: "GOV.UK, merger fees: payment information"
+          href: https://www.gov.uk/government/publications/merger-fees-payment-information/merger-fees-payment-information
+  tier:
+    turnover:
+      description: "The merger fee band by the UK turnover of the enterprise acquired: up to £20m; over £20m to £70m; over £70m to £120m; over £120m."
+      metadata:
+        type: single_amount
+        threshold_unit: currency-GBP
+        amount_unit: /1
+        label: "CMA merger fee tier by turnover"
+        reference:
+          - title: "GOV.UK, merger fees: payment information"
+            href: https://www.gov.uk/government/publications/merger-fees-payment-information/merger-fees-payment-information
+      brackets:
+        - threshold:
+            2026-04-01: -.inf
+          amount:
+            2026-04-01: 1
+        - threshold:
+            2026-04-01: 20_000_000
+          amount:
+            2026-04-01: 2
+        - threshold:
+            2026-04-01: 70_000_000
+          amount:
+            2026-04-01: 3
+        - threshold:
+            2026-04-01: 120_000_000
+          amount:
+            2026-04-01: 4
+  amount:
+    tier_1:
+      description: "Up to £20m."
+      values:
+        2026-04-01:
+          value: 40_000
+          metadata:
+            reference:
+              - title: "GOV.UK, merger fees: payment information"
+                href: https://www.gov.uk/government/publications/merger-fees-payment-information/merger-fees-payment-information
+      metadata:
+        unit: currency-GBP
+        label: "CMA merger fee, tier 1"
+        reference:
+          - title: "GOV.UK, merger fees: payment information"
+            href: https://www.gov.uk/government/publications/merger-fees-payment-information/merger-fees-payment-information
+    tier_2:
+      description: "Over £20m to £70m."
+      values:
+        2026-04-01:
+          value: 80_000
+          metadata:
+            reference:
+              - title: "GOV.UK, merger fees: payment information"
+                href: https://www.gov.uk/government/publications/merger-fees-payment-information/merger-fees-payment-information
+      metadata:
+        unit: currency-GBP
+        label: "CMA merger fee, tier 2"
+        reference:
+          - title: "GOV.UK, merger fees: payment information"
+            href: https://www.gov.uk/government/publications/merger-fees-payment-information/merger-fees-payment-information
+    tier_3:
+      description: "Over £70m to £120m."
+      values:
+        2026-04-01:
+          value: 120_000
+          metadata:
+            reference:
+              - title: "GOV.UK, merger fees: payment information"
+                href: https://www.gov.uk/government/publications/merger-fees-payment-information/merger-fees-payment-information
+      metadata:
+        unit: currency-GBP
+        label: "CMA merger fee, tier 3"
+        reference:
+          - title: "GOV.UK, merger fees: payment information"
+            href: https://www.gov.uk/government/publications/merger-fees-payment-information/merger-fees-payment-information
+    tier_4:
+      description: "Over £120m."
+      values:
+        2026-04-01:
+          value: 160_000
+          metadata:
+            reference:
+              - title: "GOV.UK, merger fees: payment information"
+                href: https://www.gov.uk/government/publications/merger-fees-payment-information/merger-fees-payment-information
+      metadata:
+        unit: currency-GBP
+        label: "CMA merger fee, tier 4"
+        reference:
+          - title: "GOV.UK, merger fees: payment information"
+            href: https://www.gov.uk/government/publications/merger-fees-payment-information/merger-fees-payment-information

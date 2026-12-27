@@ -1,0 +1,35 @@
+# Worked cases for the Payment Systems Regulator rows of the fee table.
+
+- name: Case 1, PSR fee, volume element, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__payment_systems_regulator__volume_share: [1_000_000]
+  output:
+    # 16,560,000 x 1,000,000 / 102,813,950,633 = 161.07.
+    firm_fee__payment_systems_regulator__volume_share: [161.07]
+
+- name: Case 2, PSR fee, volume element, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__payment_systems_regulator__volume_share: [1_000_000]
+  output:
+    firm_fee__payment_systems_regulator__volume_share: [0]
+
+- name: Case 3, PSR fee, value element, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__payment_systems_regulator__value_share: [1_000_000]
+  output:
+    # 4,140,000 x 1,000,000 / 193,979,905,294,347 = 0.02.
+    firm_fee__payment_systems_regulator__value_share: [0.02]
+
+- name: Case 4, PSR fee, value element, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__payment_systems_regulator__value_share: [1_000_000]
+  output:
+    firm_fee__payment_systems_regulator__value_share: [0]

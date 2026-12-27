@@ -1,0 +1,970 @@
+# Worked cases for the Registers of Scotland (Keeper of the Registers of Scotland) rows of the fee table.
+
+- name: Case 1, Land Register transfer, lease or assignation, paper, up to £50,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_50k: [3]
+  output:
+    # 3 x 80 = 240.
+    firm_fee__registers_of_scotland__land_register_paper_to_50k: [240]
+
+- name: Case 2, Land Register transfer, lease or assignation, paper, up to £50,000, nothing before 1 Apr 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_50k: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_paper_to_50k: [0]
+
+- name: Case 3, Land Register transfer, lease or assignation, paper, up to £50,000, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_50k: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_paper_to_50k: [0]
+
+- name: Case 4, Land Register transfer, lease or assignation, paper, £50,001 to £100,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_100k: [3]
+  output:
+    # 3 x 140 = 420.
+    firm_fee__registers_of_scotland__land_register_paper_to_100k: [420]
+
+- name: Case 5, Land Register transfer, lease or assignation, paper, £50,001 to £100,000, nothing before 1 Apr 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_100k: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_paper_to_100k: [0]
+
+- name: Case 6, Land Register transfer, lease or assignation, paper, £50,001 to £100,000, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_100k: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_paper_to_100k: [0]
+
+- name: Case 7, Land Register transfer, lease or assignation, paper, £100,001 to £150,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_150k: [3]
+  output:
+    # 3 x 260 = 780.
+    firm_fee__registers_of_scotland__land_register_paper_to_150k: [780]
+
+- name: Case 8, Land Register transfer, lease or assignation, paper, £100,001 to £150,000, nothing before 1 Apr 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_150k: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_paper_to_150k: [0]
+
+- name: Case 9, Land Register transfer, lease or assignation, paper, £100,001 to £150,000, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_150k: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_paper_to_150k: [0]
+
+- name: Case 10, Land Register transfer, lease or assignation, paper, £150,001 to £200,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_200k: [3]
+  output:
+    # 3 x 400 = 1,200.
+    firm_fee__registers_of_scotland__land_register_paper_to_200k: [1200]
+
+- name: Case 11, Land Register transfer, lease or assignation, paper, £150,001 to £200,000, nothing before 1 Apr 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_200k: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_paper_to_200k: [0]
+
+- name: Case 12, Land Register transfer, lease or assignation, paper, £150,001 to £200,000, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_200k: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_paper_to_200k: [0]
+
+- name: Case 13, Land Register transfer, lease or assignation, paper, £200,001 to £300,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_300k: [3]
+  output:
+    # 3 x 530 = 1,590.
+    firm_fee__registers_of_scotland__land_register_paper_to_300k: [1590]
+
+- name: Case 14, Land Register transfer, lease or assignation, paper, £200,001 to £300,000, nothing before 1 Apr 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_300k: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_paper_to_300k: [0]
+
+- name: Case 15, Land Register transfer, lease or assignation, paper, £200,001 to £300,000, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_300k: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_paper_to_300k: [0]
+
+- name: Case 16, Land Register transfer, lease or assignation, paper, £300,001 to £500,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_500k: [3]
+  output:
+    # 3 x 660 = 1,980.
+    firm_fee__registers_of_scotland__land_register_paper_to_500k: [1980]
+
+- name: Case 17, Land Register transfer, lease or assignation, paper, £300,001 to £500,000, nothing before 1 Apr 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_500k: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_paper_to_500k: [0]
+
+- name: Case 18, Land Register transfer, lease or assignation, paper, £300,001 to £500,000, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_500k: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_paper_to_500k: [0]
+
+- name: Case 19, Land Register transfer, lease or assignation, paper, £500,001 to £700,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_700k: [3]
+  output:
+    # 3 x 800 = 2,400.
+    firm_fee__registers_of_scotland__land_register_paper_to_700k: [2400]
+
+- name: Case 20, Land Register transfer, lease or assignation, paper, £500,001 to £700,000, nothing before 1 Apr 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_700k: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_paper_to_700k: [0]
+
+- name: Case 21, Land Register transfer, lease or assignation, paper, £500,001 to £700,000, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_700k: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_paper_to_700k: [0]
+
+- name: Case 22, Land Register transfer, lease or assignation, paper, £700,001 to £1m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_1m: [3]
+  output:
+    # 3 x 930 = 2,790.
+    firm_fee__registers_of_scotland__land_register_paper_to_1m: [2790]
+
+- name: Case 23, Land Register transfer, lease or assignation, paper, £700,001 to £1m, nothing before 1 Apr 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_1m: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_paper_to_1m: [0]
+
+- name: Case 24, Land Register transfer, lease or assignation, paper, £700,001 to £1m, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_1m: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_paper_to_1m: [0]
+
+- name: Case 25, Land Register transfer, lease or assignation, paper, £1m to £2m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_2m: [3]
+  output:
+    # 3 x 1,100 = 3,300.
+    firm_fee__registers_of_scotland__land_register_paper_to_2m: [3300]
+
+- name: Case 26, Land Register transfer, lease or assignation, paper, £1m to £2m, nothing before 1 Apr 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_2m: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_paper_to_2m: [0]
+
+- name: Case 27, Land Register transfer, lease or assignation, paper, £1m to £2m, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_2m: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_paper_to_2m: [0]
+
+- name: Case 28, Land Register transfer, lease or assignation, paper, £2m to £3m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_3m: [3]
+  output:
+    # 3 x 3,300 = 9,900.
+    firm_fee__registers_of_scotland__land_register_paper_to_3m: [9900]
+
+- name: Case 29, Land Register transfer, lease or assignation, paper, £2m to £3m, nothing before 1 Apr 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_3m: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_paper_to_3m: [0]
+
+- name: Case 30, Land Register transfer, lease or assignation, paper, £2m to £3m, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_3m: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_paper_to_3m: [0]
+
+- name: Case 31, Land Register transfer, lease or assignation, paper, £3m to £5m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_5m: [3]
+  output:
+    # 3 x 5,500 = 16,500.
+    firm_fee__registers_of_scotland__land_register_paper_to_5m: [16_500]
+
+- name: Case 32, Land Register transfer, lease or assignation, paper, £3m to £5m, nothing before 1 Apr 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_5m: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_paper_to_5m: [0]
+
+- name: Case 33, Land Register transfer, lease or assignation, paper, £3m to £5m, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_to_5m: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_paper_to_5m: [0]
+
+- name: Case 34, Land Register transfer, lease or assignation, paper, above £5m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_over_5m: [3]
+  output:
+    # 3 x 8,250 = 24,750.
+    firm_fee__registers_of_scotland__land_register_paper_over_5m: [24_750]
+
+- name: Case 35, Land Register transfer, lease or assignation, paper, above £5m, nothing before 1 Apr 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_over_5m: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_paper_over_5m: [0]
+
+- name: Case 36, Land Register transfer, lease or assignation, paper, above £5m, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__land_register_paper_over_5m: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_paper_over_5m: [0]
+
+- name: Case 37, Land Register transfer, lease or assignation, digital, up to £50,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_50k: [3]
+  output:
+    # 3 x 60 = 180.
+    firm_fee__registers_of_scotland__land_register_digital_to_50k: [180]
+
+- name: Case 38, Land Register transfer, lease or assignation, digital, up to £50,000, nothing before 1 Apr 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_50k: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_digital_to_50k: [0]
+
+- name: Case 39, Land Register transfer, lease or assignation, digital, up to £50,000, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_50k: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_digital_to_50k: [0]
+
+- name: Case 40, Land Register transfer, lease or assignation, digital, £50,001 to £100,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_100k: [3]
+  output:
+    # 3 x 120 = 360.
+    firm_fee__registers_of_scotland__land_register_digital_to_100k: [360]
+
+- name: Case 41, Land Register transfer, lease or assignation, digital, £50,001 to £100,000, nothing before 1 Apr 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_100k: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_digital_to_100k: [0]
+
+- name: Case 42, Land Register transfer, lease or assignation, digital, £50,001 to £100,000, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_100k: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_digital_to_100k: [0]
+
+- name: Case 43, Land Register transfer, lease or assignation, digital, £100,001 to £150,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_150k: [3]
+  output:
+    # 3 x 240 = 720.
+    firm_fee__registers_of_scotland__land_register_digital_to_150k: [720]
+
+- name: Case 44, Land Register transfer, lease or assignation, digital, £100,001 to £150,000, nothing before 1 Apr 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_150k: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_digital_to_150k: [0]
+
+- name: Case 45, Land Register transfer, lease or assignation, digital, £100,001 to £150,000, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_150k: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_digital_to_150k: [0]
+
+- name: Case 46, Land Register transfer, lease or assignation, digital, £150,001 to £200,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_200k: [3]
+  output:
+    # 3 x 360 = 1,080.
+    firm_fee__registers_of_scotland__land_register_digital_to_200k: [1080]
+
+- name: Case 47, Land Register transfer, lease or assignation, digital, £150,001 to £200,000, nothing before 1 Apr 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_200k: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_digital_to_200k: [0]
+
+- name: Case 48, Land Register transfer, lease or assignation, digital, £150,001 to £200,000, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_200k: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_digital_to_200k: [0]
+
+- name: Case 49, Land Register transfer, lease or assignation, digital, £200,001 to £300,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_300k: [3]
+  output:
+    # 3 x 480 = 1,440.
+    firm_fee__registers_of_scotland__land_register_digital_to_300k: [1440]
+
+- name: Case 50, Land Register transfer, lease or assignation, digital, £200,001 to £300,000, nothing before 1 Apr 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_300k: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_digital_to_300k: [0]
+
+- name: Case 51, Land Register transfer, lease or assignation, digital, £200,001 to £300,000, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_300k: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_digital_to_300k: [0]
+
+- name: Case 52, Land Register transfer, lease or assignation, digital, £300,001 to £500,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_500k: [3]
+  output:
+    # 3 x 600 = 1,800.
+    firm_fee__registers_of_scotland__land_register_digital_to_500k: [1800]
+
+- name: Case 53, Land Register transfer, lease or assignation, digital, £300,001 to £500,000, nothing before 1 Apr 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_500k: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_digital_to_500k: [0]
+
+- name: Case 54, Land Register transfer, lease or assignation, digital, £300,001 to £500,000, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_500k: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_digital_to_500k: [0]
+
+- name: Case 55, Land Register transfer, lease or assignation, digital, £500,001 to £700,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_700k: [3]
+  output:
+    # 3 x 720 = 2,160.
+    firm_fee__registers_of_scotland__land_register_digital_to_700k: [2160]
+
+- name: Case 56, Land Register transfer, lease or assignation, digital, £500,001 to £700,000, nothing before 1 Apr 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_700k: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_digital_to_700k: [0]
+
+- name: Case 57, Land Register transfer, lease or assignation, digital, £500,001 to £700,000, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_700k: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_digital_to_700k: [0]
+
+- name: Case 58, Land Register transfer, lease or assignation, digital, £700,001 to £1m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_1m: [3]
+  output:
+    # 3 x 840 = 2,520.
+    firm_fee__registers_of_scotland__land_register_digital_to_1m: [2520]
+
+- name: Case 59, Land Register transfer, lease or assignation, digital, £700,001 to £1m, nothing before 1 Apr 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_1m: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_digital_to_1m: [0]
+
+- name: Case 60, Land Register transfer, lease or assignation, digital, £700,001 to £1m, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_1m: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_digital_to_1m: [0]
+
+- name: Case 61, Land Register transfer, lease or assignation, digital, £1m to £2m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_2m: [3]
+  output:
+    # 3 x 1,000 = 3,000.
+    firm_fee__registers_of_scotland__land_register_digital_to_2m: [3000]
+
+- name: Case 62, Land Register transfer, lease or assignation, digital, £1m to £2m, nothing before 1 Apr 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_2m: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_digital_to_2m: [0]
+
+- name: Case 63, Land Register transfer, lease or assignation, digital, £1m to £2m, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_2m: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_digital_to_2m: [0]
+
+- name: Case 64, Land Register transfer, lease or assignation, digital, £2m to £3m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_3m: [3]
+  output:
+    # 3 x 3,000 = 9,000.
+    firm_fee__registers_of_scotland__land_register_digital_to_3m: [9000]
+
+- name: Case 65, Land Register transfer, lease or assignation, digital, £2m to £3m, nothing before 1 Apr 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_3m: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_digital_to_3m: [0]
+
+- name: Case 66, Land Register transfer, lease or assignation, digital, £2m to £3m, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_3m: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_digital_to_3m: [0]
+
+- name: Case 67, Land Register transfer, lease or assignation, digital, £3m to £5m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_5m: [3]
+  output:
+    # 3 x 5,000 = 15,000.
+    firm_fee__registers_of_scotland__land_register_digital_to_5m: [15_000]
+
+- name: Case 68, Land Register transfer, lease or assignation, digital, £3m to £5m, nothing before 1 Apr 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_5m: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_digital_to_5m: [0]
+
+- name: Case 69, Land Register transfer, lease or assignation, digital, £3m to £5m, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_to_5m: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_digital_to_5m: [0]
+
+- name: Case 70, Land Register transfer, lease or assignation, digital, above £5m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_over_5m: [3]
+  output:
+    # 3 x 7,500 = 22,500.
+    firm_fee__registers_of_scotland__land_register_digital_over_5m: [22_500]
+
+- name: Case 71, Land Register transfer, lease or assignation, digital, above £5m, nothing before 1 Apr 2021.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_over_5m: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_digital_over_5m: [0]
+
+- name: Case 72, Land Register transfer, lease or assignation, digital, above £5m, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__land_register_digital_over_5m: [3]
+  output:
+    firm_fee__registers_of_scotland__land_register_digital_over_5m: [0]
+
+- name: Case 73, Land Register fee per extra title sheet, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__extra_title_sheet: [3]
+  output:
+    # 3 x 60 = 180.
+    firm_fee__registers_of_scotland__extra_title_sheet: [180]
+
+- name: Case 74, Land Register fee per extra title sheet, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__extra_title_sheet: [3]
+  output:
+    firm_fee__registers_of_scotland__extra_title_sheet: [0]
+
+- name: Case 75, Land Register fee per extra title sheet, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__extra_title_sheet: [3]
+  output:
+    firm_fee__registers_of_scotland__extra_title_sheet: [0]
+
+- name: Case 76, Heritable security (mortgage), paper, per title sheet, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__heritable_security_paper: [3]
+  output:
+    # 3 x 80 = 240.
+    firm_fee__registers_of_scotland__heritable_security_paper: [240]
+
+- name: Case 77, Heritable security (mortgage), paper, per title sheet, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__heritable_security_paper: [3]
+  output:
+    firm_fee__registers_of_scotland__heritable_security_paper: [0]
+
+- name: Case 78, Heritable security (mortgage), paper, per title sheet, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__heritable_security_paper: [3]
+  output:
+    firm_fee__registers_of_scotland__heritable_security_paper: [0]
+
+- name: Case 79, Heritable security (mortgage), digital, per title sheet, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__heritable_security_digital: [3]
+  output:
+    # 3 x 60 = 180.
+    firm_fee__registers_of_scotland__heritable_security_digital: [180]
+
+- name: Case 80, Heritable security (mortgage), digital, per title sheet, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__heritable_security_digital: [3]
+  output:
+    firm_fee__registers_of_scotland__heritable_security_digital: [0]
+
+- name: Case 81, Heritable security (mortgage), digital, per title sheet, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__heritable_security_digital: [3]
+  output:
+    firm_fee__registers_of_scotland__heritable_security_digital: [0]
+
+- name: Case 82, Register of Sasines heritable security, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__sasines_heritable_security: [3]
+  output:
+    # 3 x 60 = 180.
+    firm_fee__registers_of_scotland__sasines_heritable_security: [180]
+
+- name: Case 83, Register of Sasines heritable security, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__sasines_heritable_security: [3]
+  output:
+    firm_fee__registers_of_scotland__sasines_heritable_security: [0]
+
+- name: Case 84, Register of Sasines heritable security, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__sasines_heritable_security: [3]
+  output:
+    firm_fee__registers_of_scotland__sasines_heritable_security: [0]
+
+- name: Case 85, Land Register, other deeds, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__other_deeds: [3]
+  output:
+    # 3 x 80 = 240.
+    firm_fee__registers_of_scotland__other_deeds: [240]
+
+- name: Case 86, Land Register, other deeds, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__other_deeds: [3]
+  output:
+    firm_fee__registers_of_scotland__other_deeds: [0]
+
+- name: Case 87, Land Register, other deeds, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__other_deeds: [3]
+  output:
+    firm_fee__registers_of_scotland__other_deeds: [0]
+
+- name: Case 88, Register of Assignations, per assignation document, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__assignation: [3]
+  output:
+    # 3 x 30 = 90.
+    firm_fee__registers_of_scotland__assignation: [90]
+
+- name: Case 89, Register of Assignations, per assignation document, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__assignation: [3]
+  output:
+    firm_fee__registers_of_scotland__assignation: [0]
+
+- name: Case 90, Register of Assignations, per assignation document, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__assignation: [3]
+  output:
+    firm_fee__registers_of_scotland__assignation: [0]
+
+- name: Case 91, Register of Statutory Pledges, per constitutive document, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__statutory_pledge: [3]
+  output:
+    # 3 x 30 = 90.
+    firm_fee__registers_of_scotland__statutory_pledge: [90]
+
+- name: Case 92, Register of Statutory Pledges, per constitutive document, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__statutory_pledge: [3]
+  output:
+    firm_fee__registers_of_scotland__statutory_pledge: [0]
+
+- name: Case 93, Register of Statutory Pledges, per constitutive document, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__statutory_pledge: [3]
+  output:
+    firm_fee__registers_of_scotland__statutory_pledge: [0]
+
+- name: Case 94, Register of Statutory Pledges, each additional pledge, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__statutory_pledge_additional: [3]
+  output:
+    # 3 x 5 = 15.
+    firm_fee__registers_of_scotland__statutory_pledge_additional: [15]
+
+- name: Case 95, Register of Statutory Pledges, each additional pledge, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__statutory_pledge_additional: [3]
+  output:
+    firm_fee__registers_of_scotland__statutory_pledge_additional: [0]
+
+- name: Case 96, Register of Statutory Pledges, each additional pledge, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__statutory_pledge_additional: [3]
+  output:
+    firm_fee__registers_of_scotland__statutory_pledge_additional: [0]
+
+- name: Case 97, Register of Statutory Pledges, amendment per entry, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__statutory_pledge_amendment: [3]
+  output:
+    # 3 x 30 = 90.
+    firm_fee__registers_of_scotland__statutory_pledge_amendment: [90]
+
+- name: Case 98, Register of Statutory Pledges, amendment per entry, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__statutory_pledge_amendment: [3]
+  output:
+    firm_fee__registers_of_scotland__statutory_pledge_amendment: [0]
+
+- name: Case 99, Register of Statutory Pledges, amendment per entry, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__statutory_pledge_amendment: [3]
+  output:
+    firm_fee__registers_of_scotland__statutory_pledge_amendment: [0]
+
+- name: Case 100, Register of Statutory Pledges, correction per entry, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__statutory_pledge_correction: [3]
+  output:
+    # 3 x 10 = 30.
+    firm_fee__registers_of_scotland__statutory_pledge_correction: [30]
+
+- name: Case 101, Register of Statutory Pledges, correction per entry, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__registers_of_scotland__statutory_pledge_correction: [3]
+  output:
+    firm_fee__registers_of_scotland__statutory_pledge_correction: [0]
+
+- name: Case 102, Register of Statutory Pledges, correction per entry, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__registers_of_scotland__statutory_pledge_correction: [3]
+  output:
+    firm_fee__registers_of_scotland__statutory_pledge_correction: [0]
+
+- name: Case 103, the variable row puts firm_ros_other_registration_fees_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ros_other_registration_fees_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 104, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ros_other_registration_fees_paid: [1000]
+  output:
+    firm_fee_body__registers_of_scotland: [1000]

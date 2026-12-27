@@ -1,0 +1,248 @@
+description: "County court fees on liquor licence applications in Northern Ireland."
+metadata:
+  label: "County courts (Northern Ireland)"
+# Set steps to 1 April 2028; carried forward after, not a forecast.
+liquor_licence_application:
+  description: "The county court fee on notice of application for a liquor licence (grant, renewal, transfer, Art 10, Art 31) or club registration or Art 12A consent: £704 from 1 April 2026, £718 from 1 April 2027 and £732 from 1 April 2028 (SR 2026/36). Later years carried forward, not a forecast."
+  metadata:
+    label: "NI county court liquor licensing fee, notice of application for a liquor licence"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "County courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Liquor licence or club registration applications (renewals fall due by 30 September 2027)"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI county court liquor licensing fee, notice of application for a liquor licence in force"
+      reference:
+        - title: "The County Court Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/36)"
+          href: https://www.legislation.gov.uk/nisr/2026/36/made
+        - title: "nidirect, selling alcohol: licensed premises and registered clubs"
+          href: https://www.nidirect.gov.uk/articles/selling-alcohol-licensed-premises-and-registered-clubs
+  amount:
+    description: "NI county court liquor licensing fee, notice of application for a liquor licence."
+    values:
+      2026-04-01:
+        value: 704
+        metadata:
+          reference:
+            - title: "The County Court Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/36)"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+            - title: "nidirect, selling alcohol: licensed premises and registered clubs"
+              href: https://www.nidirect.gov.uk/articles/selling-alcohol-licensed-premises-and-registered-clubs
+      2027-04-01:
+        value: 718
+        metadata:
+          reference:
+            - title: "The County Court Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/36)"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+            - title: "nidirect, selling alcohol: licensed premises and registered clubs"
+              href: https://www.nidirect.gov.uk/articles/selling-alcohol-licensed-premises-and-registered-clubs
+      2028-04-01:
+        value: 732
+        metadata:
+          reference:
+            - title: "The County Court Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/36)"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+            - title: "nidirect, selling alcohol: licensed premises and registered clubs"
+              href: https://www.nidirect.gov.uk/articles/selling-alcohol-licensed-premises-and-registered-clubs
+    metadata:
+      unit: currency-GBP
+      label: "NI county court liquor licensing fee, notice of application for a liquor licence"
+      reference:
+        - title: "The County Court Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/36)"
+          href: https://www.legislation.gov.uk/nisr/2026/36/made
+        - title: "nidirect, selling alcohol: licensed premises and registered clubs"
+          href: https://www.nidirect.gov.uk/articles/selling-alcohol-licensed-premises-and-registered-clubs
+additional_hours:
+  description: "The county court fee on additional permitted hours (Arts 44, 44A) or local producer suitability (Art 52E): £442 from 1 April 2026, £451 from 1 April 2027 and £460 from 1 April 2028 (SR 2026/36). Later years carried forward, not a forecast."
+  metadata:
+    label: "NI county court liquor licensing fee, additional permitted hours"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "County courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Applications for additional permitted hours or local producer suitability"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI county court liquor licensing fee, additional permitted hours in force"
+      reference:
+        - title: "The County Court Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/36)"
+          href: https://www.legislation.gov.uk/nisr/2026/36/made
+        - title: "nidirect, selling alcohol: licensed premises and registered clubs"
+          href: https://www.nidirect.gov.uk/articles/selling-alcohol-licensed-premises-and-registered-clubs
+  amount:
+    description: "NI county court liquor licensing fee, additional permitted hours."
+    values:
+      2026-04-01:
+        value: 442
+        metadata:
+          reference:
+            - title: "The County Court Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/36)"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+            - title: "nidirect, selling alcohol: licensed premises and registered clubs"
+              href: https://www.nidirect.gov.uk/articles/selling-alcohol-licensed-premises-and-registered-clubs
+      2027-04-01:
+        value: 451
+        metadata:
+          reference:
+            - title: "The County Court Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/36)"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+            - title: "nidirect, selling alcohol: licensed premises and registered clubs"
+              href: https://www.nidirect.gov.uk/articles/selling-alcohol-licensed-premises-and-registered-clubs
+      2028-04-01:
+        value: 460
+        metadata:
+          reference:
+            - title: "The County Court Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/36)"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+            - title: "nidirect, selling alcohol: licensed premises and registered clubs"
+              href: https://www.nidirect.gov.uk/articles/selling-alcohol-licensed-premises-and-registered-clubs
+    metadata:
+      unit: currency-GBP
+      label: "NI county court liquor licensing fee, additional permitted hours"
+      reference:
+        - title: "The County Court Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/36)"
+          href: https://www.legislation.gov.uk/nisr/2026/36/made
+        - title: "nidirect, selling alcohol: licensed premises and registered clubs"
+          href: https://www.nidirect.gov.uk/articles/selling-alcohol-licensed-premises-and-registered-clubs
+art_52f:
+  description: "The county court fee on Art 52F application: £111 from 1 April 2026, £113 from 1 April 2027 and £115 from 1 April 2028 (SR 2026/36). Later years carried forward, not a forecast."
+  metadata:
+    label: "NI county court liquor licensing fee, Art 52F application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "County courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Art 52F applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI county court liquor licensing fee, Art 52F application in force"
+      reference:
+        - title: "The County Court Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/36)"
+          href: https://www.legislation.gov.uk/nisr/2026/36/made
+        - title: "nidirect, selling alcohol: licensed premises and registered clubs"
+          href: https://www.nidirect.gov.uk/articles/selling-alcohol-licensed-premises-and-registered-clubs
+  amount:
+    description: "NI county court liquor licensing fee, Art 52F application."
+    values:
+      2026-04-01:
+        value: 111
+        metadata:
+          reference:
+            - title: "The County Court Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/36)"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+            - title: "nidirect, selling alcohol: licensed premises and registered clubs"
+              href: https://www.nidirect.gov.uk/articles/selling-alcohol-licensed-premises-and-registered-clubs
+      2027-04-01:
+        value: 113
+        metadata:
+          reference:
+            - title: "The County Court Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/36)"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+            - title: "nidirect, selling alcohol: licensed premises and registered clubs"
+              href: https://www.nidirect.gov.uk/articles/selling-alcohol-licensed-premises-and-registered-clubs
+      2028-04-01:
+        value: 115
+        metadata:
+          reference:
+            - title: "The County Court Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/36)"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+            - title: "nidirect, selling alcohol: licensed premises and registered clubs"
+              href: https://www.nidirect.gov.uk/articles/selling-alcohol-licensed-premises-and-registered-clubs
+    metadata:
+      unit: currency-GBP
+      label: "NI county court liquor licensing fee, Art 52F application"
+      reference:
+        - title: "The County Court Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/36)"
+          href: https://www.legislation.gov.uk/nisr/2026/36/made
+        - title: "nidirect, selling alcohol: licensed premises and registered clubs"
+          href: https://www.nidirect.gov.uk/articles/selling-alcohol-licensed-premises-and-registered-clubs
+underage_functions:
+  description: "The county court fee on underage functions authorisation (Art 58A): £123 from 1 April 2026, £125 from 1 April 2027 and £128 from 1 April 2028 (SR 2026/36). Later years carried forward, not a forecast."
+  metadata:
+    label: "NI county court liquor licensing fee, underage functions authorisation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "County courts (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Underage function applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NI county court liquor licensing fee, underage functions authorisation in force"
+      reference:
+        - title: "The County Court Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/36)"
+          href: https://www.legislation.gov.uk/nisr/2026/36/made
+        - title: "nidirect, selling alcohol: licensed premises and registered clubs"
+          href: https://www.nidirect.gov.uk/articles/selling-alcohol-licensed-premises-and-registered-clubs
+  amount:
+    description: "NI county court liquor licensing fee, underage functions authorisation."
+    values:
+      2026-04-01:
+        value: 123
+        metadata:
+          reference:
+            - title: "The County Court Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/36)"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+            - title: "nidirect, selling alcohol: licensed premises and registered clubs"
+              href: https://www.nidirect.gov.uk/articles/selling-alcohol-licensed-premises-and-registered-clubs
+      2027-04-01:
+        value: 125
+        metadata:
+          reference:
+            - title: "The County Court Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/36)"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+            - title: "nidirect, selling alcohol: licensed premises and registered clubs"
+              href: https://www.nidirect.gov.uk/articles/selling-alcohol-licensed-premises-and-registered-clubs
+      2028-04-01:
+        value: 128
+        metadata:
+          reference:
+            - title: "The County Court Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/36)"
+              href: https://www.legislation.gov.uk/nisr/2026/36/made
+            - title: "nidirect, selling alcohol: licensed premises and registered clubs"
+              href: https://www.nidirect.gov.uk/articles/selling-alcohol-licensed-premises-and-registered-clubs
+    metadata:
+      unit: currency-GBP
+      label: "NI county court liquor licensing fee, underage functions authorisation"
+      reference:
+        - title: "The County Court Fees (Amendment) Order (Northern Ireland) 2026 (SR 2026/36)"
+          href: https://www.legislation.gov.uk/nisr/2026/36/made
+        - title: "nidirect, selling alcohol: licensed premises and registered clubs"
+          href: https://www.nidirect.gov.uk/articles/selling-alcohol-licensed-premises-and-registered-clubs

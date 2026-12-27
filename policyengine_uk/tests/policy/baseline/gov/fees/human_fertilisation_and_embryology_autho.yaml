@@ -1,0 +1,35 @@
+# Worked cases for the Human Fertilisation and Embryology Authority rows of the fee table.
+
+- name: Case 1, HFEA fee per IVF cycle, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__human_fertilisation_and_embryology_autho__ivf_cycle: [3]
+  output:
+    # 3 x 115 = 345.
+    firm_fee__human_fertilisation_and_embryology_autho__ivf_cycle: [345]
+
+- name: Case 2, HFEA fee per IVF cycle, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__human_fertilisation_and_embryology_autho__ivf_cycle: [3]
+  output:
+    firm_fee__human_fertilisation_and_embryology_autho__ivf_cycle: [0]
+
+- name: Case 3, HFEA fee per donor insemination cycle, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__human_fertilisation_and_embryology_autho__di_cycle: [3]
+  output:
+    # 3 x 45 = 135.
+    firm_fee__human_fertilisation_and_embryology_autho__di_cycle: [135]
+
+- name: Case 4, HFEA fee per donor insemination cycle, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__human_fertilisation_and_embryology_autho__di_cycle: [3]
+  output:
+    firm_fee__human_fertilisation_and_embryology_autho__di_cycle: [0]

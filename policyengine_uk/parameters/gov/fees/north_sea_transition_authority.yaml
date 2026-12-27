@@ -1,0 +1,1301 @@
+description: "The industry levy, fees and licence rentals the North Sea Transition Authority charges oil and gas licensees."
+metadata:
+  label: "North Sea Transition Authority"
+# Levy and fees for 2026-27 (SI 2026/181), carried forward, not a forecast. Rentals are set in each licence.
+levy_producing:
+  description: "NSTA levy, producing licence: £195,163. Levy period 1 April 2026 to 31 March 2027 (SI 2026/181); the 2027-28 levy is not yet set, so carried forward, not a forecast."
+  metadata:
+    label: "NSTA levy, producing licence"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "North Sea Transition Authority"
+      nations: UK
+      units:
+        input:
+          label: "Offshore producing licences the firm holds at 1 April"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSTA levy, producing licence in force"
+      reference:
+        - title: "NSTA, industry levy"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/industry-levy/
+        - title: "SI 2026/181"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+  amount:
+    description: "NSTA levy, producing licence."
+    values:
+      2026-04-01:
+        value: 195_163
+        metadata:
+          reference:
+            - title: "NSTA, industry levy"
+              href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/industry-levy/
+            - title: "SI 2026/181"
+              href: https://www.legislation.gov.uk/uksi/2026/181/made
+    metadata:
+      unit: currency-GBP
+      label: "NSTA levy, producing licence"
+      reference:
+        - title: "NSTA, industry levy"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/industry-levy/
+        - title: "SI 2026/181"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+levy_non_producing:
+  description: "NSTA levy, other non-producing, Innovate Phase C or exploration licence: £36,209. Levy period 1 April 2026 to 31 March 2027 (SI 2026/181); the 2027-28 levy is not yet set, so carried forward, not a forecast."
+  metadata:
+    label: "NSTA levy, other non-producing, Innovate Phase C or exploration licence"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "North Sea Transition Authority"
+      nations: UK
+      units:
+        input:
+          label: "Other non-producing, Innovate Phase C and exploration licences held at 1 April"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSTA levy, other non-producing, Innovate Phase C or exploration licence in force"
+      reference:
+        - title: "NSTA, industry levy"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/industry-levy/
+        - title: "SI 2026/181"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+  amount:
+    description: "NSTA levy, other non-producing, Innovate Phase C or exploration licence."
+    values:
+      2026-04-01:
+        value: 36_209
+        metadata:
+          reference:
+            - title: "NSTA, industry levy"
+              href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/industry-levy/
+            - title: "SI 2026/181"
+              href: https://www.legislation.gov.uk/uksi/2026/181/made
+    metadata:
+      unit: currency-GBP
+      label: "NSTA levy, other non-producing, Innovate Phase C or exploration licence"
+      reference:
+        - title: "NSTA, industry levy"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/industry-levy/
+        - title: "SI 2026/181"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+levy_micro_phase_b:
+  description: "NSTA levy, micro-business Innovate Phase B licence (80% discount): £7,242. Levy period 1 April 2026 to 31 March 2027 (SI 2026/181); the 2027-28 levy is not yet set, so carried forward, not a forecast."
+  metadata:
+    label: "NSTA levy, micro-business Innovate Phase B licence (80% discount)"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "North Sea Transition Authority"
+      nations: UK
+      units:
+        input:
+          label: "Innovate Phase B licences held by a micro-business"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSTA levy, micro-business Innovate Phase B licence (80% discount) in force"
+      reference:
+        - title: "NSTA, industry levy"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/industry-levy/
+        - title: "SI 2026/181"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+  amount:
+    description: "NSTA levy, micro-business Innovate Phase B licence (80% discount)."
+    values:
+      2026-04-01:
+        value: 7242
+        metadata:
+          reference:
+            - title: "NSTA, industry levy"
+              href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/industry-levy/
+            - title: "SI 2026/181"
+              href: https://www.legislation.gov.uk/uksi/2026/181/made
+    metadata:
+      unit: currency-GBP
+      label: "NSTA levy, micro-business Innovate Phase B licence (80% discount)"
+      reference:
+        - title: "NSTA, industry levy"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/industry-levy/
+        - title: "SI 2026/181"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+levy_micro_promote_phase_a:
+  description: "NSTA levy, micro-business Promote or Innovate Phase A licence (90% discount): £3,621. Levy period 1 April 2026 to 31 March 2027 (SI 2026/181); the 2027-28 levy is not yet set, so carried forward, not a forecast."
+  metadata:
+    label: "NSTA levy, micro-business Promote or Innovate Phase A licence (90% discount)"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "North Sea Transition Authority"
+      nations: UK
+      units:
+        input:
+          label: "Promote or Innovate Phase A licences held by a micro-business"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSTA levy, micro-business Promote or Innovate Phase A licence (90% discount) in force"
+      reference:
+        - title: "NSTA, industry levy"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/industry-levy/
+        - title: "SI 2026/181"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+  amount:
+    description: "NSTA levy, micro-business Promote or Innovate Phase A licence (90% discount)."
+    values:
+      2026-04-01:
+        value: 3621
+        metadata:
+          reference:
+            - title: "NSTA, industry levy"
+              href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/industry-levy/
+            - title: "SI 2026/181"
+              href: https://www.legislation.gov.uk/uksi/2026/181/made
+    metadata:
+      unit: currency-GBP
+      label: "NSTA levy, micro-business Promote or Innovate Phase A licence (90% discount)"
+      reference:
+        - title: "NSTA, industry levy"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/industry-levy/
+        - title: "SI 2026/181"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+pipeline_works_authorisation:
+  description: "NSTA pipeline works authorisation fee: £4,010. Fees for applications received from 1 April 2026 (SI 2016/904 as amended by SI 2026/181 reg 10); 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NSTA pipeline works authorisation fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "North Sea Transition Authority"
+      nations: UK
+      units:
+        input:
+          label: "Pipeline works authorisation applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSTA pipeline works authorisation fee in force"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+  amount:
+    description: "NSTA pipeline works authorisation fee."
+    values:
+      2026-04-01:
+        value: 4010
+        metadata:
+          reference:
+            - title: "SI 2026/181, regulation 10"
+              href: https://www.legislation.gov.uk/uksi/2026/181/made
+            - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+            - title: "NSTA, charging regime"
+              href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+    metadata:
+      unit: currency-GBP
+      label: "NSTA pipeline works authorisation fee"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+pwa_variation_category_1:
+  description: "NSTA category 1 pipeline works authorisation variation: £4,010. Fees for applications received from 1 April 2026 (SI 2016/904 as amended by SI 2026/181 reg 10); 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NSTA category 1 pipeline works authorisation variation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "North Sea Transition Authority"
+      nations: UK
+      units:
+        input:
+          label: "Category 1 PWA variation applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSTA category 1 pipeline works authorisation variation in force"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+  amount:
+    description: "NSTA category 1 pipeline works authorisation variation."
+    values:
+      2026-04-01:
+        value: 4010
+        metadata:
+          reference:
+            - title: "SI 2026/181, regulation 10"
+              href: https://www.legislation.gov.uk/uksi/2026/181/made
+            - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+            - title: "NSTA, charging regime"
+              href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+    metadata:
+      unit: currency-GBP
+      label: "NSTA category 1 pipeline works authorisation variation"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+pwa_variation_category_2:
+  description: "NSTA category 2 pipeline works authorisation variation: £2,430. Fees for applications received from 1 April 2026 (SI 2016/904 as amended by SI 2026/181 reg 10); 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NSTA category 2 pipeline works authorisation variation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "North Sea Transition Authority"
+      nations: UK
+      units:
+        input:
+          label: "Category 2 PWA variation applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSTA category 2 pipeline works authorisation variation in force"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+  amount:
+    description: "NSTA category 2 pipeline works authorisation variation."
+    values:
+      2026-04-01:
+        value: 2430
+        metadata:
+          reference:
+            - title: "SI 2026/181, regulation 10"
+              href: https://www.legislation.gov.uk/uksi/2026/181/made
+            - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+            - title: "NSTA, charging regime"
+              href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+    metadata:
+      unit: currency-GBP
+      label: "NSTA category 2 pipeline works authorisation variation"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+consent_to_get_petroleum:
+  description: "NSTA consent to get petroleum: £1,440. Fees for applications received from 1 April 2026 (SI 2016/904 as amended by SI 2026/181 reg 10); 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NSTA consent to get petroleum"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "North Sea Transition Authority"
+      nations: UK
+      units:
+        input:
+          label: "Applications for consent to get petroleum"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSTA consent to get petroleum in force"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+  amount:
+    description: "NSTA consent to get petroleum."
+    values:
+      2026-04-01:
+        value: 1440
+        metadata:
+          reference:
+            - title: "SI 2026/181, regulation 10"
+              href: https://www.legislation.gov.uk/uksi/2026/181/made
+            - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+            - title: "NSTA, charging regime"
+              href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+    metadata:
+      unit: currency-GBP
+      label: "NSTA consent to get petroleum"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+flare_vent_well:
+  description: "NSTA consent to flare or vent from a well: £1,080. Fees for applications received from 1 April 2026 (SI 2016/904 as amended by SI 2026/181 reg 10); 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NSTA consent to flare or vent from a well"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "North Sea Transition Authority"
+      nations: UK
+      units:
+        input:
+          label: "Flare or vent consents from a well"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSTA consent to flare or vent from a well in force"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+  amount:
+    description: "NSTA consent to flare or vent from a well."
+    values:
+      2026-04-01:
+        value: 1080
+        metadata:
+          reference:
+            - title: "SI 2026/181, regulation 10"
+              href: https://www.legislation.gov.uk/uksi/2026/181/made
+            - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+            - title: "NSTA, charging regime"
+              href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+    metadata:
+      unit: currency-GBP
+      label: "NSTA consent to flare or vent from a well"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+flare_vent_facility:
+  description: "NSTA consent to flare or vent at a processing facility: £360. Fees for applications received from 1 April 2026 (SI 2016/904 as amended by SI 2026/181 reg 10); 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NSTA consent to flare or vent at a processing facility"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "North Sea Transition Authority"
+      nations: UK
+      units:
+        input:
+          label: "Flare or vent consents at a processing facility"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSTA consent to flare or vent at a processing facility in force"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+  amount:
+    description: "NSTA consent to flare or vent at a processing facility."
+    values:
+      2026-04-01:
+        value: 360
+        metadata:
+          reference:
+            - title: "SI 2026/181, regulation 10"
+              href: https://www.legislation.gov.uk/uksi/2026/181/made
+            - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+            - title: "NSTA, charging regime"
+              href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+    metadata:
+      unit: currency-GBP
+      label: "NSTA consent to flare or vent at a processing facility"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+drill_primary_well:
+  description: "NSTA consent to drill a primary well: £1,210. Fees for applications received from 1 April 2026 (SI 2016/904 as amended by SI 2026/181 reg 10); 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NSTA consent to drill a primary well"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "North Sea Transition Authority"
+      nations: UK
+      units:
+        input:
+          label: "Consents to drill a primary well"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSTA consent to drill a primary well in force"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+  amount:
+    description: "NSTA consent to drill a primary well."
+    values:
+      2026-04-01:
+        value: 1210
+        metadata:
+          reference:
+            - title: "SI 2026/181, regulation 10"
+              href: https://www.legislation.gov.uk/uksi/2026/181/made
+            - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+            - title: "NSTA, charging regime"
+              href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+    metadata:
+      unit: currency-GBP
+      label: "NSTA consent to drill a primary well"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+drill_sidetrack:
+  description: "NSTA consent to drill a sidetrack: £1,010. Fees for applications received from 1 April 2026 (SI 2016/904 as amended by SI 2026/181 reg 10); 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NSTA consent to drill a sidetrack"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "North Sea Transition Authority"
+      nations: UK
+      units:
+        input:
+          label: "Consents to drill a sidetrack"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSTA consent to drill a sidetrack in force"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+  amount:
+    description: "NSTA consent to drill a sidetrack."
+    values:
+      2026-04-01:
+        value: 1010
+        metadata:
+          reference:
+            - title: "SI 2026/181, regulation 10"
+              href: https://www.legislation.gov.uk/uksi/2026/181/made
+            - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+            - title: "NSTA, charging regime"
+              href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+    metadata:
+      unit: currency-GBP
+      label: "NSTA consent to drill a sidetrack"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+well_suspension_abandonment:
+  description: "NSTA well suspension or abandonment consent: £1,050. Fees for applications received from 1 April 2026 (SI 2016/904 as amended by SI 2026/181 reg 10); 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NSTA well suspension or abandonment consent"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "North Sea Transition Authority"
+      nations: UK
+      units:
+        input:
+          label: "Well suspension or abandonment consents"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSTA well suspension or abandonment consent in force"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+  amount:
+    description: "NSTA well suspension or abandonment consent."
+    values:
+      2026-04-01:
+        value: 1050
+        metadata:
+          reference:
+            - title: "SI 2026/181, regulation 10"
+              href: https://www.legislation.gov.uk/uksi/2026/181/made
+            - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+            - title: "NSTA, charging regime"
+              href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+    metadata:
+      unit: currency-GBP
+      label: "NSTA well suspension or abandonment consent"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+change_of_licensee:
+  description: "NSTA change of licensee: £1,580. Fees for applications received from 1 April 2026 (SI 2016/904 as amended by SI 2026/181 reg 10); 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NSTA change of licensee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "North Sea Transition Authority"
+      nations: UK
+      units:
+        input:
+          label: "Change of licensee applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSTA change of licensee in force"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+  amount:
+    description: "NSTA change of licensee."
+    values:
+      2026-04-01:
+        value: 1580
+        metadata:
+          reference:
+            - title: "SI 2026/181, regulation 10"
+              href: https://www.legislation.gov.uk/uksi/2026/181/made
+            - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+            - title: "NSTA, charging regime"
+              href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+    metadata:
+      unit: currency-GBP
+      label: "NSTA change of licensee"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+operator_appointment:
+  description: "NSTA operator appointment: £1,360. Fees for applications received from 1 April 2026 (SI 2016/904 as amended by SI 2026/181 reg 10); 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NSTA operator appointment"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "North Sea Transition Authority"
+      nations: UK
+      units:
+        input:
+          label: "Operator appointment applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSTA operator appointment in force"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+  amount:
+    description: "NSTA operator appointment."
+    values:
+      2026-04-01:
+        value: 1360
+        metadata:
+          reference:
+            - title: "SI 2026/181, regulation 10"
+              href: https://www.legislation.gov.uk/uksi/2026/181/made
+            - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+            - title: "NSTA, charging regime"
+              href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+    metadata:
+      unit: currency-GBP
+      label: "NSTA operator appointment"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+licence_amendment:
+  description: "NSTA licence term or work programme amendment: £5,840. Fees for applications received from 1 April 2026 (SI 2016/904 as amended by SI 2026/181 reg 10); 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NSTA licence term or work programme amendment"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "North Sea Transition Authority"
+      nations: UK
+      units:
+        input:
+          label: "Licence term or work programme amendment applications (count twice where the fee doubles under reg 6(2))"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSTA licence term or work programme amendment in force"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+  amount:
+    description: "NSTA licence term or work programme amendment."
+    values:
+      2026-04-01:
+        value: 5840
+        metadata:
+          reference:
+            - title: "SI 2026/181, regulation 10"
+              href: https://www.legislation.gov.uk/uksi/2026/181/made
+            - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+            - title: "NSTA, charging regime"
+              href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+    metadata:
+      unit: currency-GBP
+      label: "NSTA licence term or work programme amendment"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+co2_store_work_programme_amendment:
+  description: "NSTA CO2 store work programme amendment: £3,280. Fees for applications received from 1 April 2026 (SI 2016/904 as amended by SI 2026/181 reg 10); 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NSTA CO2 store work programme amendment"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "North Sea Transition Authority"
+      nations: UK
+      units:
+        input:
+          label: "CO2 store work programme amendment applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSTA CO2 store work programme amendment in force"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+  amount:
+    description: "NSTA CO2 store work programme amendment."
+    values:
+      2026-04-01:
+        value: 3280
+        metadata:
+          reference:
+            - title: "SI 2026/181, regulation 10"
+              href: https://www.legislation.gov.uk/uksi/2026/181/made
+            - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+            - title: "NSTA, charging regime"
+              href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+    metadata:
+      unit: currency-GBP
+      label: "NSTA CO2 store work programme amendment"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+retention_development_area:
+  description: "NSTA retention or development area application: £1,960. Fees for applications received from 1 April 2026 (SI 2016/904 as amended by SI 2026/181 reg 10); 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NSTA retention or development area application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "North Sea Transition Authority"
+      nations: UK
+      units:
+        input:
+          label: "Retention or development area applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSTA retention or development area application in force"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+  amount:
+    description: "NSTA retention or development area application."
+    values:
+      2026-04-01:
+        value: 1960
+        metadata:
+          reference:
+            - title: "SI 2026/181, regulation 10"
+              href: https://www.legislation.gov.uk/uksi/2026/181/made
+            - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+            - title: "NSTA, charging regime"
+              href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+    metadata:
+      unit: currency-GBP
+      label: "NSTA retention or development area application"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+oil_field_determination:
+  description: "NSTA oil field determination: £5,670. Fees for applications received from 1 April 2026 (SI 2016/904 as amended by SI 2026/181 reg 10); 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NSTA oil field determination"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "North Sea Transition Authority"
+      nations: UK
+      units:
+        input:
+          label: "Oil field determination applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSTA oil field determination in force"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+  amount:
+    description: "NSTA oil field determination."
+    values:
+      2026-04-01:
+        value: 5670
+        metadata:
+          reference:
+            - title: "SI 2026/181, regulation 10"
+              href: https://www.legislation.gov.uk/uksi/2026/181/made
+            - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+            - title: "NSTA, charging regime"
+              href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+    metadata:
+      unit: currency-GBP
+      label: "NSTA oil field determination"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+metering_examination_seaward:
+  description: "NSTA metering examination, seaward: £3,330. Fees for applications received from 1 April 2026 (SI 2016/904 as amended by SI 2026/181 reg 10); 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NSTA metering examination, seaward"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "North Sea Transition Authority"
+      nations: UK
+      units:
+        input:
+          label: "Seaward metering examinations"
+          unit: examination
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSTA metering examination, seaward in force"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+  amount:
+    description: "NSTA metering examination, seaward."
+    values:
+      2026-04-01:
+        value: 3330
+        metadata:
+          reference:
+            - title: "SI 2026/181, regulation 10"
+              href: https://www.legislation.gov.uk/uksi/2026/181/made
+            - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+            - title: "NSTA, charging regime"
+              href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+    metadata:
+      unit: currency-GBP
+      label: "NSTA metering examination, seaward"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+metering_examination_pedl:
+  description: "NSTA metering examination, onshore (PEDL): £4,020. Fees for applications received from 1 April 2026 (SI 2016/904 as amended by SI 2026/181 reg 10); 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NSTA metering examination, onshore (PEDL)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "North Sea Transition Authority"
+      nations: UK
+      units:
+        input:
+          label: "Onshore PEDL metering examinations"
+          unit: examination
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSTA metering examination, onshore (PEDL) in force"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+  amount:
+    description: "NSTA metering examination, onshore (PEDL)."
+    values:
+      2026-04-01:
+        value: 4020
+        metadata:
+          reference:
+            - title: "SI 2026/181, regulation 10"
+              href: https://www.legislation.gov.uk/uksi/2026/181/made
+            - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+            - title: "NSTA, charging regime"
+              href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+    metadata:
+      unit: currency-GBP
+      label: "NSTA metering examination, onshore (PEDL)"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+exploration_or_methane_licence:
+  description: "NSTA seaward exploration or methane drainage licence application: £3,630. Fees for applications received from 1 April 2026 (SI 2016/904 as amended by SI 2026/181 reg 10); 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NSTA seaward exploration or methane drainage licence application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "North Sea Transition Authority"
+      nations: UK
+      units:
+        input:
+          label: "Seaward exploration or methane drainage licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSTA seaward exploration or methane drainage licence application in force"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+  amount:
+    description: "NSTA seaward exploration or methane drainage licence application."
+    values:
+      2026-04-01:
+        value: 3630
+        metadata:
+          reference:
+            - title: "SI 2026/181, regulation 10"
+              href: https://www.legislation.gov.uk/uksi/2026/181/made
+            - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+            - title: "NSTA, charging regime"
+              href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+    metadata:
+      unit: currency-GBP
+      label: "NSTA seaward exploration or methane drainage licence application"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+gas_storage_licence:
+  description: "NSTA gas storage licence application: £10,890. Fees for applications received from 1 April 2026 (SI 2016/904 as amended by SI 2026/181 reg 10); 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NSTA gas storage licence application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "North Sea Transition Authority"
+      nations: UK
+      units:
+        input:
+          label: "Gas storage licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSTA gas storage licence application in force"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+  amount:
+    description: "NSTA gas storage licence application."
+    values:
+      2026-04-01:
+        value: 10_890
+        metadata:
+          reference:
+            - title: "SI 2026/181, regulation 10"
+              href: https://www.legislation.gov.uk/uksi/2026/181/made
+            - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+            - title: "NSTA, charging regime"
+              href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+    metadata:
+      unit: currency-GBP
+      label: "NSTA gas storage licence application"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+co2_storage_licence:
+  description: "NSTA CO2 appraisal and storage licence application: £21,770. Fees for applications received from 1 April 2026 (SI 2016/904 as amended by SI 2026/181 reg 10); 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NSTA CO2 appraisal and storage licence application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "North Sea Transition Authority"
+      nations: UK
+      units:
+        input:
+          label: "CO2 appraisal and storage licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSTA CO2 appraisal and storage licence application in force"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+  amount:
+    description: "NSTA CO2 appraisal and storage licence application."
+    values:
+      2026-04-01:
+        value: 21_770
+        metadata:
+          reference:
+            - title: "SI 2026/181, regulation 10"
+              href: https://www.legislation.gov.uk/uksi/2026/181/made
+            - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+            - title: "NSTA, charging regime"
+              href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+    metadata:
+      unit: currency-GBP
+      label: "NSTA CO2 appraisal and storage licence application"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+officer_day:
+  description: "NSTA fee per officer-day for complex applications: £710. Fees for applications received from 1 April 2026 (SI 2016/904 as amended by SI 2026/181 reg 10); 2027-28 not published, so carried forward, not a forecast."
+  metadata:
+    label: "NSTA fee per officer-day for complex applications"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "North Sea Transition Authority"
+      nations: UK
+      units:
+        input:
+          label: "Officer-days on complex applications, development and production programmes and CO2 storage proposals (days x officers)"
+          unit: officer-day
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSTA fee per officer-day for complex applications in force"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+  amount:
+    description: "NSTA fee per officer-day for complex applications."
+    values:
+      2026-04-01:
+        value: 710
+        metadata:
+          reference:
+            - title: "SI 2026/181, regulation 10"
+              href: https://www.legislation.gov.uk/uksi/2026/181/made
+            - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+              href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+            - title: "NSTA, charging regime"
+              href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+    metadata:
+      unit: currency-GBP
+      label: "NSTA fee per officer-day for complex applications"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+fees_other:
+  description: "NSTA fees not computed by a row, supplied by the firm (firm_nsta_fees_other_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "NSTA fees not computed by a row"
+    fee:
+      shape: variable
+      variable: firm_nsta_fees_other_paid
+      total: firm_statutory_fees
+      payee: "North Sea Transition Authority"
+      nations: UK
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "NSTA fees not computed by a row in force"
+      reference:
+        - title: "SI 2026/181, regulation 10"
+          href: https://www.legislation.gov.uk/uksi/2026/181/made
+        - title: "The Oil and Gas Authority (Fees) Regulations 2016 (SI 2016/904), regulation 4"
+          href: https://www.legislation.gov.uk/uksi/2016/904/regulation/4
+        - title: "NSTA, charging regime"
+          href: https://www.nstauthority.co.uk/regulatory-framework/legislative-context/charging-regime/
+licence_rentals:
+  description: "Petroleum licence rentals, supplied by the firm (firm_petroleum_licence_rentals_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Petroleum licence rentals"
+    fee:
+      shape: variable
+      variable: firm_petroleum_licence_rentals_paid
+      total: firm_statutory_fees
+      payee: "North Sea Transition Authority"
+      nations: UK
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Petroleum licence rentals in force"
+      reference:
+        - title: "NSTA, types of licence"
+          href: https://www.nstauthority.co.uk/licensing-consents/types-of-licence

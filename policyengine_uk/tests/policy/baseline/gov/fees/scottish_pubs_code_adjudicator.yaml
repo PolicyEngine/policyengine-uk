@@ -1,0 +1,29 @@
+# Worked cases for the Scottish Pubs Code Adjudicator rows of the fee table.
+
+- name: Case 1, Scottish Pubs Code referral fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_pubs_code_adjudicator__referral_fee: [3]
+  output:
+    # 3 x 250 = 750.
+    firm_fee__scottish_pubs_code_adjudicator__referral_fee: [750]
+
+- name: Case 2, Scottish Pubs Code referral fee, nothing before 31 Mar 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_pubs_code_adjudicator__referral_fee: [3]
+  output:
+    firm_fee__scottish_pubs_code_adjudicator__referral_fee: [0]
+
+- name: Case 3, Scottish Pubs Code referral fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__scottish_pubs_code_adjudicator__referral_fee: [3]
+  output:
+    firm_fee__scottish_pubs_code_adjudicator__referral_fee: [0]

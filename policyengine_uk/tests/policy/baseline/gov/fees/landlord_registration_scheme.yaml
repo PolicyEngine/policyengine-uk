@@ -1,0 +1,57 @@
+# Worked cases for the Landlord Registration Scheme (Northern Ireland) rows of the fee table.
+
+- name: Case 1, Landlord registration, online (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__landlord_registration_scheme__landlord_registration_online: [3]
+  output:
+    # 3 x 70 = 210.
+    firm_fee__landlord_registration_scheme__landlord_registration_online: [210]
+
+- name: Case 2, Landlord registration, online (Northern Ireland), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__landlord_registration_scheme__landlord_registration_online: [3]
+  output:
+    firm_fee__landlord_registration_scheme__landlord_registration_online: [0]
+
+- name: Case 3, Landlord registration, online (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__landlord_registration_scheme__landlord_registration_online: [3]
+  output:
+    firm_fee__landlord_registration_scheme__landlord_registration_online: [0]
+
+- name: Case 4, Landlord registration, paper (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__landlord_registration_scheme__landlord_registration_paper: [3]
+  output:
+    # 3 x 80 = 240.
+    firm_fee__landlord_registration_scheme__landlord_registration_paper: [240]
+
+- name: Case 5, Landlord registration, paper (Northern Ireland), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__landlord_registration_scheme__landlord_registration_paper: [3]
+  output:
+    firm_fee__landlord_registration_scheme__landlord_registration_paper: [0]
+
+- name: Case 6, Landlord registration, paper (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__landlord_registration_scheme__landlord_registration_paper: [3]
+  output:
+    firm_fee__landlord_registration_scheme__landlord_registration_paper: [0]

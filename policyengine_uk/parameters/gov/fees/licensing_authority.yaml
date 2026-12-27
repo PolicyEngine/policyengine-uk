@@ -1,0 +1,410 @@
+description: "The late night levy and temporary event notice fees licensing authorities in England and Wales charge."
+metadata:
+  label: "Licensing authorities (England and Wales)"
+# National amounts set in regulations: the late night levy from 31 October 2012 and
+# the temporary event notice fee from 7 February 2005, unchanged since.
+late_night_levy_band_a:
+  description: "Late night levy, Band A (rateable value up to £4,300): £299 a premises a levy year. SI 2012/2730 Schedule 2, from 31 October 2012, unamended. The levy applies only in council areas that adopt it (nine at 31 March 2026), so count only premises in those areas."
+  metadata:
+    label: "Late night levy, Band A (rateable value up to £4,300)"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "Licensing authority (council adopting the late night levy, or the licensing authority for a temporary event notice)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Premises with a late night authorisation in an adopting area, rateable value up to £4,300"
+          unit: premises
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2012-10-31: true
+    metadata:
+      unit: bool
+      label: "Late night levy, Band A (rateable value up to £4,300) in force"
+      reference:
+        - title: "The Late Night Levy (Application and Administration) Regulations 2012 (SI 2012/2730), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2012/2730/schedule/2/made
+        - title: "GOV.UK, amended guidance on the late night levy"
+          href: https://www.gov.uk/government/publications/late-night-levy-guidance/amended-guidance-on-the-late-night-levy
+  amount:
+    description: "Late night levy, Band A (rateable value up to £4,300)."
+    values:
+      2012-10-31:
+        value: 299
+        metadata:
+          reference:
+            - title: "The Late Night Levy (Application and Administration) Regulations 2012 (SI 2012/2730), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2012/2730/schedule/2/made
+            - title: "GOV.UK, amended guidance on the late night levy"
+              href: https://www.gov.uk/government/publications/late-night-levy-guidance/amended-guidance-on-the-late-night-levy
+    metadata:
+      unit: currency-GBP
+      label: "Late night levy, Band A (rateable value up to £4,300)"
+      reference:
+        - title: "The Late Night Levy (Application and Administration) Regulations 2012 (SI 2012/2730), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2012/2730/schedule/2/made
+        - title: "GOV.UK, amended guidance on the late night levy"
+          href: https://www.gov.uk/government/publications/late-night-levy-guidance/amended-guidance-on-the-late-night-levy
+late_night_levy_band_b:
+  description: "Late night levy, Band B (£4,301 to £33,000): £768 a premises a levy year. SI 2012/2730 Schedule 2, from 31 October 2012, unamended. The levy applies only in council areas that adopt it (nine at 31 March 2026), so count only premises in those areas."
+  metadata:
+    label: "Late night levy, Band B (£4,301 to £33,000)"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "Licensing authority (council adopting the late night levy, or the licensing authority for a temporary event notice)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Such premises with rateable value £4,301 to £33,000"
+          unit: premises
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2012-10-31: true
+    metadata:
+      unit: bool
+      label: "Late night levy, Band B (£4,301 to £33,000) in force"
+      reference:
+        - title: "The Late Night Levy (Application and Administration) Regulations 2012 (SI 2012/2730), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2012/2730/schedule/2/made
+        - title: "GOV.UK, amended guidance on the late night levy"
+          href: https://www.gov.uk/government/publications/late-night-levy-guidance/amended-guidance-on-the-late-night-levy
+  amount:
+    description: "Late night levy, Band B (£4,301 to £33,000)."
+    values:
+      2012-10-31:
+        value: 768
+        metadata:
+          reference:
+            - title: "The Late Night Levy (Application and Administration) Regulations 2012 (SI 2012/2730), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2012/2730/schedule/2/made
+            - title: "GOV.UK, amended guidance on the late night levy"
+              href: https://www.gov.uk/government/publications/late-night-levy-guidance/amended-guidance-on-the-late-night-levy
+    metadata:
+      unit: currency-GBP
+      label: "Late night levy, Band B (£4,301 to £33,000)"
+      reference:
+        - title: "The Late Night Levy (Application and Administration) Regulations 2012 (SI 2012/2730), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2012/2730/schedule/2/made
+        - title: "GOV.UK, amended guidance on the late night levy"
+          href: https://www.gov.uk/government/publications/late-night-levy-guidance/amended-guidance-on-the-late-night-levy
+late_night_levy_band_c:
+  description: "Late night levy, Band C (£33,001 to £87,000): £1,259 a premises a levy year. SI 2012/2730 Schedule 2, from 31 October 2012, unamended. The levy applies only in council areas that adopt it (nine at 31 March 2026), so count only premises in those areas."
+  metadata:
+    label: "Late night levy, Band C (£33,001 to £87,000)"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "Licensing authority (council adopting the late night levy, or the licensing authority for a temporary event notice)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Such premises with rateable value £33,001 to £87,000"
+          unit: premises
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2012-10-31: true
+    metadata:
+      unit: bool
+      label: "Late night levy, Band C (£33,001 to £87,000) in force"
+      reference:
+        - title: "The Late Night Levy (Application and Administration) Regulations 2012 (SI 2012/2730), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2012/2730/schedule/2/made
+        - title: "GOV.UK, amended guidance on the late night levy"
+          href: https://www.gov.uk/government/publications/late-night-levy-guidance/amended-guidance-on-the-late-night-levy
+  amount:
+    description: "Late night levy, Band C (£33,001 to £87,000)."
+    values:
+      2012-10-31:
+        value: 1259
+        metadata:
+          reference:
+            - title: "The Late Night Levy (Application and Administration) Regulations 2012 (SI 2012/2730), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2012/2730/schedule/2/made
+            - title: "GOV.UK, amended guidance on the late night levy"
+              href: https://www.gov.uk/government/publications/late-night-levy-guidance/amended-guidance-on-the-late-night-levy
+    metadata:
+      unit: currency-GBP
+      label: "Late night levy, Band C (£33,001 to £87,000)"
+      reference:
+        - title: "The Late Night Levy (Application and Administration) Regulations 2012 (SI 2012/2730), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2012/2730/schedule/2/made
+        - title: "GOV.UK, amended guidance on the late night levy"
+          href: https://www.gov.uk/government/publications/late-night-levy-guidance/amended-guidance-on-the-late-night-levy
+late_night_levy_band_d:
+  description: "Late night levy, Band D (£87,001 to £125,000): £1,365 a premises a levy year. SI 2012/2730 Schedule 2, from 31 October 2012, unamended. The levy applies only in council areas that adopt it (nine at 31 March 2026), so count only premises in those areas."
+  metadata:
+    label: "Late night levy, Band D (£87,001 to £125,000)"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "Licensing authority (council adopting the late night levy, or the licensing authority for a temporary event notice)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Such premises with rateable value £87,001 to £125,000, not mainly on-site alcohol sales"
+          unit: premises
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2012-10-31: true
+    metadata:
+      unit: bool
+      label: "Late night levy, Band D (£87,001 to £125,000) in force"
+      reference:
+        - title: "The Late Night Levy (Application and Administration) Regulations 2012 (SI 2012/2730), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2012/2730/schedule/2/made
+        - title: "GOV.UK, amended guidance on the late night levy"
+          href: https://www.gov.uk/government/publications/late-night-levy-guidance/amended-guidance-on-the-late-night-levy
+  amount:
+    description: "Late night levy, Band D (£87,001 to £125,000)."
+    values:
+      2012-10-31:
+        value: 1365
+        metadata:
+          reference:
+            - title: "The Late Night Levy (Application and Administration) Regulations 2012 (SI 2012/2730), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2012/2730/schedule/2/made
+            - title: "GOV.UK, amended guidance on the late night levy"
+              href: https://www.gov.uk/government/publications/late-night-levy-guidance/amended-guidance-on-the-late-night-levy
+    metadata:
+      unit: currency-GBP
+      label: "Late night levy, Band D (£87,001 to £125,000)"
+      reference:
+        - title: "The Late Night Levy (Application and Administration) Regulations 2012 (SI 2012/2730), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2012/2730/schedule/2/made
+        - title: "GOV.UK, amended guidance on the late night levy"
+          href: https://www.gov.uk/government/publications/late-night-levy-guidance/amended-guidance-on-the-late-night-levy
+late_night_levy_band_e:
+  description: "Late night levy, Band E (£125,001 and above): £1,493 a premises a levy year. SI 2012/2730 Schedule 2, from 31 October 2012, unamended. The levy applies only in council areas that adopt it (nine at 31 March 2026), so count only premises in those areas."
+  metadata:
+    label: "Late night levy, Band E (£125,001 and above)"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "Licensing authority (council adopting the late night levy, or the licensing authority for a temporary event notice)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Such premises with rateable value £125,001 or more, not mainly on-site alcohol sales"
+          unit: premises
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2012-10-31: true
+    metadata:
+      unit: bool
+      label: "Late night levy, Band E (£125,001 and above) in force"
+      reference:
+        - title: "The Late Night Levy (Application and Administration) Regulations 2012 (SI 2012/2730), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2012/2730/schedule/2/made
+        - title: "GOV.UK, amended guidance on the late night levy"
+          href: https://www.gov.uk/government/publications/late-night-levy-guidance/amended-guidance-on-the-late-night-levy
+  amount:
+    description: "Late night levy, Band E (£125,001 and above)."
+    values:
+      2012-10-31:
+        value: 1493
+        metadata:
+          reference:
+            - title: "The Late Night Levy (Application and Administration) Regulations 2012 (SI 2012/2730), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2012/2730/schedule/2/made
+            - title: "GOV.UK, amended guidance on the late night levy"
+              href: https://www.gov.uk/government/publications/late-night-levy-guidance/amended-guidance-on-the-late-night-levy
+    metadata:
+      unit: currency-GBP
+      label: "Late night levy, Band E (£125,001 and above)"
+      reference:
+        - title: "The Late Night Levy (Application and Administration) Regulations 2012 (SI 2012/2730), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2012/2730/schedule/2/made
+        - title: "GOV.UK, amended guidance on the late night levy"
+          href: https://www.gov.uk/government/publications/late-night-levy-guidance/amended-guidance-on-the-late-night-levy
+late_night_levy_band_d_on_trade:
+  description: "Late night levy, Band D, exclusively or primarily on-site alcohol sales: £2,730 a premises a levy year. SI 2012/2730 Schedule 2, from 31 October 2012, unamended. The levy applies only in council areas that adopt it (nine at 31 March 2026), so count only premises in those areas."
+  metadata:
+    label: "Late night levy, Band D, exclusively or primarily on-site alcohol sales"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "Licensing authority (council adopting the late night levy, or the licensing authority for a temporary event notice)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Band D premises exclusively or primarily selling alcohol for consumption on site"
+          unit: premises
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2012-10-31: true
+    metadata:
+      unit: bool
+      label: "Late night levy, Band D, exclusively or primarily on-site alcohol sales in force"
+      reference:
+        - title: "The Late Night Levy (Application and Administration) Regulations 2012 (SI 2012/2730), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2012/2730/schedule/2/made
+        - title: "GOV.UK, amended guidance on the late night levy"
+          href: https://www.gov.uk/government/publications/late-night-levy-guidance/amended-guidance-on-the-late-night-levy
+  amount:
+    description: "Late night levy, Band D, exclusively or primarily on-site alcohol sales."
+    values:
+      2012-10-31:
+        value: 2730
+        metadata:
+          reference:
+            - title: "The Late Night Levy (Application and Administration) Regulations 2012 (SI 2012/2730), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2012/2730/schedule/2/made
+            - title: "GOV.UK, amended guidance on the late night levy"
+              href: https://www.gov.uk/government/publications/late-night-levy-guidance/amended-guidance-on-the-late-night-levy
+    metadata:
+      unit: currency-GBP
+      label: "Late night levy, Band D, exclusively or primarily on-site alcohol sales"
+      reference:
+        - title: "The Late Night Levy (Application and Administration) Regulations 2012 (SI 2012/2730), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2012/2730/schedule/2/made
+        - title: "GOV.UK, amended guidance on the late night levy"
+          href: https://www.gov.uk/government/publications/late-night-levy-guidance/amended-guidance-on-the-late-night-levy
+late_night_levy_band_e_on_trade:
+  description: "Late night levy, Band E, exclusively or primarily on-site alcohol sales: £4,440 a premises a levy year. SI 2012/2730 Schedule 2, from 31 October 2012, unamended. The levy applies only in council areas that adopt it (nine at 31 March 2026), so count only premises in those areas."
+  metadata:
+    label: "Late night levy, Band E, exclusively or primarily on-site alcohol sales"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "Licensing authority (council adopting the late night levy, or the licensing authority for a temporary event notice)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Band E premises exclusively or primarily selling alcohol for consumption on site"
+          unit: premises
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2012-10-31: true
+    metadata:
+      unit: bool
+      label: "Late night levy, Band E, exclusively or primarily on-site alcohol sales in force"
+      reference:
+        - title: "The Late Night Levy (Application and Administration) Regulations 2012 (SI 2012/2730), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2012/2730/schedule/2/made
+        - title: "GOV.UK, amended guidance on the late night levy"
+          href: https://www.gov.uk/government/publications/late-night-levy-guidance/amended-guidance-on-the-late-night-levy
+  amount:
+    description: "Late night levy, Band E, exclusively or primarily on-site alcohol sales."
+    values:
+      2012-10-31:
+        value: 4440
+        metadata:
+          reference:
+            - title: "The Late Night Levy (Application and Administration) Regulations 2012 (SI 2012/2730), Schedule 2"
+              href: https://www.legislation.gov.uk/uksi/2012/2730/schedule/2/made
+            - title: "GOV.UK, amended guidance on the late night levy"
+              href: https://www.gov.uk/government/publications/late-night-levy-guidance/amended-guidance-on-the-late-night-levy
+    metadata:
+      unit: currency-GBP
+      label: "Late night levy, Band E, exclusively or primarily on-site alcohol sales"
+      reference:
+        - title: "The Late Night Levy (Application and Administration) Regulations 2012 (SI 2012/2730), Schedule 2"
+          href: https://www.legislation.gov.uk/uksi/2012/2730/schedule/2/made
+        - title: "GOV.UK, amended guidance on the late night levy"
+          href: https://www.gov.uk/government/publications/late-night-levy-guidance/amended-guidance-on-the-late-night-levy
+temporary_event_notice:
+  description: "Temporary event notice fee: £21.00. SI 2005/79 Schedule 6, from 7 February 2005, unchanged since."
+  metadata:
+    label: "Temporary event notice fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council adopting the late night levy, or the licensing authority for a temporary event notice)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Temporary event notices the firm gives"
+          unit: notice
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2005-02-07: true
+    metadata:
+      unit: bool
+      label: "Temporary event notice fee in force"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 6"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/6
+        - title: "GOV.UK, temporary events notice"
+          href: https://www.gov.uk/temporary-events-notice
+  amount:
+    description: "Temporary event notice fee."
+    values:
+      2005-02-07:
+        value: 21
+        metadata:
+          reference:
+            - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 6"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/6
+            - title: "GOV.UK, temporary events notice"
+              href: https://www.gov.uk/temporary-events-notice
+    metadata:
+      unit: currency-GBP
+      label: "Temporary event notice fee"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 6"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/6
+        - title: "GOV.UK, temporary events notice"
+          href: https://www.gov.uk/temporary-events-notice
+temporary_event_notice_replacement:
+  description: "Replacement of a lost or stolen temporary event notice: £10.50. SI 2005/79 Schedule 6, from 7 February 2005, unchanged since."
+  metadata:
+    label: "Replacement of a lost or stolen temporary event notice"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council adopting the late night levy, or the licensing authority for a temporary event notice)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Replacement temporary event notices"
+          unit: notice
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2005-02-07: true
+    metadata:
+      unit: bool
+      label: "Replacement of a lost or stolen temporary event notice in force"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 6"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/6
+        - title: "GOV.UK, temporary events notice"
+          href: https://www.gov.uk/temporary-events-notice
+  amount:
+    description: "Replacement of a lost or stolen temporary event notice."
+    values:
+      2005-02-07:
+        value: 10.5
+        metadata:
+          reference:
+            - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 6"
+              href: https://www.legislation.gov.uk/uksi/2005/79/schedule/6
+            - title: "GOV.UK, temporary events notice"
+              href: https://www.gov.uk/temporary-events-notice
+    metadata:
+      unit: currency-GBP
+      label: "Replacement of a lost or stolen temporary event notice"
+      reference:
+        - title: "The Licensing Act 2003 (Fees) Regulations 2005 (SI 2005/79), Schedule 6"
+          href: https://www.legislation.gov.uk/uksi/2005/79/schedule/6
+        - title: "GOV.UK, temporary events notice"
+          href: https://www.gov.uk/temporary-events-notice

@@ -1,0 +1,86 @@
+# Worked cases for the Driver and Vehicle Licensing Agency rows of the fee table.
+
+- name: Case 1, Trade licence, 12 months, all vehicles, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__dvla__trade_licence_12_month: [3]
+  output:
+    # 3 x 177 = 531.
+    firm_fee__dvla__trade_licence_12_month: [531]
+
+- name: Case 2, Trade licence, 12 months, all vehicles, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__dvla__trade_licence_12_month: [3]
+  output:
+    firm_fee__dvla__trade_licence_12_month: [0]
+
+- name: Case 3, Trade licence, 12 months, bicycles and tricycles only, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__dvla__trade_licence_12_month_cycles: [3]
+  output:
+    # 3 x 125 = 375.
+    firm_fee__dvla__trade_licence_12_month_cycles: [375]
+
+- name: Case 4, Trade licence, 12 months, bicycles and tricycles only, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__dvla__trade_licence_12_month_cycles: [3]
+  output:
+    firm_fee__dvla__trade_licence_12_month_cycles: [0]
+
+- name: Case 5, Trade licence, 6 months, all vehicles, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__dvla__trade_licence_6_month: [3]
+  output:
+    # 3 x 97.35 = 292.05.
+    firm_fee__dvla__trade_licence_6_month: [292.05]
+
+- name: Case 6, Trade licence, 6 months, all vehicles, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__dvla__trade_licence_6_month: [3]
+  output:
+    firm_fee__dvla__trade_licence_6_month: [0]
+
+- name: Case 7, Trade licence, 6 months, bicycles and tricycles only, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__dvla__trade_licence_6_month_cycles: [3]
+  output:
+    # 3 x 68.75 = 206.25.
+    firm_fee__dvla__trade_licence_6_month_cycles: [206.25]
+
+- name: Case 8, Trade licence, 6 months, bicycles and tricycles only, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__dvla__trade_licence_6_month_cycles: [3]
+  output:
+    firm_fee__dvla__trade_licence_6_month_cycles: [0]
+
+- name: Case 9, First vehicle registration fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__dvla__first_registration: [3]
+  output:
+    # 3 x 55 = 165.
+    firm_fee__dvla__first_registration: [165]
+
+- name: Case 10, First vehicle registration fee, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__dvla__first_registration: [3]
+  output:
+    firm_fee__dvla__first_registration: [0]

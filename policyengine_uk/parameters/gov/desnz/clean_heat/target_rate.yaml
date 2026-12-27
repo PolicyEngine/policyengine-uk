@@ -1,0 +1,16 @@
+description: Low-carbon heat target as a share of a scheme participant's qualifying sales of gas boilers above the gas threshold and oil boilers above the oil threshold. Documentation and reform lever only; the payment uses the firm-supplied unmet target.
+# Reg 12(2): 6% in the 2025 scheme year; 8% from the 2026 scheme year
+# (substituted 1 April 2026 by SI 2025/1208 reg 8). The scheme's last scheme
+# year is 2028.
+values:
+  2025-04-01: 0.06
+  2026-04-01: 0.08
+metadata:
+  unit: /1
+  period: year
+  label: Clean Heat Market Mechanism low-carbon heat target rate
+  reference:
+    - title: The Clean Heat Market Mechanism Regulations 2025 (SI 2025/81), latest available revised text
+      href: https://www.legislation.gov.uk/uksi/2025/81
+    - title: The Clean Heat Market Mechanism (Amendment) Regulations 2025 (SI 2025/1208) regulation 8
+      href: https://www.legislation.gov.uk/uksi/2025/1208/made

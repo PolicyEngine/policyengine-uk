@@ -1,0 +1,121 @@
+description: "Petroleum storage certificate fees."
+metadata:
+  label: "Petroleum enforcement authorities"
+# Carried forward, not a forecast.
+storage_up_to_2500l:
+  description: "Petroleum storage certificate, up to 2,500 litres: £48 a year. From 1 April 2024 (SI 2024/322); no later change, so carried forward, not a forecast."
+  metadata:
+    label: "Petroleum storage certificate, up to 2,500 litres"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Petroleum enforcement authorities"
+      nations: GB
+      units:
+        input:
+          label: "Sites storing up to 2,500 litres of petrol (per year of certificate)"
+          unit: site
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Petroleum storage certificate, up to 2,500 litres in force"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+  amount:
+    description: "Petroleum storage certificate, up to 2,500 litres."
+    values:
+      2024-04-01:
+        value: 48
+        metadata:
+          reference:
+            - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Petroleum storage certificate, up to 2,500 litres"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+storage_2501_to_50000l:
+  description: "Petroleum storage certificate, 2,501 to 50,000 litres: £65 a year. From 1 April 2024 (SI 2024/322); no later change, so carried forward, not a forecast."
+  metadata:
+    label: "Petroleum storage certificate, 2,501 to 50,000 litres"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Petroleum enforcement authorities"
+      nations: GB
+      units:
+        input:
+          label: "Sites storing 2,501 to 50,000 litres"
+          unit: site
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Petroleum storage certificate, 2,501 to 50,000 litres in force"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+  amount:
+    description: "Petroleum storage certificate, 2,501 to 50,000 litres."
+    values:
+      2024-04-01:
+        value: 65
+        metadata:
+          reference:
+            - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Petroleum storage certificate, 2,501 to 50,000 litres"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+storage_over_50000l:
+  description: "Petroleum storage certificate, above 50,000 litres: £137 a year. From 1 April 2024 (SI 2024/322); no later change, so carried forward, not a forecast."
+  metadata:
+    label: "Petroleum storage certificate, above 50,000 litres"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Petroleum enforcement authorities"
+      nations: GB
+      units:
+        input:
+          label: "Sites storing above 50,000 litres"
+          unit: site
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Petroleum storage certificate, above 50,000 litres in force"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+  amount:
+    description: "Petroleum storage certificate, above 50,000 litres."
+    values:
+      2024-04-01:
+        value: 137
+        metadata:
+          reference:
+            - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Petroleum storage certificate, above 50,000 litres"
+      reference:
+        - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7

@@ -1,0 +1,550 @@
+# Worked cases for the District councils and the Department for Infrastructure rows of the fee table.
+
+- name: Case 1, NI planning fee, full application for one dwelling, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__single_dwelling: [3]
+  output:
+    # 3 x 1,035 = 3,105.
+    firm_fee__district_councils_and_the_department_for__single_dwelling: [3105]
+
+- name: Case 2, NI planning fee, full application for one dwelling, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__single_dwelling: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__single_dwelling: [0]
+
+- name: Case 3, NI planning fee, full application for one dwelling, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils_and_the_department_for__single_dwelling: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__single_dwelling: [0]
+
+- name: Case 4, NI planning fee, outline application for one dwelling, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__single_dwelling_outline: [3]
+  output:
+    # 3 x 515 = 1,545.
+    firm_fee__district_councils_and_the_department_for__single_dwelling_outline: [1545]
+
+- name: Case 5, NI planning fee, outline application for one dwelling, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__single_dwelling_outline: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__single_dwelling_outline: [0]
+
+- name: Case 6, NI planning fee, outline application for one dwelling, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils_and_the_department_for__single_dwelling_outline: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__single_dwelling_outline: [0]
+
+- name: Case 7, NI planning fee, 2 to 50 dwellings, first two, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__dwellings_2_to_50_base: [3]
+  output:
+    # 3 x 1,215 = 3,645.
+    firm_fee__district_councils_and_the_department_for__dwellings_2_to_50_base: [3645]
+
+- name: Case 8, NI planning fee, 2 to 50 dwellings, first two, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__dwellings_2_to_50_base: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__dwellings_2_to_50_base: [0]
+
+- name: Case 9, NI planning fee, 2 to 50 dwellings, first two, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils_and_the_department_for__dwellings_2_to_50_base: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__dwellings_2_to_50_base: [0]
+
+- name: Case 10, NI planning fee, 2 to 50 dwellings, each dwelling after two, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__dwellings_2_to_50_each: [3]
+  output:
+    # 3 x 434 = 1,302.
+    firm_fee__district_councils_and_the_department_for__dwellings_2_to_50_each: [1302]
+
+- name: Case 11, NI planning fee, 2 to 50 dwellings, each dwelling after two, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__dwellings_2_to_50_each: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__dwellings_2_to_50_each: [0]
+
+- name: Case 12, NI planning fee, 2 to 50 dwellings, each dwelling after two, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils_and_the_department_for__dwellings_2_to_50_each: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__dwellings_2_to_50_each: [0]
+
+- name: Case 13, NI planning fee, more than 50 dwellings, base, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__dwellings_over_50_base: [3]
+  output:
+    # 3 x 22,047 = 66,141.
+    firm_fee__district_councils_and_the_department_for__dwellings_over_50_base: [66_141]
+
+- name: Case 14, NI planning fee, more than 50 dwellings, base, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__dwellings_over_50_base: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__dwellings_over_50_base: [0]
+
+- name: Case 15, NI planning fee, more than 50 dwellings, base, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils_and_the_department_for__dwellings_over_50_base: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__dwellings_over_50_base: [0]
+
+- name: Case 16, NI planning fee, more than 50 dwellings, each dwelling above 50, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__dwellings_over_50_each: [3]
+  output:
+    # 3 x 129 = 387.
+    firm_fee__district_councils_and_the_department_for__dwellings_over_50_each: [387]
+
+- name: Case 17, NI planning fee, more than 50 dwellings, each dwelling above 50, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__dwellings_over_50_each: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__dwellings_over_50_each: [0]
+
+- name: Case 18, NI planning fee, more than 50 dwellings, each dwelling above 50, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils_and_the_department_for__dwellings_over_50_each: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__dwellings_over_50_each: [0]
+
+- name: Case 19, NI planning fee, building with no floorspace or up to 40 sq m (category 5), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__buildings_up_to_40sqm: [3]
+  output:
+    # 3 x 220 = 660.
+    firm_fee__district_councils_and_the_department_for__buildings_up_to_40sqm: [660]
+
+- name: Case 20, NI planning fee, building with no floorspace or up to 40 sq m (category 5), nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__buildings_up_to_40sqm: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__buildings_up_to_40sqm: [0]
+
+- name: Case 21, NI planning fee, building with no floorspace or up to 40 sq m (category 5), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils_and_the_department_for__buildings_up_to_40sqm: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__buildings_up_to_40sqm: [0]
+
+- name: Case 22, NI planning fee, building of 41 to 75 sq m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__buildings_41_to_75sqm: [3]
+  output:
+    # 3 x 434 = 1,302.
+    firm_fee__district_councils_and_the_department_for__buildings_41_to_75sqm: [1302]
+
+- name: Case 23, NI planning fee, building of 41 to 75 sq m, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__buildings_41_to_75sqm: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__buildings_41_to_75sqm: [0]
+
+- name: Case 24, NI planning fee, building of 41 to 75 sq m, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils_and_the_department_for__buildings_41_to_75sqm: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__buildings_41_to_75sqm: [0]
+
+- name: Case 25, NI planning fee, building of 76 to 3,750 sq m, per 75 sq m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__buildings_76_to_3750sqm: [3]
+  output:
+    # 3 x 434 = 1,302.
+    firm_fee__district_councils_and_the_department_for__buildings_76_to_3750sqm: [1302]
+
+- name: Case 26, NI planning fee, building of 76 to 3,750 sq m, per 75 sq m, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__buildings_76_to_3750sqm: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__buildings_76_to_3750sqm: [0]
+
+- name: Case 27, NI planning fee, building of 76 to 3,750 sq m, per 75 sq m, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils_and_the_department_for__buildings_76_to_3750sqm: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__buildings_76_to_3750sqm: [0]
+
+- name: Case 28, NI planning fee, building over 3,750 sq m, base, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__buildings_over_3750sqm_base: [3]
+  output:
+    # 3 x 21,700 = 65,100.
+    firm_fee__district_councils_and_the_department_for__buildings_over_3750sqm_base: [65_100]
+
+- name: Case 29, NI planning fee, building over 3,750 sq m, base, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__buildings_over_3750sqm_base: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__buildings_over_3750sqm_base: [0]
+
+- name: Case 30, NI planning fee, building over 3,750 sq m, base, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils_and_the_department_for__buildings_over_3750sqm_base: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__buildings_over_3750sqm_base: [0]
+
+- name: Case 31, NI planning fee, building over 3,750 sq m, per 75 sq m above, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__buildings_over_3750sqm_each: [3]
+  output:
+    # 3 x 129 = 387.
+    firm_fee__district_councils_and_the_department_for__buildings_over_3750sqm_each: [387]
+
+- name: Case 32, NI planning fee, building over 3,750 sq m, per 75 sq m above, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__buildings_over_3750sqm_each: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__buildings_over_3750sqm_each: [0]
+
+- name: Case 33, NI planning fee, building over 3,750 sq m, per 75 sq m above, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils_and_the_department_for__buildings_over_3750sqm_each: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__buildings_over_3750sqm_each: [0]
+
+- name: Case 34, NI planning fee, plant and machinery (category 6), per 0.1 ha up to 5 ha, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__plant_machinery_up_to_5ha: [3]
+  output:
+    # 3 x 434 = 1,302.
+    firm_fee__district_councils_and_the_department_for__plant_machinery_up_to_5ha: [1302]
+
+- name: Case 35, NI planning fee, plant and machinery (category 6), per 0.1 ha up to 5 ha, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__plant_machinery_up_to_5ha: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__plant_machinery_up_to_5ha: [0]
+
+- name: Case 36, NI planning fee, plant and machinery (category 6), per 0.1 ha up to 5 ha, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils_and_the_department_for__plant_machinery_up_to_5ha: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__plant_machinery_up_to_5ha: [0]
+
+- name: Case 37, NI planning fee, plant and machinery over 5 ha, base, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__plant_machinery_over_5ha_base: [3]
+  output:
+    # 3 x 21,700 = 65,100.
+    firm_fee__district_councils_and_the_department_for__plant_machinery_over_5ha_base: [65_100]
+
+- name: Case 38, NI planning fee, plant and machinery over 5 ha, base, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__plant_machinery_over_5ha_base: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__plant_machinery_over_5ha_base: [0]
+
+- name: Case 39, NI planning fee, plant and machinery over 5 ha, base, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils_and_the_department_for__plant_machinery_over_5ha_base: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__plant_machinery_over_5ha_base: [0]
+
+- name: Case 40, NI planning fee, plant and machinery, per 0.1 ha above 5 ha, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__plant_machinery_over_5ha_each: [3]
+  output:
+    # 3 x 129 = 387.
+    firm_fee__district_councils_and_the_department_for__plant_machinery_over_5ha_each: [387]
+
+- name: Case 41, NI planning fee, plant and machinery, per 0.1 ha above 5 ha, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__plant_machinery_over_5ha_each: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__plant_machinery_over_5ha_each: [0]
+
+- name: Case 42, NI planning fee, plant and machinery, per 0.1 ha above 5 ha, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils_and_the_department_for__plant_machinery_over_5ha_each: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__plant_machinery_over_5ha_each: [0]
+
+- name: Case 43, NI planning fee, outline application by site area (category 1), per 0.1 ha, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__outline_site_area: [3]
+  output:
+    # 3 x 307 = 921.
+    firm_fee__district_councils_and_the_department_for__outline_site_area: [921]
+
+- name: Case 44, NI planning fee, outline application by site area (category 1), per 0.1 ha, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__outline_site_area: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__outline_site_area: [0]
+
+- name: Case 45, NI planning fee, outline application by site area (category 1), per 0.1 ha, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils_and_the_department_for__outline_site_area: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__outline_site_area: [0]
+
+- name: Case 46, NI planning fee, other operations (category 9), per 0.1 ha, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__other_operations: [3]
+  output:
+    # 3 x 444 = 1,332.
+    firm_fee__district_councils_and_the_department_for__other_operations: [1332]
+
+- name: Case 47, NI planning fee, other operations (category 9), per 0.1 ha, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__other_operations: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__other_operations: [0]
+
+- name: Case 48, NI planning fee, other operations (category 9), per 0.1 ha, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils_and_the_department_for__other_operations: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__other_operations: [0]
+
+- name: Case 49, NI planning fee, change of use, per 75 sq m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__change_of_use: [3]
+  output:
+    # 3 x 307 = 921.
+    firm_fee__district_councils_and_the_department_for__change_of_use: [921]
+
+- name: Case 50, NI planning fee, change of use, per 75 sq m, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__change_of_use: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__change_of_use: [0]
+
+- name: Case 51, NI planning fee, change of use, per 75 sq m, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils_and_the_department_for__change_of_use: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__change_of_use: [0]
+
+- name: Case 52, NI planning fee, EIA development, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__eia_development: [3]
+  output:
+    # 3 x 12,924 = 38,772.
+    firm_fee__district_councils_and_the_department_for__eia_development: [38_772]
+
+- name: Case 53, NI planning fee, EIA development, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__eia_development: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__eia_development: [0]
+
+- name: Case 54, NI planning fee, EIA development, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils_and_the_department_for__eia_development: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__eia_development: [0]
+
+- name: Case 55, NI planning fee, other application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__other_application: [3]
+  output:
+    # 3 x 1,010 = 3,030.
+    firm_fee__district_councils_and_the_department_for__other_application: [3030]
+
+- name: Case 56, NI planning fee, other application, nothing before 1 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__district_councils_and_the_department_for__other_application: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__other_application: [0]
+
+- name: Case 57, NI planning fee, other application, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__district_councils_and_the_department_for__other_application: [3]
+  output:
+    firm_fee__district_councils_and_the_department_for__other_application: [0]
+
+- name: Case 58, the variable row puts firm_ni_planning_application_fees_other_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_planning_application_fees_other_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 59, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_planning_application_fees_other_paid: [1000]
+  output:
+    firm_fee_body__district_councils_and_the_department_for: [1000]

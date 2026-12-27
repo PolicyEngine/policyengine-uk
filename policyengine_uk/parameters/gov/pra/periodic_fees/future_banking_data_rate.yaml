@@ -1,0 +1,12 @@
+description: 'Future Banking Data fee for deposit acceptors (other than credit unions) and designated firms dealing as principal: total periodic fees, excluding the minimum periodic fee, multiplied by this factor (Table IIA; Fees rule 3.3(2A)).'
+values:
+  2026-03-01: 0.03094
+metadata:
+  unit: /1
+  period: year
+  label: 'PRA Future Banking Data fee factor'
+  reference:
+    - title: 'PRA Rulebook, Fees Part, Periodic Fees Schedule: fee rates for the period from 1 March 2026 to 28 February 2027 (Tables IA, IIA and IIIA)'
+      href: https://www.prarulebook.co.uk/pra-rules/fees/periodic-fees-schedule-fee-rates-and-modifications-for-the-period-from-1-march-2023-to-29-february-2/13-07-2026?p=1
+    - title: 'PRA Rulebook, Fees Part, rules 3.3 and 3.4 (periodic fees)'
+      href: https://www.prarulebook.co.uk/pra-rules/fees

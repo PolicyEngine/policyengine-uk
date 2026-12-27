@@ -1,0 +1,11 @@
+description: 'Total amount the FCA expects to raise through the FOS general levy in 2026/27 (memo: read by no rule; the levy is computed from the tariff).'
+values:
+  2026-04-01: 86_000_000
+metadata:
+  unit: currency-GBP
+  period: year
+  label: 'FOS general levy expected total'
+  reference:
+    - title: 'FCA Handbook FEES 5 Annex 1R, Annual general levy payable in relation to the compulsory jurisdiction for 2026/27'
+      href: https://handbook.fca.org.uk/handbook/fees5/fees5s10
+  economy: false

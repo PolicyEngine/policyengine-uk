@@ -1,0 +1,60 @@
+description: "Maximum rates per tonne of the AHDB levy: cereals and oilseeds (Agriculture and Horticulture Development Board Order 2008 (SI 2008/576) Sch 3 para 11). The levy body sets the actual rate within these maxima; the model caps the coded rate at them, so a reform cannot lift a rate above the law."
+# Sch 3 para 11. Order in force 1 April 2008; no amendment is noted to
+# para 11 (paras 9 and 12 were amended 14 October 2023 by SI 2023/1055).
+metadata:
+  label: "AHDB levy: cereals and oilseeds maximum rates"
+cereal_grower:
+  description: "Maximum AHDB levy: cereals and oilseeds rate per tonne, cereal grower."
+  values:
+    2008-04-01: 0.6
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "AHDB levy: cereals and oilseeds maximum rate, cereal grower"
+    reference:
+      - title: Agriculture and Horticulture Development Board Order 2008 (SI 2008/576) Sch 3 para 11, latest available revised text
+        href: https://www.legislation.gov.uk/uksi/2008/576/schedule/3/part/3
+cereal_buyer:
+  description: "Maximum AHDB levy: cereals and oilseeds rate per tonne, cereal buyer."
+  values:
+    2008-04-01: 0.05
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "AHDB levy: cereals and oilseeds maximum rate, cereal buyer"
+    reference:
+      - title: Agriculture and Horticulture Development Board Order 2008 (SI 2008/576) Sch 3 para 11, latest available revised text
+        href: https://www.legislation.gov.uk/uksi/2008/576/schedule/3/part/3
+cereal_processor_feed:
+  description: "Maximum AHDB levy: cereals and oilseeds rate per tonne, cereal processor feed."
+  values:
+    2008-04-01: 0.06
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "AHDB levy: cereals and oilseeds maximum rate, cereal processor feed"
+    reference:
+      - title: Agriculture and Horticulture Development Board Order 2008 (SI 2008/576) Sch 3 para 11, latest available revised text
+        href: https://www.legislation.gov.uk/uksi/2008/576/schedule/3/part/3
+cereal_processor_other:
+  description: "Maximum AHDB levy: cereals and oilseeds rate per tonne, cereal processor other."
+  values:
+    2008-04-01: 0.12
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "AHDB levy: cereals and oilseeds maximum rate, cereal processor other"
+    reference:
+      - title: Agriculture and Horticulture Development Board Order 2008 (SI 2008/576) Sch 3 para 11, latest available revised text
+        href: https://www.legislation.gov.uk/uksi/2008/576/schedule/3/part/3
+oilseed_grower:
+  description: "Maximum AHDB levy: cereals and oilseeds rate per tonne, oilseed grower."
+  values:
+    2008-04-01: 0.98
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: "AHDB levy: cereals and oilseeds maximum rate, oilseed grower"
+    reference:
+      - title: Agriculture and Horticulture Development Board Order 2008 (SI 2008/576) Sch 3 para 11, latest available revised text
+        href: https://www.legislation.gov.uk/uksi/2008/576/schedule/3/part/3

@@ -1,0 +1,25 @@
+description: "Charges for special police services."
+metadata:
+  label: "Local policing bodies"
+# Supplied by the firm.
+special_police_services:
+  description: "Special police services charges, supplied by the firm (firm_special_police_services_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Special police services charges"
+    fee:
+      shape: variable
+      variable: firm_special_police_services_paid
+      total: firm_statutory_fees
+      payee: "Local policing bodies"
+      nations: [ENGLAND, WALES]
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Special police services charges in force"
+      reference:
+        - title: "Police Act 1996, section 25"
+          href: https://www.legislation.gov.uk/ukpga/1996/16/section/25

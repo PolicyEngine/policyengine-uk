@@ -1,0 +1,190 @@
+# Worked cases for the Local planning authorities (England and Wales) rows of the fee table.
+
+- name: Case 1, Planning application fee (England), full application for 1 to 9 new dwellings, per dwelling, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__local_planning_authorities__planning_dwellings_1_to_9: [3]
+  output:
+    # 3 x 752 = 2,256.
+    firm_fee__local_planning_authorities__planning_dwellings_1_to_9: [2256]
+
+- name: Case 2, Planning application fee (England), full application for 1 to 9 new dwellings, per dwelling, nothing before 8 Dec 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__local_planning_authorities__planning_dwellings_1_to_9: [3]
+  output:
+    firm_fee__local_planning_authorities__planning_dwellings_1_to_9: [0]
+
+- name: Case 3, Planning application fee (England), full application for 1 to 9 new dwellings, per dwelling, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__local_planning_authorities__planning_dwellings_1_to_9: [3]
+  output:
+    firm_fee__local_planning_authorities__planning_dwellings_1_to_9: [0]
+
+- name: Case 4, Planning application fee (England), full application for 10 to 49 new dwellings, per dwelling, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__local_planning_authorities__planning_dwellings_10_to_49: [3]
+  output:
+    # 3 x 818 = 2,454.
+    firm_fee__local_planning_authorities__planning_dwellings_10_to_49: [2454]
+
+- name: Case 5, Planning application fee (England), full application for 10 to 49 new dwellings, per dwelling, nothing before 8 Dec 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__local_planning_authorities__planning_dwellings_10_to_49: [3]
+  output:
+    firm_fee__local_planning_authorities__planning_dwellings_10_to_49: [0]
+
+- name: Case 6, Planning application fee (England), full application for 10 to 49 new dwellings, per dwelling, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__local_planning_authorities__planning_dwellings_10_to_49: [3]
+  output:
+    firm_fee__local_planning_authorities__planning_dwellings_10_to_49: [0]
+
+- name: Case 7, Planning application fee (England), non-residential building up to 40 sq m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__local_planning_authorities__planning_non_residential_up_to_40_sqm: [3]
+  output:
+    # 3 x 357 = 1,071.
+    firm_fee__local_planning_authorities__planning_non_residential_up_to_40_sqm: [1071]
+
+- name: Case 8, Planning application fee (England), non-residential building up to 40 sq m, nothing before 8 Dec 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__local_planning_authorities__planning_non_residential_up_to_40_sqm: [3]
+  output:
+    firm_fee__local_planning_authorities__planning_non_residential_up_to_40_sqm: [0]
+
+- name: Case 9, Planning application fee (England), non-residential building up to 40 sq m, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__local_planning_authorities__planning_non_residential_up_to_40_sqm: [3]
+  output:
+    firm_fee__local_planning_authorities__planning_non_residential_up_to_40_sqm: [0]
+
+- name: Case 10, Planning application fee (England), non-residential building of 40 to 999 sq m, per 75 sq m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__local_planning_authorities__planning_non_residential_40_to_999_sqm: [3]
+  output:
+    # 3 x 705 = 2,115.
+    firm_fee__local_planning_authorities__planning_non_residential_40_to_999_sqm: [2115]
+
+- name: Case 11, Planning application fee (England), non-residential building of 40 to 999 sq m, per 75 sq m, nothing before 8 Dec 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__local_planning_authorities__planning_non_residential_40_to_999_sqm: [3]
+  output:
+    firm_fee__local_planning_authorities__planning_non_residential_40_to_999_sqm: [0]
+
+- name: Case 12, Planning application fee (England), non-residential building of 40 to 999 sq m, per 75 sq m, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__local_planning_authorities__planning_non_residential_40_to_999_sqm: [3]
+  output:
+    firm_fee__local_planning_authorities__planning_non_residential_40_to_999_sqm: [0]
+
+- name: Case 13, Planning application fee (England), non-residential building of 1,000 to 3,750 sq m, per 75 sq m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__local_planning_authorities__planning_non_residential_1000_to_3750_sqm: [3]
+  output:
+    # 3 x 759 = 2,277.
+    firm_fee__local_planning_authorities__planning_non_residential_1000_to_3750_sqm: [2277]
+
+- name: Case 14, Planning application fee (England), non-residential building of 1,000 to 3,750 sq m, per 75 sq m, nothing before 8 Dec 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__local_planning_authorities__planning_non_residential_1000_to_3750_sqm: [3]
+  output:
+    firm_fee__local_planning_authorities__planning_non_residential_1000_to_3750_sqm: [0]
+
+- name: Case 15, Planning application fee (England), non-residential building of 1,000 to 3,750 sq m, per 75 sq m, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__local_planning_authorities__planning_non_residential_1000_to_3750_sqm: [3]
+  output:
+    firm_fee__local_planning_authorities__planning_non_residential_1000_to_3750_sqm: [0]
+
+- name: Case 16, Planning fee (England), certain prior approval applications, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__local_planning_authorities__planning_prior_approval: [3]
+  output:
+    # 3 x 310 = 930.
+    firm_fee__local_planning_authorities__planning_prior_approval: [930]
+
+- name: Case 17, Planning fee (England), certain prior approval applications, nothing before 8 Dec 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__local_planning_authorities__planning_prior_approval: [3]
+  output:
+    firm_fee__local_planning_authorities__planning_prior_approval: [0]
+
+- name: Case 18, Planning fee (England), certain prior approval applications, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__local_planning_authorities__planning_prior_approval: [3]
+  output:
+    firm_fee__local_planning_authorities__planning_prior_approval: [0]
+
+- name: Case 19, the variable rows put firm_section_106_payments_paid, firm_section_106_monitoring_fees_paid, firm_planning_application_fees_other_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_section_106_payments_paid: [1000]
+    firm_section_106_monitoring_fees_paid: [2000]
+    firm_planning_application_fees_other_paid: [3000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [6000]
+
+- name: Case 20, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_section_106_payments_paid: [1000]
+    firm_section_106_monitoring_fees_paid: [2000]
+    firm_planning_application_fees_other_paid: [3000]
+  output:
+    firm_fee_body__local_planning_authorities: [6000]

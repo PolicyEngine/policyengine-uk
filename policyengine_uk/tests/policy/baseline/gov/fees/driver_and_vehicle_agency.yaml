@@ -1,0 +1,925 @@
+# Worked cases for the Driver and Vehicle Agency (Northern Ireland) rows of the fee table.
+
+- name: Case 1, MOT test, Class I or II (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__class_1_2_test: [3]
+  output:
+    # 3 x 34 = 102.
+    firm_fee__driver_and_vehicle_agency__class_1_2_test: [102]
+
+- name: Case 2, MOT test, Class I or II (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__class_1_2_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__class_1_2_test: [0]
+
+- name: Case 3, MOT test, Class I or II (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__class_1_2_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__class_1_2_test: [0]
+
+- name: Case 4, MOT retest, Class I or II (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__class_1_2_retest: [3]
+  output:
+    # 3 x 29.5 = 88.5.
+    firm_fee__driver_and_vehicle_agency__class_1_2_retest: [88.5]
+
+- name: Case 5, MOT retest, Class I or II (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__class_1_2_retest: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__class_1_2_retest: [0]
+
+- name: Case 6, MOT retest, Class I or II (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__class_1_2_retest: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__class_1_2_retest: [0]
+
+- name: Case 7, MOT test, Class III or IV (cars and light vans) (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__class_3_4_test: [3]
+  output:
+    # 3 x 38 = 114.
+    firm_fee__driver_and_vehicle_agency__class_3_4_test: [114]
+
+- name: Case 8, MOT test, Class III or IV (cars and light vans) (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__class_3_4_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__class_3_4_test: [0]
+
+- name: Case 9, MOT test, Class III or IV (cars and light vans) (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__class_3_4_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__class_3_4_test: [0]
+
+- name: Case 10, MOT retest, Class III or IV (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__class_3_4_retest: [3]
+  output:
+    # 3 x 29.5 = 88.5.
+    firm_fee__driver_and_vehicle_agency__class_3_4_retest: [88.5]
+
+- name: Case 11, MOT retest, Class III or IV (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__class_3_4_retest: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__class_3_4_retest: [0]
+
+- name: Case 12, MOT retest, Class III or IV (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__class_3_4_retest: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__class_3_4_retest: [0]
+
+- name: Case 13, MOT test, Class V (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__class_5_test: [3]
+  output:
+    # 3 x 70.5 = 211.5.
+    firm_fee__driver_and_vehicle_agency__class_5_test: [211.5]
+
+- name: Case 14, MOT test, Class V (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__class_5_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__class_5_test: [0]
+
+- name: Case 15, MOT test, Class V (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__class_5_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__class_5_test: [0]
+
+- name: Case 16, MOT retest, Class V (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__class_5_retest: [3]
+  output:
+    # 3 x 38 = 114.
+    firm_fee__driver_and_vehicle_agency__class_5_retest: [114]
+
+- name: Case 17, MOT retest, Class V (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__class_5_retest: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__class_5_retest: [0]
+
+- name: Case 18, MOT retest, Class V (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__class_5_retest: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__class_5_retest: [0]
+
+- name: Case 19, MOT test, Class VA, 13 to 16 seats (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__class_5a_13_16_seats_test: [3]
+  output:
+    # 3 x 82.5 = 247.5.
+    firm_fee__driver_and_vehicle_agency__class_5a_13_16_seats_test: [247.5]
+
+- name: Case 20, MOT test, Class VA, 13 to 16 seats (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__class_5a_13_16_seats_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__class_5a_13_16_seats_test: [0]
+
+- name: Case 21, MOT test, Class VA, 13 to 16 seats (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__class_5a_13_16_seats_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__class_5a_13_16_seats_test: [0]
+
+- name: Case 22, MOT test, Class VA, 17 to 35 seats (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__class_5a_17_35_seats_test: [3]
+  output:
+    # 3 x 94 = 282.
+    firm_fee__driver_and_vehicle_agency__class_5a_17_35_seats_test: [282]
+
+- name: Case 23, MOT test, Class VA, 17 to 35 seats (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__class_5a_17_35_seats_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__class_5a_17_35_seats_test: [0]
+
+- name: Case 24, MOT test, Class VA, 17 to 35 seats (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__class_5a_17_35_seats_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__class_5a_17_35_seats_test: [0]
+
+- name: Case 25, MOT test, Class VA, 36 or more seats (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__class_5a_36_plus_seats_test: [3]
+  output:
+    # 3 x 110 = 330.
+    firm_fee__driver_and_vehicle_agency__class_5a_36_plus_seats_test: [330]
+
+- name: Case 26, MOT test, Class VA, 36 or more seats (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__class_5a_36_plus_seats_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__class_5a_36_plus_seats_test: [0]
+
+- name: Case 27, MOT test, Class VA, 36 or more seats (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__class_5a_36_plus_seats_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__class_5a_36_plus_seats_test: [0]
+
+- name: Case 28, MOT retest, Class VA (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__class_5a_retest: [3]
+  output:
+    # 3 x 38 = 114.
+    firm_fee__driver_and_vehicle_agency__class_5a_retest: [114]
+
+- name: Case 29, MOT retest, Class VA (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__class_5a_retest: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__class_5a_retest: [0]
+
+- name: Case 30, MOT retest, Class VA (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__class_5a_retest: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__class_5a_retest: [0]
+
+- name: Case 31, MOT test, Class VI (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__class_6_test: [3]
+  output:
+    # 3 x 70.5 = 211.5.
+    firm_fee__driver_and_vehicle_agency__class_6_test: [211.5]
+
+- name: Case 32, MOT test, Class VI (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__class_6_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__class_6_test: [0]
+
+- name: Case 33, MOT test, Class VI (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__class_6_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__class_6_test: [0]
+
+- name: Case 34, MOT retest, Class VI (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__class_6_retest: [3]
+  output:
+    # 3 x 38 = 114.
+    firm_fee__driver_and_vehicle_agency__class_6_retest: [114]
+
+- name: Case 35, MOT retest, Class VI (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__class_6_retest: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__class_6_retest: [0]
+
+- name: Case 36, MOT retest, Class VI (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__class_6_retest: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__class_6_retest: [0]
+
+- name: Case 37, MOT test, Class VIA (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__class_6a_test: [3]
+  output:
+    # 3 x 82.5 = 247.5.
+    firm_fee__driver_and_vehicle_agency__class_6a_test: [247.5]
+
+- name: Case 38, MOT test, Class VIA (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__class_6a_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__class_6a_test: [0]
+
+- name: Case 39, MOT test, Class VIA (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__class_6a_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__class_6a_test: [0]
+
+- name: Case 40, MOT retest, Class VIA (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__class_6a_retest: [3]
+  output:
+    # 3 x 38 = 114.
+    firm_fee__driver_and_vehicle_agency__class_6a_retest: [114]
+
+- name: Case 41, MOT retest, Class VIA (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__class_6a_retest: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__class_6a_retest: [0]
+
+- name: Case 42, MOT retest, Class VIA (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__class_6a_retest: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__class_6a_retest: [0]
+
+- name: Case 43, Light goods vehicle test (up to 3,500 kg) (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__light_goods_test: [3]
+  output:
+    # 3 x 38 = 114.
+    firm_fee__driver_and_vehicle_agency__light_goods_test: [114]
+
+- name: Case 44, Light goods vehicle test (up to 3,500 kg) (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__light_goods_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__light_goods_test: [0]
+
+- name: Case 45, Light goods vehicle test (up to 3,500 kg) (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__light_goods_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__light_goods_test: [0]
+
+- name: Case 46, Light goods vehicle retest (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__light_goods_retest: [3]
+  output:
+    # 3 x 29.5 = 88.5.
+    firm_fee__driver_and_vehicle_agency__light_goods_retest: [88.5]
+
+- name: Case 47, Light goods vehicle retest (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__light_goods_retest: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__light_goods_retest: [0]
+
+- name: Case 48, Light goods vehicle retest (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__light_goods_retest: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__light_goods_retest: [0]
+
+- name: Case 49, HGV test, 2-axle rigid (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__hgv_2_axle_rigid_test: [3]
+  output:
+    # 3 x 101 = 303.
+    firm_fee__driver_and_vehicle_agency__hgv_2_axle_rigid_test: [303]
+
+- name: Case 50, HGV test, 2-axle rigid (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__hgv_2_axle_rigid_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__hgv_2_axle_rigid_test: [0]
+
+- name: Case 51, HGV test, 2-axle rigid (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__hgv_2_axle_rigid_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__hgv_2_axle_rigid_test: [0]
+
+- name: Case 52, HGV test, 3-axle rigid (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__hgv_3_axle_rigid_test: [3]
+  output:
+    # 3 x 109 = 327.
+    firm_fee__driver_and_vehicle_agency__hgv_3_axle_rigid_test: [327]
+
+- name: Case 53, HGV test, 3-axle rigid (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__hgv_3_axle_rigid_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__hgv_3_axle_rigid_test: [0]
+
+- name: Case 54, HGV test, 3-axle rigid (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__hgv_3_axle_rigid_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__hgv_3_axle_rigid_test: [0]
+
+- name: Case 55, HGV test, 4-axle rigid (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__hgv_4_axle_rigid_test: [3]
+  output:
+    # 3 x 117.5 = 352.5.
+    firm_fee__driver_and_vehicle_agency__hgv_4_axle_rigid_test: [352.5]
+
+- name: Case 56, HGV test, 4-axle rigid (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__hgv_4_axle_rigid_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__hgv_4_axle_rigid_test: [0]
+
+- name: Case 57, HGV test, 4-axle rigid (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__hgv_4_axle_rigid_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__hgv_4_axle_rigid_test: [0]
+
+- name: Case 58, Articulated vehicle test, 2-axle tractor (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__artic_2_axle_tractor_test: [3]
+  output:
+    # 3 x 101 = 303.
+    firm_fee__driver_and_vehicle_agency__artic_2_axle_tractor_test: [303]
+
+- name: Case 59, Articulated vehicle test, 2-axle tractor (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__artic_2_axle_tractor_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__artic_2_axle_tractor_test: [0]
+
+- name: Case 60, Articulated vehicle test, 2-axle tractor (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__artic_2_axle_tractor_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__artic_2_axle_tractor_test: [0]
+
+- name: Case 61, Articulated vehicle test, 3 or more axle tractor (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__artic_3_axle_tractor_test: [3]
+  output:
+    # 3 x 109 = 327.
+    firm_fee__driver_and_vehicle_agency__artic_3_axle_tractor_test: [327]
+
+- name: Case 62, Articulated vehicle test, 3 or more axle tractor (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__artic_3_axle_tractor_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__artic_3_axle_tractor_test: [0]
+
+- name: Case 63, Articulated vehicle test, 3 or more axle tractor (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__artic_3_axle_tractor_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__artic_3_axle_tractor_test: [0]
+
+- name: Case 64, Trailer test, 1 to 3 axles (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__trailer_test: [3]
+  output:
+    # 3 x 86.5 = 259.5.
+    firm_fee__driver_and_vehicle_agency__trailer_test: [259.5]
+
+- name: Case 65, Trailer test, 1 to 3 axles (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__trailer_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__trailer_test: [0]
+
+- name: Case 66, Trailer test, 1 to 3 axles (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__trailer_test: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__trailer_test: [0]
+
+- name: Case 67, HGV, articulated vehicle or trailer retest (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__hgv_artic_trailer_retest: [3]
+  output:
+    # 3 x 38 = 114.
+    firm_fee__driver_and_vehicle_agency__hgv_artic_trailer_retest: [114]
+
+- name: Case 68, HGV, articulated vehicle or trailer retest (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__hgv_artic_trailer_retest: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__hgv_artic_trailer_retest: [0]
+
+- name: Case 69, HGV, articulated vehicle or trailer retest (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__hgv_artic_trailer_retest: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__hgv_artic_trailer_retest: [0]
+
+- name: Case 70, Duplicate test certificate (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__duplicate_certificate: [3]
+  output:
+    # 3 x 10 = 30.
+    firm_fee__driver_and_vehicle_agency__duplicate_certificate: [30]
+
+- name: Case 71, Duplicate test certificate (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__duplicate_certificate: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__duplicate_certificate: [0]
+
+- name: Case 72, Duplicate test certificate (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__duplicate_certificate: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__duplicate_certificate: [0]
+
+- name: Case 73, PSV vehicle licence application, Class I, II or III (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__psv_licence_class_1_2_3: [3]
+  output:
+    # 3 x 102.5 = 307.5.
+    firm_fee__driver_and_vehicle_agency__psv_licence_class_1_2_3: [307.5]
+
+- name: Case 74, PSV vehicle licence application, Class I, II or III (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__psv_licence_class_1_2_3: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__psv_licence_class_1_2_3: [0]
+
+- name: Case 75, PSV vehicle licence application, Class I, II or III (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__psv_licence_class_1_2_3: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__psv_licence_class_1_2_3: [0]
+
+- name: Case 76, PSV vehicle licence application, Class IA (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__psv_licence_class_1a: [3]
+  output:
+    # 3 x 114.5 = 343.5.
+    firm_fee__driver_and_vehicle_agency__psv_licence_class_1a: [343.5]
+
+- name: Case 77, PSV vehicle licence application, Class IA (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__psv_licence_class_1a: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__psv_licence_class_1a: [0]
+
+- name: Case 78, PSV vehicle licence application, Class IA (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__psv_licence_class_1a: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__psv_licence_class_1a: [0]
+
+- name: Case 79, PSV vehicle licence application, Class IIA (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__psv_licence_class_2a: [3]
+  output:
+    # 3 x 127 = 381.
+    firm_fee__driver_and_vehicle_agency__psv_licence_class_2a: [381]
+
+- name: Case 80, PSV vehicle licence application, Class IIA (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__psv_licence_class_2a: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__psv_licence_class_2a: [0]
+
+- name: Case 81, PSV vehicle licence application, Class IIA (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__psv_licence_class_2a: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__psv_licence_class_2a: [0]
+
+- name: Case 82, PSV vehicle licence application, Class IIIA (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__psv_licence_class_3a: [3]
+  output:
+    # 3 x 139 = 417.
+    firm_fee__driver_and_vehicle_agency__psv_licence_class_3a: [417]
+
+- name: Case 83, PSV vehicle licence application, Class IIIA (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__psv_licence_class_3a: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__psv_licence_class_3a: [0]
+
+- name: Case 84, PSV vehicle licence application, Class IIIA (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__psv_licence_class_3a: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__psv_licence_class_3a: [0]
+
+- name: Case 85, PSV vehicle licence re-application within 21 days of refusal (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__psv_reapplication_21_days: [3]
+  output:
+    # 3 x 38 = 114.
+    firm_fee__driver_and_vehicle_agency__psv_reapplication_21_days: [114]
+
+- name: Case 86, PSV vehicle licence re-application within 21 days of refusal (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__psv_reapplication_21_days: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__psv_reapplication_21_days: [0]
+
+- name: Case 87, PSV vehicle licence re-application within 21 days of refusal (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__psv_reapplication_21_days: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__psv_reapplication_21_days: [0]
+
+- name: Case 88, PSV duplicate licence (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__psv_duplicate_licence: [3]
+  output:
+    # 3 x 10 = 30.
+    firm_fee__driver_and_vehicle_agency__psv_duplicate_licence: [30]
+
+- name: Case 89, PSV duplicate licence (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__psv_duplicate_licence: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__psv_duplicate_licence: [0]
+
+- name: Case 90, PSV duplicate licence (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__psv_duplicate_licence: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__psv_duplicate_licence: [0]
+
+- name: Case 91, Taxi licence application (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__taxi_licence: [3]
+  output:
+    # 3 x 147 = 441.
+    firm_fee__driver_and_vehicle_agency__taxi_licence: [441]
+
+- name: Case 92, Taxi licence application (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__taxi_licence: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__taxi_licence: [0]
+
+- name: Case 93, Taxi licence application (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__taxi_licence: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__taxi_licence: [0]
+
+- name: Case 94, Taxi licence further application within 21 days (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__taxi_further_application_21_days: [3]
+  output:
+    # 3 x 29.5 = 88.5.
+    firm_fee__driver_and_vehicle_agency__taxi_further_application_21_days: [88.5]
+
+- name: Case 95, Taxi licence further application within 21 days (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__taxi_further_application_21_days: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__taxi_further_application_21_days: [0]
+
+- name: Case 96, Taxi licence further application within 21 days (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__taxi_further_application_21_days: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__taxi_further_application_21_days: [0]
+
+- name: Case 97, Taxi replacement licence, plate or sign (Northern Ireland), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__taxi_replacement: [3]
+  output:
+    # 3 x 10 = 30.
+    firm_fee__driver_and_vehicle_agency__taxi_replacement: [30]
+
+- name: Case 98, Taxi replacement licence, plate or sign (Northern Ireland), nothing before 1 Oct 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__driver_and_vehicle_agency__taxi_replacement: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__taxi_replacement: [0]
+
+- name: Case 99, Taxi replacement licence, plate or sign (Northern Ireland), nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__driver_and_vehicle_agency__taxi_replacement: [3]
+  output:
+    firm_fee__driver_and_vehicle_agency__taxi_replacement: [0]

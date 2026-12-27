@@ -1,0 +1,19 @@
+description: VPAG basic payment percentage charged on a scheme member's eligible net sales of older medicines to the NHS.
+# The scheme ends on 31 December 2028. Later years carry the last value forward
+# (carried forward, not a forecast): no successor scheme is published, and
+# sales outside a voluntary scheme fall under the statutory scheme.
+# Applies from 1 April 2024 (after the transitional quarter); dated 1 January
+# 2024 so model year 2024 reads it. Set for the life of the scheme in the heads
+# of agreement; DHSC's quarterly table 2C shows payments of 10% of eligible
+# older sales (Q1 2026: £125m on £1,254m).
+values:
+  2024-01-01: 0.1
+metadata:
+  unit: /1
+  period: year
+  label: VPAG basic payment percentage (older medicines)
+  reference:
+    - title: 2024 VPAG - summary of the heads of agreement (affordability mechanism)
+      href: https://www.gov.uk/government/publications/2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-summary-of-the-heads-of-agreement/2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-summary-of-the-heads-of-agreement
+    - title: Voluntary scheme aggregate net sales and payment information, November 2026 (table 2C)
+      href: https://www.gov.uk/government/publications/voluntary-scheme-aggregate-net-sales-and-payment-information-november-2026/aggregate-net-sales-and-payment-information-november-2026

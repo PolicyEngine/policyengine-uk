@@ -1,0 +1,57 @@
+description: "FLEGT timber licence verification fees."
+metadata:
+  label: "Office for Product Safety and Standards"
+# Carried forward, not a forecast.
+flegt_licence_verification:
+  description: "The fee for verifying a FLEGT timber licence: £31 from 1 October 2014 and £9.60 from 1 November 2016 (SI 2016/940). No change published, so carried forward, not a forecast."
+  metadata:
+    label: "FLEGT timber licence verification fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Office for Product Safety and Standards"
+      nations: GB
+      units:
+        input:
+          label: "FLEGT licences checked for the firm's timber imports"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2014-10-01: true
+    metadata:
+      unit: bool
+      label: "FLEGT timber licence verification fee in force"
+      reference:
+        - title: "The Forest Law Enforcement, Governance and Trade Regulations 2012 (SI 2012/178), regulation 5A"
+          href: https://www.legislation.gov.uk/uksi/2012/178/regulation/5A
+        - title: "OPSS, FLEGT report 2024 to 2025"
+          href: https://www.gov.uk/government/publications/timber-regulations-reports/flegt-report-2024-to-2025
+  amount:
+    description: "FLEGT timber licence verification fee."
+    values:
+      2014-10-01:
+        value: 31
+        metadata:
+          reference:
+            - title: "The Forest Law Enforcement, Governance and Trade Regulations 2012 (SI 2012/178), regulation 5A"
+              href: https://www.legislation.gov.uk/uksi/2012/178/regulation/5A
+            - title: "OPSS, FLEGT report 2024 to 2025"
+              href: https://www.gov.uk/government/publications/timber-regulations-reports/flegt-report-2024-to-2025
+      2016-11-01:
+        value: 9.6
+        metadata:
+          reference:
+            - title: "The Forest Law Enforcement, Governance and Trade Regulations 2012 (SI 2012/178), regulation 5A"
+              href: https://www.legislation.gov.uk/uksi/2012/178/regulation/5A
+            - title: "OPSS, FLEGT report 2024 to 2025"
+              href: https://www.gov.uk/government/publications/timber-regulations-reports/flegt-report-2024-to-2025
+    metadata:
+      unit: currency-GBP
+      label: "FLEGT timber licence verification fee"
+      reference:
+        - title: "The Forest Law Enforcement, Governance and Trade Regulations 2012 (SI 2012/178), regulation 5A"
+          href: https://www.legislation.gov.uk/uksi/2012/178/regulation/5A
+        - title: "OPSS, FLEGT report 2024 to 2025"
+          href: https://www.gov.uk/government/publications/timber-regulations-reports/flegt-report-2024-to-2025

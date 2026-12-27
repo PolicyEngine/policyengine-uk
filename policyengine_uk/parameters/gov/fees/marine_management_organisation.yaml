@@ -1,0 +1,231 @@
+description: "Marine licence fees and the marine disposal levy the MMO charges in England."
+metadata:
+  label: "Marine Management Organisation"
+# New fees from 4 January 2027 (SI 2026/1180); carried forward, not a forecast.
+marine_licence_band_1:
+  description: "The £50 flat fee for a band 1 marine licence application, before and after 4 January 2027. The pre-January 2027 rates are the current MMO rates (page updated 29 July 2026; their start date is not given, so dated from 2026-27, the first value year). Carried forward, not a forecast."
+  metadata:
+    label: "Marine licence fee, band 1"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Marine Management Organisation"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Band 1 marine licence applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Marine licence fee, band 1 in force"
+      reference:
+        - title: "GOV.UK, marine licensing fees"
+          href: https://www.gov.uk/government/publications/marine-licensing-fees/marine-licensing-fees
+        - title: "The Marine Licensing (Exempted Activities and Fees) (Amendment) (No. 2) Regulations 2026 (SI 2026/1180)"
+          href: https://www.legislation.gov.uk/uksi/2026/1180/made
+  amount:
+    description: "Marine licence fee, band 1."
+    values:
+      2026-04-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "GOV.UK, marine licensing fees"
+              href: https://www.gov.uk/government/publications/marine-licensing-fees/marine-licensing-fees
+            - title: "The Marine Licensing (Exempted Activities and Fees) (Amendment) (No. 2) Regulations 2026 (SI 2026/1180)"
+              href: https://www.legislation.gov.uk/uksi/2026/1180/made
+    metadata:
+      unit: currency-GBP
+      label: "Marine licence fee, band 1"
+      reference:
+        - title: "GOV.UK, marine licensing fees"
+          href: https://www.gov.uk/government/publications/marine-licensing-fees/marine-licensing-fees
+        - title: "The Marine Licensing (Exempted Activities and Fees) (Amendment) (No. 2) Regulations 2026 (SI 2026/1180)"
+          href: https://www.legislation.gov.uk/uksi/2026/1180/made
+marine_licence_hours:
+  description: "The MMO's hourly rate for band 2 and 3 marine licence applications: £122 to 3 January 2027 and £155 from 4 January 2027 (SI 2026/1180). Band 2 maxima: £1,400 or £2,200 before; £2,950 to £12,390 by project cost after. The rate and maxima rise by CPI each 1 April from 2027; the uprated figure is not published, so £155 carries forward, not a forecast. The pre-January 2027 rates are the current MMO rates (page updated 29 July 2026; their start date is not given, so dated from 2026-27, the first value year)."
+  metadata:
+    label: "Marine licence fee, MMO hourly rate"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Marine Management Organisation"
+      nations: ENGLAND
+      units:
+        input:
+          label: "MMO hours charged on band 2 and band 3 applications, variations and transfers (band 2 hours limited so the fee stays within the band maximum)"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Marine licence fee, MMO hourly rate in force"
+      reference:
+        - title: "GOV.UK, marine licensing fees"
+          href: https://www.gov.uk/government/publications/marine-licensing-fees/marine-licensing-fees
+        - title: "The Marine Licensing (Exempted Activities and Fees) (Amendment) (No. 2) Regulations 2026 (SI 2026/1180)"
+          href: https://www.legislation.gov.uk/uksi/2026/1180/made
+  amount:
+    description: "Marine licence fee, MMO hourly rate."
+    values:
+      2026-04-01:
+        value: 122
+        metadata:
+          reference:
+            - title: "GOV.UK, marine licensing fees"
+              href: https://www.gov.uk/government/publications/marine-licensing-fees/marine-licensing-fees
+            - title: "The Marine Licensing (Exempted Activities and Fees) (Amendment) (No. 2) Regulations 2026 (SI 2026/1180)"
+              href: https://www.legislation.gov.uk/uksi/2026/1180/made
+      2027-01-04:
+        value: 155
+        metadata:
+          reference:
+            - title: "GOV.UK, marine licensing fees"
+              href: https://www.gov.uk/government/publications/marine-licensing-fees/marine-licensing-fees
+            - title: "The Marine Licensing (Exempted Activities and Fees) (Amendment) (No. 2) Regulations 2026 (SI 2026/1180)"
+              href: https://www.legislation.gov.uk/uksi/2026/1180/made
+    metadata:
+      unit: currency-GBP
+      label: "Marine licence fee, MMO hourly rate"
+      reference:
+        - title: "GOV.UK, marine licensing fees"
+          href: https://www.gov.uk/government/publications/marine-licensing-fees/marine-licensing-fees
+        - title: "The Marine Licensing (Exempted Activities and Fees) (Amendment) (No. 2) Regulations 2026 (SI 2026/1180)"
+          href: https://www.legislation.gov.uk/uksi/2026/1180/made
+marine_licence_monitoring_hours:
+  description: "The hourly rate for monitoring: £94 to 3 January 2027 (band 2 maximum £750) and the £155 hourly rate from 4 January 2027. The pre-January 2027 rates are the current MMO rates (page updated 29 July 2026; their start date is not given, so dated from 2026-27, the first value year). Carried forward, not a forecast."
+  metadata:
+    label: "Marine licence monitoring, hourly rate"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Marine Management Organisation"
+      nations: ENGLAND
+      units:
+        input:
+          label: "MMO hours charged for monitoring licence conditions"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Marine licence monitoring, hourly rate in force"
+      reference:
+        - title: "GOV.UK, marine licensing fees"
+          href: https://www.gov.uk/government/publications/marine-licensing-fees/marine-licensing-fees
+        - title: "The Marine Licensing (Exempted Activities and Fees) (Amendment) (No. 2) Regulations 2026 (SI 2026/1180)"
+          href: https://www.legislation.gov.uk/uksi/2026/1180/made
+  amount:
+    description: "Marine licence monitoring, hourly rate."
+    values:
+      2026-04-01:
+        value: 94
+        metadata:
+          reference:
+            - title: "GOV.UK, marine licensing fees"
+              href: https://www.gov.uk/government/publications/marine-licensing-fees/marine-licensing-fees
+            - title: "The Marine Licensing (Exempted Activities and Fees) (Amendment) (No. 2) Regulations 2026 (SI 2026/1180)"
+              href: https://www.legislation.gov.uk/uksi/2026/1180/made
+      2027-01-04:
+        value: 155
+        metadata:
+          reference:
+            - title: "GOV.UK, marine licensing fees"
+              href: https://www.gov.uk/government/publications/marine-licensing-fees/marine-licensing-fees
+            - title: "The Marine Licensing (Exempted Activities and Fees) (Amendment) (No. 2) Regulations 2026 (SI 2026/1180)"
+              href: https://www.legislation.gov.uk/uksi/2026/1180/made
+    metadata:
+      unit: currency-GBP
+      label: "Marine licence monitoring, hourly rate"
+      reference:
+        - title: "GOV.UK, marine licensing fees"
+          href: https://www.gov.uk/government/publications/marine-licensing-fees/marine-licensing-fees
+        - title: "The Marine Licensing (Exempted Activities and Fees) (Amendment) (No. 2) Regulations 2026 (SI 2026/1180)"
+          href: https://www.legislation.gov.uk/uksi/2026/1180/made
+marine_licence_fees_other:
+  description: "MMO marine licence fees not computed by a row, supplied by the firm (firm_mmo_marine_licence_fees_other_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "MMO marine licence fees not computed by a row"
+    fee:
+      shape: variable
+      variable: firm_mmo_marine_licence_fees_other_paid
+      total: firm_statutory_fees
+      payee: "Marine Management Organisation"
+      nations: ENGLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "MMO marine licence fees not computed by a row in force"
+      reference:
+        - title: "GOV.UK, marine licensing fees"
+          href: https://www.gov.uk/government/publications/marine-licensing-fees/marine-licensing-fees
+        - title: "The Marine Licensing (Exempted Activities and Fees) (Amendment) (No. 2) Regulations 2026 (SI 2026/1180)"
+          href: https://www.legislation.gov.uk/uksi/2026/1180/made
+marine_disposal_levy:
+  description: "The marine disposal levy: £0.01 a tonne of licensed maximum tonnage, at most £15,000 a year, to 3 January 2027; £0.03 a tonne disposed at sea, at most £60,000, from 4 January 2027 (not CPI-uprated). The caps are expressed through the tonnes entered. The pre-January 2027 rates are the current MMO rates (page updated 29 July 2026; their start date is not given, so dated from 2026-27, the first value year). Carried forward, not a forecast."
+  metadata:
+    label: "Marine disposal levy on dredged material"
+    fee:
+      shape: rate
+      total: firm_statutory_fees
+      payee: "Marine Management Organisation"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Tonnes of dredged material: the licensed maximum before 4 January 2027 (at most 1,500,000 t, the £15,000 cap) and tonnes disposed at sea from 2027 (at most 2,000,000 t, the £60,000 cap)"
+          unit: tonne
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Marine disposal levy on dredged material in force"
+      reference:
+        - title: "GOV.UK, marine licensing fees"
+          href: https://www.gov.uk/government/publications/marine-licensing-fees/marine-licensing-fees
+        - title: "The Marine Licensing (Exempted Activities and Fees) (Amendment) (No. 2) Regulations 2026 (SI 2026/1180)"
+          href: https://www.legislation.gov.uk/uksi/2026/1180/made
+  rate:
+    description: "Marine disposal levy on dredged material."
+    values:
+      2026-04-01:
+        value: 0.01
+        metadata:
+          reference:
+            - title: "GOV.UK, marine licensing fees"
+              href: https://www.gov.uk/government/publications/marine-licensing-fees/marine-licensing-fees
+            - title: "The Marine Licensing (Exempted Activities and Fees) (Amendment) (No. 2) Regulations 2026 (SI 2026/1180)"
+              href: https://www.legislation.gov.uk/uksi/2026/1180/made
+      2027-01-04:
+        value: 0.03
+        metadata:
+          reference:
+            - title: "GOV.UK, marine licensing fees"
+              href: https://www.gov.uk/government/publications/marine-licensing-fees/marine-licensing-fees
+            - title: "The Marine Licensing (Exempted Activities and Fees) (Amendment) (No. 2) Regulations 2026 (SI 2026/1180)"
+              href: https://www.legislation.gov.uk/uksi/2026/1180/made
+    metadata:
+      unit: currency-GBP
+      label: "Marine disposal levy on dredged material rate"
+      reference:
+        - title: "GOV.UK, marine licensing fees"
+          href: https://www.gov.uk/government/publications/marine-licensing-fees/marine-licensing-fees
+        - title: "The Marine Licensing (Exempted Activities and Fees) (Amendment) (No. 2) Regulations 2026 (SI 2026/1180)"
+          href: https://www.legislation.gov.uk/uksi/2026/1180/made

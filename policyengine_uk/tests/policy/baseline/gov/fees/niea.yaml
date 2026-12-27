@@ -1,0 +1,45 @@
+# Worked cases for the Northern Ireland Environment Agency rows of the fee table.
+
+# No 'nothing before' case for rows whose year before in force is earlier than 2015
+# (hazardous_waste_consignment (from 2005-07-16), hazardous_waste_consignment_batteries
+# (from 2005-07-16)): the model backdates parameters only to 2015, so before such a date
+# the amount has no value and the fee table formula, which reads the amount before
+# checking in_force, raises an error.
+
+- name: Case 1, NI hazardous waste consignment fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__niea__hazardous_waste_consignment: [3]
+  output:
+    # 3 x 24 = 72.
+    firm_fee__niea__hazardous_waste_consignment: [72]
+
+- name: Case 2, NI hazardous waste consignment fee, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__niea__hazardous_waste_consignment: [3]
+  output:
+    firm_fee__niea__hazardous_waste_consignment: [0]
+
+- name: Case 3, NI hazardous waste consignment fee, lead acid batteries only, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__niea__hazardous_waste_consignment_batteries: [3]
+  output:
+    # 3 x 10 = 30.
+    firm_fee__niea__hazardous_waste_consignment_batteries: [30]
+
+- name: Case 4, NI hazardous waste consignment fee, lead acid batteries only, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__niea__hazardous_waste_consignment_batteries: [3]
+  output:
+    firm_fee__niea__hazardous_waste_consignment_batteries: [0]

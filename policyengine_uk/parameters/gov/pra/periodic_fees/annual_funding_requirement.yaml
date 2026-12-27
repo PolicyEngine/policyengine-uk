@@ -1,0 +1,11 @@
+description: 'PRA annual funding requirement for 2026/27, recovered through periodic fees (memo: read by no rule).'
+values:
+  2026-03-01: 329_200_000
+metadata:
+  unit: currency-GBP
+  period: year
+  label: 'PRA annual funding requirement'
+  reference:
+    - title: 'PRA PS17/26, Regulated fees and levies: rates for 2026/27, Table 1.A'
+      href: https://www.bankofengland.co.uk/prudential-regulation/publication/2026/july/regulated-fees-and-levies-rates-proposals-2026-27-policy-statement
+  economy: false

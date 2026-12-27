@@ -1,0 +1,540 @@
+description: "Charges highway authorities make on firms for street works, skips, scaffolding and highway works agreements."
+metadata:
+  label: "Highway authorities"
+# Overrun charges: SI 2009/303 reg 9 from 1 October 2012, carried forward, not a forecast.
+# Skip, scaffolding and section 278 amounts are set locally, so the firm supplies them.
+overrun_traffic_sensitive_first_3_days:
+  description: "Street works overrun charge, carriageway of a traffic-sensitive or protected street not in category 2 to 4, first 3 days: up to £5,000. SI 2009/303 reg 9 as substituted from 1 October 2012 (SI 2012/2272) and amended by SI 2025/1074, which charges each calendar day from 5 January 2026. The amounts are maxima: the authority may reduce or waive the charge (reg 9(10)). No change since, so carried forward, not a forecast."
+  metadata:
+    label: "Street works overrun charge, carriageway of a traffic-sensitive or protected street not in category 2 to 4, first 3 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Highway authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Days of overrun in the first 3 days, carriageway of a traffic-sensitive or protected street not in category 2, 3 or 4"
+          unit: day
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2012-10-01: true
+    metadata:
+      unit: bool
+      label: "Street works overrun charge, carriageway of a traffic-sensitive or protected street not in category 2 to 4, first 3 days in force"
+      reference:
+        - title: "SI 2009/303, regulation 9"
+          href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+  amount:
+    description: "Street works overrun charge, carriageway of a traffic-sensitive or protected street not in category 2 to 4, first 3 days."
+    values:
+      2012-10-01:
+        value: 5000
+        metadata:
+          reference:
+            - title: "SI 2009/303, regulation 9"
+              href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+    metadata:
+      unit: currency-GBP
+      label: "Street works overrun charge, carriageway of a traffic-sensitive or protected street not in category 2 to 4, first 3 days"
+      reference:
+        - title: "SI 2009/303, regulation 9"
+          href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+overrun_traffic_sensitive_after_3_days:
+  description: "Street works overrun charge, carriageway of a traffic-sensitive or protected street not in category 2 to 4, after 3 days: up to £10,000. SI 2009/303 reg 9 as substituted from 1 October 2012 (SI 2012/2272) and amended by SI 2025/1074, which charges each calendar day from 5 January 2026. The amounts are maxima: the authority may reduce or waive the charge (reg 9(10)). No change since, so carried forward, not a forecast."
+  metadata:
+    label: "Street works overrun charge, carriageway of a traffic-sensitive or protected street not in category 2 to 4, after 3 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Highway authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Days of overrun after the third, carriageway of a traffic-sensitive or protected street not in category 2, 3 or 4"
+          unit: day
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2012-10-01: true
+    metadata:
+      unit: bool
+      label: "Street works overrun charge, carriageway of a traffic-sensitive or protected street not in category 2 to 4, after 3 days in force"
+      reference:
+        - title: "SI 2009/303, regulation 9"
+          href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+  amount:
+    description: "Street works overrun charge, carriageway of a traffic-sensitive or protected street not in category 2 to 4, after 3 days."
+    values:
+      2012-10-01:
+        value: 10_000
+        metadata:
+          reference:
+            - title: "SI 2009/303, regulation 9"
+              href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+    metadata:
+      unit: currency-GBP
+      label: "Street works overrun charge, carriageway of a traffic-sensitive or protected street not in category 2 to 4, after 3 days"
+      reference:
+        - title: "SI 2009/303, regulation 9"
+          href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+overrun_other_street:
+  description: "Street works overrun charge, carriageway of another street not in category 2 to 4: up to £2,500. SI 2009/303 reg 9 as substituted from 1 October 2012 (SI 2012/2272) and amended by SI 2025/1074, which charges each calendar day from 5 January 2026. The amounts are maxima: the authority may reduce or waive the charge (reg 9(10)). No change since, so carried forward, not a forecast."
+  metadata:
+    label: "Street works overrun charge, carriageway of another street not in category 2 to 4"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Highway authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Days of overrun, carriageway of another street not in category 2, 3 or 4"
+          unit: day
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2012-10-01: true
+    metadata:
+      unit: bool
+      label: "Street works overrun charge, carriageway of another street not in category 2 to 4 in force"
+      reference:
+        - title: "SI 2009/303, regulation 9"
+          href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+  amount:
+    description: "Street works overrun charge, carriageway of another street not in category 2 to 4."
+    values:
+      2012-10-01:
+        value: 2500
+        metadata:
+          reference:
+            - title: "SI 2009/303, regulation 9"
+              href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+    metadata:
+      unit: currency-GBP
+      label: "Street works overrun charge, carriageway of another street not in category 2 to 4"
+      reference:
+        - title: "SI 2009/303, regulation 9"
+          href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+overrun_traffic_sensitive_category_2_first_3_days:
+  description: "Street works overrun charge, carriageway of a traffic-sensitive or protected category 2 street, first 3 days: up to £3,000. SI 2009/303 reg 9 as substituted from 1 October 2012 (SI 2012/2272) and amended by SI 2025/1074, which charges each calendar day from 5 January 2026. The amounts are maxima: the authority may reduce or waive the charge (reg 9(10)). No change since, so carried forward, not a forecast."
+  metadata:
+    label: "Street works overrun charge, carriageway of a traffic-sensitive or protected category 2 street, first 3 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Highway authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Days of overrun in the first 3 days, carriageway of a traffic-sensitive or protected category 2 street"
+          unit: day
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2012-10-01: true
+    metadata:
+      unit: bool
+      label: "Street works overrun charge, carriageway of a traffic-sensitive or protected category 2 street, first 3 days in force"
+      reference:
+        - title: "SI 2009/303, regulation 9"
+          href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+  amount:
+    description: "Street works overrun charge, carriageway of a traffic-sensitive or protected category 2 street, first 3 days."
+    values:
+      2012-10-01:
+        value: 3000
+        metadata:
+          reference:
+            - title: "SI 2009/303, regulation 9"
+              href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+    metadata:
+      unit: currency-GBP
+      label: "Street works overrun charge, carriageway of a traffic-sensitive or protected category 2 street, first 3 days"
+      reference:
+        - title: "SI 2009/303, regulation 9"
+          href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+overrun_traffic_sensitive_category_2_after_3_days:
+  description: "Street works overrun charge, carriageway of a traffic-sensitive or protected category 2 street, after 3 days: up to £8,000. SI 2009/303 reg 9 as substituted from 1 October 2012 (SI 2012/2272) and amended by SI 2025/1074, which charges each calendar day from 5 January 2026. The amounts are maxima: the authority may reduce or waive the charge (reg 9(10)). No change since, so carried forward, not a forecast."
+  metadata:
+    label: "Street works overrun charge, carriageway of a traffic-sensitive or protected category 2 street, after 3 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Highway authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Days of overrun after the third, carriageway of a traffic-sensitive or protected category 2 street"
+          unit: day
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2012-10-01: true
+    metadata:
+      unit: bool
+      label: "Street works overrun charge, carriageway of a traffic-sensitive or protected category 2 street, after 3 days in force"
+      reference:
+        - title: "SI 2009/303, regulation 9"
+          href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+  amount:
+    description: "Street works overrun charge, carriageway of a traffic-sensitive or protected category 2 street, after 3 days."
+    values:
+      2012-10-01:
+        value: 8000
+        metadata:
+          reference:
+            - title: "SI 2009/303, regulation 9"
+              href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+    metadata:
+      unit: currency-GBP
+      label: "Street works overrun charge, carriageway of a traffic-sensitive or protected category 2 street, after 3 days"
+      reference:
+        - title: "SI 2009/303, regulation 9"
+          href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+overrun_other_category_2:
+  description: "Street works overrun charge, carriageway of another category 2 street: up to £2,000. SI 2009/303 reg 9 as substituted from 1 October 2012 (SI 2012/2272) and amended by SI 2025/1074, which charges each calendar day from 5 January 2026. The amounts are maxima: the authority may reduce or waive the charge (reg 9(10)). No change since, so carried forward, not a forecast."
+  metadata:
+    label: "Street works overrun charge, carriageway of another category 2 street"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Highway authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Days of overrun, carriageway of another category 2 street"
+          unit: day
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2012-10-01: true
+    metadata:
+      unit: bool
+      label: "Street works overrun charge, carriageway of another category 2 street in force"
+      reference:
+        - title: "SI 2009/303, regulation 9"
+          href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+  amount:
+    description: "Street works overrun charge, carriageway of another category 2 street."
+    values:
+      2012-10-01:
+        value: 2000
+        metadata:
+          reference:
+            - title: "SI 2009/303, regulation 9"
+              href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+    metadata:
+      unit: currency-GBP
+      label: "Street works overrun charge, carriageway of another category 2 street"
+      reference:
+        - title: "SI 2009/303, regulation 9"
+          href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+overrun_traffic_sensitive_category_3_4:
+  description: "Street works overrun charge, carriageway of a traffic-sensitive or protected category 3 or 4 street: up to £750. SI 2009/303 reg 9 as substituted from 1 October 2012 (SI 2012/2272) and amended by SI 2025/1074, which charges each calendar day from 5 January 2026. The amounts are maxima: the authority may reduce or waive the charge (reg 9(10)). No change since, so carried forward, not a forecast."
+  metadata:
+    label: "Street works overrun charge, carriageway of a traffic-sensitive or protected category 3 or 4 street"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Highway authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Days of overrun, carriageway of a traffic-sensitive or protected category 3 or 4 street"
+          unit: day
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2012-10-01: true
+    metadata:
+      unit: bool
+      label: "Street works overrun charge, carriageway of a traffic-sensitive or protected category 3 or 4 street in force"
+      reference:
+        - title: "SI 2009/303, regulation 9"
+          href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+  amount:
+    description: "Street works overrun charge, carriageway of a traffic-sensitive or protected category 3 or 4 street."
+    values:
+      2012-10-01:
+        value: 750
+        metadata:
+          reference:
+            - title: "SI 2009/303, regulation 9"
+              href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+    metadata:
+      unit: currency-GBP
+      label: "Street works overrun charge, carriageway of a traffic-sensitive or protected category 3 or 4 street"
+      reference:
+        - title: "SI 2009/303, regulation 9"
+          href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+overrun_other_category_3_4:
+  description: "Street works overrun charge, carriageway of another category 3 or 4 street: up to £250. SI 2009/303 reg 9 as substituted from 1 October 2012 (SI 2012/2272) and amended by SI 2025/1074, which charges each calendar day from 5 January 2026. The amounts are maxima: the authority may reduce or waive the charge (reg 9(10)). No change since, so carried forward, not a forecast."
+  metadata:
+    label: "Street works overrun charge, carriageway of another category 3 or 4 street"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Highway authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Days of overrun, carriageway of another category 3 or 4 street"
+          unit: day
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2012-10-01: true
+    metadata:
+      unit: bool
+      label: "Street works overrun charge, carriageway of another category 3 or 4 street in force"
+      reference:
+        - title: "SI 2009/303, regulation 9"
+          href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+  amount:
+    description: "Street works overrun charge, carriageway of another category 3 or 4 street."
+    values:
+      2012-10-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "SI 2009/303, regulation 9"
+              href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+    metadata:
+      unit: currency-GBP
+      label: "Street works overrun charge, carriageway of another category 3 or 4 street"
+      reference:
+        - title: "SI 2009/303, regulation 9"
+          href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+overrun_off_carriageway:
+  description: "Street works overrun charge, off the carriageway, street not in category 2 to 4: up to £2,500. SI 2009/303 reg 9 as substituted from 1 October 2012 (SI 2012/2272) and amended by SI 2025/1074, which charges each calendar day from 5 January 2026. The amounts are maxima: the authority may reduce or waive the charge (reg 9(10)). No change since, so carried forward, not a forecast."
+  metadata:
+    label: "Street works overrun charge, off the carriageway, street not in category 2 to 4"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Highway authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Days of overrun off the carriageway, street not in category 2, 3 or 4"
+          unit: day
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2012-10-01: true
+    metadata:
+      unit: bool
+      label: "Street works overrun charge, off the carriageway, street not in category 2 to 4 in force"
+      reference:
+        - title: "SI 2009/303, regulation 9"
+          href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+  amount:
+    description: "Street works overrun charge, off the carriageway, street not in category 2 to 4."
+    values:
+      2012-10-01:
+        value: 2500
+        metadata:
+          reference:
+            - title: "SI 2009/303, regulation 9"
+              href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+    metadata:
+      unit: currency-GBP
+      label: "Street works overrun charge, off the carriageway, street not in category 2 to 4"
+      reference:
+        - title: "SI 2009/303, regulation 9"
+          href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+overrun_off_carriageway_category_2:
+  description: "Street works overrun charge, off the carriageway, category 2 street: up to £2,000. SI 2009/303 reg 9 as substituted from 1 October 2012 (SI 2012/2272) and amended by SI 2025/1074, which charges each calendar day from 5 January 2026. The amounts are maxima: the authority may reduce or waive the charge (reg 9(10)). No change since, so carried forward, not a forecast."
+  metadata:
+    label: "Street works overrun charge, off the carriageway, category 2 street"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Highway authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Days of overrun off the carriageway, category 2 street"
+          unit: day
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2012-10-01: true
+    metadata:
+      unit: bool
+      label: "Street works overrun charge, off the carriageway, category 2 street in force"
+      reference:
+        - title: "SI 2009/303, regulation 9"
+          href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+  amount:
+    description: "Street works overrun charge, off the carriageway, category 2 street."
+    values:
+      2012-10-01:
+        value: 2000
+        metadata:
+          reference:
+            - title: "SI 2009/303, regulation 9"
+              href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+    metadata:
+      unit: currency-GBP
+      label: "Street works overrun charge, off the carriageway, category 2 street"
+      reference:
+        - title: "SI 2009/303, regulation 9"
+          href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+overrun_off_carriageway_category_3_4:
+  description: "Street works overrun charge, off the carriageway, category 3 or 4 street: up to £250. SI 2009/303 reg 9 as substituted from 1 October 2012 (SI 2012/2272) and amended by SI 2025/1074, which charges each calendar day from 5 January 2026. The amounts are maxima: the authority may reduce or waive the charge (reg 9(10)). No change since, so carried forward, not a forecast."
+  metadata:
+    label: "Street works overrun charge, off the carriageway, category 3 or 4 street"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Highway authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Days of overrun off the carriageway, category 3 or 4 street"
+          unit: day
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2012-10-01: true
+    metadata:
+      unit: bool
+      label: "Street works overrun charge, off the carriageway, category 3 or 4 street in force"
+      reference:
+        - title: "SI 2009/303, regulation 9"
+          href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+  amount:
+    description: "Street works overrun charge, off the carriageway, category 3 or 4 street."
+    values:
+      2012-10-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "SI 2009/303, regulation 9"
+              href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+    metadata:
+      unit: currency-GBP
+      label: "Street works overrun charge, off the carriageway, category 3 or 4 street"
+      reference:
+        - title: "SI 2009/303, regulation 9"
+          href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+overrun_signing_only:
+  description: "Street works overrun single charge where only up to 5 signing items remain: up to £100. SI 2009/303 reg 9 as substituted from 1 October 2012 (SI 2012/2272) and amended by SI 2025/1074, which charges each calendar day from 5 January 2026. The amounts are maxima: the authority may reduce or waive the charge (reg 9(10)). No change since, so carried forward, not a forecast."
+  metadata:
+    label: "Street works overrun single charge where only up to 5 signing items remain"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Highway authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Overruns where only up to five items of signing remain (reg 9(7) to (9))"
+          unit: overrun
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2012-10-01: true
+    metadata:
+      unit: bool
+      label: "Street works overrun single charge where only up to 5 signing items remain in force"
+      reference:
+        - title: "SI 2009/303, regulation 9"
+          href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+  amount:
+    description: "Street works overrun single charge where only up to 5 signing items remain."
+    values:
+      2012-10-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "SI 2009/303, regulation 9"
+              href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+    metadata:
+      unit: currency-GBP
+      label: "Street works overrun single charge where only up to 5 signing items remain"
+      reference:
+        - title: "SI 2009/303, regulation 9"
+          href: https://www.legislation.gov.uk/uksi/2009/303/regulation/9
+section_278_agreements:
+  description: "Highway works agreement (section 278) payments, supplied by the firm (firm_section_278_highway_works_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Highway works agreement (section 278) payments"
+    fee:
+      shape: variable
+      variable: firm_section_278_highway_works_paid
+      total: firm_statutory_fees
+      payee: "Highway authority"
+      nations: [ENGLAND, WALES]
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Highway works agreement (section 278) payments in force"
+      reference:
+        - title: "Highways Act 1980, section 278"
+          href: https://www.legislation.gov.uk/ukpga/1980/66/section/278
+skip_permissions:
+  description: "Skip permission fees, supplied by the firm (firm_skip_permission_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Skip permission fees"
+    fee:
+      shape: variable
+      variable: firm_skip_permission_fees_paid
+      total: firm_statutory_fees
+      payee: "Highway authority"
+      nations: [ENGLAND, WALES]
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Skip permission fees in force"
+      reference:
+        - title: "GOV.UK, skip operator licence"
+          href: https://www.gov.uk/find-licences/skip-operator-licence
+        - title: "The Local Authorities (Transport Charges) Regulations 1998 (SI 1998/948)"
+          href: https://www.legislation.gov.uk/uksi/1998/948/made
+scaffolding_licences:
+  description: "Scaffolding licence fees, supplied by the firm (firm_scaffolding_licence_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Scaffolding licence fees"
+    fee:
+      shape: variable
+      variable: firm_scaffolding_licence_fees_paid
+      total: firm_statutory_fees
+      payee: "Highway authority"
+      nations: [ENGLAND, WALES]
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Scaffolding licence fees in force"
+      reference:
+        - title: "Highways Act 1980, section 169"
+          href: https://www.legislation.gov.uk/ukpga/1980/66/section/169
+        - title: "The Local Authorities (Transport Charges) Regulations 1998 (SI 1998/948)"
+          href: https://www.legislation.gov.uk/uksi/1998/948/made

@@ -1,0 +1,11 @@
+description: 'Whether the model has verified rates for the Financial Ombudsman Service general levy. False before the first fee year whose rates were read at source, true from then. Later fee years whose rates are not yet published carry the last published rates forward, as the build rules require; they are not a forecast.'
+values:
+  2000-01-01: false
+  2026-04-01: true
+metadata:
+  unit: bool
+  period: year
+  label: 'The Financial Ombudsman Service general levy in force'
+  reference:
+    - title: 'FCA Handbook FEES 5 Annex 1R, Annual general levy payable in relation to the compulsory jurisdiction for 2026/27'
+      href: https://handbook.fca.org.uk/handbook/fees5/fees5s10

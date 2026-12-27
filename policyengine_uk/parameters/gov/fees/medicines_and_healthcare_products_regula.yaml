@@ -1,0 +1,1921 @@
+description: "Medicines and medical device fees the MHRA charges."
+metadata:
+  label: "Medicines and Healthcare products Regulatory Agency"
+# 2025-27 medicines fees and 2025 device fees, carried forward, not a forecast.
+periodic_new_active_substance:
+  description: "MHRA periodic fee, new active substance authorisation: £11,627. Fees for 2025 to 2027 from 1 April 2025. A 4.86% rise from 1 April 2027 is planned (government response, 3 December 2026) but not yet in law, so carried forward, not a forecast."
+  metadata:
+    label: "MHRA periodic fee, new active substance authorisation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Marketing authorisations held for new active substances"
+          unit: authorisation
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "MHRA periodic fee, new active substance authorisation in force"
+      reference:
+        - title: "GOV.UK, current MHRA fees"
+          href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+  amount:
+    description: "MHRA periodic fee, new active substance authorisation."
+    values:
+      2025-04-01:
+        value: 11_627
+        metadata:
+          reference:
+            - title: "GOV.UK, current MHRA fees"
+              href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+    metadata:
+      unit: currency-GBP
+      label: "MHRA periodic fee, new active substance authorisation"
+      reference:
+        - title: "GOV.UK, current MHRA fees"
+          href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+periodic_derivative_complex:
+  description: "MHRA periodic fee, derivative by a different route or complex abridged authorisation: £11,627. Fees for 2025 to 2027 from 1 April 2025. A 4.86% rise from 1 April 2027 is planned (government response, 3 December 2026) but not yet in law, so carried forward, not a forecast."
+  metadata:
+    label: "MHRA periodic fee, derivative by a different route or complex abridged authorisation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Derivative (different route) or complex abridged authorisations held"
+          unit: authorisation
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "MHRA periodic fee, derivative by a different route or complex abridged authorisation in force"
+      reference:
+        - title: "GOV.UK, current MHRA fees"
+          href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+  amount:
+    description: "MHRA periodic fee, derivative by a different route or complex abridged authorisation."
+    values:
+      2025-04-01:
+        value: 11_627
+        metadata:
+          reference:
+            - title: "GOV.UK, current MHRA fees"
+              href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+    metadata:
+      unit: currency-GBP
+      label: "MHRA periodic fee, derivative by a different route or complex abridged authorisation"
+      reference:
+        - title: "GOV.UK, current MHRA fees"
+          href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+periodic_other_derivative:
+  description: "MHRA periodic fee, other derivative authorisation: £7,847. Fees for 2025 to 2027 from 1 April 2025. A 4.86% rise from 1 April 2027 is planned (government response, 3 December 2026) but not yet in law, so carried forward, not a forecast."
+  metadata:
+    label: "MHRA periodic fee, other derivative authorisation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Other derivative authorisations held"
+          unit: authorisation
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "MHRA periodic fee, other derivative authorisation in force"
+      reference:
+        - title: "GOV.UK, current MHRA fees"
+          href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+  amount:
+    description: "MHRA periodic fee, other derivative authorisation."
+    values:
+      2025-04-01:
+        value: 7847
+        metadata:
+          reference:
+            - title: "GOV.UK, current MHRA fees"
+              href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+    metadata:
+      unit: currency-GBP
+      label: "MHRA periodic fee, other derivative authorisation"
+      reference:
+        - title: "GOV.UK, current MHRA fees"
+          href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+periodic_pom_standard:
+  description: "MHRA periodic fee, prescription-only medicine, standard: £2,908. Fees for 2025 to 2027 from 1 April 2025. A 4.86% rise from 1 April 2027 is planned (government response, 3 December 2026) but not yet in law, so carried forward, not a forecast."
+  metadata:
+    label: "MHRA periodic fee, prescription-only medicine, standard"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "POM authorisations at the standard periodic fee"
+          unit: authorisation
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "MHRA periodic fee, prescription-only medicine, standard in force"
+      reference:
+        - title: "GOV.UK, current MHRA fees"
+          href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+  amount:
+    description: "MHRA periodic fee, prescription-only medicine, standard."
+    values:
+      2025-04-01:
+        value: 2908
+        metadata:
+          reference:
+            - title: "GOV.UK, current MHRA fees"
+              href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+    metadata:
+      unit: currency-GBP
+      label: "MHRA periodic fee, prescription-only medicine, standard"
+      reference:
+        - title: "GOV.UK, current MHRA fees"
+          href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+periodic_pom_reduced:
+  description: "MHRA periodic fee, prescription-only medicine, reduced: £1,450. Fees for 2025 to 2027 from 1 April 2025. A 4.86% rise from 1 April 2027 is planned (government response, 3 December 2026) but not yet in law, so carried forward, not a forecast."
+  metadata:
+    label: "MHRA periodic fee, prescription-only medicine, reduced"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "POM authorisations at the reduced periodic fee"
+          unit: authorisation
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "MHRA periodic fee, prescription-only medicine, reduced in force"
+      reference:
+        - title: "GOV.UK, current MHRA fees"
+          href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+  amount:
+    description: "MHRA periodic fee, prescription-only medicine, reduced."
+    values:
+      2025-04-01:
+        value: 1450
+        metadata:
+          reference:
+            - title: "GOV.UK, current MHRA fees"
+              href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+    metadata:
+      unit: currency-GBP
+      label: "MHRA periodic fee, prescription-only medicine, reduced"
+      reference:
+        - title: "GOV.UK, current MHRA fees"
+          href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+periodic_pom_maintenance:
+  description: "MHRA periodic fee, prescription-only medicine, maintenance: £368. Fees for 2025 to 2027 from 1 April 2025. A 4.86% rise from 1 April 2027 is planned (government response, 3 December 2026) but not yet in law, so carried forward, not a forecast."
+  metadata:
+    label: "MHRA periodic fee, prescription-only medicine, maintenance"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "POM authorisations at the maintenance periodic fee"
+          unit: authorisation
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "MHRA periodic fee, prescription-only medicine, maintenance in force"
+      reference:
+        - title: "GOV.UK, current MHRA fees"
+          href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+  amount:
+    description: "MHRA periodic fee, prescription-only medicine, maintenance."
+    values:
+      2025-04-01:
+        value: 368
+        metadata:
+          reference:
+            - title: "GOV.UK, current MHRA fees"
+              href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+    metadata:
+      unit: currency-GBP
+      label: "MHRA periodic fee, prescription-only medicine, maintenance"
+      reference:
+        - title: "GOV.UK, current MHRA fees"
+          href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+periodic_p_gsl_plpi_other:
+  description: "MHRA periodic fee, P, GSL, parallel import and other authorisations: £368. Fees for 2025 to 2027 from 1 April 2025. A 4.86% rise from 1 April 2027 is planned (government response, 3 December 2026) but not yet in law, so carried forward, not a forecast."
+  metadata:
+    label: "MHRA periodic fee, P, GSL, parallel import and other authorisations"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "P, GSL, PLPI and other authorisations held"
+          unit: authorisation
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "MHRA periodic fee, P, GSL, parallel import and other authorisations in force"
+      reference:
+        - title: "GOV.UK, current MHRA fees"
+          href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+  amount:
+    description: "MHRA periodic fee, P, GSL, parallel import and other authorisations."
+    values:
+      2025-04-01:
+        value: 368
+        metadata:
+          reference:
+            - title: "GOV.UK, current MHRA fees"
+              href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+    metadata:
+      unit: currency-GBP
+      label: "MHRA periodic fee, P, GSL, parallel import and other authorisations"
+      reference:
+        - title: "GOV.UK, current MHRA fees"
+          href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+periodic_herbal_homeopathic:
+  description: "MHRA periodic fee, herbal, homeopathic and THMPD registrations: £92. Fees for 2025 to 2027 from 1 April 2025. A 4.86% rise from 1 April 2027 is planned (government response, 3 December 2026) but not yet in law, so carried forward, not a forecast."
+  metadata:
+    label: "MHRA periodic fee, herbal, homeopathic and THMPD registrations"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Herbal, homeopathic (PLR or national rules) and THMPD registrations held"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "MHRA periodic fee, herbal, homeopathic and THMPD registrations in force"
+      reference:
+        - title: "GOV.UK, current MHRA fees"
+          href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+  amount:
+    description: "MHRA periodic fee, herbal, homeopathic and THMPD registrations."
+    values:
+      2025-04-01:
+        value: 92
+        metadata:
+          reference:
+            - title: "GOV.UK, current MHRA fees"
+              href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+    metadata:
+      unit: currency-GBP
+      label: "MHRA periodic fee, herbal, homeopathic and THMPD registrations"
+      reference:
+        - title: "GOV.UK, current MHRA fees"
+          href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+periodic_manufacturer_licence:
+  description: "MHRA periodic fee, manufacturer's licence: £561. Fees for 2025 to 2027 from 1 April 2025. A 4.86% rise from 1 April 2027 is planned (government response, 3 December 2026) but not yet in law, so carried forward, not a forecast."
+  metadata:
+    label: "MHRA periodic fee, manufacturer's licence"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Manufacturer's licences held"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "MHRA periodic fee, manufacturer's licence in force"
+      reference:
+        - title: "GOV.UK, current MHRA fees"
+          href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+  amount:
+    description: "MHRA periodic fee, manufacturer's licence."
+    values:
+      2025-04-01:
+        value: 561
+        metadata:
+          reference:
+            - title: "GOV.UK, current MHRA fees"
+              href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+    metadata:
+      unit: currency-GBP
+      label: "MHRA periodic fee, manufacturer's licence"
+      reference:
+        - title: "GOV.UK, current MHRA fees"
+          href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+periodic_wholesale_dealer_licence:
+  description: "MHRA periodic fee, wholesale dealer's licence: £346. Fees for 2025 to 2027 from 1 April 2025. A 4.86% rise from 1 April 2027 is planned (government response, 3 December 2026) but not yet in law, so carried forward, not a forecast."
+  metadata:
+    label: "MHRA periodic fee, wholesale dealer's licence"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Wholesale dealer's licences held at the standard fee"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "MHRA periodic fee, wholesale dealer's licence in force"
+      reference:
+        - title: "GOV.UK, current MHRA fees"
+          href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+  amount:
+    description: "MHRA periodic fee, wholesale dealer's licence."
+    values:
+      2025-04-01:
+        value: 346
+        metadata:
+          reference:
+            - title: "GOV.UK, current MHRA fees"
+              href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+    metadata:
+      unit: currency-GBP
+      label: "MHRA periodic fee, wholesale dealer's licence"
+      reference:
+        - title: "GOV.UK, current MHRA fees"
+          href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+periodic_wholesale_dealer_reduced:
+  description: "MHRA periodic fee, wholesale dealer's licence, reduced or GSL only: £206. Fees for 2025 to 2027 from 1 April 2025. A 4.86% rise from 1 April 2027 is planned (government response, 3 December 2026) but not yet in law, so carried forward, not a forecast."
+  metadata:
+    label: "MHRA periodic fee, wholesale dealer's licence, reduced or GSL only"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Wholesale dealer's licences at the reduced or GSL fee"
+          unit: licence
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "MHRA periodic fee, wholesale dealer's licence, reduced or GSL only in force"
+      reference:
+        - title: "GOV.UK, current MHRA fees"
+          href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+  amount:
+    description: "MHRA periodic fee, wholesale dealer's licence, reduced or GSL only."
+    values:
+      2025-04-01:
+        value: 206
+        metadata:
+          reference:
+            - title: "GOV.UK, current MHRA fees"
+              href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+    metadata:
+      unit: currency-GBP
+      label: "MHRA periodic fee, wholesale dealer's licence, reduced or GSL only"
+      reference:
+        - title: "GOV.UK, current MHRA fees"
+          href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+application_major_national_ma:
+  description: "MHRA major national marketing authorisation application: £124,194. Fees for 2025 to 2027 from 1 April 2025. A 4.86% rise from 1 April 2027 is planned (government response, 3 December 2026) but not yet in law, so carried forward, not a forecast."
+  metadata:
+    label: "MHRA major national marketing authorisation application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Major national marketing authorisation applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "MHRA major national marketing authorisation application in force"
+      reference:
+        - title: "GOV.UK, current MHRA fees"
+          href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+  amount:
+    description: "MHRA major national marketing authorisation application."
+    values:
+      2025-04-01:
+        value: 124_194
+        metadata:
+          reference:
+            - title: "GOV.UK, current MHRA fees"
+              href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+    metadata:
+      unit: currency-GBP
+      label: "MHRA major national marketing authorisation application"
+      reference:
+        - title: "GOV.UK, current MHRA fees"
+          href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+inspection_day:
+  description: "MHRA inspection daily rate: £5,251. Fees for 2025 to 2027 from 1 April 2025. A 4.86% rise from 1 April 2027 is planned (government response, 3 December 2026) but not yet in law, so carried forward, not a forecast."
+  metadata:
+    label: "MHRA inspection daily rate"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Inspector days on the firm's inspections"
+          unit: day
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "MHRA inspection daily rate in force"
+      reference:
+        - title: "GOV.UK, current MHRA fees"
+          href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+  amount:
+    description: "MHRA inspection daily rate."
+    values:
+      2025-04-01:
+        value: 5251
+        metadata:
+          reference:
+            - title: "GOV.UK, current MHRA fees"
+              href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+    metadata:
+      unit: currency-GBP
+      label: "MHRA inspection daily rate"
+      reference:
+        - title: "GOV.UK, current MHRA fees"
+          href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+medicines_fees_other:
+  description: "MHRA medicines fees not computed by a row, supplied by the firm (firm_mhra_medicines_fees_other_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "MHRA medicines fees not computed by a row"
+    fee:
+      shape: variable
+      variable: firm_mhra_medicines_fees_other_paid
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2025-04-01: true
+    metadata:
+      unit: bool
+      label: "MHRA medicines fees not computed by a row in force"
+      reference:
+        - title: "GOV.UK, current MHRA fees"
+          href: https://www.gov.uk/government/publications/mhra-fees/current-mhra-fees
+approved_body_designation:
+  description: "Approved or conformity assessment body designation application: £41,337. Fees from 16 July 2025 (SI 2025/749); the revised regulations are current to 22 December 2026 with no later change, so carried forward, not a forecast. Northern Ireland has the same amounts under SI 2021/905."
+  metadata:
+    label: "Approved or conformity assessment body designation application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Designation applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-07-16: true
+    metadata:
+      unit: bool
+      label: "Approved or conformity assessment body designation application in force"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+  amount:
+    description: "Approved or conformity assessment body designation application."
+    values:
+      2025-07-16:
+        value: 41_337
+        metadata:
+          reference:
+            - title: "SI 2025/749"
+              href: https://www.legislation.gov.uk/uksi/2025/749/made
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+            - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Approved or conformity assessment body designation application"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+approved_body_resubmission:
+  description: "Approved body designation resubmission after rejection: £10,335. Fees from 16 July 2025 (SI 2025/749); the revised regulations are current to 22 December 2026 with no later change, so carried forward, not a forecast. Northern Ireland has the same amounts under SI 2021/905."
+  metadata:
+    label: "Approved body designation resubmission after rejection"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Designation resubmissions after rejection"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-07-16: true
+    metadata:
+      unit: bool
+      label: "Approved body designation resubmission after rejection in force"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+  amount:
+    description: "Approved body designation resubmission after rejection."
+    values:
+      2025-07-16:
+        value: 10_335
+        metadata:
+          reference:
+            - title: "SI 2025/749"
+              href: https://www.legislation.gov.uk/uksi/2025/749/made
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+            - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Approved body designation resubmission after rejection"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+approved_body_scope_existing:
+  description: "Approved body scope variation, existing Part: £14,568. Fees from 16 July 2025 (SI 2025/749); the revised regulations are current to 22 December 2026 with no later change, so carried forward, not a forecast. Northern Ireland has the same amounts under SI 2021/905."
+  metadata:
+    label: "Approved body scope variation, existing Part"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Scope variations within an existing Part"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-07-16: true
+    metadata:
+      unit: bool
+      label: "Approved body scope variation, existing Part in force"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+  amount:
+    description: "Approved body scope variation, existing Part."
+    values:
+      2025-07-16:
+        value: 14_568
+        metadata:
+          reference:
+            - title: "SI 2025/749"
+              href: https://www.legislation.gov.uk/uksi/2025/749/made
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+            - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Approved body scope variation, existing Part"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+approved_body_scope_new:
+  description: "Approved body scope variation, new tasks needing assessment: £21,105. Fees from 16 July 2025 (SI 2025/749); the revised regulations are current to 22 December 2026 with no later change, so carried forward, not a forecast. Northern Ireland has the same amounts under SI 2021/905."
+  metadata:
+    label: "Approved body scope variation, new tasks needing assessment"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Scope variations for new tasks needing assessment"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-07-16: true
+    metadata:
+      unit: bool
+      label: "Approved body scope variation, new tasks needing assessment in force"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+  amount:
+    description: "Approved body scope variation, new tasks needing assessment."
+    values:
+      2025-07-16:
+        value: 21_105
+        metadata:
+          reference:
+            - title: "SI 2025/749"
+              href: https://www.legislation.gov.uk/uksi/2025/749/made
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+            - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Approved body scope variation, new tasks needing assessment"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+approved_body_initial_inspection:
+  description: "Approved body initial inspection: £67,606. Fees from 16 July 2025 (SI 2025/749); the revised regulations are current to 22 December 2026 with no later change, so carried forward, not a forecast. Northern Ireland has the same amounts under SI 2021/905."
+  metadata:
+    label: "Approved body initial inspection"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Initial inspections"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-07-16: true
+    metadata:
+      unit: bool
+      label: "Approved body initial inspection in force"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+  amount:
+    description: "Approved body initial inspection."
+    values:
+      2025-07-16:
+        value: 67_606
+        metadata:
+          reference:
+            - title: "SI 2025/749"
+              href: https://www.legislation.gov.uk/uksi/2025/749/made
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+            - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Approved body initial inspection"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+approved_body_other_inspection:
+  description: "Approved body other inspection: £52,929. Fees from 16 July 2025 (SI 2025/749); the revised regulations are current to 22 December 2026 with no later change, so carried forward, not a forecast. Northern Ireland has the same amounts under SI 2021/905."
+  metadata:
+    label: "Approved body other inspection"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Other inspections"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-07-16: true
+    metadata:
+      unit: bool
+      label: "Approved body other inspection in force"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+  amount:
+    description: "Approved body other inspection."
+    values:
+      2025-07-16:
+        value: 52_929
+        metadata:
+          reference:
+            - title: "SI 2025/749"
+              href: https://www.legislation.gov.uk/uksi/2025/749/made
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+            - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Approved body other inspection"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+approved_body_surveillance_inspection:
+  description: "Approved body surveillance inspection (reg 45(7)(b)): £11,672. Fees from 16 July 2025 (SI 2025/749); the revised regulations are current to 22 December 2026 with no later change, so carried forward, not a forecast. Northern Ireland has the same amounts under SI 2021/905."
+  metadata:
+    label: "Approved body surveillance inspection (reg 45(7)(b))"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Surveillance inspections"
+          unit: inspection
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-07-16: true
+    metadata:
+      unit: bool
+      label: "Approved body surveillance inspection (reg 45(7)(b)) in force"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+  amount:
+    description: "Approved body surveillance inspection (reg 45(7)(b))."
+    values:
+      2025-07-16:
+        value: 11_672
+        metadata:
+          reference:
+            - title: "SI 2025/749"
+              href: https://www.legislation.gov.uk/uksi/2025/749/made
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+            - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Approved body surveillance inspection (reg 45(7)(b))"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+approved_body_site_half_day:
+  description: "Approved body inspection site time, per half day: £732. Fees from 16 July 2025 (SI 2025/749); the revised regulations are current to 22 December 2026 with no later change, so carried forward, not a forecast. Northern Ireland has the same amounts under SI 2021/905."
+  metadata:
+    label: "Approved body inspection site time, per half day"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Half days of inspection site time"
+          unit: half day
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-07-16: true
+    metadata:
+      unit: bool
+      label: "Approved body inspection site time, per half day in force"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+  amount:
+    description: "Approved body inspection site time, per half day."
+    values:
+      2025-07-16:
+        value: 732
+        metadata:
+          reference:
+            - title: "SI 2025/749"
+              href: https://www.legislation.gov.uk/uksi/2025/749/made
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+            - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Approved body inspection site time, per half day"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+approved_body_travel_hour:
+  description: "Approved body inspection travel time, per hour: £198. Fees from 16 July 2025 (SI 2025/749); the revised regulations are current to 22 December 2026 with no later change, so carried forward, not a forecast. Northern Ireland has the same amounts under SI 2021/905."
+  metadata:
+    label: "Approved body inspection travel time, per hour"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Hours of inspection travel time"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-07-16: true
+    metadata:
+      unit: bool
+      label: "Approved body inspection travel time, per hour in force"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+  amount:
+    description: "Approved body inspection travel time, per hour."
+    values:
+      2025-07-16:
+        value: 198
+        metadata:
+          reference:
+            - title: "SI 2025/749"
+              href: https://www.legislation.gov.uk/uksi/2025/749/made
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+            - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Approved body inspection travel time, per hour"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+approved_body_renewal:
+  description: "Approved body renewal application: £41,337. Fees from 16 July 2025 (SI 2025/749); the revised regulations are current to 22 December 2026 with no later change, so carried forward, not a forecast. Northern Ireland has the same amounts under SI 2021/905."
+  metadata:
+    label: "Approved body renewal application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Renewal applications"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-07-16: true
+    metadata:
+      unit: bool
+      label: "Approved body renewal application in force"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+  amount:
+    description: "Approved body renewal application."
+    values:
+      2025-07-16:
+        value: 41_337
+        metadata:
+          reference:
+            - title: "SI 2025/749"
+              href: https://www.legislation.gov.uk/uksi/2025/749/made
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+            - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Approved body renewal application"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+approved_body_renewal_audit:
+  description: "Approved body renewal audit: £67,606. Fees from 16 July 2025 (SI 2025/749); the revised regulations are current to 22 December 2026 with no later change, so carried forward, not a forecast. Northern Ireland has the same amounts under SI 2021/905."
+  metadata:
+    label: "Approved body renewal audit"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Renewal audits"
+          unit: audit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-07-16: true
+    metadata:
+      unit: bool
+      label: "Approved body renewal audit in force"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+  amount:
+    description: "Approved body renewal audit."
+    values:
+      2025-07-16:
+        value: 67_606
+        metadata:
+          reference:
+            - title: "SI 2025/749"
+              href: https://www.legislation.gov.uk/uksi/2025/749/made
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+            - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Approved body renewal audit"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+approved_body_art5_clinical_data:
+  description: "Approved body Art 5 assessment, clinical data only: £21,535. Fees from 16 July 2025 (SI 2025/749); the revised regulations are current to 22 December 2026 with no later change, so carried forward, not a forecast. Northern Ireland has the same amounts under SI 2021/905."
+  metadata:
+    label: "Approved body Art 5 assessment, clinical data only"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Art 5 assessments of clinical data only"
+          unit: assessment
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-07-16: true
+    metadata:
+      unit: bool
+      label: "Approved body Art 5 assessment, clinical data only in force"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+  amount:
+    description: "Approved body Art 5 assessment, clinical data only."
+    values:
+      2025-07-16:
+        value: 21_535
+        metadata:
+          reference:
+            - title: "SI 2025/749"
+              href: https://www.legislation.gov.uk/uksi/2025/749/made
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+            - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Approved body Art 5 assessment, clinical data only"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+approved_body_art5_other:
+  description: "Approved body Art 5 assessment, other: £26,408. Fees from 16 July 2025 (SI 2025/749); the revised regulations are current to 22 December 2026 with no later change, so carried forward, not a forecast. Northern Ireland has the same amounts under SI 2021/905."
+  metadata:
+    label: "Approved body Art 5 assessment, other"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Other Art 5 assessments"
+          unit: assessment
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-07-16: true
+    metadata:
+      unit: bool
+      label: "Approved body Art 5 assessment, other in force"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+  amount:
+    description: "Approved body Art 5 assessment, other."
+    values:
+      2025-07-16:
+        value: 26_408
+        metadata:
+          reference:
+            - title: "SI 2025/749"
+              href: https://www.legislation.gov.uk/uksi/2025/749/made
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+            - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Approved body Art 5 assessment, other"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+approved_body_summary_report:
+  description: "Approved body summary evaluation report: £1,503. Fees from 16 July 2025 (SI 2025/749); the revised regulations are current to 22 December 2026 with no later change, so carried forward, not a forecast. Northern Ireland has the same amounts under SI 2021/905."
+  metadata:
+    label: "Approved body summary evaluation report"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Summary evaluation reports"
+          unit: report
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-07-16: true
+    metadata:
+      unit: bool
+      label: "Approved body summary evaluation report in force"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+  amount:
+    description: "Approved body summary evaluation report."
+    values:
+      2025-07-16:
+        value: 1503
+        metadata:
+          reference:
+            - title: "SI 2025/749"
+              href: https://www.legislation.gov.uk/uksi/2025/749/made
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+            - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Approved body summary evaluation report"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+approved_body_subsidiary_assessment:
+  description: "Approved body subsidiary on-site assessment: £26,408. Fees from 16 July 2025 (SI 2025/749); the revised regulations are current to 22 December 2026 with no later change, so carried forward, not a forecast. Northern Ireland has the same amounts under SI 2021/905."
+  metadata:
+    label: "Approved body subsidiary on-site assessment"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Subsidiary on-site assessments"
+          unit: assessment
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-07-16: true
+    metadata:
+      unit: bool
+      label: "Approved body subsidiary on-site assessment in force"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+  amount:
+    description: "Approved body subsidiary on-site assessment."
+    values:
+      2025-07-16:
+        value: 26_408
+        metadata:
+          reference:
+            - title: "SI 2025/749"
+              href: https://www.legislation.gov.uk/uksi/2025/749/made
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+            - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Approved body subsidiary on-site assessment"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+clinical_investigation_group_a:
+  description: "Clinical investigation notice, Group A device: £15,309. Fees from 16 July 2025 (SI 2025/749); the revised regulations are current to 22 December 2026 with no later change, so carried forward, not a forecast. Northern Ireland has the same amounts under SI 2021/905."
+  metadata:
+    label: "Clinical investigation notice, Group A device"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Clinical investigation notices for Group A devices"
+          unit: notice
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-07-16: true
+    metadata:
+      unit: bool
+      label: "Clinical investigation notice, Group A device in force"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+  amount:
+    description: "Clinical investigation notice, Group A device."
+    values:
+      2025-07-16:
+        value: 15_309
+        metadata:
+          reference:
+            - title: "SI 2025/749"
+              href: https://www.legislation.gov.uk/uksi/2025/749/made
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+            - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Clinical investigation notice, Group A device"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+clinical_investigation_group_b:
+  description: "Clinical investigation notice, Group B device: £32,016. Fees from 16 July 2025 (SI 2025/749); the revised regulations are current to 22 December 2026 with no later change, so carried forward, not a forecast. Northern Ireland has the same amounts under SI 2021/905."
+  metadata:
+    label: "Clinical investigation notice, Group B device"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Clinical investigation notices for Group B devices"
+          unit: notice
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-07-16: true
+    metadata:
+      unit: bool
+      label: "Clinical investigation notice, Group B device in force"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+  amount:
+    description: "Clinical investigation notice, Group B device."
+    values:
+      2025-07-16:
+        value: 32_016
+        metadata:
+          reference:
+            - title: "SI 2025/749"
+              href: https://www.legislation.gov.uk/uksi/2025/749/made
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+            - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Clinical investigation notice, Group B device"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+clinical_investigation_resubmission_a:
+  description: "Clinical investigation resubmission after refusal, Group A: £11,701. Fees from 16 July 2025 (SI 2025/749); the revised regulations are current to 22 December 2026 with no later change, so carried forward, not a forecast. Northern Ireland has the same amounts under SI 2021/905."
+  metadata:
+    label: "Clinical investigation resubmission after refusal, Group A"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Group A resubmissions after refusal"
+          unit: notice
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-07-16: true
+    metadata:
+      unit: bool
+      label: "Clinical investigation resubmission after refusal, Group A in force"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+  amount:
+    description: "Clinical investigation resubmission after refusal, Group A."
+    values:
+      2025-07-16:
+        value: 11_701
+        metadata:
+          reference:
+            - title: "SI 2025/749"
+              href: https://www.legislation.gov.uk/uksi/2025/749/made
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+            - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Clinical investigation resubmission after refusal, Group A"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+clinical_investigation_resubmission_b:
+  description: "Clinical investigation resubmission after refusal, Group B: £22,678. Fees from 16 July 2025 (SI 2025/749); the revised regulations are current to 22 December 2026 with no later change, so carried forward, not a forecast. Northern Ireland has the same amounts under SI 2021/905."
+  metadata:
+    label: "Clinical investigation resubmission after refusal, Group B"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Group B resubmissions after refusal"
+          unit: notice
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-07-16: true
+    metadata:
+      unit: bool
+      label: "Clinical investigation resubmission after refusal, Group B in force"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+  amount:
+    description: "Clinical investigation resubmission after refusal, Group B."
+    values:
+      2025-07-16:
+        value: 22_678
+        metadata:
+          reference:
+            - title: "SI 2025/749"
+              href: https://www.legislation.gov.uk/uksi/2025/749/made
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+            - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Clinical investigation resubmission after refusal, Group B"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+clinical_investigation_amendment_a:
+  description: "Clinical investigation amendment, Group A: £226. Fees from 16 July 2025 (SI 2025/749); the revised regulations are current to 22 December 2026 with no later change, so carried forward, not a forecast. Northern Ireland has the same amounts under SI 2021/905."
+  metadata:
+    label: "Clinical investigation amendment, Group A"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Group A amendments"
+          unit: amendment
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-07-16: true
+    metadata:
+      unit: bool
+      label: "Clinical investigation amendment, Group A in force"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+  amount:
+    description: "Clinical investigation amendment, Group A."
+    values:
+      2025-07-16:
+        value: 226
+        metadata:
+          reference:
+            - title: "SI 2025/749"
+              href: https://www.legislation.gov.uk/uksi/2025/749/made
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+            - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Clinical investigation amendment, Group A"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+clinical_investigation_amendment_b:
+  description: "Clinical investigation amendment, Group B: £361. Fees from 16 July 2025 (SI 2025/749); the revised regulations are current to 22 December 2026 with no later change, so carried forward, not a forecast. Northern Ireland has the same amounts under SI 2021/905."
+  metadata:
+    label: "Clinical investigation amendment, Group B"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Group B amendments"
+          unit: amendment
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-07-16: true
+    metadata:
+      unit: bool
+      label: "Clinical investigation amendment, Group B in force"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+  amount:
+    description: "Clinical investigation amendment, Group B."
+    values:
+      2025-07-16:
+        value: 361
+        metadata:
+          reference:
+            - title: "SI 2025/749"
+              href: https://www.legislation.gov.uk/uksi/2025/749/made
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+            - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Clinical investigation amendment, Group B"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+clinical_investigation_advice_meeting:
+  description: "Pre-investigation regulatory advice meeting: £987. Fees from 16 July 2025 (SI 2025/749); the revised regulations are current to 22 December 2026 with no later change, so carried forward, not a forecast. Northern Ireland has the same amounts under SI 2021/905."
+  metadata:
+    label: "Pre-investigation regulatory advice meeting"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Pre-investigation regulatory advice meetings"
+          unit: meeting
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-07-16: true
+    metadata:
+      unit: bool
+      label: "Pre-investigation regulatory advice meeting in force"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+  amount:
+    description: "Pre-investigation regulatory advice meeting."
+    values:
+      2025-07-16:
+        value: 987
+        metadata:
+          reference:
+            - title: "SI 2025/749"
+              href: https://www.legislation.gov.uk/uksi/2025/749/made
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+            - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Pre-investigation regulatory advice meeting"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+clinical_investigation_statistical_meeting:
+  description: "Clinical investigation statistical review meeting: £852. Fees from 16 July 2025 (SI 2025/749); the revised regulations are current to 22 December 2026 with no later change, so carried forward, not a forecast. Northern Ireland has the same amounts under SI 2021/905."
+  metadata:
+    label: "Clinical investigation statistical review meeting"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Statistical review meetings"
+          unit: meeting
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-07-16: true
+    metadata:
+      unit: bool
+      label: "Clinical investigation statistical review meeting in force"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+  amount:
+    description: "Clinical investigation statistical review meeting."
+    values:
+      2025-07-16:
+        value: 852
+        metadata:
+          reference:
+            - title: "SI 2025/749"
+              href: https://www.legislation.gov.uk/uksi/2025/749/made
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+            - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Clinical investigation statistical review meeting"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+regulatory_advice_meeting_hour:
+  description: "Regulatory advice meeting (reg 56E), per hour: £987. Fees from 16 July 2025 (SI 2025/749); the revised regulations are current to 22 December 2026 with no later change, so carried forward, not a forecast. Northern Ireland has the same amounts under SI 2021/905."
+  metadata:
+    label: "Regulatory advice meeting (reg 56E), per hour"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+      units:
+        input:
+          label: "Hours of regulatory advice meetings under reg 56E"
+          unit: hour
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-07-16: true
+    metadata:
+      unit: bool
+      label: "Regulatory advice meeting (reg 56E), per hour in force"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+  amount:
+    description: "Regulatory advice meeting (reg 56E), per hour."
+    values:
+      2025-07-16:
+        value: 987
+        metadata:
+          reference:
+            - title: "SI 2025/749"
+              href: https://www.legislation.gov.uk/uksi/2025/749/made
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+            - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+              href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+            - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+              href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Regulatory advice meeting (reg 56E), per hour"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 54"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/54
+        - title: "The Medical Devices Regulations 2002 (SI 2002/618), regulation 56"
+          href: https://www.legislation.gov.uk/uksi/2002/618/regulation/56
+        - title: "The Medical Devices (Northern Ireland Protocol) Regulations 2021 (SI 2021/905), Schedule 1"
+          href: https://www.legislation.gov.uk/uksi/2021/905/schedule/1
+device_fees_other:
+  description: "MHRA medical device fees not computed by a row, supplied by the firm (firm_mhra_device_fees_other_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "MHRA medical device fees not computed by a row"
+    fee:
+      shape: variable
+      variable: firm_mhra_device_fees_other_paid
+      total: firm_statutory_fees
+      payee: "Medicines and Healthcare products Regulatory Agency"
+      nations: UK
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2025-07-16: true
+    metadata:
+      unit: bool
+      label: "MHRA medical device fees not computed by a row in force"
+      reference:
+        - title: "SI 2025/749"
+          href: https://www.legislation.gov.uk/uksi/2025/749/made

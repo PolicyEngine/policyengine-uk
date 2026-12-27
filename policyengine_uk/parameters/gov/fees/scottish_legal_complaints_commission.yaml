@@ -1,0 +1,433 @@
+description: "The general and complaints levies of the Scottish Legal Complaints Commission."
+metadata:
+  label: "Scottish Legal Complaints Commission"
+# SLCC year 2026-27 (from 1 July 2026), carried forward, not a forecast.
+general_levy_principal:
+  description: "SLCC general levy, private practice solicitor (3+ years PQE), principal or manager: £644. Collected through the Law Society of Scotland or the Faculty of Advocates and often paid by the firm. SLCC year 1 July 2026 to 30 June 2027; the 2027-28 levy is not published, so carried forward, not a forecast."
+  metadata:
+    label: "SLCC general levy, private practice solicitor (3+ years PQE), principal or manager"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "Scottish Legal Complaints Commission"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Private practice solicitors with 3 or more years' PQE who are principals or managers"
+          unit: practitioner
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-01: true
+    metadata:
+      unit: bool
+      label: "SLCC general levy, private practice solicitor (3+ years PQE), principal or manager in force"
+      reference:
+        - title: "SLCC, the SLCC levy"
+          href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+  amount:
+    description: "SLCC general levy, private practice solicitor (3+ years PQE), principal or manager."
+    values:
+      2026-07-01:
+        value: 644
+        metadata:
+          reference:
+            - title: "SLCC, the SLCC levy"
+              href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+    metadata:
+      unit: currency-GBP
+      label: "SLCC general levy, private practice solicitor (3+ years PQE), principal or manager"
+      reference:
+        - title: "SLCC, the SLCC levy"
+          href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+general_levy_employed:
+  description: "SLCC general levy, employed solicitor (3+ years PQE): £522. Collected through the Law Society of Scotland or the Faculty of Advocates and often paid by the firm. SLCC year 1 July 2026 to 30 June 2027; the 2027-28 levy is not published, so carried forward, not a forecast."
+  metadata:
+    label: "SLCC general levy, employed solicitor (3+ years PQE)"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "Scottish Legal Complaints Commission"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Employed solicitors with 3 or more years' PQE"
+          unit: practitioner
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-01: true
+    metadata:
+      unit: bool
+      label: "SLCC general levy, employed solicitor (3+ years PQE) in force"
+      reference:
+        - title: "SLCC, the SLCC levy"
+          href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+  amount:
+    description: "SLCC general levy, employed solicitor (3+ years PQE)."
+    values:
+      2026-07-01:
+        value: 522
+        metadata:
+          reference:
+            - title: "SLCC, the SLCC levy"
+              href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+    metadata:
+      unit: currency-GBP
+      label: "SLCC general levy, employed solicitor (3+ years PQE)"
+      reference:
+        - title: "SLCC, the SLCC levy"
+          href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+general_levy_conveyancing_executry:
+  description: "SLCC general levy, conveyancing or executry practitioner (3+ years): £522. Collected through the Law Society of Scotland or the Faculty of Advocates and often paid by the firm. SLCC year 1 July 2026 to 30 June 2027; the 2027-28 levy is not published, so carried forward, not a forecast."
+  metadata:
+    label: "SLCC general levy, conveyancing or executry practitioner (3+ years)"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "Scottish Legal Complaints Commission"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Conveyancing or executry practitioners with 3 or more years"
+          unit: practitioner
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-01: true
+    metadata:
+      unit: bool
+      label: "SLCC general levy, conveyancing or executry practitioner (3+ years) in force"
+      reference:
+        - title: "SLCC, the SLCC levy"
+          href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+  amount:
+    description: "SLCC general levy, conveyancing or executry practitioner (3+ years)."
+    values:
+      2026-07-01:
+        value: 522
+        metadata:
+          reference:
+            - title: "SLCC, the SLCC levy"
+              href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+    metadata:
+      unit: currency-GBP
+      label: "SLCC general levy, conveyancing or executry practitioner (3+ years)"
+      reference:
+        - title: "SLCC, the SLCC levy"
+          href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+general_levy_first_3_years:
+  description: "SLCC general levy, solicitor in first 3 years: £221. Collected through the Law Society of Scotland or the Faculty of Advocates and often paid by the firm. SLCC year 1 July 2026 to 30 June 2027; the 2027-28 levy is not published, so carried forward, not a forecast."
+  metadata:
+    label: "SLCC general levy, solicitor in first 3 years"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "Scottish Legal Complaints Commission"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Solicitors in their first 3 years"
+          unit: practitioner
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-01: true
+    metadata:
+      unit: bool
+      label: "SLCC general levy, solicitor in first 3 years in force"
+      reference:
+        - title: "SLCC, the SLCC levy"
+          href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+  amount:
+    description: "SLCC general levy, solicitor in first 3 years."
+    values:
+      2026-07-01:
+        value: 221
+        metadata:
+          reference:
+            - title: "SLCC, the SLCC levy"
+              href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+    metadata:
+      unit: currency-GBP
+      label: "SLCC general levy, solicitor in first 3 years"
+      reference:
+        - title: "SLCC, the SLCC levy"
+          href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+general_levy_outwith_scotland:
+  description: "SLCC general levy, solicitor practising outwith Scotland: £156. Collected through the Law Society of Scotland or the Faculty of Advocates and often paid by the firm. SLCC year 1 July 2026 to 30 June 2027; the 2027-28 levy is not published, so carried forward, not a forecast."
+  metadata:
+    label: "SLCC general levy, solicitor practising outwith Scotland"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "Scottish Legal Complaints Commission"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Solicitors practising outwith Scotland"
+          unit: practitioner
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-01: true
+    metadata:
+      unit: bool
+      label: "SLCC general levy, solicitor practising outwith Scotland in force"
+      reference:
+        - title: "SLCC, the SLCC levy"
+          href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+  amount:
+    description: "SLCC general levy, solicitor practising outwith Scotland."
+    values:
+      2026-07-01:
+        value: 156
+        metadata:
+          reference:
+            - title: "SLCC, the SLCC levy"
+              href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+    metadata:
+      unit: currency-GBP
+      label: "SLCC general levy, solicitor practising outwith Scotland"
+      reference:
+        - title: "SLCC, the SLCC levy"
+          href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+general_levy_in_house_conveyancing:
+  description: "SLCC general levy, in-house conveyancing or executry practitioner: £156. Collected through the Law Society of Scotland or the Faculty of Advocates and often paid by the firm. SLCC year 1 July 2026 to 30 June 2027; the 2027-28 levy is not published, so carried forward, not a forecast."
+  metadata:
+    label: "SLCC general levy, in-house conveyancing or executry practitioner"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "Scottish Legal Complaints Commission"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "In-house conveyancing or executry practitioners"
+          unit: practitioner
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-01: true
+    metadata:
+      unit: bool
+      label: "SLCC general levy, in-house conveyancing or executry practitioner in force"
+      reference:
+        - title: "SLCC, the SLCC levy"
+          href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+  amount:
+    description: "SLCC general levy, in-house conveyancing or executry practitioner."
+    values:
+      2026-07-01:
+        value: 156
+        metadata:
+          reference:
+            - title: "SLCC, the SLCC levy"
+              href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+    metadata:
+      unit: currency-GBP
+      label: "SLCC general levy, in-house conveyancing or executry practitioner"
+      reference:
+        - title: "SLCC, the SLCC levy"
+          href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+general_levy_in_house:
+  description: "SLCC general levy, in-house lawyer: £156. Collected through the Law Society of Scotland or the Faculty of Advocates and often paid by the firm. SLCC year 1 July 2026 to 30 June 2027; the 2027-28 levy is not published, so carried forward, not a forecast."
+  metadata:
+    label: "SLCC general levy, in-house lawyer"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "Scottish Legal Complaints Commission"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "In-house lawyers"
+          unit: practitioner
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-01: true
+    metadata:
+      unit: bool
+      label: "SLCC general levy, in-house lawyer in force"
+      reference:
+        - title: "SLCC, the SLCC levy"
+          href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+  amount:
+    description: "SLCC general levy, in-house lawyer."
+    values:
+      2026-07-01:
+        value: 156
+        metadata:
+          reference:
+            - title: "SLCC, the SLCC levy"
+              href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+    metadata:
+      unit: currency-GBP
+      label: "SLCC general levy, in-house lawyer"
+      reference:
+        - title: "SLCC, the SLCC levy"
+          href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+general_levy_advocate:
+  description: "SLCC general levy, advocate (3+ years): £246. Collected through the Law Society of Scotland or the Faculty of Advocates and often paid by the firm. SLCC year 1 July 2026 to 30 June 2027; the 2027-28 levy is not published, so carried forward, not a forecast."
+  metadata:
+    label: "SLCC general levy, advocate (3+ years)"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "Scottish Legal Complaints Commission"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Advocates with 3 or more years"
+          unit: practitioner
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-01: true
+    metadata:
+      unit: bool
+      label: "SLCC general levy, advocate (3+ years) in force"
+      reference:
+        - title: "SLCC, the SLCC levy"
+          href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+  amount:
+    description: "SLCC general levy, advocate (3+ years)."
+    values:
+      2026-07-01:
+        value: 246
+        metadata:
+          reference:
+            - title: "SLCC, the SLCC levy"
+              href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+    metadata:
+      unit: currency-GBP
+      label: "SLCC general levy, advocate (3+ years)"
+      reference:
+        - title: "SLCC, the SLCC levy"
+          href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+general_levy_advocate_first_3_years:
+  description: "SLCC general levy, advocate in first 3 years: £207. Collected through the Law Society of Scotland or the Faculty of Advocates and often paid by the firm. SLCC year 1 July 2026 to 30 June 2027; the 2027-28 levy is not published, so carried forward, not a forecast."
+  metadata:
+    label: "SLCC general levy, advocate in first 3 years"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "Scottish Legal Complaints Commission"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Advocates in their first 3 years"
+          unit: practitioner
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-01: true
+    metadata:
+      unit: bool
+      label: "SLCC general levy, advocate in first 3 years in force"
+      reference:
+        - title: "SLCC, the SLCC levy"
+          href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+  amount:
+    description: "SLCC general levy, advocate in first 3 years."
+    values:
+      2026-07-01:
+        value: 207
+        metadata:
+          reference:
+            - title: "SLCC, the SLCC levy"
+              href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+    metadata:
+      unit: currency-GBP
+      label: "SLCC general levy, advocate in first 3 years"
+      reference:
+        - title: "SLCC, the SLCC levy"
+          href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+general_levy_commercial_attorney:
+  description: "SLCC general levy, Association of Commercial Attorneys member: £165. Collected through the Law Society of Scotland or the Faculty of Advocates and often paid by the firm. SLCC year 1 July 2026 to 30 June 2027; the 2027-28 levy is not published, so carried forward, not a forecast."
+  metadata:
+    label: "SLCC general levy, Association of Commercial Attorneys member"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "Scottish Legal Complaints Commission"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Members of the Association of Commercial Attorneys"
+          unit: practitioner
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-01: true
+    metadata:
+      unit: bool
+      label: "SLCC general levy, Association of Commercial Attorneys member in force"
+      reference:
+        - title: "SLCC, the SLCC levy"
+          href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+  amount:
+    description: "SLCC general levy, Association of Commercial Attorneys member."
+    values:
+      2026-07-01:
+        value: 165
+        metadata:
+          reference:
+            - title: "SLCC, the SLCC levy"
+              href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+    metadata:
+      unit: currency-GBP
+      label: "SLCC general levy, Association of Commercial Attorneys member"
+      reference:
+        - title: "SLCC, the SLCC levy"
+          href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+complaints_levy:
+  description: "The £7,000 complaints levy for an upheld complaint in 2026-27. The SLCC may take the practitioner's handling and settlement offers into account when setting the amount, so £7,000 is the standard amount and may be reduced (policy not read). SLCC year 1 July 2026 to 30 June 2027; the 2027-28 levy is not published, so carried forward, not a forecast."
+  metadata:
+    label: "SLCC complaints levy"
+    fee:
+      shape: flat
+      total: firm_statutory_levies
+      payee: "Scottish Legal Complaints Commission"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Complaints upheld against the practitioner or firm"
+          unit: complaint
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-07-01: true
+    metadata:
+      unit: bool
+      label: "SLCC complaints levy in force"
+      reference:
+        - title: "SLCC, the SLCC levy"
+          href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+  amount:
+    description: "SLCC complaints levy."
+    values:
+      2026-07-01:
+        value: 7000
+        metadata:
+          reference:
+            - title: "SLCC, the SLCC levy"
+              href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/
+    metadata:
+      unit: currency-GBP
+      label: "SLCC complaints levy"
+      reference:
+        - title: "SLCC, the SLCC levy"
+          href: https://www.scottishlegalcomplaints.org.uk/for-lawyers/the-slcc-levy/

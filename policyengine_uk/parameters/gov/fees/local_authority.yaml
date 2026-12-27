@@ -1,0 +1,81 @@
+description: "Small society lottery registration fees in England and Wales."
+metadata:
+  label: "Local authorities (small society lotteries)"
+small_lottery_registration:
+  description: "Small society lottery registration: £40. SI 2007/2328, from 1 September 2007, unamended."
+  metadata:
+    label: "Small society lottery registration"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Local authority (licensing)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Applications to register a small society lottery"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-09-01: true
+    metadata:
+      unit: bool
+      label: "Small society lottery registration in force"
+      reference:
+        - title: "The Small Society Lotteries (Registration of Non-Commercial Societies) Regulations 2007 (SI 2007/2328)"
+          href: https://www.legislation.gov.uk/uksi/2007/2328
+  amount:
+    description: "Small society lottery registration."
+    values:
+      2007-09-01:
+        value: 40
+        metadata:
+          reference:
+            - title: "The Small Society Lotteries (Registration of Non-Commercial Societies) Regulations 2007 (SI 2007/2328)"
+              href: https://www.legislation.gov.uk/uksi/2007/2328
+    metadata:
+      unit: currency-GBP
+      label: "Small society lottery registration"
+      reference:
+        - title: "The Small Society Lotteries (Registration of Non-Commercial Societies) Regulations 2007 (SI 2007/2328)"
+          href: https://www.legislation.gov.uk/uksi/2007/2328
+small_lottery_annual_fee:
+  description: "Small society lottery annual fee: £20. SI 2007/2328, from 1 September 2007, unamended."
+  metadata:
+    label: "Small society lottery annual fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Local authority (licensing)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Registered small society lotteries"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2007-09-01: true
+    metadata:
+      unit: bool
+      label: "Small society lottery annual fee in force"
+      reference:
+        - title: "The Small Society Lotteries (Registration of Non-Commercial Societies) Regulations 2007 (SI 2007/2328)"
+          href: https://www.legislation.gov.uk/uksi/2007/2328
+  amount:
+    description: "Small society lottery annual fee."
+    values:
+      2007-09-01:
+        value: 20
+        metadata:
+          reference:
+            - title: "The Small Society Lotteries (Registration of Non-Commercial Societies) Regulations 2007 (SI 2007/2328)"
+              href: https://www.legislation.gov.uk/uksi/2007/2328
+    metadata:
+      unit: currency-GBP
+      label: "Small society lottery annual fee"
+      reference:
+        - title: "The Small Society Lotteries (Registration of Non-Commercial Societies) Regulations 2007 (SI 2007/2328)"
+          href: https://www.legislation.gov.uk/uksi/2007/2328

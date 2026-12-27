@@ -1,0 +1,169 @@
+# Worked cases for the Healthcare Improvement Scotland rows of the fee table.
+
+- name: Case 1, Independent hospital registration application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__healthcare_improvement_scotland__hospital_application: [3]
+  output:
+    # 3 x 5,708 = 17,124.
+    firm_fee__healthcare_improvement_scotland__hospital_application: [17_124]
+
+- name: Case 2, Independent hospital registration application, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__healthcare_improvement_scotland__hospital_application: [3]
+  output:
+    firm_fee__healthcare_improvement_scotland__hospital_application: [0]
+
+- name: Case 3, Independent hospital registration application, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_improvement_scotland__hospital_application: [3]
+  output:
+    firm_fee__healthcare_improvement_scotland__hospital_application: [0]
+
+- name: Case 4, Independent clinic or medical agency registration application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__healthcare_improvement_scotland__clinic_or_agency_application: [3]
+  output:
+    # 3 x 3,996 = 11,988.
+    firm_fee__healthcare_improvement_scotland__clinic_or_agency_application: [11_988]
+
+- name: Case 5, Independent clinic or medical agency registration application, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__healthcare_improvement_scotland__clinic_or_agency_application: [3]
+  output:
+    firm_fee__healthcare_improvement_scotland__clinic_or_agency_application: [0]
+
+- name: Case 6, Independent clinic or medical agency registration application, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_improvement_scotland__clinic_or_agency_application: [3]
+  output:
+    firm_fee__healthcare_improvement_scotland__clinic_or_agency_application: [0]
+
+- name: Case 7, Independent hospital annual continuation fee per place, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__healthcare_improvement_scotland__hospital_place: [3]
+  output:
+    # 3 x 286 = 858.
+    firm_fee__healthcare_improvement_scotland__hospital_place: [858]
+
+- name: Case 8, Independent hospital annual continuation fee per place, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__healthcare_improvement_scotland__hospital_place: [3]
+  output:
+    firm_fee__healthcare_improvement_scotland__hospital_place: [0]
+
+- name: Case 9, Independent hospital annual continuation fee per place, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_improvement_scotland__hospital_place: [3]
+  output:
+    firm_fee__healthcare_improvement_scotland__hospital_place: [0]
+
+- name: Case 10, Annual continuation fee, clinic with surgical procedures, weight loss with controlled drugs or dental services, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__healthcare_improvement_scotland__clinic_surgical_weight_loss_dental: [3]
+  output:
+    # 3 x 3,928 = 11,784.
+    firm_fee__healthcare_improvement_scotland__clinic_surgical_weight_loss_dental: [11_784]
+
+- name: Case 11, Annual continuation fee, clinic with surgical procedures, weight loss with controlled drugs or dental services, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__healthcare_improvement_scotland__clinic_surgical_weight_loss_dental: [3]
+  output:
+    firm_fee__healthcare_improvement_scotland__clinic_surgical_weight_loss_dental: [0]
+
+- name: Case 12, Annual continuation fee, clinic with surgical procedures, weight loss with controlled drugs or dental services, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_improvement_scotland__clinic_surgical_weight_loss_dental: [3]
+  output:
+    firm_fee__healthcare_improvement_scotland__clinic_surgical_weight_loss_dental: [0]
+
+- name: Case 13, Annual continuation fee, staffed non-surgical clinic or medical agency, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__healthcare_improvement_scotland__clinic_non_surgical_staffed_or_agency: [3]
+  output:
+    # 3 x 1,907 = 5,721.
+    firm_fee__healthcare_improvement_scotland__clinic_non_surgical_staffed_or_agency: [5721]
+
+- name: Case 14, Annual continuation fee, staffed non-surgical clinic or medical agency, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__healthcare_improvement_scotland__clinic_non_surgical_staffed_or_agency: [3]
+  output:
+    firm_fee__healthcare_improvement_scotland__clinic_non_surgical_staffed_or_agency: [0]
+
+- name: Case 15, Annual continuation fee, staffed non-surgical clinic or medical agency, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_improvement_scotland__clinic_non_surgical_staffed_or_agency: [3]
+  output:
+    firm_fee__healthcare_improvement_scotland__clinic_non_surgical_staffed_or_agency: [0]
+
+- name: Case 16, Annual continuation fee, single-handed non-surgical clinic, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__healthcare_improvement_scotland__clinic_non_surgical_single_handed: [3]
+  output:
+    # 3 x 1,372 = 4,116.
+    firm_fee__healthcare_improvement_scotland__clinic_non_surgical_single_handed: [4116]
+
+- name: Case 17, Annual continuation fee, single-handed non-surgical clinic, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__healthcare_improvement_scotland__clinic_non_surgical_single_handed: [3]
+  output:
+    firm_fee__healthcare_improvement_scotland__clinic_non_surgical_single_handed: [0]
+
+- name: Case 18, Annual continuation fee, single-handed non-surgical clinic, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__healthcare_improvement_scotland__clinic_non_surgical_single_handed: [3]
+  output:
+    firm_fee__healthcare_improvement_scotland__clinic_non_surgical_single_handed: [0]

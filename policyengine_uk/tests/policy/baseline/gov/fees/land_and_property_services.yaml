@@ -1,0 +1,336 @@
+# Worked cases for the Land and Property Services rows of the fee table.
+
+# No 'nothing before' case for rows whose year before in force is earlier than 2015
+# (scale_up_to_20k_paper (from 2014-09-08), scale_up_to_20k_electronic (from 2014-09-08),
+# scale_20k_to_80k_paper (from 2014-09-08), scale_20k_to_80k_electronic (from 2014-09-08),
+# scale_80k_to_100k_paper (from 2014-09-08), scale_80k_to_100k_electronic (from
+# 2014-09-08), scale_100k_to_150k_paper (from 2014-09-08), scale_100k_to_150k_electronic
+# (from 2014-09-08), scale_150k_to_200k_paper (from 2014-09-08),
+# scale_150k_to_200k_electronic (from 2014-09-08), scale_200k_to_250k_paper (from
+# 2014-09-08), scale_200k_to_250k_electronic (from 2014-09-08), scale_over_250k_paper
+# (from 2014-09-08), scale_over_250k_electronic (from 2014-09-08),
+# first_registration_paper (from 2014-09-08), first_registration_electronic (from
+# 2014-09-08)): the model backdates parameters only to 2015, so before such a date the
+# amount has no value and the fee table formula, which reads the amount before checking
+# in_force, raises an error.
+
+- name: Case 1, NI land registration scale fee, value £20,000 or less, paper, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_up_to_20k_paper: [3]
+  output:
+    # 3 x 100 = 300.
+    firm_fee__land_and_property_services__scale_up_to_20k_paper: [300]
+
+- name: Case 2, NI land registration scale fee, value £20,000 or less, paper, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__land_and_property_services__scale_up_to_20k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_up_to_20k_paper: [0]
+
+- name: Case 3, NI land registration scale fee, value £20,000 or less, electronic, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_up_to_20k_electronic: [3]
+  output:
+    # 3 x 80 = 240.
+    firm_fee__land_and_property_services__scale_up_to_20k_electronic: [240]
+
+- name: Case 4, NI land registration scale fee, value £20,000 or less, electronic, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__land_and_property_services__scale_up_to_20k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_up_to_20k_electronic: [0]
+
+- name: Case 5, NI land registration scale fee, value £20,001 to £80,000, paper, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_20k_to_80k_paper: [3]
+  output:
+    # 3 x 160 = 480.
+    firm_fee__land_and_property_services__scale_20k_to_80k_paper: [480]
+
+- name: Case 6, NI land registration scale fee, value £20,001 to £80,000, paper, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__land_and_property_services__scale_20k_to_80k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_20k_to_80k_paper: [0]
+
+- name: Case 7, NI land registration scale fee, value £20,001 to £80,000, electronic, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_20k_to_80k_electronic: [3]
+  output:
+    # 3 x 120 = 360.
+    firm_fee__land_and_property_services__scale_20k_to_80k_electronic: [360]
+
+- name: Case 8, NI land registration scale fee, value £20,001 to £80,000, electronic, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__land_and_property_services__scale_20k_to_80k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_20k_to_80k_electronic: [0]
+
+- name: Case 9, NI land registration scale fee, value £80,001 to £100,000, paper, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_80k_to_100k_paper: [3]
+  output:
+    # 3 x 220 = 660.
+    firm_fee__land_and_property_services__scale_80k_to_100k_paper: [660]
+
+- name: Case 10, NI land registration scale fee, value £80,001 to £100,000, paper, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__land_and_property_services__scale_80k_to_100k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_80k_to_100k_paper: [0]
+
+- name: Case 11, NI land registration scale fee, value £80,001 to £100,000, electronic, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_80k_to_100k_electronic: [3]
+  output:
+    # 3 x 160 = 480.
+    firm_fee__land_and_property_services__scale_80k_to_100k_electronic: [480]
+
+- name: Case 12, NI land registration scale fee, value £80,001 to £100,000, electronic, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__land_and_property_services__scale_80k_to_100k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_80k_to_100k_electronic: [0]
+
+- name: Case 13, NI land registration scale fee, value £100,001 to £150,000, paper, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_100k_to_150k_paper: [3]
+  output:
+    # 3 x 260 = 780.
+    firm_fee__land_and_property_services__scale_100k_to_150k_paper: [780]
+
+- name: Case 14, NI land registration scale fee, value £100,001 to £150,000, paper, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__land_and_property_services__scale_100k_to_150k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_100k_to_150k_paper: [0]
+
+- name: Case 15, NI land registration scale fee, value £100,001 to £150,000, electronic, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_100k_to_150k_electronic: [3]
+  output:
+    # 3 x 220 = 660.
+    firm_fee__land_and_property_services__scale_100k_to_150k_electronic: [660]
+
+- name: Case 16, NI land registration scale fee, value £100,001 to £150,000, electronic, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__land_and_property_services__scale_100k_to_150k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_100k_to_150k_electronic: [0]
+
+- name: Case 17, NI land registration scale fee, value £150,001 to £200,000, paper, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_150k_to_200k_paper: [3]
+  output:
+    # 3 x 370 = 1,110.
+    firm_fee__land_and_property_services__scale_150k_to_200k_paper: [1110]
+
+- name: Case 18, NI land registration scale fee, value £150,001 to £200,000, paper, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__land_and_property_services__scale_150k_to_200k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_150k_to_200k_paper: [0]
+
+- name: Case 19, NI land registration scale fee, value £150,001 to £200,000, electronic, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_150k_to_200k_electronic: [3]
+  output:
+    # 3 x 310 = 930.
+    firm_fee__land_and_property_services__scale_150k_to_200k_electronic: [930]
+
+- name: Case 20, NI land registration scale fee, value £150,001 to £200,000, electronic, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__land_and_property_services__scale_150k_to_200k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_150k_to_200k_electronic: [0]
+
+- name: Case 21, NI land registration scale fee, value £200,001 to £250,000, paper, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_200k_to_250k_paper: [3]
+  output:
+    # 3 x 425 = 1,275.
+    firm_fee__land_and_property_services__scale_200k_to_250k_paper: [1275]
+
+- name: Case 22, NI land registration scale fee, value £200,001 to £250,000, paper, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__land_and_property_services__scale_200k_to_250k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_200k_to_250k_paper: [0]
+
+- name: Case 23, NI land registration scale fee, value £200,001 to £250,000, electronic, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_200k_to_250k_electronic: [3]
+  output:
+    # 3 x 355 = 1,065.
+    firm_fee__land_and_property_services__scale_200k_to_250k_electronic: [1065]
+
+- name: Case 24, NI land registration scale fee, value £200,001 to £250,000, electronic, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__land_and_property_services__scale_200k_to_250k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_200k_to_250k_electronic: [0]
+
+- name: Case 25, NI land registration scale fee, value £250,001 and over, paper, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_over_250k_paper: [3]
+  output:
+    # 3 x 535 = 1,605.
+    firm_fee__land_and_property_services__scale_over_250k_paper: [1605]
+
+- name: Case 26, NI land registration scale fee, value £250,001 and over, paper, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__land_and_property_services__scale_over_250k_paper: [3]
+  output:
+    firm_fee__land_and_property_services__scale_over_250k_paper: [0]
+
+- name: Case 27, NI land registration scale fee, value £250,001 and over, electronic, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__scale_over_250k_electronic: [3]
+  output:
+    # 3 x 445 = 1,335.
+    firm_fee__land_and_property_services__scale_over_250k_electronic: [1335]
+
+- name: Case 28, NI land registration scale fee, value £250,001 and over, electronic, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__land_and_property_services__scale_over_250k_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__scale_over_250k_electronic: [0]
+
+- name: Case 29, NI first registration (Form 1), paper, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__first_registration_paper: [3]
+  output:
+    # 3 x 140 = 420.
+    firm_fee__land_and_property_services__first_registration_paper: [420]
+
+- name: Case 30, NI first registration (Form 1), paper, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__land_and_property_services__first_registration_paper: [3]
+  output:
+    firm_fee__land_and_property_services__first_registration_paper: [0]
+
+- name: Case 31, NI first registration (Form 1), electronic, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__land_and_property_services__first_registration_electronic: [3]
+  output:
+    # 3 x 110 = 330.
+    firm_fee__land_and_property_services__first_registration_electronic: [330]
+
+- name: Case 32, NI first registration (Form 1), electronic, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__land_and_property_services__first_registration_electronic: [3]
+  output:
+    firm_fee__land_and_property_services__first_registration_electronic: [0]
+
+- name: Case 33, the variable row puts firm_ni_land_registration_fees_other_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_land_registration_fees_other_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 34, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_land_registration_fees_other_paid: [1000]
+  output:
+    firm_fee_body__land_and_property_services: [1000]

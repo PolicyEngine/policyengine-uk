@@ -1,0 +1,449 @@
+# Worked cases for the Mining Remediation Authority rows of the fee table.
+
+- name: Case 1, Coal mining licence application, per hectare, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__licence_application_hectares: [3]
+  output:
+    # 3 x 575 = 1,725.
+    firm_fee__mining_remediation_authority__licence_application_hectares: [1725]
+
+- name: Case 2, Coal mining licence application, per hectare, nothing before 23 Sep 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__licence_application_hectares: [3]
+  output:
+    firm_fee__mining_remediation_authority__licence_application_hectares: [0]
+
+- name: Case 3, Coal mining licence application, per hectare, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__mining_remediation_authority__licence_application_hectares: [3]
+  output:
+    firm_fee__mining_remediation_authority__licence_application_hectares: [0]
+
+- name: Case 4, Coal mining licence variation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__licence_variation: [3]
+  output:
+    # 3 x 575 = 1,725.
+    firm_fee__mining_remediation_authority__licence_variation: [1725]
+
+- name: Case 5, Coal mining licence variation, nothing before 23 Sep 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__licence_variation: [3]
+  output:
+    firm_fee__mining_remediation_authority__licence_variation: [0]
+
+- name: Case 6, Coal mining licence variation, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__mining_remediation_authority__licence_variation: [3]
+  output:
+    firm_fee__mining_remediation_authority__licence_variation: [0]
+
+- name: Case 7, Coal mining licence grant, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__licence_grant: [3]
+  output:
+    # 3 x 1,150 = 3,450.
+    firm_fee__mining_remediation_authority__licence_grant: [3450]
+
+- name: Case 8, Coal mining licence grant, nothing before 23 Sep 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__licence_grant: [3]
+  output:
+    firm_fee__mining_remediation_authority__licence_grant: [0]
+
+- name: Case 9, Coal mining licence grant, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__mining_remediation_authority__licence_grant: [3]
+  output:
+    firm_fee__mining_remediation_authority__licence_grant: [0]
+
+- name: Case 10, Coal mining licence area variation, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__licence_area_variation: [3]
+  output:
+    # 3 x 575 = 1,725.
+    firm_fee__mining_remediation_authority__licence_area_variation: [1725]
+
+- name: Case 11, Coal mining licence area variation, nothing before 23 Sep 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__licence_area_variation: [3]
+  output:
+    firm_fee__mining_remediation_authority__licence_area_variation: [0]
+
+- name: Case 12, Coal mining licence area variation, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__mining_remediation_authority__licence_area_variation: [3]
+  output:
+    firm_fee__mining_remediation_authority__licence_area_variation: [0]
+
+- name: Case 13, Operational coal licence annual fee, up to 5,000 tonnes, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__operational_annual_up_to_5000t: [3]
+  output:
+    # 3 x 575 = 1,725.
+    firm_fee__mining_remediation_authority__operational_annual_up_to_5000t: [1725]
+
+- name: Case 14, Operational coal licence annual fee, up to 5,000 tonnes, nothing before 23 Sep 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__operational_annual_up_to_5000t: [3]
+  output:
+    firm_fee__mining_remediation_authority__operational_annual_up_to_5000t: [0]
+
+- name: Case 15, Operational coal licence annual fee, up to 5,000 tonnes, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__mining_remediation_authority__operational_annual_up_to_5000t: [3]
+  output:
+    firm_fee__mining_remediation_authority__operational_annual_up_to_5000t: [0]
+
+- name: Case 16, Operational coal licence annual fee, 5,001 to 250,000 tonnes, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__operational_annual_5001_to_250000t: [3]
+  output:
+    # 3 x 1,150 = 3,450.
+    firm_fee__mining_remediation_authority__operational_annual_5001_to_250000t: [3450]
+
+- name: Case 17, Operational coal licence annual fee, 5,001 to 250,000 tonnes, nothing before 23 Sep 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__operational_annual_5001_to_250000t: [3]
+  output:
+    firm_fee__mining_remediation_authority__operational_annual_5001_to_250000t: [0]
+
+- name: Case 18, Operational coal licence annual fee, 5,001 to 250,000 tonnes, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__mining_remediation_authority__operational_annual_5001_to_250000t: [3]
+  output:
+    firm_fee__mining_remediation_authority__operational_annual_5001_to_250000t: [0]
+
+- name: Case 19, Operational coal licence annual fee, over 250,000 tonnes, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__operational_annual_over_250000t: [3]
+  output:
+    # 3 x 5,750 = 17,250.
+    firm_fee__mining_remediation_authority__operational_annual_over_250000t: [17_250]
+
+- name: Case 20, Operational coal licence annual fee, over 250,000 tonnes, nothing before 23 Sep 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__operational_annual_over_250000t: [3]
+  output:
+    firm_fee__mining_remediation_authority__operational_annual_over_250000t: [0]
+
+- name: Case 21, Operational coal licence annual fee, over 250,000 tonnes, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__mining_remediation_authority__operational_annual_over_250000t: [3]
+  output:
+    firm_fee__mining_remediation_authority__operational_annual_over_250000t: [0]
+
+- name: Case 22, Conditional coal licence annual fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__conditional_annual: [3]
+  output:
+    # 3 x 575 = 1,725.
+    firm_fee__mining_remediation_authority__conditional_annual: [1725]
+
+- name: Case 23, Conditional coal licence annual fee, nothing before 23 Sep 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__conditional_annual: [3]
+  output:
+    firm_fee__mining_remediation_authority__conditional_annual: [0]
+
+- name: Case 24, Conditional coal licence annual fee, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__mining_remediation_authority__conditional_annual: [3]
+  output:
+    firm_fee__mining_remediation_authority__conditional_annual: [0]
+
+- name: Case 25, Forest of Dean coal licence, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__forest_of_dean_licence: [3]
+  output:
+    # 3 x 50 = 150.
+    firm_fee__mining_remediation_authority__forest_of_dean_licence: [150]
+
+- name: Case 26, Forest of Dean coal licence, nothing before 23 Sep 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__forest_of_dean_licence: [3]
+  output:
+    firm_fee__mining_remediation_authority__forest_of_dean_licence: [0]
+
+- name: Case 27, Forest of Dean coal licence, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__mining_remediation_authority__forest_of_dean_licence: [3]
+  output:
+    firm_fee__mining_remediation_authority__forest_of_dean_licence: [0]
+
+- name: Case 28, Coal production-related rent, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__production_rent: [3]
+  output:
+    # 3 x 0.17 = 0.51.
+    firm_fee__mining_remediation_authority__production_rent: [0.51]
+
+- name: Case 29, Coal production-related rent, nothing before 23 Sep 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__production_rent: [3]
+  output:
+    firm_fee__mining_remediation_authority__production_rent: [0]
+
+- name: Case 30, Coal production-related rent, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__mining_remediation_authority__production_rent: [3]
+  output:
+    firm_fee__mining_remediation_authority__production_rent: [0]
+
+- name: Case 31, Coal permit charge, per 0.1 hectare of application area, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__permit_area: [3]
+  output:
+    # 3 x 167 = 501.
+    firm_fee__mining_remediation_authority__permit_area: [501]
+
+- name: Case 32, Coal permit charge, per 0.1 hectare of application area, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__permit_area: [3]
+  output:
+    firm_fee__mining_remediation_authority__permit_area: [0]
+
+- name: Case 33, Coal permit charge, per 0.1 hectare of application area, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__mining_remediation_authority__permit_area: [3]
+  output:
+    firm_fee__mining_remediation_authority__permit_area: [0]
+
+- name: Case 34, Coal permit charge, per borehole, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__permit_boreholes: [3]
+  output:
+    # 3 x 84 = 252.
+    firm_fee__mining_remediation_authority__permit_boreholes: [252]
+
+- name: Case 35, Coal permit charge, per borehole, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__permit_boreholes: [3]
+  output:
+    firm_fee__mining_remediation_authority__permit_boreholes: [0]
+
+- name: Case 36, Coal permit charge, per borehole, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__mining_remediation_authority__permit_boreholes: [3]
+  output:
+    firm_fee__mining_remediation_authority__permit_boreholes: [0]
+
+- name: Case 37, Coal permit charge, per mine entry, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__permit_mine_entries: [3]
+  output:
+    # 3 x 167 = 501.
+    firm_fee__mining_remediation_authority__permit_mine_entries: [501]
+
+- name: Case 38, Coal permit charge, per mine entry, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__permit_mine_entries: [3]
+  output:
+    firm_fee__mining_remediation_authority__permit_mine_entries: [0]
+
+- name: Case 39, Coal permit charge, per mine entry, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__mining_remediation_authority__permit_mine_entries: [3]
+  output:
+    firm_fee__mining_remediation_authority__permit_mine_entries: [0]
+
+- name: Case 40, Coal permit charge, mine entry with treatment, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__permit_mine_entry_treatment: [3]
+  output:
+    # 3 x 4,180 = 12,540.
+    firm_fee__mining_remediation_authority__permit_mine_entry_treatment: [12_540]
+
+- name: Case 41, Coal permit charge, mine entry with treatment, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__permit_mine_entry_treatment: [3]
+  output:
+    firm_fee__mining_remediation_authority__permit_mine_entry_treatment: [0]
+
+- name: Case 42, Coal permit charge, mine entry with treatment, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__mining_remediation_authority__permit_mine_entry_treatment: [3]
+  output:
+    firm_fee__mining_remediation_authority__permit_mine_entry_treatment: [0]
+
+- name: Case 43, Coal permit minor change, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__permit_minor_change: [3]
+  output:
+    # 3 x 74 = 222.
+    firm_fee__mining_remediation_authority__permit_minor_change: [222]
+
+- name: Case 44, Coal permit minor change, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__permit_minor_change: [3]
+  output:
+    firm_fee__mining_remediation_authority__permit_minor_change: [0]
+
+- name: Case 45, Coal permit minor change, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__mining_remediation_authority__permit_minor_change: [3]
+  output:
+    firm_fee__mining_remediation_authority__permit_minor_change: [0]
+
+- name: Case 46, Coal permit extension, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__permit_extension: [3]
+  output:
+    # 3 x 167 = 501.
+    firm_fee__mining_remediation_authority__permit_extension: [501]
+
+- name: Case 47, Coal permit extension, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__mining_remediation_authority__permit_extension: [3]
+  output:
+    firm_fee__mining_remediation_authority__permit_extension: [0]
+
+- name: Case 48, Coal permit extension, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__mining_remediation_authority__permit_extension: [3]
+  output:
+    firm_fee__mining_remediation_authority__permit_extension: [0]

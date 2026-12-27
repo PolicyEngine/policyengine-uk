@@ -1,0 +1,25 @@
+description: "Trade effluent charges business customers in Scotland pay."
+metadata:
+  label: "Licensed water and sewerage retailers (Scotland)"
+# The firm supplies its retailer's trade effluent bill.
+trade_effluent_charges:
+  description: "Scottish trade effluent charges, supplied by the firm (firm_scottish_trade_effluent_charges_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Scottish trade effluent charges"
+    fee:
+      shape: variable
+      variable: firm_scottish_trade_effluent_charges_paid
+      total: firm_statutory_fees
+      payee: "Licensed water and sewerage retailer (Scotland)"
+      nations: SCOTLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      1900-01-01: false
+      1968-01-01: true
+    metadata:
+      unit: bool
+      label: "Scottish trade effluent charges in force"
+      reference:
+        - title: "Scottish Water, wholesale charges"
+          href: https://www.scottishwater.co.uk/Business-and-Developers/Wholesale-Charges

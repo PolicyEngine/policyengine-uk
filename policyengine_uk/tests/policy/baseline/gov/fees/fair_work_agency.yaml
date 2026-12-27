@@ -1,0 +1,137 @@
+# Worked cases for the Fair Work Agency (formerly the Gangmasters and Labour Abuse Authority) rows of the fee table.
+
+- name: Case 1, Gangmasters licence application or renewal fee, Band A, turnover £10m or more, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__fair_work_agency__licence_band_a: [3]
+  output:
+    # 3 x 4,000 = 12,000.
+    firm_fee__fair_work_agency__licence_band_a: [12_000]
+
+- name: Case 2, Gangmasters licence application or renewal fee, Band A, turnover £10m or more, nothing before 28 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__fair_work_agency__licence_band_a: [3]
+  output:
+    firm_fee__fair_work_agency__licence_band_a: [0]
+
+- name: Case 3, Gangmasters licence application or renewal fee, Band B, turnover £5m to under £10m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__fair_work_agency__licence_band_b: [3]
+  output:
+    # 3 x 3,100 = 9,300.
+    firm_fee__fair_work_agency__licence_band_b: [9300]
+
+- name: Case 4, Gangmasters licence application or renewal fee, Band B, turnover £5m to under £10m, nothing before 28 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__fair_work_agency__licence_band_b: [3]
+  output:
+    firm_fee__fair_work_agency__licence_band_b: [0]
+
+- name: Case 5, Gangmasters licence application or renewal fee, Band C, turnover £1m to under £5m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__fair_work_agency__licence_band_c: [3]
+  output:
+    # 3 x 1,860 = 5,580.
+    firm_fee__fair_work_agency__licence_band_c: [5580]
+
+- name: Case 6, Gangmasters licence application or renewal fee, Band C, turnover £1m to under £5m, nothing before 28 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__fair_work_agency__licence_band_c: [3]
+  output:
+    firm_fee__fair_work_agency__licence_band_c: [0]
+
+- name: Case 7, Gangmasters licence application or renewal fee, Band D, turnover under £1m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__fair_work_agency__licence_band_d: [3]
+  output:
+    # 3 x 620 = 1,860.
+    firm_fee__fair_work_agency__licence_band_d: [1860]
+
+- name: Case 8, Gangmasters licence application or renewal fee, Band D, turnover under £1m, nothing before 28 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__fair_work_agency__licence_band_d: [3]
+  output:
+    firm_fee__fair_work_agency__licence_band_d: [0]
+
+- name: Case 9, Gangmasters licence inspection fee, Band A, turnover £10m or more, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__fair_work_agency__inspection_band_a: [3]
+  output:
+    # 3 x 4,500 = 13,500.
+    firm_fee__fair_work_agency__inspection_band_a: [13_500]
+
+- name: Case 10, Gangmasters licence inspection fee, Band A, turnover £10m or more, nothing before 28 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__fair_work_agency__inspection_band_a: [3]
+  output:
+    firm_fee__fair_work_agency__inspection_band_a: [0]
+
+- name: Case 11, Gangmasters licence inspection fee, Band B, turnover £5m to under £10m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__fair_work_agency__inspection_band_b: [3]
+  output:
+    # 3 x 3,720 = 11,160.
+    firm_fee__fair_work_agency__inspection_band_b: [11_160]
+
+- name: Case 12, Gangmasters licence inspection fee, Band B, turnover £5m to under £10m, nothing before 28 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__fair_work_agency__inspection_band_b: [3]
+  output:
+    firm_fee__fair_work_agency__inspection_band_b: [0]
+
+- name: Case 13, Gangmasters licence inspection fee, Band C, turnover £1m to under £5m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__fair_work_agency__inspection_band_c: [3]
+  output:
+    # 3 x 3,330 = 9,990.
+    firm_fee__fair_work_agency__inspection_band_c: [9990]
+
+- name: Case 14, Gangmasters licence inspection fee, Band C, turnover £1m to under £5m, nothing before 28 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__fair_work_agency__inspection_band_c: [3]
+  output:
+    firm_fee__fair_work_agency__inspection_band_c: [0]
+
+- name: Case 15, Gangmasters licence inspection fee, Band D, turnover under £1m, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__fair_work_agency__inspection_band_d: [3]
+  output:
+    # 3 x 2,870 = 8,610.
+    firm_fee__fair_work_agency__inspection_band_d: [8610]
+
+- name: Case 16, Gangmasters licence inspection fee, Band D, turnover under £1m, nothing before 28 Apr 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__fair_work_agency__inspection_band_d: [3]
+  output:
+    firm_fee__fair_work_agency__inspection_band_d: [0]

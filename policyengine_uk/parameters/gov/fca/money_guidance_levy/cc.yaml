@@ -1,0 +1,29 @@
+description: 'SFGB money advice levy, fee block CC.1 and CC.2: per £ thousand of annual income above £250 thousand, on top of the £10 minimum (the same rate for both blocks).'
+metadata:
+  label: 'SFGB money advice levy rate, CC (per £ thousand of annual income)'
+  threshold_unit: /1
+  rate_unit: currency-GBP
+  reference:
+    - title: 'FCA Handbook FEES 7A Annex 1, SFGB money advice levy for the period from 1 April 2026 to 31 March 2027'
+      href: https://handbook.fca.org.uk/handbook/fees7a/fees7as5
+brackets:
+  - threshold:
+      values:
+        2026-04-01: 0
+      metadata:
+        unit: /1
+    rate:
+      values:
+        2026-04-01: 0
+      metadata:
+        unit: currency-GBP
+  - threshold:
+      values:
+        2026-04-01: 250
+      metadata:
+        unit: /1
+    rate:
+      values:
+        2026-04-01: 0.0923
+      metadata:
+        unit: currency-GBP

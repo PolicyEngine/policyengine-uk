@@ -1,0 +1,550 @@
+# Worked cases for the Gas and Electricity Markets Authority (Ofgem) rows of the fee table.
+
+- name: Case 1, Gas supply licence application, domestic and non-domestic, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__gas_supply_licence: [3]
+  output:
+    # 3 x 2,150 = 6,450.
+    firm_fee__ofgem__gas_supply_licence: [6450]
+
+- name: Case 2, Gas supply licence application, domestic and non-domestic, nothing before 5 Jul 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__gas_supply_licence: [3]
+  output:
+    firm_fee__ofgem__gas_supply_licence: [0]
+
+- name: Case 3, Gas supply licence application, domestic and non-domestic, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofgem__gas_supply_licence: [3]
+  output:
+    firm_fee__ofgem__gas_supply_licence: [0]
+
+- name: Case 4, Gas supply licence application, non-domestic only, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__gas_supply_licence_non_domestic: [3]
+  output:
+    # 3 x 1,800 = 5,400.
+    firm_fee__ofgem__gas_supply_licence_non_domestic: [5400]
+
+- name: Case 5, Gas supply licence application, non-domestic only, nothing before 5 Jul 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__gas_supply_licence_non_domestic: [3]
+  output:
+    firm_fee__ofgem__gas_supply_licence_non_domestic: [0]
+
+- name: Case 6, Gas supply licence application, non-domestic only, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofgem__gas_supply_licence_non_domestic: [3]
+  output:
+    firm_fee__ofgem__gas_supply_licence_non_domestic: [0]
+
+- name: Case 7, Gas supply licence application, gas not conveyed by a transporter, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__gas_supply_licence_not_conveyed: [3]
+  output:
+    # 3 x 550 = 1,650.
+    firm_fee__ofgem__gas_supply_licence_not_conveyed: [1650]
+
+- name: Case 8, Gas supply licence application, gas not conveyed by a transporter, nothing before 5 Jul 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__gas_supply_licence_not_conveyed: [3]
+  output:
+    firm_fee__ofgem__gas_supply_licence_not_conveyed: [0]
+
+- name: Case 9, Gas supply licence application, gas not conveyed by a transporter, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofgem__gas_supply_licence_not_conveyed: [3]
+  output:
+    firm_fee__ofgem__gas_supply_licence_not_conveyed: [0]
+
+- name: Case 10, Gas supply licence extension, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__gas_supply_extension: [3]
+  output:
+    # 3 x 1,600 = 4,800.
+    firm_fee__ofgem__gas_supply_extension: [4800]
+
+- name: Case 11, Gas supply licence extension, nothing before 5 Jul 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__gas_supply_extension: [3]
+  output:
+    firm_fee__ofgem__gas_supply_extension: [0]
+
+- name: Case 12, Gas supply licence extension, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofgem__gas_supply_extension: [3]
+  output:
+    firm_fee__ofgem__gas_supply_extension: [0]
+
+- name: Case 13, Gas supply licence restriction, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__gas_supply_restriction: [3]
+  output:
+    # 3 x 550 = 1,650.
+    firm_fee__ofgem__gas_supply_restriction: [1650]
+
+- name: Case 14, Gas supply licence restriction, nothing before 5 Jul 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__gas_supply_restriction: [3]
+  output:
+    firm_fee__ofgem__gas_supply_restriction: [0]
+
+- name: Case 15, Gas supply licence restriction, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofgem__gas_supply_restriction: [3]
+  output:
+    firm_fee__ofgem__gas_supply_restriction: [0]
+
+- name: Case 16, Gas shipper licence application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__gas_shipper_licence: [3]
+  output:
+    # 3 x 550 = 1,650.
+    firm_fee__ofgem__gas_shipper_licence: [1650]
+
+- name: Case 17, Gas shipper licence application, nothing before 5 Jul 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__gas_shipper_licence: [3]
+  output:
+    firm_fee__ofgem__gas_shipper_licence: [0]
+
+- name: Case 18, Gas shipper licence application, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofgem__gas_shipper_licence: [3]
+  output:
+    firm_fee__ofgem__gas_shipper_licence: [0]
+
+- name: Case 19, Gas transporter licence application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__gas_transporter_licence: [3]
+  output:
+    # 3 x 3,200 = 9,600.
+    firm_fee__ofgem__gas_transporter_licence: [9600]
+
+- name: Case 20, Gas transporter licence application, nothing before 5 Jul 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__gas_transporter_licence: [3]
+  output:
+    firm_fee__ofgem__gas_transporter_licence: [0]
+
+- name: Case 21, Gas transporter licence application, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofgem__gas_transporter_licence: [3]
+  output:
+    firm_fee__ofgem__gas_transporter_licence: [0]
+
+- name: Case 22, Gas transporter licence extension or restriction, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__gas_transporter_extension_restriction: [3]
+  output:
+    # 3 x 800 = 2,400.
+    firm_fee__ofgem__gas_transporter_extension_restriction: [2400]
+
+- name: Case 23, Gas transporter licence extension or restriction, nothing before 5 Jul 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__gas_transporter_extension_restriction: [3]
+  output:
+    firm_fee__ofgem__gas_transporter_extension_restriction: [0]
+
+- name: Case 24, Gas transporter licence extension or restriction, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofgem__gas_transporter_extension_restriction: [3]
+  output:
+    firm_fee__ofgem__gas_transporter_extension_restriction: [0]
+
+- name: Case 25, Gas interconnector licence application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__gas_interconnector_licence: [3]
+  output:
+    # 3 x 1,050 = 3,150.
+    firm_fee__ofgem__gas_interconnector_licence: [3150]
+
+- name: Case 26, Gas interconnector licence application, nothing before 5 Jul 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__gas_interconnector_licence: [3]
+  output:
+    firm_fee__ofgem__gas_interconnector_licence: [0]
+
+- name: Case 27, Gas interconnector licence application, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofgem__gas_interconnector_licence: [3]
+  output:
+    firm_fee__ofgem__gas_interconnector_licence: [0]
+
+- name: Case 28, Electricity supply licence application, domestic and non-domestic, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__electricity_supply_licence: [3]
+  output:
+    # 3 x 2,150 = 6,450.
+    firm_fee__ofgem__electricity_supply_licence: [6450]
+
+- name: Case 29, Electricity supply licence application, domestic and non-domestic, nothing before 5 Jul 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__electricity_supply_licence: [3]
+  output:
+    firm_fee__ofgem__electricity_supply_licence: [0]
+
+- name: Case 30, Electricity supply licence application, domestic and non-domestic, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofgem__electricity_supply_licence: [3]
+  output:
+    firm_fee__ofgem__electricity_supply_licence: [0]
+
+- name: Case 31, Electricity supply licence application, non-domestic only, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__electricity_supply_licence_non_domestic: [3]
+  output:
+    # 3 x 1,800 = 5,400.
+    firm_fee__ofgem__electricity_supply_licence_non_domestic: [5400]
+
+- name: Case 32, Electricity supply licence application, non-domestic only, nothing before 5 Jul 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__electricity_supply_licence_non_domestic: [3]
+  output:
+    firm_fee__ofgem__electricity_supply_licence_non_domestic: [0]
+
+- name: Case 33, Electricity supply licence application, non-domestic only, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofgem__electricity_supply_licence_non_domestic: [3]
+  output:
+    firm_fee__ofgem__electricity_supply_licence_non_domestic: [0]
+
+- name: Case 34, Electricity supply licence extension, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__electricity_supply_extension: [3]
+  output:
+    # 3 x 1,600 = 4,800.
+    firm_fee__ofgem__electricity_supply_extension: [4800]
+
+- name: Case 35, Electricity supply licence extension, nothing before 5 Jul 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__electricity_supply_extension: [3]
+  output:
+    firm_fee__ofgem__electricity_supply_extension: [0]
+
+- name: Case 36, Electricity supply licence extension, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofgem__electricity_supply_extension: [3]
+  output:
+    firm_fee__ofgem__electricity_supply_extension: [0]
+
+- name: Case 37, Electricity supply licence restriction, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__electricity_supply_restriction: [3]
+  output:
+    # 3 x 550 = 1,650.
+    firm_fee__ofgem__electricity_supply_restriction: [1650]
+
+- name: Case 38, Electricity supply licence restriction, nothing before 5 Jul 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__electricity_supply_restriction: [3]
+  output:
+    firm_fee__ofgem__electricity_supply_restriction: [0]
+
+- name: Case 39, Electricity supply licence restriction, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofgem__electricity_supply_restriction: [3]
+  output:
+    firm_fee__ofgem__electricity_supply_restriction: [0]
+
+- name: Case 40, Electricity generation licence application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__generation_licence: [3]
+  output:
+    # 3 x 550 = 1,650.
+    firm_fee__ofgem__generation_licence: [1650]
+
+- name: Case 41, Electricity generation licence application, nothing before 5 Jul 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__generation_licence: [3]
+  output:
+    firm_fee__ofgem__generation_licence: [0]
+
+- name: Case 42, Electricity generation licence application, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofgem__generation_licence: [3]
+  output:
+    firm_fee__ofgem__generation_licence: [0]
+
+- name: Case 43, Electricity distribution licence application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__distribution_licence: [3]
+  output:
+    # 3 x 3,200 = 9,600.
+    firm_fee__ofgem__distribution_licence: [9600]
+
+- name: Case 44, Electricity distribution licence application, nothing before 5 Jul 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__distribution_licence: [3]
+  output:
+    firm_fee__ofgem__distribution_licence: [0]
+
+- name: Case 45, Electricity distribution licence application, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofgem__distribution_licence: [3]
+  output:
+    firm_fee__ofgem__distribution_licence: [0]
+
+- name: Case 46, Electricity distribution licence extension or restriction, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__distribution_extension_restriction: [3]
+  output:
+    # 3 x 800 = 2,400.
+    firm_fee__ofgem__distribution_extension_restriction: [2400]
+
+- name: Case 47, Electricity distribution licence extension or restriction, nothing before 5 Jul 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__distribution_extension_restriction: [3]
+  output:
+    firm_fee__ofgem__distribution_extension_restriction: [0]
+
+- name: Case 48, Electricity distribution licence extension or restriction, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofgem__distribution_extension_restriction: [3]
+  output:
+    firm_fee__ofgem__distribution_extension_restriction: [0]
+
+- name: Case 49, Electricity transmission licence application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__transmission_licence: [3]
+  output:
+    # 3 x 3,200 = 9,600.
+    firm_fee__ofgem__transmission_licence: [9600]
+
+- name: Case 50, Electricity transmission licence application, nothing before 5 Jul 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__transmission_licence: [3]
+  output:
+    firm_fee__ofgem__transmission_licence: [0]
+
+- name: Case 51, Electricity transmission licence application, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofgem__transmission_licence: [3]
+  output:
+    firm_fee__ofgem__transmission_licence: [0]
+
+- name: Case 52, Electricity transmission licence area modification, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__transmission_area_modification: [3]
+  output:
+    # 3 x 800 = 2,400.
+    firm_fee__ofgem__transmission_area_modification: [2400]
+
+- name: Case 53, Electricity transmission licence area modification, nothing before 5 Jul 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__transmission_area_modification: [3]
+  output:
+    firm_fee__ofgem__transmission_area_modification: [0]
+
+- name: Case 54, Electricity transmission licence area modification, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofgem__transmission_area_modification: [3]
+  output:
+    firm_fee__ofgem__transmission_area_modification: [0]
+
+- name: Case 55, Electricity interconnector licence application, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__electricity_interconnector_licence: [3]
+  output:
+    # 3 x 1,050 = 3,150.
+    firm_fee__ofgem__electricity_interconnector_licence: [3150]
+
+- name: Case 56, Electricity interconnector licence application, nothing before 5 Jul 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__ofgem__electricity_interconnector_licence: [3]
+  output:
+    firm_fee__ofgem__electricity_interconnector_licence: [0]
+
+- name: Case 57, Electricity interconnector licence application, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__ofgem__electricity_interconnector_licence: [3]
+  output:
+    firm_fee__ofgem__electricity_interconnector_licence: [0]
+
+- name: Case 58, the variable row puts firm_ofgem_offshore_transmission_tender_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ofgem_offshore_transmission_tender_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1000]
+
+- name: Case 59, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ofgem_offshore_transmission_tender_paid: [1000]
+  output:
+    firm_fee_body__ofgem: [1000]

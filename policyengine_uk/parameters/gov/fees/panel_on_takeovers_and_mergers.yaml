@@ -1,0 +1,668 @@
+description: "Document charges the Takeover Panel makes on offers, Rule 9 waivers and status approvals."
+metadata:
+  label: "The Panel on Takeovers and Mergers"
+# The Panel's scale has no start date on its page, so it is dated from 1 April 2026,
+# the first value year read, and carries forward (carried forward, not a forecast).
+offer_document_5m_to_10m:
+  description: "Takeover offer document charge, offer value £5m to £10m: £7,500. The Panel's scale applies 'until further notice' and its start date is not shown, so it is dated from 1 April 2026, the first value year in the build ledger. Not subject to VAT."
+  metadata:
+    label: "Takeover offer document charge, offer value £5m to £10m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Panel on Takeovers and Mergers"
+      nations: UK
+      units:
+        input:
+          label: "Offer documents published by the firm (as offeror) for offers valued £5m to £10m; count a firm offer announced with no document as one half"
+          unit: document
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Takeover offer document charge, offer value £5m to £10m in force"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+  amount:
+    description: "Takeover offer document charge, offer value £5m to £10m."
+    values:
+      2026-04-01:
+        value: 7500
+        metadata:
+          reference:
+            - title: "The Takeover Panel, fees and charges"
+              href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+    metadata:
+      unit: currency-GBP
+      label: "Takeover offer document charge, offer value £5m to £10m"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+offer_document_10m_to_25m:
+  description: "Takeover offer document charge, offer value over £10m to £25m: £14,000. The Panel's scale applies 'until further notice' and its start date is not shown, so it is dated from 1 April 2026, the first value year in the build ledger. Not subject to VAT."
+  metadata:
+    label: "Takeover offer document charge, offer value over £10m to £25m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Panel on Takeovers and Mergers"
+      nations: UK
+      units:
+        input:
+          label: "Offer documents published by the firm (as offeror) for offers valued over £10m to £25m; count a firm offer announced with no document as one half"
+          unit: document
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Takeover offer document charge, offer value over £10m to £25m in force"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+  amount:
+    description: "Takeover offer document charge, offer value over £10m to £25m."
+    values:
+      2026-04-01:
+        value: 14_000
+        metadata:
+          reference:
+            - title: "The Takeover Panel, fees and charges"
+              href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+    metadata:
+      unit: currency-GBP
+      label: "Takeover offer document charge, offer value over £10m to £25m"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+offer_document_25m_to_50m:
+  description: "Takeover offer document charge, offer value over £25m to £50m: £27,500. The Panel's scale applies 'until further notice' and its start date is not shown, so it is dated from 1 April 2026, the first value year in the build ledger. Not subject to VAT."
+  metadata:
+    label: "Takeover offer document charge, offer value over £25m to £50m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Panel on Takeovers and Mergers"
+      nations: UK
+      units:
+        input:
+          label: "Offer documents published by the firm (as offeror) for offers valued over £25m to £50m; count a firm offer announced with no document as one half"
+          unit: document
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Takeover offer document charge, offer value over £25m to £50m in force"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+  amount:
+    description: "Takeover offer document charge, offer value over £25m to £50m."
+    values:
+      2026-04-01:
+        value: 27_500
+        metadata:
+          reference:
+            - title: "The Takeover Panel, fees and charges"
+              href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+    metadata:
+      unit: currency-GBP
+      label: "Takeover offer document charge, offer value over £25m to £50m"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+offer_document_50m_to_100m:
+  description: "Takeover offer document charge, offer value over £50m to £100m: £50,000. The Panel's scale applies 'until further notice' and its start date is not shown, so it is dated from 1 April 2026, the first value year in the build ledger. Not subject to VAT."
+  metadata:
+    label: "Takeover offer document charge, offer value over £50m to £100m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Panel on Takeovers and Mergers"
+      nations: UK
+      units:
+        input:
+          label: "Offer documents published by the firm (as offeror) for offers valued over £50m to £100m; count a firm offer announced with no document as one half"
+          unit: document
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Takeover offer document charge, offer value over £50m to £100m in force"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+  amount:
+    description: "Takeover offer document charge, offer value over £50m to £100m."
+    values:
+      2026-04-01:
+        value: 50_000
+        metadata:
+          reference:
+            - title: "The Takeover Panel, fees and charges"
+              href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+    metadata:
+      unit: currency-GBP
+      label: "Takeover offer document charge, offer value over £50m to £100m"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+offer_document_100m_to_250m:
+  description: "Takeover offer document charge, offer value over £100m to £250m: £75,000. The Panel's scale applies 'until further notice' and its start date is not shown, so it is dated from 1 April 2026, the first value year in the build ledger. Not subject to VAT."
+  metadata:
+    label: "Takeover offer document charge, offer value over £100m to £250m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Panel on Takeovers and Mergers"
+      nations: UK
+      units:
+        input:
+          label: "Offer documents published by the firm (as offeror) for offers valued over £100m to £250m; count a firm offer announced with no document as one half"
+          unit: document
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Takeover offer document charge, offer value over £100m to £250m in force"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+  amount:
+    description: "Takeover offer document charge, offer value over £100m to £250m."
+    values:
+      2026-04-01:
+        value: 75_000
+        metadata:
+          reference:
+            - title: "The Takeover Panel, fees and charges"
+              href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+    metadata:
+      unit: currency-GBP
+      label: "Takeover offer document charge, offer value over £100m to £250m"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+offer_document_250m_to_500m:
+  description: "Takeover offer document charge, offer value over £250m to £500m: £100,000. The Panel's scale applies 'until further notice' and its start date is not shown, so it is dated from 1 April 2026, the first value year in the build ledger. Not subject to VAT."
+  metadata:
+    label: "Takeover offer document charge, offer value over £250m to £500m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Panel on Takeovers and Mergers"
+      nations: UK
+      units:
+        input:
+          label: "Offer documents published by the firm (as offeror) for offers valued over £250m to £500m; count a firm offer announced with no document as one half"
+          unit: document
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Takeover offer document charge, offer value over £250m to £500m in force"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+  amount:
+    description: "Takeover offer document charge, offer value over £250m to £500m."
+    values:
+      2026-04-01:
+        value: 100_000
+        metadata:
+          reference:
+            - title: "The Takeover Panel, fees and charges"
+              href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+    metadata:
+      unit: currency-GBP
+      label: "Takeover offer document charge, offer value over £250m to £500m"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+offer_document_500m_to_1bn:
+  description: "Takeover offer document charge, offer value over £500m to £1bn: £125,000. The Panel's scale applies 'until further notice' and its start date is not shown, so it is dated from 1 April 2026, the first value year in the build ledger. Not subject to VAT."
+  metadata:
+    label: "Takeover offer document charge, offer value over £500m to £1bn"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Panel on Takeovers and Mergers"
+      nations: UK
+      units:
+        input:
+          label: "Offer documents published by the firm (as offeror) for offers valued over £500m to £1bn; count a firm offer announced with no document as one half"
+          unit: document
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Takeover offer document charge, offer value over £500m to £1bn in force"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+  amount:
+    description: "Takeover offer document charge, offer value over £500m to £1bn."
+    values:
+      2026-04-01:
+        value: 125_000
+        metadata:
+          reference:
+            - title: "The Takeover Panel, fees and charges"
+              href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+    metadata:
+      unit: currency-GBP
+      label: "Takeover offer document charge, offer value over £500m to £1bn"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+offer_document_1bn_to_2_5bn:
+  description: "Takeover offer document charge, offer value over £1bn to £2.5bn: £175,000. The Panel's scale applies 'until further notice' and its start date is not shown, so it is dated from 1 April 2026, the first value year in the build ledger. Not subject to VAT."
+  metadata:
+    label: "Takeover offer document charge, offer value over £1bn to £2.5bn"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Panel on Takeovers and Mergers"
+      nations: UK
+      units:
+        input:
+          label: "Offer documents published by the firm (as offeror) for offers valued over £1bn to £2.5bn; count a firm offer announced with no document as one half"
+          unit: document
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Takeover offer document charge, offer value over £1bn to £2.5bn in force"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+  amount:
+    description: "Takeover offer document charge, offer value over £1bn to £2.5bn."
+    values:
+      2026-04-01:
+        value: 175_000
+        metadata:
+          reference:
+            - title: "The Takeover Panel, fees and charges"
+              href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+    metadata:
+      unit: currency-GBP
+      label: "Takeover offer document charge, offer value over £1bn to £2.5bn"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+offer_document_2_5bn_to_5bn:
+  description: "Takeover offer document charge, offer value over £2.5bn to £5bn: £250,000. The Panel's scale applies 'until further notice' and its start date is not shown, so it is dated from 1 April 2026, the first value year in the build ledger. Not subject to VAT."
+  metadata:
+    label: "Takeover offer document charge, offer value over £2.5bn to £5bn"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Panel on Takeovers and Mergers"
+      nations: UK
+      units:
+        input:
+          label: "Offer documents published by the firm (as offeror) for offers valued over £2.5bn to £5bn; count a firm offer announced with no document as one half"
+          unit: document
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Takeover offer document charge, offer value over £2.5bn to £5bn in force"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+  amount:
+    description: "Takeover offer document charge, offer value over £2.5bn to £5bn."
+    values:
+      2026-04-01:
+        value: 250_000
+        metadata:
+          reference:
+            - title: "The Takeover Panel, fees and charges"
+              href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+    metadata:
+      unit: currency-GBP
+      label: "Takeover offer document charge, offer value over £2.5bn to £5bn"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+offer_document_over_5bn:
+  description: "Takeover offer document charge, offer value over £5bn: £350,000. The Panel's scale applies 'until further notice' and its start date is not shown, so it is dated from 1 April 2026, the first value year in the build ledger. Not subject to VAT."
+  metadata:
+    label: "Takeover offer document charge, offer value over £5bn"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Panel on Takeovers and Mergers"
+      nations: UK
+      units:
+        input:
+          label: "Offer documents published by the firm (as offeror) for offers valued over £5bn; count a firm offer announced with no document as one half"
+          unit: document
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Takeover offer document charge, offer value over £5bn in force"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+  amount:
+    description: "Takeover offer document charge, offer value over £5bn."
+    values:
+      2026-04-01:
+        value: 350_000
+        metadata:
+          reference:
+            - title: "The Takeover Panel, fees and charges"
+              href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+    metadata:
+      unit: currency-GBP
+      label: "Takeover offer document charge, offer value over £5bn"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+rule_9_waiver_5m_to_10m:
+  description: "Rule 9 waiver circular charge, value £5m to £10m: £5,000. The Panel's scale applies 'until further notice' and its start date is not shown, so it is dated from 1 April 2026, the first value year in the build ledger. Not subject to VAT."
+  metadata:
+    label: "Rule 9 waiver circular charge, value £5m to £10m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Panel on Takeovers and Mergers"
+      nations: UK
+      units:
+        input:
+          label: "Rule 9 waiver circulars for transactions valued £5m to £10m"
+          unit: circular
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Rule 9 waiver circular charge, value £5m to £10m in force"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+  amount:
+    description: "Rule 9 waiver circular charge, value £5m to £10m."
+    values:
+      2026-04-01:
+        value: 5000
+        metadata:
+          reference:
+            - title: "The Takeover Panel, fees and charges"
+              href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+    metadata:
+      unit: currency-GBP
+      label: "Rule 9 waiver circular charge, value £5m to £10m"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+rule_9_waiver_10m_to_25m:
+  description: "Rule 9 waiver circular charge, value over £10m to £25m: £10,000. The Panel's scale applies 'until further notice' and its start date is not shown, so it is dated from 1 April 2026, the first value year in the build ledger. Not subject to VAT."
+  metadata:
+    label: "Rule 9 waiver circular charge, value over £10m to £25m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Panel on Takeovers and Mergers"
+      nations: UK
+      units:
+        input:
+          label: "Rule 9 waiver circulars for transactions valued over £10m to £25m"
+          unit: circular
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Rule 9 waiver circular charge, value over £10m to £25m in force"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+  amount:
+    description: "Rule 9 waiver circular charge, value over £10m to £25m."
+    values:
+      2026-04-01:
+        value: 10_000
+        metadata:
+          reference:
+            - title: "The Takeover Panel, fees and charges"
+              href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+    metadata:
+      unit: currency-GBP
+      label: "Rule 9 waiver circular charge, value over £10m to £25m"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+rule_9_waiver_25m_to_50m:
+  description: "Rule 9 waiver circular charge, value over £25m to £50m: £20,000. The Panel's scale applies 'until further notice' and its start date is not shown, so it is dated from 1 April 2026, the first value year in the build ledger. Not subject to VAT."
+  metadata:
+    label: "Rule 9 waiver circular charge, value over £25m to £50m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Panel on Takeovers and Mergers"
+      nations: UK
+      units:
+        input:
+          label: "Rule 9 waiver circulars for transactions valued over £25m to £50m"
+          unit: circular
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Rule 9 waiver circular charge, value over £25m to £50m in force"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+  amount:
+    description: "Rule 9 waiver circular charge, value over £25m to £50m."
+    values:
+      2026-04-01:
+        value: 20_000
+        metadata:
+          reference:
+            - title: "The Takeover Panel, fees and charges"
+              href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+    metadata:
+      unit: currency-GBP
+      label: "Rule 9 waiver circular charge, value over £25m to £50m"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+rule_9_waiver_50m_to_100m:
+  description: "Rule 9 waiver circular charge, value over £50m to £100m: £30,000. The Panel's scale applies 'until further notice' and its start date is not shown, so it is dated from 1 April 2026, the first value year in the build ledger. Not subject to VAT."
+  metadata:
+    label: "Rule 9 waiver circular charge, value over £50m to £100m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Panel on Takeovers and Mergers"
+      nations: UK
+      units:
+        input:
+          label: "Rule 9 waiver circulars for transactions valued over £50m to £100m"
+          unit: circular
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Rule 9 waiver circular charge, value over £50m to £100m in force"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+  amount:
+    description: "Rule 9 waiver circular charge, value over £50m to £100m."
+    values:
+      2026-04-01:
+        value: 30_000
+        metadata:
+          reference:
+            - title: "The Takeover Panel, fees and charges"
+              href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+    metadata:
+      unit: currency-GBP
+      label: "Rule 9 waiver circular charge, value over £50m to £100m"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+rule_9_waiver_100m_to_250m:
+  description: "Rule 9 waiver circular charge, value over £100m to £250m: £40,000. The Panel's scale applies 'until further notice' and its start date is not shown, so it is dated from 1 April 2026, the first value year in the build ledger. Not subject to VAT."
+  metadata:
+    label: "Rule 9 waiver circular charge, value over £100m to £250m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Panel on Takeovers and Mergers"
+      nations: UK
+      units:
+        input:
+          label: "Rule 9 waiver circulars for transactions valued over £100m to £250m"
+          unit: circular
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Rule 9 waiver circular charge, value over £100m to £250m in force"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+  amount:
+    description: "Rule 9 waiver circular charge, value over £100m to £250m."
+    values:
+      2026-04-01:
+        value: 40_000
+        metadata:
+          reference:
+            - title: "The Takeover Panel, fees and charges"
+              href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+    metadata:
+      unit: currency-GBP
+      label: "Rule 9 waiver circular charge, value over £100m to £250m"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+rule_9_waiver_over_250m:
+  description: "Rule 9 waiver circular charge, value over £250m: £50,000. The Panel's scale applies 'until further notice' and its start date is not shown, so it is dated from 1 April 2026, the first value year in the build ledger. Not subject to VAT."
+  metadata:
+    label: "Rule 9 waiver circular charge, value over £250m"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Panel on Takeovers and Mergers"
+      nations: UK
+      units:
+        input:
+          label: "Rule 9 waiver circulars for transactions valued over £250m"
+          unit: circular
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Rule 9 waiver circular charge, value over £250m in force"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+  amount:
+    description: "Rule 9 waiver circular charge, value over £250m."
+    values:
+      2026-04-01:
+        value: 50_000
+        metadata:
+          reference:
+            - title: "The Takeover Panel, fees and charges"
+              href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+    metadata:
+      unit: currency-GBP
+      label: "Rule 9 waiver circular charge, value over £250m"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+exempt_or_intermediary_status:
+  description: "Exempt or recognised intermediary status approval or review: £7,500. The Panel's scale applies 'until further notice' and its start date is not shown, so it is dated from 1 April 2026, the first value year in the build ledger. Not subject to VAT."
+  metadata:
+    label: "Exempt or recognised intermediary status approval or review"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The Panel on Takeovers and Mergers"
+      nations: UK
+      units:
+        input:
+          label: "Approvals or reviews of exempt or recognised intermediary status"
+          unit: approval
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Exempt or recognised intermediary status approval or review in force"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+  amount:
+    description: "Exempt or recognised intermediary status approval or review."
+    values:
+      2026-04-01:
+        value: 7500
+        metadata:
+          reference:
+            - title: "The Takeover Panel, fees and charges"
+              href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges
+    metadata:
+      unit: currency-GBP
+      label: "Exempt or recognised intermediary status approval or review"
+      reference:
+        - title: "The Takeover Panel, fees and charges"
+          href: https://www.thetakeoverpanel.org.uk/checklists/fees-and-charges

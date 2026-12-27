@@ -1,0 +1,16 @@
+description: Buy-out price per megajoule of a supplier's power-to-liquid obligation shortfall (megajoules of power-to-liquid aviation fuel not evidenced by SAF certificates) for an obligation period.
+# Art 21(9) step 3: £0.145 per MJ. The Order came into force on 1 January 2025; no
+# buy-out before. No end date: percentages run to 2040 "and subsequent
+# obligation periods" (art 3(7)).
+values:
+  2000-01-01: 0
+  2025-01-01: 0.145
+metadata:
+  unit: currency-GBP
+  period: year
+  label: SAF power-to-liquid buy-out price per MJ
+  reference:
+    - title: The Renewable Transport Fuel Obligations (Sustainable Aviation Fuel) Order 2024 (SI 2024/1187), latest available revised text
+      href: https://www.legislation.gov.uk/uksi/2024/1187
+    - title: SI 2024/1187 article 21 (production of evidence and buy-out)
+      href: https://www.legislation.gov.uk/uksi/2024/1187/article/21

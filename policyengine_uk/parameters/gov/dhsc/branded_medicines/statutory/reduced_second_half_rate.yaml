@@ -1,0 +1,28 @@
+description: Statutory scheme newer presentation payment percentage for the second half of a year, for a supplier that paid the first-half rate on a newer presentation (SI 2018/345 reg 3(1AB) and (1AC)).
+# Read at 1 July of the model year, and used only where
+# reduced_second_half_applies is true then: 31.3% instead of 23.4% for July to
+# December 2025 (for suppliers that paid 15.5% in January to June 2025) and
+# 8.7% instead of 16.5% for July to December 2026 (for suppliers that paid
+# 24.3% in January to June 2026).
+values:
+  2025-07-01:
+    value: 0.313
+    metadata:
+      reference:
+        - title: SI 2018/345 reg 3(1AB), point in time 1 July 2025 (SI 2025/667)
+          href: https://www.legislation.gov.uk/uksi/2018/345/regulation/3/2025-07-01
+  2026-07-01:
+    value: 0.087
+    metadata:
+      reference:
+        - title: SI 2018/345 reg 3(1AB) as amended by SI 2026/614
+          href: https://www.legislation.gov.uk/uksi/2018/345/regulation/3
+metadata:
+  unit: /1
+  period: year
+  label: Statutory scheme reduced second-half newer presentation percentage
+  reference:
+    - title: Branded Health Service Medicines (Costs) Regulations 2018 reg 3(1AB) and (1AC)
+      href: https://www.legislation.gov.uk/uksi/2018/345/regulation/3
+    - title: SI 2026/614 explanatory note
+      href: https://www.legislation.gov.uk/uksi/2026/614/note/made

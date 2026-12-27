@@ -1,0 +1,292 @@
+# Worked cases for the Financial Conduct Authority rows of the fee table.
+
+- name: Case 1, FCA application fee, pricing category 1, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__application_category_1: [3]
+  output:
+    # 3 x 280 = 840.
+    firm_fee__financial_conduct_authority__application_category_1: [840]
+
+- name: Case 2, FCA application fee, pricing category 1, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__application_category_1: [3]
+  output:
+    firm_fee__financial_conduct_authority__application_category_1: [0]
+
+- name: Case 3, FCA application fee, pricing category 2, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__application_category_2: [3]
+  output:
+    # 3 x 560 = 1,680.
+    firm_fee__financial_conduct_authority__application_category_2: [1680]
+
+- name: Case 4, FCA application fee, pricing category 2, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__application_category_2: [3]
+  output:
+    firm_fee__financial_conduct_authority__application_category_2: [0]
+
+- name: Case 5, FCA application fee, pricing category 3, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__application_category_3: [3]
+  output:
+    # 3 x 1,130 = 3,390.
+    firm_fee__financial_conduct_authority__application_category_3: [3390]
+
+- name: Case 6, FCA application fee, pricing category 3, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__application_category_3: [3]
+  output:
+    firm_fee__financial_conduct_authority__application_category_3: [0]
+
+- name: Case 7, FCA application fee, pricing category 4, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__application_category_4: [3]
+  output:
+    # 3 x 2,820 = 8,460.
+    firm_fee__financial_conduct_authority__application_category_4: [8460]
+
+- name: Case 8, FCA application fee, pricing category 4, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__application_category_4: [3]
+  output:
+    firm_fee__financial_conduct_authority__application_category_4: [0]
+
+- name: Case 9, FCA application fee, pricing category 5, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__application_category_5: [3]
+  output:
+    # 3 x 5,640 = 16,920.
+    firm_fee__financial_conduct_authority__application_category_5: [16_920]
+
+- name: Case 10, FCA application fee, pricing category 5, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__application_category_5: [3]
+  output:
+    firm_fee__financial_conduct_authority__application_category_5: [0]
+
+- name: Case 11, FCA application fee, pricing category 6, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__application_category_6: [3]
+  output:
+    # 3 x 11,260 = 33,780.
+    firm_fee__financial_conduct_authority__application_category_6: [33_780]
+
+- name: Case 12, FCA application fee, pricing category 6, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__application_category_6: [3]
+  output:
+    firm_fee__financial_conduct_authority__application_category_6: [0]
+
+- name: Case 13, FCA application fee, pricing category 7, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__application_category_7: [3]
+  output:
+    # 3 x 28,150 = 84,450.
+    firm_fee__financial_conduct_authority__application_category_7: [84_450]
+
+- name: Case 14, FCA application fee, pricing category 7, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__application_category_7: [3]
+  output:
+    firm_fee__financial_conduct_authority__application_category_7: [0]
+
+- name: Case 15, FCA application fee, pricing category 8, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__application_category_8: [3]
+  output:
+    # 3 x 56,300 = 168,900.
+    firm_fee__financial_conduct_authority__application_category_8: [168_900]
+
+- name: Case 16, FCA application fee, pricing category 8, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__application_category_8: [3]
+  output:
+    firm_fee__financial_conduct_authority__application_category_8: [0]
+
+- name: Case 17, FCA application fee, pricing category 9, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__application_category_9: [3]
+  output:
+    # 3 x 112,590 = 337,770.
+    firm_fee__financial_conduct_authority__application_category_9: [337_770]
+
+- name: Case 18, FCA application fee, pricing category 9, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__application_category_9: [3]
+  output:
+    firm_fee__financial_conduct_authority__application_category_9: [0]
+
+- name: Case 19, FCA application fee, pricing category 10, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__application_category_10: [3]
+  output:
+    # 3 x 225,170 = 675,510.
+    firm_fee__financial_conduct_authority__application_category_10: [675_510]
+
+- name: Case 20, FCA application fee, pricing category 10, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__application_category_10: [3]
+  output:
+    firm_fee__financial_conduct_authority__application_category_10: [0]
+
+- name: Case 21, FCA primary market fee, E.2 base fee (equity shares or closed-ended funds), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__e2_base_fee: [3]
+  output:
+    # 3 x 6,796 = 20,388.
+    firm_fee__financial_conduct_authority__e2_base_fee: [20_388]
+
+- name: Case 22, FCA primary market fee, E.2 base fee (equity shares or closed-ended funds), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__e2_base_fee: [3]
+  output:
+    firm_fee__financial_conduct_authority__e2_base_fee: [0]
+
+- name: Case 23, FCA primary market fee, E.3 (other listed shares or certificates), worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__e3_base_fee: [3]
+  output:
+    # 3 x 25,749 = 77,247.
+    firm_fee__financial_conduct_authority__e3_base_fee: [77_247]
+
+- name: Case 24, FCA primary market fee, E.3 (other listed shares or certificates), nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__e3_base_fee: [3]
+  output:
+    firm_fee__financial_conduct_authority__e3_base_fee: [0]
+
+- name: Case 25, FCA primary market fee, E.7 primary information provider, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__e7_primary_information_provider: [3]
+  output:
+    # 3 x 21,489 = 64,467.
+    firm_fee__financial_conduct_authority__e7_primary_information_provider: [64_467]
+
+- name: Case 26, FCA primary market fee, E.7 primary information provider, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__e7_primary_information_provider: [3]
+  output:
+    firm_fee__financial_conduct_authority__e7_primary_information_provider: [0]
+
+- name: Case 27, FCA primary market fee, ES.01 sponsor, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__es01_sponsor: [3]
+  output:
+    # 3 x 35,794 = 107,382.
+    firm_fee__financial_conduct_authority__es01_sponsor: [107_382]
+
+- name: Case 28, FCA primary market fee, ES.01 sponsor, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__es01_sponsor: [3]
+  output:
+    firm_fee__financial_conduct_authority__es01_sponsor: [0]
+
+- name: Case 29, OPBAS minimum fee, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__opbas_minimum_fee: [3]
+  output:
+    # 3 x 5,978 = 17,934.
+    firm_fee__financial_conduct_authority__opbas_minimum_fee: [17_934]
+
+- name: Case 30, OPBAS minimum fee, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__opbas_minimum_fee: [3]
+  output:
+    firm_fee__financial_conduct_authority__opbas_minimum_fee: [0]
+
+- name: Case 31, OPBAS fee per supervised individual above 6,000, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__opbas_per_individual: [3]
+  output:
+    # 3 x 39.89 = 119.67.
+    firm_fee__financial_conduct_authority__opbas_per_individual: [119.67]
+
+- name: Case 32, OPBAS fee per supervised individual above 6,000, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__opbas_per_individual: [3]
+  output:
+    firm_fee__financial_conduct_authority__opbas_per_individual: [0]
+
+- name: Case 33, the variable rows put firm_fca_periodic_fees, firm_fca_e2_variable_fee_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fca_periodic_fees: [1000]
+    firm_fca_e2_variable_fee_paid: [2000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [3000]
+
+- name: Case 34, the body memo adds every row of the body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fca_periodic_fees: [1000]
+    firm_fca_e2_variable_fee_paid: [2000]
+  output:
+    firm_fee_body__financial_conduct_authority: [3000]

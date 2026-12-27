@@ -1,0 +1,25 @@
+description: "Fishing permit fees England's IFCAs set by byelaw."
+metadata:
+  label: "Inshore fisheries and conservation authorities"
+# Each IFCA sets its own fees, so the firm supplies the amount it paid.
+permit_fees:
+  description: "Inshore fishing permit fees (IFCAs), supplied by the firm (firm_ifca_permit_fees_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Inshore fishing permit fees (IFCAs)"
+    fee:
+      shape: variable
+      variable: firm_ifca_permit_fees_paid
+      total: firm_statutory_fees
+      payee: "Inshore fisheries and conservation authority"
+      nations: ENGLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2009-01-01: true
+    metadata:
+      unit: bool
+      label: "Inshore fishing permit fees (IFCAs) in force"
+      reference:
+        - title: "Eastern IFCA, Wash cockle and mussel byelaw fees"
+          href: https://www.eastern-ifca.gov.uk/?p=10980

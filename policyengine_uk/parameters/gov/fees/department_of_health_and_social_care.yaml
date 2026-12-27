@@ -1,0 +1,211 @@
+description: "Branded medicines scheme payments to the Department of Health and Social Care, and NHS injury cost recovery charges."
+metadata:
+  label: "Department of Health and Social Care"
+# VPAG and the statutory scheme are variable rows (firm_vpag_payment and
+# firm_statutory_medicines_scheme_payment, in policyengine_uk/variables/firm/
+# sector_levies/medicines), not switched by in_force or nations. The VPAG
+# investment programme element is inside firm_vpag_payment and is not registered
+# again. NHS injury cost recovery charges are flat rows: the 1 October 2025 tariff
+# is read for model year 2026 and the 1 October 2026 tariff from model year 2027;
+# earlier tariffs are not coded, so years before 2026 give 0.
+vpag:
+  description: "VPAG payments for branded medicines, computed by firm_vpag_payment. This row puts it in firm_statutory_levies."
+  metadata:
+    label: "VPAG payments for branded medicines"
+    fee:
+      shape: variable
+      variable: firm_vpag_payment
+      total: firm_statutory_levies
+      payee: "Department of Health and Social Care"
+      nations: UK
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2024-01-01: true
+    metadata:
+      unit: bool
+      label: "VPAG payments for branded medicines in force"
+      reference:
+        - title: "GOV.UK, the 2024 voluntary scheme for branded medicines pricing, access and growth: payment percentage for 2027"
+          href: https://www.gov.uk/government/publications/the-2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-payment-percentage-for-2027/the-2024-voluntary-scheme-for-branded-medicines-pricing-access-and-growth-payment-percentage-for-2027
+statutory_scheme:
+  description: "Statutory scheme payments for branded medicines, computed by firm_statutory_medicines_scheme_payment. This row puts it in firm_statutory_levies."
+  metadata:
+    label: "Statutory scheme payments for branded medicines"
+    fee:
+      shape: variable
+      variable: firm_statutory_medicines_scheme_payment
+      total: firm_statutory_levies
+      payee: "Department of Health and Social Care"
+      nations: UK
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2018-04-01: true
+    metadata:
+      unit: bool
+      label: "Statutory scheme payments for branded medicines in force"
+      reference:
+        - title: "The Branded Health Service Medicines (Costs) Regulations 2018 (SI 2018/345), regulation 3"
+          href: https://www.legislation.gov.uk/uksi/2018/345/regulation/3
+nhs_charges_ambulance:
+  description: "NHS injury cost recovery charge, ambulance journey, under the NHS injury costs recovery scheme (Health and Social Care (Community Health and Standards) Act 2003 Part 3; SI 2015/295). Paid by a compensator, usually an insurer, that pays compensation for an injury the NHS treated. The amounts apply by date of injury: £267 for injuries from 1 October 2025 and £272 from 1 October 2026. The maximum per injury (£64,856, then £66,173) is not modelled."
+  metadata:
+    label: "NHS injury cost recovery charge, ambulance journey"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Department of Health and Social Care (collected by the DWP Compensation Recovery Unit)"
+      nations: GB
+      units:
+        input:
+          label: "Ambulance journeys for injuries the firm paid compensation for"
+          unit: journey
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-10-01: true
+    metadata:
+      unit: bool
+      label: "NHS injury cost recovery charge, ambulance journey in force"
+      reference:
+        - title: "The Personal Injuries (NHS Charges) (Amounts) (Amendment) Regulations 2026 (SI 2026/962)"
+          href: https://www.legislation.gov.uk/uksi/2026/962/made
+        - title: "GOV.UK, NHS injury costs recovery scheme: tariff and charges from 1 October 2026"
+          href: https://www.gov.uk/guidance/nhs-injury-costs-recovery-scheme-tariff-and-charges-from-1-october-2026
+  amount:
+    description: "NHS injury cost recovery charge, ambulance journey."
+    values:
+      2025-10-01:
+        value: 267
+        metadata:
+          reference:
+            - title: "The Personal Injuries (NHS Charges) (Amounts) (Amendment) Regulations 2026 (SI 2026/962)"
+              href: https://www.legislation.gov.uk/uksi/2026/962/made
+            - title: "GOV.UK, NHS injury costs recovery scheme: tariff and charges from 1 October 2026"
+              href: https://www.gov.uk/guidance/nhs-injury-costs-recovery-scheme-tariff-and-charges-from-1-october-2026
+      2026-10-01:
+        value: 272
+        metadata:
+          reference:
+            - title: "The Personal Injuries (NHS Charges) (Amounts) (Amendment) Regulations 2026 (SI 2026/962)"
+              href: https://www.legislation.gov.uk/uksi/2026/962/made
+            - title: "GOV.UK, NHS injury costs recovery scheme: tariff and charges from 1 October 2026"
+              href: https://www.gov.uk/guidance/nhs-injury-costs-recovery-scheme-tariff-and-charges-from-1-october-2026
+    metadata:
+      unit: currency-GBP
+      label: "NHS injury cost recovery charge, ambulance journey"
+      reference:
+        - title: "The Personal Injuries (NHS Charges) (Amounts) (Amendment) Regulations 2026 (SI 2026/962)"
+          href: https://www.legislation.gov.uk/uksi/2026/962/made
+        - title: "GOV.UK, NHS injury costs recovery scheme: tariff and charges from 1 October 2026"
+          href: https://www.gov.uk/guidance/nhs-injury-costs-recovery-scheme-tariff-and-charges-from-1-october-2026
+nhs_charges_treatment:
+  description: "NHS injury cost recovery charge, treatment without admission, under the NHS injury costs recovery scheme (Health and Social Care (Community Health and Standards) Act 2003 Part 3; SI 2015/295). Paid by a compensator, usually an insurer, that pays compensation for an injury the NHS treated. The amounts apply by date of injury: £883 for injuries from 1 October 2025 and £901 from 1 October 2026. The maximum per injury (£64,856, then £66,173) is not modelled."
+  metadata:
+    label: "NHS injury cost recovery charge, treatment without admission"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Department of Health and Social Care (collected by the DWP Compensation Recovery Unit)"
+      nations: GB
+      units:
+        input:
+          label: "Injuries the firm paid compensation for that the NHS treated without admission"
+          unit: injury
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-10-01: true
+    metadata:
+      unit: bool
+      label: "NHS injury cost recovery charge, treatment without admission in force"
+      reference:
+        - title: "The Personal Injuries (NHS Charges) (Amounts) (Amendment) Regulations 2026 (SI 2026/962)"
+          href: https://www.legislation.gov.uk/uksi/2026/962/made
+        - title: "GOV.UK, NHS injury costs recovery scheme: tariff and charges from 1 October 2026"
+          href: https://www.gov.uk/guidance/nhs-injury-costs-recovery-scheme-tariff-and-charges-from-1-october-2026
+  amount:
+    description: "NHS injury cost recovery charge, treatment without admission."
+    values:
+      2025-10-01:
+        value: 883
+        metadata:
+          reference:
+            - title: "The Personal Injuries (NHS Charges) (Amounts) (Amendment) Regulations 2026 (SI 2026/962)"
+              href: https://www.legislation.gov.uk/uksi/2026/962/made
+            - title: "GOV.UK, NHS injury costs recovery scheme: tariff and charges from 1 October 2026"
+              href: https://www.gov.uk/guidance/nhs-injury-costs-recovery-scheme-tariff-and-charges-from-1-october-2026
+      2026-10-01:
+        value: 901
+        metadata:
+          reference:
+            - title: "The Personal Injuries (NHS Charges) (Amounts) (Amendment) Regulations 2026 (SI 2026/962)"
+              href: https://www.legislation.gov.uk/uksi/2026/962/made
+            - title: "GOV.UK, NHS injury costs recovery scheme: tariff and charges from 1 October 2026"
+              href: https://www.gov.uk/guidance/nhs-injury-costs-recovery-scheme-tariff-and-charges-from-1-october-2026
+    metadata:
+      unit: currency-GBP
+      label: "NHS injury cost recovery charge, treatment without admission"
+      reference:
+        - title: "The Personal Injuries (NHS Charges) (Amounts) (Amendment) Regulations 2026 (SI 2026/962)"
+          href: https://www.legislation.gov.uk/uksi/2026/962/made
+        - title: "GOV.UK, NHS injury costs recovery scheme: tariff and charges from 1 October 2026"
+          href: https://www.gov.uk/guidance/nhs-injury-costs-recovery-scheme-tariff-and-charges-from-1-october-2026
+nhs_charges_in_patient:
+  description: "NHS injury cost recovery charge, in-patient day, under the NHS injury costs recovery scheme (Health and Social Care (Community Health and Standards) Act 2003 Part 3; SI 2015/295). Paid by a compensator, usually an insurer, that pays compensation for an injury the NHS treated. The amounts apply by date of injury: £1,085 for injuries from 1 October 2025 and £1,107 from 1 October 2026. The maximum per injury (£64,856, then £66,173) is not modelled."
+  metadata:
+    label: "NHS injury cost recovery charge, in-patient day"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Department of Health and Social Care (collected by the DWP Compensation Recovery Unit)"
+      nations: GB
+      units:
+        input:
+          label: "In-patient days for injuries the firm paid compensation for"
+          unit: day
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-10-01: true
+    metadata:
+      unit: bool
+      label: "NHS injury cost recovery charge, in-patient day in force"
+      reference:
+        - title: "The Personal Injuries (NHS Charges) (Amounts) (Amendment) Regulations 2026 (SI 2026/962)"
+          href: https://www.legislation.gov.uk/uksi/2026/962/made
+        - title: "GOV.UK, NHS injury costs recovery scheme: tariff and charges from 1 October 2026"
+          href: https://www.gov.uk/guidance/nhs-injury-costs-recovery-scheme-tariff-and-charges-from-1-october-2026
+  amount:
+    description: "NHS injury cost recovery charge, in-patient day."
+    values:
+      2025-10-01:
+        value: 1085
+        metadata:
+          reference:
+            - title: "The Personal Injuries (NHS Charges) (Amounts) (Amendment) Regulations 2026 (SI 2026/962)"
+              href: https://www.legislation.gov.uk/uksi/2026/962/made
+            - title: "GOV.UK, NHS injury costs recovery scheme: tariff and charges from 1 October 2026"
+              href: https://www.gov.uk/guidance/nhs-injury-costs-recovery-scheme-tariff-and-charges-from-1-october-2026
+      2026-10-01:
+        value: 1107
+        metadata:
+          reference:
+            - title: "The Personal Injuries (NHS Charges) (Amounts) (Amendment) Regulations 2026 (SI 2026/962)"
+              href: https://www.legislation.gov.uk/uksi/2026/962/made
+            - title: "GOV.UK, NHS injury costs recovery scheme: tariff and charges from 1 October 2026"
+              href: https://www.gov.uk/guidance/nhs-injury-costs-recovery-scheme-tariff-and-charges-from-1-october-2026
+    metadata:
+      unit: currency-GBP
+      label: "NHS injury cost recovery charge, in-patient day"
+      reference:
+        - title: "The Personal Injuries (NHS Charges) (Amounts) (Amendment) Regulations 2026 (SI 2026/962)"
+          href: https://www.legislation.gov.uk/uksi/2026/962/made
+        - title: "GOV.UK, NHS injury costs recovery scheme: tariff and charges from 1 October 2026"
+          href: https://www.gov.uk/guidance/nhs-injury-costs-recovery-scheme-tariff-and-charges-from-1-october-2026

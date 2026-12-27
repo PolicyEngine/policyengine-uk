@@ -1,0 +1,153 @@
+# Worked cases for the Disclosure and Barring Service rows of the fee table.
+
+- name: Case 1, DBS basic check, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__disclosure_and_barring_service__basic_check: [3]
+  output:
+    # 3 x 20 = 60.
+    firm_fee__disclosure_and_barring_service__basic_check: [60]
+
+- name: Case 2, DBS basic check, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__disclosure_and_barring_service__basic_check: [3]
+  output:
+    # 3 x 21.5 = 64.5.
+    firm_fee__disclosure_and_barring_service__basic_check: [64.5]
+
+- name: Case 3, DBS basic check, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__disclosure_and_barring_service__basic_check: [3]
+  output:
+    firm_fee__disclosure_and_barring_service__basic_check: [0]
+
+- name: Case 4, DBS basic check, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__disclosure_and_barring_service__basic_check: [3]
+  output:
+    firm_fee__disclosure_and_barring_service__basic_check: [0]
+
+- name: Case 5, DBS standard check, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__disclosure_and_barring_service__standard_check: [3]
+  output:
+    # 3 x 20 = 60.
+    firm_fee__disclosure_and_barring_service__standard_check: [60]
+
+- name: Case 6, DBS standard check, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__disclosure_and_barring_service__standard_check: [3]
+  output:
+    # 3 x 21.5 = 64.5.
+    firm_fee__disclosure_and_barring_service__standard_check: [64.5]
+
+- name: Case 7, DBS standard check, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__disclosure_and_barring_service__standard_check: [3]
+  output:
+    firm_fee__disclosure_and_barring_service__standard_check: [0]
+
+- name: Case 8, DBS standard check, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__disclosure_and_barring_service__standard_check: [3]
+  output:
+    firm_fee__disclosure_and_barring_service__standard_check: [0]
+
+- name: Case 9, DBS enhanced check, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__disclosure_and_barring_service__enhanced_check: [3]
+  output:
+    # 3 x 41 = 123.
+    firm_fee__disclosure_and_barring_service__enhanced_check: [123]
+
+- name: Case 10, DBS enhanced check, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__disclosure_and_barring_service__enhanced_check: [3]
+  output:
+    # 3 x 49.5 = 148.5.
+    firm_fee__disclosure_and_barring_service__enhanced_check: [148.5]
+
+- name: Case 11, DBS enhanced check, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__disclosure_and_barring_service__enhanced_check: [3]
+  output:
+    firm_fee__disclosure_and_barring_service__enhanced_check: [0]
+
+- name: Case 12, DBS enhanced check, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__disclosure_and_barring_service__enhanced_check: [3]
+  output:
+    firm_fee__disclosure_and_barring_service__enhanced_check: [0]
+
+- name: Case 13, DBS update service subscription, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__disclosure_and_barring_service__update_service: [3]
+  output:
+    # 3 x 15 = 45.
+    firm_fee__disclosure_and_barring_service__update_service: [45]
+
+- name: Case 14, DBS update service subscription, the amount read in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__disclosure_and_barring_service__update_service: [3]
+  output:
+    # 3 x 16 = 48.
+    firm_fee__disclosure_and_barring_service__update_service: [48]
+
+- name: Case 15, DBS update service subscription, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTH_EAST]
+    firm_fee_units__disclosure_and_barring_service__update_service: [3]
+  output:
+    firm_fee__disclosure_and_barring_service__update_service: [0]
+
+- name: Case 16, DBS update service subscription, nothing for a firm in Northern Ireland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__disclosure_and_barring_service__update_service: [3]
+  output:
+    firm_fee__disclosure_and_barring_service__update_service: [0]

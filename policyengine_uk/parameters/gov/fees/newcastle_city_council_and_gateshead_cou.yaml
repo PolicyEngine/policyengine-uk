@@ -1,0 +1,26 @@
+description: "The Newcastle and Gateshead (Tyneside) Clean Air Zone daily charge."
+metadata:
+  label: "Newcastle City Council and Gateshead Council"
+# Variable row: firm_tyneside_clean_air_zone_charge computes the charge (policyengine_uk/variables/firm/sector_levies/roads).
+# The row only puts it in firm_statutory_fees; it is not switched by in_force or nations.
+clean_air_zone:
+  description: "Newcastle and Gateshead (Tyneside) Clean Air Zone charge, computed by firm_tyneside_clean_air_zone_charge. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Newcastle and Gateshead (Tyneside) Clean Air Zone charge"
+    fee:
+      shape: variable
+      variable: firm_tyneside_clean_air_zone_charge
+      total: firm_statutory_fees
+      payee: "Newcastle City Council and Gateshead Council"
+      nations: ENGLAND
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      2000-01-01: false
+      2023-01-30: true
+    metadata:
+      unit: bool
+      label: "Newcastle and Gateshead (Tyneside) Clean Air Zone charge in force"
+      reference:
+        - title: "Breathe Clean Air, charges FAQs"
+          href: https://www.breathe-cleanair.com/faqs-charges

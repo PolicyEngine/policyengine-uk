@@ -1,0 +1,188 @@
+# Worked cases for the Office for Health Improvement and Disparities rows of the fee table.
+
+- name: Case 1, Tobacco notification fee, cigarettes, hand-rolling or novel tobacco, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__office_for_health_improvement_and_dispar__cigarettes_notification: [3]
+  output:
+    # 3 x 200 = 600.
+    firm_fee__office_for_health_improvement_and_dispar__cigarettes_notification: [600]
+
+- name: Case 2, Tobacco notification fee, cigarettes, hand-rolling or novel tobacco, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__office_for_health_improvement_and_dispar__cigarettes_notification: [3]
+  output:
+    firm_fee__office_for_health_improvement_and_dispar__cigarettes_notification: [0]
+
+- name: Case 3, Tobacco modification fee, cigarettes, hand-rolling or novel tobacco, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__office_for_health_improvement_and_dispar__cigarettes_modification: [3]
+  output:
+    # 3 x 100 = 300.
+    firm_fee__office_for_health_improvement_and_dispar__cigarettes_modification: [300]
+
+- name: Case 4, Tobacco modification fee, cigarettes, hand-rolling or novel tobacco, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__office_for_health_improvement_and_dispar__cigarettes_modification: [3]
+  output:
+    firm_fee__office_for_health_improvement_and_dispar__cigarettes_modification: [0]
+
+- name: Case 5, Tobacco annual reporting fee, cigarettes, hand-rolling or novel tobacco, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__office_for_health_improvement_and_dispar__cigarettes_annual_report: [3]
+  output:
+    # 3 x 100 = 300.
+    firm_fee__office_for_health_improvement_and_dispar__cigarettes_annual_report: [300]
+
+- name: Case 6, Tobacco annual reporting fee, cigarettes, hand-rolling or novel tobacco, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__office_for_health_improvement_and_dispar__cigarettes_annual_report: [3]
+  output:
+    firm_fee__office_for_health_improvement_and_dispar__cigarettes_annual_report: [0]
+
+- name: Case 7, Tobacco notification fee, cigars, cigarillos, pipe or other tobacco, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__office_for_health_improvement_and_dispar__cigars_pipe_notification: [3]
+  output:
+    # 3 x 100 = 300.
+    firm_fee__office_for_health_improvement_and_dispar__cigars_pipe_notification: [300]
+
+- name: Case 8, Tobacco notification fee, cigars, cigarillos, pipe or other tobacco, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__office_for_health_improvement_and_dispar__cigars_pipe_notification: [3]
+  output:
+    firm_fee__office_for_health_improvement_and_dispar__cigars_pipe_notification: [0]
+
+- name: Case 9, Tobacco modification fee, cigars, cigarillos, pipe or other tobacco, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__office_for_health_improvement_and_dispar__cigars_pipe_modification: [3]
+  output:
+    # 3 x 50 = 150.
+    firm_fee__office_for_health_improvement_and_dispar__cigars_pipe_modification: [150]
+
+- name: Case 10, Tobacco modification fee, cigars, cigarillos, pipe or other tobacco, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__office_for_health_improvement_and_dispar__cigars_pipe_modification: [3]
+  output:
+    firm_fee__office_for_health_improvement_and_dispar__cigars_pipe_modification: [0]
+
+- name: Case 11, Tobacco annual reporting fee, cigars, cigarillos, pipe or other tobacco, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__office_for_health_improvement_and_dispar__cigars_pipe_annual_report: [3]
+  output:
+    # 3 x 50 = 150.
+    firm_fee__office_for_health_improvement_and_dispar__cigars_pipe_annual_report: [150]
+
+- name: Case 12, Tobacco annual reporting fee, cigars, cigarillos, pipe or other tobacco, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__office_for_health_improvement_and_dispar__cigars_pipe_annual_report: [3]
+  output:
+    firm_fee__office_for_health_improvement_and_dispar__cigars_pipe_annual_report: [0]
+
+- name: Case 13, Tobacco notification fee, herbal smoking products, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__office_for_health_improvement_and_dispar__herbal_notification: [3]
+  output:
+    # 3 x 60 = 180.
+    firm_fee__office_for_health_improvement_and_dispar__herbal_notification: [180]
+
+- name: Case 14, Tobacco notification fee, herbal smoking products, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__office_for_health_improvement_and_dispar__herbal_notification: [3]
+  output:
+    firm_fee__office_for_health_improvement_and_dispar__herbal_notification: [0]
+
+- name: Case 15, Tobacco modification fee, herbal smoking products, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__office_for_health_improvement_and_dispar__herbal_modification: [3]
+  output:
+    # 3 x 30 = 90.
+    firm_fee__office_for_health_improvement_and_dispar__herbal_modification: [90]
+
+- name: Case 16, Tobacco modification fee, herbal smoking products, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__office_for_health_improvement_and_dispar__herbal_modification: [3]
+  output:
+    firm_fee__office_for_health_improvement_and_dispar__herbal_modification: [0]
+
+- name: Case 17, Tobacco annual reporting fee, herbal smoking products, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__office_for_health_improvement_and_dispar__herbal_annual_report: [3]
+  output:
+    # 3 x 30 = 90.
+    firm_fee__office_for_health_improvement_and_dispar__herbal_annual_report: [90]
+
+- name: Case 18, Tobacco annual reporting fee, herbal smoking products, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__office_for_health_improvement_and_dispar__herbal_annual_report: [3]
+  output:
+    firm_fee__office_for_health_improvement_and_dispar__herbal_annual_report: [0]
+
+- name: Case 19, Cigarette annual testing fee, brand variant tested in all 6 periods, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__office_for_health_improvement_and_dispar__cigarettes_annual_testing: [3]
+  output:
+    # 3 x 1,000 = 3,000.
+    firm_fee__office_for_health_improvement_and_dispar__cigarettes_annual_testing: [3000]
+
+- name: Case 20, Cigarette annual testing fee, brand variant tested in all 6 periods, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__office_for_health_improvement_and_dispar__cigarettes_annual_testing: [3]
+  output:
+    firm_fee__office_for_health_improvement_and_dispar__cigarettes_annual_testing: [0]
+
+- name: Case 21, Cigarette annual testing fee, per test, worked amount.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__office_for_health_improvement_and_dispar__cigarettes_testing_per_test: [3]
+  output:
+    # 3 x 167 = 501.
+    firm_fee__office_for_health_improvement_and_dispar__cigarettes_testing_per_test: [501]
+
+- name: Case 22, Cigarette annual testing fee, per test, nothing before 1 Apr 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__office_for_health_improvement_and_dispar__cigarettes_testing_per_test: [3]
+  output:
+    firm_fee__office_for_health_improvement_and_dispar__cigarettes_testing_per_test: [0]
