@@ -23,6 +23,7 @@ class household_benefits(Variable):
     unit = GBP
 
     def formula(household, period, parameters):
+        household.members("gift_aid_charge", period)
         p = parameters(period)
         uprating = p.gov.contrib.benefit_uprating
         benefits = budget_variables_in_effect("benefit", p)

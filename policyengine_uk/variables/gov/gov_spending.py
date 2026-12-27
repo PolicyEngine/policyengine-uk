@@ -91,6 +91,7 @@ class gov_spending(Variable):
     unit = GBP
 
     def formula(household, period, parameters):
+        household.members("gift_aid_charge", period)
         contrib = parameters(period).gov.contrib
         variables = list(GOV_SPENDING_VARIABLES)
         if contrib.abolish_council_tax:

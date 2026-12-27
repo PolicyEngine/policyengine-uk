@@ -29,6 +29,7 @@ class tv_licence_free_licence_share(Variable):
     )
 
     def formula(household, period, parameters):
+        household.members("gift_aid_charge", period)
         person = household.members
         receives_pc = person.benunit("pension_credit", period) > 0
         # The BBC gives residents aged 75 or over in qualifying residential
