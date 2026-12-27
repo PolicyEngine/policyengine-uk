@@ -38,14 +38,25 @@
     firm_green_gas_levy_borne: [3.8179, 38.179, 0]
     firm_energy_levies_borne: [3.8179, 38.179, 0]
 
-- name: Case 5, 2027-28 carries the 2026-27 rate over a 366-day year.
+- name: Case 5, 2027-28, a 366-day year, £3.83 a meter as GOV.UK gives it.
   period: 2027
+  absolute_error_margin: 0.0001
+  input:
+    firm_gas_meter_points: [1, 10, 1_000]
+    firm_gas_meter_points_served: [0, 0, 1_000]
+  output:
+    # 1.047p x 366 = 383.202p; 10 meters 38.3202; 1,000 meters 3,832.02.
+    firm_green_gas_levy_borne: [3.83202, 38.3202, 3_832.02]
+    firm_supplier_obligation_green_gas_levy: [0, 0, 3_832.02]
+
+- name: Case 5b, 2028-29 carries the 2027-28 rate over a 365-day year.
+  period: 2028
   absolute_error_margin: 0.0001
   input:
     firm_gas_meter_points: [10]
   output:
-    # 10 x 1.046p x 366 = 38.2836.
-    firm_green_gas_levy_borne: [38.2836]
+    # 10 x 1.047p x 365 = 38.2155.
+    firm_green_gas_levy_borne: [38.2155]
 
 - name: Case 6, none before 2023-24, and negative meters count as 0.
   period: 2022

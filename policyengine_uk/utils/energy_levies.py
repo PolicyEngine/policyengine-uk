@@ -20,9 +20,25 @@ def in_scotland(firm, period):
     return region == region.possible_values.SCOTLAND
 
 
+def nearest_hundredth(share):
+    """``share`` rounded to the nearest hundredth, halves upwards, as an EII
+    certificate states it (SI 2015/721 reg. 11(1)(a)). The small tolerance is
+    larger than single-precision error, so an exact half always rounds up."""
+    hundredths = np.asarray(share, dtype=np.float64) * 100
+    return np.floor(hundredths + 0.5 + 1e-4) / 100
+
+
 def electricity_mwh(firm, period, variable="firm_electricity_kwh"):
     """``variable`` in megawatt hours, with negative values counted as 0."""
     return max_(firm(variable, period), 0) / KWH_PER_MWH
+
+
+def supplied_mwh_after_eii(firm, period):
+    """Megawatt hours a licensed supplier sold less EII excluded electricity
+    only: BICS excluded electricity stays in."""
+    return electricity_mwh(
+        firm, period, "firm_electricity_supplied_to_customers_kwh"
+    ) + electricity_mwh(firm, period, "firm_bics_excluded_electricity_supplied_kwh")
 
 
 def chargeable_mwh(firm, period, eii_applies, bics_applies=False):

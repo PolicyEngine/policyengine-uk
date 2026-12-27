@@ -20,8 +20,8 @@
     firm_legal_form: [COMPANY, COMPANY]
     firm_uk_digital_services_revenues: [125_000_000, 125_000_000]
     firm_group_digital_services_revenues: [600_000_000, 600_000_000]
-    firm_group_dst_alternative_charge_revenues: [125_000_000, 125_000_000]
-    firm_group_dst_relevant_operating_expenses: [123_750_000, 130_000_000]
+    firm_group_dst_search_engine_alternative_charge_revenues: [125_000_000, 125_000_000]
+    firm_group_dst_search_engine_relevant_operating_expenses: [123_750_000, 130_000_000]
   output:
     # HMRC DST43410 example: margin (125m - 123.75m) / 125m = 1%; net
     #   revenues 125m - 25m = 100m; 0.8 x 1% x 100m = 800,000 (2,000,000
@@ -37,8 +37,8 @@
     firm_uk_digital_services_revenues: [50_000_000, 150_000_000]
     firm_group_uk_digital_services_revenues: [200_000_000, 200_000_000]
     firm_group_digital_services_revenues: [600_000_000, 600_000_000]
-    firm_group_dst_alternative_charge_revenues: [100_000_000, 100_000_000]
-    firm_group_dst_relevant_operating_expenses: [99_000_000, 99_000_000]
+    firm_group_dst_search_engine_alternative_charge_revenues: [100_000_000, 100_000_000]
+    firm_group_dst_search_engine_relevant_operating_expenses: [99_000_000, 99_000_000]
   output:
     # Elected 100m: allowance share 25m x 100/200 = 12.5m, net 87.5m;
     #   margin (100m - 99m) / 100m = 1%; 0.8 x 1% x 87.5m = 700,000.
@@ -54,8 +54,8 @@
     firm_uk_digital_services_revenues: [125_000_000, 125_000_000]
     firm_group_digital_services_revenues: [600_000_000, 600_000_000]
     firm_group_dst_cross_border_revenues: [50_000_000, 50_000_000]
-    firm_group_dst_alternative_charge_revenues: [0, 125_000_000]
-    firm_group_dst_relevant_operating_expenses: [0, 108_000_000]
+    firm_group_dst_online_marketplace_alternative_charge_revenues: [0, 125_000_000]
+    firm_group_dst_online_marketplace_relevant_operating_expenses: [0, 108_000_000]
     firm_group_dst_cross_border_expenses: [0, 20_000_000]
   output:
     # No election: total 125m - 50% x 50m = 100m; 2% x (100m - 25m) = 1,500,000.
@@ -82,7 +82,61 @@
   input:
     firm_uk_digital_services_revenues: 125_000_000
     firm_group_digital_services_revenues: 600_000_000
-    firm_group_dst_alternative_charge_revenues: 125_000_000
-    firm_group_dst_relevant_operating_expenses: 100_000_000
+    firm_group_dst_search_engine_alternative_charge_revenues: 125_000_000
+    firm_group_dst_search_engine_relevant_operating_expenses: 100_000_000
   output:
     digital_services_tax: 0
+
+- name: Case 7, each elected category has its own operating margin.
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_uk_digital_services_revenues: [200_000_000, 150_000_000]
+    firm_group_digital_services_revenues: [600_000_000, 600_000_000]
+    firm_group_dst_search_engine_alternative_charge_revenues: [100_000_000, 100_000_000]
+    firm_group_dst_search_engine_relevant_operating_expenses: [99_000_000, 99_000_000]
+    firm_group_dst_social_media_alternative_charge_revenues: [100_000_000, 100_000_000]
+    firm_group_dst_social_media_relevant_operating_expenses: [103_000_000, 99_000_000]
+  output:
+    # 1. Each category: net 100m - 25m x 100/200 = 87.5m. Search: margin 1%;
+    #    0.8 x 1% x 87.5m = 700,000. Social media: expenses above revenues,
+    #    margin nil, so nil; its loss does not reduce the search charge.
+    # 2. Elected revenues of 200m raise the group's 150m to 200m: 700,000 for
+    #    each category, and the member's share is 150/200 = 1,050,000.
+    digital_services_tax: [700_000, 1_050_000]
+
+- name: Case 8, cross-border relief on an online marketplace that is not elected.
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    firm_uk_digital_services_revenues: 200_000_000
+    firm_group_digital_services_revenues: 600_000_000
+    firm_group_dst_search_engine_alternative_charge_revenues: 100_000_000
+    firm_group_dst_search_engine_relevant_operating_expenses: 99_000_000
+    firm_group_dst_cross_border_revenues: 100_000_000
+    firm_group_dst_cross_border_expenses: 50_000_000
+  output:
+    # Marketplace 100m - 50% x 100m = 50m; total 150m.
+    # Search: net 100m - 25m x 100/150 = 83,333,333; 0.8 x 1% = 666,666.67.
+    # Marketplace: net 50m - 25m x 50/150 = 41,666,667; 2% = 833,333.33.
+    # The cross-border expenses matter only to an elected marketplace.
+    digital_services_tax: 1_500_000
+
+- name: Case 9, cross-border relief on an elected marketplace beside another elected category.
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_uk_digital_services_revenues: 200_000_000
+    firm_group_digital_services_revenues: 600_000_000
+    firm_group_dst_search_engine_alternative_charge_revenues: 100_000_000
+    firm_group_dst_search_engine_relevant_operating_expenses: 99_000_000
+    firm_group_dst_online_marketplace_alternative_charge_revenues: 100_000_000
+    firm_group_dst_online_marketplace_relevant_operating_expenses: 80_000_000
+    firm_group_dst_cross_border_revenues: 50_000_000
+    firm_group_dst_cross_border_expenses: 20_000_000
+  output:
+    # Marketplace revenues 100m - 25m = 75m, expenses 80m - 10m = 70m; total
+    #   175m; margin 5/75; net 75m x (1 - 25/175) = 64,285,714;
+    #   0.8 x 5/75 x 64,285,714 = 3,428,571.43.
+    # Search: net 100m x (1 - 25/175) = 85,714,286; 0.8 x 1% = 685,714.29.
+    digital_services_tax: 4_114_285.71

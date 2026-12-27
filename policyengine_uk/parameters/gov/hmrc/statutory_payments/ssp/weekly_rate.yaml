@@ -3,6 +3,44 @@ description: Weekly rate of statutory sick pay. From 6 April 2026 an employee ge
 # pension rates for 2027-28, published 11 November 2026. No up-rating order
 # had been made by 17 December 2026, and the page gives no start date.
 values:
+  2015-04-06:
+    value: 88.45
+    metadata:
+      reference:
+        - title: Social Security Contributions and Benefits Act 1992 s.157(1), as at 6 April 2015 (SI 2015/30 art 3)
+          href: https://www.legislation.gov.uk/ukpga/1992/4/section/157/2015-04-06
+  2016-04-06:
+    value: 88.45
+    metadata:
+      reference:
+        - title: Social Security Contributions and Benefits Act 1992 s.157(1), as at 6 April 2016 (no change for 2016-17)
+          href: https://www.legislation.gov.uk/ukpga/1992/4/section/157/2016-04-06
+        - title: GOV.UK, Rates and thresholds for employers 2016 to 2017
+          href: https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2016-to-2017
+  2017-04-06:
+    value: 89.35
+    metadata:
+      reference:
+        - title: Social Security Contributions and Benefits Act 1992 s.157(1), as at 6 April 2017 (SI 2017/260 art 9)
+          href: https://www.legislation.gov.uk/ukpga/1992/4/section/157/2017-04-06
+        - title: GOV.UK, Rates and thresholds for employers 2017 to 2018
+          href: https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2017-to-2018
+  2018-04-06:
+    value: 92.05
+    metadata:
+      reference:
+        - title: Social Security Contributions and Benefits Act 1992 s.157(1), as at 6 April 2018 (SI 2018/281 art 9)
+          href: https://www.legislation.gov.uk/ukpga/1992/4/section/157/2018-04-06
+        - title: GOV.UK, Rates and thresholds for employers 2018 to 2019
+          href: https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2018-to-2019
+  2019-04-06:
+    value: 94.25
+    metadata:
+      reference:
+        - title: Social Security Contributions and Benefits Act 1992 s.157(1), as at 6 April 2019 (SI 2019/480 art 9)
+          href: https://www.legislation.gov.uk/ukpga/1992/4/section/157/2019-04-06
+        - title: GOV.UK, Rates and thresholds for employers 2019 to 2020
+          href: https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2019-to-2020
   2020-04-06:
     value: 95.85
     metadata:

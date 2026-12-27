@@ -10,7 +10,8 @@ class firm_group_relief(Variable):
     documentation = (
         "Group relief deducted from the firm's total profits under CTA 2010 "
         "Part 5: firm_group_relief_claimed, floored at zero and capped at "
-        "the firm's total profits (s.138(b) and s.140(7)). It is deducted "
+        "the firm's total profits after qualifying charitable donations "
+        "(s.138(b), s.140(7) and s.189(2)). It is deducted "
         "after all other deductions except carried-forward losses and Part "
         "5A relief (s.137(4)-(5)), so it also reduces the profits against "
         "which carried-forward losses are restricted (s.269ZFA). Consortium "
