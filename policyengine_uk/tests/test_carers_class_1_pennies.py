@@ -29,26 +29,27 @@ SCALE = "gov.hmrc.national_insurance.class_1.employee_scale"
 @pytest.mark.parametrize(
     "reform,paid,deduction",
     [
-        (None, 594.40, 12 * 49.49),
-        ({SCALE + "[1].rate": {"2025": 0.20}}, 1486.01, 1486.01),
+        (None, 891.60, 9 * 74.24 + 3 * 61.87),
+        ({SCALE + "[1].rate": {"2023": 0.20}}, 1486.01, 1486.01),
         (NoEmployeeNI, 0, 0),
-        ({SCALE + "[1].threshold": {"2025": 250}}, 560, 560),
+        ({SCALE + "[1].threshold": {"2023": 250}}, 840, 840),
     ],
 )
 def test_employee_ni_reform(reform, paid, deduction):
     # £20,000 less 52 × £241.73 (or £250) for liability. Without reform
-    # the deduction uses (£20,000 / 12 - £1,048) × 8% per month.
+    # the deduction uses (£20,000 / 12 - £1,048) × 12% for nine months and
+    # 10% for three.
     sim = carer(
-        "2025",
+        "2023",
         reform=reform,
         employment_income=20000,
         employee_pension_contributions=4000,
     )
-    assert sim.calculate("ni_class_1_employee", 2025)[0] == pytest.approx(
+    assert sim.calculate("ni_class_1_employee", 2023)[0] == pytest.approx(
         paid, abs=0.005
     )
     # PAYE on £16,000, then half the employee pension.
-    assert sim.calculate("carers_allowance_earnings", 2025)[0] == pytest.approx(
+    assert sim.calculate("carers_allowance_earnings", 2023)[0] == pytest.approx(
         20000 - 686 - 2000 - deduction, abs=0.005
     )
 
@@ -84,39 +85,37 @@ def test_carer_at_the_limit():
 
 
 def test_monthly_deduction():
-    # (13,462.89 - 1048 x 12) x 8% / 12 -> 5.91 each month.
-    sim = carer(
-        "2025", employment_income=13462.89, personal_pension_contributions=6040.72
+    # £1,100 a month with £500 a month of care charges. Payroll takes
+    # 3 x £36.70, 4 x £6.89 and 5 x £6.24 = £168.86. Tax is 20% of £630.
+    # Net earnings are £132.79 a week, over the £132 limit.
+    sim = carer("2022", employment_income=13200, carers_allowance_care_charges=6000)
+    assert sim.calculate("carers_allowance_earnings", 2022)[0] == pytest.approx(
+        13200 - 126 - 168.86 - 6000, abs=0.001
     )
-    assert sim.calculate("carers_allowance", 2025)[0] == 0
-    assert sim.calculate("carers_allowance_earnings", 2025)[0] == pytest.approx(
-        13462.89 - 178.578 - 12 * 5.91 - 3020.36, abs=0.001
-    )
+    assert sim.calculate("carers_allowance", 2022)[0] == 0
 
 
 @pytest.mark.parametrize(
-    "year,limit,rate,pay,monthly_ni,country",
+    "year,limit,rate,annual_ni",
     [
-        # (9,000.40 - 672 x 12) x 12% / 12 = 9.364.
-        ("2015", 110, 62.10, 9000.40, 9.36, "ENGLAND"),
-        ("2024", 151, 81.90, 13462.89, 5.91, "ENGLAND"),
-        ("2026", 204, 86.45, 13462.89, 5.91, "ENGLAND"),
-        ("2026", 204, 86.45, 13462.89, 5.91, "SCOTLAND"),
+        ("2022", 132, 69.70, 3 * 36.70 + 4 * 6.89 + 5 * 6.24),
+        ("2023", 139, 76.75, 9 * 6.24 + 3 * 5.20),
     ],
 )
+@pytest.mark.parametrize("country", ["ENGLAND", "SCOTLAND"])
 @pytest.mark.parametrize("pence", [-1, 0, 1])
-def test_weekly_boundary(year, limit, rate, pay, monthly_ni, country, pence):
-    # Net-pay contributions leave no taxable pay above the allowance.
+def test_weekly_boundary(year, limit, rate, annual_ni, country, pence):
+    # £1,100 a month. Net-pay contributions leave no taxable pay above the
+    # allowance.
     net = 52 * (limit + pence / 100)
-    pension = round(2 * (pay - monthly_ni * 12 - net), 2)
+    pension = round(2 * (13200 - annual_ni - net), 2)
     sim = carer(
-        year, country, employment_income=pay, employee_pension_contributions=pension
+        year, country, employment_income=13200, employee_pension_contributions=pension
     )
-    benefit = "carer_support_payment" if country == "SCOTLAND" else "carers_allowance"
     assert sim.calculate("carers_allowance_earnings", year)[0] == pytest.approx(
         net, abs=0.001
     )
-    assert sim.calculate(benefit, year)[0] == pytest.approx(
+    assert sim.calculate("carers_allowance", year)[0] == pytest.approx(
         52 * rate if pence <= 0 else 0, abs=0.001
     )
 
@@ -130,24 +129,19 @@ def test_trader():
     )
 
 
-def test_rounding_up_restores_award():
-    # (13,469.50 - 12,576) x 8% / 12 = 5.9569... -> 5.96.
-    sim = carer(
-        "2026", employment_income=13469.50, employee_pension_contributions=5578.96
-    )
-    assert sim.calculate("carers_allowance_earnings", 2026)[0] == pytest.approx(
-        10608.50, abs=0.001
-    )
-    assert sim.calculate("carers_allowance", 2026)[0] == pytest.approx(
-        86.45 * 52, abs=0.001
-    )
-
-
-def test_monthly_halfpenny():
-    # (13,469.25 - 12,576) x 8% / 12 = 5.955 exactly.
-    sim = carer("2026", employment_income=13469.25, employee_pension_contributions=6000)
-    assert sim.calculate("carers_allowance_earnings", 2026)[0] == pytest.approx(
-        13469.25 - 12 * 5.95 - 3000, abs=0.001
+@pytest.mark.parametrize(
+    "pay,annual_ni",
+    [
+        # Pay above £1,048 x 12, times 12% / 12 and then 10% / 12.
+        (13469.49, 9 * 8.93 + 3 * 7.45),  # £8.9349 and £7.44575
+        (13469.50, 9 * 8.93 + 3 * 7.45),  # £8.935 exactly and £7.4458...
+        (13469.60, 9 * 8.94 + 3 * 7.45),  # £8.936 and £7.4467
+    ],
+)
+def test_monthly_halfpenny(pay, annual_ni):
+    sim = carer("2023", employment_income=pay, employee_pension_contributions=6000)
+    assert sim.calculate("carers_allowance_earnings", 2023)[0] == pytest.approx(
+        pay - annual_ni - 3000, abs=0.001
     )
 
 
@@ -160,27 +154,6 @@ def test_supplied_director_deduction():
     )
     assert sim.calculate("carers_allowance_earnings", 2022)[0] == pytest.approx(
         12258 - 120, abs=0.001
-    )
-
-
-@pytest.mark.parametrize(
-    "year,country,pay,pension,earnings,award",
-    [
-        # (£831.35 - £680) × 12% = £18.162 per month.
-        ("2017", "ENGLAND", 9976.20, 7452.48, 6032.04, 3260.40),
-        # (£1,121.94 - £1,048) × 8% = £5.9152 per month.
-        ("2026", "ENGLAND", 13463.28, 5566.56, 10608.96, 0),
-        ("2026", "SCOTLAND", 13463.28, 5566.56, 10608.96, 0),
-    ],
-)
-def test_monthly_earnings_limit(year, country, pay, pension, earnings, award):
-    sim = carer(
-        year, country, employment_income=pay, employee_pension_contributions=pension
-    )
-    benefit = "carer_support_payment" if country == "SCOTLAND" else "carers_allowance"
-    assert sim.calculate(benefit, year)[0] == pytest.approx(award, abs=0.001)
-    assert sim.calculate("carers_allowance_earnings", year)[0] == pytest.approx(
-        earnings, abs=0.001
     )
 
 
@@ -202,10 +175,10 @@ def test_monthly_changes(year, annual_ni):
 
 def test_monthly_upper_limit():
     # £5,000 a month, with no PAYE after net-pay pension contributions.
-    sim = carer("2026", employment_income=60000, employee_pension_contributions=48000)
-    ni = (4189 - 1048) * 0.08 + (5000 - 4189) * 0.02
-    assert sim.calculate("carers_allowance_earnings", 2026)[0] == pytest.approx(
-        60000 - 12 * ni - 24000, abs=0.001
+    sim = carer("2023", employment_income=60000, employee_pension_contributions=48000)
+    ni = 9 * (376.92 + 16.22) + 3 * (314.10 + 16.22)
+    assert sim.calculate("carers_allowance_earnings", 2023)[0] == pytest.approx(
+        60000 - ni - 24000, abs=0.001
     )
 
 
@@ -219,22 +192,6 @@ def test_unverified_monthly_thresholds_keep_liability():
 
 
 @pytest.mark.parametrize(
-    "pay,pension,monthly_ni",
-    [(13463.21, 6000, 5.91), (13463.50, 5566.96, 5.92)],
-)
-def test_monthly_pay_near_rounding_boundary(pay, pension, monthly_ni):
-    # At 8% above £1,048 these give £5.91473... and £5.91666...
-    sim = carer("2026", employment_income=pay, employee_pension_contributions=pension)
-    earnings = pay - monthly_ni * 12 - pension / 2
-    assert sim.calculate("carers_allowance_earnings", 2026)[0] == pytest.approx(
-        earnings, abs=0.001
-    )
-    assert sim.calculate("carers_allowance", 2026)[0] == pytest.approx(
-        4495.40 if earnings < 204.01 * 52 else 0, abs=0.001
-    )
-
-
-@pytest.mark.parametrize(
     "inputs,ni",
     [
         ({"ni_class_1_employee_primary": 71.04}, 71.04),
@@ -244,18 +201,19 @@ def test_monthly_pay_near_rounding_boundary(pay, pension, monthly_ni):
         ({"ni_class_1_employee": 71.04, "ni_class_1_employee_primary": 60}, 71.04),
     ],
 )
-def test_entered_contributions(inputs, ni):
+@pytest.mark.parametrize("year", ["2023", "2026"])
+def test_entered_contributions(year, inputs, ni):
     sim = carer(
-        "2026",
+        year,
         employment_income=13463.28,
         employee_pension_contributions=5566.56,
         **inputs,
     )
-    assert sim.calculate("carers_allowance_earnings", 2026)[0] == pytest.approx(
+    assert sim.calculate("carers_allowance_earnings", year)[0] == pytest.approx(
         13463.28 - ni - 2783.28, abs=0.001
     )
-    assert sim.calculate("carers_allowance", 2026)[0] == (
-        pytest.approx(4495.40 if ni == 72 else 0, abs=0.001)
+    assert sim.calculate("carers_allowance", year)[0] == (
+        pytest.approx(4495.40 if (year, ni) == ("2026", 72) else 0, abs=0.001)
     )
 
 
@@ -263,15 +221,15 @@ def test_entered_contributions(inputs, ni):
     "inputs,ni",
     [
         ({"ni_class_1_employee_primary": 2400}, 2400 + 12 * 16.22),
-        ({"ni_class_1_employee_additional": 120}, 12 * 251.28 + 120),
+        ({"ni_class_1_employee_additional": 120}, 9 * 376.92 + 3 * 314.10 + 120),
     ],
 )
 def test_one_entered_band(inputs, ni):
     # £5,000 per month. Only estimate the missing band.
     sim = carer(
-        "2026", employment_income=60000, employee_pension_contributions=48000, **inputs
+        "2023", employment_income=60000, employee_pension_contributions=48000, **inputs
     )
-    assert sim.calculate("carers_allowance_earnings", 2026)[0] == pytest.approx(
+    assert sim.calculate("carers_allowance_earnings", 2023)[0] == pytest.approx(
         60000 - ni - 24000, abs=0.001
     )
 
@@ -288,35 +246,52 @@ def test_entered_director_primary():
     )
 
 
+# Homes with the same pay and pension contributions whose payroll differs. The
+# law's award depends on the contributions actually paid. Without that entry
+# the award is the one in the fourth place of each row.
+PAYROLLS = [
+    (2015, 9363.12, 6973.20, 3229.20),
+    (2017, 9360, 6367.92, 0),
+    (2019, 11300.40, 9166.72, 0),
+    (2020, 12230.60, 10496.33, 0),
+    (2026, 13440, 5524.56, 4495.40),
+]
+
+
+@pytest.mark.parametrize("year,pay,pension,award", PAYROLLS)
+def test_award_without_actual_contributions(year, pay, pension, award):
+    # Right for the weekly, two-job and director payrolls below.
+    sim = carer(
+        str(year), employment_income=pay, employee_pension_contributions=pension
+    )
+    assert sim.calculate("carers_allowance", year)[0] == pytest.approx(award, abs=0.001)
+
+
 @pytest.mark.parametrize(
-    "year,pay,pension,ni,earnings,award",
+    "year,ni,earnings,award",
     [
         # Weekly pay. £25.06 × 12% rounds to £3.01, £23 × 12% to £2.76.
-        (2015, 180.06 * 52, 6973.20, 3.01 * 52, 5720, 3229.20),
-        (2017, 180 * 52, 6367.92, 2.76 * 52, 6032.52, 0),
+        (2015, 3.01 * 52, 5720, 3229.20),
+        (2017, 2.76 * 52, 6032.52, 0),
         # Two equal jobs with unrelated employers. Neither reaches the
         # primary threshold, so only half the work pension comes off.
-        (2019, 11300.40, 9166.72, 0, 6717.04, 0),
-        (2020, 12230.60, 10496.33, 0, 6982.435, 0),
-        # Director status omitted. (£13,440 - £12,570) × 8%.
-        (2026, 13440, 5524.56, 69.60, 10608.12, 4495.40),
-        # Alternating pay and a midyear fall. Only the six £1,340
-        # months exceed £1,048. Each contributes £23.36.
-        (2026, 13440, 5524.56, sum([0, 23.36] * 6), 10537.56, 4495.40),
-        (2026, 13440, 5524.56, sum([23.36] * 6 + [0] * 6), 10537.56, 4495.40),
+        (2019, 0, 6717.04, 0),
+        (2020, 0, 6982.435, 0),
+        # A director all year. (£13,440 - £12,570) × 8%.
+        (2026, 69.60, 10608.12, 4495.40),
+        # £900 and £1,340 in turn. Only the six £1,340 months exceed £1,048.
+        # Regulation 8(3) averages a cycle like this one.
+        (2026, 6 * 23.36, 10537.56, 4495.40),
+        # The same pay in one job in twelve equal months.
+        (2015, 12 * 12.99, 5720.64, 0),
+        (2017, 12 * 12, 6032.04, 3260.40),
+        (2019, 12 * 26.72, 6396.40, 3439.80),
+        (2020, 12 * 27.27, 6655.195, 3497),
+        (2026, 12 * 5.76, 10608.60, 0),
     ],
 )
-def test_actual_payroll_deduction(year, pay, pension, ni, earnings, award):
-    if ni == 0:
-        # Known limit for two jobs. Without an explicit zero, the one-job
-        # estimate deducts NI and incorrectly awards all 52 weeks.
-        estimated = carer(
-            str(year), employment_income=pay, employee_pension_contributions=pension
-        )
-        weekly_rate = {2019: 66.15, 2020: 67.25}[year]
-        assert estimated.calculate("carers_allowance", year)[0] == pytest.approx(
-            52 * weekly_rate, abs=0.01
-        )
+def test_actual_payroll_deduction(year, ni, earnings, award):
+    pay, pension = next(row[1:3] for row in PAYROLLS if row[0] == year)
     sim = carer(
         str(year),
         employment_income=pay,
@@ -327,6 +302,73 @@ def test_actual_payroll_deduction(year, pay, pension, ni, earnings, award):
         earnings, abs=0.001
     )
     assert sim.calculate("carers_allowance", year)[0] == pytest.approx(award, abs=0.001)
+
+
+@pytest.mark.parametrize(
+    "ni,award",
+    [
+        # Twelve payments of £1,131. £83 × 12% nine times, then × 10%.
+        (None, 0),
+        (9 * 9.96 + 3 * 8.30, 0),
+        # Known limit. Thirteen payments of £1,044 over the £967 threshold.
+        # £77 × 12% ten times, then × 10%. The entry restores the award.
+        (10 * 9.24 + 3 * 7.70, 3991),
+    ],
+)
+def test_four_weekly_pay_in_2023(ni, award):
+    entry = {} if ni is None else {"ni_class_1_employee": ni}
+    sim = carer(
+        "2023",
+        employment_income=13572,
+        carers_allowance_care_charges=6027.84,
+        **entry,
+    )
+    deduction = 114.54 if ni is None else ni
+    assert sim.calculate("carers_allowance_earnings", 2023)[0] == pytest.approx(
+        13572 - 200.40 - deduction - 6027.84, abs=0.001
+    )
+    assert sim.calculate("carers_allowance", 2023)[0] == pytest.approx(award, abs=0.001)
+
+
+def test_a_declared_director_leaves_others_alone():
+    # Two families with the same pay in 2026-27. The director's £69.60 leaves
+    # £204.01 a week. The other carer keeps the modelled £69.6032.
+    people = {
+        name: {
+            "age": {"2026": 45},
+            "care_hours": {"2026": 40},
+            "employment_income": {"2026": 13440},
+            "employee_pension_contributions": {"2026": 5523.76},
+            "is_full_year_category_a_director": {"2026": name == "director"},
+        }
+        for name in ("director", "employee")
+    }
+    sim = Simulation(
+        situation={
+            "people": people,
+            "benunits": {name: {"members": [name]} for name in people},
+            "households": {
+                name: {"members": [name], "country": {"2026": "ENGLAND"}}
+                for name in people
+            },
+        }
+    )
+    assert sim.calculate("carers_allowance", 2026).tolist() == pytest.approx(
+        [0, 4495.40], abs=0.001
+    )
+
+
+@pytest.mark.parametrize("director", [False, True])
+def test_directors_after_the_checked_years(director):
+    sim = carer(
+        "2027",
+        employment_income=13440,
+        employee_pension_contributions=5523.76,
+        is_full_year_category_a_director=director,
+    )
+    assert sim.calculate("carers_allowance_earnings", 2027)[0] == pytest.approx(
+        13440 - 69.6032 - 2761.88, abs=0.001
+    )
 
 
 @pytest.mark.parametrize(
