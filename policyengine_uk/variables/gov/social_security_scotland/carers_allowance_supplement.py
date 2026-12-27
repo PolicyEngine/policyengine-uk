@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.benefit_unit import HALF_PENNY
 from policyengine_uk.variables.household.demographic.country import Country
 
 
@@ -25,8 +26,15 @@ class carers_allowance_supplement(Variable):
         "enter carers_allowance_supplement and set scottish_carer_supplement "
         "to zero. They do not transfer to the weekly supplement, which the "
         "model would otherwise calculate from Carer Support Payment. "
-        "The model has annual amounts and no dates, so a payment at "
-        "any time in the year counts as receipt on both qualifying dates. It "
+        "The model has annual amounts and no dates. An award for the whole "
+        "year counts as receipt on both qualifying dates: one that the model "
+        "works out, or an entered one within 1% (or £1) of 52 weeks at the "
+        "weekly rate less any overlapping benefit. The dates are 26 weeks "
+        "apart, so before 2026-27 an entered award worth more than 26 full "
+        "weeks but less than the year brings October's payment alone, and a "
+        "smaller one brings none. Where the award covered only part of the "
+        "year or had a break, enter carers_allowance_supplement: the payment "
+        "for the date or dates it covered, or 0 if it covered neither. It "
         "leaves out people who live abroad. The supplement is taxable from "
         "2018-19, and the income-related benefits don't count it."
     )
@@ -42,17 +50,38 @@ class carers_allowance_supplement(Variable):
     def formula_2018(person, period, parameters):
         year = period.start.year
         scotland = person.household("country", period) == Country.SCOTLAND
-        qualifies = person("carers_allowance", period) > 0
-        if year >= 2024:
-            support = person("carer_support_payment", period) > 0
-            # Section 81(2) of the 2018 Act, before and after SSI 2025/340.
+        # Section 81(2) of the 2018 Act, before and after SSI 2025/340.
+        benefits = ["carers_allowance"]
+        if 2024 <= year < 2026:
+            benefits += ["carer_support_payment"]
+        paid = add(person, period, benefits)
+        support = person("carer_support_payment", period) > 0
+        if year < 2026:
+            overlapping = person("carers_allowance_overlapping_benefits", period)
+            if year >= 2024:
+                overlapping = where(
+                    support,
+                    person("carer_support_payment_overlapping_benefits", period),
+                    overlapping,
+                )
+            rate = parameters(period).gov.dwp.carers_allowance.rate
+            whole_year = WEEKS_IN_YEAR * rate - overlapping
+            # An award that the model works out is always a whole year's.
+            april = (paid > 0) & (
+                (np.abs(paid - whole_year) <= max_(1, 0.01 * whole_year))
+                | (paid > 0.99 * WEEKS_IN_YEAR * rate)
+            )
+            # The dates are 26 weeks apart. An unbroken award of more than 26
+            # weeks covers October's, but it can start after April's.
+            october = april | (paid - 26 * rate > HALF_PENNY)
+        else:
             # The two benefits aren't paid together, so someone with Carer
             # Support Payment isn't one of the people kept on the other.
-            qualifies = qualifies | support if year < 2026 else qualifies & ~support
+            april = october = (paid > 0) & ~support
 
         def amount(month):
             return parameters(
                 f"{year}-{month:02d}-01"
             ).gov.social_security_scotland.carers_allowance_supplement.amount
 
-        return scotland * qualifies * (amount(4) + amount(10))
+        return scotland * (april * amount(4) + october * amount(10))
