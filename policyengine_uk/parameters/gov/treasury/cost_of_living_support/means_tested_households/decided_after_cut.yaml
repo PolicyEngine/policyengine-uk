@@ -1,0 +1,14 @@
+description: The part of the year's means-tested Cost of Living Payments that rests on a benefit in a month after National Insurance was cut in the same year, when a small Universal Credit award may have ended. The second payment of the 2022 Act, £324, needs an award for a period that ended between 26 August and 25 September 2022, after the threshold rose in July. The payments of 2023-24 were decided before the cut of January 2024.
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Cost-of-Living Payment decided after National Insurance was cut
+  reference:
+    - title: Social Security (Additional Payments) Act 2022, section 1(1)(b)
+      href: https://www.legislation.gov.uk/ukpga/2022/38/section/1
+    - title: Cost of Living Payments 2022 (DWP guidance)
+      href: https://www.gov.uk/guidance/cost-of-living-payment-2022
+values:
+  0001-01-01: 0
+  2022-04-06: 324
+  2023-04-06: 0
