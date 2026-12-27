@@ -461,3 +461,184 @@
     is_housing_benefit_young_individual: [true, false]
     housing_benefit_LHA_additional_bedrooms: [0, 1]
     housing_benefit: [0, 10830.04]  # Second family retains £208.27 x 52.
+
+# A count of zero leaves main's result where the model already understates the
+# award. Maidstone 2024: B £8,975.20, C £10,830.04, D £14,360.32.
+# Each comment gives main, a count of zero now, and the law.
+- name: A foster child of 17 whom the Leaving Care Act excludes from benefits occupies the second bedroom
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &leaving_care
+    people:
+      carer: &leaving_care_carer
+        age: 40
+        is_household_head: true
+        housing_benefit_reported: 1
+      young_person: &leaving_care_young_person
+        age: 17
+        current_education: UPPER_SECONDARY
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: true
+    benunits:
+      family: {members: [carer, young_person], claims_universal_credit: false}
+    households:
+      home:
+        members: [carer, young_person]
+        rent: 21000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+        num_bedrooms: 2
+        housing_benefit_unused_bedrooms: 0
+  output:
+    # Main £10,830.04, now £10,830.04, law £10,830.04: not a "young person"
+    # (reg 19(2)(c)), so a bedroom each (reg 13D(3)(b)).
+    housing_benefit: 10830.04
+
+- name: A carer of 31 with that young person keeps the second bedroom too
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *leaving_care
+    people:
+      carer:
+        <<: *leaving_care_carer
+        age: 31
+      young_person: *leaving_care_young_person
+  output:
+    # Main £10,830.04, now £10,830.04, law £10,830.04.
+    housing_benefit: 10830.04
+
+- name: A foster child of 17 outside the Leaving Care Act gives no second bedroom with a count of zero
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *leaving_care
+    people:
+      carer: *leaving_care_carer
+      young_person:
+        <<: *leaving_care_young_person
+        is_excluded_from_benefits_under_leaving_care_act: false
+  output:
+    # Main £10,830.04, now £8,975.20, law £8,975.20.
+    housing_benefit: 8975.20
+
+- name: A carer with an own child and income above the applicable amount keeps main's award
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &own_child
+    people:
+      carer: &own_child_carer
+        age: 40
+        is_household_head: true
+        housing_benefit_reported: 1
+        is_housing_benefit_approved_foster_parent_without_placement: true
+        employment_income: 14500
+      child: &own_child_child {age: 8}
+    benunits:
+      family: {members: [carer, child], claims_universal_credit: false}
+    households:
+      home:
+        members: [carer, child]
+        rent: 21000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+        num_bedrooms: 2
+        housing_benefit_unused_bedrooms: 0
+  output:
+    # Main £9,190.48, now £9,190.48, law £8,473.71. The model leaves out the
+    # child's £83.24 a week (#2825). Without the bedroom it would give
+    # £10,830.04 - £5,169.84 = £5,660.20.
+    housing_benefit: 9190.48
+
+- name: The same carer without earnings loses the extra bedroom
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *own_child
+    people:
+      carer:
+        <<: *own_child_carer
+        employment_income: 0
+      child: *own_child_child
+  output:
+    # Main £14,360.32, now £10,830.04, law £10,830.04.
+    housing_benefit: 10830.04
+
+- name: A carer in the ESA support group with income above the applicable amount keeps main's award
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &support_group
+    age: 40
+    is_housing_benefit_approved_foster_parent_without_placement: true
+    housing_benefit_reported: 1
+    claims_universal_credit: false
+    esa_contrib_reported: 7186.40  # (£90.50 + £47.70) x 52
+    esa_includes_support_component: true
+    housing_benefit_shares_accommodation: false
+    tenure_type: RENT_PRIVATELY
+    brma: MAIDSTONE
+    region: SOUTH_EAST
+    rent: 21000
+    num_bedrooms: 1
+    housing_benefit_unused_bedrooms: 0
+  output:
+    # Main £9,217.78, now £9,217.78, law £8,975.20. The model leaves out the
+    # support component of £47.70 a week. Without the bedroom it would give
+    # £8,975.20 - 65% x £2,480.40 = £7,362.94.
+    housing_benefit: 9217.78
+
+- name: A carer in the support group at the applicable amount loses the extra bedroom
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *support_group
+    esa_contrib_reported: 4706  # £90.50 x 52
+  output:
+    # Main £10,830.04, now £8,975.20, law £8,975.20.
+    housing_benefit: 8975.20
+
+- name: One pound a week above the applicable amount keeps main's award
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *support_group
+    esa_contrib_reported: 4758  # £91.50 x 52
+  output:
+    # Main and now £10,830.04 - 65% x £52 = £10,796.24, law £8,975.20.
+    housing_benefit: 10796.24
+
+- name: A carer with PIP but no disability indicator and income above the applicable amount keeps main's award
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &pip_mobility
+    age: 40
+    is_housing_benefit_approved_foster_parent_without_placement: true
+    housing_benefit_reported: 1
+    claims_universal_credit: false
+    employment_income: 14500
+    pip_m_category: STANDARD
+    is_disabled_for_benefits: false
+    housing_benefit_shares_accommodation: false
+    tenure_type: RENT_PRIVATELY
+    brma: MAIDSTONE
+    region: SOUTH_EAST
+    rent: 21000
+    num_bedrooms: 1
+    housing_benefit_unused_bedrooms: 0
+  output:
+    # Main £4,984.20, now £4,984.20, law £5,072.86: the next case. Without the
+    # bedroom it would be £3,129.36.
+    housing_benefit: 4984.20
+
+- name: With the disability indicator the same carer loses the extra bedroom
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *pip_mobility
+    is_disabled_for_benefits: true
+  output:
+    # Main £6,927.70, now £5,072.86, law £5,072.86: £3,129.36 plus 65% x 52
+    # weeks of the £42.50 premium and £15 more of disregarded earnings.
+    housing_benefit: 5072.86
