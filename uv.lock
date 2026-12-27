@@ -2163,7 +2163,7 @@ wheels = [
 
 [[package]]
 name = "policyengine-uk"
-version = "3.24.2"
+version = "3.25.0"
 source = { editable = "." }
 dependencies = [
     { name = "microdf-python" },
