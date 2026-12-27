@@ -1,0 +1,20 @@
+description: The Secretary of State charges electricity suppliers this levy where this is true, under the EII Support Levy program.
+# SI 2024/409 reg. 4 makes each levy month the same month as a claim month, one
+# year later. The regulations came into force on 1 April 2024, so the first
+# claim month is April 2024 and the first levy month is April 2025. Ofgem also
+# has suppliers paying from April 2025. The compensation scheme and the EII
+# exemption from the levy (electricity_levy_exemptions.eii.in_effect) date from
+# 1 April 2024. While this is false the levy is 0 whatever rate a firm supplies;
+# a reform that charges the levy in an earlier year must set this to true.
+values:
+  0000-01-01: false
+  2025-04-01: true
+metadata:
+  unit: bool
+  period: year
+  label: EII Support Levy in force
+  reference:
+    - title: Energy-Intensive Industry Electricity Support Payments and Levy Regulations 2024 reg. 4 (levy month)
+      href: https://www.legislation.gov.uk/uksi/2024/409/regulation/4
+    - title: Ofgem, Introduction of a Network Charging Compensation (NCC) scheme allowance in the energy price cap decision
+      href: https://www.ofgem.gov.uk/decision/introduction-network-charging-compensation-ncc-scheme-allowance-energy-price-cap-decision

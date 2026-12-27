@@ -18,8 +18,8 @@
     firm_eii_excluded_electricity_share: [0.5, 0]
     firm_fit_levelisation_rate: [20, 20]
   output:
-    # 0.425 excluded: 57.5 x 20 = 1,150.
-    firm_fit_levelisation_borne: [1_150, 0]
+    # 0.425 rounds to 0.43 excluded: 57 x 20 = 1,140.
+    firm_fit_levelisation_borne: [1_140, 0]
 
 - name: Case 3, BICS from FIT year 18 (2027-28), in Scotland too.
   period: 2027
