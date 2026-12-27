@@ -1,11 +1,14 @@
 description: Properties in Scotland with rateable value above this amount pay the higher property rate.
 values:
+  2022-04-01: 95_000
   2023-04-01: 100_000
 metadata:
   label: Scotland higher threshold
   unit: currency-GBP
   period: year
   reference:
+    - title: SSI 2022/48 reg 5 (rateable value exceeding £95,000, 2022-23)
+      href: https://www.legislation.gov.uk/ssi/2022/48/regulation/5/made
     - title: SSI 2023/30 reg 6(1) (rateable value exceeding £100,000)
       href: https://www.legislation.gov.uk/ssi/2023/30/made
     - title: SSI 2026/68 reg 6(1) (rateable value exceeding £100,000)

@@ -1,7 +1,9 @@
 # Freeport and investment zone employer NIC relief (NICA 2022 ss.1, 2, 8): a
 # 0% secondary rate on an eligible employee's earnings up to £25,000 a year.
-# The firm gives the number of eligible employees and their pay; the model
-# zero-rates min(pay, n x 25,000) - n x secondary threshold. Employments must
+# The firm gives its eligible employees in employee-years (an employee relieved
+# for 6 months counts 0.5) and their pay for that part of the year; the model
+# zero-rates min(pay, n x 25,000) - n x secondary threshold, with n in
+# employee-years and the thresholds applied annually. Employments must
 # start by the sunset date and relief lasts three years (s.2(6)): to 30
 # September 2034 for English freeport sites, 2037 for the rest.
 # 2025-26: secondary threshold 5,000 a year; rate 15%; EA 10,500.
@@ -38,9 +40,10 @@
     firm_special_tax_site_employees: 10
     firm_special_tax_site_paybill: 180_000
   output:
-    # min(180,000, 250,000) - 50,000 = 130,000. Exact if each of the ten
-    # earns between 5,000 and 25,000. With mixed pay it overstates: 10,000
-    # and 40,000 would give 40,000 here, where the law gives 5,000 + 20,000.
+    # min(180,000, 250,000) - 50,000 = 130,000: ten employees relieved for the
+    # whole year, each earning between 5,000 and 25,000. Pay is pooled across
+    # them, so with mixed pay it overstates: 10,000 and 40,000 would give
+    # 40,000 here, where the law gives 5,000 + 20,000.
     firm_special_tax_site_zero_rated_earnings: 130_000
 
 - name: Relief years by site

@@ -1,11 +1,14 @@
 description: A ratepayer with several properties in Scotland gets 100% Small Business Bonus Scheme relief on each if their rateable values add up to this amount or less.
 values:
+  2022-04-01: 15_000
   2023-04-01: 12_000
 metadata:
   label: Scotland SBBS cumulative full relief threshold
   unit: currency-GBP
   period: year
   reference:
+    - title: The Non-Domestic Rates (Levying and Miscellaneous Amendment) (Scotland) Regulations 2022 (SSI 2022/48), reg 3 (cumulative rateable value of £15,000 or less, 100%, 2022-23)
+      href: https://www.legislation.gov.uk/ssi/2022/48/regulation/3/made
     - title: The Non-Domestic Rates (Levying and Miscellaneous Amendment) (Scotland) Regulations 2023 (SSI 2023/30), reg 4
       href: https://www.legislation.gov.uk/ssi/2023/30/regulation/4/made
     - title: The Non-Domestic Rates (Levying and Miscellaneous Amendment) (Scotland) Regulations 2026 (SSI 2026/68), reg 4

@@ -1,0 +1,59 @@
+# Northern Ireland industrial derating: an occupied hereditament used wholly
+# for industrial purposes is rated on 30% of its net annual value (Rates (NI)
+# Order 1977 Sch 7 para 4(2); SR 2011/73 art 2), so 70% of the bill is
+# relieved. Such a hereditament gets no small business rate relief (SR 2010/4
+# Sch para 9, from 1 April 2013). Belfast 2026-27 poundage 0.3079 + 0.342388 =
+# 0.650288.
+- name: Derated industrial property pays 30% of the bill, Belfast 2026-27.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_northern_ireland_district: [BELFAST, BELFAST]
+    firm_rateable_value: [30_000, 30_000]
+    firm_northern_ireland_industrial_derating: [true, false]
+  output:
+    # 30,000 x 0.650288 = 19,508.64; 30% = 5,852.592; relief 13,656.048.
+    firm_gross_business_rates: [19_508.64, 19_508.64]
+    firm_business_rates_reliefs: [13_656.048, 0]
+    firm_business_rates: [5_852.592, 19_508.64]
+
+- name: Derated industrial property gets no small business rate relief.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_northern_ireland_district: [BELFAST, BELFAST]
+    firm_rateable_value: [4_000, 4_000]
+    firm_northern_ireland_industrial_derating: [true, false]
+  output:
+    # 4,000 x 0.650288 = 2,601.152. Derated: 30% = 780.3456, no SBRR.
+    # Not derated: less 25% SBRR = 1,950.864.
+    firm_business_rates: [780.3456, 1_950.864]
+
+- name: Derating applies to occupied property only; a charity stays exempt.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_northern_ireland_district: [BELFAST, BELFAST]
+    firm_rateable_value: [30_000, 30_000]
+    firm_northern_ireland_industrial_derating: [true, true]
+    firm_property_occupied: [false, true]
+    firm_months_empty: [3, 0]
+    firm_is_charity: [false, true]
+  output:
+    # Unoccupied: half the bill after 3 months empty, as without the flag:
+    # 19,508.64 x 50% = 9,754.32. Charity: exempt.
+    firm_business_rates: [9_754.32, 0]
+
+- name: The derating flag has no effect outside Northern Ireland.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_rateable_value: [30_000]
+    firm_northern_ireland_industrial_derating: [true]
+  output:
+    # 30,000 x 0.502 = 15,060.
+    firm_business_rates: [15_060]

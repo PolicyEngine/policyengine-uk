@@ -1,0 +1,1019 @@
+# Law checks for creative industry reliefs: verifier A, firm tests audit of 14 December 2026.
+#
+# An independent verifier built these firms from the legislation and HMRC or government
+# guidance, and wrote each expected value, with its working and legal reference, before
+# running the model, without reading the model's formulas. Each case agrees with the
+# model on the stack this was added to. Cases where the model departs from the law, or
+# follows a documented simplification, are in
+# policyengine_uk/tests/fixtures/firm_law_departures.yaml, run as expected failures.
+# Values for years after 2026-27 that rest on an announcement rather than
+# enacted law say so in their comments.
+
+# A6: UK below 10%: no credit (s.1179DO). Ref: CTA 2009 s.1179CA steps 1-5, https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/3; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: A6 UK below 10% - no credit (s.1179DO)
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [1000000]
+    firm_creative_uk_core_expenditure: [99999]
+    firm_taxable_trading_profit: [0]
+  output:
+    firm_creative_qualifying_expenditure: [0]
+    firm_creative_expenditure_credit: [0]
+    corporation_tax: [0]
+    firm_creative_expenditure_credit_payable: [0]
+
+# A8: 34% (s.1179FN); loss: paid 75%. Ref: CTA 2009 s.1179CA steps 1-5, https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/3; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: A8 34% (s.1179FN); loss - paid 75%
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [VIDEO_GAME]
+    firm_creative_core_expenditure: [2000000]
+    firm_creative_uk_core_expenditure: [1500000]
+    firm_taxable_trading_profit: [-2000000]
+  output:
+    firm_creative_qualifying_expenditure: [1500000]
+    firm_creative_expenditure_credit: [510000]
+    corporation_tax: [0]
+    firm_creative_expenditure_credit_payable: [382500]
+
+# I1: 53% x 7m. Ref: s.1179DR(2) (15m counted, UK first), s.1179DV(5A) 53%, s.1179DO; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: I1 53% x 7m
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [INDEPENDENT_FILM]
+    firm_creative_core_expenditure: [10000000]
+    firm_creative_uk_core_expenditure: [7000000]
+    firm_taxable_trading_profit: [-30000000]
+  output:
+    firm_creative_qualifying_expenditure: [7000000]
+    firm_creative_expenditure_credit: [3710000.0]
+    corporation_tax: [0]
+    firm_creative_expenditure_credit_payable: [2782500.0]
+
+# I2: 80% of 15m. Ref: s.1179DR(2) (15m counted, UK first), s.1179DV(5A) 53%, s.1179DO; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: I2 80% of 15m
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [INDEPENDENT_FILM]
+    firm_creative_core_expenditure: [15000000]
+    firm_creative_uk_core_expenditure: [15000000]
+    firm_taxable_trading_profit: [-30000000]
+  output:
+    firm_creative_qualifying_expenditure: [12000000]
+    firm_creative_expenditure_credit: [6360000.0]
+    corporation_tax: [0]
+    firm_creative_expenditure_credit_payable: [4770000.0]
+
+# I3: 15m counted = 10m UK + 5m other; 80% cap 12m not binding. Ref: s.1179DR(2) (15m counted, UK first), s.1179DV(5A) 53%, s.1179DO; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: I3 15m counted = 10m UK + 5m other; 80% cap 12m not binding
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [INDEPENDENT_FILM]
+    firm_creative_core_expenditure: [20000000]
+    firm_creative_uk_core_expenditure: [10000000]
+    firm_taxable_trading_profit: [-30000000]
+  output:
+    firm_creative_qualifying_expenditure: [10000000]
+    firm_creative_expenditure_credit: [5300000.0]
+    corporation_tax: [0]
+    firm_creative_expenditure_credit_payable: [3975000.0]
+
+# I4: 15m counted = 14m UK + 1m; cap 12m. Ref: s.1179DR(2) (15m counted, UK first), s.1179DV(5A) 53%, s.1179DO; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: I4 15m counted = 14m UK + 1m; cap 12m
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [INDEPENDENT_FILM]
+    firm_creative_core_expenditure: [20000000]
+    firm_creative_uk_core_expenditure: [14000000]
+    firm_taxable_trading_profit: [-30000000]
+  output:
+    firm_creative_qualifying_expenditure: [12000000]
+    firm_creative_expenditure_credit: [6360000.0]
+    corporation_tax: [0]
+    firm_creative_expenditure_credit_payable: [4770000.0]
+
+# I5: UK exactly 10% of actual total. Ref: s.1179DR(2) (15m counted, UK first), s.1179DV(5A) 53%, s.1179DO; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: I5 UK exactly 10% of actual total
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [INDEPENDENT_FILM]
+    firm_creative_core_expenditure: [23500000.0]
+    firm_creative_uk_core_expenditure: [2350000.0]
+    firm_taxable_trading_profit: [-30000000]
+  output:
+    firm_creative_qualifying_expenditure: [2350000.0]
+    firm_creative_expenditure_credit: [1245500.0]
+    corporation_tax: [0]
+    firm_creative_expenditure_credit_payable: [934125.0]
+
+# I6: UK below 10%. Ref: s.1179DR(2) (15m counted, UK first), s.1179DV(5A) 53%, s.1179DO; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: I6 UK below 10%
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_creative_relief_type: [INDEPENDENT_FILM]
+    firm_creative_core_expenditure: [23500000.0]
+    firm_creative_uk_core_expenditure: [2300000.0]
+    firm_taxable_trading_profit: [-30000000]
+  output:
+    firm_creative_qualifying_expenditure: [0]
+    firm_creative_expenditure_credit: [0.0]
+    corporation_tax: [0]
+    firm_creative_expenditure_credit_payable: [0.0]
+
+# I7: UK 9% of actual total (12% of 15m): fails s.1179DO. Ref: s.1179DR(2) (15m counted, UK first), s.1179DV(5A) 53%, s.1179DO; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: I7 UK 9% of actual total (12% of 15m) - fails s.1179DO
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_creative_relief_type: [INDEPENDENT_FILM]
+    firm_creative_core_expenditure: [20000000]
+    firm_creative_uk_core_expenditure: [1800000.0]
+    firm_taxable_trading_profit: [-30000000]
+  output:
+    firm_creative_qualifying_expenditure: [0]
+    firm_creative_expenditure_credit: [0.0]
+    corporation_tax: [0]
+    firm_creative_expenditure_credit_payable: [0.0]
+
+# I8: 80% of 14m. Ref: s.1179DR(2) (15m counted, UK first), s.1179DV(5A) 53%, s.1179DO; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: I8 80% of 14m
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [INDEPENDENT_FILM]
+    firm_creative_core_expenditure: [14000000]
+    firm_creative_uk_core_expenditure: [12000000]
+    firm_taxable_trading_profit: [-30000000]
+  output:
+    firm_creative_qualifying_expenditure: [11200000.0]
+    firm_creative_expenditure_credit: [5936000.0]
+    corporation_tax: [0]
+    firm_creative_expenditure_credit_payable: [4452000.0]
+
+# I9: 15m counted; cap 12m. Ref: s.1179DR(2) (15m counted, UK first), s.1179DV(5A) 53%, s.1179DO; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: I9 15m counted; cap 12m
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [INDEPENDENT_FILM]
+    firm_creative_core_expenditure: [16000000]
+    firm_creative_uk_core_expenditure: [12500000.0]
+    firm_taxable_trading_profit: [-30000000]
+  output:
+    firm_creative_qualifying_expenditure: [12000000]
+    firm_creative_expenditure_credit: [6360000.0]
+    corporation_tax: [0]
+    firm_creative_expenditure_credit_payable: [4770000.0]
+
+# V1: 34% x 7m + (39%-34%) x 2m. Ref: s.1179EC(2)(b),(3),(4) (FA 2025 s.26), https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/4; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: V1 34% x 7m + (39%-34%) x 2m
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [10000000]
+    firm_creative_uk_core_expenditure: [7000000]
+    firm_taxable_trading_profit: [-20000000]
+    firm_creative_uk_vfx_expenditure: [2000000]
+  output:
+    firm_creative_qualifying_expenditure: [7000000]
+    firm_creative_expenditure_credit: [2480000]
+    corporation_tax: [0]
+    firm_creative_expenditure_credit_payable: [1860000.0]
+
+# V2: 2.72m + 39% x 2m - 0.34 x (2m - 1m excess). Ref: s.1179EC(2)(b),(3),(4) (FA 2025 s.26), https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/4; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: V2 2.72m + 39% x 2m - 0.34 x (2m - 1m excess)
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [10000000]
+    firm_creative_uk_core_expenditure: [9000000]
+    firm_taxable_trading_profit: [-20000000]
+    firm_creative_uk_vfx_expenditure: [2000000]
+  output:
+    firm_creative_qualifying_expenditure: [8000000]
+    firm_creative_expenditure_credit: [3160000]
+    corporation_tax: [0]
+    firm_creative_expenditure_credit_payable: [2370000.0]
+
+# V3: excess 1m > VFX: 2.72m + 39% x 0.5m. Ref: s.1179EC(2)(b),(3),(4) (FA 2025 s.26), https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/4; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: V3 excess 1m > VFX - 2.72m + 39% x 0.5m
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [10000000]
+    firm_creative_uk_core_expenditure: [9000000]
+    firm_taxable_trading_profit: [-20000000]
+    firm_creative_uk_vfx_expenditure: [500000.0]
+  output:
+    firm_creative_qualifying_expenditure: [8000000]
+    firm_creative_expenditure_credit: [2915000]
+    corporation_tax: [0]
+    firm_creative_expenditure_credit_payable: [2186250.0]
+
+# V4: excess = VFX: 2.72m + 390k. Ref: s.1179EC(2)(b),(3),(4) (FA 2025 s.26), https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/4; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: V4 excess = VFX - 2.72m + 390k
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [10000000]
+    firm_creative_uk_core_expenditure: [9000000]
+    firm_taxable_trading_profit: [-20000000]
+    firm_creative_uk_vfx_expenditure: [1000000]
+  output:
+    firm_creative_qualifying_expenditure: [8000000]
+    firm_creative_expenditure_credit: [3110000]
+    corporation_tax: [0]
+    firm_creative_expenditure_credit_payable: [2332500.0]
+
+# V5: no excess: 2.72m + 5% x 1m. Ref: s.1179EC(2)(b),(3),(4) (FA 2025 s.26), https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/4; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: V5 no excess - 2.72m + 5% x 1m
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [10000000]
+    firm_creative_uk_core_expenditure: [8000000]
+    firm_taxable_trading_profit: [-20000000]
+    firm_creative_uk_vfx_expenditure: [1000000]
+  output:
+    firm_creative_qualifying_expenditure: [8000000]
+    firm_creative_expenditure_credit: [2770000]
+    corporation_tax: [0]
+    firm_creative_expenditure_credit_payable: [2077500.0]
+
+# V6: 39% production: no VFX amount (s.1179EC(2)(b)). Ref: s.1179EC(2)(b),(3),(4) (FA 2025 s.26), https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/4; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: V6 39% production - no VFX amount (s.1179EC(2)(b))
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [ANIMATION_OR_CHILDRENS_TV]
+    firm_creative_core_expenditure: [10000000]
+    firm_creative_uk_core_expenditure: [9000000]
+    firm_taxable_trading_profit: [-20000000]
+    firm_creative_uk_vfx_expenditure: [2000000]
+  output:
+    firm_creative_qualifying_expenditure: [8000000]
+    firm_creative_expenditure_credit: [3120000]
+    corporation_tax: [0]
+    firm_creative_expenditure_credit_payable: [2340000.0]
+
+# V7: low-budget film: no VFX amount. Ref: s.1179EC(2)(b),(3),(4) (FA 2025 s.26), https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/4; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: V7 low-budget film - no VFX amount
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [INDEPENDENT_FILM]
+    firm_creative_core_expenditure: [10000000]
+    firm_creative_uk_core_expenditure: [9000000]
+    firm_taxable_trading_profit: [-20000000]
+    firm_creative_uk_vfx_expenditure: [2000000]
+  output:
+    firm_creative_qualifying_expenditure: [8000000]
+    firm_creative_expenditure_credit: [4240000]
+    corporation_tax: [0]
+    firm_creative_expenditure_credit_payable: [3180000.0]
+
+# V8: game: no VFX amount. Ref: s.1179EC(2)(b),(3),(4) (FA 2025 s.26), https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/4; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: V8 game - no VFX amount
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [VIDEO_GAME]
+    firm_creative_core_expenditure: [10000000]
+    firm_creative_uk_core_expenditure: [9000000]
+    firm_taxable_trading_profit: [-20000000]
+    firm_creative_uk_vfx_expenditure: [2000000]
+  output:
+    firm_creative_qualifying_expenditure: [8000000]
+    firm_creative_expenditure_credit: [2720000]
+    corporation_tax: [0]
+    firm_creative_expenditure_credit_payable: [2040000.0]
+
+# V9: 2.72m + 3.9m - 0.34 x 8m. Ref: s.1179EC(2)(b),(3),(4) (FA 2025 s.26), https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/4; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: V9 2.72m + 3.9m - 0.34 x 8m
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [10000000]
+    firm_creative_uk_core_expenditure: [10000000]
+    firm_taxable_trading_profit: [-20000000]
+    firm_creative_uk_vfx_expenditure: [10000000]
+  output:
+    firm_creative_qualifying_expenditure: [8000000]
+    firm_creative_expenditure_credit: [3900000]
+    corporation_tax: [0]
+    firm_creative_expenditure_credit_payable: [2925000.0]
+
+# P8: loss: 75% paid; firm_tax = CT - step-1 set-off - paid. Ref: CTA 2009 s.1179CA steps 1-5, https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/3; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: P8 loss - 75% paid; firm_tax = CT - step-1 set-off - paid
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [500000]
+    firm_creative_uk_core_expenditure: [400000]
+    firm_taxable_trading_profit: [-500000]
+  output:
+    firm_creative_qualifying_expenditure: [400000]
+    firm_creative_expenditure_credit: [136000]
+    corporation_tax: [0]
+    firm_creative_expenditure_credit_payable: [102000]
+    firm_tax: [-102000]
+
+# P11: sole trader: no credit. Ref: CTA 2009 s.1179CA steps 1-5, https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/3; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: P11 sole trader - no credit
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [500000]
+    firm_creative_uk_core_expenditure: [400000]
+    firm_taxable_trading_profit: [0]
+    firm_legal_form: [SOLE_TRADER]
+  output:
+    firm_creative_qualifying_expenditure: [0]
+    firm_creative_expenditure_credit: [0]
+    corporation_tax: [0]
+    firm_creative_expenditure_credit_payable: [0]
+
+# P12: no relief type. Ref: CTA 2009 s.1179CA steps 1-5, https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/3; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: P12 no relief type
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_creative_relief_type: [NONE]
+    firm_creative_core_expenditure: [500000]
+    firm_creative_uk_core_expenditure: [400000]
+    firm_taxable_trading_profit: [0]
+  output:
+    firm_creative_qualifying_expenditure: [0]
+    firm_creative_expenditure_credit: [0]
+    corporation_tax: [0]
+    firm_creative_expenditure_credit_payable: [0]
+
+# C1: AD 80% cap; 40%. Ref: CTA 2009 ss.1217J/1217K/1217KA, 1217RE/1217RG/1217RH, 1218ZCF/1218ZCH/1218ZCI/1218ZCK; https://www.legislation.gov.uk/ukpga/2009/4/part/15C (15D, 15E)
+- name: C1 AD 80% cap; 40%
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [THEATRE_NON_TOURING]
+    firm_creative_core_expenditure: [400000]
+    firm_creative_uk_core_expenditure: [400000]
+    firm_taxable_trading_profit: [-500000]
+  output:
+    firm_cultural_additional_deduction: [320000]
+    firm_cultural_surrenderable_loss: [320000]
+    firm_cultural_payable_credit: [128000]
+    corporation_tax: [0]
+    firm_only_tax: [-128000]
+
+# C2: 45%. Ref: CTA 2009 ss.1217J/1217K/1217KA, 1217RE/1217RG/1217RH, 1218ZCF/1218ZCH/1218ZCI/1218ZCK; https://www.legislation.gov.uk/ukpga/2009/4/part/15C (15D, 15E)
+- name: C2 45%
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [THEATRE_TOURING]
+    firm_creative_core_expenditure: [400000]
+    firm_creative_uk_core_expenditure: [300000]
+    firm_taxable_trading_profit: [-100000]
+  output:
+    firm_cultural_additional_deduction: [300000]
+    firm_cultural_surrenderable_loss: [300000]
+    firm_cultural_payable_credit: [135000]
+    corporation_tax: [0]
+
+# C3: loss 120,000 after AD. Ref: CTA 2009 ss.1217J/1217K/1217KA, 1217RE/1217RG/1217RH, 1218ZCF/1218ZCH/1218ZCI/1218ZCK; https://www.legislation.gov.uk/ukpga/2009/4/part/15C (15D, 15E)
+- name: C3 loss 120,000 after AD
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [THEATRE_NON_TOURING]
+    firm_creative_core_expenditure: [400000]
+    firm_creative_uk_core_expenditure: [400000]
+    firm_taxable_trading_profit: [200000]
+  output:
+    firm_cultural_additional_deduction: [320000]
+    firm_cultural_surrenderable_loss: [120000]
+    firm_cultural_payable_credit: [48000]
+    corporation_tax: [0]
+
+# C4: profit = AD. Ref: CTA 2009 ss.1217J/1217K/1217KA, 1217RE/1217RG/1217RH, 1218ZCF/1218ZCH/1218ZCI/1218ZCK; https://www.legislation.gov.uk/ukpga/2009/4/part/15C (15D, 15E)
+- name: C4 profit = AD
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [THEATRE_NON_TOURING]
+    firm_creative_core_expenditure: [400000]
+    firm_creative_uk_core_expenditure: [400000]
+    firm_taxable_trading_profit: [320000]
+  output:
+    firm_cultural_additional_deduction: [320000]
+    firm_cultural_surrenderable_loss: [0]
+    firm_cultural_payable_credit: [0]
+    corporation_tax: [0]
+
+# C5: loss of 1. Ref: CTA 2009 ss.1217J/1217K/1217KA, 1217RE/1217RG/1217RH, 1218ZCF/1218ZCH/1218ZCI/1218ZCK; https://www.legislation.gov.uk/ukpga/2009/4/part/15C (15D, 15E)
+- name: C5 loss of 1
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [THEATRE_NON_TOURING]
+    firm_creative_core_expenditure: [400000]
+    firm_creative_uk_core_expenditure: [400000]
+    firm_taxable_trading_profit: [319999]
+  output:
+    firm_cultural_additional_deduction: [320000]
+    corporation_tax: [0]
+
+- name: "C5 loss of 1, amounts under the margin, to the penny"
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_creative_relief_type: [THEATRE_NON_TOURING]
+    firm_creative_core_expenditure: [400000]
+    firm_creative_uk_core_expenditure: [400000]
+    firm_taxable_trading_profit: [319999]
+  output:
+    firm_cultural_surrenderable_loss: [1]
+    firm_cultural_payable_credit: [0.4]
+
+# C6: profit 80,000: 20,000 - 0.015 x 170,000. Ref: CTA 2009 ss.1217J/1217K/1217KA, 1217RE/1217RG/1217RH, 1218ZCF/1218ZCH/1218ZCI/1218ZCK; https://www.legislation.gov.uk/ukpga/2009/4/part/15C (15D, 15E)
+- name: C6 profit 80,000 - 20,000 - 0.015 x 170,000
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [THEATRE_NON_TOURING]
+    firm_creative_core_expenditure: [400000]
+    firm_creative_uk_core_expenditure: [400000]
+    firm_taxable_trading_profit: [400000]
+  output:
+    firm_cultural_additional_deduction: [320000]
+    firm_cultural_surrenderable_loss: [0]
+    firm_cultural_payable_credit: [0]
+    corporation_tax: [17450]
+
+# C7: 45%. Ref: CTA 2009 ss.1217J/1217K/1217KA, 1217RE/1217RG/1217RH, 1218ZCF/1218ZCH/1218ZCI/1218ZCK; https://www.legislation.gov.uk/ukpga/2009/4/part/15C (15D, 15E)
+- name: C7 45%
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [ORCHESTRA]
+    firm_creative_core_expenditure: [200000]
+    firm_creative_uk_core_expenditure: [150000]
+    firm_taxable_trading_profit: [-50000]
+  output:
+    firm_cultural_additional_deduction: [150000]
+    firm_cultural_surrenderable_loss: [150000]
+    firm_cultural_payable_credit: [67500]
+    corporation_tax: [0]
+
+# C8: 45% = 180,000 capped at 100,000. Ref: CTA 2009 ss.1217J/1217K/1217KA, 1217RE/1217RG/1217RH, 1218ZCF/1218ZCH/1218ZCI/1218ZCK; https://www.legislation.gov.uk/ukpga/2009/4/part/15C (15D, 15E)
+- name: C8 45% = 180,000 capped at 100,000
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [MUSEUM_TOURING]
+    firm_creative_core_expenditure: [500000]
+    firm_creative_uk_core_expenditure: [500000]
+    firm_taxable_trading_profit: [-300000]
+  output:
+    firm_cultural_additional_deduction: [400000]
+    firm_cultural_surrenderable_loss: [400000]
+    firm_cultural_payable_credit: [100000]
+    corporation_tax: [0]
+
+# C9: 40% = 160,000 capped at 80,000. Ref: CTA 2009 ss.1217J/1217K/1217KA, 1217RE/1217RG/1217RH, 1218ZCF/1218ZCH/1218ZCI/1218ZCK; https://www.legislation.gov.uk/ukpga/2009/4/part/15C (15D, 15E)
+- name: C9 40% = 160,000 capped at 80,000
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [MUSEUM_NON_TOURING]
+    firm_creative_core_expenditure: [500000]
+    firm_creative_uk_core_expenditure: [500000]
+    firm_taxable_trading_profit: [-300000]
+  output:
+    firm_cultural_additional_deduction: [400000]
+    firm_cultural_surrenderable_loss: [400000]
+    firm_cultural_payable_credit: [80000]
+    corporation_tax: [0]
+
+# C10: exactly at cap. Ref: CTA 2009 ss.1217J/1217K/1217KA, 1217RE/1217RG/1217RH, 1218ZCF/1218ZCH/1218ZCI/1218ZCK; https://www.legislation.gov.uk/ukpga/2009/4/part/15C (15D, 15E)
+- name: C10 exactly at cap
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [MUSEUM_NON_TOURING]
+    firm_creative_core_expenditure: [250000]
+    firm_creative_uk_core_expenditure: [200000]
+    firm_taxable_trading_profit: [-500000]
+  output:
+    firm_cultural_additional_deduction: [200000]
+    firm_cultural_surrenderable_loss: [200000]
+    firm_cultural_payable_credit: [80000]
+    corporation_tax: [0]
+
+# C11: below cap. Ref: CTA 2009 ss.1217J/1217K/1217KA, 1217RE/1217RG/1217RH, 1218ZCF/1218ZCH/1218ZCI/1218ZCK; https://www.legislation.gov.uk/ukpga/2009/4/part/15C (15D, 15E)
+- name: C11 below cap
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [MUSEUM_NON_TOURING]
+    firm_creative_core_expenditure: [250000]
+    firm_creative_uk_core_expenditure: [199000]
+    firm_taxable_trading_profit: [-500000]
+  output:
+    firm_cultural_additional_deduction: [199000]
+    firm_cultural_surrenderable_loss: [199000]
+    firm_cultural_payable_credit: [79600]
+    corporation_tax: [0]
+
+# C12: below cap. Ref: CTA 2009 ss.1217J/1217K/1217KA, 1217RE/1217RG/1217RH, 1218ZCF/1218ZCH/1218ZCI/1218ZCK; https://www.legislation.gov.uk/ukpga/2009/4/part/15C (15D, 15E)
+- name: C12 below cap
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [MUSEUM_TOURING]
+    firm_creative_core_expenditure: [300000]
+    firm_creative_uk_core_expenditure: [220000]
+    firm_taxable_trading_profit: [-1000000]
+  output:
+    firm_cultural_additional_deduction: [220000]
+    firm_cultural_surrenderable_loss: [220000]
+    firm_cultural_payable_credit: [99000]
+    corporation_tax: [0]
+
+# C13: 103,500 capped. Ref: CTA 2009 ss.1217J/1217K/1217KA, 1217RE/1217RG/1217RH, 1218ZCF/1218ZCH/1218ZCI/1218ZCK; https://www.legislation.gov.uk/ukpga/2009/4/part/15C (15D, 15E)
+- name: C13 103,500 capped
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [MUSEUM_TOURING]
+    firm_creative_core_expenditure: [300000]
+    firm_creative_uk_core_expenditure: [230000]
+    firm_taxable_trading_profit: [-1000000]
+  output:
+    firm_cultural_additional_deduction: [230000]
+    firm_cultural_surrenderable_loss: [230000]
+    firm_cultural_payable_credit: [100000]
+    corporation_tax: [0]
+
+# C14: UK below 10% (s.1217RB). Ref: CTA 2009 ss.1217J/1217K/1217KA, 1217RE/1217RG/1217RH, 1218ZCF/1218ZCH/1218ZCI/1218ZCK; https://www.legislation.gov.uk/ukpga/2009/4/part/15C (15D, 15E)
+- name: C14 UK below 10% (s.1217RB)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_creative_relief_type: [ORCHESTRA]
+    firm_creative_core_expenditure: [100000]
+    firm_creative_uk_core_expenditure: [9999]
+    firm_taxable_trading_profit: [-50000]
+  output:
+    firm_cultural_additional_deduction: [0]
+    firm_cultural_surrenderable_loss: [0]
+    firm_cultural_payable_credit: [0]
+    corporation_tax: [0]
+
+# C15: UK exactly 10%. Ref: CTA 2009 ss.1217J/1217K/1217KA, 1217RE/1217RG/1217RH, 1218ZCF/1218ZCH/1218ZCI/1218ZCK; https://www.legislation.gov.uk/ukpga/2009/4/part/15C (15D, 15E)
+- name: C15 UK exactly 10%
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [ORCHESTRA]
+    firm_creative_core_expenditure: [100000]
+    firm_creative_uk_core_expenditure: [10000]
+    firm_taxable_trading_profit: [-50000]
+  output:
+    firm_cultural_additional_deduction: [10000]
+    firm_cultural_surrenderable_loss: [10000]
+    firm_cultural_payable_credit: [4500]
+    corporation_tax: [0]
+
+# C16: sole trader. Ref: CTA 2009 ss.1217J/1217K/1217KA, 1217RE/1217RG/1217RH, 1218ZCF/1218ZCH/1218ZCI/1218ZCK; https://www.legislation.gov.uk/ukpga/2009/4/part/15C (15D, 15E)
+- name: C16 sole trader
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_creative_relief_type: [THEATRE_TOURING]
+    firm_creative_core_expenditure: [400000]
+    firm_creative_uk_core_expenditure: [400000]
+    firm_taxable_trading_profit: [-500000]
+    firm_legal_form: [SOLE_TRADER]
+  output:
+    firm_cultural_additional_deduction: [0]
+    firm_cultural_surrenderable_loss: [0]
+    firm_cultural_payable_credit: [0]
+    corporation_tax: [0]
+
+# C17: 80% cap; 45%. Ref: CTA 2009 ss.1217J/1217K/1217KA, 1217RE/1217RG/1217RH, 1218ZCF/1218ZCH/1218ZCI/1218ZCK; https://www.legislation.gov.uk/ukpga/2009/4/part/15C (15D, 15E)
+- name: C17 80% cap; 45%
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [THEATRE_TOURING]
+    firm_creative_core_expenditure: [1000000]
+    firm_creative_uk_core_expenditure: [900000]
+    firm_taxable_trading_profit: [0]
+  output:
+    firm_cultural_additional_deduction: [800000]
+    firm_cultural_surrenderable_loss: [800000]
+    firm_cultural_payable_credit: [360000]
+    corporation_tax: [0]
+
+# C18: loss 140,000. Ref: CTA 2009 ss.1217J/1217K/1217KA, 1217RE/1217RG/1217RH, 1218ZCF/1218ZCH/1218ZCI/1218ZCK; https://www.legislation.gov.uk/ukpga/2009/4/part/15C (15D, 15E)
+- name: C18 loss 140,000
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [ORCHESTRA]
+    firm_creative_core_expenditure: [300000]
+    firm_creative_uk_core_expenditure: [300000]
+    firm_taxable_trading_profit: [100000]
+  output:
+    firm_cultural_additional_deduction: [240000]
+    firm_cultural_surrenderable_loss: [140000]
+    firm_cultural_payable_credit: [63000]
+    corporation_tax: [0]
+
+# P8b: firm_only_tax = -credit paid. Ref: s.1179CC steps 1-2 (HMRC CREC071300)
+- name: P8b firm_only_tax = -credit paid
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [500000]
+    firm_creative_uk_core_expenditure: [400000]
+    firm_taxable_trading_profit: [-500000]
+  output:
+    firm_only_tax: [-102000]
+
+# E7: no AVEC for APs ending before 1 Jan 2024. Ref: FA 2024 Sch 2 paras 16-19
+- name: E7 no AVEC for APs ending before 1 Jan 2024
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [1000000]
+    firm_creative_uk_core_expenditure: [700000]
+    firm_taxable_trading_profit: [-1000000]
+  output:
+    firm_creative_qualifying_expenditure: [0]
+    firm_creative_expenditure_credit: [0]
+    corporation_tax: [0]
+    firm_creative_expenditure_credit_payable: [0]
+
+# X3: 45% x loss 90,000. Ref: CTA 2009 ss.1217J/1217K/1217KA, 1217RE/1217RG/1217RH, 1218ZCF/1218ZCH/1218ZCI/1218ZCK; https://www.legislation.gov.uk/ukpga/2009/4/part/15C (15D, 15E)
+- name: X3 45% x loss 90,000
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [MUSEUM_TOURING]
+    firm_creative_core_expenditure: [180000]
+    firm_creative_uk_core_expenditure: [120000]
+    firm_taxable_trading_profit: [30000]
+  output:
+    firm_cultural_additional_deduction: [120000]
+    firm_cultural_surrenderable_loss: [90000]
+    firm_cultural_payable_credit: [40500]
+    corporation_tax: [0]
+
+# X4: AD capped at 80% of 87,650. Ref: CTA 2009 ss.1217J/1217K/1217KA, 1217RE/1217RG/1217RH, 1218ZCF/1218ZCH/1218ZCI/1218ZCK; https://www.legislation.gov.uk/ukpga/2009/4/part/15C (15D, 15E)
+- name: X4 AD capped at 80% of 87,650
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [ORCHESTRA]
+    firm_creative_core_expenditure: [87650]
+    firm_creative_uk_core_expenditure: [80000]
+    firm_taxable_trading_profit: [-12345]
+  output:
+    firm_cultural_additional_deduction: [70120]
+    firm_cultural_surrenderable_loss: [70120]
+    firm_cultural_payable_credit: [31554]
+    corporation_tax: [0]
+
+# X5: just above 15m: 15m counted. Ref: s.1179DR(2) (15m counted, UK first), s.1179DV(5A) 53%, s.1179DO; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: X5 just above 15m - 15m counted
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [INDEPENDENT_FILM]
+    firm_creative_core_expenditure: [15000001]
+    firm_creative_uk_core_expenditure: [15000001]
+    firm_taxable_trading_profit: [-30000000]
+  output:
+    firm_creative_qualifying_expenditure: [12000000]
+    firm_creative_expenditure_credit: [6360000]
+    corporation_tax: [0]
+    firm_creative_expenditure_credit_payable: [4770000]
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# Run: policyengine-core test cases.yaml -c policyengine_uk
+# A1: 34% x 700k; CT on 238,000 = 59,500 - 0.015 x 12,000; remainder 178,680 cut to 75% x 238,000. Ref: CTA 2009 s.1179CA steps 1-5, https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/3; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: A1 34% x 700k; CT on 238,000 = 59,500 - 0.015 x 12,000; remainder 178,680
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [1000000]
+    firm_creative_uk_core_expenditure: [700000]
+    firm_taxable_trading_profit: [0]
+  output:
+    firm_creative_qualifying_expenditure: [700000]
+    firm_creative_expenditure_credit: [238000]
+    firm_creative_expenditure_credit_payable: [178500]
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# A2: UK exactly 80%. Ref: CTA 2009 s.1179CA steps 1-5, https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/3; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: A2 UK exactly 80%
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [1000000]
+    firm_creative_uk_core_expenditure: [800000]
+    firm_taxable_trading_profit: [0]
+  output:
+    firm_creative_qualifying_expenditure: [800000]
+    firm_creative_expenditure_credit: [272000]
+    firm_creative_expenditure_credit_payable: [204000]
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# A3: UK just above 80%: excess deducted. Ref: CTA 2009 s.1179CA steps 1-5, https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/3; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: A3 UK just above 80% - excess deducted
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [1000000]
+    firm_creative_uk_core_expenditure: [800001]
+    firm_taxable_trading_profit: [0]
+  output:
+    firm_creative_qualifying_expenditure: [800000]
+    firm_creative_expenditure_credit: [272000]
+    firm_creative_expenditure_credit_payable: [204000]
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# A4: UK just below 80%. Ref: CTA 2009 s.1179CA steps 1-5, https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/3; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: A4 UK just below 80%
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [1000000]
+    firm_creative_uk_core_expenditure: [799999]
+    firm_taxable_trading_profit: [0]
+  output:
+    firm_creative_qualifying_expenditure: [799999]
+    firm_creative_expenditure_credit: [271999.66]
+    firm_creative_expenditure_credit_payable: [203999.75]
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# A5: UK exactly 10% (s.1179DO); CT 19%; remainder 27,540 cut to 25,500. Ref: CTA 2009 s.1179CA steps 1-5, https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/3; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: A5 UK exactly 10% (s.1179DO); CT 19%; remainder 27,540 cut to 25,500
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [1000000]
+    firm_creative_uk_core_expenditure: [100000]
+    firm_taxable_trading_profit: [0]
+  output:
+    firm_creative_qualifying_expenditure: [100000]
+    firm_creative_expenditure_credit: [34000]
+    firm_creative_expenditure_credit_payable: [25500]
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# A7: 39% (s.1179DV(3)). Ref: CTA 2009 s.1179CA steps 1-5, https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/3; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: A7 39% (s.1179DV(3))
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [ANIMATION_OR_CHILDRENS_TV]
+    firm_creative_core_expenditure: [1000000]
+    firm_creative_uk_core_expenditure: [900000]
+    firm_taxable_trading_profit: [0]
+  output:
+    firm_creative_qualifying_expenditure: [800000]
+    firm_creative_expenditure_credit: [312000]
+    firm_creative_expenditure_credit_payable: [234000]
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# A9: UK just above 10% (s.1179FH). Ref: CTA 2009 s.1179CA steps 1-5, https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/3; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: A9 UK just above 10% (s.1179FH)
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [VIDEO_GAME]
+    firm_creative_core_expenditure: [1000000]
+    firm_creative_uk_core_expenditure: [100001]
+    firm_taxable_trading_profit: [0]
+  output:
+    firm_creative_qualifying_expenditure: [100001]
+    firm_creative_expenditure_credit: [34000.34]
+    firm_creative_expenditure_credit_payable: [25500.26]
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# A10: UK exactly 10%; 39%. Ref: CTA 2009 s.1179CA steps 1-5, https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/3; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: A10 UK exactly 10%; 39%
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [ANIMATION_OR_CHILDRENS_TV]
+    firm_creative_core_expenditure: [500000]
+    firm_creative_uk_core_expenditure: [50000]
+    firm_taxable_trading_profit: [0]
+  output:
+    firm_creative_qualifying_expenditure: [50000]
+    firm_creative_expenditure_credit: [19500]
+    firm_creative_expenditure_credit_payable: [14625]
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# P1: profit 136,000: 34,000 - 0.015 x 114,000; remainder 103,710 cut to 102,000; firm_tax = CT - step-1 set-off - paid. Ref: CTA 2009 s.1179CA steps 1-5, https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/3; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: P1 profit 136,000 - 34,000 - 0.015 x 114,000; remainder 103,710 cut to 102
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [500000]
+    firm_creative_uk_core_expenditure: [400000]
+    firm_taxable_trading_profit: [0]
+  output:
+    firm_creative_qualifying_expenditure: [400000]
+    firm_creative_expenditure_credit: [136000]
+    firm_creative_expenditure_credit_payable: [102000]
+    firm_tax: [-102000]
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# P2: profit 156,000: 39,000 - 1,410; remainder below cap; firm_tax = CT - step-1 set-off - paid. Ref: CTA 2009 s.1179CA steps 1-5, https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/3; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: P2 profit 156,000 - 39,000 - 1,410; remainder below cap; firm_tax = CT - s
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [500000]
+    firm_creative_uk_core_expenditure: [400000]
+    firm_taxable_trading_profit: [20000]
+  output:
+    firm_creative_qualifying_expenditure: [400000]
+    firm_creative_expenditure_credit: [136000]
+    firm_creative_expenditure_credit_payable: [98410]
+    firm_tax: [-98410]
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# P3: profit at lower limit 50,000; firm_tax = CT - step-1 set-off - paid. Ref: CTA 2009 s.1179CA steps 1-5, https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/3; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: P3 profit at lower limit 50,000; firm_tax = CT - step-1 set-off - paid
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [500000]
+    firm_creative_uk_core_expenditure: [400000]
+    firm_taxable_trading_profit: [-86000]
+  output:
+    firm_creative_qualifying_expenditure: [400000]
+    firm_creative_expenditure_credit: [136000]
+    firm_creative_expenditure_credit_payable: [102000]
+    firm_tax: [-102000]
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# P4: profit 50,001; firm_tax = CT - step-1 set-off - paid. Ref: CTA 2009 s.1179CA steps 1-5, https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/3; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: P4 profit 50,001; firm_tax = CT - step-1 set-off - paid
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [500000]
+    firm_creative_uk_core_expenditure: [400000]
+    firm_taxable_trading_profit: [-85999]
+  output:
+    firm_creative_qualifying_expenditure: [400000]
+    firm_creative_expenditure_credit: [136000]
+    firm_creative_expenditure_credit_payable: [102000]
+    firm_tax: [-102000]
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# P5: profit at upper limit 250,000; firm_tax = CT - step-1 set-off - paid. Ref: CTA 2009 s.1179CA steps 1-5, https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/3; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: P5 profit at upper limit 250,000; firm_tax = CT - step-1 set-off - paid
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [500000]
+    firm_creative_uk_core_expenditure: [400000]
+    firm_taxable_trading_profit: [114000]
+  output:
+    firm_creative_qualifying_expenditure: [400000]
+    firm_creative_expenditure_credit: [136000]
+    firm_creative_expenditure_credit_payable: [73500]
+    firm_tax: [-73500]
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# P6: profit 250,001; firm_tax = CT - step-1 set-off - paid. Ref: CTA 2009 s.1179CA steps 1-5, https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/3; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: P6 profit 250,001; firm_tax = CT - step-1 set-off - paid
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [500000]
+    firm_creative_uk_core_expenditure: [400000]
+    firm_taxable_trading_profit: [114001]
+  output:
+    firm_creative_qualifying_expenditure: [400000]
+    firm_creative_expenditure_credit: [136000]
+    firm_creative_expenditure_credit_payable: [73499.75]
+    firm_tax: [-73499.75]
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# P7: CT above credit: nothing paid; net 284,000 - 136,000; firm_tax = CT - step-1 set-off - paid. Ref: CTA 2009 s.1179CA steps 1-5, https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/3; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: P7 CT above credit - nothing paid; net 284,000 - 136,000; firm_tax = CT - 
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [500000]
+    firm_creative_uk_core_expenditure: [400000]
+    firm_taxable_trading_profit: [1000000]
+  output:
+    firm_creative_qualifying_expenditure: [400000]
+    firm_creative_expenditure_credit: [136000]
+    firm_creative_expenditure_credit_payable: [0]
+    firm_tax: [148000]
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# P9: CT equals credit; firm_tax = CT - step-1 set-off - paid. Ref: CTA 2009 s.1179CA steps 1-5, https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/3; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: P9 CT equals credit; firm_tax = CT - step-1 set-off - paid
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [500000]
+    firm_creative_uk_core_expenditure: [400000]
+    firm_taxable_trading_profit: [408000]
+  output:
+    firm_creative_qualifying_expenditure: [400000]
+    firm_creative_expenditure_credit: [136000]
+    firm_creative_expenditure_credit_payable: [0]
+    firm_tax: [0]
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# P10: 1 associated company: limits 25k/125k, main rate on 146,000; firm_tax = CT - step-1 set-off - paid. Ref: CTA 2009 s.1179CA steps 1-5, https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/3; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: P10 1 associated company - limits 25k/125k, main rate on 146,000; firm_tax 
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [500000]
+    firm_creative_uk_core_expenditure: [400000]
+    firm_taxable_trading_profit: [10000]
+    firm_n_associated_companies: [1]
+  output:
+    firm_creative_qualifying_expenditure: [400000]
+    firm_creative_expenditure_credit: [136000]
+    firm_creative_expenditure_credit_payable: [99500]
+    firm_tax: [-99500]
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# X1: mixed: 80% cap excess 316,180; VFX +128,116.20; CT on 1,153,249. Ref: s.1179EC(2)(b),(3),(4) (FA 2025 s.26), https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/4; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: X1 mixed - 80% cap excess 316,180; VFX +128,116.20; CT on 1,153,249
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [FILM_OR_HIGH_END_TV]
+    firm_creative_core_expenditure: [3217400]
+    firm_creative_uk_core_expenditure: [2890100]
+    firm_taxable_trading_profit: [150000]
+    firm_creative_uk_vfx_expenditure: [412300]
+  output:
+    firm_creative_qualifying_expenditure: [2573920]
+    firm_creative_expenditure_credit: [1003249]
+    firm_creative_expenditure_credit_payable: [714936.75]
+    firm_tax: [-714936.75]
+
+# corporation_tax is not asserted: the verifier wrote the charge before the step-1 set-off of the credit, the model reports it after; the net position agrees.
+# X2: 3 associated companies: profit 99,080 above 62,500, main rate; remainder 149,310 cut to 75%. Ref: CTA 2009 s.1179CA steps 1-5, https://www.legislation.gov.uk/ukpga/2009/4/part/14A/chapter/3; s.1179CC steps 1-2 (HMRC CREC071300)
+- name: X2 3 associated companies - profit 99,080 above 62,500, main rate; remaind
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_creative_relief_type: [VIDEO_GAME]
+    firm_creative_core_expenditure: [640000]
+    firm_creative_uk_core_expenditure: [512000]
+    firm_taxable_trading_profit: [-75000]
+    firm_n_associated_companies: [3]
+  output:
+    firm_creative_qualifying_expenditure: [512000]
+    firm_creative_expenditure_credit: [174080]
+    firm_creative_expenditure_credit_payable: [130560]

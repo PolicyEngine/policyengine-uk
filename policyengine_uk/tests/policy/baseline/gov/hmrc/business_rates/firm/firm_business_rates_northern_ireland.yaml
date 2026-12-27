@@ -73,7 +73,9 @@
   output:
     firm_business_rates: [72_163.5]
 
-- name: Before 2023-24 Northern Ireland rates are not modelled.
+# Rates were charged before 2023-24 too; the model holds poundages only from
+# 2023-24 (gov.hmrc.business_rates.northern_ireland.modelled), so it gives 0.
+- name: Before 2023-24 the model holds no Northern Ireland poundages, so the bill is 0.
   period: 2022
   absolute_error_margin: 0.1
   input:

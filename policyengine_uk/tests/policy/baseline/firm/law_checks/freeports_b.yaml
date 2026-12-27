@@ -1,0 +1,946 @@
+# Law checks for freeport and investment zone reliefs: verifier B, firm tests audit of 14 December 2026.
+#
+# An independent verifier built these firms from the legislation and HMRC or government
+# guidance, and wrote each expected value, with its working and legal reference, before
+# running the model, without reading the model's formulas. Each case agrees with the
+# model on the stack this was added to. Cases where the model departs from the law, or
+# follows a documented simplification, are in
+# policyengine_uk/tests/fixtures/firm_law_departures.yaml, run as expected failures.
+# Values for years after 2026-27 that rest on an announcement rather than
+# enacted law say so in their comments.
+
+# site FYA 100% x 3m x 0.4 = 1.2m; rest 1.8m: AIA 1m, 50% SR allowance on 0.8m = 0.4m; CA 2.6m; CT 19% x (5m-2.6m) = 456,000
+# ref: CAA 2001 s.45O https://www.legislation.gov.uk/ukpga/2001/2/section/45O; sites designated 19 Nov 2021 SI 2021/1194; FA 2021 s.9 SR allowance; s.51A AIA 1m
+- name: Case 1 England freeport 2022, special-rate 3m, 40% in site
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_capex_special_rate_new: 3_000_000
+    firm_special_tax_site_special_rate_share: 0.4
+    firm_taxable_trading_profit: 5_000_000
+  output:
+    firm_special_tax_site_special_rate_expenditure: 1_200_000
+    firm_special_tax_site_first_year_allowance: 1_200_000
+    firm_annual_investment_allowance: 1_000_000
+    firm_special_rate_first_year_allowance: 400_000
+    firm_capital_allowances: 2_600_000
+    corporation_tax: 456_000
+
+# no site: AIA 1m + 50% x 2m = 2m; CT 19% x 3m = 570,000
+# ref: s.45O Condition A; first IZ sites SI 2024/383 in force 8 Apr 2024 https://www.legislation.gov.uk/uksi/2024/383/made
+- name: Case 2 England investment zone 2022 (no IZ site until 8 Apr 2024)
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_INVESTMENT_ZONE
+    firm_capex_special_rate_new: 3_000_000
+    firm_special_tax_site_special_rate_share: 0.4
+    firm_taxable_trading_profit: 5_000_000
+  output:
+    firm_special_tax_site_special_rate_expenditure: 0
+    firm_special_tax_site_first_year_allowance: 0
+    firm_annual_investment_allowance: 1_000_000
+    firm_special_rate_first_year_allowance: 1_000_000
+    firm_capital_allowances: 2_000_000
+    corporation_tax: 570_000
+
+# no site yet: 50% FYA x 2m = 1m (AIA share 0); SBA 3% x 1m = 30,000; CA 1.03m; CT 25% x 2.97m = 742,500
+# ref: CAA 2001 s.45O https://www.legislation.gov.uk/ukpga/2001/2/section/45O; CAA 2001 s.270AA(2A),(5), s.270BNA https://www.legislation.gov.uk/ukpga/2001/2/section/270AA; SI 2024/380 in force 8 Apr 2024 https://www.legislation.gov.uk/uksi/2024/380/made
+- name: Case 3 Scottish green freeport 2023 (year before first designation 8 Apr 2024)
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: SCOTLAND_GREEN_FREEPORT
+    firm_region: SCOTLAND
+    firm_capex_special_rate_new: 2_000_000
+    firm_special_tax_site_special_rate_share: 1.0
+    firm_aia_share: 0.0
+    firm_capex_structures: 1_000_000
+    firm_sba_special_tax_site_share: 1.0
+    firm_taxable_trading_profit: 4_000_000
+  output:
+    firm_special_tax_site_special_rate_expenditure: 0
+    firm_special_tax_site_first_year_allowance: 0
+    firm_special_rate_first_year_allowance: 1_000_000
+    firm_structures_and_buildings_allowance: 30_000
+    firm_capital_allowances: 1_030_000
+    corporation_tax: 742_500
+
+# no site yet: 50% FYA x 2m = 1m (AIA share 0); SBA 3% x 1m = 30,000; CA 1.03m; CT 25% x 2.97m = 742,500
+# ref: CAA 2001 s.45O https://www.legislation.gov.uk/ukpga/2001/2/section/45O; CAA 2001 s.270AA(2A),(5), s.270BNA https://www.legislation.gov.uk/ukpga/2001/2/section/270AA; SI 2024/1035 in force 26 Nov 2024 https://www.legislation.gov.uk/uksi/2024/1035/made
+- name: Case 4 Welsh freeport 2023 (year before first designation 26 Nov 2024)
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: WALES_FREEPORT
+    firm_region: WALES
+    firm_capex_special_rate_new: 2_000_000
+    firm_special_tax_site_special_rate_share: 1.0
+    firm_aia_share: 0.0
+    firm_capex_structures: 1_000_000
+    firm_sba_special_tax_site_share: 1.0
+    firm_taxable_trading_profit: 4_000_000
+  output:
+    firm_special_tax_site_special_rate_expenditure: 0
+    firm_special_tax_site_first_year_allowance: 0
+    firm_special_rate_first_year_allowance: 1_000_000
+    firm_structures_and_buildings_allowance: 30_000
+    firm_capital_allowances: 1_030_000
+    corporation_tax: 742_500
+
+# site FYA 100% x 2m = 2m; SBA 10% x 1m = 100,000; CA 2.1m; CT 25% x 1.9m = 475,000
+# ref: CAA 2001 s.45O https://www.legislation.gov.uk/ukpga/2001/2/section/45O; CAA 2001 s.270AA(2A),(5), s.270BNA https://www.legislation.gov.uk/ukpga/2001/2/section/270AA; SI 2024/380 in force 8 Apr 2024
+- name: Case 7 Scottish green freeport 2024 (designation year)
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: SCOTLAND_GREEN_FREEPORT
+    firm_region: SCOTLAND
+    firm_capex_special_rate_new: 2_000_000
+    firm_special_tax_site_special_rate_share: 1.0
+    firm_aia_share: 0.0
+    firm_capex_structures: 1_000_000
+    firm_sba_special_tax_site_share: 1.0
+    firm_taxable_trading_profit: 4_000_000
+  output:
+    firm_special_tax_site_special_rate_expenditure: 2_000_000
+    firm_special_tax_site_first_year_allowance: 2_000_000
+    firm_special_rate_first_year_allowance: 0
+    firm_structures_and_buildings_allowance: 100_000
+    firm_capital_allowances: 2_100_000
+    corporation_tax: 475_000
+
+# site FYA 100% x 2m = 2m; SBA 10% x 1m = 100,000; CA 2.1m; CT 25% x 1.9m = 475,000
+# ref: CAA 2001 s.45O https://www.legislation.gov.uk/ukpga/2001/2/section/45O; CAA 2001 s.270AA(2A),(5), s.270BNA https://www.legislation.gov.uk/ukpga/2001/2/section/270AA; SI 2024/1035 in force 26 Nov 2024
+- name: Case 8 Welsh freeport 2024 (designation year, 26 Nov 2024)
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: WALES_FREEPORT
+    firm_region: WALES
+    firm_capex_special_rate_new: 2_000_000
+    firm_special_tax_site_special_rate_share: 1.0
+    firm_aia_share: 0.0
+    firm_capex_structures: 1_000_000
+    firm_sba_special_tax_site_share: 1.0
+    firm_taxable_trading_profit: 4_000_000
+  output:
+    firm_special_tax_site_special_rate_expenditure: 2_000_000
+    firm_special_tax_site_first_year_allowance: 2_000_000
+    firm_special_rate_first_year_allowance: 0
+    firm_structures_and_buildings_allowance: 100_000
+    firm_capital_allowances: 2_100_000
+    corporation_tax: 475_000
+
+# no site yet: 50% FYA x 2m = 1m (AIA share 0); SBA 3% x 1m = 30,000; CA 1.03m; CT 25% x 2.97m = 742,500
+# ref: CAA 2001 s.45O https://www.legislation.gov.uk/ukpga/2001/2/section/45O; CAA 2001 s.270AA(2A),(5), s.270BNA https://www.legislation.gov.uk/ukpga/2001/2/section/270AA; SI 2025/1080 in force 21 Nov 2025 https://www.legislation.gov.uk/uksi/2025/1080/introduction/made
+- name: Case 9 Welsh investment zone 2024 (year before designation 21 Nov 2025)
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: WALES_INVESTMENT_ZONE
+    firm_region: WALES
+    firm_capex_special_rate_new: 2_000_000
+    firm_special_tax_site_special_rate_share: 1.0
+    firm_aia_share: 0.0
+    firm_capex_structures: 1_000_000
+    firm_sba_special_tax_site_share: 1.0
+    firm_taxable_trading_profit: 4_000_000
+  output:
+    firm_special_tax_site_special_rate_expenditure: 0
+    firm_special_tax_site_first_year_allowance: 0
+    firm_special_rate_first_year_allowance: 1_000_000
+    firm_structures_and_buildings_allowance: 30_000
+    firm_capital_allowances: 1_030_000
+    corporation_tax: 742_500
+
+# no site yet: 50% FYA x 2m = 1m (AIA share 0); SBA 3% x 1m = 30,000; CA 1.03m; CT 25% x 2.97m = 742,500
+# ref: CAA 2001 s.45O https://www.legislation.gov.uk/ukpga/2001/2/section/45O; CAA 2001 s.270AA(2A),(5), s.270BNA https://www.legislation.gov.uk/ukpga/2001/2/section/270AA; SI 2026/90, SI 2026/92 in force 26 Feb 2026 https://www.legislation.gov.uk/uksi/2026/90/made
+- name: Case 10 Scottish investment zone 2024 (year before designation 26 Feb 2026)
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: SCOTLAND_INVESTMENT_ZONE
+    firm_region: SCOTLAND
+    firm_capex_special_rate_new: 2_000_000
+    firm_special_tax_site_special_rate_share: 1.0
+    firm_aia_share: 0.0
+    firm_capex_structures: 1_000_000
+    firm_sba_special_tax_site_share: 1.0
+    firm_taxable_trading_profit: 4_000_000
+  output:
+    firm_special_tax_site_special_rate_expenditure: 0
+    firm_special_tax_site_first_year_allowance: 0
+    firm_special_rate_first_year_allowance: 1_000_000
+    firm_structures_and_buildings_allowance: 30_000
+    firm_capital_allowances: 1_030_000
+    corporation_tax: 742_500
+
+# no site yet: 50% FYA x 2m = 1m (AIA share 0); SBA 3% x 1m = 30,000; CA 1.03m; CT 25% x 2.97m = 742,500
+# ref: CAA 2001 s.45O https://www.legislation.gov.uk/ukpga/2001/2/section/45O; CAA 2001 s.270AA(2A),(5), s.270BNA https://www.legislation.gov.uk/ukpga/2001/2/section/270AA; s.45O Condition A, s.270BNA Condition A: no special tax site
+- name: Case 13 No site 2024, shares set to 1
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: NONE
+    firm_region: LONDON
+    firm_capex_special_rate_new: 2_000_000
+    firm_special_tax_site_special_rate_share: 1.0
+    firm_aia_share: 0.0
+    firm_capex_structures: 1_000_000
+    firm_sba_special_tax_site_share: 1.0
+    firm_taxable_trading_profit: 4_000_000
+  output:
+    firm_special_tax_site_special_rate_expenditure: 0
+    firm_special_tax_site_first_year_allowance: 0
+    firm_special_rate_first_year_allowance: 1_000_000
+    firm_structures_and_buildings_allowance: 30_000
+    firm_capital_allowances: 1_030_000
+    corporation_tax: 742_500
+
+# site FYA 100% x 2m = 2m; SBA 10% x 1m = 100,000; CA 2.1m; CT 25% x 1.9m = 475,000
+# ref: CAA 2001 s.45O https://www.legislation.gov.uk/ukpga/2001/2/section/45O; CAA 2001 s.270AA(2A),(5), s.270BNA https://www.legislation.gov.uk/ukpga/2001/2/section/270AA; SI 2025/1080 in force 21 Nov 2025
+- name: Case 14 Welsh investment zone 2025 (designation year, 21 Nov 2025)
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: WALES_INVESTMENT_ZONE
+    firm_region: WALES
+    firm_capex_special_rate_new: 2_000_000
+    firm_special_tax_site_special_rate_share: 1.0
+    firm_aia_share: 0.0
+    firm_capex_structures: 1_000_000
+    firm_sba_special_tax_site_share: 1.0
+    firm_taxable_trading_profit: 4_000_000
+  output:
+    firm_special_tax_site_special_rate_expenditure: 2_000_000
+    firm_special_tax_site_first_year_allowance: 2_000_000
+    firm_special_rate_first_year_allowance: 0
+    firm_structures_and_buildings_allowance: 100_000
+    firm_capital_allowances: 2_100_000
+    corporation_tax: 475_000
+
+# site FYA 100% x 2m = 2m; SBA 10% x 1m = 100,000; CA 2.1m; CT 25% x 1.9m = 475,000
+# ref: CAA 2001 s.45O https://www.legislation.gov.uk/ukpga/2001/2/section/45O; CAA 2001 s.270AA(2A),(5), s.270BNA https://www.legislation.gov.uk/ukpga/2001/2/section/270AA; SI 2026/90, 2026/92 in force 26 Feb 2026
+- name: Case 15 Scottish investment zone 2025 (designation 26 Feb 2026, inside FY 2025-26)
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: SCOTLAND_INVESTMENT_ZONE
+    firm_region: SCOTLAND
+    firm_capex_special_rate_new: 2_000_000
+    firm_special_tax_site_special_rate_share: 1.0
+    firm_aia_share: 0.0
+    firm_capex_structures: 1_000_000
+    firm_sba_special_tax_site_share: 1.0
+    firm_taxable_trading_profit: 4_000_000
+  output:
+    firm_special_tax_site_special_rate_expenditure: 2_000_000
+    firm_special_tax_site_first_year_allowance: 2_000_000
+    firm_special_rate_first_year_allowance: 0
+    firm_structures_and_buildings_allowance: 100_000
+    firm_capital_allowances: 2_100_000
+    corporation_tax: 475_000
+
+# no site yet: 50% FYA x 2m = 1m (AIA share 0); SBA 3% x 1m = 30,000; CA 1.03m; CT 25% x 2.97m = 742,500
+# ref: CAA 2001 s.45O https://www.legislation.gov.uk/ukpga/2001/2/section/45O; CAA 2001 s.270AA(2A),(5), s.270BNA https://www.legislation.gov.uk/ukpga/2001/2/section/270AA; SI 2024/383 in force 8 Apr 2024
+- name: Case 6b England investment zone 2023 (year before 8 Apr 2024)
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_INVESTMENT_ZONE
+    firm_region: LONDON
+    firm_capex_special_rate_new: 2_000_000
+    firm_special_tax_site_special_rate_share: 1.0
+    firm_aia_share: 0.0
+    firm_capex_structures: 1_000_000
+    firm_sba_special_tax_site_share: 1.0
+    firm_taxable_trading_profit: 4_000_000
+  output:
+    firm_special_tax_site_special_rate_expenditure: 0
+    firm_special_tax_site_first_year_allowance: 0
+    firm_special_rate_first_year_allowance: 1_000_000
+    firm_structures_and_buildings_allowance: 30_000
+    firm_capital_allowances: 1_030_000
+    corporation_tax: 742_500
+
+# site FYA 100% x 2m = 2m; SBA 10% x 1m = 100,000; CA 2.1m; CT 25% x 1.9m = 475,000
+# ref: CAA 2001 s.45O https://www.legislation.gov.uk/ukpga/2001/2/section/45O; CAA 2001 s.270AA(2A),(5), s.270BNA https://www.legislation.gov.uk/ukpga/2001/2/section/270AA; SI 2024/383 in force 8 Apr 2024
+- name: Case 6c England investment zone 2024 (designation year)
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_INVESTMENT_ZONE
+    firm_region: LONDON
+    firm_capex_special_rate_new: 2_000_000
+    firm_special_tax_site_special_rate_share: 1.0
+    firm_aia_share: 0.0
+    firm_capex_structures: 1_000_000
+    firm_sba_special_tax_site_share: 1.0
+    firm_taxable_trading_profit: 4_000_000
+  output:
+    firm_special_tax_site_special_rate_expenditure: 2_000_000
+    firm_special_tax_site_first_year_allowance: 2_000_000
+    firm_special_rate_first_year_allowance: 0
+    firm_structures_and_buildings_allowance: 100_000
+    firm_capital_allowances: 2_100_000
+    corporation_tax: 475_000
+
+# site FYA 100% x 2m = 2m; SBA 10% x 1m = 100,000; CA 2.1m; CT 25% x 1.9m = 475,000
+# ref: CAA 2001 s.45O https://www.legislation.gov.uk/ukpga/2001/2/section/45O; CAA 2001 s.270AA(2A),(5), s.270BNA https://www.legislation.gov.uk/ukpga/2001/2/section/270AA; SI 2024/574 reg 2 https://www.legislation.gov.uk/uksi/2024/574/made
+- name: Case 16b England freeport 2026 (after old 30 Sep 2026 sunset; now 30 Sep 2031)
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_region: LONDON
+    firm_capex_special_rate_new: 2_000_000
+    firm_special_tax_site_special_rate_share: 1.0
+    firm_aia_share: 0.0
+    firm_capex_structures: 1_000_000
+    firm_sba_special_tax_site_share: 1.0
+    firm_taxable_trading_profit: 4_000_000
+  output:
+    firm_special_tax_site_special_rate_expenditure: 2_000_000
+    firm_special_tax_site_first_year_allowance: 2_000_000
+    firm_special_rate_first_year_allowance: 0
+    firm_structures_and_buildings_allowance: 100_000
+    firm_capital_allowances: 2_100_000
+    corporation_tax: 475_000
+
+# site FYA 100% x 2m = 2m; SBA 10% x 1m = 100,000; CA 2.1m; CT 25% x 1.9m = 475,000
+# ref: CAA 2001 s.45O https://www.legislation.gov.uk/ukpga/2001/2/section/45O; CAA 2001 s.270AA(2A),(5), s.270BNA https://www.legislation.gov.uk/ukpga/2001/2/section/270AA; SI 2024/574 reg 2 https://www.legislation.gov.uk/uksi/2024/574/made
+- name: Case 16c England freeport 2027
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_region: LONDON
+    firm_capex_special_rate_new: 2_000_000
+    firm_special_tax_site_special_rate_share: 1.0
+    firm_aia_share: 0.0
+    firm_capex_structures: 1_000_000
+    firm_sba_special_tax_site_share: 1.0
+    firm_taxable_trading_profit: 4_000_000
+  output:
+    firm_special_tax_site_special_rate_expenditure: 2_000_000
+    firm_special_tax_site_first_year_allowance: 2_000_000
+    firm_special_rate_first_year_allowance: 0
+    firm_structures_and_buildings_allowance: 100_000
+    firm_capital_allowances: 2_100_000
+    corporation_tax: 475_000
+
+# site FYA 100% x 2m = 2m; SBA 10% x 1m = 100,000; CA 2.1m; CT 25% x 1.9m = 475,000
+# ref: CAA 2001 s.45O https://www.legislation.gov.uk/ukpga/2001/2/section/45O; CAA 2001 s.270AA(2A),(5), s.270BNA https://www.legislation.gov.uk/ukpga/2001/2/section/270AA; SI 2024/574 reg 2 https://www.legislation.gov.uk/uksi/2024/574/made
+- name: Case 16d England freeport 2028
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_region: LONDON
+    firm_capex_special_rate_new: 2_000_000
+    firm_special_tax_site_special_rate_share: 1.0
+    firm_aia_share: 0.0
+    firm_capex_structures: 1_000_000
+    firm_sba_special_tax_site_share: 1.0
+    firm_taxable_trading_profit: 4_000_000
+  output:
+    firm_special_tax_site_special_rate_expenditure: 2_000_000
+    firm_special_tax_site_first_year_allowance: 2_000_000
+    firm_special_rate_first_year_allowance: 0
+    firm_structures_and_buildings_allowance: 100_000
+    firm_capital_allowances: 2_100_000
+    corporation_tax: 475_000
+
+# site FYA 100% x 2m = 2m; SBA 10% x 1m = 100,000; CA 2.1m; CT 25% x 1.9m = 475,000
+# ref: CAA 2001 s.45O https://www.legislation.gov.uk/ukpga/2001/2/section/45O; CAA 2001 s.270AA(2A),(5), s.270BNA https://www.legislation.gov.uk/ukpga/2001/2/section/270AA; SI 2024/574 reg 2 https://www.legislation.gov.uk/uksi/2024/574/made
+- name: Case 16e Welsh freeport 2028
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: WALES_FREEPORT
+    firm_region: WALES
+    firm_capex_special_rate_new: 2_000_000
+    firm_special_tax_site_special_rate_share: 1.0
+    firm_aia_share: 0.0
+    firm_capex_structures: 1_000_000
+    firm_sba_special_tax_site_share: 1.0
+    firm_taxable_trading_profit: 4_000_000
+  output:
+    firm_special_tax_site_special_rate_expenditure: 2_000_000
+    firm_special_tax_site_first_year_allowance: 2_000_000
+    firm_special_rate_first_year_allowance: 0
+    firm_structures_and_buildings_allowance: 100_000
+    firm_capital_allowances: 2_100_000
+    corporation_tax: 475_000
+
+# not a company: no s.45O, no s.45S; AIA 1m; pool 1m x 6% = 60,000; SBA 10% x 1m x 0.5 = 50,000 (income tax payers qualify); CA 1.11m
+# ref: s.45O(6) Condition E; s.270BNA Condition D; s.104D 6%
+- name: Case 5 England freeport 2023 sole trader
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_legal_form: SOLE_TRADER
+    firm_capex_special_rate_new: 2_000_000
+    firm_special_tax_site_special_rate_share: 1.0
+    firm_capex_structures: 1_000_000
+    firm_sba_special_tax_site_share: 1.0
+    firm_sba_first_year_use_share: 0.5
+  output:
+    firm_special_tax_site_first_year_allowance: 0
+    firm_annual_investment_allowance: 1_000_000
+    firm_special_rate_first_year_allowance: 0
+    firm_special_rate_pool_writing_down_allowance: 60_000
+    firm_structures_and_buildings_allowance: 50_000
+    firm_capital_allowances: 1_110_000
+
+# as case 1; CT 25% x 2.4m = 600,000
+# ref: CAA 2001 s.45O https://www.legislation.gov.uk/ukpga/2001/2/section/45O; SI 2024/383
+- name: Case 6 England investment zone 2024, special-rate 3m, 40% in site
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_INVESTMENT_ZONE
+    firm_capex_special_rate_new: 3_000_000
+    firm_special_tax_site_special_rate_share: 0.4
+    firm_taxable_trading_profit: 5_000_000
+  output:
+    firm_special_tax_site_first_year_allowance: 1_200_000
+    firm_annual_investment_allowance: 1_000_000
+    firm_special_rate_first_year_allowance: 400_000
+    firm_capital_allowances: 2_600_000
+    corporation_tax: 600_000
+
+# new: (1m x 10% + 1m x 3%) x 0.5 = 65,000; b/f: 1m x 10% + 4m x 3% = 220,000; SBA 285,000; profit 15,000 x 19% small profits rate = 2,850
+# ref: CAA 2001 s.270AA(2A),(5), s.270BNA https://www.legislation.gov.uk/ukpga/2001/2/section/270AA; s.270EA(3); CTA 2010 s.18A
+- name: Case 11 England freeport 2024 SBA mix with brought forward, small profit
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_capex_structures: 2_000_000
+    firm_sba_special_tax_site_share: 0.5
+    firm_sba_first_year_use_share: 0.5
+    firm_sba_qualifying_cost_brought_forward: 5_000_000
+    firm_sba_special_tax_site_cost_brought_forward: 1_000_000
+    firm_taxable_trading_profit: 300_000
+  output:
+    firm_structures_and_buildings_allowance: 285_000
+    firm_capital_allowances: 285_000
+    corporation_tax: 2_850
+
+# FYA 500,000 > profit 100,000: loss 400,000, CT 0
+# ref: CAA 2001 s.45O https://www.legislation.gov.uk/ukpga/2001/2/section/45O
+- name: Case 12 England freeport 2024 allowance exceeds profit
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_capex_special_rate_new: 500_000
+    firm_special_tax_site_special_rate_share: 1.0
+    firm_aia_share: 0.0
+    firm_taxable_trading_profit: 100_000
+  output:
+    firm_special_tax_site_first_year_allowance: 500_000
+    firm_capital_allowances: 500_000
+    corporation_tax: 0
+
+# site FYA 900,000; rest 600,000 in AIA; SBA 100,000 x 10% + 300,000 x 3% = 19,000; CA 1,519,000; CT 25% x 481,000 = 120,250
+# ref: CAA 2001 s.45O https://www.legislation.gov.uk/ukpga/2001/2/section/45O; CAA 2001 s.270AA(2A),(5), s.270BNA https://www.legislation.gov.uk/ukpga/2001/2/section/270AA; SI 2024/574 reg 2 https://www.legislation.gov.uk/uksi/2024/574/made
+- name: Case 16 England freeport 2026 mixed
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_capex_special_rate_new: 1_500_000
+    firm_special_tax_site_special_rate_share: 0.6
+    firm_capex_structures: 400_000
+    firm_sba_special_tax_site_share: 0.25
+    firm_taxable_trading_profit: 2_000_000
+  output:
+    firm_special_tax_site_first_year_allowance: 900_000
+    firm_annual_investment_allowance: 600_000
+    firm_special_rate_first_year_allowance: 0
+    firm_structures_and_buildings_allowance: 19_000
+    firm_capital_allowances: 1_519_000
+    corporation_tax: 120_250
+
+# no s.45O (not a company); AIA 1m; pool 500,000 x 6% = 30,000; SBA 10% x 400,000 = 40,000
+# ref: s.45O(6); s.270BNA Condition D
+- name: Case 17 England freeport 2027 partnership
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_legal_form: PARTNERSHIP
+    firm_capex_special_rate_new: 1_500_000
+    firm_special_tax_site_special_rate_share: 0.6
+    firm_capex_structures: 400_000
+    firm_sba_special_tax_site_share: 1.0
+  output:
+    firm_special_tax_site_first_year_allowance: 0
+    firm_annual_investment_allowance: 1_000_000
+    firm_special_rate_pool_writing_down_allowance: 30_000
+    firm_structures_and_buildings_allowance: 40_000
+    firm_capital_allowances: 1_070_000
+
+# site 1m; rest 3m: AIA 0.5m, 50% x 2.5m = 1.25m; pool b/f 200,000 x 6% = 12,000; SBA 300,000 x 10% + 700,000 x 3% = 51,000; CA 2,813,000; CT 25% x 3,187,000 = 796,750
+# ref: CAA 2001 s.45O https://www.legislation.gov.uk/ukpga/2001/2/section/45O; CAA 2001 s.270AA(2A),(5), s.270BNA https://www.legislation.gov.uk/ukpga/2001/2/section/270AA
+- name: Case 18 England investment zone 2028 random mix
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_INVESTMENT_ZONE
+    firm_capex_special_rate_new: 4_000_000
+    firm_special_tax_site_special_rate_share: 0.25
+    firm_aia_share: 0.5
+    firm_special_rate_pool_brought_forward: 200_000
+    firm_sba_qualifying_cost_brought_forward: 1_000_000
+    firm_sba_special_tax_site_cost_brought_forward: 300_000
+    firm_taxable_trading_profit: 6_000_000
+  output:
+    firm_special_tax_site_first_year_allowance: 1_000_000
+    firm_annual_investment_allowance: 500_000
+    firm_special_rate_first_year_allowance: 1_250_000
+    firm_special_rate_pool_writing_down_allowance: 12_000
+    firm_structures_and_buildings_allowance: 51_000
+    firm_capital_allowances: 2_813_000
+    corporation_tax: 796_750
+
+# nothing claimed at site rate: 50% x 2m + 3% x 1m
+# ref: s.45S; s.270AA(5)(b)
+- name: Case 19 Welsh freeport 2027, shares 0
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: WALES_FREEPORT
+    firm_region: WALES
+    firm_capex_special_rate_new: 2_000_000
+    firm_aia_share: 0.0
+    firm_capex_structures: 1_000_000
+  output:
+    firm_special_tax_site_first_year_allowance: 0
+    firm_special_rate_first_year_allowance: 1_000_000
+    firm_structures_and_buildings_allowance: 30_000
+    firm_capital_allowances: 1_030_000
+
+# new 1.2m at 100% site FYA; second-hand 0.8m not eligible (Condition B) but within AIA
+# ref: CAA 2001 s.45O https://www.legislation.gov.uk/ukpga/2001/2/section/45O
+- name: Case 20 Scottish green freeport 2028 new in site plus second-hand
+  period: 2028
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: SCOTLAND_GREEN_FREEPORT
+    firm_region: SCOTLAND
+    firm_capex_special_rate_new: 1_200_000
+    firm_special_tax_site_special_rate_share: 1.0
+    firm_capex_special_rate_used: 800_000
+  output:
+    firm_special_tax_site_first_year_allowance: 1_200_000
+    firm_annual_investment_allowance: 800_000
+    firm_capital_allowances: 2_000_000
+
+# supplementary, outside 2022-2028: site FYA 2m and SBA 10% only up to the sunset year
+# ref: SI 2024/574 reg 2 https://www.legislation.gov.uk/uksi/2024/574/made; FA(No.2) 2023 s.332(4)
+- name: Case S1 England freeport 2031 (sunset 30 Sep 2031 in year)
+  period: 2031
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_region: LONDON
+    firm_capex_special_rate_new: 2_000_000
+    firm_special_tax_site_special_rate_share: 1.0
+    firm_aia_share: 0.0
+    firm_capex_structures: 1_000_000
+    firm_sba_special_tax_site_share: 1.0
+  output:
+    firm_special_tax_site_first_year_allowance: 2_000_000
+    firm_structures_and_buildings_allowance: 100_000
+
+# supplementary, outside 2022-2028: site FYA 2m and SBA 10% only up to the sunset year
+# ref: SI 2024/574 reg 2 https://www.legislation.gov.uk/uksi/2024/574/made; FA(No.2) 2023 s.332(4)
+- name: Case S2 England freeport 2032 (after sunset)
+  period: 2032
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_region: LONDON
+    firm_capex_special_rate_new: 2_000_000
+    firm_special_tax_site_special_rate_share: 1.0
+    firm_aia_share: 0.0
+    firm_capex_structures: 1_000_000
+    firm_sba_special_tax_site_share: 1.0
+  output:
+    firm_special_tax_site_first_year_allowance: 0
+    firm_structures_and_buildings_allowance: 30_000
+
+# supplementary, outside 2022-2028: site FYA 2m and SBA 10% only up to the sunset year
+# ref: SI 2024/574 reg 2 https://www.legislation.gov.uk/uksi/2024/574/made; FA(No.2) 2023 s.332(4)
+- name: Case S3 England investment zone 2032
+  period: 2032
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_INVESTMENT_ZONE
+    firm_region: LONDON
+    firm_capex_special_rate_new: 2_000_000
+    firm_special_tax_site_special_rate_share: 1.0
+    firm_aia_share: 0.0
+    firm_capex_structures: 1_000_000
+    firm_sba_special_tax_site_share: 1.0
+  output:
+    firm_special_tax_site_first_year_allowance: 2_000_000
+    firm_structures_and_buildings_allowance: 100_000
+
+# supplementary, outside 2022-2028: site FYA 2m and SBA 10% only up to the sunset year
+# ref: SI 2024/574 reg 2 https://www.legislation.gov.uk/uksi/2024/574/made; FA(No.2) 2023 s.332(4)
+- name: Case S4 Scottish green freeport 2034 (sunset 30 Sep 2034 in year)
+  period: 2034
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: SCOTLAND_GREEN_FREEPORT
+    firm_region: SCOTLAND
+    firm_capex_special_rate_new: 2_000_000
+    firm_special_tax_site_special_rate_share: 1.0
+    firm_aia_share: 0.0
+    firm_capex_structures: 1_000_000
+    firm_sba_special_tax_site_share: 1.0
+  output:
+    firm_special_tax_site_first_year_allowance: 2_000_000
+    firm_structures_and_buildings_allowance: 100_000
+
+# supplementary, outside 2022-2028: site FYA 2m and SBA 10% only up to the sunset year
+# ref: SI 2024/574 reg 2 https://www.legislation.gov.uk/uksi/2024/574/made; FA(No.2) 2023 s.332(4)
+- name: Case S5 Welsh freeport 2035 (after sunset)
+  period: 2035
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: WALES_FREEPORT
+    firm_region: WALES
+    firm_capex_special_rate_new: 2_000_000
+    firm_special_tax_site_special_rate_share: 1.0
+    firm_aia_share: 0.0
+    firm_capex_structures: 1_000_000
+    firm_sba_special_tax_site_share: 1.0
+  output:
+    firm_special_tax_site_first_year_allowance: 0
+    firm_structures_and_buildings_allowance: 30_000
+
+# 10 x (25,000 - 9,100)
+# ref: NICA 2022 s.1, s.8; HMRC guidance https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-freeport-tax-sites
+- name: Case N1 England freeport 2024, 10 at 30,000
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_region: LONDON
+    firm_employees: 10
+    firm_paybill: 300_000
+    firm_special_tax_site_employees: 10
+    firm_special_tax_site_paybill: 300_000
+  output:
+    firm_special_tax_site_zero_rated_earnings: 159_000
+
+# 4 x 15,900
+# ref: NICA 2022 s.1, s.8; HMRC guidance https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-freeport-tax-sites
+- name: Case N2 England freeport 2024, 4 at exactly 25,000
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_region: LONDON
+    firm_employees: 4
+    firm_paybill: 100_000
+    firm_special_tax_site_employees: 4
+    firm_special_tax_site_paybill: 100_000
+  output:
+    firm_special_tax_site_zero_rated_earnings: 63_600
+
+# 4 x 15,899
+# ref: NICA 2022 s.1, s.8; HMRC guidance https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-freeport-tax-sites
+- name: Case N3 England freeport 2024, 4 at 24,999
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_region: LONDON
+    firm_employees: 4
+    firm_paybill: 99_996
+    firm_special_tax_site_employees: 4
+    firm_special_tax_site_paybill: 99_996
+  output:
+    firm_special_tax_site_zero_rated_earnings: 63_596
+
+# capped at 25,000 each
+# ref: NICA 2022 s.1, s.8; HMRC guidance https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-freeport-tax-sites
+- name: Case N4 England freeport 2024, 4 at 25,001
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_region: LONDON
+    firm_employees: 4
+    firm_paybill: 100_004
+    firm_special_tax_site_employees: 4
+    firm_special_tax_site_paybill: 100_004
+  output:
+    firm_special_tax_site_zero_rated_earnings: 63_600
+
+# nothing above ST
+# ref: NICA 2022 s.1, s.8; HMRC guidance https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-freeport-tax-sites
+- name: Case N5 England freeport 2024, 4 at secondary threshold 9,100
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_region: LONDON
+    firm_employees: 4
+    firm_paybill: 36_400
+    firm_special_tax_site_employees: 4
+    firm_special_tax_site_paybill: 36_400
+  output:
+    firm_special_tax_site_zero_rated_earnings: 0
+
+# 10 x (25,000 - 5,000)
+# ref: NICA 2022 s.1, s.8; HMRC guidance https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-freeport-tax-sites
+- name: Case N7 Scottish investment zone 2026, 10 at 30,000
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: SCOTLAND_INVESTMENT_ZONE
+    firm_region: SCOTLAND
+    firm_employees: 10
+    firm_paybill: 300_000
+    firm_special_tax_site_employees: 10
+    firm_special_tax_site_paybill: 300_000
+  output:
+    firm_special_tax_site_zero_rated_earnings: 200_000
+
+# 10 x (25,000 - 5,000)
+# ref: NICA 2022 s.1, s.8; HMRC guidance https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-freeport-tax-sites
+- name: Case N8 Scottish investment zone 2025 (designated 26 Feb 2026, in tax year 2025-26)
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: SCOTLAND_INVESTMENT_ZONE
+    firm_region: SCOTLAND
+    firm_employees: 10
+    firm_paybill: 300_000
+    firm_special_tax_site_employees: 10
+    firm_special_tax_site_paybill: 300_000
+  output:
+    firm_special_tax_site_zero_rated_earnings: 200_000
+
+# no site until Feb 2026
+# ref: NICA 2022 s.1, s.8; HMRC guidance https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-freeport-tax-sites
+- name: Case N9 Scottish investment zone 2024 (no site yet)
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_special_tax_site: SCOTLAND_INVESTMENT_ZONE
+    firm_region: SCOTLAND
+    firm_employees: 10
+    firm_paybill: 300_000
+    firm_special_tax_site_employees: 10
+    firm_special_tax_site_paybill: 300_000
+  output:
+    firm_special_tax_site_zero_rated_earnings: 0
+
+# no IZ site until 8 Apr 2024
+# ref: NICA 2022 s.1, s.8; HMRC guidance https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-freeport-tax-sites
+- name: Case N10 England investment zone 2023 (no site yet)
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_special_tax_site: ENGLAND_INVESTMENT_ZONE
+    firm_region: LONDON
+    firm_employees: 10
+    firm_paybill: 300_000
+    firm_special_tax_site_employees: 10
+    firm_special_tax_site_paybill: 300_000
+  output:
+    firm_special_tax_site_zero_rated_earnings: 0
+
+# public authorities cannot claim
+# ref: NICA 2022 s.1, s.8; HMRC guidance https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-freeport-tax-sites
+- name: Case N11 England freeport 2024 public body
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_region: LONDON
+    firm_employees: 10
+    firm_paybill: 300_000
+    firm_special_tax_site_employees: 10
+    firm_special_tax_site_paybill: 300_000
+    firm_is_public_body: True
+  output:
+    firm_special_tax_site_zero_rated_earnings: 0
+
+# first Welsh site 26 Nov 2024
+# ref: NICA 2022 s.1, s.8; HMRC guidance https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-freeport-tax-sites
+- name: Case N12 Welsh freeport 2023 (no site yet)
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_special_tax_site: WALES_FREEPORT
+    firm_region: WALES
+    firm_employees: 10
+    firm_paybill: 300_000
+    firm_special_tax_site_employees: 10
+    firm_special_tax_site_paybill: 300_000
+  output:
+    firm_special_tax_site_zero_rated_earnings: 0
+
+# 13.8% x (300,000 - 91,000 - 159,000) = 6,900
+# ref: NICA 2022 s.1, s.8; HMRC guidance https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-freeport-tax-sites
+- name: Case N13 England freeport 2024 employer NI
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_employees: 10
+    firm_paybill: 300_000
+    firm_special_tax_site_employees: 10
+    firm_special_tax_site_paybill: 300_000
+  output:
+    firm_employer_ni_before_allowance: 6_900
+
+# 15% x (300,000 - 50,000 - 200,000) = 7,500
+# ref: NICA 2022 s.1, s.8; HMRC guidance https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-freeport-tax-sites
+- name: Case N14 England freeport 2026 employer NI
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_employees: 10
+    firm_paybill: 300_000
+    firm_special_tax_site_employees: 10
+    firm_special_tax_site_paybill: 300_000
+  output:
+    firm_employer_ni_before_allowance: 7_500
+
+# 100,000 x 0.546 = 54,600 fully relieved
+# ref: Freeport/IZ business rates relief guidance (LGFA 1988 s.47); multiplier 54.6p 2024-25 https://www.gov.uk/calculate-your-business-rates
+- name: Case R1 England freeport 2024 RV 100,000 full relief
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_rateable_value: 100_000
+    firm_special_tax_site_rates_relief_share: 1.0
+  output:
+    firm_special_tax_site_rates_relief: 54_600
+    firm_business_rates: 0
+
+# half of 54,600
+# ref: Freeport/IZ business rates relief guidance (LGFA 1988 s.47); multiplier 54.6p 2024-25 https://www.gov.uk/calculate-your-business-rates
+- name: Case R2 England freeport 2024 RV 100,000 half relief
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_rateable_value: 100_000
+    firm_special_tax_site_rates_relief_share: 0.5
+  output:
+    firm_special_tax_site_rates_relief: 27_300
+    firm_business_rates: 27_300
+
+# no IZ site until 8 Apr 2024
+# ref: Freeport/IZ business rates relief guidance (LGFA 1988 s.47); multiplier 54.6p 2024-25 https://www.gov.uk/calculate-your-business-rates
+- name: Case R3 England investment zone 2023 RV 100,000 (no site yet)
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_special_tax_site: ENGLAND_INVESTMENT_ZONE
+    firm_rateable_value: 100_000
+    firm_special_tax_site_rates_relief_share: 1.0
+  output:
+    firm_special_tax_site_rates_relief: 0
+
+# bill fully relieved
+# ref: Freeport/IZ business rates relief guidance (LGFA 1988 s.47); multiplier 54.6p 2024-25 https://www.gov.uk/calculate-your-business-rates
+- name: Case R4 Welsh freeport 2024 in Wales RV 100,000 full relief
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_special_tax_site: WALES_FREEPORT
+    firm_region: WALES
+    firm_rateable_value: 100_000
+    firm_special_tax_site_rates_relief_share: 1.0
+  output:
+    firm_business_rates: 0
+
+# Added after the first run; expected written to the verifier notes before running.
+# no IZ site before 8 Apr 2024 (SI 2024/383): 50% x 2m = 1m; SBA 3% x 1m. ref: CAA 2001 s.45O Condition A, s.270BNA Condition A
+- name: Case A1 England IZ in freeport 2022 (no investment zone site yet)
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_INVESTMENT_ZONE_IN_FREEPORT
+    firm_capex_special_rate_new: 2_000_000
+    firm_special_tax_site_special_rate_share: 1.0
+    firm_aia_share: 0.0
+    firm_capex_structures: 1_000_000
+    firm_sba_special_tax_site_share: 1.0
+  output:
+    firm_special_tax_site_first_year_allowance: 0
+    firm_special_rate_first_year_allowance: 1_000_000
+    firm_structures_and_buildings_allowance: 30_000
+
+- name: Case A2 England IZ in freeport 2023 (no investment zone site yet)
+  period: 2023
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_INVESTMENT_ZONE_IN_FREEPORT
+    firm_capex_special_rate_new: 2_000_000
+    firm_special_tax_site_special_rate_share: 1.0
+    firm_aia_share: 0.0
+    firm_capex_structures: 1_000_000
+    firm_sba_special_tax_site_share: 1.0
+  output:
+    firm_special_tax_site_first_year_allowance: 0
+    firm_special_rate_first_year_allowance: 1_000_000
+    firm_structures_and_buildings_allowance: 30_000
+
+# sunset 30 Sep 2031 for a site connected to a freeport in England. ref: SI 2024/574 reg 2(1)(a) https://www.legislation.gov.uk/uksi/2024/574/made
+- name: Case A3 England IZ in freeport 2032 (after sunset)
+  period: 2032
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_INVESTMENT_ZONE_IN_FREEPORT
+    firm_capex_special_rate_new: 2_000_000
+    firm_special_tax_site_special_rate_share: 1.0
+    firm_aia_share: 0.0
+    firm_capex_structures: 1_000_000
+    firm_sba_special_tax_site_share: 1.0
+  output:
+    firm_special_tax_site_first_year_allowance: 0
+    firm_structures_and_buildings_allowance: 30_000
+
+# 400,000 x 10% + 600,000 x 3% = 58,000; the 10-year period does not stop at the sunset. ref: CAA 2001 s.270AA(2A)(a),(5)(a)
+- name: Case A4 England freeport 2032, site-rate cost brought forward
+  period: 2032
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_sba_qualifying_cost_brought_forward: 1_000_000
+    firm_sba_special_tax_site_cost_brought_forward: 400_000
+  output:
+    firm_structures_and_buildings_allowance: 58_000
+
+# relief from 6 Apr 2022; ST 9,100
+# ref: NICA 2022 s.1, s.8; HMRC guidance https://www.gov.uk/guidance/check-if-you-can-claim-national-insurance-relief-in-freeport-tax-sites
+- name: Case N6 England freeport 2022, 10 at 30,000
+  period: 2022
+  absolute_error_margin: 1
+  input:
+    firm_special_tax_site: ENGLAND_FREEPORT
+    firm_region: LONDON
+    firm_employees: 10
+    firm_paybill: 300_000
+    firm_special_tax_site_employees: 10
+    firm_special_tax_site_paybill: 300_000
+  output:
+    firm_special_tax_site_zero_rated_earnings: 159_000

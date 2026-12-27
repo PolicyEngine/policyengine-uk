@@ -1,0 +1,23 @@
+description: Unoccupied non-domestic property in Wales with rateable value below this amount pays no rates for as long as it stays empty.
+# The 2009 and 2010 amendments each applied to one financial year only, so the
+# £2,200 in the 2008 text applied again until WSI 2011/197 replaced it.
+values:
+  2008-11-01: 2_200
+  2009-04-01: 15_000
+  2010-04-01: 18_000
+  2011-04-01: 2_600
+metadata:
+  label: Wales empty property small rateable value exemption threshold
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: The Non-Domestic Rating (Unoccupied Property) (Wales) Regulations 2008 (WSI 2008/2499) reg 4(g) (£2,200 as made)
+      href: https://www.legislation.gov.uk/wsi/2008/2499/regulation/4/2008-11-01
+    - title: The Non-Domestic Rating (Unoccupied Property) (Wales) (Amendment) Regulations 2009 (WSI 2009/255) regs 1(2) and 2 (£15,000 for the financial year beginning 1 April 2009)
+      href: https://www.legislation.gov.uk/wsi/2009/255/made
+    - title: The Non-Domestic Rating (Unoccupied Property) (Wales) (Amendment) Regulations 2010 (WSI 2010/272) regs 1(2) and 2 (£18,000 for the financial year beginning 1 April 2010)
+      href: https://www.legislation.gov.uk/wsi/2010/272/made
+    - title: The Non-Domestic Rating (Unoccupied Property) (Wales) (Amendment) Regulations 2011 (WSI 2011/197) regs 1(2) and 2 (£2,600 for financial years from 1 April 2011)
+      href: https://www.legislation.gov.uk/wsi/2011/197/made
+    - title: The Non-Domestic Rating (Unoccupied Property) (Wales) Regulations 2008 (WSI 2008/2499) reg 4(g), as amended (£2,600)
+      href: https://www.legislation.gov.uk/wsi/2008/2499/regulation/4
