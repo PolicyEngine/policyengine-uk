@@ -33,6 +33,13 @@ class firm_business_rates_multiplier(Variable):
         "public-service descriptions "
         "(firm_is_wales_higher_multiplier_excluded), and the standard "
         "multiplier otherwise (WSI 2025/1163 regs 3 and 4). "
+        "From 2027-28 WSI 2026/133 renames the retail multiplier the lower "
+        "multiplier and widens it to 37 descriptions, adding hospitality, "
+        "visitor accommodation and leisure property such as pubs, cafés, "
+        "restaurants, hotels, gymnasiums and theatres, still below £51,000. "
+        "firm_is_wales_retail_property then means any of them. Those "
+        "regulations are made and start on 1 April 2027; the 2027-28 Welsh "
+        "multipliers are announced, not yet law. "
         "Scotland: the basic property rate, plus the intermediate property "
         "supplement above £51,000 up to £100,000, or the higher property "
         "supplement above £100,000. Northern Ireland: the regional rate plus "
@@ -50,6 +57,8 @@ class firm_business_rates_multiplier(Variable):
         "https://www.gov.uk/government/publications/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027/52025-confirmation-of-budget-package-and-the-non-domestic-rating-multipliers-for-20262027",
         "https://businesswales.gov.wales/non-domestic-rates-multipliers",
         "https://www.legislation.gov.uk/wsi/2025/1163/made",
+        "https://www.legislation.gov.uk/wsi/2026/133/made",
+        "https://www.gov.wales/written-statement-non-domestic-rates-support-2027-28",
         "https://www.legislation.gov.uk/ssi/2026/68/made",
     ]
 

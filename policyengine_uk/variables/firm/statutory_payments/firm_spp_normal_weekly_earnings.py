@@ -9,8 +9,9 @@ class firm_spp_normal_weekly_earnings(Variable):
     )
     documentation = (
         "Average normal weekly earnings of the employees paid statutory "
-        "paternity pay, weighted by their weeks. Negative values count as "
-        "0. Defaults to 0."
+        "paternity pay, weighted by their weeks. "
+        "Must be above 0 where the weeks are: the formula raises an error "
+        "otherwise. Defaults to 0."
     )
     definition_period = YEAR
     hidden_input = True
