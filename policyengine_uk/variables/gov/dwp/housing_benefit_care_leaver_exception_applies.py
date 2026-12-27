@@ -37,13 +37,20 @@ class housing_benefit_care_leaver_exception_applies(Variable):
         # care leavers)". Each of those paragraphs has the age limit. The
         # pension-age regulations define "care leaver" with their own limit
         # (SI 2006/214 reg 13D(12)).
-        age_limit = where(
-            benunit("housing_benefit_pension_age_regulations_apply", period),
-            p.housing_benefit_pension_age_regulations_age_limit,
-            p.housing_benefit_age_limit,
-        )
+        # The two limits were the same until 2021, so only later years need to
+        # know which regulations apply (before 2015 the model can't tell).
+        age_limit = p.housing_benefit_age_limit
+        pension_age_limit = p.housing_benefit_pension_age_regulations_age_limit
+        if pension_age_limit != age_limit:
+            age_limit = benunit.project(
+                where(
+                    benunit("housing_benefit_pension_age_regulations_apply", period),
+                    pension_age_limit,
+                    age_limit,
+                )
+            )
         return benunit.any(
             person("is_claimant_or_partner", period)
             & person("is_housing_benefit_care_leaver", period)
-            & (person("age", period) < benunit.project(age_limit))
+            & (person("age", period) < age_limit)
         )
