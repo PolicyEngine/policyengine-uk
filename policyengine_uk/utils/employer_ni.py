@@ -63,8 +63,10 @@ def secondary_class_1_bands(
 
     There is one pair for each combination of the zero rates: the share
     of paydays (weighted by rate in split years), and the annual earnings
-    above which the secondary percentage is then due. Paydays before the sixteenth
-    birthday are in none, so the shares can sum to less than one.
+    above which the secondary percentage is then due. Without a claim, paydays
+    before the sixteenth birthday are in none, so the shares can sum to less than
+    one. With a claim the year has one share: all of it or, for the charge of
+    somebody under 16 at the age of the year, none.
 
     `class_1` is a Class 1 parameter node, so a variable can apply the
     baseline and the reformed schedule with the same function.
