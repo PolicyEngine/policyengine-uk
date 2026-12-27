@@ -301,7 +301,9 @@ def test_unpublished_years_carry_the_last_value():
     p = CountryTaxBenefitSystem().parameters.gov.desnz
     ro = p.renewables_obligation
     assert ro.buy_out_price("2027-06-01") == ro.buy_out_price("2026-06-01") == 69.34
-    assert p.green_gas_levy.rate("2027-06-01") == p.green_gas_levy.rate("2026-06-01")
+    # The Green Gas Levy rate is published to 2027-28, 1.047p a day.
+    assert p.green_gas_levy.rate("2027-06-01") == 0.01047
+    assert p.green_gas_levy.rate("2028-06-01") == 0.01047
 
 
 def test_eii_exemption_rises_to_100_percent_from_2024_25():

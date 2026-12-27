@@ -580,7 +580,7 @@ programs:
     variable: firm_green_gas_levy_borne
     parameter_prefix: gov.desnz.green_gas_levy
     verified_start_year: 2023
-    notes: Firm-level levy borne in gas bills, per meter point per day; a term of firm_borne_tax through firm_energy_levies_borne. The supplier is liable; firm_supplier_obligation_green_gas_levy is a memo line in no total. The 2027-28 rate carries the 2026-27 rate forward. Not in household_tax or gov_tax.
+    notes: Firm-level levy borne in gas bills, per meter point per day; a term of firm_borne_tax through firm_energy_levies_borne. The supplier is liable; firm_supplier_obligation_green_gas_levy is a memo line in no total. Years after 2027-28 carry the 2027-28 rate forward. Not in household_tax or gov_tax.
 
   - id: capacity_market
     name: Capacity Market supplier charge
