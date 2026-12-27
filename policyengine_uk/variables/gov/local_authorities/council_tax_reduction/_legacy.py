@@ -1,3 +1,6 @@
+from policyengine_uk.utils.uc_floor_suspension import (
+    person_earnings_in_floor_suspension,
+)
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
     deduction_per_family,
@@ -254,8 +257,19 @@ def legacy_council_tax_reduction(
     # universal_credit gives the amount payable, so the model adds
     # uc_deductions to it to recover that award.
     uc_award = benunit("universal_credit", period) + benunit("uc_deductions", period)
+    earned_income = benunit("uc_earned_income_before_work_allowance", period)
+    parameters = benunit.simulation.tax_benefit_system.parameters
+    suspended = parameters(
+        period
+    ).gov.dwp.universal_credit.means_test.minimum_income_floor.suspended_months
+    if 0 < suspended < MONTHS_IN_YEAR:
+        person = benunit.members
+        earned_income = benunit.sum(
+            person_earnings_in_floor_suspension(person, period, parameters)
+            * person("is_uc_assessed_claimant", period)
+        )
     uc_applicable_income = (
-        benunit("uc_earned_income_before_work_allowance", period)
+        earned_income
         + benunit("uc_unearned_income", period)
         + uc_award
     )
