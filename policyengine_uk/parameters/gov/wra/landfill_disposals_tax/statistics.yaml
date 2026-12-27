@@ -2,7 +2,7 @@ description: Landfill disposals tax statistics.
 metadata:
   economy: false
   propagate_metadata_to_children: true
-# Outturn only, read by no rule: a reconciliation target for
+# tax_due: outturn, read by no rule: a reconciliation target for
 # landfill_disposals_tax summed over firms with firm_weight. Dates are the first
 # calendar year of each fiscal year (2025-01-01 = 2025-26). Tax due at the
 # standard and lower rates, by the year the waste was disposed of; the table has
@@ -28,3 +28,25 @@ tax_due:
         href: https://gov.wales/landfill-disposals-tax-statistics-july-september-2026-html
       - title: Welsh Government, Landfill Disposals Tax statistics April to June 2026, Table 3 (the same totals, headed £ millions)
         href: https://gov.wales/landfill-disposals-tax-statistics-april-june-2026-html
+# forecast: the OBR's October 2026 EFO forecast, 2026-27 to 2031-32, read by no
+# rule: a target for the firm total summed with firm_weight, pinned by
+# test_firm_receipts_targets.py. A forecast of one vintage, not outturn. Years
+# before 2026-27 read the 2026-27 value and years after 2031-32 the 2031-32
+# value.
+forecast:
+  description: OBR forecast of Welsh landfill disposals tax receipts, October 2026 EFO.
+  # Compared with landfill_disposals_tax. Table 4.2 calls it Welsh landfill tax and
+  # does not name its basis (cash or accruals).
+  values:
+    2026-01-01: 28_523_801
+    2027-01-01: 30_475_629
+    2028-01-01: 31_417_047
+    2029-01-01: 32_219_870
+    2030-01-01: 32_636_985
+    2031-01-01: 33_129_242
+  metadata:
+    unit: currency-GBP
+    label: Landfill disposals tax receipts, OBR forecast
+    reference:
+      - title: 'OBR, Economic and fiscal outlook, October 2026, detailed forecast tables: receipts, Table 4.2 "Other taxes", "Welsh landfill tax" line (£ billion), forecast years'
+        href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
