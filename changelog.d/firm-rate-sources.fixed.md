@@ -1,0 +1,1 @@
+Corporation tax main rate, small profits rate and marginal relief fraction now cite the Finance Act section for each financial year from 2024 to 2027, and the automatic enrolment trigger and qualifying earnings band cite DWP's review for 2027-28, which leaves them unchanged. No values change.
