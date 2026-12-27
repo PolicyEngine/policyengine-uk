@@ -361,3 +361,177 @@ def test_pension_starts_after_move(weeks, expected):
     assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
         expected, abs=0.01
     )
+
+
+def test_full_pension_soon_after_a_part_year_award_begins():
+    # £241.30 a week from the second of 48 award weeks. A pension of £11,341.10
+    # leaves nothing if it is steady, but £86.45 was paid: one full week.
+    sim = household(
+        1,
+        age=66,
+        state_pension=47 * 241.30,
+        carer_support_payment_pre_overlap=48 * 86.45,
+        carer_support_payment=86.45,
+    )
+    assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
+        10.40, abs=0.01
+    )
+
+
+def test_steady_pension_all_year_beside_a_part_year_award():
+    # £50 a week leaves £36.45 a week in each of the 13 award weeks.
+    sim = household(
+        1,
+        age=72,
+        state_pension=52 * 50,
+        carer_support_payment_pre_overlap=13 * 86.45,
+        carer_support_payment=13 * 36.45,
+    )
+    assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
+        135.20, abs=0.01
+    )
+
+
+@pytest.mark.parametrize("enter_weeks", [False, True])
+@pytest.mark.parametrize(
+    "benefit, amount, paid, weeks, estimate",
+    [
+        # 12 of the 13 weeks have ESA of £95.55, so one full week is paid.
+        ("esa_contrib", 12 * 95.55, 86.45, 1, 10.40),
+        # Nine weeks of ESA leave four. The model's own payment is
+        # 1,123.85 - 859.95 = £263.90, 3.05 full weeks.
+        ("esa_contrib", 9 * 95.55, None, 4, 263.90 / 86.45 * 10.40),
+        ("jsa_contrib", 12 * 95.55, 86.45, 1, 10.40),
+        ("maternity_allowance", 12 * 194.32, 86.45, 1, 10.40),
+        # All 13 weeks are paid in full before another benefit starts.
+        ("esa_contrib", 30 * 95.55, 13 * 86.45, 13, 135.20),
+        # £40 a week throughout leaves £46.45 a week for all 13 weeks.
+        ("maternity_allowance", 13 * 40, None, 13, 135.20),
+        # A steady pension of £79.80 leaves £6.65 a week for all 13 weeks.
+        ("state_pension", 13 * 79.80, None, 13, 135.20),
+    ],
+)
+def test_overlap_within_a_part_year_award(
+    benefit, amount, paid, weeks, estimate, enter_weeks
+):
+    inputs = {benefit: amount, "carer_support_payment_pre_overlap": 13 * 86.45}
+    if benefit == "state_pension":
+        inputs["age"] = 72
+    if paid is not None:
+        inputs["carer_support_payment"] = paid
+    if enter_weeks:
+        inputs["carer_additional_person_weeks"] = weeks
+    sim = household(1, **inputs)
+    expected = weeks * 10.40 if enter_weeks else estimate
+    assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
+        expected, abs=0.01
+    )
+
+
+def two_carers(first, second=None):
+    """One Scottish carer alone, or beside a carer in another household."""
+    situation = {"people": {}, "benunits": {}, "households": {}}
+    for name, weeks in [("a", first), ("b", second)]:
+        if weeks is None:
+            continue
+        situation["people"][name] = {
+            "age": {2026: 40},
+            "care_hours": {2026: 40},
+            "would_claim_carers_allowance": {2026: True},
+            "carer_additional_people_count": {2026: 1},
+            "carer_additional_person_weeks": weeks,
+        }
+        situation["benunits"][name] = {"members": [name]}
+        situation["households"][name] = {
+            "members": [name],
+            "country": {2026: "SCOTLAND"},
+        }
+    sim = Simulation(situation=situation)
+    return sim.calculate("carer_additional_person_payment", 2026)
+
+
+def test_last_years_weeks_beside_another_households_entry():
+    # Three weeks were due from 15 March to 4 April 2026. That entry carries
+    # forward until somebody has weeks for 2026 (#3350), so enter them again.
+    last_year = {2025: 3}
+    assert two_carers(last_year)[0] == pytest.approx(3 * 10.40)
+    assert two_carers(last_year, {2026: 20}) == pytest.approx([540.80, 208.00])
+    for weeks in (3, 52):
+        again = {2025: 3, 2026: weeks}
+        assert two_carers(again)[0] == pytest.approx(weeks * 10.40)
+        assert two_carers(again, {2026: 20})[0] == pytest.approx(weeks * 10.40)
+
+
+@pytest.mark.parametrize(
+    "weeks, inputs, omitted, entered",
+    [
+        # Care of the second person began in the last week, or lasted all year.
+        (1, {}, 540.80, 10.40),
+        (52, {}, 540.80, 540.80),
+        # £4,455.36 is 51 weeks at £87.36, or 52 weeks at £85.68.
+        (1, dict(age=69, state_pension=51 * 87.36), 540.80, 10.40),
+        (52, dict(age=69, state_pension=52 * 85.68), 540.80, 540.80),
+        # £4,420 is 50 weeks at £88.40, or 52 weeks at £85.
+        (2, dict(age=69, state_pension=50 * 88.40), 540.80, 20.80),
+        (52, dict(age=69, state_pension=52 * 85), 540.80, 540.80),
+        # £7,800 is £150 a week, or more than £204 in 27 of the weeks.
+        (25, dict(employment_income=7800), 540.80, 260.00),
+        (52, dict(employment_income=52 * 150), 540.80, 540.80),
+    ],
+)
+def test_part_year_and_full_year_twins(weeks, inputs, omitted, entered):
+    # Each pair enters the same amounts. Without weeks both get the full year.
+    for duration, expected in [(-1, omitted), (weeks, entered)]:
+        sim = household(1, carer_additional_person_weeks=duration, **inputs)
+        assert sim.calculate("carer_additional_person_payment", 2026)[
+            0
+        ] == pytest.approx(expected, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "award, pension, paid, expected",
+    [
+        # £241.30 a week from the second of the last 13 weeks of the year.
+        (13, 12 * 241.30, 86.45, 10.40),
+        # The same total all year is £55.68 a week, which leaves £399.95.
+        (13, 12 * 241.30, 13 * (86.45 - 12 * 241.30 / 52), 135.20),
+        # £216.46 a week from the third of the last 20 weeks.
+        (20, 18 * 216.46, 2 * 86.45, 20.80),
+        # £50 a week in the last eight of 13 weeks leaves something in each.
+        (13, 8 * 50, 13 * 86.45 - 8 * 50, 135.20),
+    ],
+)
+def test_payment_shows_when_a_pension_started(award, pension, paid, expected):
+    sim = household(
+        1,
+        age=72,
+        state_pension=pension,
+        carer_support_payment_pre_overlap=award * 86.45,
+        carer_support_payment=paid,
+    )
+    assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
+        expected, abs=0.01
+    )
+
+
+@pytest.mark.parametrize(
+    "pension, weeks",
+    [
+        (52 * 83.98, 35),  # 35 payable weeks beside a steady pension.
+        (34 * 128.44, 1),  # One week, then a pension after the move.
+    ],
+)
+def test_mover_twins_with_a_pension(pension, weeks):
+    # Both enter a pension of £4,366.96 and a payment of £86.45.
+    for duration, expected in [(-1, 364.00), (weeks, weeks * 10.40)]:
+        sim = household(
+            1,
+            country="ENGLAND",
+            age=72,
+            state_pension=pension,
+            carer_support_payment=86.45,
+            carer_additional_person_weeks=duration,
+        )
+        assert sim.calculate("carer_additional_person_payment", 2026)[
+            0
+        ] == pytest.approx(expected, abs=0.01)
