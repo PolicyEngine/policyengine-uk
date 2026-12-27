@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
+    without_excluded_basic_income,
+)
 from policyengine_uk.utils.class_2 import class_2_liable
 from policyengine_uk.utils.uc_income_tax import (
     earnings_tax_reductions,
@@ -140,6 +143,14 @@ def _pay_and_miscellaneous_tax(person, period):
     return income_tax - miscellaneous_tax, class_1, miscellaneous_tax
 
 
+@without_excluded_basic_income(ctr=True)
+def _london_pay_tax(benunit, period, parameters):
+    person = benunit.members
+    return person(PRE_CHARGE_TAX, period) - person(
+        "pension_credit_income_tax_without_employment_income", period
+    )
+
+
 def working_age_earnings(person, period, parameters):
     """Net earnings and the employed part of them, per person.
 
@@ -194,8 +205,8 @@ def working_age_earnings(person, period, parameters):
     # Paragraph 52(3). The legacy means test attributes to pay the tax
     # that would fall away without it. Leave tax on other income in place.
     if london.any():
-        extra_tax = person(PRE_CHARGE_TAX, period) - person(
-            "pension_credit_income_tax_without_employment_income", period
+        extra_tax = _london_pay_tax(
+            person.simulation.populations["benunit"], period, parameters
         )
         pay_tax = where(london, max_(0, extra_tax), pay_tax)
         class_1 = where(london, person("ni_class_1_employee", period), class_1)
