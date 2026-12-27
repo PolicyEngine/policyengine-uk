@@ -532,6 +532,28 @@ such as one a reform sets to `None`, stops generation. A forecast quarter
 grows from the level a year earlier, so a reform to the ONS prices also moves
 the forecast levels, though not their growth.
 
+### Northern Ireland
+
+Northern Ireland households' energy spending moves with the same UK indices as
+everyone else's. This is a choice, not a finding that Northern Ireland's
+tariffs track the UK index:
+
+- The indices are UK series, not Great Britain ones. The CPI covers
+  [the economic territory of the UK, Northern Ireland included](https://www.ons.gov.uk/economy/inflationandpriceindices/methodologies/scopeandcoverageofconsumerpricesindices),
+  and the OBR's utilities path forecasts a component of it.
+- ONS does not yet produce a Northern Ireland CPI regularly. In October 2025 it
+  called its experimental estimates
+  ["not yet considered robust enough for regular experimental production"](https://www.ons.gov.uk/economy/inflationandpriceindices/articles/developinganorthernirelandconsumerpricesindex/october2025).
+- Ofgem's price cap is not used in its place: it sets maximum prices for
+  customers in Great Britain, and Northern Ireland has
+  [its own price regulation](https://www.uregni.gov.uk/price-regulation) under
+  the Utility Regulator.
+
+Northern Ireland's tariffs can therefore move at other times and by other
+amounts than the index, which mostly reflects prices in Great Britain. A
+reform cannot give Northern Ireland a path of its own: `fuel_growth` and
+`obr.utilities` apply to every household.
+
 ### Limits
 
 - The OBR forecasts utilities only, so after the ONS outturn electricity and
