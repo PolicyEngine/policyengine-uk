@@ -664,6 +664,37 @@ def test_projected_pay_does_not_lower_expected_income():
     ) == [[0, 4272.44], [0, 0], [0, 0, 0], [0, 4272.44]]
 
 
+@pytest.mark.parametrize(
+    "total",
+    [
+        "net_income",
+        "net_income_before_trade_loss_relief",
+        "taxable_employment_income",
+        "employment_income",
+    ],
+)
+def test_entered_total_never_had_the_projected_employer_cost(total):
+    # Reg 14(3)(c)(i) excludes more than £100,000. From 2029-30 the model takes
+    # £160 off £100,000 of pay for employers' costs. An entered total is final.
+    children = [three(2030, FOSTERED), three(2030)]
+    incomes = (99_999, 99_999.99, 100_000, 100_000.01, 100_001)
+    for agreed in (True, False):
+        fact = {"foster_parent_work_agreed_for_free_hours": agreed}
+        results = award(
+            2030,
+            *[
+                [adult(income, FOSTER_PARENT, fact, {total: income}), *children]
+                for income in incomes
+            ],
+        )
+        for income, (_, foster, own) in zip(incomes, results):
+            within = income <= 100_000
+            assert own == pytest.approx(4188.25 if within else 0, abs=0.01)
+            assert foster == pytest.approx(
+                4188.25 if within and agreed else 0, abs=0.01
+            )
+
+
 @pytest.mark.parametrize("pay,eligible", [(100_000, True), (100_000.01, False)])
 def test_projected_pay_limit_without_income_override(pay, eligible):
     child = three(2031, FOSTERED)
@@ -870,15 +901,16 @@ def test_own_child_with_exempt_partner_or_new_foster_carer(
             ONLY_FOSTERING,
             absence,
             {
-                "self_employment_income": profit,
+                "self_employment_income": max(profit, 0),
+                "trading_loss": max(-profit, 0),
                 "tax_free_childcare_self_employment_start_up_period": True,
             },
         )
         families.extend([[trader, *children], [trader, trader, *children]])
-        # Non-zero trading income triggers the second carer's UC minimum
+        # A trading profit triggers the second carer's UC minimum
         # income floor here, taking earnings above the £15,400 targeted
         # limit unless they also qualify for the separate UC start-up.
-        amounts.extend([after_targeted, expected if profit else after_targeted])
+        amounts.extend([after_targeted, expected if profit > 0 else after_targeted])
         if age == 2:
             uc_trader = {**trader, "uc_is_in_startup_period": True}
             families.append([uc_trader, uc_trader, *children])
