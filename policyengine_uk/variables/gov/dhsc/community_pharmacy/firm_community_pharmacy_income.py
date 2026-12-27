@@ -4,7 +4,7 @@ from policyengine_uk.model_api import *
 class firm_community_pharmacy_income(Variable):
     value_type = float
     entity = Firm
-    label = "NHS community pharmacy income"
+    label = "NHS community pharmacy income (England)"
     documentation = (
         "NHS fees and payments the firm received in the year as a community "
         "pharmacy in England. Formula: items dispensed times the single "
@@ -14,7 +14,10 @@ class firm_community_pharmacy_income(Variable):
         "times £25, emergency contraception consultations times £20, plus "
         "firm_pharmacy_other_nhs_income. Revenue for a service sold to the "
         "state, not support: a term of the firm_public_service_income memo, "
-        "which is in no total."
+        "which is in no total. Scotland, Wales and Northern Ireland "
+        "pharmacy income is in firm_scotland_community_pharmacy_income, "
+        "firm_wales_community_pharmacy_income and "
+        "firm_ni_community_pharmacy_income."
     )
     definition_period = YEAR
     unit = GBP

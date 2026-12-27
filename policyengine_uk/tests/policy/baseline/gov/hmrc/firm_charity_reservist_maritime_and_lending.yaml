@@ -1,0 +1,219 @@
+# Gift Aid, small donations, reservists, maritime training, Public Lending
+# Right and payments for public services in the other nations.
+
+- name: Case 1, Gift Aid repayment and a small donations top-up limited by the £8,000 cap in 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_gift_aid_donations_received: [8_000]
+    firm_small_donations_received: [10_000]
+  output:
+    # 8,000 x 0.2 / 0.8 = 2,000. A memo in no total.
+    firm_gift_aid_repayment_received: [2_000]
+    # min(10,000, 8,000, 80,000) x 0.25 = 2,000.
+    firm_gift_aid_small_donations_top_up_receipt: [2_000]
+    firm_exchequer_support_received: [2_000]
+    firm_support_received: [2_000]
+
+- name: Case 2, the small donations top-up limited by ten times Gift Aid donations.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_gift_aid_donations_received: [300]
+    firm_small_donations_received: [5_000]
+  output:
+    firm_gift_aid_repayment_received: [75]
+    # min(5,000, 8,000, 3,000) x 0.25 = 750.
+    firm_gift_aid_small_donations_top_up_receipt: [750]
+
+- name: Case 3, the small donations top-up on all small donations when below both limits.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_gift_aid_donations_received: [1_000]
+    firm_small_donations_received: [1_000]
+  output:
+    firm_gift_aid_small_donations_top_up_receipt: [250]
+
+- name: Case 4, in 2015-16 the small donations limit is £5,000.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_gift_aid_donations_received: [10_000]
+    firm_small_donations_received: [9_000]
+  output:
+    firm_gift_aid_small_donations_top_up_receipt: [1_250]
+
+- name: Case 5, the reservist SME payment at exactly the turnover and employee limits.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_reservist_mobilised_fte_months: [6]
+    firm_turnover: [25_900_000]
+    firm_employees: [250]
+    firm_reservist_cost_award_receipt: [1_000]
+  output:
+    firm_reservist_sme_payment_receipt: [3_000]
+    firm_exchequer_support_received: [4_000]
+
+- name: Case 6, no reservist SME payment above the employee limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_reservist_mobilised_fte_months: [6]
+    firm_turnover: [1_000_000]
+    firm_employees: [251]
+  output:
+    firm_reservist_sme_payment_receipt: [0]
+
+- name: Case 7, no reservist SME payment above the turnover limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_reservist_mobilised_fte_months: [6]
+    firm_turnover: [26_000_000]
+    firm_employees: [10]
+  output:
+    firm_reservist_sme_payment_receipt: [0]
+
+- name: Case 8, no reservist SME payment to a public body.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_reservist_mobilised_fte_months: [6]
+    firm_turnover: [1_000_000]
+    firm_employees: [10]
+    firm_is_public_body: [true]
+  output:
+    firm_reservist_sme_payment_receipt: [0]
+
+- name: Case 9, no reservist SME payment before October 2014.
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    firm_reservist_mobilised_fte_months: [6]
+    firm_turnover: [1_000_000]
+    firm_employees: [10]
+  output:
+    firm_reservist_sme_payment_receipt: [0]
+
+- name: Case 10, Support for Maritime Training in 2027-28, carried forward.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_smart_cadet_weeks_year_1: [50]
+    firm_smart_cadet_weeks_years_2_and_3: [20]
+    firm_smart_cadet_certificates_of_competency: [1]
+    firm_smart_officer_training_milestones: [2]
+    firm_smart_plus_milestones: [1]
+  output:
+    # 50 x 170 + 20 x 210 + 4,500 + 2 x 2,000 + 2,000 = 23,200.
+    firm_smart_receipt: [23_200]
+    firm_exchequer_support_received: [23_200]
+
+- name: Case 11, Support for Maritime Training rates start in September 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_smart_cadet_weeks_year_1: [50]
+  output:
+    firm_smart_receipt: [0]
+
+- name: Case 12, Public Lending Right in 2026-27 at 12.40p a loan and the £6,600 maximum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_plr_loans_below_maximum: [10_000]
+    firm_plr_authors_at_maximum: [1]
+  output:
+    # 10,000 x 0.124 + 6,600 = 7,840. A memo in no total.
+    firm_public_lending_right_received: [7_840]
+    firm_exchequer_support_received: [0]
+    firm_public_service_income: [0]
+
+- name: Case 13, Public Lending Right in 2025-26 at 11.76p a loan.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_plr_loans_below_maximum: [10_000]
+  output:
+    firm_public_lending_right_received: [1_176]
+
+- name: Case 14, Public Lending Right gives 0 before the first coded rate.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_plr_loans_below_maximum: [10_000]
+    firm_plr_authors_at_maximum: [1]
+  output:
+    firm_public_lending_right_received: [0]
+
+- name: Case 15, amounts supplied in the other nations and England go to the public service income memo.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_scotland_gp_practice_nhs_income: [1_000]
+    firm_ni_dental_income: [500]
+    firm_england_nhs_treatment_income: [2_000]
+    firm_scotland_legal_aid_income: [300]
+    firm_adult_social_care_training_fund_receipt: [400]
+    firm_wales_react_plus_receipt: [4_000]
+    firm_riot_compensation_received: [9_000]
+  output:
+    firm_public_service_income: [3_800]
+    firm_exchequer_support_received: [4_400]
+    firm_support_received: [4_400]
+
+- name: Case 16, Gift Aid rules give 0 before 2015-16, where the model has no income tax rates, and support totals still compute.
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    firm_gift_aid_donations_received: [1_000]
+    firm_small_donations_received: [1_000]
+  output:
+    firm_gift_aid_repayment_received: [0]
+    firm_gift_aid_small_donations_top_up_receipt: [0]
+    firm_exchequer_support_received: [0]
+    firm_support_received: [0]
+
+- name: Case 17, household income tax is the same with the firm's Gift Aid and other memo inputs set.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 80_000
+    gift_aid: 800
+    firm_gift_aid_donations_received: [8_000]
+    firm_small_donations_received: [1_000]
+    firm_plr_loans_below_maximum: [1_000]
+    firm_riot_compensation_received: [1_000]
+  output:
+    # 38,700 x 20% + 28,730 x 40% = 19,232, the same as with no firm input.
+    income_tax: 19_232
+    firm_gift_aid_repayment_received: [2_000]
+
+- name: Case 18, Public Lending Right in 2024-25, the first coded year, at 13.69p a loan.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_plr_loans_below_maximum: [10_000]
+    firm_plr_authors_at_maximum: [1]
+  output:
+    # 10,000 x 0.1369 + 6,600 = 7,969.
+    firm_public_lending_right_received: [7_969]
+
+- name: Case 19, Support for Maritime Training in 2023-24, the first year the rates apply.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_smart_cadet_weeks_year_1: [10]
+  output:
+    firm_smart_receipt: [1_700]
+
+- name: Case 20, in 2016-17 the small donations limit is £8,000.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_gift_aid_donations_received: [10_000]
+    firm_small_donations_received: [9_000]
+  output:
+    firm_gift_aid_small_donations_top_up_receipt: [2_000]

@@ -1,0 +1,15 @@
+description: "Small donations on which the top-up is paid are limited to this multiple of the Gift Aid donations the charity claims on in the same tax year."
+# The scheme starts on 6 April 2013, so earlier years are 0. No later value is published, so the
+# last one is carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2013-04-06:
+    value: 10
+    metadata:
+      reference:
+        - title: "Small Charitable Donations Act 2012, s. 1(4)"
+          href: https://www.legislation.gov.uk/ukpga/2012/23/section/1
+metadata:
+  unit: /1
+  period: year
+  label: "Small donations matching multiple"

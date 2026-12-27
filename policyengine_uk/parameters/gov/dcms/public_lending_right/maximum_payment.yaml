@@ -1,0 +1,15 @@
+description: "The most Public Lending Right an author can receive in a year across all their registered books."
+# Set by SI 2005/1519 from 1 September 2006. No later value is published, so the last one is
+# carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2006-09-01:
+    value: 6600
+    metadata:
+      reference:
+        - title: "Public Lending Right Scheme 1982, Appendix para 46(2)(b), as at 1 September 2006 (SI 2005/1519)"
+          href: https://www.legislation.gov.uk/uksi/1982/719/schedule/APPENDIX/paragraph/46/2006-09-01
+metadata:
+  unit: currency-GBP
+  period: year
+  label: "Public Lending Right maximum payment"

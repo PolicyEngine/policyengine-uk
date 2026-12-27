@@ -104,13 +104,18 @@ RECEIVING_MEMOS = (
     "firm_farm_disturbance_compensation_received",
     "firm_fixed_recoverable_costs_received",
     "firm_attachment_of_earnings_admin_income",
+    "firm_gift_aid_repayment_received",
+    "firm_public_lending_right_received",
+    "firm_riot_compensation_received",
 )
 
 
 @pytest.mark.parametrize("memo", RECEIVING_MEMOS)
 def test_receiving_memos_are_in_no_total(system, memo):
     """Sums a firm receives from another firm are memos: the payer's side is
-    counted, so adding the receiver's side would count the pound twice."""
+    counted, so adding the receiver's side would count the pound twice. So
+    are receipts from the state that are neither support nor a service sold:
+    a tax repayment, a royalty set by law and compensation for a loss."""
     assert memo in system.variables
     totals = (
         *SUPPORT_TOTALS,

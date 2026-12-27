@@ -1,0 +1,29 @@
+description: "The Public Lending Right payment for each estimated loan of a registered book."
+# Dated from each order's commencement, so a model year reads the rate of the February payment
+# before it starts. Rates before 5 February 2024 are not coded, so earlier years are 0. The
+# proposed 13.63p is not coded: no order is made. No later value is published, so the last one is
+# carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2024-02-05:
+    value: 0.1369
+    metadata:
+      reference:
+        - title: "Public Lending Right Scheme 1982 (Commencement of Variation) Order 2024, art 2"
+          href: https://www.legislation.gov.uk/uksi/2024/34/article/2/made
+  2025-02-05:
+    value: 0.1176
+    metadata:
+      reference:
+        - title: "Public Lending Right Scheme 1982 (Commencement of Variation) Order 2025, art 2"
+          href: https://www.legislation.gov.uk/uksi/2025/11/article/2/made
+  2026-02-09:
+    value: 0.124
+    metadata:
+      reference:
+        - title: "Public Lending Right Scheme 1982 (Commencement of Variation) Order 2026, art 2"
+          href: https://www.legislation.gov.uk/uksi/2026/8/article/2/made
+metadata:
+  unit: currency-GBP
+  period: year
+  label: "Public Lending Right rate per loan"
