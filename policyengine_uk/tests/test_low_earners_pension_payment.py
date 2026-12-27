@@ -680,3 +680,95 @@ def test_no_payment_for_relief_that_net_pay_already_gave(region):
     homes = [[f"person_{i}"] for i in range(len(people))]
     payment = simulate(2025, people, region, households=homes).calculate(PAYMENT, 2025)
     assert payment == pytest.approx([0, 0, 0], abs=0.01)
+
+
+@pytest.mark.parametrize("wages", [20_000, 30_000, 40_000, 50_000])
+def test_entered_step_five_tax_does_not_hide_net_pay_relief(wages):
+    # Interest is within the savings allowance. All £600 saves 20%.
+    person = worker(
+        wages,
+        personal_pension_contributions=1_000,
+        savings_interest_income=500,
+        income_tax_pre_charges=(wages - 600 - 12_570) * 0.2,
+    )
+    sim = simulate(2025, [person], "NORTH_WEST")
+    assert sim.calculate(PAYMENT, 2025)[0] == pytest.approx(0, abs=0.01)
+
+
+def test_correct_zero_tax_still_triggers_missing_input_safeguard():
+    # The law gives £120, but a supplied zero also represents missing tax (#3350).
+    sim = simulate(2025, [worker(12_000, income_tax_pre_charges=0)])
+    assert sim.calculate(PAYMENT, 2025)[0] == pytest.approx(0, abs=0.01)
+
+
+def test_entered_tax_results_on_basic_rate_workers():
+    wages = np.random.default_rng(3347).integers(20_000, 45_001, 200).tolist()
+    people = [
+        worker(w, personal_pension_contributions=1_000, savings_interest_income=500)
+        for w in wages
+    ]
+    homes = [[f"person_{i}"] for i in range(len(people))]
+    expected = simulate(2025, people, households=homes).calculate(PAYMENT, 2025)
+    assert expected == pytest.approx(np.zeros(len(people)), abs=0.01)
+    taxable = np.array(wages) - 600 - 12_570
+    tax = taxable * 0.2
+    zero = np.zeros_like(tax)
+    for name, values in {
+        "income_tax_pre_charges": tax,
+        "income_tax": tax,
+        "earned_income_tax": tax,
+        "savings_income_tax": zero,
+        "dividend_income_tax": zero,
+        "property_income_tax": zero,
+        "earned_taxable_income": taxable,
+        "non_savings_income_after_allowances": taxable,
+        "non_savings_taxable_income": taxable,
+        "personal_allowance": zero + 12_570,
+        "allowances": zero + 13_170,
+        "received_allowances_earned_income": zero + 13_170,
+        "received_allowances_savings_income": zero,
+        "received_allowances_dividend_income": zero,
+        "savings_allowance": zero + 1_000,
+        "basic_rate_savings_income_pre_starter": zero + 500,
+        "savings_starter_rate_income": zero,
+        "basic_rate_savings_income": zero,
+        "higher_rate_savings_income": zero,
+        "add_rate_savings_income": zero,
+        "personal_pension_contributions_tax": zero,
+        "total_income": np.array(wages) - 600 + 500,
+        "total_income_charged_to_tax": np.array(wages) - 600 + 500,
+        "taxable_pension_income": zero,
+        "taxable_property_income_after_allowances": zero,
+        "taxable_employment_income": wages,
+        "taxable_self_employment_income": zero,
+        "taxable_property_income": zero,
+        "taxable_miscellaneous_income": zero,
+        "taxable_social_security_income": zero,
+        "taxable_savings_interest_income": np.full_like(tax, 500),
+        "taxable_dividend_income": zero,
+    }.items():
+        entered = [{**p, name: value} for p, value in zip(people, values)]
+        sim = simulate(2025, entered, households=homes)
+        assert sim.calculate(PAYMENT, 2025) == pytest.approx(expected, abs=0.01), name
+
+
+@pytest.mark.parametrize(
+    "income, result, amount, payment",
+    [
+        # £600 of allowance moves to savings above the £5,000 and £1,000 bands.
+        ("savings_interest_income", "savings_income_tax", 280, 0),
+        ("savings_interest_income", "basic_rate_savings_income", 1_400, 0),
+        ("savings_interest_income", "received_allowances_savings_income", 600, 0),
+        # On £8,000 of dividends, £6,900 is taxable at 8.75%. Net pay saves £52.50.
+        ("dividend_income", "dividend_income_tax", 603.75, 67.50),
+        ("dividend_income", "received_allowances_dividend_income", 600, 67.50),
+    ],
+)
+def test_entered_investment_results_are_local(income, result, amount, payment):
+    people = [
+        worker(12_570, **{income: 8_000, result: amount}),
+        worker(13_000),
+    ]
+    sim = simulate(2025, people, households=[["person_0"], ["person_1"]])
+    assert sim.calculate(PAYMENT, 2025) == pytest.approx([payment, 34], abs=0.01)
+    assert sim.calculate(result, 2025)[0] == pytest.approx(amount, abs=0.01)

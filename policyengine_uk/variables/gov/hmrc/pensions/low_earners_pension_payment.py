@@ -37,6 +37,46 @@ CHOICES = (
 )
 
 
+# An entered result describes the actual tax bill. Recompute each part
+# that can change with pension relief, including the allocation of allowances.
+# Keep income sources, credits and the choices above as supplied.
+TAX_RESULTS = (
+    "total_income_charged_to_tax",
+    "total_income",
+    "personal_allowance",
+    "allowances",
+    "received_allowances_earned_income",
+    "received_allowances_savings_income",
+    "received_allowances_dividend_income",
+    "trade_loss_relief_against_savings_and_dividends",
+    "non_savings_income_after_allowances",
+    "taxable_property_income_after_allowances",
+    "earned_taxable_income",
+    "non_savings_taxable_income",
+    "savings_allowance",
+    "basic_rate_savings_income_pre_starter",
+    "savings_starter_rate_income",
+    "basic_rate_savings_income",
+    "higher_rate_savings_income",
+    "add_rate_savings_income",
+    "earned_income_tax",
+    "property_income_tax",
+    "savings_income_tax",
+    "dividend_income_tax",
+    "income_tax_pre_charges",
+    "capped_mcad",
+    "property_finance_costs_relieved",
+    "property_finance_cost_relief",
+    "pension_tax_allowance",
+    "meets_marriage_allowance_income_conditions",
+    "marriage_allowance",
+    "marriage_allowance_tax_reduction_limit",
+    MARRIAGE_ALLOWANCE,
+    "personal_pension_contributions_tax",
+    "income_tax",
+)
+
+
 INCOME_AND_TAX_TOTALS = (
     "adjusted_net_income",
     "net_income",
@@ -269,6 +309,7 @@ def payment_to(
                 period,
                 {name: homes.take(value) for name, value in inputs.items()},
                 output,
+                recalculate=TAX_RESULTS,
             )
             return [homes.expand(value) for value in values]
 

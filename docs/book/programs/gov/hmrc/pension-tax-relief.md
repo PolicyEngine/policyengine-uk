@@ -83,6 +83,10 @@ income before or after trade loss relief, non-savings income after allowances,
 earned taxable income, earned income tax and income tax before charges,
 a supplied zero prevents a payment when any income remains after net pay
 contributions. A calculated zero does not trigger this restriction.
+The payment calculation recomputes tax and the allocation of allowances
+with and without net pay relief. For example, entering the actual tax
+before charges leaves that bill in place for the household, while the
+comparison works out how much tax the contribution saved.
 
 The original section 193A limited eligibility to income at or below the
 Personal Allowance and treated the payment as earnings.
