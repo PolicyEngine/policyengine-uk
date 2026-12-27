@@ -126,7 +126,9 @@ carries:
     - full_rate_vat_expenditure_rate
     - gender
     - gross_financial_wealth
+    - had_main_phase_esa_claim
     - has_continuous_savings_credit_award_since_before_april_2016
+    - has_converted_esa_award
     - has_council_tax_disabled_band_reduction
     - has_education_maintenance_funding
     - has_flexibly_accessed_pension
@@ -174,6 +176,9 @@ carries:
     - main_residence_land_value
     - main_residence_land_value_supplied
     - main_residence_value
+    - maintenance_loan_academic_year_before_august
+    - maintenance_loan_care_leaver
+    - maintenance_loan_final_year
     - max_free_entitlement_hours_used
     - maximum_extended_childcare_hours_usage
     - meals_included_in_rent
