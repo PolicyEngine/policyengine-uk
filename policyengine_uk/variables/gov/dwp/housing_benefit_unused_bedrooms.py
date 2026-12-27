@@ -17,7 +17,10 @@ class housing_benefit_unused_bedrooms(Variable):
         "for Housing Benefit foster carers and adopters. Count a room "
         "used only by a child excluded "
         "from occupation under the placement rules. Zero means none. "
-        "If omitted (-1), the model assumes a spare bedroom."
+        "Each entry applies for the whole tax year supplied. If use changes "
+        "during the year, model each arrangement separately for its share "
+        "of the year. In any year without an entry (-1), the model assumes "
+        "a spare bedroom."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
@@ -25,3 +28,6 @@ class housing_benefit_unused_bedrooms(Variable):
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/2",
         "https://www.legislation.gov.uk/nisr/2006/406/regulation/2",
     )
+
+    def formula(household, period, parameters):
+        return -1
