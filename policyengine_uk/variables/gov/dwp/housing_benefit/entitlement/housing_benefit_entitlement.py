@@ -4,6 +4,7 @@ from policyengine_uk.utils.single_precision import (
     exact_pence,
     exact_weekly_pence,
 )
+from policyengine_uk.utils.social_rent import rent_after_size_criteria
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing_benefit_applicable_income import (
     hb_income_before_deductions,
     housing_benefit_applicable_income,
@@ -33,7 +34,8 @@ class housing_benefit_entitlement(Variable):
     label = "Housing Benefit entitlement"
     documentation = (
         "The appropriate maximum Housing Benefit (the eligible rent less "
-        "non-dependant deductions), less 65% of the excess of applicable "
+        "non-dependant deductions), with social rent reduced for spare "
+        "bedrooms before deductions, less 65% of the excess of applicable "
         "income over the applicable amount. Where the Local Housing Allowance "
         "applies, the eligible rent is the maximum rent (LHA), which is the "
         "lower of the LHA rate and the rent, so the cap applies before the "
@@ -63,6 +65,9 @@ class housing_benefit_entitlement(Variable):
     value_type = float
     unit = GBP
     reference = (
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/A13",
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/B13",
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/12BA",
         "https://www.legislation.gov.uk/ukpga/1992/4/section/130",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/12D",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/13D",
@@ -114,7 +119,11 @@ class housing_benefit_entitlement(Variable):
                 min_(rent, lha_rate),
             ),
         )
-        eligible_rent = where(benunit("LHA_eligible", period), lha_cap, rent_less_meals)
+        social = benunit.any(benunit.members("in_social_housing", period))
+        non_lha_rent = rent_after_size_criteria(
+            benunit, period, parameters, rent_less_meals, social, uc=False
+        )
+        eligible_rent = where(benunit("LHA_eligible", period), lha_cap, non_lha_rent)
         # The appropriate maximum Housing Benefit is the eligible rent less
         # non-dependant deductions (SI 2006/213 reg 70, SI 2006/214 reg 50;
         # NI regs 68 and 48).
