@@ -774,6 +774,114 @@ function = "rules_match_baseline"
 finding = "simulation.current_law_system"
 reason = "Shared helper. It compares the two systems' rules, to skip a measurement whose result is zero."
 
+# Shared helpers that ask what was entered or whether a reform replaced a
+# variable. These stay.
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/variables/gov/dwp/_legacy_award_payee.py"
+function = "eligible_payees"
+finding = "person.simulation.tax_benefit_system.parameters(period)"
+reason = "Shared helper of `is_payee_of_couple_award`, which many formulas call without their parameters argument. It reads the simulation's own parameters, reforms included."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/statutory_parental_pay.py"
+function = "received"
+finding = "person.simulation.tax_benefit_system.variables[payment]"
+reason = "Shared helper. It asks whether a reform neutralised the payment or gave it a formula, because then the calculated amount must not replace it."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/statutory_parental_pay.py"
+function = "retain_leave_inputs"
+finding = "holder.variable"
+reason = "Shared helper. A person who isn't in a later year's data gets the input's default value."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/utils/statutory_parental_pay.py"
+function = "retain_leave_inputs"
+finding = "ids.get_array(first, branch)"
+reason = "Shared helper. It reads who is in the first year, to line up the people of later years with them."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/utils/statutory_parental_pay.py"
+function = "retain_leave_inputs"
+finding = "ids.get_array(when, branch)"
+reason = "Shared helper. It reads who is in a later year, to line them up with the people of the first."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/utils/statutory_parental_pay.py"
+function = "retain_leave_inputs"
+finding = "holder.get_array(when, branch)"
+reason = "Shared helper. It copies the entries themselves; a calculated value would turn a projection into an entry."
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/statutory_parental_pay.py"
+function = "retain_leave_inputs"
+finding = "simulation._pending_leave_inputs"
+reason = "Shared helper. It keeps the entries for several years while a dataset's first year is exported, and `utils/supplied_inputs.py` puts them back afterwards."
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/statutory_parental_pay.py"
+function = "retain_leave_inputs"
+finding = "simulation.input_variables.remove(name)"
+reason = "Shared helper. It takes those entries out of the first year's columns, so that a projected payment isn't stored as an entry."
+
+[[include.exception]]
+rule = "core.formulas.outside-data"
+path = "policyengine_uk/utils/supplied_inputs.py"
+function = "supplied_input"
+finding = "getattr(simulation, 'dataset', None)"
+reason = "Shared helper. Entries for several years need keeping only while the simulation is built from a dataset."
+
+[[include.exception]]
+rule = "core.formulas.formula-functions"
+path = "policyengine_uk/utils/uc_childcare_charges.py"
+function = "uc_childcare_charges"
+finding = "is_before_first_september_following_16th_birthday.formula(person, period, None)"
+reason = "Shared helper. An entry for that variable can cover only some children, and then the others need the answer that the formula works out from their ages."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/uc_childcare_charges.py"
+function = "possible_partner"
+finding = "person.simulation.tax_benefit_system.parameters(period)"
+reason = "Shared helper of functions that have no parameters argument. It reads the simulation's own parameters, reforms included."
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
+function = "hold_gains_fixed"
+finding = "branch.set_input(variable, period, branch.populations['person'].empty_array())"
+reason = "Shared helper of the Marriage Allowance and property allowance comparisons. On the comparison's own branch it sets the response of gains to nil, because measuring the response would start both comparisons again."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
+function = "hold_gains_fixed"
+finding = "branch.tax_benefit_system.get_variable(variable)"
+reason = "Shared helper of the same two comparisons. It asks whether a measurement has already neutralised the response, because a neutralised variable takes no input."
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
+function = "with_route"
+finding = "branch.get_holder('gift_aid_charge').put_in_cache(charge, period, branch.branch_name, derived=True)"
+reason = "It stores the charge on the comparison's own branch once the route is fixed, so that the winter fuel payment charge, which reads benefits, uses the same route's charge."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/childcare.py"
+function = "foster_income_pence"
+finding = "person.simulation.tax_benefit_system.get_variable('adjusted_net_income')"
+reason = "Shared helper. It asks whether a reform replaced or neutralised the income, because then the income isn't worked out from its parts."
+
 # Reads that end as each row says. The pull request that ends one deletes its row.
 
 [[include.exception]]
@@ -783,6 +891,30 @@ function = "wales_childcare_offer_parent_condition.formula"
 finding = "person.entity.get_variable(pay)"
 reason = "It asks which payments make up statutory pay, so that it can add them to the penny. A reform can change that list."
 until = "Core adds a variable's components without 32-bit rounding"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/utils/employer_ni.py"
+function = "secondary_class_1_bands"
+finding = "person.simulation.current_law_system"
+reason = "The employer's cost before a reform needs current law's rate on each payday. The Class 1 parameters it is given hold one value for each year."
+until = "The function reads the dated values from the parameters it is given (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/utils/employer_ni.py"
+function = "_payday_weights"
+finding = "policyengine_uk.tax_benefit_system.projected_timelines"
+reason = "It reads the employer's rate on each payday of 2022-23. The parameters argument holds one value for each year, so it takes the dates from the simulation's own system, or from the package's unreformed parameters when that system has no dates of its own."
+until = "The function reads the dated values from the parameters it is given (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.outside-data"
+path = "policyengine_uk/utils/employer_ni.py"
+function = "_payday_weights"
+finding = "getattr(system, '_projected_timelines', None)"
+reason = "It asks the system for its own dated parameters, reforms included."
+until = "The function reads the dated values from the parameters it is given (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
 
 [[include.exception]]
 rule = "core.formulas.current-law"
@@ -823,6 +955,46 @@ function = "baseline_private_school_vat.formula"
 finding = "parameters.baseline"
 reason = "Core has no parameters.current_law(period) yet, so it reads the copy of current law's parameters kept on the parameter tree."
 until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/charges/gift_aid_charge.py"
+function = "tax_without_relief_at_source"
+finding = "source.branch_name"
+reason = "It checks that the name of the new branch isn't the one it starts from, because the function can run inside another comparison."
+until = "Core has a public branch that holds chosen households, and this calculation uses it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/charges/gift_aid_charge.py"
+function = "tax_without_relief_at_source"
+finding = "source.branches"
+reason = "It picks a branch name that no other branch has, so the calculation never reads another one's values."
+until = "Core has a public branch that holds chosen households, and this calculation uses it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/charges/gift_aid_charge.py"
+function = "tax_without_relief_at_source"
+finding = "source.branches"
+reason = "It removes the branch once the tax is known, to free its memory."
+until = "Core has a public branch that holds chosen households, and this calculation uses it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/charges/gift_aid_charge.py"
+function = "tax_without_relief_at_source"
+finding = "source.get_branch(name)"
+reason = "It works out the donors' tax again with the pension contribution left in income, for the donors' households only, to save time."
+until = "Core has a public branch that holds chosen households, and this calculation uses it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/charges/gift_aid_charge.py"
+function = "tax_without_relief_at_source"
+finding = "branch.set_input(variable, period, donors.take(values))"
+reason = "It enters no personal pension contribution on its own branch, and holds the allowances and elections at the values already settled. The simulation keeps its inputs."
+until = "Core has a public branch that holds chosen households, and this calculation uses it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
 
 [[include.exception]]
 rule = "core.formulas.current-law"
