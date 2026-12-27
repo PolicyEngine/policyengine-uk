@@ -4,6 +4,8 @@ import itertools
 
 import numpy as np
 import pytest
+from policyengine_core.reforms import Reform
+from policyengine_core.variables import Variable
 
 from policyengine_uk import Simulation
 
@@ -256,7 +258,7 @@ def baby(*facts):
     return inputs
 
 
-def award(year, *families):
+def award(year, *families, reform=None):
     """The working parent hours of each person, family by family. Each family
     has its own London home, and all are in one simulation."""
     people, benunits, households = {}, {}, {}
@@ -267,7 +269,8 @@ def award(year, *families):
         benunits[f"b{f}"] = {"members": members}
         households[f"h{f}"] = {"members": members, "region": {year: "LONDON"}}
     sim = Simulation(
-        situation={"people": people, "benunits": benunits, "households": households}
+        situation={"people": people, "benunits": benunits, "households": households},
+        reform=reform,
     )
     values = iter(sim.calculate("extended_childcare_entitlement_per_child", year))
     return [[round(float(next(values)), 2) for _ in members] for members in families]
@@ -509,6 +512,82 @@ def test_partner_exception_keeps_two_targeted_terms(income):
     assert calculate("targeted_childcare_entitlement")[1] == pytest.approx(
         8.28 * 15 * 38 * 2 / 3
     )
+
+
+class TwoWeeksOfMaternityPay(Reform):
+    """This branch normally takes statutory maternity pay as an input."""
+
+    def apply(self):
+        class statutory_maternity_pay(Variable):
+            def formula(person, period, parameters):
+                # Each step has 100 parent-child pairs, repeated at each total.
+                step = np.arange(person.count) // 200 % 10
+                weekly_pay = 1800 + step / 10
+                return 2 * 0.9 * weekly_pay * person("is_parent", period)
+
+        self.update_variable(statutory_maternity_pay)
+
+
+@pytest.mark.parametrize("calculated", [False, True])
+@pytest.mark.parametrize("extras", [False, True])
+def test_foster_income_pennies(calculated, extras):
+    # Reg 14(3)(c)(i): exactly £100,000 qualifies. Each 10p of weekly
+    # earnings adds 18p over two weeks. £80 of Gift Aid grosses up to £100.
+    families = []
+    for excess, step, interest in itertools.product(range(3), range(10), range(100)):
+        maternity = 324_000 + 18 * step
+        pay = 10_000_000 + excess - maternity - 10_000 - interest
+        facts = {"savings_interest_income": (10_000 + interest) / 100}
+        if not calculated:
+            facts["statutory_maternity_pay"] = maternity / 100
+        if extras:
+            facts.update(
+                company_car_benefit=1_200.17,
+                property_income=2_000.13,
+                uses_property_allowance=False,
+                employee_pension_contributions=700.11,
+                gift_aid=80,
+            )
+            pay -= 120_017 + 200_013 - 70_011 - 10_000
+        families.append([adult(pay / 100, FOSTER_PARENT, facts), three(2026, FOSTERED)])
+    results = award(
+        2026, *families, reform=TwoWeeksOfMaternityPay if calculated else None
+    )
+    amounts = np.array(results)[:, 1].reshape(3, 1000)
+    assert np.count_nonzero(amounts, axis=1).tolist() == [1000, 0, 0]
+    assert amounts[0] == pytest.approx([15 * 38 * 6.61] * 1000, abs=0.01)
+
+
+def test_foster_limit_for_partner_and_overridden_totals():
+    child = three(2026, FOSTERED)
+    carer = adult(30_000, FOSTER_PARENT)
+    # 150,000.01 and .02 have the same float32. Count the higher penny.
+    results = award(
+        2026,
+        [carer, adult(150_000.01, {"employment_expenses": 50_000.02}), child],
+        [carer, adult(150_000.01, {"employment_expenses": 50_000.01}), child],
+    )
+    assert [row[-1] for row in results] == pytest.approx([3767.70, 0], abs=0.01)
+    # Entered employment benefits replace the maternity pay inside them.
+    results = award(
+        2026,
+        *[
+            [
+                adult(
+                    96_658.41,
+                    FOSTER_PARENT,
+                    {
+                        "employment_benefits": benefits,
+                        "statutory_maternity_pay": 4_000,
+                        "savings_interest_income": 100.16,
+                    },
+                ),
+                child,
+            ]
+            for benefits in (3241.43, 3241.44)
+        ],
+    )
+    assert [row[-1] for row in results] == pytest.approx([3767.70, 0], abs=0.01)
 
 
 def test_projected_pay_does_not_lower_expected_income():

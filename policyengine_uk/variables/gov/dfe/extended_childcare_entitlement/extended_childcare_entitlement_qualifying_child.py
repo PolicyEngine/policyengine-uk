@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.supplied_inputs import supplied_input
+from policyengine_uk.utils.childcare import foster_income_pence
+from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.variables.gov.dfe.extended_childcare_entitlement.extended_childcare_entitlement_term_share import (
     foster_term_fraction,
 )
@@ -84,22 +85,17 @@ class extended_childcare_entitlement_qualifying_child(Variable):
             person("tax_free_childcare_on_carers_leave", period)
             & parameters(period).gov.hmrc.tax_free_childcare.carers_leave_qualifies
         )
-        meets_without_parental_leave = (
-            claimant_or_partner
-            & (
-                on_carers_leave
-                | person("tax_free_childcare_self_employment_start_up_period", period)
-                | (
-                    person("in_work", period)
-                    & person(
-                        "extended_childcare_entitlement_meets_minimum_income", period
-                    )
-                )
+        works_without_parental_leave = claimant_or_partner & (
+            on_carers_leave
+            | person("tax_free_childcare_self_employment_start_up_period", period)
+            | (
+                person("in_work", period)
+                & person("extended_childcare_entitlement_meets_minimum_income", period)
             )
-            & (
-                person("adjusted_net_income", period)
-                <= p.extended_childcare_entitlement.income.limit
-            )
+        )
+        meets_without_parental_leave = works_without_parental_leave & (
+            person("adjusted_net_income", period)
+            <= p.extended_childcare_entitlement.income.limit
         )
         partner_meets_without_parental_leave = (
             person.benunit.sum(meets_without_parental_leave)
@@ -133,7 +129,7 @@ class extended_childcare_entitlement_qualifying_child(Variable):
                 parameters,
                 foster_parent,
                 on_carers_leave,
-                meets_without_parental_leave,
+                works_without_parental_leave,
             )
             # SI 2022/1134 reg 16(3)(a)(i) has waived the minimum for the
             # person since 30 March 2023, so own children gain from it in
@@ -185,26 +181,6 @@ def confirmed_foster_parent(person, period):
     )
 
 
-def expected_foster_income(person, period):
-    """Keep s.58 reliefs but undo the projected employer cost pass-through."""
-    income = supplied_input(person, "adjusted_net_income", period)
-    haircut = person("salary_sacrifice_broad_base_haircut", period)
-    if income is None:
-        return person("adjusted_net_income", period) - haircut
-    # A supplied ANI also overrides net_income for everyone. Recover the
-    # ordinary base for adults whose entry was filled with zero (#3350).
-    calculated = (
-        max_(
-            0,
-            person("net_income_before_trade_loss_relief", period)
-            - person("trade_loss_relief_against_general_income", period),
-        )
-        - person("gift_aid_grossed_up", period)
-        - person("pension_contributions_relief", period)
-    )
-    return where(income != 0, income, calculated - haircut)
-
-
 def foster_family_meets_conditions(
     person,
     period,
@@ -217,15 +193,17 @@ def foster_family_meets_conditions(
     with no minimum income for confirmed foster parents."""
     p = parameters(period).gov.dfe.extended_childcare_entitlement
     adult = person("is_claimant_or_partner", period)
-    within_limit = expected_foster_income(person, period) <= p.income.limit
+    within_limit = foster_income_pence(person, period, parameters) <= whole_pence(
+        p.income.limit
+    )
     current = person("foster_parent_work_agreed_for_free_hours", period)
     on_parental_leave = person(
         "tax_free_childcare_qualifying_temporary_absence", period
     )
 
-    # A foster parent needs outside work, but any amount will do: a trader
-    # with a loss works too. Whatever leave they are on, they are still an
-    # employee, and the waiver is for the person (SI 2022/1134 reg
+    # A foster parent needs outside work, but any amount will do. A trading
+    # loss alone does not show continuing work. An employee on qualifying
+    # leave keeps the waiver, which is for the person (SI 2022/1134 reg
     # 16(3)(a)(i); SI 2016/1257 reg 8(2A), which reg 8(4) does not limit).
     has_outside_work = (
         person("in_work", period)
