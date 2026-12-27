@@ -1,6 +1,5 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_amount
-from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 
 class tax_credits_relevant_income(Variable):
@@ -15,9 +14,8 @@ class tax_credits_relevant_income(Variable):
         "year's income less the rise disregard, and after a bigger fall the "
         "current year's plus the fall disregard. Where "
         "tax_credits_previous_year_income is not entered, it is the current "
-        "year's income unchanged. Only the comparison deducts grossed-up "
-        "Gift Aid and gross member pension contributions from calculated "
-        "income. An entered current income already includes both deductions."
+        "year's income unchanged. Both incomes are after grossed-up Gift Aid "
+        "and gross member pension contributions."
     )
     definition_period = YEAR
     unit = GBP
@@ -35,16 +33,6 @@ class tax_credits_relevant_income(Variable):
             return current
 
         net = exact_amount(current)
-        if not is_supplied_input(
-            benunit, "tax_credits_current_year_income", period, current
-        ):
-            # Reg 3(7)(b) and (c). Only the claimants' deductions count.
-            claimants = benunit.members("is_claimant_or_partner", period)
-            gifts = add_for_members(benunit, period, ["gift_aid_grossed_up"], claimants)
-            pensions = add_for_members(
-                benunit, period, ["pension_contributions"], claimants
-            )
-            net = max_(0, net - exact_amount(gifts) - exact_amount(pensions))
         # Section 7(3)(a) to (d) together keep the previous year's income
         # within the two disregards of the current year's.
         lowest = net - means_test.income_rise_disregard
