@@ -27,7 +27,7 @@ Invariants, for Child Benefit, Child Tax Credit and Pension Credit:
    checks.
 4. Child Benefit entitlement equals an independent count: the eldest such
    member at the eldest-child rate, each other at the additional rate, for
-   52 weeks.
+   52 weeks. A foster child is left out.
 5. The disability amounts count dependants only. With a disabled child and
    a disabled qualifying young person in the unit, the CTC disabled and
    severely disabled child elements and the Pension Credit disabled child
@@ -254,7 +254,9 @@ def test_child_benefit_entitlement_counts_only_other_members(units, year):
     entitlement = sim.calculate("child_benefit_entitlement", year)
     for unit, eligible, actual in zip(units, split(status, units), entitlement):
         counted = [
-            e and not p["is_claimant_or_partner"] for p, e in zip(unit, eligible)
+            # A foster child brings none (SSCBA 1992 Sch 9 para 1(c)).
+            e and not p["is_claimant_or_partner"] and not looked_after_child(p)
+            for p, e in zip(unit, eligible)
         ]
         number = sum(counted)
         weekly = (

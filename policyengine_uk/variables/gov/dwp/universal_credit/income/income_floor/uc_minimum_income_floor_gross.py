@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_earnings_threshold import (
+    threshold_hourly_rate,
+    threshold_hours,
+)
 
 
 class uc_minimum_income_floor_gross(Variable):
@@ -38,52 +42,9 @@ class uc_minimum_income_floor_gross(Variable):
     ]
 
     def formula(person, period, parameters):
-        p = parameters(period)
-        work = p.gov.dwp.universal_credit.work_requirements
-        floor = p.gov.dwp.universal_credit.means_test.minimum_income_floor
-        wage = p.gov.hmrc.minimum_wage.non_apprentice
-        group = person("uc_work_related_group_apart_from_earnings", period)
-        groups = group.possible_values
-        ineligible_partner = person("is_uc_assessed_claimant", period) & person(
-            "uc_is_ineligible_partner", period
-        )
-        hours = select(
-            [
-                # Reg. 90(3)(b)(ii): a partner who is not a joint claimant
-                # adds "the amount a person would be paid for 35 hours per
-                # week" to the couple threshold.
-                ineligible_partner,
-                # Reg. 90(2)(b): "the expected number of hours per week in
-                # the case of a claimant who would otherwise fall within
-                # section 22".
-                group == groups.ALL_REQUIREMENTS,
-                # Reg. 90(2)(a): "16 hours per week, in the case of a
-                # claimant who would otherwise fall within section 20 ... or
-                # section 21".
-                (group == groups.INTERVIEW_ONLY) | (group == groups.WORK_PREPARATION),
-                # Reg. 90(2) sets no threshold for a claimant in section 19
-                # for a reason other than earnings; the parameter holds the
-                # hours the model uses for such a partner (none).
-                group == groups.NO_REQUIREMENTS,
-            ],
-            [
-                floor.ineligible_partner_hours,
-                person("uc_expected_hours", period),
-                work.interview_or_preparation_threshold_hours,
-                floor.no_requirements_partner_hours,
-            ],
-            default=0,
-        )
-        # Reg. 90(2) uses the rate "a person of the same age as the claimant
-        # would be paid" under NMW Regs reg. 4 or 4A(1)(a) to (c): the rate
-        # for their age, never the apprenticeship rate of reg. 4A(1)(d). Reg.
-        # 90(3)(b)(ii) uses "the hourly rate specified in regulation 4", the
-        # national living wage rate, whatever the partner's age: the scale's
-        # top rate (the adult rate before 1 April 2016).
-        hourly_rate = where(
-            ineligible_partner,
-            wage.calc(np.full(person.count, 200.0)),
-            wage.calc(person("age", period)),
+        hours = threshold_hours(person, period, parameters)
+        hourly_rate = threshold_hourly_rate(
+            person, period, parameters(period).gov.hmrc.minimum_wage.non_apprentice
         )
         # Reg. 6(1A)(a) disregards fractions of a pound only in amounts
         # calculated for reg. 90 itself. Floors DWP has issued keep the pence:
