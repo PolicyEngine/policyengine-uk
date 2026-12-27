@@ -1089,7 +1089,9 @@ resident's non-dependant, except in Westminster's working-age scheme.
 `STUDENTS_ETC` doesn't, because
 [the rule](https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/8)
 leaves out students. For a non-dependant who is an apprentice, student nurse or
-youth trainee, set `has_other_council_tax_discount_disregard` too.
+youth trainee, set `has_other_council_tax_discount_disregard` too. Oxford's
+scheme has no exception for students, so set it there for a foreign language
+assistant as well.
 
 For a student, or someone treated like one, also set
 `is_relevant_person_for_council_tax_exemption`. A home where every adult is a
