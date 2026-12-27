@@ -28,6 +28,11 @@ from typing import Optional
 import numpy as np
 from policyengine_core.simulations.simulation import _CurrentLawSource
 
+from policyengine_uk.utils.compared_choices import (
+    COMPARED,
+    restrict_compared_choices,
+)
+
 # Every formula that reads beyond its own households directly: a weighted
 # total, a weighted rank or median, records spread by weight over the
 # dataset, or an ancestor simulation's values (response_source, which a
@@ -359,6 +364,7 @@ def _restrict(branch, positions, copies) -> None:
             key: lost[positions[entities.get_variable(key[0]).entity.key]]
             for key, lost in marks.items()
         }
+    restrict_compared_choices(branch, people)
     branch._fast_cache = {}
 
 
@@ -402,6 +408,7 @@ def _release_branch(branch) -> None:
         "_model_values",
         "_entered_fractions",
         "_current_law",
+        COMPARED,
         WHOLE_POPULATION,
     ):
         branch.__dict__.pop(name, None)

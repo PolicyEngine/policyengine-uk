@@ -629,13 +629,14 @@ def test_statutory_counterfactuals_mask_supplied_transferable_amounts(monkeypatc
     )
     relinquished = "marriage_allowance_relinquished"
     conditional_receipt = "marriage_allowance_if_income_conditions_met"
-    # One branch holds everyone once for each case: no election, giving up and
-    # receiving.
+    # One branch holds everyone once for each case: no election, the first
+    # spouse electing and the second.
     nothing = [0] * 6
     expected = {
-        relinquished: nothing + [0, 0, 0, 0, 1_260, 0] + nothing,
-        # The receiving counterfactual proposes a receipt only to spouses, so
-        # the uncovered couple's child gets none.
+        # The second-listed spouse elects in the last case, and the first has
+        # nothing to give up. A case proposes a receipt only to the elector's
+        # spouse, so the uncovered couple's child gets none.
+        relinquished: nothing + nothing + [0, 0, 0, 0, 1_260, 0],
         conditional_receipt: nothing + nothing + [0, 0, 0, 1_260, 0, 0],
     }
     seen = []
@@ -662,7 +663,7 @@ def test_statutory_counterfactuals_mask_supplied_transferable_amounts(monkeypatc
     assert seen == [relinquished, conditional_receipt]
 
 
-def test_cps_off_receiving_counterfactual_keeps_the_childs_tax(monkeypatch):
+def test_cps_off_election_counterfactual_keeps_the_childs_tax(monkeypatch):
     situation = couple(YEAR, 30_000, child_age=17)
     situation["people"]["child"]["employment_income"] = {YEAR: 20_000}
     simulation = Simulation(situation=situation)
@@ -676,9 +677,9 @@ def test_cps_off_receiving_counterfactual_keeps_the_childs_tax(monkeypatch):
             self.branch_name == "marriage_allowance_cases"
             and variable_name == "income_tax_before_winter_fuel_payment_charge"
         ):
-            # The receiving counterfactual is the last of the three copies.
-            _, _, receiving = value.reshape(3, -1)
-            receiving_tax.append(receiving[2])
+            # The second spouse elects in the last of the three copies.
+            _, _, second_elects = value.reshape(3, -1)
+            receiving_tax.append(second_elects[2])
         return value
 
     monkeypatch.setattr(type(simulation), "calculate", inspect_tax)
@@ -687,7 +688,7 @@ def test_cps_off_receiving_counterfactual_keeps_the_childs_tax(monkeypatch):
         True,
         False,
     ]
-    # The receiving counterfactual proposes no receipt to the child, so their
+    # The counterfactual proposes no receipt to the child, so their
     # tax there is their own (20,000 - 12,570) x 20% = 1,486.
     assert receiving_tax == pytest.approx([1_486])
     assert simulation.calculate("income_tax", YEAR) == pytest.approx([3_234, 0, 1_486])
