@@ -19,7 +19,3 @@ class housing_benefit_protected_social_rent(Variable):
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/12BA",
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/13AA",
     )
-
-    def formula(benunit, period, parameters):
-        # Protection lasts 12 months at most, so suppress Core's input carry-over.
-        return benunit.empty_array()
