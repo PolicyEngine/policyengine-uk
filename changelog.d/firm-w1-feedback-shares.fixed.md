@@ -1,0 +1,1 @@
+With the corporation tax feedback on, only the share of deductible costs attributed to the ordinary trade (firm_deductible_costs_ordinary_trade_share, default 1) comes off ordinary profits, so a tonnage tax or ring fence firm can be kept from relief the law does not give.

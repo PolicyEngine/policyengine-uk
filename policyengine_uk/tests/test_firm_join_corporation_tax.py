@@ -328,41 +328,57 @@ def test_a_savings_basic_rate_reform_moves_the_policyholders_rate_tax():
         np.testing.assert_allclose(change, [10_000])
 
 
-def test_a_tonnage_tax_firm_gets_feedback_relief_the_law_does_not_give():
-    """Pins a known limitation, not the law. The feedback takes the whole
-    cost change off ordinary profits. A tonnage tax company whose shipping
-    profits are left out of its trading profit therefore makes a loss of
-    10,000 when its rates rise by 10,000, and the loss is carried back. In
-    law a cost of the tonnage activities gives no loss, so nothing should be
-    repaid. Corporation tax on the tonnage profits rightly does not move."""
+TONNAGE_FIRM = {
+    **BASE,
+    **RATED,
+    "firm_taxable_trading_profit": 0.0,
+    "firm_carry_back_profits_available": 100_000.0,
+    "firm_tonnage_tax_operated_hundred_ton_days_band_1": 3_650.0,
+    "firm_tonnage_tax_operated_hundred_ton_days_band_2": 32_850.0,
+    "firm_tonnage_tax_operated_hundred_ton_days_band_3": 54_750.0,
+    "firm_tonnage_tax_operated_hundred_ton_days_band_4": 18_250.0,
+}
+
+
+@pytest.mark.parametrize(
+    "ordinary_share, loss, repayment, total_change",
+    [
+        # The cost belongs to the tonnage activities: in law it gives no
+        # relief, so there is no loss, no repayment, and the totals rise by
+        # the full 10,000.
+        (0.0, 0, 0, 10_000),
+        # Half of it to the ordinary trade: a 5,000 loss carried back
+        # against 100,000 of 2025-26 profits: 22,750 less the tax on 95,000,
+        # 23,750 - 3/200 x 155,000 = 21,425, so 1,325 is repaid.
+        (0.5, -5_000, 1_325, 8_675),
+        # The default of 1 puts all of it on the ordinary trade: a 10,000
+        # loss, 22,750 less the tax on 90,000, 22,500 - 3/200 x 160,000 =
+        # 20,100, so 2,650 is repaid. Supply the share for such a firm.
+        (None, -10_000, 2_650, 7_350),
+    ],
+)
+def test_a_tonnage_tax_firm_gets_feedback_only_on_its_ordinary_trade_share(
+    ordinary_share, loss, repayment, total_change
+):
+    """With the feedback on, only firm_deductible_costs_ordinary_trade_share
+    of a cost change comes off ordinary profits. Corporation tax on the
+    tonnage profits does not move."""
     # Tonnage tax profits 36,135 (as in corporation_tax_family_wiring.yaml):
-    # 19% = 6,865.65 in both simulations. The 10,000 loss carried back
-    # against 100,000 of 2025-26 profits: 22,750 less the tax on 90,000,
-    # 22,500 - 3/200 x 160,000 = 20,100, so 2,650 is repaid, and the totals
-    # rise by 10,000 - 2,650 = 7,350 instead of 10,000.
-    firms = {
-        "tonnage": {
-            **BASE,
-            **RATED,
-            "firm_taxable_trading_profit": 0.0,
-            "firm_carry_back_profits_available": 100_000.0,
-            "firm_tonnage_tax_operated_hundred_ton_days_band_1": 3_650.0,
-            "firm_tonnage_tax_operated_hundred_ton_days_band_2": 32_850.0,
-            "firm_tonnage_tax_operated_hundred_ton_days_band_3": 54_750.0,
-            "firm_tonnage_tax_operated_hundred_ton_days_band_4": 18_250.0,
-        }
-    }
-    baseline, reform = _pair(firms, FEEDBACK_REFORM)
+    # 19% = 6,865.65 in both simulations.
+    firm = dict(TONNAGE_FIRM)
+    if ordinary_share is not None:
+        firm["firm_deductible_costs_ordinary_trade_share"] = ordinary_share
+    baseline, reform = _pair({"tonnage": firm}, FEEDBACK_REFORM)
     for sim in (baseline, reform):
         np.testing.assert_allclose(
             sim.calculate("corporation_tax", FEEDBACK_YEAR), [6_865.65], atol=0.01
         )
     np.testing.assert_allclose(
-        reform.calculate("firm_profits_before_losses", FEEDBACK_YEAR), [-10_000]
+        reform.calculate("firm_profits_before_losses", FEEDBACK_YEAR), [loss]
     )
     np.testing.assert_allclose(
         reform.calculate("firm_trading_loss_carry_back_repayment", FEEDBACK_YEAR),
-        [2_650],
+        [repayment],
     )
     for total in ("firm_tax", "firm_only_tax"):
-        np.testing.assert_allclose(_change((baseline, reform), total), [7_350])
+        np.testing.assert_allclose(_change((baseline, reform), total), [total_change])

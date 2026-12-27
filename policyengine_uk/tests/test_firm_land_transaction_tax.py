@@ -78,7 +78,9 @@ LONDON_PURCHASE = (1_000_000.0, 0.0, 0.0)
 def test_no_inputs_change_nothing():
     """With the new inputs unset, the firm land transaction taxes are 0 and
     firm_tax and firm_only_tax equal their values at 4d50d2afb, before these
-    taxes were added; an SDLT rate reform then moves no firm total."""
+    taxes were added, plus the Crossrail business rate supplement added
+    since (2% of the London firm's 150,000 of rateable value, 3,000); an SDLT
+    rate reform then moves no firm total."""
     simulation = Microsimulation(dataset=dataset(), reform=SDLT_RATE_REFORM)
     for variable in (
         "firm_stamp_duty_land_tax",
@@ -90,10 +92,10 @@ def test_no_inputs_change_nothing():
         assert np.asarray(simulation.calculate(variable, YEAR)).tolist() == [0, 0, 0]
     for sim in (simulation, simulation.baseline):
         assert np.asarray(sim.calculate("firm_tax", YEAR)) == pytest.approx(
-            [581_500, 60_870, 7_600], abs=0.01
+            [584_500, 60_870, 7_600], abs=0.01
         )
         assert np.asarray(sim.calculate("firm_only_tax", YEAR)) == pytest.approx(
-            [322_000, 32_370, 7_600], abs=0.01
+            [325_000, 32_370, 7_600], abs=0.01
         )
     total = np.asarray(simulation.calculate("firm_tax_change_total", YEAR))
     assert total.tolist() == [0, 0]

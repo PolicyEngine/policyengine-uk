@@ -25,7 +25,9 @@ class firm_deductible_cost_change(Variable):
         "in firm_deductible_employer_ni times the share of employer National "
         "Insurance not passed to pay that falls on capital "
         "(1 - employee_incidence) x capital_incidence under "
-        "gov.contrib.policyengine.employer_ni, which is 0 at the defaults. "
+        "gov.contrib.policyengine.employer_ni, which is 0 at the defaults, "
+        "both times firm_deductible_costs_ordinary_trade_share, the share of "
+        "costs attributed to the ordinary trade (default 1). "
         "Taxable profit falls by this amount. 0 with the switch off, in a "
         "simulation that is its own baseline, or with no firms. Works in "
         "situations as well as data-built simulations; it needs no weights."
@@ -52,4 +54,7 @@ class firm_deductible_cost_change(Variable):
         )
         ni = p.employer_ni
         ni_share = (1 - ni.employee_incidence) * ni.capital_incidence
-        return costs * p.firm_incidence.capital + employer_ni * ni_share
+        ordinary = np.clip(
+            firm("firm_deductible_costs_ordinary_trade_share", period), 0, 1
+        )
+        return (costs * p.firm_incidence.capital + employer_ni * ni_share) * ordinary
