@@ -68,8 +68,13 @@ FULL_ACCOMMODATION = 77.73 * 52
 WITHDRAWAL_RATE = 0.65
 
 
-TAX_CREDITS = tax_credits_kept()
-SYSTEMS = {True: TAX_CREDITS, False: system}
+def systems(active):
+    """The model with tax credits kept in 2026-27 (``active``), or as it
+    stands. ``tax_credits_kept`` builds its system on first use and
+    ``release_caches`` clears it, so it is not held at import: a system built
+    at import stays in every pytest worker for the whole run (see "Garbage
+    collection" in conftest.py)."""
+    return tax_credits_kept() if active else system
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -82,7 +87,7 @@ def release_caches():
 
 @cache
 def previous_system(active):
-    return without_wtc_reservation(SYSTEMS[active])
+    return without_wtc_reservation(systems(active))
 
 
 def legal_segments(unit, active):
@@ -113,7 +118,7 @@ def legal_award(unit, active):
 
 
 def segmented(units, active, previous=False):
-    tax_benefit_system = previous_system(active) if previous else SYSTEMS[active]
+    tax_benefit_system = previous_system(active) if previous else systems(active)
     return simulation(
         units, YEAR, tax_benefit_system=tax_benefit_system, dated_accommodation=True
     )
@@ -384,7 +389,7 @@ def test_forwarding_reforms_change_nothing_with_tax_credits_kept(units):
         lambda tax_benefit_system: simulation(
             units, YEAR, tax_benefit_system=tax_benefit_system, dated_accommodation=True
         ),
-        forwarded_systems(TAX_CREDITS),
+        forwarded_systems(tax_credits_kept()),
         segment_outputs,
     )
 
@@ -404,9 +409,9 @@ def test_replacement_wtc_disregard_applies_its_annual_amount_in_every_segment(mo
     award is 10,400. (182 * 10,136.76 + 183 * 10,400) / 365 = 10,268.74."""
     unit = specified_claimant(net=2_000, applicable_amount=2_000)
     if mode == "forwarded":
-        reformed = forwarded("housing_benefit_wtc_disregard", TAX_CREDITS)
+        reformed = forwarded("housing_benefit_wtc_disregard", tax_credits_kept())
     else:
-        reformed = computed_replacement(mode, TAX_CREDITS)
+        reformed = computed_replacement(mode, tax_credits_kept())
     sim = simulation(
         [unit], YEAR, tax_benefit_system=reformed, dated_accommodation=True
     )

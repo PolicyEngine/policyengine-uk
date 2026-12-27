@@ -7,7 +7,7 @@ payment fell out of household net income and HBAI income. These tests tie
 the lists together so a payment added to one is not left out of the others.
 """
 
-from policyengine_uk import CountryTaxBenefitSystem
+from policyengine_uk.tests.shared_system import READ_ONLY_SYSTEM
 from policyengine_uk.variables.gov.gov_spending import GOV_SPENDING_VARIABLES
 from policyengine_uk.variables.household.income.hbai_household_net_income import (
     HBAI_HOUSEHOLD_NET_INCOME_ADDS,
@@ -16,7 +16,8 @@ from policyengine_uk.variables.household.income.household_benefits import (
     HOUSEHOLD_BENEFIT_VARIABLES,
 )
 
-SYSTEM = CountryTaxBenefitSystem()
+# Shared with the other test modules that only read a system.
+SYSTEM = READ_ONLY_SYSTEM
 
 # Spending in gov_spending that is not current household benefit income.
 NOT_HOUSEHOLD_BENEFITS = {

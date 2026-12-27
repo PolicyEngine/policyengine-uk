@@ -58,8 +58,12 @@ def couple_situation(married, child_age=1, earnings=(50_000, 30_000)):
 @pytest.fixture(scope="module")
 def couple_simulation(cloned_uk_tax_benefit_system):
     # Each coefficient function only reads its simulation; share the pair
-    # across the three independent tests of the same demographic case.
-    @lru_cache(maxsize=None)
+    # across the three independent tests of the same demographic case. Those
+    # three run one after another (kind is the last parameter), so keep only
+    # the latest pair: an unbounded cache kept all 40 simulations, about
+    # 8 GiB, until the module ended. A test that runs apart from its case (on
+    # another pytest-xdist worker) builds its pair again.
+    @lru_cache(maxsize=2)
     def build(married, child_age, earnings):
         return Simulation(situation=couple_situation(married, child_age, earnings))
 

@@ -54,13 +54,13 @@ from hypothesis import HealthCheck, assume, example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
-from policyengine_uk.tax_benefit_system import system
+from policyengine_uk.tests.shared_system import READ_ONLY_SYSTEM
 from policyengine_uk.variables.household.demographic.highest_education import (
     EducationType,
 )
 
 YEAR = 2024
-_PROPERTY_SYSTEM = system.clone()
+_PROPERTY_SYSTEM = READ_ONLY_SYSTEM
 EDUCATIONS = tuple(item.name for item in EducationType)
 ROUTE = "is_before_first_september_following_16th_birthday"
 EXTENSION = "is_in_child_tax_credit_extension_period"

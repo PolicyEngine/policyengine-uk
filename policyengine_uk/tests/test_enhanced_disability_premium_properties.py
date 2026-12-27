@@ -66,7 +66,8 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 from policyengine_core.reforms import Reform
 
-from policyengine_uk import CountryTaxBenefitSystem, Simulation
+from policyengine_uk import Simulation
+from policyengine_uk.tests.shared_system import READ_ONLY_SYSTEM
 
 PROPERTY_SETTINGS = settings(
     max_examples=8,
@@ -143,7 +144,8 @@ COUNCIL_LISTS = {
     "WESTMINSTER": {2013: ("dla_highest", "any_pip")},
 }
 
-system = CountryTaxBenefitSystem()
+# Shared with the other test modules that only read a system.
+system = READ_ONLY_SYSTEM
 
 
 def award_inputs(awards):

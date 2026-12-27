@@ -156,8 +156,10 @@ def test_a_charge_turns_off_only_with_a_reference():
 
 
 def test_a_banded_row_needs_consecutive_tier_amounts():
-    node = row("banded", tiers={"measures": {"a": "firm_turnover"}})
-    node["amount"] = {"tier_1": {}, "tier_3": {}}
+    node = {
+        **row("banded", tiers={"measures": {"a": "firm_turnover"}}),
+        "amount": {"tier_1": {}, "tier_3": {}},
+    }
     with pytest.raises(FeeTableError, match="tier_1 to tier_N"):
         parse_row("body", "fee", node, "gov.fees")
 

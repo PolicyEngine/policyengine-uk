@@ -269,7 +269,7 @@ Left out:
 
 - Reliefs whose buyers are not firms: compulsory purchase facilitating development (FA 2003 s.60, the acquiring authority) and planning obligations (s.61, a public authority). A firm that has one can use the other-exempt inputs.
 - Pre-completion transactions, alternative finance, partnership incorporation, bank resolution and the minor exemptions: not modelled, and their law was not read. A firm that claims one of them as a full exemption on its return can use the other-exempt inputs.
-- The SDLT relief for Local Government Pension Scheme asset transfers announced on 29 October 2026, which is not law.
+- The SDLT relief for property transfers into Local Government Pension Scheme pools, for transactions from 28 October 2026 to 31 March 2032, which is draft law.
 
 #### Scottish lease reviews
 

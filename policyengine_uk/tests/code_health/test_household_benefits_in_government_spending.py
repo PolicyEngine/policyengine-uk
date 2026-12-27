@@ -12,13 +12,14 @@ GOV_SPENDING_VARIABLES, or is in NOT_PAID_BY_GOVERNMENT below with the reason
 government does not pay it.
 """
 
-from policyengine_uk import CountryTaxBenefitSystem
+from policyengine_uk.tests.shared_system import READ_ONLY_SYSTEM
 from policyengine_uk.variables.gov.gov_spending import GOV_SPENDING_VARIABLES
 from policyengine_uk.variables.household.income.household_benefits import (
     HOUSEHOLD_BENEFIT_VARIABLES,
 )
 
-SYSTEM = CountryTaxBenefitSystem()
+# Shared with the other test modules that only read a system.
+SYSTEM = READ_ONLY_SYSTEM
 
 # Household benefits that government does not pay, each with the reason.
 # gov_spending leaves these out. Empty: government pays every benefit in

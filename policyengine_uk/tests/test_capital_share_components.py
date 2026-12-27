@@ -69,7 +69,8 @@ import pytest
 from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
-from policyengine_uk import CountryTaxBenefitSystem, Simulation
+from policyengine_uk import Simulation
+from policyengine_uk.tests.shared_system import READ_ONLY_SYSTEM
 from policyengine_uk.model_api import Household, Reform, Variable
 from policyengine_uk.variables.gov.dwp.universal_credit.uc_assessable_capital import (
     uc_assessable_capital,
@@ -109,7 +110,8 @@ SETTINGS = settings(
     suppress_health_check=[HealthCheck.too_slow, HealthCheck.data_too_large],
 )
 
-system = CountryTaxBenefitSystem()
+# Shared with the other test modules that only read a system.
+system = READ_ONLY_SYSTEM
 
 
 def _node(path):

@@ -21,6 +21,7 @@ Invariants:
 4. P4: a repayment never falls below nil and never exceeds a positive balance.
 """
 
+from functools import cache
 from unittest.mock import patch
 
 import numpy as np
@@ -31,7 +32,15 @@ from hypothesis import strategies as st
 from policyengine_uk import Simulation
 from policyengine_uk.tax_benefit_system import system
 
-_PROPERTY_SYSTEM = system.clone()
+
+@cache
+def property_system():
+    """The system each example's simulation clones, built on first use, not at
+    import: a system built at import stays in every pytest worker for the whole
+    run (see "Garbage collection" in conftest.py)."""
+    return system.clone()
+
+
 PROPERTY_SETTINGS = settings(
     max_examples=25,
     deadline=None,
@@ -87,7 +96,7 @@ def simulate(people, year):
         situation["households"][f"h{i}"] = {"members": [name]}
     with patch(
         "policyengine_uk.simulation.CountryTaxBenefitSystem",
-        side_effect=_PROPERTY_SYSTEM.clone,
+        side_effect=property_system().clone,
     ):
         return Simulation(situation=situation)
 
@@ -121,7 +130,7 @@ def reference_repayment(sim, people, year):
 @pytest.fixture(scope="module", autouse=True)
 def _release_simulation():
     yield
-    _PROPERTY_SYSTEM.simulation = None
+    property_system.cache_clear()
 
 
 @PROPERTY_SETTINGS

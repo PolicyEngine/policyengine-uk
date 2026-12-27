@@ -55,13 +55,13 @@ from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
-from policyengine_uk.tax_benefit_system import system
+from policyengine_uk.tests.shared_system import READ_ONLY_SYSTEM
 from policyengine_uk.variables.household.demographic.highest_education import (
     EducationType,
 )
 
 YEARS = (2024, 2026)
-_PROPERTY_SYSTEM = system.clone()
+_PROPERTY_SYSTEM = READ_ONLY_SYSTEM
 EDUCATIONS = tuple(item.name for item in EducationType)
 PROGRAMMES = ("child_benefit", "child_tax_credit", "pension_credit")
 CHILD_AMOUNTS = (

@@ -114,6 +114,16 @@ class no_personal_allowance_via_direct_update(Reform):
         )
 
 
+class BuiltWhenRun:
+    """A test parameter built when its test runs, not when pytest collects it.
+    A reform instance is a whole reformed tax-benefit system, and one built at
+    collection stays in every pytest worker for the whole run (see "Garbage
+    collection" in conftest.py)."""
+
+    def __init__(self, build):
+        self.build = build
+
+
 class test_bonus(Variable):
     value_type = float
     entity = Person
@@ -233,13 +243,15 @@ def test_empty_tuple_is_no_reform(baseline_income_tax):
             id="legacy_class_with_args",
         ),
         pytest.param(
-            no_personal_allowance_via_direct_update(system),
+            BuiltWhenRun(lambda: no_personal_allowance_via_direct_update(system)),
             "not an instance",
             id="instance",
         ),
     ],
 )
 def test_unsupported_reform_types_raise_value_error(reform, message):
+    if isinstance(reform, BuiltWhenRun):
+        reform = reform.build()
     with pytest.raises(ValueError, match=message):
         Simulation(situation=SITUATION, reform=reform)
 
