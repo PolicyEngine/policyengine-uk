@@ -259,9 +259,10 @@ def baby(*facts):
     return inputs
 
 
-def award(year, *families, reform=None):
+def award(year, *families, reform=None, stored=None):
     """The working parent hours of each person, family by family. Each family
-    has its own London home, and all are in one simulation."""
+    has its own London home, and all are in one simulation. ``stored`` holds
+    values that are set after the simulation is built."""
     people, benunits, households = {}, {}, {}
     for f, family_members in enumerate(families):
         members = [f"p{f}_{i}" for i in range(len(family_members))]
@@ -273,6 +274,8 @@ def award(year, *families, reform=None):
         situation={"people": people, "benunits": benunits, "households": households},
         reform=reform,
     )
+    for name, amounts in (stored or {}).items():
+        sim.set_input(name, year, amounts)
     values = iter(sim.calculate("extended_childcare_entitlement_per_child", year))
     return [[round(float(next(values)), 2) for _ in members] for members in families]
 
@@ -680,13 +683,16 @@ def test_entered_total_never_had_the_projected_employer_cost(total):
     incomes = (99_999, 99_999.99, 100_000, 100_000.01, 100_001)
     for agreed in (True, False):
         fact = {"foster_parent_work_agreed_for_free_hours": agreed}
-        results = award(
-            2030,
-            *[
-                [adult(income, FOSTER_PARENT, fact, {total: income}), *children]
-                for income in incomes
-            ],
-        )
+        families = [
+            [adult(income, FOSTER_PARENT, fact, {total: income}), *children]
+            for income in incomes
+        ]
+        # Entered in a situation, pay is stored before any response. Set
+        # afterwards, it is a total like the others.
+        stored = total == "employment_income" and {
+            total: [pay for income in incomes for pay in (income, 0, 0)]
+        }
+        results = award(2030, *families, stored=stored)
         for income, (_, foster, own) in zip(incomes, results):
             within = income <= 100_000
             assert own == pytest.approx(4188.25 if within else 0, abs=0.01)
