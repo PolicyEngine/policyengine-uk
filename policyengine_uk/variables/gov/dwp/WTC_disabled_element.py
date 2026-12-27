@@ -19,7 +19,7 @@ class WTC_disabled_element(Variable):
         person_meets_hours = person("weekly_hours", period) >= WTC.min_hours.lower
         person_qualifies = (
             person_meets_hours
-            & person("is_disabled_for_benefits", period)
+            & person("meets_wtc_disability_conditions", period)
             & person("is_claimant_or_partner", period)
         )
         return benunit.sum(person_qualifies) * WTC.elements.disabled
