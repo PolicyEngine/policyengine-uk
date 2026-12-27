@@ -95,7 +95,8 @@ def _span(periods) -> str:
 
 def _later_inputs_for_export(simulation, year) -> list:
     """The inputs supplied since the simulation was built that a dataset for
-    ``year`` can hold, in the tax-benefit system's order.
+    ``year`` can hold, in the tax-benefit system's order, with any of
+    ``EXPORTED_MODEL_VALUES`` stored since.
 
     ``simulation.input_variables`` names the inputs of the build only. The
     State Pension split is left to ``_split_for_export``. Warns of the inputs

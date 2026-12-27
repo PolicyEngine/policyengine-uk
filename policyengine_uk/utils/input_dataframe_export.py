@@ -33,7 +33,8 @@ def input_dataframe(simulation):
     """Project actual supplied arrays to people, including formula overrides.
 
     The simulation's existing input record, storage marks and UK model-value
-    markers remain authoritative. Export neither calculates nor records data.
+    markers remain authoritative, except that ``EXPORTED_MODEL_VALUES`` are
+    exported too. Export neither calculates nor records data.
     """
     branch_names = simulation._get_visible_branch_names()
     input_keys = getattr(simulation, "_user_input_keys", set())

@@ -201,11 +201,11 @@ def _store_new_claimant_status(
     """Store which benefit units get the new-claimant LCWRA rate in a year.
 
     A value the situation or dataset supplies is used as given. Data without
-    one takes the draw (``drawn``, each benefit unit's decision), stored as
-    the model's own value, so that one entered later can be told from it. A
-    household situation without one gets the protected amount
-    (the variable's default): a draw there would make a household's award
-    depend on its position among the other benefit units in the simulation.
+    one takes the draw (``drawn``, each benefit unit's decision). A household
+    situation without one gets the protected amount (the variable's default):
+    a draw there would make a household's award depend on its position among
+    the other benefit units in the simulation. Either is stored as the model's
+    own value, so that one entered later can be told from it.
     """
     # sim.get_array reads the simulation's own branch (and the branches it
     # inherits from); the holder's get_array reads only the default branch.
