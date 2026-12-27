@@ -6,6 +6,52 @@ from policyengine_uk.variables.household.income._householder_rent import (
 )
 
 
+def _disability_amount_missing(benunit, period):
+    """Whether the award leaves out an amount for a disabled child, or for a
+    claimant whose ESA assessment Universal Credit takes over, so that the
+    spare bedroom reduction would usually take it further from the law."""
+    person = benunit.members
+    # DLA or PIP gives a child the disabled child addition (UC Regs 2013 reg
+    # 24(2)). Below the highest care or daily living rate the model gives it
+    # only with is_disabled_for_benefits, until #3429 adds it.
+    additions = [
+        "uc_individual_disabled_child_element",
+        "uc_individual_severely_disabled_child_element",
+    ]
+    child = person(
+        "is_child_or_qualifying_young_person_for_universal_credit", period
+    ) & ~person("is_uc_claimant", period)
+    child_addition = benunit.any(
+        child
+        & (add(person, period, ["dla", "pip"]) > 0)
+        & (add(person, period, additions) == 0)
+    )
+
+    # An ESA decision on limited capability holds for Universal Credit (regs
+    # 39(1)(a) and 40(1)(a)(ii)). The model takes it only from
+    # is_disabled_for_benefits, or from uc_limited_capability_for_WRA (support
+    # component) and uc_limited_capability_for_work (either ESA group).
+    # An award has one element, so one partner's is enough (reg 27(4)).
+    def any_claimant(condition):
+        return benunit.any(person("is_uc_claimant", period) & condition)
+
+    esa = person("has_own_esa_award", period)
+    support = any_claimant(esa & person("esa_includes_support_component", period))
+    lcwra_element = support & ~any_claimant(
+        person("uc_limited_capability_for_WRA", period)
+    )
+    if period.start.year <= 2016:
+        # Until April 2017 limited capability for work had its own element.
+        lcw_amount = ~any_claimant(person("uc_limited_capability_for_work", period))
+    else:
+        # Since then it gives only the work allowance (reg 22), as a child does.
+        pay = add(person, period, ["employment_income", "self_employment_income"])
+        lcw_amount = any_claimant(pay > 0) & ~benunit(
+            "is_uc_work_allowance_eligible", period
+        )
+    return child_addition | lcwra_element | (any_claimant(esa) & lcw_amount)
+
+
 class uc_housing_costs_element(Variable):
     value_type = float
     entity = BenUnit
@@ -17,7 +63,10 @@ class uc_housing_costs_element(Variable):
         "The Universal Credit housing costs element for a renter: eligible "
         "rent, limited for a private renter by the Local Housing Allowance "
         "(uc_LHA_cap) or reduced for spare bedrooms in social housing, less "
-        "non-dependant deductions. The Secretary of State "
+        "non-dependant deductions. Social rent stays unreduced where the model "
+        "leaves out the disabled child addition for DLA or PIP, or the "
+        "element or work allowance that an ESA claimant's limited capability "
+        "gives. The Secretary of State "
         "excludes payments for specified or temporary accommodation from "
         "rent payments (UC Regs 2013 Sch 1 paras 3(h), 3(i), 3A and 3B; NI: "
         "SR 2016/216 Sch 1 paras 3(e), 3(ea), 4 and 4A), so the element is "
@@ -66,6 +115,9 @@ class uc_housing_costs_element(Variable):
         capped_rent_amount = min_(rent_cap, rent)
         social_amount = rent_after_size_criteria(
             benunit, period, parameters, rent, social_rent, uc=True
+        )
+        social_amount = where(
+            _disability_amount_missing(benunit, period), rent, social_amount
         )
         max_housing_costs = select(
             [
