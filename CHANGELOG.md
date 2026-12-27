@@ -1,10 +1,3 @@
-## [3.24.1] - 2026-12-26
-
-### Fixed
-
-- A removed parameter stays empty when walked at a date and gives replacement directions when used in a calculation, indexed or inverted.
-
-
 ## [3.24.0] - 2026-12-26
 
 ### Added
