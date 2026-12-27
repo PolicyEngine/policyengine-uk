@@ -1,0 +1,11 @@
+description: Plan 2 student loan borrowers owe repayments if this is true. A borrower need not repay any part of a Plan 2 loan before 6 April 2016, whenever the course ended, so the student loan repayment formula charges Plan 2 borrowers from 2016-17.
+values:
+  2015-04-06: false
+  2016-04-06: true
+metadata:
+  unit: bool
+  period: year
+  label: Plan 2 student loan repayments due
+  reference:
+    - title: SI 2009/470 reg. 15(2C), as it stood on 6 April 2015
+      href: https://www.legislation.gov.uk/uksi/2009/470/regulation/15/2015-04-06
