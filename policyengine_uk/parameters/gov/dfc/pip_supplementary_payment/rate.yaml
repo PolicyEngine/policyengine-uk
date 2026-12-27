@@ -1,0 +1,10 @@
+description: Northern Ireland replaces this share of the weekly loss on transfer from Disability Living Allowance to Personal Independence Payment during eligible weeks.
+values:
+  2015-01-01: 0
+  2016-04-06: 0.75
+metadata:
+  label: PIP supplementary payment replacement rate
+  unit: /1
+  reference:
+    - title: SR 2016/250, regulation 10
+      href: https://www.legislation.gov.uk/nisr/2016/250/regulation/10
