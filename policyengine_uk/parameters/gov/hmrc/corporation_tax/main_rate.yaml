@@ -1,5 +1,12 @@
-description: Main rate of corporation tax charged on a company's taxable total profits. From the financial year 2023 it applies in full only where augmented profits exceed the upper limit; before then it was the single rate on all non-ring-fence profits. Values are dated from the 1 April start of each financial year and cover the financial year 2015 onwards.
+description: Main rate of corporation tax charged on a company's taxable total profits. From the financial year 2023 it applies in full only where augmented profits exceed the upper limit; before then it was the single rate on all non-ring-fence profits. Values are dated from the 1 April start of each financial year and cover the financial year 2014 onwards.
 values:
+  # Financial year 2014 is read only for a loss of 2015-16 carried back to it.
+  2014-04-01:
+    value: 0.21
+    metadata:
+      reference:
+        - title: Finance Act 2013 s. 4(2)(a) (main rate for financial year 2014)
+          href: https://www.legislation.gov.uk/ukpga/2013/29/section/4/enacted
   2015-04-01:
     value: 0.2
     metadata:

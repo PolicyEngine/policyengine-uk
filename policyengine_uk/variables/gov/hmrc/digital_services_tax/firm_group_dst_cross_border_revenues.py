@@ -14,7 +14,9 @@ class firm_group_dst_cross_border_revenues(Variable):
         "established in another territory, whose revenues are subject to a "
         "digital services tax there. Half of them is disregarded in the "
         "group's total UK digital services revenues (s.50(2)), but not in "
-        "the threshold test of s.46. Supply the same group figure on every "
+        "the threshold test of s.46. The disregard falls on the online "
+        "marketplace revenues, whether or not that category is elected for "
+        "the alternative charge. Supply the same group figure on every "
         "member's row. Defaults to 0: no claim."
     )
     definition_period = YEAR

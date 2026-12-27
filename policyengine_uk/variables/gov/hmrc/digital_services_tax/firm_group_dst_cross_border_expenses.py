@@ -7,10 +7,12 @@ class firm_group_dst_cross_border_expenses(Variable):
     entity = Firm
     label = "Firm group relevant operating expenses from cross-border marketplace transactions"
     documentation = (
-        "The part of firm_group_dst_relevant_operating_expenses that results "
-        "from relevant cross-border transactions, where the group claims the "
-        "relief (Finance Act 2020 s.50(3)): half of it is disregarded in the "
-        "operating margin. Supply the same group figure on every member's "
+        "The part of "
+        "firm_group_dst_online_marketplace_relevant_operating_expenses that "
+        "results from relevant cross-border transactions, where the group "
+        "claims the relief (Finance Act 2020 s.50(3)): half of it is "
+        "disregarded in the operating margin. Not read unless the online "
+        "marketplace is elected for the alternative charge. Supply the same group figure on every member's "
         "row. Defaults to 0."
     )
     definition_period = YEAR
