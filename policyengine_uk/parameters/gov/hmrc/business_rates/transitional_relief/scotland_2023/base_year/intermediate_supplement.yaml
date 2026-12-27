@@ -1,6 +1,7 @@
 description: Factor added in 2022-23 in Scotland for properties above the intermediate threshold. The 2023 scheme reads it in each of its years, so a reform must cover those years.
 # Used only for the base bill of the 2023 scheme. The model's own 2022-23
-# Scottish rates are its 2023-24 ones.
+# Scottish bills use gov.hmrc.business_rates.scotland, which has the same
+# 2022-23 values.
 values:
   2022-04-01: 0.013
 metadata:

@@ -64,9 +64,10 @@
     firm_rateable_value_march_2026: 70_000
     firm_rateable_value_march_2023: 14_000
   output:
-    # The limit 38,780 x 1.872 is above 52,965 (2026-27 poundage held).
-    # 1,800 + 50% x (52,965 - 1,800) = 27,382.50 (announced).
-    firm_business_rates: 27_382.50
+    # 99,000 x 0.554 = 54,846 (2027-28 intermediate property rate, announced
+    # in the Scottish Budget 2027-28). The limit 38,780 x 1.872 = 72,596.16 is
+    # above it. 1,800 + 50% x (54,846 - 1,800) = 28,323 (announced).
+    firm_business_rates: 28_323
 
 - name: 2026-27, the base of the small business scheme is after every 2025-26 relief
   period: 2026

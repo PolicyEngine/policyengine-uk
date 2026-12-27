@@ -1,0 +1,19 @@
+description: Scotland gives the main rate of retail, hospitality and leisure relief to mainland property with rateable value at or below this amount.
+values:
+  2025-04-01: 51_000
+  2026-04-01: 100_000
+  2027-04-01:
+    value: 100_000
+    metadata:
+      reference:
+        - title: Scottish Budget 2027-28, chapter 2 (RV up to and including £100,000 in 2027-28 and 2028-29; announced, not yet law)
+          href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
+metadata:
+  label: Scotland retail, hospitality and leisure relief rateable value limit
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: SSI 2025/40 reg 4(2)(b) (rateable value of £51,000 or less, 2025-26)
+      href: https://www.legislation.gov.uk/ssi/2025/40/regulation/4/made
+    - title: SSI 2026/69 reg 4(2) and reg 4A(2)(b) inserted by SSI 2026/135 (rateable value of £100,000 or less, 2026-27)
+      href: https://www.legislation.gov.uk/ssi/2026/135/regulation/2/made

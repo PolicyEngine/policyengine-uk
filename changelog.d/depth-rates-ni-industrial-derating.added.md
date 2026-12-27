@@ -1,0 +1,1 @@
+Northern Ireland industrial derating for firms: new input firm_northern_ireland_industrial_derating (default false) rates occupied property used wholly for industrial purposes on 30% of its net annual value (Rates (NI) Order 1977 Sch 7 para 4(2); SR 2011/73) and takes it out of small business rate relief (SR 2010/4 Sch para 9).

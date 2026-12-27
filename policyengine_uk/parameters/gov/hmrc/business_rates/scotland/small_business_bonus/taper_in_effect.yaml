@@ -1,0 +1,13 @@
+description: Scotland tapers Small Business Bonus Scheme relief between its rateable value bands if this is true; in 2022-23 the relief stepped from 100% to the middle rate with no taper.
+values:
+  2022-04-01: false
+  2023-04-01: true
+metadata:
+  label: Scotland SBBS taper in effect
+  unit: bool
+  period: year
+  reference:
+    - title: The Non-Domestic Rates (Levying and Miscellaneous Amendment) (Scotland) Regulations 2022 (SSI 2022/48), reg 3 (fixed percentages, no taper)
+      href: https://www.legislation.gov.uk/ssi/2022/48/regulation/3/made
+    - title: SSI 2023/30 reg 3(3) table (tapered relief from 2023-24)
+      href: https://www.legislation.gov.uk/ssi/2023/30/made

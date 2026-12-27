@@ -1,0 +1,17 @@
+description: Northern Ireland rates an occupied hereditament used wholly for industrial purposes on this share of its net annual value.
+# Before 2005-06 the share was nil (Sch 7 para 4(2) as inserted in 1983); it is
+# not encoded, as Northern Ireland rates are modelled from 2023-24.
+values:
+  2005-04-01: 0.15
+  2006-04-01: 0.25
+  2007-04-01: 0.3
+  2011-04-01: 0.3
+metadata:
+  label: Northern Ireland industrial derating rateable share
+  unit: /1
+  period: year
+  reference:
+    - title: Rates (Northern Ireland) Order 1977 Sch 7 para 4(2) and (3) (15% for 2005-06, 25% for 2006-07, 30% for 2007-08 to 2010-11)
+      href: https://www.legislation.gov.uk/nisi/1977/2157/schedule/7/paragraph/4/2020-04-01
+    - title: The Rates (Industrial Hereditaments) (Specified Percentage) Order (Northern Ireland) 2011 (SR 2011/73) art 2 (30% from 1 April 2011)
+      href: https://www.legislation.gov.uk/nisr/2011/73/made
