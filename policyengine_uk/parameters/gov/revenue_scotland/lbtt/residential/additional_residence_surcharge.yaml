@@ -1,8 +1,27 @@
 description: Increase in percentage rates for non-primary residence purchases.
 values:
-  2016-04-01: 0.03
-  2019-01-25: 0.04
-  2022-12-16: 0.06
+  2016-04-01:
+    value: 0.03
+    metadata:
+      reference:
+        - title: Land and Buildings Transaction Tax (Amendment) (Scotland) Act 2016, s. 1(3), inserting Schedule 2A paragraph 4(2) (3%)
+          href: https://www.legislation.gov.uk/asp/2016/11/section/1/enacted
+        - title: Land and Buildings Transaction Tax (Scotland) Act 2013 Schedule 2A paragraph 4(2), as in force on 2016-04-01
+          href: https://www.legislation.gov.uk/asp/2013/11/schedule/2A/part/3/crossheading/additional-amount/2016-04-01
+  2019-01-25:
+    value: 0.04
+    metadata:
+      reference:
+        - title: The Land and Buildings Transaction Tax (Tax Rates and Tax Bands etc) (Scotland) Amendment Order 2018, arts. 1, 3 and 4 (4%)
+          href: https://www.legislation.gov.uk/ssi/2018/372/made
+        - title: Land and Buildings Transaction Tax (Scotland) Act 2013 Schedule 2A paragraph 4(2), as in force on 2019-01-25
+          href: https://www.legislation.gov.uk/asp/2013/11/schedule/2A/paragraph/4/2019-01-25
+  2022-12-16:
+    value: 0.06
+    metadata:
+      reference:
+        - title: The Land and Buildings Transaction Tax (additional amount) (Scotland) Amendment Order 2022, arts. 1–3 (6%)
+          href: https://www.legislation.gov.uk/ssi/2022/375/made
   # The annual model samples 30 April; the raw statutory date remains here.
   # Pre-5 December contracts protected by article 3 cannot be selected
   # individually without contract/effective-date inputs (see README.md).

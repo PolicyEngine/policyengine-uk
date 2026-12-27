@@ -6,7 +6,15 @@ metadata:
   period: year
   label: Corporation tax small profits rate
   reference:
-    - title: Finance Act 2021 s. 7(2)(a)
+    - title: Finance Act 2021 s. 7(2)(a) (financial year 2023)
       href: https://www.legislation.gov.uk/ukpga/2021/26/section/7
+    - title: Finance (No. 2) Act 2023 s. 6(1)(a) (financial year 2024)
+      href: https://www.legislation.gov.uk/ukpga/2023/30/section/6/enacted
+    - title: Finance (No. 2) Act 2024 s. 13(a) (financial year 2025)
+      href: https://www.legislation.gov.uk/ukpga/2024/12/section/13/enacted
+    - title: Finance Act 2025 s. 14(a) (financial year 2026)
+      href: https://www.legislation.gov.uk/ukpga/2025/8/section/14/enacted
+    - title: Finance Act 2026 s. 12(a) (financial year 2027)
+      href: https://www.legislation.gov.uk/ukpga/2026/11/section/12/enacted
     - title: Corporation Tax Act 2010 s. 18A
       href: https://www.legislation.gov.uk/ukpga/2010/4/section/18A
