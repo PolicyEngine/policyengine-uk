@@ -1,0 +1,37 @@
+- name: Wales, the partner of 60 applies and is in hospital
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &home
+    people:
+      older:
+        age: 75
+        aa_category: HIGHER
+        private_pension_income: 14_600
+        is_claimant_or_partner: true
+      younger:
+        age: 60
+        private_pension_income: 14_600
+        is_claimant_or_partner: true
+        is_council_tax_reduction_applicant: true
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      couple:
+        members: [older, younger]
+        would_claim_uc: false
+        would_claim_pc: false
+    households:
+      home:
+        members: [older, younger]
+        country: WALES
+        region: WALES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 3_000
+        savings: 0
+  output:
+    council_tax_reduction: 545.36
+- name: The same home, what the family ends up with
+  period: 2026
+  absolute_error_margin: 0.01
+  input: *home
+  output:
+    household_net_income: 32_012.56
