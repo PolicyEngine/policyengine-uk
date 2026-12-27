@@ -1,0 +1,32 @@
+description: Scottish aggregates tax statistics.
+metadata:
+  economy: false
+  propagate_metadata_to_children: true
+# Dates are the first calendar year of each fiscal year (2027-01-01 = 2027-28).
+# The tax started on 1 April 2026, so there is no full year of outturn yet.
+# forecast: the OBR's October 2026 EFO forecast, 2026-27 to 2031-32, read by no
+# rule: a target for the firm total summed with firm_weight, pinned by
+# test_firm_receipts_targets.py. A forecast of one vintage, not outturn. Years
+# before 2026-27 read the 2026-27 value and years after 2031-32 the 2031-32
+# value.
+forecast:
+  description: OBR forecast of Scottish aggregates tax receipts, October 2026 EFO.
+  # Compared with scottish_aggregates_tax. Table 4.2 calls it Scottish aggregates
+  # levy and does not name its basis (cash or accruals). The Scottish Budget
+  # 2027-28 (3 December 2026) forecasts £42m, £44m, £46m, £48m, £49m and £51m for
+  # the same years.
+  values:
+    2026-01-01: 43_717_553
+    2027-01-01: 45_932_065
+    2028-01-01: 47_552_014
+    2029-01-01: 49_184_668
+    2030-01-01: 50_624_314
+    2031-01-01: 51_868_458
+  metadata:
+    unit: currency-GBP
+    label: Scottish aggregates tax receipts, OBR forecast
+    reference:
+      - title: 'OBR, Economic and fiscal outlook, October 2026, detailed forecast tables: receipts, Table 4.2 "Other taxes", "Scottish aggregates levy" line (£ billion), forecast years'
+        href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+      - title: 'Scottish Government, Scottish Budget 2027 to 2028, Table 2.11, SAT revenue forecasts (quoted above, not used)'
+        href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
