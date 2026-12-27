@@ -9,7 +9,8 @@ class uc_individual_earned_income(Variable):
         "The person's earned income for Universal Credit before the work "
         "allowance: their earnings less their own pension contributions, "
         "income tax and National Insurance, or the amount the minimum income "
-        "floor treats them as having where that applies."
+        "floor treats them as having in periods when it applies. The benefit "
+        "unit calculation accounts for the coronavirus suspension."
     )
     definition_period = YEAR
     unit = GBP
@@ -65,4 +66,10 @@ class uc_individual_earned_income(Variable):
             & below_individual_threshold
             & below_couple_threshold
         )
+        # A year the suspension covers in full has no floor.
+        suspended = parameters(
+            period
+        ).gov.dwp.universal_credit.means_test.minimum_income_floor.suspended_months
+        if suspended >= MONTHS_IN_YEAR:
+            return earned_income
         return where(floor_applies, floor, earned_income)

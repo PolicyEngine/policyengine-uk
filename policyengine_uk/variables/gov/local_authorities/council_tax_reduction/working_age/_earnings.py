@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_floor_suspension import (
+    person_earnings_in_floor_suspension,
+)
 from policyengine_uk.utils.class_2 import class_2_liable
 from policyengine_uk.utils.uc_income_tax import (
     earnings_tax_reductions,
@@ -175,7 +178,9 @@ def working_age_earnings(person, period, parameters):
         "council_tax_reduction_working_age_has_universal_credit", period
     )
     wales = is_wales_scheme(person.household("country", period))
-    wales_universal_credit = person("uc_individual_earned_income", period)
+    wales_universal_credit = person_earnings_in_floor_suspension(
+        person, period, parameters
+    )
     pay_tax, class_1, miscellaneous_tax = _pay_and_miscellaneous_tax(person, period)
     miscellaneous = person("miscellaneous_income_before_trading_allowance", period)
     # A qualifying payroll report replaces the whole non-trade estimate.

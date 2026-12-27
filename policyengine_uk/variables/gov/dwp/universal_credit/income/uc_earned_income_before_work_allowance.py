@@ -1,6 +1,18 @@
 from policyengine_uk.model_api import *
 
 
+def actual_earnings(benunit, period, claimants):
+    """Leave the floor out for the people it covers, and keep an entered amount."""
+    person = benunit.members
+    with_floor = person("uc_individual_earned_income", period)
+    actual = where(
+        person("uc_mif_applies", period),
+        min_(with_floor, person("uc_individual_earned_income_before_mif", period)),
+        with_floor,
+    )
+    return benunit.sum(actual * claimants)
+
+
 class uc_earned_income_before_work_allowance(Variable):
     value_type = float
     entity = BenUnit
@@ -38,6 +50,16 @@ class uc_earned_income_before_work_allowance(Variable):
         # of joint claimants, their combined earned income)", so only the
         # claimants' earned income counts.
         claimants = benunit.members("is_uc_assessed_claimant", period)
-        return add_for_members(
+        with_floor = add_for_members(
             benunit, period, ["uc_individual_earned_income"], claimants
+        )
+        mif = parameters(
+            period
+        ).gov.dwp.universal_credit.means_test.minimum_income_floor
+        if mif.suspended_months == 0:
+            return with_floor
+        actual = actual_earnings(benunit, period, claimants)
+        # Apply the couple limit before weighting the extra earnings.
+        return actual + (with_floor - actual) * (
+            1 - mif.suspended_months / MONTHS_IN_YEAR
         )
