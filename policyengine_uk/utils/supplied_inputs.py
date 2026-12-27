@@ -157,6 +157,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "state_pension_flat_share",
         "state_pension_split_type",
         "targeted_childcare_entitlement",
+        "tax_free_childcare_eligible_declaration_periods",
         "tenure_type",
         "trading_allowance_deduction",
         "trading_loss",
