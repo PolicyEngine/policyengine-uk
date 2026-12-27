@@ -115,6 +115,31 @@ def test_no_standard_mobility(category):
     assert duty(2026, {"driver": car}) == pytest.approx([375], abs=0.01)
 
 
+@pytest.mark.parametrize(
+    "award, country",
+    [
+        ("pip_m", "NORTHERN_IRELAND"),
+        ("pip", "NORTHERN_IRELAND"),
+        ("adp_mobility", "SCOTLAND"),
+        ("adult_disability_payment", "SCOTLAND"),
+    ],
+)
+def test_mobility_award_entered_as_an_amount(award, country):
+    """52 weeks at £30.30, the standard mobility rate in 2026-27."""
+    car = dict(MOTORIST, pip_m_category="NONE", **{award: 52 * 30.30})
+    assert duty(2026, {"driver": car}, country) == [200]
+    for answer, amount in [("YES", 187.50), ("NO", 375)]:
+        assert duty(
+            2026, {"driver": dict(car, car_ved_reduction=answer)}, country
+        ) == pytest.approx([amount], abs=0.01)
+
+
+@pytest.mark.parametrize("award", ["pip_dl", "adp_daily_living"])
+def test_daily_living_award_entered_as_an_amount(award):
+    car = dict(MOTORIST, pip_m_category="NONE", **{award: 4_000})
+    assert duty(2026, {"driver": car}) == pytest.approx([375], abs=0.01)
+
+
 def test_mobility_and_answers_are_local_to_each_household():
     cars = {
         "eligible": dict(MOTORIST, car_ved_reduction="YES"),
