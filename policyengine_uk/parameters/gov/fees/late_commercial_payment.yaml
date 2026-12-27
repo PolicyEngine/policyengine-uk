@@ -1,0 +1,124 @@
+description: Sums a business must pay a supplier it pays late, under the Late Payment of Commercial Debts (Interest) Act 1998.
+metadata:
+  label: Late payment of commercial debts
+# The statutory interest is computed by firm_late_payment_interest_paid; the
+# fixed sum for recovery costs is one flat row per debt band (s.5A, as
+# inserted by SI 2002/1674 from 7 August 2002, unchanged since). Rows cover a
+# firm based anywhere in the UK.
+interest:
+  description: Statutory interest the firm paid on business debts it paid late, computed by firm_late_payment_interest_paid. This row puts it in firm_penalties_and_awards.
+  metadata:
+    label: Statutory late payment interest
+    fee:
+      shape: variable
+      variable: firm_late_payment_interest_paid
+      total: firm_penalties_and_awards
+      payee: The creditor
+      nations: UK
+  in_force:
+    description: Whether statutory late payment interest is modelled for the model year.
+    values:
+      2000-01-01: false
+      2002-08-07: true
+    metadata:
+      unit: bool
+      label: Statutory late payment interest in force
+fixed_sum_under_1000:
+  description: "The fixed sum for recovery costs on each qualifying debt under £1,000 paid late (Late Payment of Commercial Debts (Interest) Act 1998 s.5A), paid to the creditor."
+  metadata:
+    label: "Late payment fixed sum, debt under £1,000"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The creditor
+      nations: UK
+      units:
+        input:
+          label: "Late business debts under £1,000 on which the firm paid the fixed sum"
+          unit: debt
+  in_force:
+    description: Whether the late payment fixed sum is modelled for the model year.
+    values:
+      2000-01-01: false
+      2002-08-07: true
+    metadata:
+      unit: bool
+      label: "Late payment fixed sum, debt under £1,000, in force"
+  amount:
+    description: "Late payment fixed sum, debt under £1,000."
+    values:
+      2002-08-07:
+        value: 40
+        metadata:
+          reference:
+            - title: Late Payment of Commercial Debts (Interest) Act 1998 s.5A
+              href: https://www.legislation.gov.uk/ukpga/1998/20/section/5A
+    metadata:
+      unit: currency-GBP
+      label: "Late payment fixed sum, debt under £1,000"
+fixed_sum_1000_to_10000:
+  description: "The fixed sum for recovery costs on each qualifying debt of £1,000 to £9,999.99 paid late (Late Payment of Commercial Debts (Interest) Act 1998 s.5A), paid to the creditor."
+  metadata:
+    label: "Late payment fixed sum, debt of £1,000 to £9,999.99"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The creditor
+      nations: UK
+      units:
+        input:
+          label: "Late business debts of £1,000 to £9,999.99 on which the firm paid the fixed sum"
+          unit: debt
+  in_force:
+    description: Whether the late payment fixed sum is modelled for the model year.
+    values:
+      2000-01-01: false
+      2002-08-07: true
+    metadata:
+      unit: bool
+      label: "Late payment fixed sum, debt of £1,000 to £9,999.99, in force"
+  amount:
+    description: "Late payment fixed sum, debt of £1,000 to £9,999.99."
+    values:
+      2002-08-07:
+        value: 70
+        metadata:
+          reference:
+            - title: Late Payment of Commercial Debts (Interest) Act 1998 s.5A
+              href: https://www.legislation.gov.uk/ukpga/1998/20/section/5A
+    metadata:
+      unit: currency-GBP
+      label: "Late payment fixed sum, debt of £1,000 to £9,999.99"
+fixed_sum_10000_and_over:
+  description: "The fixed sum for recovery costs on each qualifying debt of £10,000 or more paid late (Late Payment of Commercial Debts (Interest) Act 1998 s.5A), paid to the creditor."
+  metadata:
+    label: "Late payment fixed sum, debt of £10,000 or more"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The creditor
+      nations: UK
+      units:
+        input:
+          label: "Late business debts of £10,000 or more on which the firm paid the fixed sum"
+          unit: debt
+  in_force:
+    description: Whether the late payment fixed sum is modelled for the model year.
+    values:
+      2000-01-01: false
+      2002-08-07: true
+    metadata:
+      unit: bool
+      label: "Late payment fixed sum, debt of £10,000 or more, in force"
+  amount:
+    description: "Late payment fixed sum, debt of £10,000 or more."
+    values:
+      2002-08-07:
+        value: 100
+        metadata:
+          reference:
+            - title: Late Payment of Commercial Debts (Interest) Act 1998 s.5A
+              href: https://www.legislation.gov.uk/ukpga/1998/20/section/5A
+    metadata:
+      unit: currency-GBP
+      label: "Late payment fixed sum, debt of £10,000 or more"

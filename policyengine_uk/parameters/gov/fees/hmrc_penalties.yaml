@@ -1,0 +1,980 @@
+description: "Penalties and interest HMRC charges a business for late returns and late payment."
+metadata:
+  label: "HM Revenue and Customs (penalties and interest)"
+# Rows are read at 30 April of the model year, so a change during the year takes effect
+# in the model year that covers 30 April. Interest is not a penalty, but is a payment to
+# HMRC for late tax, so it sits here with the payee shown. Values with no stated start
+# are in force throughout the model years (from 2025); earlier years are not checked
+# and read 0.
+rti_late_filing_1_to_9:
+  description: "The monthly penalty for a late PAYE real time information return, for an employer with 1 to 9 employees (SI 2003/2682 reg 67I). The first late month in a tax year has no penalty."
+  metadata:
+    label: "Late payroll report penalty, 1 to 9 employees"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: HM Revenue and Customs
+      nations: UK
+      units:
+        input:
+          label: "Penalised tax months, employer with 1 to 9 employees"
+          unit: month
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-03-06: true
+    metadata:
+      unit: bool
+      label: "Late payroll report penalty, 1 to 9 employees in force"
+  amount:
+    description: "Late payroll report penalty, 1 to 9 employees."
+    values:
+      2015-03-06:
+        value: 100
+        metadata:
+          reference:
+            - title: "Income Tax (Pay As You Earn) Regulations 2003, reg 67I (inserted by SI 2014/2396)"
+              href: https://www.legislation.gov.uk/uksi/2003/2682/regulation/67I
+            - title: "SI 2014/2396 reg 1(2): applies from 6 March 2015 to employers with fewer than 50 employees"
+              href: https://www.legislation.gov.uk/uksi/2014/2396/regulation/1/made
+    metadata:
+      unit: currency-GBP
+      label: "Late payroll report penalty, 1 to 9 employees"
+rti_late_filing_10_to_49:
+  description: "The monthly penalty for a late PAYE real time information return, for an employer with 10 to 49 employees (SI 2003/2682 reg 67I). The first late month in a tax year has no penalty."
+  metadata:
+    label: "Late payroll report penalty, 10 to 49 employees"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: HM Revenue and Customs
+      nations: UK
+      units:
+        input:
+          label: "Penalised tax months, employer with 10 to 49 employees"
+          unit: month
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-03-06: true
+    metadata:
+      unit: bool
+      label: "Late payroll report penalty, 10 to 49 employees in force"
+  amount:
+    description: "Late payroll report penalty, 10 to 49 employees."
+    values:
+      2015-03-06:
+        value: 200
+        metadata:
+          reference:
+            - title: "Income Tax (Pay As You Earn) Regulations 2003, reg 67I (inserted by SI 2014/2396)"
+              href: https://www.legislation.gov.uk/uksi/2003/2682/regulation/67I
+            - title: "SI 2014/2396 reg 1(2): applies from 6 March 2015 to employers with fewer than 50 employees"
+              href: https://www.legislation.gov.uk/uksi/2014/2396/regulation/1/made
+    metadata:
+      unit: currency-GBP
+      label: "Late payroll report penalty, 10 to 49 employees"
+rti_late_filing_50_to_249:
+  description: "The monthly penalty for a late PAYE real time information return, for an employer with 50 to 249 employees (SI 2003/2682 reg 67I). The first late month in a tax year has no penalty."
+  metadata:
+    label: "Late payroll report penalty, 50 to 249 employees"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: HM Revenue and Customs
+      nations: UK
+      units:
+        input:
+          label: "Penalised tax months, employer with 50 to 249 employees"
+          unit: month
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2014-10-06: true
+    metadata:
+      unit: bool
+      label: "Late payroll report penalty, 50 to 249 employees in force"
+  amount:
+    description: "Late payroll report penalty, 50 to 249 employees."
+    values:
+      2014-10-06:
+        value: 300
+        metadata:
+          reference:
+            - title: "Income Tax (Pay As You Earn) Regulations 2003, reg 67I (inserted by SI 2014/2396)"
+              href: https://www.legislation.gov.uk/uksi/2003/2682/regulation/67I
+    metadata:
+      unit: currency-GBP
+      label: "Late payroll report penalty, 50 to 249 employees"
+rti_late_filing_250_plus:
+  description: "The monthly penalty for a late PAYE real time information return, for an employer with 250 or more employees (SI 2003/2682 reg 67I). The first late month in a tax year has no penalty."
+  metadata:
+    label: "Late payroll report penalty, 250 or more employees"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: HM Revenue and Customs
+      nations: UK
+      units:
+        input:
+          label: "Penalised tax months, employer with 250 or more employees"
+          unit: month
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2014-10-06: true
+    metadata:
+      unit: bool
+      label: "Late payroll report penalty, 250 or more employees in force"
+  amount:
+    description: "Late payroll report penalty, 250 or more employees."
+    values:
+      2014-10-06:
+        value: 400
+        metadata:
+          reference:
+            - title: "Income Tax (Pay As You Earn) Regulations 2003, reg 67I (inserted by SI 2014/2396)"
+              href: https://www.legislation.gov.uk/uksi/2003/2682/regulation/67I
+    metadata:
+      unit: currency-GBP
+      label: "Late payroll report penalty, 250 or more employees"
+rti_extended_failure:
+  description: "A further penalty of up to 5% of the tax and NICs due on a PAYE return more than 3 months late (FA 2009 Sch 55 para 6D)."
+  metadata:
+    label: "Late payroll report penalty, over 3 months late"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: HM Revenue and Customs
+      nations: UK
+      units:
+        input:
+          label: "Tax and NICs due on PAYE returns penalised for being more than 3 months late, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2014-10-06: true
+    metadata:
+      unit: bool
+      label: "Late payroll report penalty, over 3 months late in force"
+  rate:
+    description: "Late payroll report penalty, over 3 months late."
+    values:
+      2014-10-06:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Sch 55 para 6D"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/6D
+    metadata:
+      unit: /1
+      label: "Late payroll report penalty, over 3 months late"
+paye_late_payment_defaults_1_to_3:
+  description: "The penalty on PAYE paid late in a tax year with 1 to 3 penalised defaults, as a share of the tax paid late in those defaults (FA 2009 Sch 56 para 6)."
+  metadata:
+    label: "PAYE late payment penalty, defaults 1 to 3"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: HM Revenue and Customs
+      nations: UK
+      units:
+        input:
+          label: "PAYE paid late in a tax year with 1 to 3 defaults, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2010-04-06: true
+    metadata:
+      unit: bool
+      label: "PAYE late payment penalty, defaults 1 to 3 in force"
+  rate:
+    description: "PAYE late payment penalty, defaults 1 to 3."
+    values:
+      2010-04-06:
+        value: 0.01
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Sch 56 para 6, version at 6 April 2010 (same rates after the 2011 substitution)"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56/paragraph/6/2010-04-06
+            - title: "SI 2010/466 art 3: Sch 56 applies to PAYE from 6 April 2010"
+              href: https://www.legislation.gov.uk/uksi/2010/466/article/3/made
+    metadata:
+      unit: /1
+      label: "PAYE late payment penalty, defaults 1 to 3"
+paye_late_payment_defaults_4_to_6:
+  description: "The penalty on PAYE paid late in a tax year with 4 to 6 penalised defaults, as a share of the tax paid late in those defaults (FA 2009 Sch 56 para 6)."
+  metadata:
+    label: "PAYE late payment penalty, defaults 4 to 6"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: HM Revenue and Customs
+      nations: UK
+      units:
+        input:
+          label: "PAYE paid late in a tax year with 4 to 6 defaults, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2010-04-06: true
+    metadata:
+      unit: bool
+      label: "PAYE late payment penalty, defaults 4 to 6 in force"
+  rate:
+    description: "PAYE late payment penalty, defaults 4 to 6."
+    values:
+      2010-04-06:
+        value: 0.02
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Sch 56 para 6, version at 6 April 2010 (same rates after the 2011 substitution)"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56/paragraph/6/2010-04-06
+            - title: "SI 2010/466 art 3: Sch 56 applies to PAYE from 6 April 2010"
+              href: https://www.legislation.gov.uk/uksi/2010/466/article/3/made
+    metadata:
+      unit: /1
+      label: "PAYE late payment penalty, defaults 4 to 6"
+paye_late_payment_defaults_7_to_9:
+  description: "The penalty on PAYE paid late in a tax year with 7 to 9 penalised defaults, as a share of the tax paid late in those defaults (FA 2009 Sch 56 para 6)."
+  metadata:
+    label: "PAYE late payment penalty, defaults 7 to 9"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: HM Revenue and Customs
+      nations: UK
+      units:
+        input:
+          label: "PAYE paid late in a tax year with 7 to 9 defaults, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2010-04-06: true
+    metadata:
+      unit: bool
+      label: "PAYE late payment penalty, defaults 7 to 9 in force"
+  rate:
+    description: "PAYE late payment penalty, defaults 7 to 9."
+    values:
+      2010-04-06:
+        value: 0.03
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Sch 56 para 6, version at 6 April 2010 (same rates after the 2011 substitution)"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56/paragraph/6/2010-04-06
+            - title: "SI 2010/466 art 3: Sch 56 applies to PAYE from 6 April 2010"
+              href: https://www.legislation.gov.uk/uksi/2010/466/article/3/made
+    metadata:
+      unit: /1
+      label: "PAYE late payment penalty, defaults 7 to 9"
+paye_late_payment_defaults_10_plus:
+  description: "The penalty on PAYE paid late in a tax year with 10 or more penalised defaults, as a share of the tax paid late in those defaults (FA 2009 Sch 56 para 6)."
+  metadata:
+    label: "PAYE late payment penalty, defaults 10 or more"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: HM Revenue and Customs
+      nations: UK
+      units:
+        input:
+          label: "PAYE paid late in a tax year with 10 or more defaults, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2010-04-06: true
+    metadata:
+      unit: bool
+      label: "PAYE late payment penalty, defaults 10 or more in force"
+  rate:
+    description: "PAYE late payment penalty, defaults 10 or more."
+    values:
+      2010-04-06:
+        value: 0.04
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Sch 56 para 6, version at 6 April 2010 (same rates after the 2011 substitution)"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56/paragraph/6/2010-04-06
+            - title: "SI 2010/466 art 3: Sch 56 applies to PAYE from 6 April 2010"
+              href: https://www.legislation.gov.uk/uksi/2010/466/article/3/made
+    metadata:
+      unit: /1
+      label: "PAYE late payment penalty, defaults 10 or more"
+paye_unpaid_6_months:
+  description: "A further 5% of PAYE still unpaid 6 months after the penalty date (FA 2009 Sch 56 para 7)."
+  metadata:
+    label: "PAYE unpaid after 6 months"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: HM Revenue and Customs
+      nations: UK
+      units:
+        input:
+          label: "PAYE unpaid 6 months after the penalty date, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2010-04-06: true
+    metadata:
+      unit: bool
+      label: "PAYE unpaid after 6 months in force"
+  rate:
+    description: "PAYE unpaid after 6 months."
+    values:
+      2010-04-06:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Sch 56 para 7"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56/paragraph/7
+    metadata:
+      unit: /1
+      label: "PAYE unpaid after 6 months"
+paye_unpaid_12_months:
+  description: "A further 5% of PAYE still unpaid 12 months after the penalty date (FA 2009 Sch 56 para 8)."
+  metadata:
+    label: "PAYE unpaid after 12 months"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: HM Revenue and Customs
+      nations: UK
+      units:
+        input:
+          label: "PAYE unpaid 12 months after the penalty date, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2010-04-06: true
+    metadata:
+      unit: bool
+      label: "PAYE unpaid after 12 months in force"
+  rate:
+    description: "PAYE unpaid after 12 months."
+    values:
+      2010-04-06:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Sch 56 para 8"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56/paragraph/8
+    metadata:
+      unit: /1
+      label: "PAYE unpaid after 12 months"
+ct_return_late_within_3_months:
+  description: "The flat penalty for a company tax return up to 3 months late (FA 1998 Sch 18 para 17). Doubled for returns filed from 1 April 2026 (FA 2026 s.265)."
+  metadata:
+    label: "Company tax return late, up to 3 months late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: HM Revenue and Customs
+      nations: UK
+      units:
+        input:
+          label: "Company tax returns filed late, up to 3 months late"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-01-01: true
+    metadata:
+      unit: bool
+      label: "Company tax return late, up to 3 months late in force"
+  amount:
+    description: "Company tax return late, up to 3 months late."
+    values:
+      2025-01-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Finance Act 2026 s.265 (old amounts it replaced)"
+              href: https://www.legislation.gov.uk/ukpga/2026/11/section/265
+      2026-04-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "Finance Act 1998 Sch 18 para 17 (as amended by FA 2026 s.265)"
+              href: https://www.legislation.gov.uk/ukpga/1998/36/schedule/18/paragraph/17
+    metadata:
+      unit: currency-GBP
+      label: "Company tax return late, up to 3 months late"
+ct_return_late_over_3_months:
+  description: "The flat penalty for a company tax return more than 3 months late (FA 1998 Sch 18 para 17). Doubled for returns filed from 1 April 2026 (FA 2026 s.265)."
+  metadata:
+    label: "Company tax return late, more than 3 months late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: HM Revenue and Customs
+      nations: UK
+      units:
+        input:
+          label: "Company tax returns filed late, more than 3 months late"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-01-01: true
+    metadata:
+      unit: bool
+      label: "Company tax return late, more than 3 months late in force"
+  amount:
+    description: "Company tax return late, more than 3 months late."
+    values:
+      2025-01-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "Finance Act 2026 s.265 (old amounts it replaced)"
+              href: https://www.legislation.gov.uk/ukpga/2026/11/section/265
+      2026-04-01:
+        value: 400
+        metadata:
+          reference:
+            - title: "Finance Act 1998 Sch 18 para 17 (as amended by FA 2026 s.265)"
+              href: https://www.legislation.gov.uk/ukpga/1998/36/schedule/18/paragraph/17
+    metadata:
+      unit: currency-GBP
+      label: "Company tax return late, more than 3 months late"
+ct_return_late_third_within_3_months:
+  description: "The flat penalty for a company tax return third successive failure, up to 3 months late (FA 1998 Sch 18 para 17). Doubled for returns filed from 1 April 2026 (FA 2026 s.265)."
+  metadata:
+    label: "Company tax return late, third successive failure, up to 3 months late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: HM Revenue and Customs
+      nations: UK
+      units:
+        input:
+          label: "Company tax returns filed late, third successive failure, up to 3 months late"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-01-01: true
+    metadata:
+      unit: bool
+      label: "Company tax return late, third successive failure, up to 3 months late in force"
+  amount:
+    description: "Company tax return late, third successive failure, up to 3 months late."
+    values:
+      2025-01-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "Finance Act 2026 s.265 (old amounts it replaced)"
+              href: https://www.legislation.gov.uk/ukpga/2026/11/section/265
+      2026-04-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Finance Act 1998 Sch 18 para 17 (as amended by FA 2026 s.265)"
+              href: https://www.legislation.gov.uk/ukpga/1998/36/schedule/18/paragraph/17
+    metadata:
+      unit: currency-GBP
+      label: "Company tax return late, third successive failure, up to 3 months late"
+ct_return_late_third_over_3_months:
+  description: "The flat penalty for a company tax return third successive failure, more than 3 months late (FA 1998 Sch 18 para 17). Doubled for returns filed from 1 April 2026 (FA 2026 s.265)."
+  metadata:
+    label: "Company tax return late, third successive failure, more than 3 months late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: HM Revenue and Customs
+      nations: UK
+      units:
+        input:
+          label: "Company tax returns filed late, third successive failure, more than 3 months late"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-01-01: true
+    metadata:
+      unit: bool
+      label: "Company tax return late, third successive failure, more than 3 months late in force"
+  amount:
+    description: "Company tax return late, third successive failure, more than 3 months late."
+    values:
+      2025-01-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Finance Act 2026 s.265 (old amounts it replaced)"
+              href: https://www.legislation.gov.uk/ukpga/2026/11/section/265
+      2026-04-01:
+        value: 2000
+        metadata:
+          reference:
+            - title: "Finance Act 1998 Sch 18 para 17 (as amended by FA 2026 s.265)"
+              href: https://www.legislation.gov.uk/ukpga/1998/36/schedule/18/paragraph/17
+    metadata:
+      unit: currency-GBP
+      label: "Company tax return late, third successive failure, more than 3 months late"
+ct_return_tax_geared:
+  description: "10% of the tax unpaid 18 months after the end of the period, for a return filed 18 months to 2 years after it (FA 1998 Sch 18 para 18)."
+  metadata:
+    label: "Company tax return late, tax-geared penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: HM Revenue and Customs
+      nations: UK
+      units:
+        input:
+          label: "Unpaid corporation tax on returns filed 18 months to 2 years late, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2025-01-01: true
+    metadata:
+      unit: bool
+      label: "Company tax return late, tax-geared penalty in force"
+  rate:
+    description: "Company tax return late, tax-geared penalty."
+    values:
+      2025-01-01:
+        value: 0.1
+        metadata:
+          reference:
+            - title: "Finance Act 1998 Sch 18 para 18"
+              href: https://www.legislation.gov.uk/ukpga/1998/36/schedule/18/paragraph/18
+    metadata:
+      unit: /1
+      label: "Company tax return late, tax-geared penalty"
+ct_return_tax_geared_over_2_years:
+  description: "20% of the unpaid tax for a return filed more than 2 years after the end of the period (FA 1998 Sch 18 para 18)."
+  metadata:
+    label: "Company tax return late more than 2 years, tax-geared penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: HM Revenue and Customs
+      nations: UK
+      units:
+        input:
+          label: "Unpaid corporation tax on returns filed more than 2 years late, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2025-01-01: true
+    metadata:
+      unit: bool
+      label: "Company tax return late more than 2 years, tax-geared penalty in force"
+  rate:
+    description: "Company tax return late more than 2 years, tax-geared penalty."
+    values:
+      2025-01-01:
+        value: 0.2
+        metadata:
+          reference:
+            - title: "Finance Act 1998 Sch 18 para 18"
+              href: https://www.legislation.gov.uk/ukpga/1998/36/schedule/18/paragraph/18
+    metadata:
+      unit: /1
+      label: "Company tax return late more than 2 years, tax-geared penalty"
+vat_late_payment_day_15:
+  description: "The first late payment penalty on VAT unpaid at day 15 (FA 2021 Sch 26 para 5): 2% for periods before April 2025, 3% from 31 May 2025, for periods beginning on or after 1 April 2025."
+  metadata:
+    label: "VAT late payment penalty, day 15"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: HM Revenue and Customs
+      nations: UK
+      units:
+        input:
+          label: "VAT unpaid at day 15 after the due date, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2023-01-01: true
+    metadata:
+      unit: bool
+      label: "VAT late payment penalty, day 15 in force"
+  rate:
+    description: "VAT late payment penalty, day 15."
+    values:
+      2023-01-01:
+        value: 0.02
+        metadata:
+          reference:
+            - title: "Finance Act 2021 Sch 26 para 5 (version at 30 May 2025)"
+              href: https://www.legislation.gov.uk/ukpga/2021/26/schedule/26/paragraph/5/2025-05-30
+      2025-05-31:
+        value: 0.03
+        metadata:
+          reference:
+            - title: "Finance Act 2021 Sch 26 para 5; SI 2025/589"
+              href: https://www.legislation.gov.uk/ukpga/2021/26/schedule/26/paragraph/5
+            - title: "SI 2025/589 reg 1: in force 31 May 2025, for VAT periods beginning on or after 1 April 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/589/regulation/1/made
+    metadata:
+      unit: /1
+      label: "VAT late payment penalty, day 15"
+vat_late_payment_day_30:
+  description: "The further first penalty on VAT unpaid at day 30 (FA 2021 Sch 26 para 5): 2%, then 3% from 31 May 2025, for periods beginning on or after 1 April 2025."
+  metadata:
+    label: "VAT late payment penalty, day 30"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: HM Revenue and Customs
+      nations: UK
+      units:
+        input:
+          label: "VAT unpaid at day 30 after the due date, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2023-01-01: true
+    metadata:
+      unit: bool
+      label: "VAT late payment penalty, day 30 in force"
+  rate:
+    description: "VAT late payment penalty, day 30."
+    values:
+      2023-01-01:
+        value: 0.02
+        metadata:
+          reference:
+            - title: "Finance Act 2021 Sch 26 para 5 (version at 30 May 2025)"
+              href: https://www.legislation.gov.uk/ukpga/2021/26/schedule/26/paragraph/5/2025-05-30
+      2025-05-31:
+        value: 0.03
+        metadata:
+          reference:
+            - title: "Finance Act 2021 Sch 26 para 5; SI 2025/589"
+              href: https://www.legislation.gov.uk/ukpga/2021/26/schedule/26/paragraph/5
+            - title: "SI 2025/589 reg 1: in force 31 May 2025, for VAT periods beginning on or after 1 April 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/589/regulation/1/made
+    metadata:
+      unit: /1
+      label: "VAT late payment penalty, day 30"
+vat_late_payment_daily:
+  description: "The second penalty, charged daily at a yearly rate on VAT unpaid after day 30 (FA 2021 Sch 26 para 8): 4%, then 10% from 31 May 2025, for periods beginning on or after 1 April 2025."
+  metadata:
+    label: "VAT late payment penalty, yearly rate after day 30"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: HM Revenue and Customs
+      nations: UK
+      units:
+        input:
+          label: "Pound-years of VAT unpaid after day 30 (each pound unpaid for a year counts as one)"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2023-01-01: true
+    metadata:
+      unit: bool
+      label: "VAT late payment penalty, yearly rate after day 30 in force"
+  rate:
+    description: "VAT late payment penalty, yearly rate after day 30."
+    values:
+      2023-01-01:
+        value: 0.04
+        metadata:
+          reference:
+            - title: "Finance Act 2021 Sch 26 para 8 (version at 30 May 2025)"
+              href: https://www.legislation.gov.uk/ukpga/2021/26/schedule/26/paragraph/8/2025-05-30
+      2025-05-31:
+        value: 0.1
+        metadata:
+          reference:
+            - title: "Finance Act 2021 Sch 26 para 8; SI 2025/589"
+              href: https://www.legislation.gov.uk/ukpga/2021/26/schedule/26/paragraph/8
+            - title: "SI 2025/589 reg 1: in force 31 May 2025, for VAT periods beginning on or after 1 April 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/589/regulation/1/made
+    metadata:
+      unit: /1
+      label: "VAT late payment penalty, yearly rate after day 30"
+vat_late_return:
+  description: "The £200 penalty for each late VAT return once the firm has reached the points threshold (2 annual, 4 quarterly, 5 monthly; FA 2021 Sch 24 para 15)."
+  metadata:
+    label: "VAT late return penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: HM Revenue and Customs
+      nations: UK
+      units:
+        input:
+          label: "VAT returns filed late at or above the points threshold"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-01-01: true
+    metadata:
+      unit: bool
+      label: "VAT late return penalty in force"
+  amount:
+    description: "VAT late return penalty."
+    values:
+      2023-01-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "Finance Act 2021 Sch 24 para 15"
+              href: https://www.legislation.gov.uk/ukpga/2021/26/schedule/24/paragraph/15
+    metadata:
+      unit: currency-GBP
+      label: "VAT late return penalty"
+late_payment_interest:
+  description: "HMRC late payment interest (FA 2009 s.101), per year on tax paid late: Bank Rate plus 2.5%, and plus 4% from 6 April 2025."
+  metadata:
+    label: "Interest on late tax"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: HM Revenue and Customs
+      nations: UK
+      units:
+        input:
+          label: "Pound-years of tax paid late (each pound paid a year late counts as one)"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2023-01-06: true
+    metadata:
+      unit: bool
+      label: "Interest on late tax in force"
+  rate:
+    description: "Interest on late tax."
+    values:
+      2023-01-06:
+        value: 0.06
+        metadata:
+          reference:
+            - title: "HMRC, Rates and allowances: HMRC interest rates for late and early payments"
+              href: https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates
+      2023-02-21:
+        value: 0.065
+        metadata:
+          reference:
+            - title: "HMRC, Rates and allowances: HMRC interest rates for late and early payments"
+              href: https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates
+      2023-04-13:
+        value: 0.0675
+        metadata:
+          reference:
+            - title: "HMRC, Rates and allowances: HMRC interest rates for late and early payments"
+              href: https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates
+      2023-05-31:
+        value: 0.07
+        metadata:
+          reference:
+            - title: "HMRC, Rates and allowances: HMRC interest rates for late and early payments"
+              href: https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates
+      2023-07-11:
+        value: 0.075
+        metadata:
+          reference:
+            - title: "HMRC, Rates and allowances: HMRC interest rates for late and early payments"
+              href: https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates
+      2023-08-22:
+        value: 0.0775
+        metadata:
+          reference:
+            - title: "HMRC, Rates and allowances: HMRC interest rates for late and early payments"
+              href: https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates
+      2024-08-20:
+        value: 0.075
+        metadata:
+          reference:
+            - title: "HMRC, Rates and allowances: HMRC interest rates for late and early payments"
+              href: https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates
+      2024-11-26:
+        value: 0.0725
+        metadata:
+          reference:
+            - title: "HMRC, Rates and allowances: HMRC interest rates for late and early payments"
+              href: https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates
+      2025-02-25:
+        value: 0.07
+        metadata:
+          reference:
+            - title: "HMRC, Rates and allowances: HMRC interest rates for late and early payments"
+              href: https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates
+      2025-04-06:
+        value: 0.085
+        metadata:
+          reference:
+            - title: "HMRC, Rates and allowances: HMRC interest rates for late and early payments"
+              href: https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates
+      2025-05-28:
+        value: 0.0825
+        metadata:
+          reference:
+            - title: "HMRC, Rates and allowances: HMRC interest rates for late and early payments"
+              href: https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates
+      2025-08-27:
+        value: 0.08
+        metadata:
+          reference:
+            - title: "HMRC, Rates and allowances: HMRC interest rates for late and early payments"
+              href: https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates
+      2026-01-09:
+        value: 0.0775
+        metadata:
+          reference:
+            - title: "HMRC, Rates and allowances: HMRC interest rates for late and early payments"
+              href: https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates
+      2026-11-24:
+        value: 0.08
+        metadata:
+          reference:
+            - title: "HMRC, Rates and allowances: HMRC interest rates for late and early payments"
+              href: https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates
+    metadata:
+      unit: /1
+      label: "Interest on late tax"
+ct_instalment_interest:
+  description: "Interest on underpaid quarterly corporation tax instalments, at HMRC's published rate."
+  metadata:
+    label: "Interest on underpaid corporation tax instalments"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: HM Revenue and Customs
+      nations: UK
+      units:
+        input:
+          label: "Pound-years of underpaid corporation tax instalments"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2024-08-12: true
+    metadata:
+      unit: bool
+      label: "Interest on underpaid corporation tax instalments in force"
+  rate:
+    description: "Interest on underpaid corporation tax instalments."
+    values:
+      2024-08-12:
+        value: 0.06
+        metadata:
+          reference:
+            - title: "HMRC, Rates and allowances: HMRC interest rates for late and early payments, Corporation Tax Self Assessment: interest charged on underpaid quarterly instalment payments"
+              href: https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates
+      2024-11-18:
+        value: 0.0575
+        metadata:
+          reference:
+            - title: "HMRC, Rates and allowances: HMRC interest rates for late and early payments, Corporation Tax Self Assessment: interest charged on underpaid quarterly instalment payments"
+              href: https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates
+      2025-02-17:
+        value: 0.055
+        metadata:
+          reference:
+            - title: "HMRC, Rates and allowances: HMRC interest rates for late and early payments, Corporation Tax Self Assessment: interest charged on underpaid quarterly instalment payments"
+              href: https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates
+      2025-04-06:
+        value: 0.07
+        metadata:
+          reference:
+            - title: "HMRC, Rates and allowances: HMRC interest rates for late and early payments, Corporation Tax Self Assessment: interest charged on underpaid quarterly instalment payments"
+              href: https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates
+      2025-05-19:
+        value: 0.0675
+        metadata:
+          reference:
+            - title: "HMRC, Rates and allowances: HMRC interest rates for late and early payments, Corporation Tax Self Assessment: interest charged on underpaid quarterly instalment payments"
+              href: https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates
+      2025-08-18:
+        value: 0.065
+        metadata:
+          reference:
+            - title: "HMRC, Rates and allowances: HMRC interest rates for late and early payments, Corporation Tax Self Assessment: interest charged on underpaid quarterly instalment payments"
+              href: https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates
+      2025-12-29:
+        value: 0.0625
+        metadata:
+          reference:
+            - title: "HMRC, Rates and allowances: HMRC interest rates for late and early payments, Corporation Tax Self Assessment: interest charged on underpaid quarterly instalment payments"
+              href: https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates
+      2026-11-16:
+        value: 0.065
+        metadata:
+          reference:
+            - title: "HMRC, Rates and allowances: HMRC interest rates for late and early payments, Corporation Tax Self Assessment: interest charged on underpaid quarterly instalment payments"
+              href: https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates
+    metadata:
+      unit: /1
+      label: "Interest on underpaid corporation tax instalments"
+senior_accounting_officer:
+  description: "The £5,000 penalty on a company that fails to notify HMRC of its senior accounting officer for a financial year (FA 2009 Sch 46 para 7). Penalties on the officer personally are not modelled."
+  metadata:
+    label: "Senior accounting officer notification penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: HM Revenue and Customs
+      nations: UK
+      units:
+        input:
+          label: "Financial years for which the company failed to notify HMRC of its senior accounting officer"
+          unit: year
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2009-07-21: true
+    metadata:
+      unit: bool
+      label: "Senior accounting officer notification penalty in force"
+  amount:
+    description: "Senior accounting officer notification penalty."
+    values:
+      2009-07-21:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Sch 46 para 7"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/46/paragraph/7
+    metadata:
+      unit: currency-GBP
+      label: "Senior accounting officer notification penalty"

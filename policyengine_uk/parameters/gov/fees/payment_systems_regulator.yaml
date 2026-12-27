@@ -1,0 +1,31 @@
+description: Reimbursement payment service providers must pay customers who lose money to authorised push payment (APP) fraud.
+metadata:
+  label: Payment Systems Regulator (APP fraud reimbursement)
+# PSR Specific Direction 20 (Faster Payments) and Specific Direction 21
+# (CHAPS), from 7
+# October 2024: the sending provider reimburses up to £85,000 a claim, less an
+# excess of up to £100, and the receiving provider contributes. The firm
+# supplies what it paid or contributed, firm_app_fraud_reimbursement_paid.
+app_fraud_reimbursement:
+  description: "APP fraud reimbursement the firm paid or contributed as a payment service provider, supplied by the firm (firm_app_fraud_reimbursement_paid). This row puts it in firm_penalties_and_awards."
+  metadata:
+    label: "APP fraud reimbursement"
+    fee:
+      shape: variable
+      variable: firm_app_fraud_reimbursement_paid
+      total: firm_penalties_and_awards
+      payee: The customer who lost the money
+      nations: UK
+  in_force:
+    description: Whether this charge is modelled for the model year.
+    values:
+      2000-01-01: false
+      2024-10-07:
+        value: true
+        metadata:
+          reference:
+            - title: "Payment Systems Regulator, APP scams publications: Specific Directions 20 and 21, reimbursement from 7 October 2024"
+              href: https://www.psr.org.uk/our-work/app-scams/app-scams-publications/
+    metadata:
+      unit: bool
+      label: "APP fraud reimbursement in force"

@@ -1,0 +1,20 @@
+description: The higher weekly NHS-funded nursing care rate per resident, for residents who had the high band before October 2007.
+# Earlier years are 0. No later value is published, so the last one is carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2025-04-01:
+    value: 349.5
+    metadata:
+      reference:
+        - title: "Better community care thanks to nursing funding boost (DHSC news, 9 March 2026)"
+          href: https://www.gov.uk/government/news/better-community-care-thanks-to-nursing-funding-boost
+  2026-04-01:
+    value: 368.24
+    metadata:
+      reference:
+        - title: "Better community care thanks to nursing funding boost (DHSC news, 9 March 2026)"
+          href: https://www.gov.uk/government/news/better-community-care-thanks-to-nursing-funding-boost
+metadata:
+  unit: currency-GBP
+  period: year
+  label: NHS-funded nursing care, higher rate

@@ -17,9 +17,20 @@ class firm_public_service_income(Variable):
     value_type = float
     unit = GBP
     adds = [
+        "firm_adult_social_care_council_fee_income",
         "firm_air_discount_scheme_income",
+        "firm_community_pharmacy_income",
+        "firm_early_years_supplement_income",
         "firm_england_bus_fare_cap_income",
         "firm_england_concessionary_travel_income",
+        "firm_england_early_years_entitlement_income",
+        "firm_gp_practice_nhs_income",
+        "firm_nhs_dental_contract_income",
+        "firm_nhs_nursing_care_income",
+        "firm_nhs_sight_test_income",
+        "firm_ni_pre_school_income",
         "firm_scotland_bus_fare_cap_income",
         "firm_scotland_concessionary_travel_income",
+        "firm_scotland_early_learning_childcare_income",
+        "firm_wales_childcare_offer_income",
     ]

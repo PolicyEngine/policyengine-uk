@@ -1,0 +1,22 @@
+description: The minimum basic award for a dismissal that is unfair for a protected reason, ER(NI)O 1996 art.154.
+# Increased each April by the Increase of Limits Orders. Earlier years are
+# not coded and read 0. No 2027 Order has been made yet, so the 2026 value
+# is carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2025-04-06:
+    value: 9102
+    metadata:
+      reference:
+        - title: The Employment Rights (Increase of Limits) Order (Northern Ireland) 2025 (SR 2025/63)
+          href: https://www.legislation.gov.uk/nisr/2025/63/made
+  2026-04-06:
+    value: 9512
+    metadata:
+      reference:
+        - title: The Employment Rights (Increase of Limits) Order (Northern Ireland) 2026 (SR 2026/57)
+          href: https://www.legislation.gov.uk/nisr/2026/57/made
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Minimum basic award, protected reasons (Northern Ireland)

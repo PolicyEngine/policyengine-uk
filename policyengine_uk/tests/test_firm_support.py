@@ -91,3 +91,35 @@ def test_every_term_is_a_firm_amount_in_pounds(system):
             assert variable.definition_period == "year", term
             assert variable.unit == "currency-GBP", term
             assert variable.documentation, term
+
+
+RECEIVING_MEMOS = (
+    "firm_late_payment_interest_received",
+    "firm_late_payment_fixed_sums_received",
+    "firm_judgment_interest_received",
+    "firm_basic_loss_payment_received",
+    "firm_occupiers_loss_payments_received",
+    "firm_business_tenancy_compensation_received",
+    "firm_ni_business_tenancy_compensation_received",
+    "firm_farm_disturbance_compensation_received",
+    "firm_fixed_recoverable_costs_received",
+    "firm_attachment_of_earnings_admin_income",
+)
+
+
+@pytest.mark.parametrize("memo", RECEIVING_MEMOS)
+def test_receiving_memos_are_in_no_total(system, memo):
+    """Sums a firm receives from another firm are memos: the payer's side is
+    counted, so adding the receiver's side would count the pound twice."""
+    assert memo in system.variables
+    totals = (
+        *SUPPORT_TOTALS,
+        MEMO,
+        *TAX_TOTALS,
+        "firm_penalties_and_awards",
+        "firm_statutory_fees",
+        *GOV_SPENDING_VARIABLES,
+    )
+    for total in totals:
+        if total in system.variables:
+            assert memo not in _reachable(system, total) | {total}, total

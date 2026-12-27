@@ -1,0 +1,41 @@
+description: Penalties under the Private Tenancies (Northern Ireland) Order 2006.
+metadata:
+  label: District councils in Northern Ireland (tenancy deposits)
+# A landlord who does not protect a tenancy deposit within the time allowed
+# may be given a fixed penalty of three times the deposit, paid to the
+# district council (art 68A). A court fine of up to £20,000 on conviction
+# (art 5B) is not modelled. The row covers a landlord based anywhere in the
+# UK whose tenancy is in Northern Ireland.
+deposit_not_protected:
+  description: "A fixed penalty of three times a tenancy deposit not protected in time (Private Tenancies (Northern Ireland) Order 2006 art 68A), paid to the district council."
+  metadata:
+    label: "Unprotected tenancy deposit fixed penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The district council
+      nations: UK
+      units:
+        input:
+          label: "Tenancy deposits in Northern Ireland the firm was given a fixed penalty for not protecting, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2011-06-30: true
+    metadata:
+      unit: bool
+      label: "Unprotected tenancy deposit fixed penalty in force"
+  rate:
+    description: "Unprotected tenancy deposit fixed penalty."
+    values:
+      2011-06-30:
+        value: 3
+        metadata:
+          reference:
+            - title: "Private Tenancies (Northern Ireland) Order 2006 art 68A"
+              href: https://www.legislation.gov.uk/nisi/2006/1459/article/68A
+    metadata:
+      unit: /1
+      label: "Unprotected tenancy deposit fixed penalty"

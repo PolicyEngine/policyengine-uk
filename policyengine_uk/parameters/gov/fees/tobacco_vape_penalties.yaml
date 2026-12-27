@@ -1,0 +1,393 @@
+description: "Fixed penalties for tobacco, vape and nicotine retail offences."
+metadata:
+  label: "Trading standards (tobacco and vape fixed penalties)"
+# England and Wales: Tobacco and Vapes Act 2026 s.37, from 29 October 2026 (£200, or £100
+# if paid within 14 days); the £2,500 penalty for retail licence offences is not yet in
+# force and is not coded. Scotland: SSI 2011/23 regs 6 and 7: £200 (£150 if paid early),
+# plus £200 for each fixed penalty or conviction in the previous 2 years; the £50
+# penalty under reg 6 applied until 28 October 2026. Northern Ireland: SR 2026/171
+# (keeping the earlier amounts), £500, £250, £100 or £50 by offence. Enter each notice
+# once, at the stage paid. Rows cover a retailer based anywhere in the UK.
+england_wales_full:
+  description: "The fixed penalty paid in full."
+  metadata:
+    label: "Tobacco and vape fixed penalty, England and Wales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The enforcement authority
+      nations: UK
+      units:
+        input:
+          label: "Tobacco and vape fixed penalty notices in England and Wales paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-29: true
+    metadata:
+      unit: bool
+      label: "Tobacco and vape fixed penalty, England and Wales in force"
+  amount:
+    description: "Tobacco and vape fixed penalty, England and Wales."
+    values:
+      2026-10-29:
+        value: 200
+        metadata:
+          reference:
+            - title: "Tobacco and Vapes Act 2026 s.37 (England) and s.40 (Wales)"
+              href: https://www.legislation.gov.uk/ukpga/2026/18/section/37
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco and vape fixed penalty, England and Wales"
+england_wales_early:
+  description: "The fixed penalty paid within 14 days."
+  metadata:
+    label: "Tobacco and vape fixed penalty, England and Wales, paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The enforcement authority
+      nations: UK
+      units:
+        input:
+          label: "Tobacco and vape fixed penalty notices in England and Wales paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-29: true
+    metadata:
+      unit: bool
+      label: "Tobacco and vape fixed penalty, England and Wales, paid within 14 days in force"
+  amount:
+    description: "Tobacco and vape fixed penalty, England and Wales, paid within 14 days."
+    values:
+      2026-10-29:
+        value: 100
+        metadata:
+          reference:
+            - title: "Tobacco and Vapes Act 2026 s.37 (England) and s.40 (Wales)"
+              href: https://www.legislation.gov.uk/ukpga/2026/18/section/37
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco and vape fixed penalty, England and Wales, paid within 14 days"
+scotland_full:
+  description: "The base fixed penalty paid in full."
+  metadata:
+    label: "Tobacco and vape fixed penalty, Scotland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The enforcement authority
+      nations: UK
+      units:
+        input:
+          label: "Tobacco and vape fixed penalty notices in Scotland paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-04-01: true
+    metadata:
+      unit: bool
+      label: "Tobacco and vape fixed penalty, Scotland in force"
+  amount:
+    description: "Tobacco and vape fixed penalty, Scotland."
+    values:
+      2011-04-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "Sale of Tobacco (Registration of Moveable Structures and Fixed Penalty Notices) (Scotland) Regulations 2011 (SSI 2011/23), reg 7 and Schedule"
+              href: https://www.legislation.gov.uk/ssi/2011/23/regulation/7
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco and vape fixed penalty, Scotland"
+scotland_discounted:
+  description: "The base fixed penalty paid early, £50 less."
+  metadata:
+    label: "Tobacco and vape fixed penalty, Scotland, discounted"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The enforcement authority
+      nations: UK
+      units:
+        input:
+          label: "Tobacco and vape fixed penalty notices in Scotland paid at the discount"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-04-01: true
+    metadata:
+      unit: bool
+      label: "Tobacco and vape fixed penalty, Scotland, discounted in force"
+  amount:
+    description: "Tobacco and vape fixed penalty, Scotland, discounted."
+    values:
+      2011-04-01:
+        value: 150
+        metadata:
+          reference:
+            - title: "Sale of Tobacco (Registration of Moveable Structures and Fixed Penalty Notices) (Scotland) Regulations 2011 (SSI 2011/23), reg 7 and Schedule"
+              href: https://www.legislation.gov.uk/ssi/2011/23/regulation/7
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco and vape fixed penalty, Scotland, discounted"
+scotland_repeat_increment:
+  description: "The £200 added for each fixed penalty or conviction in the 2 years before the notice."
+  metadata:
+    label: "Tobacco and vape fixed penalty, Scotland, repeat increment"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The enforcement authority
+      nations: UK
+      units:
+        input:
+          label: "Previous fixed penalties or convictions in the 2 years before each Scottish notice, summed over notices"
+          unit: action
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-04-01: true
+    metadata:
+      unit: bool
+      label: "Tobacco and vape fixed penalty, Scotland, repeat increment in force"
+  amount:
+    description: "Tobacco and vape fixed penalty, Scotland, repeat increment."
+    values:
+      2011-04-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "Sale of Tobacco (Registration of Moveable Structures and Fixed Penalty Notices) (Scotland) Regulations 2011 (SSI 2011/23), reg 7 and Schedule"
+              href: https://www.legislation.gov.uk/ssi/2011/23/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco and vape fixed penalty, Scotland, repeat increment"
+scotland_sections_5_and_7:
+  description: "The £50 fixed penalty for offences under sections 5 and 7 of the 2010 Act, until 28 October 2026."
+  metadata:
+    label: "Tobacco fixed penalty, Scotland, sections 5 and 7"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The enforcement authority
+      nations: UK
+      units:
+        input:
+          label: "Section 5 and 7 fixed penalty notices in Scotland paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-04-01: true
+      2026-10-29:
+        value: false
+        metadata:
+          reference:
+            - title: "SSI 2011/23 reg 6, omitted from 29 October 2026 by SSI 2026/213; the offences then take the reg 7 penalty"
+              href: https://www.legislation.gov.uk/ssi/2011/23/regulation/6
+    metadata:
+      unit: bool
+      label: "Tobacco fixed penalty, Scotland, sections 5 and 7 in force"
+  amount:
+    description: "Tobacco fixed penalty, Scotland, sections 5 and 7."
+    values:
+      2011-04-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "SSI 2011/23 reg 6 (version at 28 Oct 2026)"
+              href: https://www.legislation.gov.uk/ssi/2011/23/regulation/6/2026-10-28
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco fixed penalty, Scotland, sections 5 and 7"
+scotland_sections_5_and_7_discounted:
+  description: "The discounted £30 fixed penalty for offences under sections 5 and 7 of the 2010 Act, paid early, until 28 October 2026."
+  metadata:
+    label: "Tobacco fixed penalty, Scotland, sections 5 and 7, discounted"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The enforcement authority
+      nations: UK
+      units:
+        input:
+          label: "Section 5 and 7 fixed penalty notices in Scotland paid at the discount"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-04-01: true
+      2026-10-29:
+        value: false
+        metadata:
+          reference:
+            - title: "SSI 2011/23 reg 6, omitted from 29 October 2026 by SSI 2026/213; the offences then take the reg 7 penalty"
+              href: https://www.legislation.gov.uk/ssi/2011/23/regulation/6
+    metadata:
+      unit: bool
+      label: "Tobacco fixed penalty, Scotland, sections 5 and 7, discounted in force"
+  amount:
+    description: "Tobacco fixed penalty, Scotland, sections 5 and 7, discounted."
+    values:
+      2011-04-01:
+        value: 30
+        metadata:
+          reference:
+            - title: "SSI 2011/23 reg 6 (version at 28 Oct 2026)"
+              href: https://www.legislation.gov.uk/ssi/2011/23/regulation/6/2026-10-28
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco fixed penalty, Scotland, sections 5 and 7, discounted"
+ni_unregistered_premises:
+  description: "The Northern Ireland fixed penalty for unregistered or wrong premises, or restricted areas."
+  metadata:
+    label: "Tobacco fixed penalty, Northern Ireland, unregistered or wrong premises, or restricted areas"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The enforcement authority
+      nations: UK
+      units:
+        input:
+          label: "Northern Ireland fixed penalty notices for unregistered or wrong premises, or restricted areas"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-02-01: true
+    metadata:
+      unit: bool
+      label: "Tobacco fixed penalty, Northern Ireland, unregistered or wrong premises, or restricted areas in force"
+  amount:
+    description: "Tobacco fixed penalty, Northern Ireland, unregistered or wrong premises, or restricted areas."
+    values:
+      2022-02-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "Tobacco Retailer (Fixed Penalty) (Amount) (Amendment) Regulations (Northern Ireland) 2026 (SR 2026/171), Schedule; same amounts in SR 2021/331 from 1 Feb 2022"
+              href: https://www.legislation.gov.uk/nisr/2026/171/made
+            - title: "Tobacco Retailer (Fixed Penalty) (Amount) (Amendment) Regulations (Northern Ireland) 2021 (SR 2021/331): the same amounts from 1 February 2022"
+              href: https://www.legislation.gov.uk/nisr/2021/331/made
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco fixed penalty, Northern Ireland, unregistered or wrong premises, or restricted areas"
+ni_underage_and_proxy_sales:
+  description: "The Northern Ireland fixed penalty for underage, proxy, vending or loose cigarette sales."
+  metadata:
+    label: "Tobacco fixed penalty, Northern Ireland, underage, proxy, vending or loose cigarette sales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The enforcement authority
+      nations: UK
+      units:
+        input:
+          label: "Northern Ireland fixed penalty notices for underage, proxy, vending or loose cigarette sales"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-02-01: true
+    metadata:
+      unit: bool
+      label: "Tobacco fixed penalty, Northern Ireland, underage, proxy, vending or loose cigarette sales in force"
+  amount:
+    description: "Tobacco fixed penalty, Northern Ireland, underage, proxy, vending or loose cigarette sales."
+    values:
+      2022-02-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "Tobacco Retailer (Fixed Penalty) (Amount) (Amendment) Regulations (Northern Ireland) 2026 (SR 2026/171), Schedule; same amounts in SR 2021/331 from 1 Feb 2022"
+              href: https://www.legislation.gov.uk/nisr/2026/171/made
+            - title: "Tobacco Retailer (Fixed Penalty) (Amount) (Amendment) Regulations (Northern Ireland) 2021 (SR 2021/331): the same amounts from 1 February 2022"
+              href: https://www.legislation.gov.uk/nisr/2021/331/made
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco fixed penalty, Northern Ireland, underage, proxy, vending or loose cigarette sales"
+ni_notice_display:
+  description: "The Northern Ireland fixed penalty for notice or display failures."
+  metadata:
+    label: "Tobacco fixed penalty, Northern Ireland, notice or display failures"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The enforcement authority
+      nations: UK
+      units:
+        input:
+          label: "Northern Ireland fixed penalty notices for notice or display failures"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-02-01: true
+    metadata:
+      unit: bool
+      label: "Tobacco fixed penalty, Northern Ireland, notice or display failures in force"
+  amount:
+    description: "Tobacco fixed penalty, Northern Ireland, notice or display failures."
+    values:
+      2022-02-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Tobacco Retailer (Fixed Penalty) (Amount) (Amendment) Regulations (Northern Ireland) 2026 (SR 2026/171), Schedule; same amounts in SR 2021/331 from 1 Feb 2022"
+              href: https://www.legislation.gov.uk/nisr/2026/171/made
+            - title: "Tobacco Retailer (Fixed Penalty) (Amount) (Amendment) Regulations (Northern Ireland) 2021 (SR 2021/331): the same amounts from 1 February 2022"
+              href: https://www.legislation.gov.uk/nisr/2021/331/made
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco fixed penalty, Northern Ireland, notice or display failures"
+ni_failure_to_notify:
+  description: "The Northern Ireland fixed penalty for failure to notify changes."
+  metadata:
+    label: "Tobacco fixed penalty, Northern Ireland, failure to notify changes"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The enforcement authority
+      nations: UK
+      units:
+        input:
+          label: "Northern Ireland fixed penalty notices for failure to notify changes"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-02-01: true
+    metadata:
+      unit: bool
+      label: "Tobacco fixed penalty, Northern Ireland, failure to notify changes in force"
+  amount:
+    description: "Tobacco fixed penalty, Northern Ireland, failure to notify changes."
+    values:
+      2022-02-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "Tobacco Retailer (Fixed Penalty) (Amount) (Amendment) Regulations (Northern Ireland) 2026 (SR 2026/171), Schedule; same amounts in SR 2021/331 from 1 Feb 2022"
+              href: https://www.legislation.gov.uk/nisr/2026/171/made
+            - title: "Tobacco Retailer (Fixed Penalty) (Amount) (Amendment) Regulations (Northern Ireland) 2021 (SR 2021/331): the same amounts from 1 February 2022"
+              href: https://www.legislation.gov.uk/nisr/2021/331/made
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco fixed penalty, Northern Ireland, failure to notify changes"

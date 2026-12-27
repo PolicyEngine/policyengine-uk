@@ -1,0 +1,13 @@
+description: Where the employer caused the non-completion of the statutory dispute procedure, the tribunal increases the award by at least 10% and may increase it by up to 50% (Employment (Northern Ireland) Order 2003 art 17(3)); this is the maximum.
+values:
+  0000-01-01: 0
+  2005-04-03:
+    value: 0.5
+    metadata:
+      reference:
+        - title: Employment (Northern Ireland) Order 2003 art 17
+          href: https://www.legislation.gov.uk/nisi/2003/2902/article/17
+metadata:
+  unit: /1
+  period: year
+  label: Statutory procedure uplift, maximum share (Northern Ireland)

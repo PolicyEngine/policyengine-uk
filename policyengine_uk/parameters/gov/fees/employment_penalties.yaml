@@ -1,0 +1,41 @@
+description: "Penalties the Secretary of State charges employers for underpaying the minimum wage or not paying tribunal awards."
+metadata:
+  label: "Department for Business and Trade (employment penalties)"
+# Computed by firm_minimum_wage_penalty and firm_unpaid_tribunal_award_penalty, which gate
+# themselves by date. Rows cover an employer based anywhere in the UK.
+minimum_wage:
+  description: "Computed by firm_minimum_wage_penalty. This row puts it in firm_penalties_and_awards."
+  metadata:
+    label: "Minimum wage underpayment penalty"
+    fee:
+      shape: variable
+      variable: firm_minimum_wage_penalty
+      total: firm_penalties_and_awards
+      payee: The Secretary of State
+      nations: UK
+  in_force:
+    description: Whether this charge is modelled for the model year.
+    values:
+      2000-01-01: false
+      2016-04-01: true
+    metadata:
+      unit: bool
+      label: "Minimum wage underpayment penalty in force"
+unpaid_tribunal_award:
+  description: "Computed by firm_unpaid_tribunal_award_penalty. This row puts it in firm_penalties_and_awards."
+  metadata:
+    label: "Penalty for an unpaid tribunal award, Great Britain"
+    fee:
+      shape: variable
+      variable: firm_unpaid_tribunal_award_penalty
+      total: firm_penalties_and_awards
+      payee: The Secretary of State
+      nations: UK
+  in_force:
+    description: Whether this charge is modelled for the model year.
+    values:
+      2000-01-01: false
+      2016-04-06: true
+    metadata:
+      unit: bool
+      label: "Penalty for an unpaid tribunal award, Great Britain in force"

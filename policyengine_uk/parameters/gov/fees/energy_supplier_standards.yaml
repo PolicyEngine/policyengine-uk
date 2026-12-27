@@ -1,0 +1,84 @@
+description: "Payments energy suppliers in Great Britain must make customers for failing guaranteed standards."
+metadata:
+  label: "Energy suppliers (guaranteed standards)"
+# Gas and Electricity (Standards of Performance) (Suppliers) Regulations 2015 (SI 2015/1544)
+# reg 8: £30 a failure until 1 January 2025, then £40; a further payment of the same amount if the payment itself is late (reg 8(3), from 1 January 2016).
+# Rows cover a supplier based anywhere in the UK.
+standard_payment:
+  description: "The payment for each failure to meet a guaranteed standard."
+  metadata:
+    label: "Supplier standards payment"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Supplier guaranteed standards failures"
+          unit: failure
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-01-01: true
+    metadata:
+      unit: bool
+      label: "Supplier standards payment in force"
+  amount:
+    description: "Supplier standards payment."
+    values:
+      2016-01-01:
+        value: 30
+        metadata:
+          reference:
+            - title: "Electricity and Gas (Standards of Performance) (Suppliers) Regulations 2015 reg 8, version at 31 December 2024"
+              href: https://www.legislation.gov.uk/uksi/2015/1544/regulation/8/2024-12-31
+      2025-01-02:
+        value: 40
+        metadata:
+          reference:
+            - title: "Electricity and Gas (Standards of Performance) (Suppliers) Regulations 2015 reg 8, as amended from 2 January 2025"
+              href: https://www.legislation.gov.uk/uksi/2015/1544/regulation/8
+    metadata:
+      unit: currency-GBP
+      label: "Supplier standards payment"
+late_payment:
+  description: "The extra payment when the standards payment itself is late."
+  metadata:
+    label: "Supplier standards payment made late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Supplier standards payments made late"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-01-01: true
+    metadata:
+      unit: bool
+      label: "Supplier standards payment made late in force"
+  amount:
+    description: "Supplier standards payment made late."
+    values:
+      2016-01-01:
+        value: 30
+        metadata:
+          reference:
+            - title: "Electricity and Gas (Standards of Performance) (Suppliers) Regulations 2015 reg 8(3), version at 1 January 2016"
+              href: https://www.legislation.gov.uk/uksi/2015/1544/regulation/8/2016-01-01
+      2025-01-02:
+        value: 40
+        metadata:
+          reference:
+            - title: "Electricity and Gas (Standards of Performance) (Suppliers) Regulations 2015 reg 8, as amended from 2 January 2025"
+              href: https://www.legislation.gov.uk/uksi/2015/1544/regulation/8
+    metadata:
+      unit: currency-GBP
+      label: "Supplier standards payment made late"

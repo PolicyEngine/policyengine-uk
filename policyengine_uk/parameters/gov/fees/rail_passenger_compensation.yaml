@@ -1,0 +1,96 @@
+description: "Compensation rail operators pay passengers for delays."
+metadata:
+  label: "Rail operators (passenger compensation)"
+# International services: the legal minimum under Regulation (EC) 1371/2007 art 17 as
+# retained, from 31 December 2020: 25% of the ticket price for delays of 60 to 119 minutes,
+# 50% for 120 minutes or more; a lower bound where an operator pays more, and the option
+# to pay nothing below a small threshold is not modelled. Domestic services in Great
+# Britain are exempt (SI 2014/2793 reg 4); their Delay Repay terms come from contracts
+# (commonly 25%, 50% and 100% of the single fare), so the operator supplies what it bears
+# in firm_rail_delay_compensation_paid. Journeys in the rate rows must not also be in that
+# amount. Services within Northern Ireland are not coded. Rows cover an operator based
+# anywhere in the UK.
+international_60_to_119_minutes:
+  description: "25% of the ticket price for an international journey delayed 60 to 119 minutes."
+  metadata:
+    label: "Rail delay compensation, international, 60 to 119 minutes"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The passenger
+      nations: UK
+      units:
+        input:
+          label: "Ticket prices of international journeys delayed 60 to 119 minutes, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2020-12-31: true
+    metadata:
+      unit: bool
+      label: "Rail delay compensation, international, 60 to 119 minutes in force"
+  rate:
+    description: "Rail delay compensation, international, 60 to 119 minutes."
+    values:
+      2020-12-31:
+        value: 0.25
+        metadata:
+          reference:
+            - title: "Regulation (EC) No 1371/2007 (UK retained, revised) Art. 17"
+              href: https://www.legislation.gov.uk/eur/2007/1371/article/17
+    metadata:
+      unit: /1
+      label: "Rail delay compensation, international, 60 to 119 minutes"
+international_120_minutes_plus:
+  description: "50% of the ticket price for an international journey delayed 120 minutes or more."
+  metadata:
+    label: "Rail delay compensation, international, 120 minutes or more"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The passenger
+      nations: UK
+      units:
+        input:
+          label: "Ticket prices of international journeys delayed 120 minutes or more, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2020-12-31: true
+    metadata:
+      unit: bool
+      label: "Rail delay compensation, international, 120 minutes or more in force"
+  rate:
+    description: "Rail delay compensation, international, 120 minutes or more."
+    values:
+      2020-12-31:
+        value: 0.5
+        metadata:
+          reference:
+            - title: "Regulation (EC) No 1371/2007 (UK retained, revised) Art. 17"
+              href: https://www.legislation.gov.uk/eur/2007/1371/article/17
+    metadata:
+      unit: /1
+      label: "Rail delay compensation, international, 120 minutes or more"
+delay_repay:
+  description: "Delay compensation on domestic services the operator bore, supplied by the firm (firm_rail_delay_compensation_paid). This row puts it in firm_penalties_and_awards."
+  metadata:
+    label: "Delay Repay compensation, domestic"
+    fee:
+      shape: variable
+      variable: firm_rail_delay_compensation_paid
+      total: firm_penalties_and_awards
+      payee: The passenger
+      nations: UK
+  in_force:
+    description: Whether this charge is modelled for the model year.
+    values:
+      2000-01-01: false
+      2020-12-31: true
+    metadata:
+      unit: bool
+      label: "Delay Repay compensation, domestic in force"

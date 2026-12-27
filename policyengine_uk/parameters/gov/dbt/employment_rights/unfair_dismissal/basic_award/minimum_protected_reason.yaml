@@ -1,0 +1,22 @@
+description: The minimum basic award for a dismissal that is unfair for a protected reason (health and safety, employee representative, trustee and similar), ERA 1996 s.120(1).
+# Increased each April by the Increase of Limits Orders. Earlier years are
+# not coded and read 0. No 2027 Order has been made yet, so the 2026 value
+# is carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2025-04-06:
+    value: 8763
+    metadata:
+      reference:
+        - title: The Employment Rights (Increase of Limits) Order 2025 (SI 2025/348)
+          href: https://www.legislation.gov.uk/uksi/2025/348/made
+  2026-04-06:
+    value: 9157
+    metadata:
+      reference:
+        - title: The Employment Rights (Increase of Limits) Order 2026 (SI 2026/310)
+          href: https://www.legislation.gov.uk/uksi/2026/310/made
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Minimum basic award, protected reasons (Great Britain)

@@ -1,0 +1,21 @@
+description: Sums a party to civil proceedings must pay under a court judgment, beyond the judgment debt itself.
+metadata:
+  label: Civil courts (judgment interest)
+judgment_interest:
+  description: Interest the firm paid on civil judgment debts, computed by firm_judgment_interest_paid. This row puts it in firm_penalties_and_awards.
+  metadata:
+    label: Judgment debt interest
+    fee:
+      shape: variable
+      variable: firm_judgment_interest_paid
+      total: firm_penalties_and_awards
+      payee: The judgment creditor
+      nations: UK
+  in_force:
+    description: Whether judgment debt interest is modelled for the model year.
+    values:
+      1990-01-01: false
+      1993-04-01: true
+    metadata:
+      unit: bool
+      label: Judgment debt interest in force

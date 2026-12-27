@@ -1,0 +1,20 @@
+description: The national minimum disability access fund payment per eligible child a year.
+# Councils may pay more, so this is a lower bound. Earlier years are not checked and are 0. No later value is published, so the last one is carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2025-04-01:
+    value: 938
+    metadata:
+      reference:
+        - title: "Early years entitlements: local authority funding operational guide 2025 to 2026 (DfE, withdrawn/superseded)"
+          href: https://www.gov.uk/government/publications/early-years-funding-2025-to-2026/early-years-entitlements-local-authority-funding-operational-guide-2025-to-2026
+  2026-04-01:
+    value: 975
+    metadata:
+      reference:
+        - title: "Early years entitlements: local authority funding operational guide 2026 to 2027 (DfE, updated 13 January 2026)"
+          href: https://www.gov.uk/government/publications/early-years-funding-2026-to-2027/early-years-entitlements-local-authority-funding-operational-guide-2026-to-2027
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Disability access fund, minimum rate

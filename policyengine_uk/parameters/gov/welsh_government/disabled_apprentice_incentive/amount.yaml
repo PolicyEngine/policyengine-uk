@@ -1,0 +1,21 @@
+description: The incentive for each disabled apprentice recruited at levels 2 to 5.
+# The page gives no start date: the value is coded from 22 December 2026, the day the page
+# was read, so earlier years are 0. The offer ends on 31 July 2027, as the page states.
+values:
+  0000-01-01: 0
+  2026-12-22:
+    value: 2000
+    metadata:
+      reference:
+        - title: "Recruit an apprentice: guidance for employers — Funding and eligibility (Welsh Government)"
+          href: https://www.gov.wales/recruit-apprentice-guidance-employers/funding-and-eligibility
+  2027-08-01:
+    value: 0
+    metadata:
+      reference:
+        - title: "Recruit an apprentice: guidance for employers — Funding and eligibility (Welsh Government)"
+          href: https://www.gov.wales/recruit-apprentice-guidance-employers/funding-and-eligibility
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Disabled apprentice incentive

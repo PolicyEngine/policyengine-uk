@@ -1,0 +1,13 @@
+description: A tribunal must award at least this many weeks' pay where the employer was in breach of the duty to give a written statement (Employment Act 2002 s.38(3); NI Employment (NI) Order 2003 art 27).
+values:
+  0000-01-01: 0
+  2004-10-01:
+    value: 2
+    metadata:
+      reference:
+        - title: Employment Act 2002 s.38(3)
+          href: https://www.legislation.gov.uk/ukpga/2002/22/section/38
+metadata:
+  unit: week
+  period: year
+  label: Written statement award, minimum weeks

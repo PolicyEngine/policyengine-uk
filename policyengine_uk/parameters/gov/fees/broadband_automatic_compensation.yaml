@@ -1,0 +1,118 @@
+description: "Automatic compensation signatory broadband and landline providers pay customers."
+metadata:
+  label: "Broadband and landline providers (automatic compensation)"
+# A voluntary code agreed with Ofcom, binding only on providers that sign it: rows apply
+# only where firm_automatic_compensation_signatory is true. Amounts as of April 2026, read
+# on signatories' pages, so coded from 30 April 2026; earlier years read 0, and the values
+# carry forward, not a forecast. Rows cover a provider based anywhere in the UK.
+loss_of_service:
+  description: "Automatic compensation for each day of lost service."
+  metadata:
+    label: "Automatic compensation, each day of lost service"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      conditions:
+        firm_automatic_compensation_signatory: true
+      units:
+        input:
+          label: "Automatic compensation paid for each day of lost service (days)"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-30: true
+    metadata:
+      unit: bool
+      label: "Automatic compensation, each day of lost service in force"
+  amount:
+    description: "Automatic compensation, each day of lost service."
+    values:
+      2026-04-30:
+        value: 10.34
+        metadata:
+          reference:
+            - title: "BT: Automatic compensation (paying firm's page); same figures on EE autocomp page and Communications Ombudsman guide ('as of April 2026')"
+              href: https://www.bt.com/help/account-and-billing/automatic-compensation
+            - title: "Communications Ombudsman, guide to service outages and compensation (12 May 2026): the same amounts, 'as of April 2026'"
+              href: https://www.commsombudsman.org/advice-for-consumers/no-broadband-or-phone-signal-your-guide-to-service-outages-and-compensation
+    metadata:
+      unit: currency-GBP
+      label: "Automatic compensation, each day of lost service"
+missed_appointment:
+  description: "Automatic compensation for each missed engineer appointment."
+  metadata:
+    label: "Automatic compensation, each missed engineer appointment"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      conditions:
+        firm_automatic_compensation_signatory: true
+      units:
+        input:
+          label: "Automatic compensation paid for each missed engineer appointment (appointments)"
+          unit: appointment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-30: true
+    metadata:
+      unit: bool
+      label: "Automatic compensation, each missed engineer appointment in force"
+  amount:
+    description: "Automatic compensation, each missed engineer appointment."
+    values:
+      2026-04-30:
+        value: 32.31
+        metadata:
+          reference:
+            - title: "BT: Automatic compensation (paying firm's page); same figures on EE autocomp page and Communications Ombudsman guide ('as of April 2026')"
+              href: https://www.bt.com/help/account-and-billing/automatic-compensation
+            - title: "Communications Ombudsman, guide to service outages and compensation (12 May 2026): the same amounts, 'as of April 2026'"
+              href: https://www.commsombudsman.org/advice-for-consumers/no-broadband-or-phone-signal-your-guide-to-service-outages-and-compensation
+    metadata:
+      unit: currency-GBP
+      label: "Automatic compensation, each missed engineer appointment"
+delayed_provision:
+  description: "Automatic compensation for each day of delay in starting a new service."
+  metadata:
+    label: "Automatic compensation, each day of delay in starting a new service"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      conditions:
+        firm_automatic_compensation_signatory: true
+      units:
+        input:
+          label: "Automatic compensation paid for each day of delay in starting a new service (days)"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-30: true
+    metadata:
+      unit: bool
+      label: "Automatic compensation, each day of delay in starting a new service in force"
+  amount:
+    description: "Automatic compensation, each day of delay in starting a new service."
+    values:
+      2026-04-30:
+        value: 6.46
+        metadata:
+          reference:
+            - title: "BT: Automatic compensation (paying firm's page); same figures on EE autocomp page and Communications Ombudsman guide ('as of April 2026')"
+              href: https://www.bt.com/help/account-and-billing/automatic-compensation
+            - title: "Communications Ombudsman, guide to service outages and compensation (12 May 2026): the same amounts, 'as of April 2026'"
+              href: https://www.commsombudsman.org/advice-for-consumers/no-broadband-or-phone-signal-your-guide-to-service-outages-and-compensation
+    metadata:
+      unit: currency-GBP
+      label: "Automatic compensation, each day of delay in starting a new service"

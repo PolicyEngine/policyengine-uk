@@ -1,0 +1,206 @@
+description: "Compensation airlines must pay passengers for delay, cancellation, denied boarding and downgrading."
+metadata:
+  label: "Airlines (passenger compensation)"
+# Regulation (EC) 261/2004 as retained (UK261), in sterling since 31 December 2020 (SI
+# 2019/278), with no indexation: £220, £350 or £520 by distance, and a downgrade refund
+# of 30%, 50% or 75% of the ticket price. Where compensation is halved because the
+# passenger was rerouted (art 7(2)), count the passenger as 0.5. Earlier years read 0.
+# Rows cover an airline based anywhere in the UK.
+compensation_up_to_1500km:
+  description: "Compensation per passenger for flights up to 1,500 km."
+  metadata:
+    label: "Flight compensation, flights up to 1,500 km"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The passenger
+      nations: UK
+      units:
+        input:
+          label: "Passengers compensated, flights up to 1,500 km"
+          unit: passenger
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-12-31: true
+    metadata:
+      unit: bool
+      label: "Flight compensation, flights up to 1,500 km in force"
+  amount:
+    description: "Flight compensation, flights up to 1,500 km."
+    values:
+      2020-12-31:
+        value: 220
+        metadata:
+          reference:
+            - title: "Regulation (EC) No 261/2004 (UK retained, revised) Art. 7"
+              href: https://www.legislation.gov.uk/eur/2004/261/article/7
+    metadata:
+      unit: currency-GBP
+      label: "Flight compensation, flights up to 1,500 km"
+compensation_1500_to_3500km:
+  description: "Compensation per passenger for flights of 1,500 to 3,500 km."
+  metadata:
+    label: "Flight compensation, flights of 1,500 to 3,500 km"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The passenger
+      nations: UK
+      units:
+        input:
+          label: "Passengers compensated, flights of 1,500 to 3,500 km"
+          unit: passenger
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-12-31: true
+    metadata:
+      unit: bool
+      label: "Flight compensation, flights of 1,500 to 3,500 km in force"
+  amount:
+    description: "Flight compensation, flights of 1,500 to 3,500 km."
+    values:
+      2020-12-31:
+        value: 350
+        metadata:
+          reference:
+            - title: "Regulation (EC) No 261/2004 (UK retained, revised) Art. 7"
+              href: https://www.legislation.gov.uk/eur/2004/261/article/7
+    metadata:
+      unit: currency-GBP
+      label: "Flight compensation, flights of 1,500 to 3,500 km"
+compensation_over_3500km:
+  description: "Compensation per passenger for flights over 3,500 km."
+  metadata:
+    label: "Flight compensation, flights over 3,500 km"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The passenger
+      nations: UK
+      units:
+        input:
+          label: "Passengers compensated, flights over 3,500 km"
+          unit: passenger
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-12-31: true
+    metadata:
+      unit: bool
+      label: "Flight compensation, flights over 3,500 km in force"
+  amount:
+    description: "Flight compensation, flights over 3,500 km."
+    values:
+      2020-12-31:
+        value: 520
+        metadata:
+          reference:
+            - title: "Regulation (EC) No 261/2004 (UK retained, revised) Art. 7"
+              href: https://www.legislation.gov.uk/eur/2004/261/article/7
+    metadata:
+      unit: currency-GBP
+      label: "Flight compensation, flights over 3,500 km"
+downgrade_refund_up_to_1500km:
+  description: "The refund for a downgraded passenger, as a share of the ticket price, flights up to 1,500 km."
+  metadata:
+    label: "Downgrade refund, flights up to 1,500 km"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The passenger
+      nations: UK
+      units:
+        input:
+          label: "Ticket prices of downgraded passengers, flights up to 1,500 km, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2020-12-31: true
+    metadata:
+      unit: bool
+      label: "Downgrade refund, flights up to 1,500 km in force"
+  rate:
+    description: "Downgrade refund, flights up to 1,500 km."
+    values:
+      2020-12-31:
+        value: 0.3
+        metadata:
+          reference:
+            - title: "Regulation (EC) No 261/2004 (UK retained, revised) Art. 10"
+              href: https://www.legislation.gov.uk/eur/2004/261/article/10
+    metadata:
+      unit: /1
+      label: "Downgrade refund, flights up to 1,500 km"
+downgrade_refund_1500_to_3500km:
+  description: "The refund for a downgraded passenger, as a share of the ticket price, flights of 1,500 to 3,500 km."
+  metadata:
+    label: "Downgrade refund, flights of 1,500 to 3,500 km"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The passenger
+      nations: UK
+      units:
+        input:
+          label: "Ticket prices of downgraded passengers, flights of 1,500 to 3,500 km, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2020-12-31: true
+    metadata:
+      unit: bool
+      label: "Downgrade refund, flights of 1,500 to 3,500 km in force"
+  rate:
+    description: "Downgrade refund, flights of 1,500 to 3,500 km."
+    values:
+      2020-12-31:
+        value: 0.5
+        metadata:
+          reference:
+            - title: "Regulation (EC) No 261/2004 (UK retained, revised) Art. 10"
+              href: https://www.legislation.gov.uk/eur/2004/261/article/10
+    metadata:
+      unit: /1
+      label: "Downgrade refund, flights of 1,500 to 3,500 km"
+downgrade_refund_over_3500km:
+  description: "The refund for a downgraded passenger, as a share of the ticket price, flights over 3,500 km."
+  metadata:
+    label: "Downgrade refund, flights over 3,500 km"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The passenger
+      nations: UK
+      units:
+        input:
+          label: "Ticket prices of downgraded passengers, flights over 3,500 km, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2020-12-31: true
+    metadata:
+      unit: bool
+      label: "Downgrade refund, flights over 3,500 km in force"
+  rate:
+    description: "Downgrade refund, flights over 3,500 km."
+    values:
+      2020-12-31:
+        value: 0.75
+        metadata:
+          reference:
+            - title: "Regulation (EC) No 261/2004 (UK retained, revised) Art. 10"
+              href: https://www.legislation.gov.uk/eur/2004/261/article/10
+    metadata:
+      unit: /1
+      label: "Downgrade refund, flights over 3,500 km"

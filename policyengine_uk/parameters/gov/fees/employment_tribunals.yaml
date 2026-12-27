@@ -1,0 +1,190 @@
+description: Awards employment tribunals order an employer to pay a worker, beyond lost pay.
+metadata:
+  label: Employment tribunals (awards)
+# Basic awards, written statement awards, the Acas Code uplift and interest
+# on late awards are computed by their own variables; the written reasons
+# award and the union inducement award are rows here. Awards to employees
+# are paid to the worker. Rows cover an employer based anywhere in the UK.
+basic_award:
+  description: "Basic awards for unfair dismissal, computed by firm_unfair_dismissal_basic_award. This row puts them in firm_penalties_and_awards."
+  metadata:
+    label: "Unfair dismissal basic award"
+    fee:
+      shape: variable
+      variable: firm_unfair_dismissal_basic_award
+      total: firm_penalties_and_awards
+      payee: The employee
+      nations: UK
+  in_force:
+    description: Whether this charge is modelled for the model year.
+    values:
+      2000-01-01: false
+      2006-10-01: true
+    metadata:
+      unit: bool
+      label: "Unfair dismissal basic award in force"
+written_statement:
+  description: "Awards for not giving a written statement, computed by firm_written_statement_award. This row puts them in firm_penalties_and_awards."
+  metadata:
+    label: "Written statement award"
+    fee:
+      shape: variable
+      variable: firm_written_statement_award
+      total: firm_penalties_and_awards
+      payee: The employee
+      nations: UK
+  in_force:
+    description: Whether this charge is modelled for the model year.
+    values:
+      2000-01-01: false
+      2004-10-01: true
+    metadata:
+      unit: bool
+      label: "Written statement award in force"
+code_uplift:
+  description: "The increase in awards for not following the Acas Code, computed by firm_code_uplift. This row puts it in firm_penalties_and_awards."
+  metadata:
+    label: "Acas Code uplift"
+    fee:
+      shape: variable
+      variable: firm_code_uplift
+      total: firm_penalties_and_awards
+      payee: The employee
+      nations: UK
+  in_force:
+    description: Whether this charge is modelled for the model year.
+    values:
+      2000-01-01: false
+      2009-04-06: true
+    metadata:
+      unit: bool
+      label: "Acas Code uplift in force"
+award_interest:
+  description: "Interest on late employment tribunal awards, computed by firm_tribunal_award_interest. This row puts it in firm_penalties_and_awards."
+  metadata:
+    label: "Interest on late tribunal awards"
+    fee:
+      shape: variable
+      variable: firm_tribunal_award_interest
+      total: firm_penalties_and_awards
+      payee: The employee
+      nations: UK
+  in_force:
+    description: Whether this charge is modelled for the model year.
+    values:
+      2000-01-01: false
+      2013-07-29: true
+    metadata:
+      unit: bool
+      label: "Interest on late tribunal awards in force"
+written_reasons:
+  description: "An award of two weeks' pay where the employer did not give written reasons for dismissal (ERA 1996 s.93(2); NI ER(NI)O 1996 art 125). The week's pay is not capped."
+  metadata:
+    label: "Written reasons award"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The employee
+      nations: UK
+      units:
+        input:
+          label: "Total week's pay, uncapped, of employees awarded the written reasons award"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      1950-01-01: false
+      1996-08-22: true
+    metadata:
+      unit: bool
+      label: "Written reasons award in force"
+  rate:
+    description: "Written reasons award."
+    values:
+      1996-08-22:
+        value: 2
+        metadata:
+          reference:
+            - title: "Employment Rights Act 1996 s.93"
+              href: https://www.legislation.gov.uk/ukpga/1996/18/section/93
+    metadata:
+      unit: /1
+      label: "Written reasons award"
+union_inducement:
+  description: "The award to each worker for an unlawful inducement relating to union membership or collective bargaining (TULRCA 1992 ss.145A, 145B and 145E). Increased each April; earlier years are not coded, and the 2026 value is carried forward, not a forecast."
+  metadata:
+    label: "Union inducement award, Great Britain"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The worker
+      nations: UK
+      units:
+        input:
+          label: "Workers in Great Britain with an upheld union inducement complaint against the firm"
+          unit: worker
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-06: true
+    metadata:
+      unit: bool
+      label: "Union inducement award, Great Britain in force"
+  amount:
+    description: "Union inducement award, Great Britain."
+    values:
+      2025-04-06:
+        value: 5735
+        metadata:
+          reference:
+            - title: "The Employment Rights (Increase of Limits) Order 2025 (SI 2025/348)"
+              href: https://www.legislation.gov.uk/uksi/2025/348/made
+      2026-04-06:
+        value: 5993
+        metadata:
+          reference:
+            - title: "The Employment Rights (Increase of Limits) Order 2026 (SI 2026/310)"
+              href: https://www.legislation.gov.uk/uksi/2026/310/made
+    metadata:
+      unit: currency-GBP
+      label: "Union inducement award, Great Britain"
+union_inducement_northern_ireland:
+  description: "The award to each worker for an unlawful inducement relating to union membership or collective bargaining in Northern Ireland (ER(NI)O 1995 arts 77A and 77B). Increased each April; earlier years are not coded, and the 2026 value is carried forward, not a forecast."
+  metadata:
+    label: "Union inducement award, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The worker
+      nations: UK
+      units:
+        input:
+          label: "Workers in Northern Ireland with an upheld union inducement complaint against the firm"
+          unit: worker
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-04-06: true
+    metadata:
+      unit: bool
+      label: "Union inducement award, Northern Ireland in force"
+  amount:
+    description: "Union inducement award, Northern Ireland."
+    values:
+      2025-04-06:
+        value: 6019
+        metadata:
+          reference:
+            - title: "The Employment Rights (Increase of Limits) Order (Northern Ireland) 2025 (SR 2025/63)"
+              href: https://www.legislation.gov.uk/nisr/2025/63/made
+      2026-04-06:
+        value: 6290
+        metadata:
+          reference:
+            - title: "The Employment Rights (Increase of Limits) Order (Northern Ireland) 2026 (SR 2026/57)"
+              href: https://www.legislation.gov.uk/nisr/2026/57/made
+    metadata:
+      unit: currency-GBP
+      label: "Union inducement award, Northern Ireland"

@@ -1,0 +1,15 @@
+description: The extra CITB grant for each interior systems (dry lining) apprentice.
+# The page gives no date for this rate: it is coded from 22 December 2026, the day the page
+# was read, so earlier years are 0.
+values:
+  0000-01-01: 0
+  2026-12-22:
+    value: 2000
+    metadata:
+      reference:
+        - title: "CITB: Apprenticeship grants (page read 22 Dec 2026)"
+          href: https://www.citb.co.uk/funding-support/grants/apprenticeship-grants
+metadata:
+  unit: currency-GBP
+  period: year
+  label: CITB interior systems uplift

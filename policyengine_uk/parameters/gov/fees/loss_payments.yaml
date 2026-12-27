@@ -1,0 +1,161 @@
+description: "Basic and occupier's loss payments a body acquiring land must pay owners and occupiers."
+metadata:
+  label: "Loss payments on compulsory purchase"
+# Land Compensation Act 1973 ss.33A to 33C. Basic loss payment: a share of the value of
+# the interest, capped; the cap is reached at £1,000,000 under both sets of figures, so
+# each set is a rate row on interests worth up to £1,000,000 and a flat row for larger
+# ones. England, first notice from 18 February 2026: 2.5%, cap £25,000. Wales, and England
+# with an earlier notice: 7.5%, cap £75,000, from 31 October 2004; both pairs stay in
+# force. The occupier's loss payment (the highest of three amounts per interest) is
+# supplied by the firm. The receiving side is the memo firm_basic_loss_payment_received.
+# Rows cover a payer based anywhere in the UK.
+basic_england:
+  description: "2.5% of the value of an interest worth up to £1,000,000 (England, notice from 18 February 2026)."
+  metadata:
+    label: "Basic loss payment, England, notice from 18 February 2026"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The owner of the interest
+      nations: UK
+      units:
+        input:
+          label: "Value of interests worth up to £1,000,000, England, notice from 18 February 2026, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2026-02-18: true
+    metadata:
+      unit: bool
+      label: "Basic loss payment, England, notice from 18 February 2026 in force"
+  rate:
+    description: "Basic loss payment, England, notice from 18 February 2026."
+    values:
+      2026-02-18:
+        value: 0.025
+        metadata:
+          reference:
+            - title: "Land Compensation Act 1973 ss.33A-33C (as amended by Planning and Infrastructure Act 2025 s.110)"
+              href: https://www.legislation.gov.uk/ukpga/1973/26/section/33A
+    metadata:
+      unit: /1
+      label: "Basic loss payment, England, notice from 18 February 2026"
+basic_england_cap:
+  description: "The £25,000 cap, for each interest worth more than £1,000,000 (England, notice from 18 February 2026)."
+  metadata:
+    label: "Basic loss payment cap, England, notice from 18 February 2026"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The owner of the interest
+      nations: UK
+      units:
+        input:
+          label: "Interests worth more than £1,000,000, England, notice from 18 February 2026"
+          unit: interest
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-02-18: true
+    metadata:
+      unit: bool
+      label: "Basic loss payment cap, England, notice from 18 February 2026 in force"
+  amount:
+    description: "Basic loss payment cap, England, notice from 18 February 2026."
+    values:
+      2026-02-18:
+        value: 25000
+        metadata:
+          reference:
+            - title: "Land Compensation Act 1973 ss.33A-33C (as amended by Planning and Infrastructure Act 2025 s.110)"
+              href: https://www.legislation.gov.uk/ukpga/1973/26/section/33A
+    metadata:
+      unit: currency-GBP
+      label: "Basic loss payment cap, England, notice from 18 February 2026"
+basic_earlier:
+  description: "7.5% of the value of an interest worth up to £1,000,000 (Wales, or England with an earlier notice)."
+  metadata:
+    label: "Basic loss payment, Wales, or England with an earlier notice"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The owner of the interest
+      nations: UK
+      units:
+        input:
+          label: "Value of interests worth up to £1,000,000, Wales, or England with an earlier notice, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2004-10-31: true
+    metadata:
+      unit: bool
+      label: "Basic loss payment, Wales, or England with an earlier notice in force"
+  rate:
+    description: "Basic loss payment, Wales, or England with an earlier notice."
+    values:
+      2004-10-31:
+        value: 0.075
+        metadata:
+          reference:
+            - title: "Land Compensation Act 1973 ss.33A-33C (as amended by Planning and Infrastructure Act 2025 s.110)"
+              href: https://www.legislation.gov.uk/ukpga/1973/26/section/33A
+    metadata:
+      unit: /1
+      label: "Basic loss payment, Wales, or England with an earlier notice"
+basic_earlier_cap:
+  description: "The £75,000 cap, for each interest worth more than £1,000,000 (Wales, or England with an earlier notice)."
+  metadata:
+    label: "Basic loss payment cap, Wales, or England with an earlier notice"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The owner of the interest
+      nations: UK
+      units:
+        input:
+          label: "Interests worth more than £1,000,000, Wales, or England with an earlier notice"
+          unit: interest
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2004-10-31: true
+    metadata:
+      unit: bool
+      label: "Basic loss payment cap, Wales, or England with an earlier notice in force"
+  amount:
+    description: "Basic loss payment cap, Wales, or England with an earlier notice."
+    values:
+      2004-10-31:
+        value: 75000
+        metadata:
+          reference:
+            - title: "Land Compensation Act 1973 ss.33A-33C (as amended by Planning and Infrastructure Act 2025 s.110)"
+              href: https://www.legislation.gov.uk/ukpga/1973/26/section/33A
+    metadata:
+      unit: currency-GBP
+      label: "Basic loss payment cap, Wales, or England with an earlier notice"
+occupiers_loss:
+  description: "Occupier's loss payments the firm paid, supplied by the firm (firm_occupiers_loss_payments_paid). This row puts them in firm_penalties_and_awards."
+  metadata:
+    label: "Occupier's loss payments"
+    fee:
+      shape: variable
+      variable: firm_occupiers_loss_payments_paid
+      total: firm_penalties_and_awards
+      payee: The occupier
+      nations: UK
+  in_force:
+    description: Whether this charge is modelled for the model year.
+    values:
+      2000-01-01: false
+      2004-10-31: true
+    metadata:
+      unit: bool
+      label: "Occupier's loss payments in force"

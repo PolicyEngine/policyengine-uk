@@ -1,0 +1,140 @@
+description: "Compensation a landlord in Northern Ireland must pay a business tenant when it refuses a new tenancy on certain grounds."
+metadata:
+  label: "Business tenancies (Northern Ireland)"
+# Business Tenancies (Northern Ireland) Order 1996 art 23, from 1 April 2003: the net annual
+# value of the holding times one multiplier, set by the qualifying period the tenancy
+# reached (the bands exclude each other, so only one applies). Values carry forward. The
+# receiving side is the memo firm_ni_business_tenancy_compensation_received. Rows cover a
+# landlord based anywhere in the UK.
+compensation_up_to_5_years:
+  description: "The multiplier of net annual value for a qualifying period up to 5 years."
+  metadata:
+    label: "NI business tenancy compensation, qualifying period up to 5 years"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The tenant
+      nations: UK
+      units:
+        input:
+          label: "Net annual value of Northern Ireland holdings where the firm paid compensation, qualifying period up to 5 years, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2003-04-01: true
+    metadata:
+      unit: bool
+      label: "NI business tenancy compensation, qualifying period up to 5 years in force"
+  rate:
+    description: "NI business tenancy compensation, qualifying period up to 5 years."
+    values:
+      2003-04-01:
+        value: 0.31
+        metadata:
+          reference:
+            - title: "Business Tenancies (Northern Ireland) Order 1996 art.23"
+              href: https://www.legislation.gov.uk/nisi/1996/725/article/23
+    metadata:
+      unit: /1
+      label: "NI business tenancy compensation, qualifying period up to 5 years"
+compensation_5_to_10_years:
+  description: "The multiplier of net annual value for a qualifying period over 5 and up to 10 years."
+  metadata:
+    label: "NI business tenancy compensation, qualifying period over 5 and up to 10 years"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The tenant
+      nations: UK
+      units:
+        input:
+          label: "Net annual value of Northern Ireland holdings where the firm paid compensation, qualifying period over 5 and up to 10 years, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2003-04-01: true
+    metadata:
+      unit: bool
+      label: "NI business tenancy compensation, qualifying period over 5 and up to 10 years in force"
+  rate:
+    description: "NI business tenancy compensation, qualifying period over 5 and up to 10 years."
+    values:
+      2003-04-01:
+        value: 0.63
+        metadata:
+          reference:
+            - title: "Business Tenancies (Northern Ireland) Order 1996 art.23"
+              href: https://www.legislation.gov.uk/nisi/1996/725/article/23
+    metadata:
+      unit: /1
+      label: "NI business tenancy compensation, qualifying period over 5 and up to 10 years"
+compensation_10_to_15_years:
+  description: "The multiplier of net annual value for a qualifying period over 10 and up to 15 years."
+  metadata:
+    label: "NI business tenancy compensation, qualifying period over 10 and up to 15 years"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The tenant
+      nations: UK
+      units:
+        input:
+          label: "Net annual value of Northern Ireland holdings where the firm paid compensation, qualifying period over 10 and up to 15 years, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2003-04-01: true
+    metadata:
+      unit: bool
+      label: "NI business tenancy compensation, qualifying period over 10 and up to 15 years in force"
+  rate:
+    description: "NI business tenancy compensation, qualifying period over 10 and up to 15 years."
+    values:
+      2003-04-01:
+        value: 0.94
+        metadata:
+          reference:
+            - title: "Business Tenancies (Northern Ireland) Order 1996 art.23"
+              href: https://www.legislation.gov.uk/nisi/1996/725/article/23
+    metadata:
+      unit: /1
+      label: "NI business tenancy compensation, qualifying period over 10 and up to 15 years"
+compensation_over_15_years:
+  description: "The multiplier of net annual value for a qualifying period over 15 years."
+  metadata:
+    label: "NI business tenancy compensation, qualifying period over 15 years"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The tenant
+      nations: UK
+      units:
+        input:
+          label: "Net annual value of Northern Ireland holdings where the firm paid compensation, qualifying period over 15 years, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2003-04-01: true
+    metadata:
+      unit: bool
+      label: "NI business tenancy compensation, qualifying period over 15 years in force"
+  rate:
+    description: "NI business tenancy compensation, qualifying period over 15 years."
+    values:
+      2003-04-01:
+        value: 1.26
+        metadata:
+          reference:
+            - title: "Business Tenancies (Northern Ireland) Order 1996 art.23"
+              href: https://www.legislation.gov.uk/nisi/1996/725/article/23
+    metadata:
+      unit: /1
+      label: "NI business tenancy compensation, qualifying period over 15 years"

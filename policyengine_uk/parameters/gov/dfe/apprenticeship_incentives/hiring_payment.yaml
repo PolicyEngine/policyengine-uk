@@ -1,0 +1,14 @@
+description: The payment to employers for each apprentice aged 16 to 24 starting from 1 October 2026, paid in two equal parts.
+# For starts from 1 October 2026; earlier years are 0. No later value is published, so the last one is carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2026-10-01:
+    value: 2000
+    metadata:
+      reference:
+        - title: "Apprenticeship technical funding guide from August 2026 (DfE, updated 29 July 2026)"
+          href: https://www.gov.uk/government/publications/apprenticeship-technical-funding-guide/apprenticeship-technical-funding-guide-from-august-2026
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Apprenticeship hiring payment

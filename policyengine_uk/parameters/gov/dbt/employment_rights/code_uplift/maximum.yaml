@@ -1,0 +1,13 @@
+description: A tribunal may increase an award by up to this share where the employer unreasonably failed to follow the Acas Code of Practice (TULRCA 1992 s.207A(2)).
+values:
+  0000-01-01: 0
+  2009-04-06:
+    value: 0.25
+    metadata:
+      reference:
+        - title: Trade Union and Labour Relations (Consolidation) Act 1992 s.207A
+          href: https://www.legislation.gov.uk/ukpga/1992/52/section/207A
+metadata:
+  unit: /1
+  period: year
+  label: Code of practice uplift, maximum share (Great Britain)

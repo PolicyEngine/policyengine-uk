@@ -1,0 +1,14 @@
+description: "Unpaid award penalty minimum."
+# Employment Tribunals Act 1996 s.37F (Part 2A), from 6 April 2016; earlier years read 0.
+values:
+  0000-01-01: 0
+  2016-04-06:
+    value: 100
+    metadata:
+      reference:
+        - title: "Employment Tribunals Act 1996 s.37F"
+          href: https://www.legislation.gov.uk/ukpga/1996/17/section/37F
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Unpaid award penalty minimum

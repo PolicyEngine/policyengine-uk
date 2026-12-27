@@ -1,0 +1,15 @@
+description: The fee per Pharmacy First consultation.
+# The 2026-27 settlement holds non-dispensing fees at their 2025-26 level, so they are coded
+# from 1 April 2025; earlier years are not checked and are 0. No later value is published, so the last one is carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2025-04-01:
+    value: 17
+    metadata:
+      reference:
+        - title: "Community Pharmacy Contractual Framework 2024 to 2025 and 2025 to 2026 (DHSC letter): from April 2025"
+          href: https://www.gov.uk/government/publications/community-pharmacy-contractual-framework-2024-to-2025-and-2025-to-2026/community-pharmacy-contractual-framework-2024-to-2025-and-2025-to-2026
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Pharmacy First consultation fee

@@ -1,0 +1,15 @@
+description: The CITB grant for each approved short qualification achieved.
+# £600 from 1 January 2026, as the page states (also £600 before, undated). Earlier years
+# are 0.
+values:
+  0000-01-01: 0
+  2026-01-01:
+    value: 600
+    metadata:
+      reference:
+        - title: "CITB: Short qualification grant"
+          href: https://www.citb.co.uk/funding-support/grants/qualification-grants/short-qualification-grant
+metadata:
+  unit: currency-GBP
+  period: year
+  label: CITB short qualification grant

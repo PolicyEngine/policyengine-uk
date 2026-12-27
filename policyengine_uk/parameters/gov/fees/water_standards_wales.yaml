@@ -1,0 +1,402 @@
+description: "Payments water and sewerage companies in Wales must make customers for failing guaranteed standards."
+metadata:
+  label: "Water companies in Wales (guaranteed standards)"
+# SI 2008/594 regs 6 to 17 as they apply in Wales, from 1 April 2008. Sewer flooding
+# payments are supplied in firm_sewer_flooding_payments. Rows cover a company based
+# anywhere in the UK.
+appointment:
+  description: "The guaranteed standards payment: appointment."
+  metadata:
+    label: "Water standards payment (Wales), appointment"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in Wales, appointment"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-04-01: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (Wales), appointment in force"
+  amount:
+    description: "Water standards payment (Wales), appointment."
+    values:
+      2008-04-01:
+        value: 20
+        metadata:
+          reference:
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 Part 2 reg 6 (revised)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (Wales), appointment"
+complaint_account_query:
+  description: "The guaranteed standards payment: complaint account query."
+  metadata:
+    label: "Water standards payment (Wales), complaint account query"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in Wales, complaint account query"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-04-01: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (Wales), complaint account query in force"
+  amount:
+    description: "Water standards payment (Wales), complaint account query."
+    values:
+      2008-04-01:
+        value: 20
+        metadata:
+          reference:
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 Part 2 reg 7 (revised)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/7
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (Wales), complaint account query"
+planned_interruption_notice_domestic:
+  description: "The guaranteed standards payment: planned interruption notice domestic."
+  metadata:
+    label: "Water standards payment (Wales), planned interruption notice domestic"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in Wales, planned interruption notice domestic"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-04-01: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (Wales), planned interruption notice domestic in force"
+  amount:
+    description: "Water standards payment (Wales), planned interruption notice domestic."
+    values:
+      2008-04-01:
+        value: 20
+        metadata:
+          reference:
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 Part 2 reg 8 (revised)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/8
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (Wales), planned interruption notice domestic"
+planned_interruption_notice_non_domestic:
+  description: "The guaranteed standards payment: planned interruption notice non domestic."
+  metadata:
+    label: "Water standards payment (Wales), planned interruption notice non domestic"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in Wales, planned interruption notice non domestic"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-04-01: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (Wales), planned interruption notice non domestic in force"
+  amount:
+    description: "Water standards payment (Wales), planned interruption notice non domestic."
+    values:
+      2008-04-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 Part 2 reg 8 (revised)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/8
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (Wales), planned interruption notice non domestic"
+supply_not_restored_initial_domestic:
+  description: "The guaranteed standards payment: supply not restored initial domestic."
+  metadata:
+    label: "Water standards payment (Wales), supply not restored initial domestic"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in Wales, supply not restored initial domestic"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-04-01: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (Wales), supply not restored initial domestic in force"
+  amount:
+    description: "Water standards payment (Wales), supply not restored initial domestic."
+    values:
+      2008-04-01:
+        value: 20
+        metadata:
+          reference:
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 Part 2 regs 6-13 (revised)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/9
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (Wales), supply not restored initial domestic"
+supply_not_restored_each_further_24h_domestic:
+  description: "The guaranteed standards payment: supply not restored each further 24h domestic."
+  metadata:
+    label: "Water standards payment (Wales), supply not restored each further 24h domestic"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in Wales, supply not restored each further 24h domestic"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-04-01: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (Wales), supply not restored each further 24h domestic in force"
+  amount:
+    description: "Water standards payment (Wales), supply not restored each further 24h domestic."
+    values:
+      2008-04-01:
+        value: 10
+        metadata:
+          reference:
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 Part 2 regs 6-13 (revised)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/9
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (Wales), supply not restored each further 24h domestic"
+supply_not_restored_initial_non_domestic:
+  description: "The guaranteed standards payment: supply not restored initial non domestic."
+  metadata:
+    label: "Water standards payment (Wales), supply not restored initial non domestic"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in Wales, supply not restored initial non domestic"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-04-01: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (Wales), supply not restored initial non domestic in force"
+  amount:
+    description: "Water standards payment (Wales), supply not restored initial non domestic."
+    values:
+      2008-04-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 Part 2 regs 6-13 (revised)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/9
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (Wales), supply not restored initial non domestic"
+supply_not_restored_each_further_24h_non_domestic:
+  description: "The guaranteed standards payment: supply not restored each further 24h non domestic."
+  metadata:
+    label: "Water standards payment (Wales), supply not restored each further 24h non domestic"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in Wales, supply not restored each further 24h non domestic"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-04-01: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (Wales), supply not restored each further 24h non domestic in force"
+  amount:
+    description: "Water standards payment (Wales), supply not restored each further 24h non domestic."
+    values:
+      2008-04-01:
+        value: 25
+        metadata:
+          reference:
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 Part 2 regs 6-13 (revised)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/9
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (Wales), supply not restored each further 24h non domestic"
+low_pressure:
+  description: "The guaranteed standards payment: low pressure."
+  metadata:
+    label: "Water standards payment (Wales), low pressure"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in Wales, low pressure"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-04-01: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (Wales), low pressure in force"
+  amount:
+    description: "Water standards payment (Wales), low pressure."
+    values:
+      2008-04-01:
+        value: 25
+        metadata:
+          reference:
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 Part 2 reg 10 (revised)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/10
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (Wales), low pressure"
+late_payment_appointment_complaint:
+  description: "The guaranteed standards payment: late payment appointment complaint."
+  metadata:
+    label: "Water standards payment (Wales), late payment appointment complaint"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in Wales, late payment appointment complaint"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-04-01: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (Wales), late payment appointment complaint in force"
+  amount:
+    description: "Water standards payment (Wales), late payment appointment complaint."
+    values:
+      2008-04-01:
+        value: 10
+        metadata:
+          reference:
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 Part 2 reg 13 (revised)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/13
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (Wales), late payment appointment complaint"
+late_payment_supply_flooding_domestic:
+  description: "The guaranteed standards payment: late payment supply flooding domestic."
+  metadata:
+    label: "Water standards payment (Wales), late payment supply flooding domestic"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in Wales, late payment supply flooding domestic"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-04-01: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (Wales), late payment supply flooding domestic in force"
+  amount:
+    description: "Water standards payment (Wales), late payment supply flooding domestic."
+    values:
+      2008-04-01:
+        value: 20
+        metadata:
+          reference:
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 Part 2 reg 13 (revised)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/13
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (Wales), late payment supply flooding domestic"
+late_payment_supply_flooding_other:
+  description: "The guaranteed standards payment: late payment supply flooding other."
+  metadata:
+    label: "Water standards payment (Wales), late payment supply flooding other"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The customer
+      nations: UK
+      units:
+        input:
+          label: "Payments made in Wales, late payment supply flooding other"
+          unit: payment
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-04-01: true
+    metadata:
+      unit: bool
+      label: "Water standards payment (Wales), late payment supply flooding other in force"
+  amount:
+    description: "Water standards payment (Wales), late payment supply flooding other."
+    values:
+      2008-04-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "Water Supply and Sewerage Services (Customer Service Standards) Regulations 2008 Part 2 reg 13 (revised)"
+              href: https://www.legislation.gov.uk/uksi/2008/594/regulation/13
+    metadata:
+      unit: currency-GBP
+      label: "Water standards payment (Wales), late payment supply flooding other"

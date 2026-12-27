@@ -1,0 +1,143 @@
+description: Compensation a landlord must pay an agricultural tenant for disturbance when the tenancy ends on the landlord's notice.
+metadata:
+  label: Agricultural holdings (disturbance compensation)
+# England and Wales: Agricultural Holdings Act 1986 s.60, in force from 18
+# June 1986: basic compensation of one year's rent (or the proven loss, up to
+# two years' rent), plus additional compensation of four years' rent unless
+# s.61 excludes it. Scotland: Agricultural Holdings (Scotland) Act 1991 s.43
+# (one year's rent, or the proven loss) and s.54 (four years' rent), in force
+# from 25 September 1991. Not modelled: proven loss above one year's rent and
+# the s.61 exclusions; enter the rent of holdings where the standard sums
+# were paid. Rows cover a landlord based anywhere in the UK.
+basic:
+  description: "Basic compensation for disturbance: one year's rent of the holding (Agricultural Holdings Act 1986 s.60(3))."
+  metadata:
+    label: "Agricultural disturbance compensation, basic (England and Wales)"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The tenant
+      nations: UK
+      units:
+        input:
+          label: "Yearly rent of holdings in England and Wales where the firm paid basic disturbance compensation"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      1950-01-01: false
+      1986-06-18: true
+    metadata:
+      unit: bool
+      label: "Agricultural disturbance compensation, basic (England and Wales) in force"
+  rate:
+    description: "Agricultural disturbance compensation, basic (England and Wales)."
+    values:
+      1986-06-18:
+        value: 1
+        metadata:
+          reference:
+            - title: "Agricultural Holdings Act 1986 s.60"
+              href: https://www.legislation.gov.uk/ukpga/1986/5/section/60
+    metadata:
+      unit: /1
+      label: "Agricultural disturbance compensation, basic (England and Wales)"
+additional:
+  description: "Additional compensation for disturbance: four years' rent of the holding (Agricultural Holdings Act 1986 s.60(4))."
+  metadata:
+    label: "Agricultural disturbance compensation, additional (England and Wales)"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The tenant
+      nations: UK
+      units:
+        input:
+          label: "Yearly rent of holdings in England and Wales where the firm paid additional disturbance compensation"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      1950-01-01: false
+      1986-06-18: true
+    metadata:
+      unit: bool
+      label: "Agricultural disturbance compensation, additional (England and Wales) in force"
+  rate:
+    description: "Agricultural disturbance compensation, additional (England and Wales)."
+    values:
+      1986-06-18:
+        value: 4
+        metadata:
+          reference:
+            - title: "Agricultural Holdings Act 1986 s.60"
+              href: https://www.legislation.gov.uk/ukpga/1986/5/section/60
+    metadata:
+      unit: /1
+      label: "Agricultural disturbance compensation, additional (England and Wales)"
+basic_scotland:
+  description: "Compensation for disturbance: one year's rent of the holding (Agricultural Holdings (Scotland) Act 1991 s.43)."
+  metadata:
+    label: "Agricultural disturbance compensation, basic (Scotland)"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The tenant
+      nations: UK
+      units:
+        input:
+          label: "Yearly rent of holdings in Scotland where the firm paid disturbance compensation"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      1950-01-01: false
+      1991-09-25: true
+    metadata:
+      unit: bool
+      label: "Agricultural disturbance compensation, basic (Scotland) in force"
+  rate:
+    description: "Agricultural disturbance compensation, basic (Scotland)."
+    values:
+      1991-09-25:
+        value: 1
+        metadata:
+          reference:
+            - title: "Agricultural Holdings (Scotland) Act 1991 s.43"
+              href: https://www.legislation.gov.uk/ukpga/1991/55/section/43
+    metadata:
+      unit: /1
+      label: "Agricultural disturbance compensation, basic (Scotland)"
+additional_scotland:
+  description: "The additional payment: four years' rent of the holding (Agricultural Holdings (Scotland) Act 1991 s.54)."
+  metadata:
+    label: "Agricultural disturbance compensation, additional payment (Scotland)"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: The tenant
+      nations: UK
+      units:
+        input:
+          label: "Yearly rent of holdings in Scotland where the firm paid the additional payment"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      1950-01-01: false
+      1991-09-25: true
+    metadata:
+      unit: bool
+      label: "Agricultural disturbance compensation, additional payment (Scotland) in force"
+  rate:
+    description: "Agricultural disturbance compensation, additional payment (Scotland)."
+    values:
+      1991-09-25:
+        value: 4
+        metadata:
+          reference:
+            - title: "Agricultural Holdings (Scotland) Act 1991 s.54"
+              href: https://www.legislation.gov.uk/ukpga/1991/55/section/54
+    metadata:
+      unit: /1
+      label: "Agricultural disturbance compensation, additional payment (Scotland)"

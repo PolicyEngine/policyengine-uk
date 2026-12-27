@@ -21,7 +21,9 @@ class firm_exchequer_support_received(Variable):
     value_type = float
     unit = GBP
     adds = [
+        "firm_access_to_work_receipt",
         "firm_animal_health_and_welfare_pathway_receipt",
+        "firm_apprenticeship_incentive_receipt",
         "firm_boiler_upgrade_scheme_receipt",
         "firm_bovine_tb_compensation_receipt",
         "firm_bsog_plus_receipt",
@@ -32,12 +34,14 @@ class firm_exchequer_support_received(Variable):
         "firm_countryside_stewardship_receipt",
         "firm_delinked_payment_receipt",
         "firm_depot_charging_scheme_receipt",
+        "firm_early_years_degree_apprenticeship_grant_receipt",
         "firm_eii_indirect_cost_compensation_receipt",
         "firm_electric_car_grant_receipt",
         "firm_england_woodland_creation_offer_receipt",
         "firm_farming_equipment_and_technology_fund_receipt",
         "firm_higher_level_stewardship_receipt",
         "firm_higher_tier_capital_grants_receipt",
+        "firm_jobs_guarantee_receipt",
         "firm_landlord_chargepoint_grant_receipt",
         "firm_lfass_receipt",
         "firm_network_support_grant_receipt",
@@ -60,6 +64,7 @@ class firm_exchequer_support_received(Variable):
         "firm_scotland_agri_environment_climate_receipt",
         "firm_scotland_basic_payment_receipt",
         "firm_scotland_crofting_agricultural_grant_receipt",
+        "firm_scotland_employer_recruitment_incentive_receipt",
         "firm_scotland_forestry_grant_receipt",
         "firm_scotland_fruit_vegetable_aid_receipt",
         "firm_scotland_greening_receipt",
@@ -67,6 +72,7 @@ class firm_exchequer_support_received(Variable):
         "firm_scottish_suckler_beef_receipt",
         "firm_scottish_upland_sheep_receipt",
         "firm_sfi_receipt",
+        "firm_wales_disabled_apprentice_incentive_receipt",
         "firm_wales_organic_maintenance_receipt",
         "firm_wales_tb_compensation_receipt",
         "firm_welsh_basic_payment_receipt",
@@ -77,4 +83,5 @@ class firm_exchequer_support_received(Variable):
         "firm_woodland_management_plan_receipt",
         "firm_woodland_tree_health_receipt",
         "firm_workplace_charging_scheme_receipt",
+        "firm_youth_jobs_grant_receipt",
     ]
