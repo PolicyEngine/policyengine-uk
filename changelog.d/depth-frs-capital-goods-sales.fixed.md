@@ -1,0 +1,1 @@
+Charge VAT at the standard rate on sales of capital goods whose input VAT a flat rate member claimed (`firm_flat_rate_capital_goods_sales`), under the flat rate scheme or normal accounting, outside flat rate turnover, output VAT and the leaving test.

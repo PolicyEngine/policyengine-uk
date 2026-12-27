@@ -1,0 +1,1 @@
+VAT flat rate scheme for firms: the 55 category percentages of the regulation 55K table with the 2020-22 hospitality rates, a default category from the SIC section, a computed limited cost trader test, the first-year discount (including the 15.5% limited cost trader rate), input VAT on capital goods, the reg 55M(2) exception to the leaving limit and an exclusion input.

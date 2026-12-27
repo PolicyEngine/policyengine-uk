@@ -1,0 +1,81 @@
+# First-year discount (VAT Regulations 1995 reg 55JB): 1 point off the
+# sector percentage, and 15.5% in place of 16.5% for a limited cost trader
+# (reg 55KA(3)), weighted by firm_flat_rate_first_year_share. The percentage
+# is floored at 0, a model assumption.
+
+- name: Case 1, a full first year takes 1 point off the sector rate and gives a limited cost trader 15.5%.
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    firm_flat_rate_category: [MANAGEMENT_CONSULTANCY, MANAGEMENT_CONSULTANCY]
+    firm_is_limited_cost_trader: [false, true]
+    firm_flat_rate_first_year_share: [1, 1]
+  output:
+    # 14% - 1% = 13%; 15.5%.
+    firm_flat_rate_percentage: [0.13, 0.155]
+
+- name: Case 2, part of a year in the first year weights the discount.
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    firm_flat_rate_category: [MANAGEMENT_CONSULTANCY, MANAGEMENT_CONSULTANCY]
+    firm_is_limited_cost_trader: [false, true]
+    firm_flat_rate_first_year_share: [0.25, 0.25]
+  output:
+    # 14% - 0.25 x 1% = 13.75%; 0.75 x 16.5% + 0.25 x 15.5% = 16.25%.
+    firm_flat_rate_percentage: [0.1375, 0.1625]
+
+- name: Case 3, shares outside 0 to 1 are clipped.
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    firm_flat_rate_first_year_share: [-1, 2]
+  output:
+    # 12% and 12% - 1% = 11%.
+    firm_flat_rate_percentage: [0.12, 0.11]
+
+- name: Case 4, a hotel at 0% in 2021-22 with the discount pays 0%, not -1%.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_flat_rate_category: [HOTEL_OR_ACCOMMODATION, PUBS]
+    firm_flat_rate_first_year_share: [1, 1]
+    firm_standard_rated_supplies: [100_000, 100_000]
+    firm_uses_flat_rate_scheme: [true, true]
+  output:
+    # The percentages are 0 (Case 7), so 0 x 120,000.
+    firm_vat: [0, 0]
+
+- name: Case 5, the discount applies to a supplied sector percentage.
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    firm_flat_rate_sector_percentage: 0.145
+    firm_flat_rate_first_year_share: 0.5
+  output:
+    # 14.5% - 0.5 x 1% = 14%.
+    firm_flat_rate_percentage: 0.14
+
+- name: Case 6, a supplied flat rate percentage overrides everything.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_flat_rate_percentage: 0.1
+    firm_flat_rate_category: LAWYER_OR_LEGAL_SERVICES
+    firm_is_limited_cost_trader: true
+    firm_flat_rate_first_year_share: 1
+    firm_standard_rated_supplies: 100_000
+    firm_uses_flat_rate_scheme: true
+  output:
+    # 120,000 x 10%.
+    firm_vat: 12_000
+
+- name: Case 7, the percentages behind Case 4.
+  period: 2021
+  absolute_error_margin: 0.0001
+  input:
+    firm_flat_rate_category: [HOTEL_OR_ACCOMMODATION, PUBS]
+    firm_flat_rate_first_year_share: [1, 1]
+  output:
+    # 0% - 1% floored at 0; pubs 1% - 1% = 0%.
+    firm_flat_rate_percentage: [0, 0]

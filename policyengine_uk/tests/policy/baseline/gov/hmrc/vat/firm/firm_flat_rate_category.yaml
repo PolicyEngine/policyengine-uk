@@ -1,0 +1,196 @@
+# Flat rate percentages by category of business (VAT Regulations 1995 reg
+# 55K table, substituted from 4 January 2011 by SI 2010/2940; HMRC manual
+# FRS7300). Temporary rates for catering, hotels and pubs: SI 2020/728 from
+# 15 July 2020, extended by SI 2020/1413 and Finance Act 2021 s.92 to 30
+# September 2021, then Finance Act 2021 s.93 to 31 March 2022. Parameters are
+# read at 30 April of each year.
+
+- name: Case 1, each of the 55 categories has its regulation 55K percentage.
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    firm_flat_rate_category:
+      - ACCOUNTANCY_OR_BOOKKEEPING
+      - ADVERTISING
+      - AGRICULTURAL_SERVICES
+      - ANY_OTHER_ACTIVITY
+      - ARCHITECT_ENGINEER_OR_SURVEYOR
+      - BOARDING_OR_CARE_OF_ANIMALS
+      - BUSINESS_SERVICES_NOT_LISTED
+      - CATERING
+      - COMPUTER_AND_IT_CONSULTANCY
+      - COMPUTER_REPAIR
+      - WASTE_OR_SCRAP
+      - ENTERTAINMENT_OR_JOURNALISM
+      - ESTATE_AGENCY_OR_PROPERTY_MANAGEMENT
+      - FARMING_OR_AGRICULTURE_NOT_LISTED
+      - FILM_RADIO_TELEVISION_OR_VIDEO_PRODUCTION
+      - FINANCIAL_SERVICES
+      - FORESTRY_OR_FISHING
+      - GENERAL_BUILDING_OR_CONSTRUCTION
+      - HAIRDRESSING_OR_BEAUTY
+      - HIRING_OR_RENTING_GOODS
+      - HOTEL_OR_ACCOMMODATION
+      - INVESTIGATION_OR_SECURITY
+      - LABOUR_ONLY_BUILDING_OR_CONSTRUCTION
+      - LAUNDRY_OR_DRY_CLEANING
+      - LAWYER_OR_LEGAL_SERVICES
+      - LIBRARY_ARCHIVE_MUSEUM_OR_CULTURAL
+      - MANAGEMENT_CONSULTANCY
+      - MANUFACTURING_FABRICATED_METAL
+      - MANUFACTURING_FOOD
+      - MANUFACTURING_NOT_LISTED
+      - MANUFACTURING_YARN_TEXTILES_OR_CLOTHING
+      - MEMBERSHIP_ORGANISATION
+      - MINING_OR_QUARRYING
+      - PACKAGING
+      - PHOTOGRAPHY
+      - POST_OFFICES
+      - PRINTING
+      - PUBLISHING
+      - PUBS
+      - REAL_ESTATE_NOT_LISTED
+      - REPAIRING_PERSONAL_OR_HOUSEHOLD_GOODS
+      - REPAIRING_VEHICLES
+      - RETAILING_FOOD_TOBACCO_NEWSPAPERS_OR_CHILDRENS_CLOTHING
+      - RETAILING_PHARMACEUTICALS_MEDICAL_GOODS_OR_TOILETRIES
+      - RETAILING_NOT_LISTED
+      - RETAILING_VEHICLES_OR_FUEL
+      - SECRETARIAL_SERVICES
+      - SOCIAL_WORK
+      - SPORT_OR_RECREATION
+      - TRANSPORT_OR_STORAGE
+      - TRAVEL_AGENCY
+      - VETERINARY_MEDICINE
+      - WHOLESALING_AGRICULTURAL_PRODUCTS
+      - WHOLESALING_FOOD
+      - WHOLESALING_NOT_LISTED
+  output:
+    # In the order of the table: accountancy 14.5, advertising 11,
+    # agricultural services 11, any other 12, architect 14.5, animals 12,
+    # business services 12, catering 12.5, IT consultancy 14.5, computer
+    # repair 10.5, waste 10.5, entertainment 12.5, estate agency 12, farming
+    # 6.5, film 13, financial 13.5, forestry 10.5, general building 9.5,
+    # hairdressing 13, hiring 9.5, hotel 10.5, investigation 12, labour-only
+    # building 14.5, laundry 12, legal 14.5, library 9.5, management
+    # consultancy 14, metal 10.5, food manufacturing 9, manufacturing 9.5,
+    # textiles 9, membership 8, mining 10, packaging 9, photography 11, post
+    # offices 5, printing 8.5, publishing 11, pubs 6.5, real estate 14,
+    # repairing goods 10, repairing vehicles 8.5, retailing food 4,
+    # pharmaceuticals 8, retailing 7.5, vehicles or fuel 6.5, secretarial 13,
+    # social work 11, sport 8.5, transport 10, travel 10.5, vets 11,
+    # wholesaling agricultural 8, wholesaling food 7.5, wholesaling 8.5.
+    firm_flat_rate_sector_percentage:
+      [0.145, 0.11, 0.11, 0.12, 0.145, 0.12, 0.12, 0.125, 0.145, 0.105,
+       0.105, 0.125, 0.12, 0.065, 0.13, 0.135, 0.105, 0.095, 0.13, 0.095,
+       0.105, 0.12, 0.145, 0.12, 0.145, 0.095, 0.14, 0.105, 0.09, 0.095,
+       0.09, 0.08, 0.1, 0.09, 0.11, 0.05, 0.085, 0.11, 0.065, 0.14,
+       0.1, 0.085, 0.04, 0.08, 0.075, 0.065, 0.13, 0.11, 0.085, 0.1,
+       0.105, 0.11, 0.08, 0.075, 0.085]
+
+- name: Case 2, temporary hospitality rates as read at 30 April of each year.
+  period: 2020
+  absolute_error_margin: 0.0001
+  input:
+    firm_flat_rate_category: [CATERING, HOTEL_OR_ACCOMMODATION, PUBS, ANY_OTHER_ACTIVITY]
+  output:
+    # 30 April 2020 is before the 15 July 2020 cuts: the 2011 rates.
+    firm_flat_rate_sector_percentage: [0.125, 0.105, 0.065, 0.12]
+
+- name: Case 3, 2021-22 reads the rates from 15 July 2020.
+  period: 2021
+  absolute_error_margin: 0.0001
+  input:
+    firm_flat_rate_category: [CATERING, HOTEL_OR_ACCOMMODATION, PUBS, ANY_OTHER_ACTIVITY]
+  output:
+    # 30 April 2021 is in the SI 2020/728 period, extended by SI 2020/1413
+    # and Finance Act 2021 s.92: 4.5%, 0% and 1%. The 1 October 2021 rates
+    # (8.5%, 5.5% and 4%) fall after 30 April and are not read.
+    firm_flat_rate_sector_percentage: [0.045, 0, 0.01, 0.12]
+
+- name: Case 4, the 2011 rates return from 1 April 2022.
+  period: 2022
+  absolute_error_margin: 0.0001
+  input:
+    firm_flat_rate_category: [CATERING, HOTEL_OR_ACCOMMODATION, PUBS]
+  output:
+    firm_flat_rate_sector_percentage: [0.125, 0.105, 0.065]
+
+- name: Case 5, the category PolicyEngine takes from each SIC section.
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    firm_sic_section: [UNKNOWN, A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U]
+  output:
+    firm_flat_rate_category_derived_from_sic:
+      - UNSET
+      - FARMING_OR_AGRICULTURE_NOT_LISTED
+      - MINING_OR_QUARRYING
+      - MANUFACTURING_NOT_LISTED
+      - ANY_OTHER_ACTIVITY
+      - ANY_OTHER_ACTIVITY
+      - GENERAL_BUILDING_OR_CONSTRUCTION
+      - RETAILING_NOT_LISTED
+      - TRANSPORT_OR_STORAGE
+      - CATERING
+      - COMPUTER_AND_IT_CONSULTANCY
+      - FINANCIAL_SERVICES
+      - REAL_ESTATE_NOT_LISTED
+      - MANAGEMENT_CONSULTANCY
+      - BUSINESS_SERVICES_NOT_LISTED
+      - ANY_OTHER_ACTIVITY
+      - ANY_OTHER_ACTIVITY
+      - ANY_OTHER_ACTIVITY
+      - ENTERTAINMENT_OR_JOURNALISM
+      - HAIRDRESSING_OR_BEAUTY
+      - ANY_OTHER_ACTIVITY
+      - ANY_OTHER_ACTIVITY
+    # UNKNOWN takes default_sector_rate, 12%; then 6.5, 10, 9.5, 12, 12,
+    # 9.5, 7.5, 10, 12.5, 14.5, 13.5, 14, 14, 12, 12, 12, 12, 12.5, 13, 12, 12.
+    firm_flat_rate_sector_percentage:
+      [0.12, 0.065, 0.1, 0.095, 0.12, 0.12, 0.095, 0.075, 0.1, 0.125, 0.145,
+       0.135, 0.14, 0.14, 0.12, 0.12, 0.12, 0.12, 0.125, 0.13, 0.12, 0.12]
+
+- name: Case 6, a supplied category wins over the SIC section, and a supplied sector percentage over both.
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    firm_sic_section: [M, M, M, UNKNOWN]
+    firm_flat_rate_category: [UNSET, VETERINARY_MEDICINE, VETERINARY_MEDICINE, UNSET]
+    firm_flat_rate_sector_percentage: [0.14, 0.11, 0.08, 0.12]
+  output:
+    firm_flat_rate_percentage: [0.14, 0.11, 0.08, 0.12]
+
+- name: Case 7, the category alone, without a supplied sector percentage.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_sic_section: [M, M]
+    firm_flat_rate_category: [UNSET, VETERINARY_MEDICINE]
+    firm_standard_rated_supplies: [100_000, 100_000]
+    firm_uses_flat_rate_scheme: [true, true]
+  output:
+    # M gives management consultancy, 14%; a vet's practice 11% (Case 9).
+    # 120,000 x 14% = 16,800; 120,000 x 11% = 13,200.
+    firm_vat: [16_800, 13_200]
+
+- name: Case 8, a SIC section changes nothing for a firm not on the scheme.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_sic_section: J
+    firm_standard_rated_supplies: 100_000
+    firm_input_vat: 3_000
+  output:
+    # The firm's sector percentage would be 14.5% (Case 9).
+    # 20,000 - 3,000.
+    firm_vat: 17_000
+
+- name: Case 9, the sector percentages behind Cases 7 and 8.
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    firm_sic_section: [M, M, J]
+    firm_flat_rate_category: [UNSET, VETERINARY_MEDICINE, UNSET]
+  output:
+    firm_flat_rate_sector_percentage: [0.14, 0.11, 0.145]

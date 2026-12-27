@@ -1,0 +1,12 @@
+description: "A flat rate trader is a limited cost trader if its spending on relevant goods in a year, including VAT, is less than the higher of this amount and the share of turnover."
+values:
+  2017-04-01: 1_000
+metadata:
+  label: "VAT flat rate limited cost trader test minimum expenditure"
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: "Value Added Tax Regulations 1995, regulation 55A(4)(b)(ii) (£1,000 for a one-year accounting period)"
+      href: https://www.legislation.gov.uk/uksi/1995/2518/regulation/55A
+    - title: "VAT Notice 733, section 4.4"
+      href: https://www.gov.uk/guidance/flat-rate-scheme-for-small-businesses-vat-notice-733--2

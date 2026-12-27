@@ -7,7 +7,9 @@ class firm_vat_liability_if_registered(Variable):
     documentation = (
         "VAT the firm would owe if registered: the flat rate liability if it "
         "elects the flat rate scheme and is eligible, otherwise output VAT "
-        "less recoverable input VAT."
+        "less recoverable input VAT plus VAT on sales of capital goods "
+        "(firm_vat_on_capital_goods_sales), which the flat rate liability "
+        "includes too."
     )
     entity = Firm
     definition_period = YEAR
@@ -21,4 +23,5 @@ class firm_vat_liability_if_registered(Variable):
         eligible = firm("firm_flat_rate_scheme_eligible", period)
         flat_rate = firm("firm_vat_flat_rate_liability", period)
         normal = firm("firm_vat_normal_liability", period)
-        return where(uses_frs & eligible, flat_rate, normal)
+        sales_vat = firm("firm_vat_on_capital_goods_sales", period)
+        return where(uses_frs & eligible, flat_rate, normal + sales_vat)

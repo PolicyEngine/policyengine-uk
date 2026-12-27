@@ -1,0 +1,42 @@
+# Who may use the flat rate scheme: exclusions (VAT Regulations 1995 regs
+# 55L(1)(b) to (d), 55M(1)(c) to (f)) and staying in after an exceptional
+# year (reg 55M(2), £191,500).
+
+- name: Case 1, an excluded firm may not use the scheme.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: [100_000, 100_000]
+    firm_input_vat: [3_000, 3_000]
+    firm_uses_flat_rate_scheme: [true, true]
+    firm_excluded_from_flat_rate_scheme: [true, false]
+  output:
+    firm_flat_rate_scheme_eligible: [false, true]
+    # 20,000 - 3,000 = 17,000; 120,000 x 12% = 14,400.
+    firm_vat: [17_000, 14_400]
+
+- name: Case 2, a continuing member above £230,000 stays if next year's income is expected at most £191,500.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: [200_000, 200_000, 200_000, 200_000]
+    firm_input_vat: [10_000, 10_000, 10_000, 10_000]
+    firm_uses_flat_rate_scheme: [true, true, true, true]
+    firm_flat_rate_scheme_continuing_member: [true, true, true, false]
+    firm_flat_rate_expected_income_next_year: [191_500, 191_500.01, 150_000, 150_000]
+  output:
+    # Turnover 240,000 is over 230,000. The first and third expect at most
+    # 191,500 and stay; the fourth is joining and is over 150,000.
+    firm_flat_rate_scheme_eligible: [true, false, true, false]
+    # 240,000 x 12% = 28,800; normal 40,000 - 10,000 = 30,000.
+    firm_vat: [28_800, 30_000, 28_800, 30_000]
+
+- name: Case 3, an excluded continuing member leaves whatever its expected income.
+  period: 2025
+  input:
+    firm_standard_rated_supplies: 150_000
+    firm_flat_rate_scheme_continuing_member: true
+    firm_flat_rate_expected_income_next_year: 100_000
+    firm_excluded_from_flat_rate_scheme: true
+  output:
+    firm_flat_rate_scheme_eligible: false

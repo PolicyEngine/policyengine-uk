@@ -1,9 +1,10 @@
-description: Flat rate percentage for the "any other activity not listed elsewhere" business category of the VAT flat rate scheme, used when a firm's sector rate is not supplied.
+description: Flat rate percentage for the "any other activity not listed elsewhere" business category of the VAT flat rate scheme, used when a firm's sector rate and category are not supplied and its SIC section is unknown.
 values:
   # Regulation 55K's table was substituted from 4 January 2011 (SI 2010/2940
   # reg 4), with the 20% standard rate; later 2020-21 amendments changed only
   # temporary hospitality rows. Earlier values for this row are not encoded,
-  # so the model applies 12% before 2011.
+  # so the flat rate scheme cannot be calculated before 2011. It equals the
+  # ANY_OTHER_ACTIVITY row of category_rate.
   2011-01-04:
     value: 0.12
     metadata:
