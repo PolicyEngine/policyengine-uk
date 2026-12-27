@@ -610,7 +610,7 @@ programs:
     status: partial
     coverage: Great Britain
     variable: firm_eii_support_levy_borne
-    notes: Firm-level levy borne in electricity bills at a rate the firm supplies, 0 by default, less EII excluded electricity; a term of firm_borne_tax through firm_energy_levies_borne. Not in household_tax or gov_tax.
+    notes: Firm-level levy borne in electricity bills at a rate the firm supplies, 0 by default and 0 before 2025-26, when suppliers first paid it, less EII excluded electricity; a term of firm_borne_tax through firm_energy_levies_borne. Not in household_tax or gov_tax.
 
   - id: aahedc
     name: AAHEDC charge

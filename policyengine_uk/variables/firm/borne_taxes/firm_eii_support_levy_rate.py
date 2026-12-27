@@ -15,7 +15,10 @@ class firm_eii_support_levy_rate(Variable):
         "2024 reg. 18); there is no rate in law. So the model holds the shape "
         "of the charge and the firm supplies the rate: it is an amount "
         "supplied, not a rate the model computes. It is charged on "
-        "firm_electricity_kwh less any exempt share. Defaults to 0."
+        "firm_electricity_kwh less any exempt share, and only from "
+        "2025-26: the levy was not payable before April 2025, so a rate supplied "
+        "for an earlier year charges nothing unless a reform sets "
+        "gov.desnz.eii_support_levy.in_force to true. Defaults to 0."
     )
     definition_period = YEAR
     hidden_input = True
