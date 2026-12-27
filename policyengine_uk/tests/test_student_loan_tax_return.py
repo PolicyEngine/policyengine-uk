@@ -812,7 +812,7 @@ def test_nothing_is_due_while_on_the_course(person):
     Only an answer of yes says so, and only for a Plan 2 loan."""
     person = dict(person)
     if person.pop("trade_loss", False):
-        person["self_employment_income"] = -12_000
+        person["trading_loss"] = 12_000
     person["student_loan_plan"] = "PLAN_2"
     course = "in_plan_2_course_period"
     people = [
@@ -824,11 +824,60 @@ def test_nothing_is_due_while_on_the_course(person):
         {**person, "student_loan_plan": "PLAN_1"},
     ]
     due = alone(people, 2025)
+    if "trading_loss" in person:
+        assert alone(people, 2025, "student_loan_repaid_through_tax_return").all()
     assert due[0] == 0
     assert due[1] == due[2] > 0
     # What employers took and didn't pay back.
     assert due[3] == 250
     assert due[4] == due[5] > 0
+
+
+CAR, FUEL = "company_car_benefit", "car_fuel_benefit"
+
+
+@pytest.mark.parametrize(
+    "year, person, at_the_limit, over",
+    [
+        # 9% x (30,000 + 40,669.38 - 27,295); the benefits don't count. Payroll:
+        # 12 x 20.
+        (
+            2023,
+            {
+                "student_loan_plan": "PLAN_2",
+                "employment_income": 30_000,
+                CAR: 70_000.16,
+                FUEL: 9_330.47,
+                "private_pension_income": 40_669.38,
+            },
+            240,
+            3_903.69,
+        ),
+        # Pay is under the 19,390 of 2020-21. 9% x (21,704.82 - 19,390).
+        (
+            2020,
+            {
+                "student_loan_plan": "PLAN_4",
+                "employment_income": 10_000,
+                CAR: 70_000.09,
+                FUEL: 8_295.10,
+                "private_pension_income": 11_704.82,
+            },
+            0,
+            208.33,
+        ),
+    ],
+)
+def test_a_car_and_its_fuel_count_to_the_penny(year, person, at_the_limit, over):
+    """Each total is a penny over the limit of its year, 150,000 or 100,000. The
+    two benefits together lose a penny as a 32-bit number."""
+    pension = "private_pension_income"
+    under = {**person, pension: person[pension] - 0.01}
+    # The two benefits entered as one amount take their place.
+    total = {k: v for k, v in person.items() if k not in (CAR, FUEL)}
+    total["benefits_in_kind"] = person[CAR] + person[FUEL] - 100
+    results = [*alone([person, under], year), *alone([total], year)]
+    assert results == pytest.approx([over, at_the_limit, at_the_limit], abs=0.01)
 
 
 def test_equal_weekly_pay():

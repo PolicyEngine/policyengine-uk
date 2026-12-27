@@ -28,6 +28,15 @@ from policyengine_uk.utils.supplied_inputs import (
     replaces_definition,
     supplied_input,
 )
+from policyengine_uk.variables.household.benefits.employment_benefits import (
+    employment_benefits,
+)
+from policyengine_uk.variables.gov.hmrc.income_tax.benefits_in_kind.benefits_in_kind import (
+    benefits_in_kind,
+)
+from policyengine_uk.variables.gov.hmrc.income_tax.deductions.employment_deductions import (
+    employment_deductions,
+)
 from policyengine_uk.variables.gov.hmrc.income_tax.bases.savings_income.taxable_savings_interest_income import (
     taxable_savings_interest_income,
 )
@@ -66,6 +75,12 @@ SOURCES = {
         [],
     ),
     taxable_dividend_income: (["dividend_income"], ["deficiency_relief"]),
+}
+# These are 32-bit sums themselves. A company car of £70,000.16 and fuel of
+# £9,330.47 are stored together as £79,330.625.
+SUMS = {
+    variable.__name__: variable
+    for variable in (employment_benefits, benefits_in_kind, employment_deductions)
 }
 
 
@@ -127,11 +142,18 @@ def total_income_before_job_expenses_exceeds(limit, person, period, parameters):
     its parts.
     """
 
+    def separate(names):
+        for name in names:
+            if name in SUMS and not is_replaced(SUMS[name], person, period):
+                yield from SUMS[name].adds
+            else:
+                yield name
+
     def highest(added, taken_off):
         return max_(
             0,
-            sum(highest_pence(person(name, period)) for name in added)
-            - sum(lowest_pence(person(name, period)) for name in taken_off),
+            sum(highest_pence(person(name, period)) for name in separate(added))
+            - sum(lowest_pence(person(name, period)) for name in separate(taken_off)),
         )
 
     expenses = highest_pence(person("employment_expenses", period))
