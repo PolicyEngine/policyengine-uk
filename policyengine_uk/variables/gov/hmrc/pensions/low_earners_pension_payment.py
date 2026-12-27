@@ -91,6 +91,38 @@ INCOME_AND_TAX_TOTALS = (
 )
 
 
+def entries_conflict(person, period):
+    """Whether an entered tax result changes a household's choices, or states
+    other allowances than the model's. The comparison would then price a
+    different household, so it can't show a shortfall."""
+    simulation = person.simulation
+    supplied = any(
+        is_supplied_input(person, name, period, value)
+        for name in TAX_RESULTS
+        if (value := simulation.get_array(name, period)) is not None
+    )
+    conflict = np.zeros(person.count, dtype=bool)
+    if not supplied:
+        return conflict
+    names = (
+        *CHOICES,
+        PERSONAL_ALLOWANCE,
+        ALLOWANCES,
+        "received_allowances_earned_income",
+    )
+    own = person_variable_with_inputs(
+        simulation,
+        period,
+        {},
+        lambda people, period: [people(name, period) for name in names],
+        recalculate=TAX_RESULTS,
+    )
+    for name, value in zip(names, own):
+        held = person(name, period).astype(np.float64)
+        conflict |= np.abs(held - value) > (0 if name in CHOICES else 1)
+    return person.household.any(conflict)
+
+
 def tax_reductions(person, period, excluded=()):
     """The Step 6 tax reductions other than those in ``excluded``."""
     parameters = person.simulation.tax_benefit_system.parameters
@@ -456,6 +488,8 @@ class low_earners_pension_payment(Variable):
                 parameters(period).gov.hmrc.income_tax.adjusted_net_income_components,
             )
             may_be_paid = may_be_paid & (~supplied_zero | (income <= contributions))
+        if may_be_paid.any():
+            may_be_paid = may_be_paid & ~entries_conflict(person, period)
         if not may_be_paid.any():
             return nil
         payment = nil
