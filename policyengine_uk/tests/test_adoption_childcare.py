@@ -79,23 +79,27 @@ DLA = {"dla_sc_category": "LOWER", "is_disabled_for_benefits": True}
 FOSTER_BABY = "uc_is_responsible_foster_parent_of_child_under_one"
 
 
-@pytest.mark.parametrize("answer", [None, "NO"])
 @pytest.mark.parametrize(
-    "fact",
+    "fact, answer, place",
     [
-        DLA,
-        {"has_education_health_and_care_plan": True},
-        {"is_looked_after_by_local_authority": True},
+        (DLA, None, 3_382),
+        (DLA, "NO", 3_382),
+        ({"has_education_health_and_care_plan": True}, None, 3_382),
+        ({"has_education_health_and_care_plan": True}, "NO", 3_382),
+        ({"is_looked_after_by_local_authority": True}, None, 3_382),
+        ({"is_looked_after_by_local_authority": True}, "YES", 3_382),
+        # Looked after by an authority in Scotland or Northern Ireland only.
+        ({"is_looked_after_by_local_authority": True}, "NO", 0),
+        ({}, "NO", 0),
     ],
-    ids=lambda fact: next(iter(fact)),
 )
-def test_a_childs_own_route_needs_no_income_test(fact, answer):
+def test_a_childs_own_route_needs_no_income_test(fact, answer, place):
     """SI 2014/2147 reg. 1(2): each gives the place whatever the parents have."""
     people = family({}, {}, child_age=2, employment_income=80_000)
     people["child"].update(fact)
     if answer:
         people["child"][STATUS] = answer
-    for region, amount in [("NORTH_WEST", 3_382), ("WALES", 0)]:
+    for region, amount in [("NORTH_WEST", place), ("WALES", 0)]:
         for result in in_every_order(people, [TARGETED], region=region):
             assert result[TARGETED]["child"] == pytest.approx(amount, abs=0.01)
 

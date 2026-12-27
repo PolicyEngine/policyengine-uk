@@ -9,8 +9,9 @@ class targeted_childcare_eligible_child(Variable):
     documentation = (
         "Family means-tested eligibility, or a route of the child's own: "
         "Disability Living Allowance, an education, health and care plan, or "
-        "being or having been looked after by a local authority. The award applies age, "
-        "term and participation rules separately."
+        "care: a local authority in England or Wales looks after the child, or "
+        "did until one of the three orders in child_left_care_status. The award "
+        "applies age, term and participation rules separately."
     )
     definition_period = YEAR
     reference = "https://www.legislation.gov.uk/uksi/2014/2147/regulation/1"
@@ -30,10 +31,9 @@ class targeted_childcare_eligible_child(Variable):
         assumed = (person("age", period) < 4) & (
             placed | (person.benunit.any(adopter) & ~person.benunit.any(placed))
         )
-        care = (
-            (status == status.possible_values.YES)
-            | ((status == status.possible_values.UNKNOWN) & assumed)
-            | person("is_looked_after_child", period)
+        care = (status == status.possible_values.YES) | (
+            (status == status.possible_values.UNKNOWN)
+            & (assumed | person("is_looked_after_child", period))
         )
         own_route = (
             care
