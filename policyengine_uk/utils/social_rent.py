@@ -53,15 +53,18 @@ def social_hb_bedrooms(benunit, period, parameters, tenants):
     care = person("meets_lha_overnight_care_condition", period)
     liable_partner = partner & benunit.project(tenants)
     other_tenant = ~partner & person("is_liable_for_household_rent", period)
-    # Since April 2017, one room for the claimant's group and one for
-    # the other joint tenants. Previously one per qualifying couple/unit.
+    # A qualifying claimant and partner share one overnight care room.
     tenant_care = benunit.any(care & liable_partner)
     care_rooms = household_total_over_families(benunit, tenant_care, tenants)
     if parameters(period).gov.dwp.LHA.overnight_care_beyond_claimant:
-        # B13(9)(c) includes a joint tenant in the claimant’s own unit.
+        # From April 2017, one room per group under B13(6)(a) and (ab).
         other_care = (care_rooms > tenant_care) | (total(care & other_tenant) > 0)
         family_care = tenant_care | (total(care & ~liable_partner & ~other_tenant) > 0)
         care_rooms = other_care.astype(int) + family_care
+    else:
+        # Earlier B13(7)(b) and (9)(c) count each additional qualifying
+        # adult joint tenant, even in the claimant’s own benefit unit.
+        care_rooms = care_rooms + total(care & other_tenant & (age >= 16))
     return adults + children + carers + care_rooms
 
 

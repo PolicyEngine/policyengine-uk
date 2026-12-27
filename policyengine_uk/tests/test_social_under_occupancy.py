@@ -342,3 +342,74 @@ def test_joint_tenants_in_family_both_need_overnight_care():
         member["is_liable_for_household_rent"] = {2026: True}
         member["meets_lha_overnight_care_condition"] = {2026: True}
     assert Simulation(situation=data).calculate(HB, 2026)[0] == 4800
+
+
+@pytest.mark.parametrize("year", [2015, 2016, 2017])
+def test_liable_son_needs_overnight_care(year):
+    data = home(3, year, age=48)
+    data["households"]["home"]["rent"] = {year: 10_400}
+    data["people"]["son"] = {
+        "age": {year: 26},
+        "meets_lha_overnight_care_condition": {year: True},
+    }
+    for person in data["people"].values():
+        person["is_liable_for_household_rent"] = {year: True}
+    data["households"]["home"]["members"].append("son")
+    data["benunits"]["family"]["members"].append("son")
+    # Two adults plus one care room. The claimant pays half the rent.
+    assert Simulation(situation=data).calculate(HB, year)[0] == pytest.approx(
+        5_200, abs=0.01
+    )
+
+
+def test_overnight_care_room_counts_for_both_claims_in_2015():
+    data = home(5, 2015)
+    dwelling = data["households"]["home"]
+    del dwelling["local_authority"]
+    dwelling.update(region={2015: "NORTH_EAST"}, rent={2015: 15_600})
+    for name, age, reported in [
+        ("tenant", 48, 3_900),
+        ("son", 26, 0),
+        ("other", 39, 7_800),
+        ("nondep", 30, 0),
+    ]:
+        data["people"][name] = {
+            "age": {2015: age},
+            "is_household_head": {2015: name == "tenant"},
+            "is_claimant_or_partner": {2015: name != "son"},
+            "is_liable_for_household_rent": {2015: name != "nondep"},
+            "meets_lha_overnight_care_condition": {2015: name == "son"},
+            "housing_benefit_reported": {2015: reported},
+        }
+    dwelling["members"] = list(data["people"])
+    for name in ("tenant", "other", "nondep"):
+        data["benunits"]["family" if name == "tenant" else name] = {
+            "members": ["tenant", "son"] if name == "tenant" else [name],
+            "benunit_rent": {2015: 0 if name == "nondep" else 7_800},
+            "housing_benefit_applicable_income": {2015: 0},
+            "would_claim_housing_benefit": {2015: name != "nondep"},
+            "would_claim_uc": {2015: False},
+        }
+    # Four adults and one care room. Leave the existing deduction split (#3642).
+    deduction = 14.55 * 52 / 3
+    assert Simulation(situation=data).calculate(
+        "housing_benefit", 2015
+    ) == pytest.approx([3_900 - deduction, 7_800 - deduction, 0], abs=0.01)
+
+
+@pytest.mark.parametrize("couple", [True, False])
+def test_one_care_room_for_couple_or_sole_liable_adult_in_2016(couple):
+    data = home(3 if couple else 4, 2016, age=48)
+    data["people"]["other"] = {"age": {2016: 40}}
+    for name, person in data["people"].items():
+        person["is_claimant_or_partner"] = {2016: couple or name == "tenant"}
+        person["is_liable_for_household_rent"] = {2016: couple or name == "tenant"}
+        person["meets_lha_overnight_care_condition"] = {2016: True}
+    data["households"]["home"]["members"].append("other")
+    family = data["benunits"]["family"]
+    family["members"].append("other")
+    family["housing_benefit_non_dep_deductions"] = {2016: 0}
+    # One spare room either way. A non-liable adult adds only an ordinary room.
+    assert Simulation(situation=data).calculate(HB, 2016)[0] == pytest.approx(
+        9_600 * 0.86, abs=0.01
+    )
