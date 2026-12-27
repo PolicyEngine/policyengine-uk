@@ -345,7 +345,8 @@ def add_universal_credit_reform(sim: Microsimulation):
 
     The element's formula pays them, when a year is read. This stores what the
     formula cannot work out one year at a time: which benefit units are new
-    claimants, from one draw for every year, so that a new claimant stays one.
+    claimants, from one draw for every year, so that a new claimant stays one
+    while the share doesn't fall.
 
     The formula belongs to the simulation's tax-benefit system. Each UK
     simulation has its own; policyengine-core simulations given one system
