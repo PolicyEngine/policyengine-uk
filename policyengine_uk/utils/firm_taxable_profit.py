@@ -4,8 +4,8 @@ from policyengine_core.model_api import add, max_
 
 
 def profits_after_losses_and_group_relief(firm, period):
-    """Profits before losses, less group relief, losses brought forward and
-    qualifying charitable donations, plus tonnage tax profits.
+    """Profits before losses, less qualifying charitable donations, group
+    relief and losses brought forward, plus tonnage tax profits.
 
     None of these deductions can reduce ring fence profits, which are not
     included, and none can reduce tonnage tax profits (Finance Act 2000

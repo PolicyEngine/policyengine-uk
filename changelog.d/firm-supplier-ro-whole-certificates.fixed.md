@@ -1,0 +1,1 @@
+The Renewables Obligation memo line of a licensed electricity supplier (`firm_supplier_obligation_renewables_obligation`) is now a whole number of certificates, rounded to the nearest with halves up, as the Renewables Obligation orders require. What customers bear is unchanged.

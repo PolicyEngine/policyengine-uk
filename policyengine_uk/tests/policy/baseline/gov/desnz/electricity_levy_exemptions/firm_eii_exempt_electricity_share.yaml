@@ -1,0 +1,30 @@
+# The EII certificate proportion: the certified share times 0.85 to 31 March
+# 2024 and 1 after, rounded to the nearest hundredth with 0.005 rounded upwards
+# (SI 2015/721 reg. 11(1)(a)).
+- name: Case 1, exact half-hundredths round up, and the values just either side.
+  period: 2020
+  absolute_error_margin: 0.00001
+  input:
+    firm_eii_excluded_electricity_share: [0.1, 0.3, 0.5, 0.4999, 0.5001, 1, 0]
+  output:
+    # 0.085, 0.255, 0.425, 0.424915, 0.425085, 0.85 and 0.
+    firm_eii_exempt_electricity_share: [0.09, 0.26, 0.43, 0.42, 0.43, 0.85, 0]
+
+- name: Case 2, the rounding still applies at 100% from 2024-25.
+  period: 2024
+  absolute_error_margin: 0.00001
+  input:
+    firm_eii_excluded_electricity_share: [0.335, 0.3349, 0.3351, 1]
+  output:
+    firm_eii_exempt_electricity_share: [0.34, 0.33, 0.34, 1]
+
+- name: Case 3, BICS exempts the whole remainder of the rounded certificate.
+  period: 2027
+  absolute_error_margin: 0.00001
+  input:
+    firm_eii_excluded_electricity_share: [0.424]
+    firm_bics_relevant_electricity_share: [0.5]
+  output:
+    # 0.42 on the certificate and 1 - 0.42 = 0.58 under BICS: all of it.
+    firm_eii_exempt_electricity_share: [0.42]
+    firm_bics_exempt_electricity_share: [0.58]
