@@ -1,6 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.rank_members import rank_members
-from policyengine_uk.utils.stated_heads import stated_heads
 
 
 class care_to_learn(Variable):
@@ -14,8 +12,7 @@ class care_to_learn(Variable):
         "The model caps each qualifying child's annual childcare_expenses at "
         "52 weeks of that maximum; it does not model the travel costs. Only "
         "one parent can claim for a child, so the benefit unit's total is "
-        "paid to one eligible young parent: the eldest, or the head of the "
-        "family where two are the same age."
+        "paid to one eligible young parent, the eldest."
     )
     definition_period = YEAR
     quantity_type = FLOW
@@ -44,13 +41,7 @@ class care_to_learn(Variable):
 
         eligible = person("care_to_learn_eligible", period)
         claims_for_benunit = (
-            rank_members(
-                person,
-                period,
-                eligible,
-                -person("age", period),
-                *stated_heads(person, period),
-            )
+            person.get_rank(person.benunit, -person("age", period), condition=eligible)
             == 0
         )
         return where(claims_for_benunit, benunit_amount, 0)

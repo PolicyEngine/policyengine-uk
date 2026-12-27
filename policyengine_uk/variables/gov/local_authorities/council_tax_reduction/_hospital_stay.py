@@ -70,7 +70,9 @@ def stated_carer_benefit_counts(
     )
 
 
-def has_listed_carer(person, period, *, support_payment_counts, carer_element_counts):
+def has_listed_carer(
+    person, period, *, support_payment_counts, carer_element_counts, possibly=False
+):
     """Whether this person has a carer, as is_cared_for_by_carer_benefit_recipient
     says, who isn't on a benefit that the scheme leaves out.
 
@@ -83,6 +85,10 @@ def has_listed_carer(person, period, *, support_payment_counts, carer_element_co
     carer_benefit_for_caring_for_this_person can say it. Otherwise the carer
     doesn't count if a carer at home who could be theirs gets only a benefit that
     the scheme leaves out, so that a couple don't lose the premium on a guess.
+
+    ``possibly`` also counts a carer who isn't stated where both a carer on such a
+    benefit and one on a listed benefit are at home and could be theirs. It returns
+    the number of carers at home on listed benefits too.
     """
     variable = "is_cared_for_by_carer_benefit_recipient"
     cared_for = person(variable, period)
@@ -95,6 +101,8 @@ def has_listed_carer(person, period, *, support_payment_counts, carer_element_co
     )
     unlisted = (receives | carer_element) & ~listed
     others_unlisted = person.household.sum(unlisted) - unlisted
+    others_listed = person.household.sum(listed) - listed
+    listed_at_home = person.household.sum(listed)
     if not is_supplied_input(person, variable, period, cared_for):
         # The variable's formula worked out who is cared for, by a carer at home. It
         # leaves out the carer element of someone whose partner is paid for the same
@@ -119,10 +127,11 @@ def has_listed_carer(person, period, *, support_payment_counts, carer_element_co
 
         cared_for = cared_for & (others(listed) > 0)
         others_unlisted = others(unlisted)
+        others_listed = others(listed)
     stated = person("carer_benefit_for_caring_for_this_person", period)
-    return cared_for & where(
+    result = cared_for & where(
         stated == stated.possible_values.NOT_STATED,
-        others_unlisted == 0,
+        (others_unlisted == 0) | (possibly & (others_listed > 0)),
         stated_carer_benefit_counts(
             person,
             period,
@@ -130,3 +139,4 @@ def has_listed_carer(person, period, *, support_payment_counts, carer_element_co
             carer_element_counts=carer_element_counts,
         ),
     )
+    return (result, listed_at_home) if possibly else result
