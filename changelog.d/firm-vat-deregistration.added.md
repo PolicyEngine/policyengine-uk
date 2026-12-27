@@ -1,0 +1,1 @@
+VAT deregistration for firms: new input firm_liable_to_be_vat_registered_last_year (default false) keeps a firm that was liable to be registered last year registered while its taxable turnover is above the deregistration threshold (VATA 1994 Sch 1 para 4). With the default, results are unchanged.
