@@ -9,7 +9,6 @@ import sys
 import tomllib
 import weakref
 from dataclasses import dataclass
-from functools import cache
 from pathlib import Path
 from typing import Mapping, Optional
 
@@ -259,7 +258,6 @@ def shard_of(nodeid: str, shards: int) -> int:
     return int.from_bytes(digest[:8], "big") % shards + 1
 
 
-@cache
 def dataset_file_shards(shards: int) -> dict[str, int]:
     """Reserve the first dataset shard for the costliest module fixture."""
     times = read_shard_durations(table="dataset_seconds")
