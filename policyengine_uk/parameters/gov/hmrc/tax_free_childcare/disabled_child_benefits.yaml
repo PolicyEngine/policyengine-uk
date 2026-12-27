@@ -1,4 +1,4 @@
-description: HMRC counts a child as disabled for Tax-Free Childcare while any of these benefits is paid for them.
+description: HMRC counts a child as disabled for Tax-Free Childcare if any of these benefits is paid for them throughout the year. An award category (such as dla_sc_category) stands for the whole year. An amount entered without a category has no dates, so it counts only from 52 weeks at the highest rate, less a pound for rounding (for a total, at the highest rate of every component). Any lower amount could also be a higher award for part of the year. Enter the category instead.
 metadata:
   unit: program
   period: year

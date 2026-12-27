@@ -12,8 +12,9 @@ class childcare_grant_eligible(Variable):
         "Whether the person is eligible for Childcare Grant under the England full-time undergraduate scheme. "
         "This is a first-pass model using existing student-finance and childcare-support proxies. "
         "The Working Tax Credit and Universal Credit childcare elements and NHS support for childcare "
-        "end the grant for the year. Tax-Free Childcare ends it only for the part of the year that the "
-        "family's declarations cover, so it makes the person ineligible only if they cover the whole year."
+        "end the grant for the year. A Tax-Free Childcare top-up ends it while the family can have a "
+        "declaration for any child, so it makes the person ineligible if that is the whole year, or if the "
+        "family entered part of the year's declaration periods, which have no dates."
     )
     reference = "https://www.legislation.gov.uk/uksi/2011/1986/regulation/45"
     definition_period = YEAR

@@ -8,20 +8,26 @@ class tax_free_childcare_eligible_declaration_periods(Variable):
     documentation = (
         "The number of three-month declaration periods in the year, up to "
         "four, for which the family holds an eligible Tax-Free Childcare "
-        "account: four for an eligible family unless entered. The number does "
-        "not say which periods they are, so the model takes them to fall, as "
-        "far as they can, while the scheme is open to each child. A child gets "
-        "the smaller of these quarters of the year and the child's own share "
-        "of it (tax_free_childcare_child_share_of_year). For a family whose "
-        "periods fall partly after a child's last September, or before the "
-        "scheme opened to the child, that is more than the law gives that "
-        "child: enter only the periods in which the child qualifies. A period "
-        "that starts after a child's last September is not an eligible one for "
-        "that child, so do not count it. The last September is the one after "
-        "the 11th birthday, or after the 16th for a disabled child."
+        "account. Enter nothing for a whole year: an eligible family then has "
+        "four. Enter 0 for a family with no account. A number from one to "
+        "three has no dates, so the model can't tell whether a period falls "
+        "while the scheme is open to a child or while a disability benefit is "
+        "paid. It keeps a cautious reading for that family. The child gets "
+        "that share of the child's own share of the year "
+        "(tax_free_childcare_child_share_of_year). A disability benefit does "
+        "not make a child disabled, but is_disabled_for_benefits and is_blind "
+        "do. A whole year's top-up is weighed against Universal Credit. Any "
+        "top-up ends the Childcare Grant for the year. If one family in a "
+        "simulation has an entry, give every family one: a family left out "
+        "counts as 0."
     )
     definition_period = YEAR
-    reference = "https://www.legislation.gov.uk/uksi/2015/448/regulation/9"
+    reference = (
+        "https://www.legislation.gov.uk/ukpga/2014/28/section/5",
+        "https://www.legislation.gov.uk/uksi/2015/448/regulation/5",
+        "https://www.legislation.gov.uk/uksi/2015/522/regulation/4",
+        "https://www.legislation.gov.uk/uksi/2015/522/regulation/12",
+    )
 
     def formula(benunit, period, parameters):
         p = parameters(period).gov.hmrc.tax_free_childcare
