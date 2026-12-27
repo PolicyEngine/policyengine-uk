@@ -1,0 +1,12 @@
+description: Unoccupied qualifying industrial property in Wales pays no rates for this many months of continuous vacancy.
+values:
+  2008-11-01: 6
+metadata:
+  label: Wales empty industrial property rates exemption period
+  unit: month
+  period: year
+  reference:
+    - title: The Non-Domestic Rating (Unoccupied Property) (Wales) Regulations 2008 (WSI 2008/2499) reg 4(b)
+      href: https://www.legislation.gov.uk/wsi/2008/2499/regulation/4
+    - title: The Non-Domestic Rating (Unoccupied Property) (Wales) Regulations 2008 (WSI 2008/2499) reg 2 ("qualifying industrial hereditament")
+      href: https://www.legislation.gov.uk/wsi/2008/2499/regulation/2

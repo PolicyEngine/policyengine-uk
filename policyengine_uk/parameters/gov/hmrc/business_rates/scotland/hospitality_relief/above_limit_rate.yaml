@@ -1,0 +1,88 @@
+description: Scotland reduces non-domestic rates by this share of the gross rates of a mainland pub, nightclub or live music venue with rateable value above the main relief limit, by property class.
+# Scottish Budget 2027-28 (announced, not yet law): pubs and nightclubs with
+# RV over £100,000, and live music venues with RV from £100,000 up to £1m,
+# get 20% in 2027-28 and 2028-29. Other classes get nothing above the limit.
+NONE:
+  values:
+    2023-04-01: 0
+  metadata:
+    label: Scotland relief rate above the rateable value limit, no qualifying class
+    unit: /1
+    period: year
+    reference:
+      - title: Scottish Budget 2027-28, chapter 2 (20% above £100,000 for pubs, nightclubs and live music venues only)
+        href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
+HOTEL_OR_HOSTEL:
+  values:
+    2023-04-01: 0
+  metadata:
+    label: Scotland relief rate above the rateable value limit, hotel or hostel
+    unit: /1
+    period: year
+    reference:
+      - title: Scottish Budget 2027-28, chapter 2 (hotels relieved only up to and including £100,000)
+        href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
+RESTAURANT:
+  values:
+    2023-04-01: 0
+  metadata:
+    label: Scotland relief rate above the rateable value limit, restaurant
+    unit: /1
+    period: year
+    reference:
+      - title: Scottish Budget 2027-28, chapter 2 (restaurants relieved only up to and including £100,000)
+        href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
+PUB_OR_NIGHTCLUB:
+  values:
+    2023-04-01: 0
+    2027-04-01:
+      value: 0.2
+      metadata:
+        reference:
+          - title: Scottish Budget 2027-28, chapter 2 (20% for pubs and nightclubs with an RV over £100,000; announced, not yet law)
+            href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
+    2029-04-01: 0
+  metadata:
+    label: Scotland relief rate above the rateable value limit, pub or nightclub
+    unit: /1
+    period: year
+    reference:
+      - title: Scottish Budget 2027-28, chapter 2 (20% for pubs and nightclubs with an RV over £100,000)
+        href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
+LIVE_MUSIC_VENUE:
+  values:
+    2023-04-01: 0
+    2027-04-01:
+      value: 0.2
+      metadata:
+        reference:
+          - title: Scottish Budget 2027-28, chapter 2 (20% for live music venues with an RV from £100,000 up to £1 million; announced, not yet law)
+            href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
+    2029-04-01: 0
+  metadata:
+    label: Scotland relief rate above the rateable value limit, live music venue
+    unit: /1
+    period: year
+    reference:
+      - title: Scottish Budget 2027-28, chapter 2 (20% for live music venues with an RV from £100,000 up to £1 million)
+        href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
+OTHER_ACCOMMODATION:
+  values:
+    2023-04-01: 0
+  metadata:
+    label: Scotland relief rate above the rateable value limit, other accommodation
+    unit: /1
+    period: year
+    reference:
+      - title: Scottish Budget 2027-28, chapter 2 (15% relief only up to and including £100,000)
+        href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
+RETAIL_LEISURE_OTHER:
+  values:
+    2023-04-01: 0
+  metadata:
+    label: Scotland relief rate above the rateable value limit, retail, leisure or other
+    unit: /1
+    period: year
+    reference:
+      - title: Scottish Budget 2027-28, chapter 2 (15% relief only up to and including £100,000)
+        href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/

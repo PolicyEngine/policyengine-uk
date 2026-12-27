@@ -1,14 +1,25 @@
 description: Additional factor added to the basic property rate in Scotland for properties with rateable value above the intermediate threshold, up to the higher threshold (the intermediate property rate).
 values:
+  2022-04-01: 0.013
   2023-04-01: 0.013
   2024-04-01: 0.047
   2025-04-01: 0.056
   2026-04-01: 0.054
+  # Derived: the Budget's Intermediate Property Rate of 55.4p less the basic
+  # property rate of 48.1p. No levying regulations for 2027-28 yet.
+  2027-04-01:
+    value: 0.073
+    metadata:
+      reference:
+        - title: Scottish Budget 2027-28, chapter 2, Table 2.12 (Intermediate Property Rate 55.4p; announced, not yet law; supplement derived as 55.4p less 48.1p)
+          href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
 metadata:
   label: Scotland intermediate property supplement
   unit: /1
   period: year
   reference:
+    - title: Levying regulations SSI 2022/48 reg 4 (0.013, 2022-23)
+      href: https://www.legislation.gov.uk/ssi/2022/48/regulation/4/made
     - title: Levying regulations SSI 2023/30 reg 5(4) (0.013)
       href: https://www.legislation.gov.uk/ssi/2023/30/made
     - title: Levying regulations SSI 2024/4 reg 5(4) (0.047)
@@ -17,3 +28,5 @@ metadata:
       href: https://www.legislation.gov.uk/ssi/2025/38/made
     - title: Levying regulations SSI 2026/68 reg 5(3) (0.054)
       href: https://www.legislation.gov.uk/ssi/2026/68/made
+    - title: Scottish Budget 2027-28, chapter 2, Table 2.12 (55.4p, 2027-28; announced, not yet law; 0.073 derived)
+      href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/

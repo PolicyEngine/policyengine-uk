@@ -1,0 +1,122 @@
+description: Wales reduces the non-domestic rates left after mandatory reliefs on an occupied retail, leisure or hospitality property by this share, by property class.
+# Discretionary relief under LGFA 1988 s.47, refunded by the Welsh
+# Government. 2025-26: 40% for retail, leisure and hospitality. 2026-27: 15%
+# for food and drink hospitality only (pubs, restaurants, cafes, bars and
+# live music venues); hotels and other accommodation, retail and leisure are
+# excluded. Each scheme runs for its own year only. Earlier schemes
+# (2023-24 and 2024-25) are not encoded and read 0.
+NONE:
+  values:
+    2023-04-01: 0
+  metadata:
+    label: Wales retail, leisure and hospitality relief rate, no qualifying class
+    unit: /1
+    period: year
+    reference:
+      - title: Business Wales, Retail, Leisure and Hospitality Rates Relief 2025-26 (excluded uses, such as financial, medical and professional services)
+        href: https://businesswales.gov.wales/topics-and-guidance/business-tax-rates-and-premises/non-domestic-rates-retail-leisure-and-hospitality-rates-relief-2025-26
+HOTEL_OR_HOSTEL:
+  values:
+    2023-04-01: 0
+    2025-04-01: 0.4
+    2026-04-01: 0
+  metadata:
+    label: Wales retail, leisure and hospitality relief rate, hotel or hostel
+    unit: /1
+    period: year
+    reference:
+      - title: Business Wales, Retail, Leisure and Hospitality Rates Relief 2025-26 (40% of the net bill after mandatory reliefs, 1 April 2025 to 31 March 2026)
+        href: https://businesswales.gov.wales/topics-and-guidance/business-tax-rates-and-premises/non-domestic-rates-retail-leisure-and-hospitality-rates-relief-2025-26
+      - title: Welsh Government written statement, Non-domestic rates support 2025-26
+        href: https://www.gov.wales/written-statement-non-domestic-rates-support-2025-26
+      - title: Business Wales, Food and Drink Hospitality Rates Relief 2026-27 (living accommodation, retail, services and leisure excluded)
+        href: https://businesswales.gov.wales/topics-and-guidance/business-tax-rates-and-premises/non-domestic-rates-food-and-drink-hospitality-rates-relief-2026-27
+RESTAURANT:
+  values:
+    2023-04-01: 0
+    2025-04-01: 0.4
+    2026-04-01: 0.15
+    2027-04-01: 0
+  metadata:
+    label: Wales retail, leisure and hospitality relief rate, restaurant
+    unit: /1
+    period: year
+    reference:
+      - title: Business Wales, Retail, Leisure and Hospitality Rates Relief 2025-26 (40% of the net bill after mandatory reliefs, 1 April 2025 to 31 March 2026)
+        href: https://businesswales.gov.wales/topics-and-guidance/business-tax-rates-and-premises/non-domestic-rates-retail-leisure-and-hospitality-rates-relief-2025-26
+      - title: Welsh Government written statement, Non-domestic rates support 2025-26
+        href: https://www.gov.wales/written-statement-non-domestic-rates-support-2025-26
+      - title: Business Wales, Food and Drink Hospitality Rates Relief 2026-27 (15%, 1 April 2026 to 31 March 2027)
+        href: https://businesswales.gov.wales/topics-and-guidance/business-tax-rates-and-premises/non-domestic-rates-food-and-drink-hospitality-rates-relief-2026-27
+      - title: Welsh Government written statement, Non-domestic rates relief for food and drink hospitality in 2026-27
+        href: https://www.gov.wales/written-statement-non-domestic-rates-relief-food-and-drink-hospitality-2026-27
+PUB_OR_NIGHTCLUB:
+  values:
+    2023-04-01: 0
+    2025-04-01: 0.4
+    2026-04-01: 0.15
+    2027-04-01: 0
+  metadata:
+    label: Wales retail, leisure and hospitality relief rate, pub or nightclub
+    unit: /1
+    period: year
+    reference:
+      - title: Business Wales, Retail, Leisure and Hospitality Rates Relief 2025-26 (40% of the net bill after mandatory reliefs, 1 April 2025 to 31 March 2026)
+        href: https://businesswales.gov.wales/topics-and-guidance/business-tax-rates-and-premises/non-domestic-rates-retail-leisure-and-hospitality-rates-relief-2025-26
+      - title: Welsh Government written statement, Non-domestic rates support 2025-26
+        href: https://www.gov.wales/written-statement-non-domestic-rates-support-2025-26
+      - title: Business Wales, Food and Drink Hospitality Rates Relief 2026-27 (15%, 1 April 2026 to 31 March 2027)
+        href: https://businesswales.gov.wales/topics-and-guidance/business-tax-rates-and-premises/non-domestic-rates-food-and-drink-hospitality-rates-relief-2026-27
+      - title: Welsh Government written statement, Non-domestic rates relief for food and drink hospitality in 2026-27
+        href: https://www.gov.wales/written-statement-non-domestic-rates-relief-food-and-drink-hospitality-2026-27
+LIVE_MUSIC_VENUE:
+  values:
+    2023-04-01: 0
+    2025-04-01: 0.4
+    2026-04-01: 0.15
+    2027-04-01: 0
+  metadata:
+    label: Wales retail, leisure and hospitality relief rate, live music venue
+    unit: /1
+    period: year
+    reference:
+      - title: Business Wales, Retail, Leisure and Hospitality Rates Relief 2025-26 (40% of the net bill after mandatory reliefs, 1 April 2025 to 31 March 2026)
+        href: https://businesswales.gov.wales/topics-and-guidance/business-tax-rates-and-premises/non-domestic-rates-retail-leisure-and-hospitality-rates-relief-2025-26
+      - title: Welsh Government written statement, Non-domestic rates support 2025-26
+        href: https://www.gov.wales/written-statement-non-domestic-rates-support-2025-26
+      - title: Business Wales, Food and Drink Hospitality Rates Relief 2026-27 (15%, 1 April 2026 to 31 March 2027)
+        href: https://businesswales.gov.wales/topics-and-guidance/business-tax-rates-and-premises/non-domestic-rates-food-and-drink-hospitality-rates-relief-2026-27
+      - title: Welsh Government written statement, Non-domestic rates relief for food and drink hospitality in 2026-27
+        href: https://www.gov.wales/written-statement-non-domestic-rates-relief-food-and-drink-hospitality-2026-27
+OTHER_ACCOMMODATION:
+  values:
+    2023-04-01: 0
+    2025-04-01: 0.4
+    2026-04-01: 0
+  metadata:
+    label: Wales retail, leisure and hospitality relief rate, other accommodation
+    unit: /1
+    period: year
+    reference:
+      - title: Business Wales, Retail, Leisure and Hospitality Rates Relief 2025-26 (40% of the net bill after mandatory reliefs, 1 April 2025 to 31 March 2026)
+        href: https://businesswales.gov.wales/topics-and-guidance/business-tax-rates-and-premises/non-domestic-rates-retail-leisure-and-hospitality-rates-relief-2025-26
+      - title: Welsh Government written statement, Non-domestic rates support 2025-26
+        href: https://www.gov.wales/written-statement-non-domestic-rates-support-2025-26
+      - title: Business Wales, Food and Drink Hospitality Rates Relief 2026-27 (living accommodation, retail, services and leisure excluded)
+        href: https://businesswales.gov.wales/topics-and-guidance/business-tax-rates-and-premises/non-domestic-rates-food-and-drink-hospitality-rates-relief-2026-27
+RETAIL_LEISURE_OTHER:
+  values:
+    2023-04-01: 0
+    2025-04-01: 0.4
+    2026-04-01: 0
+  metadata:
+    label: Wales retail, leisure and hospitality relief rate, retail, leisure or other
+    unit: /1
+    period: year
+    reference:
+      - title: Business Wales, Retail, Leisure and Hospitality Rates Relief 2025-26 (40% of the net bill after mandatory reliefs, 1 April 2025 to 31 March 2026)
+        href: https://businesswales.gov.wales/topics-and-guidance/business-tax-rates-and-premises/non-domestic-rates-retail-leisure-and-hospitality-rates-relief-2025-26
+      - title: Welsh Government written statement, Non-domestic rates support 2025-26
+        href: https://www.gov.wales/written-statement-non-domestic-rates-support-2025-26
+      - title: Business Wales, Food and Drink Hospitality Rates Relief 2026-27 (living accommodation, retail, services and leisure excluded)
+        href: https://businesswales.gov.wales/topics-and-guidance/business-tax-rates-and-premises/non-domestic-rates-food-and-drink-hospitality-rates-relief-2026-27

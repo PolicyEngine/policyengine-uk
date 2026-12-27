@@ -1,7 +1,7 @@
 # Scotland non-domestic rates. Basic property rate 0.498 (2023-24 to 2025-26),
-# 0.481 (2026-27). Supplements above £51,000 up to £100,000 / above £100,000:
+# 0.481 (2026-27 and 2027-28). Supplements above £51,000 up to £100,000 / above £100,000:
 # 0.013 / 0.026 (2023-24), 0.047 / 0.061 (2024-25), 0.056 / 0.07 (2025-26),
-# 0.054 / 0.067 (2026-27). SBBS single entry: 100% at RV £12,000 or less,
+# 0.054 / 0.067 (2026-27), 0.073 / 0.086 (2027-28, announced). SBBS single entry: 100% at RV £12,000 or less,
 # 100 - 75 x (1 - (15,000 - RV) / 3,000) % to £15,000,
 # 25 x (20,000 - RV) / 5,000 % to £20,000. Margin 0.01 for float32 storage.
 - name: Scotland poundage bands, 2026-27

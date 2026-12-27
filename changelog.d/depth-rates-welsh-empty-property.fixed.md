@@ -1,0 +1,1 @@
+Welsh empty property relief for firms: an unoccupied property in Wales pays no rates for its first 3 months empty (6 for qualifying industrial property) and none while empty below a rateable value of £2,600 (WSI 2008/2499 reg 4, as amended by WSI 2011/197); before, Welsh unoccupied property paid the full bill.
