@@ -1,6 +1,53 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.supplied_inputs import supplied_by
+from policyengine_uk.utils.supplied_inputs import (
+    is_supplied_input,
+    supplied_by,
+    supplied_input,
+)
+from policyengine_uk.variables.gov.dfe.maintenance_loans.maintenance_loan_living_arrangement import (
+    MaintenanceLoanLivingArrangement,
+    can_use_parent_evidence,
+    in_parents_unit,
+    inferred_parent_ages,
+)
 import numpy as np
+
+
+def parental_taxable_income(person, period, net):
+    # Schedule 4 para 1(o) uses Step 1 income, before general loss relief.
+    # Keep explicit income assessments. For entered reference-year wages,
+    # undo the model's projected pay cut for the salary sacrifice cap.
+    if (
+        is_supplied_input(person, "net_income", period, net)
+        or supplied_input(person, "adjusted_net_income", period) is not None
+    ):
+        return net
+    income = person("net_income_before_trade_loss_relief", period)
+    pay = person("employment_income_before_lsr", period)
+    if is_supplied_input(person, "employment_income_before_lsr", period, pay):
+        income = income - person("salary_sacrifice_broad_base_haircut", period)
+    return income
+
+
+def unique_parent_unit(person, period, unit_income):
+    """Find the only other unit with a member at least 15 years older."""
+    age = person("age", period)
+    # Represent each unit once, even when two grandparents are the
+    # oldest people in the home. Equal ages in different units also tie.
+    eldest = person.get_rank(person.benunit, -age) == 0
+    first = eldest & (person.get_rank(person.household, -age, condition=eldest) == 0)
+    cutoff = age + 15
+    unique = (
+        (person.household.max(first * age) >= cutoff)
+        & (person.household.max((eldest & ~first) * age) < cutoff)
+        & ~person.benunit.any(first)
+    )
+    claimant = person("is_claimant_or_partner", period)
+    if not is_supplied_input(person, "is_claimant_or_partner", period, claimant):
+        youngest, other = inferred_parent_ages(person, period, claimant, age)
+        unique &= person.household.max(where(first, youngest, 0)) >= cutoff
+        unique &= person.household.max(first * other) < cutoff
+    return unique, person.household.sum(first * unit_income)
 
 
 class maintenance_loan_household_income(Variable):
@@ -9,9 +56,20 @@ class maintenance_loan_household_income(Variable):
     label = "Maintenance loan assessed household income"
     documentation = (
         "Student Finance England-style household income for maintenance loan assessment. "
-        "This can be set explicitly in simulations. By default, the model uses a proxy: "
-        "dependent students use sponsor income from a selected older household benefit unit, "
-        "plus their own benefit-unit income; otherwise the model uses benefit-unit net income before Gift Aid adjustments. "
+        "This can be set explicitly in simulations. By default, the model estimates income. "
+        "An at-home entry for a dependent student in a separate unit can identify "
+        "a sponsor even in rented homes or with older parents. This requires exactly one other "
+        "unit with an adult at least 15 years older. For that route and newly "
+        "identified children in their parents' unit, count claimant and partner "
+        "income before general loss relief. Deduct parents' pension payments "
+        "that get tax relief from each parent's own income down to zero, then "
+        "add the student's applicable income. Enter reference-year pay. "
+        "Deduct £1,130 per other dependent child, counting HBAI dependants and "
+        "under-20s in non-advanced education. A dependent child in the student's "
+        "own unit rules out the separate-unit route. Enter is_claimant_or_partner "
+        "for everyone if ages leave parent roles unclear. Supply assessed income "
+        "if dependency or family ties differ. "
+        "Otherwise the existing sponsor and benefit-unit income estimates apply. "
         "A student is dependent only if none of the independence tests the model can see applies "
         "(Education (Student Support) Regulations 2011 Sch 4 para 2(1)): aged under 25 on the first "
         "day of the academic year (para 2(1)(a)), not in a couple (a proxy for para 2(1)(b)), and "
@@ -52,8 +110,43 @@ class maintenance_loan_household_income(Variable):
             & np.logical_not(is_parent)
             & np.logical_not(is_renting)
         )
-        return where(
-            dependent_student_proxy,
-            sponsor_income + benunit_income,
-            benunit_income,
+        previous = where(
+            dependent_student_proxy, sponsor_income + benunit_income, benunit_income
         )
+        candidate = (
+            in_higher_education
+            & under_independent_age
+            & ~is_parent
+            & ~dependent_student_proxy
+            & can_use_parent_evidence(person, period)
+        )
+        entered = supplied_input(person, "maintenance_loan_living_arrangement", period)
+        claimant = person("is_claimant_or_partner", period)
+        net = person("net_income", period)
+        child = ~claimant & (
+            person("is_hbai_dependent_child", period)
+            | (
+                (person("age", period) < 20)
+                & person("is_in_non_advanced_education", period)
+            )
+        )
+        # Schedule 4 paras 3(2)-(3) and 5(2)(a). The student does not
+        # attract the deduction even if recorded as a dependent child.
+        allowance = p.household_income.dependent_child_deduction
+        parental_income = max_(
+            0,
+            parental_taxable_income(person, period, net)
+            - person("pension_contributions_relief", period),
+        )
+        unit_income = person.benunit.sum(claimant * parental_income - child * allowance)
+        same_unit = in_parents_unit(person, period)
+        income = unit_income + child * allowance
+        if entered is not None:
+            candidate &= entered == MaintenanceLoanLivingArrangement.LIVING_WITH_PARENTS
+            unique, other_income = unique_parent_unit(person, period, unit_income)
+            separate = claimant & ~is_couple & unique & ~person.benunit.any(child)
+            income = where(separate, other_income, income)
+            candidate &= same_unit | separate
+        else:
+            candidate &= same_unit
+        return where(candidate, max_(0, income + net), previous)
