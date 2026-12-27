@@ -1,5 +1,9 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.excise import fiscal_year_segments
+from policyengine_uk.utils.uc_award_periods import (
+    averaged_over_the_year,
+    beside_a_carer,
+)
 
 
 class tv_licence_free_licence_share(Variable):
@@ -51,4 +55,13 @@ class tv_licence_free_licence_share(Variable):
             free_licence_share += (
                 has_aged * meets_pc_requirement * aged_rules.discount * share
             )
-        return free_licence_share
+        # A carer's Universal Credit for some months of 2021-22 opens or ends
+        # Pension Credit in those months only.
+        return averaged_over_the_year(
+            household,
+            period,
+            parameters,
+            "tv_licence_free_licence_share",
+            free_licence_share,
+            concerns=lambda: beside_a_carer(household, period, free_licence_share),
+        )
