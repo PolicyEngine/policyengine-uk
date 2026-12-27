@@ -126,9 +126,10 @@ def test_a_care_leaver_is_independent_in_every_year(year, maximum):
 
 
 def test_a_partners_income_counts_until_2026():
-    """A care leaver whose partner earns £40,000: 2,259 complete steps of £6.64
-    in 2025/26, and none in 2026/27. The partner studies too, without having been
-    in care: 2,318 steps of £6.47."""
+    """A care leaver whose partner has £40,000: 2,088 complete steps of £6.64
+    in 2025/26, after £1,130 off for a partner with an award (Sch. 4 paras 6(1)
+    and 5(2)(c)), and none in 2026/27. The partner studies too, without having
+    been in care: 2,259 steps, and 2,318 of £6.47."""
     pair = [
         {
             "age": age,
@@ -138,7 +139,10 @@ def test_a_partners_income_counts_until_2026():
         }
         for age, income, care_leaver in ((22, 0, True), (24, 40_000, False))
     ]
-    assert calculate("maintenance_loan", 2025, [[pair]]) == [10_544 - 2_259] * 2
+    assert calculate("maintenance_loan", 2025, [[pair]]) == [
+        10_544 - 2_088,
+        10_544 - 2_259,
+    ]
     assert calculate("maintenance_loan", 2026, [[pair]]) == [10_830, 10_830 - 2_318]
 
 
@@ -253,3 +257,17 @@ def test_negative_sponsor_loss():
     ]
     assert calculate("maintenance_loan", 2025, homes)[1::2] == [10_544, 4_915]
     assert calculate("travel_grant", 2025, homes)[1::2] == [2_297, 0]
+
+
+@pytest.mark.parametrize("care_leaver, income", [(True, 0), (False, 60_000)])
+def test_a_care_leaver_in_the_parents_family(care_leaver, income):
+    """Independent in every year, so the parents' income doesn't count."""
+    young = {
+        "age": 20,
+        "employment_income": 8_000,
+        "maintenance_loan_in_higher_education": True,
+        "maintenance_loan_care_leaver": care_leaver,
+    }
+    home = [[{"age": 50, "employment_income": 60_000}, young]]
+    result = calculate("maintenance_loan_household_income", 2024, [home])
+    assert result[1] == income
