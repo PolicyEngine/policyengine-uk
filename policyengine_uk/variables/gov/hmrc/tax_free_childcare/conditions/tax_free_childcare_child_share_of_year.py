@@ -1,5 +1,11 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.dates import add_months_to_yyyymmdd, birth_day
+from policyengine_uk.variables.gov.hmrc.tax_free_childcare._top_up import (
+    declares_for_part_of_year,
+    is_entered_as_disabled,
+    is_paid_disability_benefit_all_year,
+    keeps_the_childcare_grant,
+)
 
 
 def _day(dates) -> np.ndarray:
@@ -23,6 +29,46 @@ def _last_qualifying_day(born, age_limit) -> np.ndarray:
     return first_september + (6 - weekday).astype("timedelta64[D]")
 
 
+def share_of_year_scheme_is_open(person, period, parameters, disabled):
+    """The share of the year in which the scheme is open to each child, given
+    which children are disabled."""
+    p = parameters(period).gov.hmrc.tax_free_childcare
+    born = birth_day(person, period)
+    last_day = _last_qualifying_day(
+        born, where(disabled, p.age.disability, p.age.standard)
+    )
+
+    # Whole numbers throughout: single precision can't hold YYYYMMDD.
+    own_start = np.zeros(person.count, dtype=np.int64)
+    by_birth_date = p.start_date.by_birth_date
+    for threshold, amount in zip(by_birth_date.thresholds, by_birth_date.amounts):
+        own_start = np.where(born >= int(threshold), int(amount), own_start)
+    own_start = _day(own_start)
+    disabled_start = _day([int(p.start_date.disabled_child)])[0]
+    # A disabled child is one who still qualifies on that day.
+    opens_as_disabled = disabled & (last_day >= disabled_start)
+    own_start = np.where(
+        opens_as_disabled, np.minimum(own_start, disabled_start), own_start
+    )
+    # The child "and any sibling": any child living in the same household
+    # when the family applies, so not before that child is born.
+    born_day = _day(born)
+    joins = np.maximum(own_start, born_day).astype(np.int64)
+    first_day = person.household.min(joins).astype("datetime64[D]")
+
+    year = period.start.year
+    year_start = np.datetime64(f"{year}-04-06")
+    next_year_start = np.datetime64(f"{year + 1}-04-06")
+    # A child born once the scheme was open to them: all the spending on
+    # them comes after the birth, so no days are taken off for it.
+    opens = np.where(
+        born_day >= own_start, year_start, np.maximum(first_day, year_start)
+    )
+    closes = np.minimum(last_day + np.timedelta64(1, "D"), next_year_start)
+    days = (closes - opens).astype(np.int64)
+    return np.maximum(days, 0) / (next_year_start - year_start).astype(np.int64)
+
+
 class tax_free_childcare_child_share_of_year(Variable):
     value_type = float
     entity = Person
@@ -43,7 +89,10 @@ class tax_free_childcare_child_share_of_year(Variable):
         "limit on the top-up evenly over the year, so a child gets this share "
         "of each. SI 2015/522 reg 12 shares the limit out by days when a child "
         "stops qualifying; when the scheme opened the law gave a full limit for "
-        "each three-month period, on dates the model does not hold."
+        "each three-month period, on dates the model does not hold. In the family "
+        "of a student with a Childcare Grant a disability benefit doesn't keep it "
+        "open past the ordinary age, because declaring would end the larger grant, "
+        "unless declaration periods are entered."
     )
     definition_period = YEAR
     unit = "/1"
@@ -56,41 +105,27 @@ class tax_free_childcare_child_share_of_year(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.hmrc.tax_free_childcare
-        born = birth_day(person, period)
-        disabled = person("is_disabled_for_benefits", period) | person(
-            "is_blind", period
+        entered = is_entered_as_disabled(person, period)
+        on_benefit = is_paid_disability_benefit_all_year(person, period, parameters)
+        student = person.benunit.project(
+            keeps_the_childcare_grant(person.benunit, period)
         )
-        last_day = _last_qualifying_day(
-            born, where(disabled, p.age.disability, p.age.standard)
+        if (student & on_benefit).any():
+            # Past the ordinary age only the benefit would open the scheme.
+            ordinary = share_of_year_scheme_is_open(person, period, parameters, entered)
+            on_benefit = on_benefit & ~(student & (ordinary == 0))
+        share = share_of_year_scheme_is_open(
+            person, period, parameters, entered | on_benefit
         )
-
-        # Whole numbers throughout: single precision can't hold YYYYMMDD.
-        own_start = np.zeros(person.count, dtype=np.int64)
-        by_birth_date = p.start_date.by_birth_date
-        for threshold, amount in zip(by_birth_date.thresholds, by_birth_date.amounts):
-            own_start = np.where(born >= int(threshold), int(amount), own_start)
-        own_start = _day(own_start)
-        disabled_start = _day([int(p.start_date.disabled_child)])[0]
-        # A disabled child is one who still qualifies on that day.
-        opens_as_disabled = disabled & (last_day >= disabled_start)
-        own_start = np.where(
-            opens_as_disabled, np.minimum(own_start, disabled_start), own_start
+        # A family that entered part of the year's declaration periods does not
+        # count the benefits, for its own children or for others in the home.
+        part_of_year = person.benunit.project(
+            declares_for_part_of_year(person.benunit, period, parameters)
         )
-        # The child "and any sibling": any child living in the same household
-        # when the family applies, so not before that child is born.
-        born_day = _day(born)
-        joins = np.maximum(own_start, born_day).astype(np.int64)
-        first_day = person.household.min(joins).astype("datetime64[D]")
-
-        year = period.start.year
-        year_start = np.datetime64(f"{year}-04-06")
-        next_year_start = np.datetime64(f"{year + 1}-04-06")
-        # A child born once the scheme was open to them: all the spending on
-        # them comes after the birth, so no days are taken off for it.
-        opens = np.where(
-            born_day >= own_start, year_start, np.maximum(first_day, year_start)
+        if not part_of_year.any():
+            return share
+        return where(
+            part_of_year,
+            share_of_year_scheme_is_open(person, period, parameters, entered),
+            share,
         )
-        closes = np.minimum(last_day + np.timedelta64(1, "D"), next_year_start)
-        days = (closes - opens).astype(np.int64)
-        return np.maximum(days, 0) / (next_year_start - year_start).astype(np.int64)
