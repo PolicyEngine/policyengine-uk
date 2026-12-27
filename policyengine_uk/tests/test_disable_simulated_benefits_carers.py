@@ -18,8 +18,8 @@ and each of the reform's years:
 3. Differential: the reform places the report under the scheme the model
    itself pays with the reform off (the pre-overlap entitlements), and
    household_benefits exceeds that of the same dataset with no report by the
-   report plus the Scottish Carer Supplement that Carer Support Payment
-   brings.
+   report plus the supplement it brings in Scotland: Carer's Allowance
+   Supplement to 2025-26 and the Scottish Carer Supplement from 2026-27.
 """
 
 from types import SimpleNamespace
@@ -218,14 +218,19 @@ def test_household_benefits_include_the_report_once():
             for name in [
                 "household_benefits",
                 "hbai_household_net_income",
+                "carers_allowance_supplement",
                 "scottish_carer_supplement",
             ]
         }
-        # The Scottish Carer Supplement is paid with Carer Support Payment
-        # (from March 2026), so only to the Scottish carer.
-        supplement = change["scottish_carer_supplement"]
-        np.testing.assert_allclose(supplement[~in_scotland], 0, err_msg=str(year))
-        assert (supplement >= 0).all(), year
+        # Only the Scottish carer has a supplement: the half-yearly one to
+        # 2025-26 (two payments of £270.50 in 2023-24) and the weekly one after.
+        half_yearly = change["carers_allowance_supplement"]
+        weekly = change["scottish_carer_supplement"]
+        np.testing.assert_array_equal(half_yearly > 0, in_scotland & (year < 2026))
+        np.testing.assert_array_equal(weekly > 0, in_scotland & (year >= 2026))
+        if year == 2023:
+            np.testing.assert_allclose(half_yearly[in_scotland], 541)
+        supplement = half_yearly + weekly
         for name in ["household_benefits", "hbai_household_net_income"]:
             np.testing.assert_allclose(
                 change[name],
