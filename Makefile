@@ -24,8 +24,8 @@ test-yaml:
 
 # Every Python test, serially. To spread them over four cores add
 # PYTEST_ARGS="-n 4 --dist worksteal" (pytest-xdist); to run what one CI
-# shard runs, add "--shard K/10" (policyengine_uk/tests/conftest.py). CI runs
-# these tests through .github/workflows/test-suite.yaml, in the locked
+# shard runs, add "--shard K/23 --dataset-shards 3", with -n 1 for shards 21 to
+# 23 (policyengine_uk/tests/conftest.py). CI runs these tests through .github/workflows/test-suite.yaml, in the locked
 # environment (uv sync --frozen --extra dev), and also checks each test's
 # outcome against .github/test_outcome_allowlist.toml.
 test-python:
