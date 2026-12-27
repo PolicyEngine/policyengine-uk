@@ -6,7 +6,9 @@ class best_start_foods_pregnancy_paid_weeks(Variable):
     documentation = (
         "Number of weeks during the fiscal year when the claimant is pregnant "
         "and entitled to Best Start Foods credit. Survey data does not "
-        "currently record this input."
+        "currently record this input. "
+        "If the pregnancy spans fiscal years, enter the eligible weeks "
+        "in each year separately."
     )
     value_type = int
     entity = Person

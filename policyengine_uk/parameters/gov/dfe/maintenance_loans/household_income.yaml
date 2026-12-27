@@ -1,4 +1,15 @@
 description: Student Finance England household income parameters for full-time maintenance loan assessment in England.
+dependent_child_deduction:
+  description: Student Finance England deducts this amount from household income for each other dependent child.
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Maintenance loan deduction per other dependent child
+    reference:
+      - title: Education (Student Support) Regulations 2011, Schedule 4 paragraph 3(3)
+        href: https://www.legislation.gov.uk/uksi/2011/1986/schedule/4/paragraph/3
+  values:
+    2016-01-01: 1_130
 threshold:
   description: Household income up to this amount receives the full-rate maintenance loan.
   metadata:
