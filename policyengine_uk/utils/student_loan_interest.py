@@ -6,28 +6,196 @@ each rate here is the mean of the rates for the twelve months from April to
 March.
 """
 
+import numpy as np
 from policyengine_core.model_api import max_, min_, where
 
 from policyengine_uk.utils.income_tax import (
     add_with_statutory_marriage_allowance,
     net_income_from_adjusted_net_income,
 )
-from policyengine_uk.utils.single_precision import whole_pence
-from policyengine_uk.utils.student_loans import student_loan_income
+from policyengine_uk.utils.single_precision import (
+    lower_bound,
+    upper_bound,
+    whole_pence,
+)
+from policyengine_uk.utils.student_loans import (
+    interest_income_without_an_answer,
+    student_loan_income,
+)
 from policyengine_uk.utils.supplied_inputs import (
     reads_nonderived_value,
     redefines,
     replaces_definition,
     supplied_input,
 )
+from policyengine_uk.variables.gov.hmrc.income_tax.bases.savings_income.taxable_savings_interest_income import (
+    taxable_savings_interest_income,
+)
+from policyengine_uk.variables.gov.hmrc.income_tax.bases.taxable_dividend_income import (
+    taxable_dividend_income,
+)
+from policyengine_uk.variables.gov.hmrc.income_tax.bases.taxable_employment_income import (
+    taxable_employment_income,
+)
+from policyengine_uk.variables.gov.hmrc.income_tax.bases.taxable_property_income import (
+    taxable_property_income,
+)
 from policyengine_uk.variables.gov.hmrc.income_tax.net_income import net_income
 from policyengine_uk.variables.gov.hmrc.income_tax.reliefs.net_income_before_trade_loss_relief import (
     net_income_before_trade_loss_relief,
 )
+from policyengine_uk.variables.gov.hmrc.income_tax.total_income import total_income
+from policyengine_uk.variables.gov.hmrc.income_tax.total_income_charged_to_tax import (
+    total_income_charged_to_tax,
+)
 
 
-def plan_2_interest_income(person, period, parameters):
+# What each part of total income adds and takes off, none of them below nil. The
+# model adds them up in 32 bits, which can lose a penny above £131,072.
+SOURCES = {
+    taxable_employment_income: (
+        ["employment_income", "employment_benefits", "benefits_in_kind"],
+        ["employment_deductions"],
+    ),
+    taxable_property_income: (
+        ["property_income", "taxable_rent_a_room_income"],
+        ["deductible_property_finance_costs", "property_allowance_deduction"],
+    ),
+    taxable_savings_interest_income: (
+        ["savings_interest_income", "other_investment_income"],
+        [],
+    ),
+    taxable_dividend_income: (["dividend_income"], ["deficiency_relief"]),
+}
+
+
+def income_parts_before_losses(person, period, parameters):
+    """The parts of ``net_income_before_trade_loss_relief``, as they are stored.
+
+    An amount entered for the total takes the place of its parts.
+    """
+    name = "net_income_before_trade_loss_relief"
+    if reads_nonderived_value(
+        person.get_holder(name), period, person.simulation.branch_name
+    ) or redefines(person, net_income_before_trade_loss_relief, period):
+        return [person(name, period)]
+
+    # Mirror net_income_before_trade_loss_relief without its float32 sum.
+    gov = parameters(period).gov
+    parts = [
+        add_with_statutory_marriage_allowance(
+            person, period, [component], "adjusted_net_income_components"
+        )
+        for component in gov.hmrc.income_tax.adjusted_net_income_components
+    ]
+    if gov.contrib.ubi_center.basic_income.interactions.include_in_taxable_income:
+        parts.append(person("basic_income", period))
+    return parts
+
+
+def highest_pence(amount):
+    """The most whole pence that a stored amount can stand for.
+
+    Below £131,072 only one number of pence is stored as ``amount``. Above it there
+    can be two: £132,000.23 and £132,000.24 are the same 32-bit number. An amount
+    in whole pounds stands for itself.
+    """
+    pence = np.floor(upper_bound(amount) * 100 + 1e-6)
+    return where(amount % 1 == 0, whole_pence(amount), max_(whole_pence(amount), pence))
+
+
+def lowest_pence(amount):
+    """The fewest whole pence that a stored amount can stand for."""
+    pence = np.ceil(lower_bound(amount) * 100 - 1e-6)
+    return where(amount % 1 == 0, whole_pence(amount), min_(whole_pence(amount), pence))
+
+
+def is_replaced(variable, person, period):
+    """Whether an amount was entered for ``variable``, or a reform redefines it."""
+    return reads_nonderived_value(
+        person.get_holder(variable.__name__), period, person.simulation.branch_name
+    ) or redefines(person, variable, period)
+
+
+def total_income_before_job_expenses_exceeds(limit, person, period, parameters):
+    """Whether ``total_income`` before job expenses can be over ``limit``.
+
+    Each amount counts in the pence that its stored number stands for, because a
+    32-bit sum of £150,000.01 is £150,000. Where a number stands for two amounts a
+    penny apart, the higher counts, and the lower of an amount taken off. An
+    amount entered for a total, or a formula of a reform's own, takes the place of
+    its parts.
+    """
+
+    def highest(added, taken_off):
+        return max_(
+            0,
+            sum(highest_pence(person(name, period)) for name in added)
+            - sum(lowest_pence(person(name, period)) for name in taken_off),
+        )
+
+    expenses = highest_pence(person("employment_expenses", period))
+    if is_replaced(total_income, person, period) or is_replaced(
+        total_income_charged_to_tax, person, period
+    ):
+        total = highest_pence(person("total_income", period))
+        return total + expenses > whole_pence(limit)
+
+    # Mirror total_income_charged_to_tax: losses brought forward go back in, so
+    # the profits before them count in place of taxable_self_employment_income.
+    gov = parameters(period).gov
+    deductions = [
+        add_with_statutory_marriage_allowance(
+            person, period, [deduction], "taxable_self_employment_income_deductions"
+        )
+        for deduction in gov.hmrc.income_tax.bases.taxable_self_employment_income_deductions
+        if deduction != "loss_relief"
+    ]
+    total = max_(
+        0,
+        highest_pence(person("self_employment_income", period))
+        - sum(map(lowest_pence, deductions)),
+    ) - lowest_pence(person("net_pay_pension_relief", period))
+    profits = "taxable_self_employment_income"
+
+    if is_replaced(net_income_before_trade_loss_relief, person, period):
+        total = total + highest_pence(
+            person("net_income_before_trade_loss_relief", period)
+        )
+        total = total - lowest_pence(person(profits, period))
+        return total + expenses > whole_pence(limit)
+
+    components = list(gov.hmrc.income_tax.adjusted_net_income_components)
+    if profits in components:
+        components.remove(profits)
+    else:
+        total = total - lowest_pence(person(profits, period))
+    sources = {
+        variable.__name__: names
+        for variable, names in SOURCES.items()
+        if variable.__name__ in components and not is_replaced(variable, person, period)
+    }
+    for component in components:
+        if component in sources:
+            total = total + highest(*sources[component])
+        else:
+            total = total + highest_pence(
+                add_with_statutory_marriage_allowance(
+                    person, period, [component], "adjusted_net_income_components"
+                )
+            )
+    if gov.contrib.ubi_center.basic_income.interactions.include_in_taxable_income:
+        total = total + highest_pence(person("basic_income", period))
+    return total + expenses > whole_pence(limit)
+
+
+def plan_2_interest_income(person, period, parameters, answered):
     """Use the repayment income rules in whole pence for interest only.
+
+    A borrower who says whether they are in the course period (``answered``)
+    gets the income that the law counts. One who doesn't say keeps the earlier
+    estimate whole, its income as well as its thresholds: the right income
+    beside the old thresholds would move some rates away from the law.
 
     Round each taxable component before summing. For a modelled component
     with fractional pence use the nearest penny of its stored value (ties
@@ -43,34 +211,22 @@ def plan_2_interest_income(person, period, parameters):
                 )
             return max_(
                 0,
-                before_losses()
+                sum(
+                    map(
+                        whole_pence,
+                        income_parts_before_losses(person, period, parameters),
+                    )
+                )
                 - pence("trade_loss_relief_against_general_income", period),
             )
         return whole_pence(person(name, period))
 
-    def before_losses():
-        name = "net_income_before_trade_loss_relief"
-        if reads_nonderived_value(
-            person.get_holder(name), period, person.simulation.branch_name
-        ) or redefines(person, net_income_before_trade_loss_relief, period):
-            return pence(name, period)
-
-        # Mirror net_income_before_trade_loss_relief without its float32 sum.
-        gov = parameters(period).gov
-        total = sum(
-            whole_pence(
-                add_with_statutory_marriage_allowance(
-                    person, period, [component], "adjusted_net_income_components"
-                )
-            )
-            for component in gov.hmrc.income_tax.adjusted_net_income_components
-        )
-        if gov.contrib.ubi_center.basic_income.interactions.include_in_taxable_income:
-            total += pence("basic_income", period)
-        return total
-
     # These amounts are in whole pence already.
-    income = student_loan_income(pence, period, parameters, pence=lambda x: x)
+    income = where(
+        answered,
+        student_loan_income(pence, period, parameters, pence=lambda x: x),
+        interest_income_without_an_answer(pence, period, parameters, pence=lambda x: x),
+    )
     return income / 100
 
 
