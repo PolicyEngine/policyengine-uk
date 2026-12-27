@@ -840,7 +840,52 @@ function = "supplied_input"
 finding = "getattr(simulation, 'dataset', None)"
 reason = "Shared helper. Entries for several years need keeping only while the simulation is built from a dataset."
 
+[[include.exception]]
+rule = "core.formulas.formula-functions"
+path = "policyengine_uk/utils/uc_childcare_charges.py"
+function = "uc_childcare_charges"
+finding = "is_before_first_september_following_16th_birthday.formula(person, period, None)"
+reason = "Shared helper. An entry for that variable can cover only some children, and then the others need the answer that the formula works out from their ages."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/uc_childcare_charges.py"
+function = "possible_partner"
+finding = "person.simulation.tax_benefit_system.parameters(period)"
+reason = "Shared helper of functions that have no parameters argument. It reads the simulation's own parameters, reforms included."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/childcare.py"
+function = "foster_income_pence"
+finding = "person.simulation.tax_benefit_system.get_variable('adjusted_net_income')"
+reason = "Shared helper. It asks whether a reform replaced or neutralised the income, because then the income isn't worked out from its parts."
+
 # Reads that end as each row says. The pull request that ends one deletes its row.
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/utils/employer_ni.py"
+function = "secondary_class_1_bands"
+finding = "person.simulation.current_law_system"
+reason = "The employer's cost before a reform needs current law's rate on each payday. The Class 1 parameters it is given hold one value for each year."
+until = "The function reads the dated values from the parameters it is given (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/utils/employer_ni.py"
+function = "_payday_weights"
+finding = "policyengine_uk.tax_benefit_system.projected_timelines"
+reason = "It reads the employer's rate on each payday of 2022-23. The parameters argument holds one value for each year, so it takes the dates from the simulation's own system, or from the package's unreformed parameters when that system has no dates of its own."
+until = "The function reads the dated values from the parameters it is given (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.outside-data"
+path = "policyengine_uk/utils/employer_ni.py"
+function = "_payday_weights"
+finding = "getattr(system, '_projected_timelines', None)"
+reason = "It asks the system for its own dated parameters, reforms included."
+until = "The function reads the dated values from the parameters it is given (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
 
 [[include.exception]]
 rule = "core.formulas.current-law"

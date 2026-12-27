@@ -284,6 +284,63 @@ def test_timed_carer_benefits_and_claims():
     )
 
 
+@pytest.mark.parametrize(
+    "last_year, payment, expected",
+    [("CLEAR", 4_495.40, 0), ("RECEIPT", 0, 405.10), ("CLAIM", 0, 405.10)],
+)
+def test_last_years_answer_does_not_decide_this_years_grant(
+    last_year, payment, expected
+):
+    # Regulation 7 asks about the 13 weeks before this year's application. £4,495.40
+    # is 52 weeks of Carer Support Payment at £86.45.
+    person = {
+        "age": {2025: 17, 2026: 18},
+        "care_hours": {2025: 20, 2026: 40 if payment else 20},
+        "cares_for_severely_disabled_person": {2025: True, 2026: True},
+        "carer_support_payment": {2025: 0, 2026: payment},
+        "young_carer_grant_carer_benefit_bar": {2025: last_year},
+    }
+    simulation = Simulation(
+        situation={
+            "people": {"carer": person},
+            "benunits": {"family": {"members": ["carer"]}},
+            "households": {
+                "home": {
+                    "members": ["carer"],
+                    "region": {2025: "SCOTLAND", 2026: "SCOTLAND"},
+                }
+            },
+        }
+    )
+    first = simulation.calculate("young_carer_grant", 2025)[0]
+    assert first == pytest.approx(390.25 if last_year == "CLEAR" else 0, abs=0.01)
+    second = simulation.calculate("young_carer_grant", 2026)[0]
+    assert second == pytest.approx(expected, abs=0.01)
+
+
+def test_last_years_weeks_of_care_do_not_decide_this_years_grant():
+    # Regulation 5(2)(b): the 13 weeks before each application are its own.
+    person = {
+        "age": {2025: 17, 2026: 18},
+        "care_hours": {2025: 21, 2026: 21},
+        "young_carer_grant_care_weeks": {2025: 9},
+    }
+    simulation = Simulation(
+        situation={
+            "people": {"carer": person},
+            "benunits": {"family": {"members": ["carer"]}},
+            "households": {
+                "home": {
+                    "members": ["carer"],
+                    "region": {2025: "SCOTLAND", 2026: "SCOTLAND"},
+                }
+            },
+        }
+    )
+    grants = [simulation.calculate("young_carer_grant", y)[0] for y in (2025, 2026)]
+    assert grants == pytest.approx([0, 405.10], abs=0.01)
+
+
 @pytest.mark.parametrize("ordinary", [6_000, 16_000])
 def test_saved_grant_with_disregard_reported(ordinary):
     simulation = simulate(2026, [[carer(19, 16)], [carer(19, 16)]])
