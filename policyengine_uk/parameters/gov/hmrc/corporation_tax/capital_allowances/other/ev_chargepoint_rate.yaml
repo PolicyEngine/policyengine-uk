@@ -6,7 +6,10 @@ values:
       reference:
         - title: Capital Allowances Act 2001 s 45EA(3) (no allowance on expenditure before 23 November 2016)
           href: https://www.legislation.gov.uk/ukpga/2001/2/section/45EA
-  2016-11-23:
+  # Eligibility starts on 23 November 2016. The model reads one rate for the
+  # year from April, so the value is dated from the start of that year and
+  # firm_capex_ev_chargepoints holds only the spending from 23 November.
+  2016-04-01:
     value: 1
     metadata:
       reference:

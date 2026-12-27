@@ -1,0 +1,1 @@
+Fixed the firm tax totals in 2015-16, which raised an error because the trading loss carry-back read parameters of 2014-15 for every firm. A 2015-16 loss carried back is now repaid at the corporation tax rates and limits of the financial year 2014.
