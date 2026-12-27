@@ -6,11 +6,10 @@ class is_full_year_category_a_director(Variable):
     documentation = (
         "Set true for a director in one employment and category A throughout "
         "the tax year. This changes NI liability only in 2022–23. Without "
-        "this flag the Great Britain carer earnings test assumes an employee. "
-        "The estimate assumes one job with twelve equal monthly payments in "
-        "category A. Anything else, two jobs included, needs the contributions "
-        "actually paid in ni_class_1_employee, and that may be 0. "
-        "Enter actual contributions for weekly or uneven pay or a part-year appointment."
+        "this flag the Great Britain carer earnings test assumes an employee "
+        "in one job with pay spread evenly over the year. "
+        "For a part-year appointment, enter the contributions actually paid in "
+        "ni_class_1_employee instead. That amount may be 0."
     )
     entity = Person
     definition_period = YEAR
