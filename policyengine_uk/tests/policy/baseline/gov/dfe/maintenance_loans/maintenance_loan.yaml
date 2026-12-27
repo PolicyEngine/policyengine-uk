@@ -442,7 +442,8 @@
         country: ENGLAND
         region: NORTH_WEST
   output:
-    maintenance_loan_living_arrangement: [AWAY_OUTSIDE_LONDON, AWAY_OUTSIDE_LONDON, AWAY_OUTSIDE_LONDON]
+    # She lives with her mother of 55 (reg 90(1)(a)).
+    maintenance_loan_living_arrangement: [AWAY_OUTSIDE_LONDON, LIVING_WITH_PARENTS, AWAY_OUTSIDE_LONDON]
     maintenance_loan_household_income: [25_000, 6_000, 6_000]
 
 - name: Maintenance loan proxy does not treat older renters as parents
