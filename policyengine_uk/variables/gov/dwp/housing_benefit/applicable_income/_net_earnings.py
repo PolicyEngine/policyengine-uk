@@ -1,3 +1,5 @@
+from functools import wraps
+
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import (
     first_extended_scottish_threshold,
@@ -25,6 +27,51 @@ HB_STATUTORY_PAY = [
 # Miscellaneous income and rent for letting part of the home are added
 # separately.
 COUNTED_TAXABLE_INCOME = ("taxable_pension_income", "taxable_social_security_income")
+
+
+def without_excluded_basic_income(*, ctr=False):
+    """Price both the tax deduction and net earnings on the same inputs.
+
+    Remove the payment before allocating tax between wages, counted income
+    and disregarded sources. Keep supplied tax and payroll reports intact.
+    """
+
+    def decorate(assessment):
+        @wraps(assessment)
+        def evaluate(benunit, period, parameters, *args):
+            bi = parameters(period).gov.contrib.ubi_center.basic_income
+            switches = bi.interactions
+            if (
+                switches.include_in_means_tests
+                or not switches.include_in_taxable_income
+            ):
+                return assessment(benunit, period, parameters, *args)
+
+            amount = benunit.members("basic_income", period)
+            if not amount.any():
+                return assessment(benunit, period, parameters, *args)
+            retained = np.zeros_like(amount)
+            if ctr:
+                # Scotland and Wales assess working-age claims separately.
+                devolved = benunit("council_tax_reduction_devolved_working_age", period)
+                retained = where(benunit.project(devolved), amount, 0)
+                if np.array_equal(amount, retained):
+                    return assessment(benunit, period, parameters, *args)
+
+            def adjusted(person, period):
+                # This callback runs inside the original formula. Keep its
+                # calculation stack so enum inputs stay encoded (Simulation.calculate).
+                person.simulation.tracer = benunit.simulation.tracer
+                units = person.simulation.populations["benunit"]
+                return assessment(units, period, parameters, *args)
+
+            return person_variable_with_inputs(
+                benunit.simulation, period, {"basic_income": retained}, adjusted
+            )
+
+        return evaluate
+
+    return decorate
 
 
 def _legacy_payroll_report(
@@ -434,6 +481,7 @@ def person_net_earnings(
     pension_contribution_deduction_rate,
     statutory_pay_is_earnings=True,
     *,
+    include_taxable_basic_income=False,
     use_reported_employment_tax=False,
     parameters=None,
 ):
@@ -513,6 +561,10 @@ def person_net_earnings(
             "miscellaneous_income_before_trading_allowance",
         ]
     )
+    # In HB and CTR, taxable basic income bears its share of tax without
+    # becoming earnings. Excluded payments have already been removed.
+    if include_taxable_basic_income:
+        income_before_losses += max_(person("basic_income", period), 0)
     # Benefits in kind are taxed with the pay but are not earnings.
     benefits_in_kind = person("benefits_in_kind", period)
     income_before_losses = income_before_losses + benefits_in_kind
