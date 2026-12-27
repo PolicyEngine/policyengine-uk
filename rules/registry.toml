@@ -1015,3 +1015,46 @@ function = "_inputs_changed_since_built.drawn_at_another_share"
 finding = "each.tax_benefit_system.parameters(when)"
 reason = "It compares the share of new claimants in the simulation with the share under current law, for each year of an entry."
 until = "Core keeps a stored draw apart from an entry"
+
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/variables/gov/hmrc/pensions/low_earners_pension_payment.py"
+function = "tax_results_entered"
+finding = "simulation.get_array(name, period)"
+reason = "It asks which tax results were entered. Calculating one to find out would work out results that nobody entered."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/variables/gov/hmrc/pensions/low_earners_pension_payment.py"
+function = "tax_reductions"
+finding = "person.simulation.tax_benefit_system.parameters"
+reason = "It also runs in the branches that work tax out again, where no parameters argument is passed on. It reads the simulation's own parameters, reforms included."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/utils/household_subset.py"
+function = "release_branch"
+finding = "population._holders"
+reason = "Shared helper. It frees the arrays of a branch that nothing reads any more, which core keeps until the outermost calculation ends."
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/household_subset.py"
+function = "release_branch"
+finding = "branch._fast_cache"
+reason = "Shared helper. It frees the arrays of a branch that nothing reads any more, which core keeps until the outermost calculation ends."
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/household_subset.py"
+function = "release_branch"
+finding = "branch._model_values"
+reason = "Shared helper. It frees the arrays of a branch that nothing reads any more, which core keeps until the outermost calculation ends."
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/household_subset.py"
+function = "release_branch"
+finding = "branch.__dict__.pop(WHOLE_POPULATION, None)"
+reason = "Shared helper. It drops the branch's link to the whole population, so that those arrays can be freed too."
