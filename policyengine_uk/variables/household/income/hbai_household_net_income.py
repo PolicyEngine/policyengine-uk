@@ -61,11 +61,12 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     "state_pension",
     "maternity_allowance",
     "statutory_sick_pay",
-    "statutory_maternity_pay",
-    "statutory_paternity_pay",
+    "statutory_maternity_pay_received",
+    "statutory_paternity_pay_received",
     "ssmg",
     "cost_of_living_support_payment",
     "northern_ireland_energy_payment",
+    "ni_pip_supplementary_payment",
     "winter_fuel_allowance",
     "pawhp",
     # Reference for tax-free-childcare: https://assets.publishing.service.gov.uk/media/5e7b191886650c744175d08b/households-below-average-income-1994-1995-2018-2019.pdf
@@ -73,8 +74,10 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     "healthy_start_vouchers_in_income",
     "best_start_grant",
     "best_start_foods",
+    "young_carer_grant",
     "scottish_child_payment",
     "carer_support_payment",
+    "carers_allowance_supplement",
     "scottish_carer_supplement",
     # HBAI classifies the Warm Home Discount as miscellaneous income:
     # https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025/households-below-average-income-background-information-and-methodology-report-fye-2025
