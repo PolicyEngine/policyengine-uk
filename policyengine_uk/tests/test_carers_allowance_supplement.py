@@ -82,9 +82,8 @@ def test_annual_award_at_published_rates(year, expected):
         (2025, {"state_pension": 4000}, 587),
         # From 15 March 2026 only Carer's Allowance itself qualifies.
         (2026, {"carers_allowance": 0, "carer_support_payment": 100}, 0),
-        (2026, {"carers_allowance": 1, "carer_support_payment": 0}, 609.30),
+        (2026, {"carers_allowance": 52 * 86.45, "carer_support_payment": 0}, 609.30),
         (2026, {"carers_allowance": 100, "carer_support_payment": 100}, 0),
-        (2027, {"carers_allowance": 1, "carer_support_payment": 0}, 630.60),
     ],
 )
 def test_who_qualifies(year, inputs, expected):
@@ -123,6 +122,23 @@ def test_who_qualifies(year, inputs, expected):
             288.60,
         ),
         (2025, {"carers_allowance": 0, "carer_support_payment": 83.30}, 0),
+        # A saved award that ended before 13 April 2026, or an award in England
+        # before a move to Scotland; one that ran on into October; a full year.
+        (2026, {"carers_allowance": 86.45}, 0),
+        (2026, {"carers_allowance": 10 * 86.45}, 0),
+        (2026, {"carers_allowance": 27 * 86.45, "carer_support_payment": 0}, 304.65),
+        (2026, {"carers_allowance": 52 * 86.45, "carer_support_payment": 0}, 609.30),
+        # A pension of £83.28 a week leaves 2p: 20 weeks of it and a full year.
+        (
+            2025,
+            {"age": 70, "state_pension": 83.28 * 52, "carer_support_payment": 0.40},
+            0,
+        ),
+        (
+            2025,
+            {"age": 70, "state_pension": 83.28 * 52, "carer_support_payment": 1.04},
+            587,
+        ),
         # Half a year of each beside a pension of £60 a week.
         (
             2024,
@@ -209,6 +225,15 @@ def test_an_award_that_the_model_works_out_brings_both_payments(year):
         np.where(awards > 0, both, 0),
         atol=0.01,
     )
+
+
+def test_a_saved_award_for_a_projected_year():
+    rate = system.parameters("2027-04-06").gov.dwp.carers_allowance.rate
+    awards = [0, 20 * rate, 52 * rate]
+    kept = {"age": 90, "carer_support_payment": 0}
+    homes = [([{**kept, "carers_allowance": award}], {}, {}) for award in awards]
+    paid = simulate(2027, homes).calculate("carers_allowance_supplement", 2027)
+    np.testing.assert_allclose(paid, [0, 0, 630.60], atol=0.01)
 
 
 @pytest.mark.parametrize("due", [0, 231.40, 462.80, 694.20])

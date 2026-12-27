@@ -114,6 +114,34 @@ def test_a_stopped_disability_benefit_in_wales(kind, expected):
     assert result == pytest.approx(expected, abs=0.01)
 
 
+@pytest.mark.parametrize("nation", ["ENGLAND", "WALES", "SCOTLAND"])
+@pytest.mark.parametrize("applicant", ["older", "younger", "both", "nobody"])
+def test_a_working_age_partner_who_applies(nation, applicant):
+    """The older partner's Attendance Allowance stopped in hospital, and the partner
+    of 60 receives Personal Independence Payment. In England and Wales the pensioner
+    scheme covers only an applicant of pension age, so the hospital rules add nothing
+    where the younger partner alone is named. In Scotland the older partner applies."""
+    applies = "is_council_tax_reduction_applicant"
+    older = {
+        "would_receive_aa_or_dla_care_but_for_hospital_stay": True,
+        applies: applicant in ("older", "both"),
+    }
+    younger = {
+        "age": 60,
+        "state_pension": 0,
+        "private_pension_income": 16_000,
+        "pip_dl_category": "ENHANCED",
+        applies: applicant in ("younger", "both"),
+    }
+    premium, reduction = premium_and_reduction(
+        nation, 2026, 16_000, 3_000, older, younger
+    )
+    none = applicant == "younger" and nation != "SCOTLAND"
+    assert premium == pytest.approx(0 if none else 4_474.60, abs=0.01)
+    if nation != "SCOTLAND":
+        assert reduction == pytest.approx(861.24 if none else 1_756.16, abs=0.01)
+
+
 @pytest.mark.parametrize(
     "named, expected",
     [
