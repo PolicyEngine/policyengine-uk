@@ -413,12 +413,13 @@ def test_birthday_by_first_payday_keeps_april_rate():
 @pytest.mark.parametrize("apprentice", [False, True])
 @pytest.mark.parametrize("veteran,site", [(True, False), (False, True), (True, True)])
 def test_elected_relief_beside_a_birthday(veteran, site, apprentice):
-    """A claim covers the year's pay, instead of the zero rate by age (NIC Act
-    2022 ss.1, 6 and 8), so a 21st or 25th birthday doesn't split the year.
+    """With a claim no birthday splits the year: the model takes the age of the
+    year and the highest limit at that age.
 
-    Turning 16 on 6 October 2025 leaves six paydays without a charge. The upper
-    limit is £966.73 x 52 = £50,269.96 by age, £50,270 for a veteran and £25,000
-    at a special tax site. The highest at the year's age applies.
+    The limits are £966.73 x 52 = £50,269.96 by age, £50,270 for a veteran and
+    £25,000 at a special tax site (NIC Act 2022 s.8). By law an election applies
+    instead of the zero rate by age. So the model's £1,459.51 at 16 with a site
+    claim isn't the law's: six payments of £5,000 above £2,083 are £2,625.30.
     """
     pay = 60_000
     births = [datetime.date(2025 - age, 10, 6) for age in (16, 21, 25, 40)]
@@ -428,7 +429,7 @@ def test_elected_relief_beside_a_birthday(veteran, site, apprentice):
     young = max(by_age, elected)
     # (paydays, limit) for each person, from April to March.
     expected = [
-        [(6, young)],
+        [(12, young)],
         [(12, young if apprentice else elected)],
         [(12, elected)],
         [(12, elected)],
@@ -475,6 +476,29 @@ def test_a_claim_for_the_year_beats_the_zero_rate_by_age(
     assert values(simulate(2025, people), "ni_class_1_employer", 2025) == (
         pytest.approx([without], abs=0.01)
     )
+
+
+@pytest.mark.parametrize("year", [2022, 2025, 2027])
+def test_a_claim_gives_one_charge_for_the_year(year):
+    """Birthdays at 15 to 26 in each month: age of the year, one limit, no split."""
+    births = [
+        datetime.date(year - age, month, 20)
+        for age in (15, 16, 17, 20, 21, 22, 24, 25, 26)
+        for month in range(1, 13)
+    ]
+    people = [(birth, 60_000, i % 2 == 0) for i, birth in enumerate(births)]
+    for claim in ("veteran", "special_tax_site"):
+        claims = {f"claims_{claim}_employer_ni_relief": True}
+        simulation = simulate(year, people, inputs=claims)
+        parameters = simulation.tax_benefit_system.parameters(f"{year}-04-30")
+        rate = parameters.gov.hmrc.national_insurance.class_1.employer_scale.rates[1]
+        limit = values(simulation, "ni_class_1_employer_threshold", year)
+        due = values(simulation, "age", year) >= 16
+        np.testing.assert_allclose(
+            values(simulation, "ni_class_1_employer", year),
+            due * rate * np.maximum(60_000 - limit, 0),
+            atol=0.01,
+        )
 
 
 def test_a_claim_leaves_other_people_alone():

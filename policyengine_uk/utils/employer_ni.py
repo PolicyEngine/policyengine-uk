@@ -52,8 +52,9 @@ def secondary_class_1_bands(person, period, class_1, *, current_law=False):
 
     An election for a veteran or a special tax site employee applies instead of
     the zero rates by age (National Insurance Contributions Act 2022 ss.1(1)(c)
-    and 6(1)(d)). A claim covers the year's pay, so ``secondary_class_1_threshold``
-    gives one limit for all its paydays from the sixteenth birthday on.
+    and 6(1)(d)). The model doesn't work that out payday by payday: with a claim,
+    the whole year takes the age of the year and the limit that
+    ``secondary_class_1_threshold`` gives, which can still be the one by age.
 
     There is one pair for each combination of the zero rates: the share
     of paydays (weighted by rate in split years), and the annual earnings
@@ -162,14 +163,11 @@ def secondary_class_1_bands(person, period, class_1, *, current_law=False):
         [claim for claim, _ in elected_limits(person, period, thresholds)], axis=0
     )
     if claimed.any():
-        # Once Class 1 is due it stays due, so April's payday settles a full year.
-        due_in_april = where(supplied, over_16, turns_16 <= dates[0])
-        due = where(due_in_april, 1, sum(share for share, _ in bands))
         limit = secondary_class_1_threshold(person, period, class_1)
         bands = [(where(claimed, 0, share), start) for share, start in bands]
         bands += [
             (
-                np.asarray(where(claimed & (limit == start), due, 0), np.float32),
+                np.asarray(claimed & over_16 & (limit == start), np.float32),
                 np.float32(start),
             )
             for start in np.unique(limit[claimed])
