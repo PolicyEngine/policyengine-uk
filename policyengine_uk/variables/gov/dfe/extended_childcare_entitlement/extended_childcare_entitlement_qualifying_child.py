@@ -193,21 +193,31 @@ def foster_family_meets_conditions(
     with no minimum income for confirmed foster parents."""
     p = parameters(period).gov.dfe.extended_childcare_entitlement
     adult = person("is_claimant_or_partner", period)
-    within_limit = foster_income_pence(person, period, parameters) <= whole_pence(
-        p.income.limit
+    limit = whole_pence(p.income.limit)
+    lowest_income, highest_income = foster_income_pence(person, period, parameters)
+    within_limit = highest_income <= limit
+    # Where the stored amounts leave open which side of the limit the income
+    # is, an own child keeps the test of every other working parent.
+    own_child = ~person("is_looked_after_child", period)
+    own_within_limit = np.where(
+        (lowest_income <= limit) & (limit < highest_income),
+        person("adjusted_net_income", period) <= p.income.limit,
+        within_limit,
     )
     current = person("foster_parent_work_agreed_for_free_hours", period)
     on_parental_leave = person(
         "tax_free_childcare_qualifying_temporary_absence", period
     )
 
-    # A foster parent needs outside work, but any amount will do. A trading
-    # loss alone does not show continuing work. An employee on qualifying
+    # A foster parent needs outside work, but any amount of pay will do. Hours
+    # alone can be voluntary, and a trading loss alone does not show continuing
+    # work, but hours beside a loss do. An employee on qualifying
     # leave keeps the waiver, which is for the person (SI 2022/1134 reg
     # 16(3)(a)(i); SI 2016/1257 reg 8(2A), which reg 8(4) does not limit).
     has_outside_work = (
-        person("in_work", period)
+        (person("employment_income", period) > 0)
         | (person("self_employment_income", period) != 0)
+        | ((person("hours_worked", period) > 0) & (person("trading_loss", period) > 0))
         | on_parental_leave
         | on_carers_leave
         | person("tax_free_childcare_self_employment_start_up_period", period)
@@ -220,18 +230,28 @@ def foster_family_meets_conditions(
     # listed benefit does not count for the other's exception.
     exclusions = list(p.exemption.partner_exclusion_criteria)
     excluded = add(person, period, exclusions) > 0 if exclusions else False
-    may_use_exception = person(
+    unable = person(
         "extended_childcare_entitlement_limited_capability_or_specified_benefit",
         period,
-    ) & (within_limit | (not p.exemption.income_limit_applies))
+    )
+
+    def may_use_exception(within_limit):
+        return unable & (within_limit | (not p.exemption.income_limit_applies))
 
     def all_meet(works):
+        return where(
+            own_child,
+            all_meet_within(own_within_limit, works),
+            all_meet_within(within_limit, works),
+        )
+
+    def all_meet_within(within_limit, works):
         works = works & within_limit
         # Regs 14(3) and 15(3), or beside someone who meets them, regs 14(4)
         # and 15(4): foster parents can use either, like any parent.
         counts = works & np.logical_not(excluded)
         beside_worker = (person.benunit.sum(counts) - counts) > 0
-        meets = works | (may_use_exception & beside_worker)
+        meets = works | (may_use_exception(within_limit) & beside_worker)
         return ~person.benunit.any(adult & ~meets)
 
     # Anyone else's parental leave waives nothing for the child it is for.
@@ -244,20 +264,17 @@ def foster_family_meets_conditions(
         ),
     )
     # Regs 14(3)(d) and 15(3)(c) require outside work only for the
-    # placement. A profit from fostering can meet reg 17 for an own child.
+    # placement. Fostering is self-employment, so an own child keeps the
+    # ordinary result whatever a foster parent answers.
     declined = adult & ~current
     if period.start.year >= 2023 and np.any(declined):
-        start_up = person("tax_free_childcare_self_employment_start_up_period", period)
-        fostering_pay = foster_parent & (
-            (person("self_employment_income", period) > 0) | start_up
-        )
-        counted = current | fostering_pay
+        counted = current | foster_parent
         # A low-paid carer may already qualify through a partner whose job
         # ended. Reg 17(3)(a) lets the carer be the worker instead if the
         # partner qualifies by exception. Recheck both adults below.
         meets_without_parental_leave = meets_without_parental_leave | (
-            fostering_pay
-            & may_use_exception
+            foster_parent
+            & may_use_exception(own_within_limit)
             & person("extended_childcare_entitlement_work_condition", period)
         )
         ordinary = where(
@@ -267,5 +284,5 @@ def foster_family_meets_conditions(
                 counted & (meets_without_parental_leave | (adult & on_parental_leave))
             ),
         )
-        qualifies |= ~person("is_looked_after_child", period) & ordinary
+        qualifies |= own_child & ordinary & person.benunit.any(declined)
     return qualifies
