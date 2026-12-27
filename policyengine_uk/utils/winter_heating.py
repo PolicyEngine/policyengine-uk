@@ -155,7 +155,7 @@ def reports_paid_relevant_benefit(person, period, eligibility):
 
 
 def reached_higher_age(person, period, higher_age):
-    """Use the same qualifying-week cutoff for choosing and paying a claimant."""
+    """Whether the person reached the higher age by the end of the qualifying week."""
     return (person("age", period) >= higher_age) & ~attains_after_qualifying_week(
         person, period, higher_age
     )
@@ -177,8 +177,10 @@ def is_excluded_relevant_benefit_partner(
     paid to both (a joint award), or to neither of those who qualify, the
     model takes the claimant to be the member who reports the award paid to
     them; failing that, the benefit-unit head; failing that, the elder. Where
-    both report it, prefer a member who reached the higher age by the end
-    of the qualifying week, then the elder, then the head. A report of an
+    both report it, the elder comes first, then the head. But where only one
+    of two equally old partners reached the higher age by the end of the
+    qualifying week, the first listed is paid. To name the one paid that
+    week, enter the award for that partner only. A report of an
     award that is not paid does not count. The choice matters
     beyond the couple: whether someone else in the household lives with an
     entitled person aged 80 or over depends on whom the couple's payment is
@@ -199,15 +201,21 @@ def is_excluded_relevant_benefit_partner(
         [0, 1, 2],
         default=3,
     )
+    # Whoever is paid, the couple gets the same. But where only one of them
+    # reached the higher age in time, the choice moves someone else's shared
+    # amount, and nothing entered says who was paid that week.
+    reached = reached_higher_age(person, period, eligibility.higher_age_requirement)
+    mixed = person.benunit.any(couple_member & reached) & person.benunit.any(
+        couple_member & ~reached
+    )
     payee = couple_member & (
         rank_members(
             person,
             period,
             couple_member,
             precedence,
-            (precedence == 0)
-            & ~reached_higher_age(person, period, eligibility.higher_age_requirement),
             -age,
+            where(mixed, np.arange(person.count), 0),
             *stated_heads(person, period),
         )
         == 0

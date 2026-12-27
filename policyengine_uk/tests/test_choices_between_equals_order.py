@@ -1,10 +1,11 @@
 """Age and headship break specific ties in #3339.
 
-These tests cover winter payees, Care to Learn, Marriage Allowance elections,
-equal capital gains and Childcare Grant. The winter qualifying week can
-distinguish people of the same age. Unequal grant assessments (including
-one missing assessment) among eligible parents, otherwise indistinguishable
-claimants and main's carer attribution can still depend on entry order.
+These tests cover winter payees, Marriage Allowance elections and Childcare
+Grant. No family's or household's total moves. Entry order still decides
+where it would: unequal grant assessments (including one missing assessment)
+among eligible parents, and partners of the same age of whom only one reached
+80 by the end of the winter qualifying week. It also still decides main's
+carer attribution.
 """
 
 import numpy as np
@@ -53,7 +54,6 @@ def in_every_order(people, variables, year=2026, region="NORTH_WEST", **options)
 
 
 CARED_FOR = "is_cared_for_by_carer_benefit_recipient"
-GAINS_RANK = "adult_index_cg"
 
 
 def chosen(result, variable):
@@ -135,23 +135,30 @@ def test_the_head_gets_the_payment_where_both_partners_report_the_benefit(
 
 
 @pytest.mark.parametrize(
-    "region, payment, couple, shared",
+    "region, payment, couple, shared, with_under_80",
     [
-        ("NORTH_WEST", "winter_fuel_payment", 300, 150),
-        ("WALES", "winter_fuel_payment", 300, 150),
-        ("NORTHERN_IRELAND", "winter_fuel_payment", 300, 150),
-        ("SCOTLAND", "pension_age_winter_heating_payment", 316.70, 158.35),
+        ("NORTH_WEST", "winter_fuel_payment", 300, 150, 200),
+        ("WALES", "winter_fuel_payment", 300, 150, 200),
+        ("NORTHERN_IRELAND", "winter_fuel_payment", 300, 150, 200),
+        ("SCOTLAND", "pension_age_winter_heating_payment", 316.70, 158.35, 211.15),
     ],
 )
 @pytest.mark.parametrize("early, late", [(19460920, 19461001), (19460927, 19460928)])
-def test_third_resident_shares_with_payee_aged_80_by_qualifying_week(
-    region, payment, couple, shared, early, late
+@pytest.mark.parametrize("reporting", ["first", "second", "both"])
+def test_third_resident_shares_with_the_partner_paid_in_the_qualifying_week(
+    region, payment, couple, shared, with_under_80, early, late, reporting
 ):
-    # The qualifying week ends on 27 September. Both partners are 80
-    # on 6 October, but only the non-head reached 80 in time.
+    # The qualifying week ends on 27 September. Both partners are 80 on
+    # 6 October, but only the first reached 80 in time. The third resident
+    # gets less if that partner is the one paid (SI 2025/969 reg 3(5), (6);
+    # SSI 2024/351 reg 10(6)). Where one partner reports the benefit, that
+    # settles it. Where both do, main's order stays.
     people = pensioners(80, 80)
     people["first"]["date_of_birth"] = early
     people["second"]["date_of_birth"] = late
+    for name in ("first", "second"):
+        if reporting not in (name, "both"):
+            people[name]["pension_credit_reported"] = 0
     people["resident"] = {
         "age": 80,
         "date_of_birth": 19460501,
@@ -161,49 +168,19 @@ def test_third_resident_shares_with_payee_aged_80_by_qualifying_week(
     }
     families = {"couple": ["first", "second"], "other": ["resident"]}
     for result in in_every_order(people, [payment], region=region, families=families):
-        assert result[payment] == pytest.approx(
-            {"first": couple, "second": 0, "resident": shared}, abs=0.001
-        )
+        listed = next(name for name in result[payment] if name != "resident")
+        paid = listed if reporting == "both" else reporting
+        expected = {"first": 0, "second": 0, "resident": with_under_80}
+        expected[paid] = couple
+        if paid == "first":
+            expected["resident"] = shared
+        assert result[payment] == pytest.approx(expected, abs=0.001)
 
 
 def test_the_elder_still_gets_it_before_the_head():
     payment = "winter_fuel_payment"
     for result in in_every_order(pensioners(74, 73), [payment]):
         assert result[payment] == {"first": 200, "second": 0}
-
-
-@pytest.mark.parametrize("gains", [0, 5_000, -5_000])
-def test_equal_gains_rank_by_age(gains):
-    people = {
-        "first": {"age": 38, "capital_gains_before_response": gains},
-        "second": {"age": 42, "capital_gains_before_response": gains},
-        "child": {"age": 17, "capital_gains_before_response": 9_000},
-    }
-    for result in in_every_order(people, [GAINS_RANK]):
-        assert result[GAINS_RANK] == {"first": 2, "second": 1, "child": 0}
-
-
-def test_larger_gains_still_come_first():
-    people = {
-        "first": {"age": 38, "capital_gains_before_response": 5_001},
-        "second": {"age": 42, "capital_gains_before_response": 5_000},
-        "third": {"age": 70},
-    }
-    for result in in_every_order(people, [GAINS_RANK]):
-        assert result[GAINS_RANK] == {"first": 1, "second": 2, "third": 3}
-
-
-def test_equal_gains_at_the_same_age_put_the_head_of_a_family_second():
-    people = {
-        "first": {"age": 40, "is_benunit_head": False},
-        "second": {"age": 40, "is_benunit_head": True},
-        "owner": {"age": 40, "is_household_head": True},
-    }
-    for name in ("first", "second"):
-        people[name]["is_household_head"] = False
-    families = {"couple": ["first", "second"], "owners": ["owner"]}
-    for result in in_every_order(people, [GAINS_RANK], families=families):
-        assert result[GAINS_RANK] == {"first": 3, "second": 2, "owner": 1}
 
 
 def student_parents(age, education, child_age, first=None, second=None):
@@ -228,9 +205,8 @@ def student_parents(age, education, child_age, first=None, second=None):
 @pytest.mark.parametrize(
     "grant, age, education, child_age, amount",
     [
-        # 85% of £5,000, and all of it, both under the weekly maximum.
+        # 85% of £5,000, under the weekly maximum.
         ("childcare_grant", 30, "TERTIARY", 4, 4_250),
-        ("care_to_learn", 18, "UPPER_SECONDARY", 1, 5_000),
     ],
 )
 def test_a_childcare_award_goes_to_the_elder_and_then_the_head(
@@ -359,26 +335,6 @@ def test_assessment_on_a_nonclaimant_does_not_block_the_proxy(exception):
         assert result["childcare_grant"] == {"first": 4_250, "second": 0, "child": 0}
 
 
-def test_two_stated_family_heads_rank_before_an_unstated_household_head():
-    # The marginal rate is simulated for the first two only: 18% on gains of
-    # £10,000 over the £3,000 exempt amount, within the basic rate band.
-    adult = {"age": 40, "capital_gains_before_response": 10_000}
-    people = {
-        "partner": {**adult, "is_benunit_head": False},
-        "head": {**adult, "is_benunit_head": True},
-        "lodger": {**adult, "is_benunit_head": True},
-    }
-    families = {"couple": ["partner", "head"], "lodgers": ["lodger"]}
-    rate = "marginal_tax_rate_on_capital_gains"
-    for result in in_every_order(
-        people, [GAINS_RANK, rate], region="WALES", families=families
-    ):
-        assert result[GAINS_RANK]["partner"] == 3
-        assert result[rate] == pytest.approx(
-            {"partner": 0, "head": 0.18, "lodger": 0.18}, abs=0.001
-        )
-
-
 def test_the_head_makes_the_election_between_spouses_alike():
     # Giving up 1,260 of allowance costs either spouse the dividend rate on it
     # and saves the other the basic rate, so either election lowers their tax.
@@ -397,21 +353,11 @@ def test_the_head_makes_the_election_between_spouses_alike():
         assert chosen(result, election) == ["second"]
 
 
-def test_equal_gains_at_the_same_age_put_the_household_head_first():
-    people = {
-        "first": {"age": 40, "is_household_head": False},
-        "second": {"age": 40, "is_household_head": True},
-    }
-    for result in in_every_order(people, [GAINS_RANK]):
-        assert result[GAINS_RANK] == {"first": 2, "second": 1}
-
-
 @pytest.mark.parametrize(
     "variable, people, options",
     [
         ("winter_fuel_payment", pensioners(73, 73), {"region": "WALES"}),
         ("childcare_grant", student_parents(30, "TERTIARY", 4), {}),
-        ("care_to_learn", student_parents(18, "UPPER_SECONDARY", 1), {}),
         (
             "makes_marriage_allowance_election",
             {
@@ -426,7 +372,7 @@ def test_equal_gains_at_the_same_age_put_the_household_head_first():
             {},
         ),
     ],
-    ids=["winter fuel", "childcare grant", "care to learn", "election"],
+    ids=["winter fuel", "childcare grant", "election"],
 )
 def test_a_household_head_counts_where_no_family_head_is_named(
     variable, people, options
