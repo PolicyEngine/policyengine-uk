@@ -54,7 +54,8 @@ def _consumer_terms_changed(simulation, period) -> bool:
     """Whether the reform changes a firm-side tax that is passed to
     consumers: VAT through its rules (registration, the flat rate scheme,
     partial exemption) at baseline rates, as firm_tax_change_total counts
-    it, the soft drinks industry levy or plastic packaging tax, or a tax
+    it, the soft drinks industry levy, plastic packaging tax or air
+    passenger duty, or a tax
     firms bear through prices (firm_borne_tax: fuel duty, insurance premium
     tax, climate change levy and the UK ETS allowance cost)."""
     firms = _firms(simulation)
@@ -64,7 +65,12 @@ def _consumer_terms_changed(simulation, period) -> bool:
         return True
     return _firm_total_changed(
         simulation,
-        ("soft_drinks_industry_levy", "plastic_packaging_tax", "firm_borne_tax"),
+        (
+            "soft_drinks_industry_levy",
+            "plastic_packaging_tax",
+            "air_passenger_duty",
+            "firm_borne_tax",
+        ),
         period,
     )
 
@@ -103,7 +109,8 @@ def _check_one_lever(simulation, p, period) -> None:
             "The reform sets gov.contrib.policyengine.budget."
             "consumer_incident_tax_change and also changes firm VAT through "
             "its rules, the soft drinks industry levy, the plastic packaging "
-            "tax or a tax firms bear through prices (firm_borne_tax), while "
+            "tax, air passenger duty or a tax firms bear through prices "
+            "(firm_borne_tax), while "
             "the firm_incidence consumer share is above "
             "0. Both reach households by consumption_shareholding, so the "
             "change would be counted twice: model it through the firm rules "

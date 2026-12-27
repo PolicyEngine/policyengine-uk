@@ -14,7 +14,9 @@ class firm_only_tax(Variable):
         "tax, the digital services tax, the energy profits levy, the bank "
         "levy, the electricity generator levy, landfill tax, the aggregates "
         "levy, carbon price support, the land transaction taxes on "
-        "non-residential land and the domestic top-up tax, less "
+        "non-residential land, the domestic top-up tax, air passenger duty, "
+        "diverted profits tax and the corporation tax charge on unassessed "
+        "transfer pricing profits, less "
         "R&D and creative "
         "industry tax credits paid out to the firm. Class 1A on termination awards and Class 1B have no "
         "household-side counterpart, so they belong here. Off-payroll "
@@ -25,7 +27,11 @@ class firm_only_tax(Variable):
         "be in survey employment income, so whether to add it here waits for "
         "the firm dataset contract. Employer National Insurance rates and thresholds, and VAT "
         "rates, reach households through ni_employer and vat on the "
-        "household side, so they are left out. The Employment Allowance is "
+        "household side, so they are left out. Alcohol and tobacco duty are "
+        "left out for the same reason: household alcohol_duty and "
+        "tobacco_duty read the same rates on the same goods. A small "
+        "producer relief reform therefore reaches no household. The "
+        "Employment Allowance is "
         "left out too: firm_tax_change_total subtracts its full change, "
         "which with the gross change in ni_employer counts the change in "
         "what firms pay. firm_tax_change_total also adds the change in firm "
@@ -56,6 +62,9 @@ class firm_only_tax(Variable):
         "carbon_price_support",
         "firm_property_transaction_tax",
         "firm_domestic_top_up_tax",
+        "air_passenger_duty",
+        "diverted_profits_tax",
+        "unassessed_transfer_pricing_profits_charge",
     ]
     subtracts = [
         "firm_rdec_excess_payable",

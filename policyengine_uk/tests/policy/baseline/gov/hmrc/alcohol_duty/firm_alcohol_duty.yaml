@@ -1,0 +1,330 @@
+# Alcohol duty paid by the firm (Finance (No. 2) Act 2023 Part 2). Firm
+# variables are given directly, one array position per firm.
+#
+# Rates per litre of alcohol (Sch. 7 and Sch. 8; gov.hmrc.alcohol_duty.rates):
+#                     from 1.8.2023  from 1.2.2025  from 1.2.2026
+#   low (below 3.5%)          9.27          9.61          9.96
+#   draught_low               8.42          8.28          8.58
+#   cider                     9.67         10.02         10.39
+#   draught_cider             8.78          8.63          8.95
+#   beer                     21.01         21.78         22.58
+#   other                    24.77         25.67         26.61
+#   draught_other            19.08         18.76         19.45
+#   high (8.5% to 22%)       28.50         29.54         30.62
+#   spirits (above 22%)      31.64         32.79         33.99
+#
+# 2026-27 (6 April 2026 to 5 April 2027) has the 1.2.2026 rates throughout.
+# 2025-26 has the 1.2.2025 rates for 301 days (6 April 2025 to 31 January
+# 2026) and the 1.2.2026 rates for 64 days; 2024-25 likewise has 301 days of
+# the 1.8.2023 rates and 64 days of the 1.2.2025 rates.
+#
+# Small producer relief (ss.54-59): discount = (C + M(A - S)) / A, rounded up
+# to the penny, from the Sch. 9 table in force with the segment's rates (Sch.
+# 7, 8 and 9 are substituted together, FA 2025 s.63(6), FA 2026 s.89(6)): the
+# 1.8.2023 table to 31 January 2025, the 1.2.2025 table to 31 January 2026
+# and the 1.2.2026 table from then.
+
+- name: Case 1, no inputs give no duty.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_alcohol_small_producer: [false]
+  output:
+    firm_alcohol_duty: [0]
+
+- name: Case 2, before 2024-25 the duty is not modelled.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_alcohol_lpa_beer_3_5_to_8_5: [1_000]
+  output:
+    firm_alcohol_duty: [0]
+
+- name: Case 3, products other than spirits below 3.5 percent, 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_alcohol_lpa_non_spirits_below_3_5: [1_000]
+  output:
+    # Sch. 7 Table 1, less than 3.5%: 1,000 x 9.96.
+    firm_alcohol_duty: [9_960]
+
+- name: Case 4, spirits below 3.5 percent, 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_alcohol_lpa_spirits_below_3_5: [1_000]
+  output:
+    # Sch. 7 Table 1, less than 3.5%: 1,000 x 9.96.
+    firm_alcohol_duty: [9_960]
+
+- name: Case 5, cider from 3.5 percent to below 8.5 percent, 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_alcohol_lpa_cider_3_5_to_8_5: [1_000]
+  output:
+    # Sch. 7 Table 2, still cider and sparkling cider to 5.5%: 1,000 x 10.39.
+    firm_alcohol_duty: [10_390]
+
+- name: Case 6, beer from 3.5 percent to below 8.5 percent, 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_alcohol_lpa_beer_3_5_to_8_5: [1_000]
+  output:
+    # Sch. 7 Table 2, beer: 1,000 x 22.58.
+    firm_alcohol_duty: [22_580]
+
+- name: Case 7, wine and other fermented products from 3.5 percent to below 8.5 percent, 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_alcohol_lpa_wine_and_other_fermented_3_5_to_8_5: [1_000]
+  output:
+    # Sch. 7 Table 2, spirits, wine and other fermented products: 1,000 x 26.61.
+    firm_alcohol_duty: [26_610]
+
+- name: Case 8, spirits from 3.5 percent to below 8.5 percent, 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_alcohol_lpa_spirits_3_5_to_8_5: [1_000]
+  output:
+    # Sch. 7 Table 2, spirits, wine and other fermented products: 1,000 x 26.61.
+    firm_alcohol_duty: [26_610]
+
+- name: Case 9, products from 8.5 percent to 22 percent, 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_alcohol_lpa_8_5_to_22: [1_000]
+  output:
+    # Sch. 7 Table 1, at least 8.5% but not exceeding 22%: 1,000 x 30.62.
+    firm_alcohol_duty: [30_620]
+
+- name: Case 10, products above 22 percent, 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_alcohol_lpa_above_22: [1_000]
+  output:
+    # Sch. 7 Table 1, exceeding 22%: 1,000 x 33.99.
+    firm_alcohol_duty: [33_990]
+
+- name: Case 11, draught products in each category, 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_alcohol_lpa_non_spirits_below_3_5_draught: [1_000, 0, 0, 0, 0, 0]
+    firm_alcohol_lpa_spirits_below_3_5_draught: [0, 1_000, 0, 0, 0, 0]
+    firm_alcohol_lpa_cider_3_5_to_8_5_draught: [0, 0, 1_000, 0, 0, 0]
+    firm_alcohol_lpa_beer_3_5_to_8_5_draught: [0, 0, 0, 1_000, 0, 0]
+    firm_alcohol_lpa_wine_and_other_fermented_3_5_to_8_5_draught: [0, 0, 0, 0, 1_000, 0]
+    firm_alcohol_lpa_spirits_3_5_to_8_5_draught: [0, 0, 0, 0, 0, 1_000]
+  output:
+    # Sch. 8: below 3.5% 8.58; still cider and sparkling cider to 5.5%
+    # 8.95; beer, spirits, wine and other fermented products 19.45.
+    firm_alcohol_duty: [8_580, 8_580, 8_950, 19_450, 19_450, 19_450]
+
+- name: Case 12, the wine easement has ended by 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    # 10,000 litres of 13% wine.
+    firm_alcohol_wine_easement_litres: [10_000]
+    firm_alcohol_wine_easement_lpa: [1_300]
+  output:
+    # s.115 expired on 31 January 2025: actual 1,300 litres of alcohol x 30.62.
+    firm_alcohol_duty: [39_806]
+
+- name: Case 13, beer in 2025-26 straddles the 1 February 2026 rate change.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_alcohol_lpa_beer_3_5_to_8_5: [1_000]
+  output:
+    # 1,000 x (21.78 x 301 + 22.58 x 64) / 365.
+    firm_alcohol_duty: [21_920.274]
+
+- name: Case 14, draught relief in 2024-25 straddles the 1 February 2025 rate change.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_alcohol_lpa_cider_3_5_to_8_5_draught: [1_000]
+  output:
+    # Sch. 8 draught cider: 1,000 x (8.78 x 301 + 8.63 x 64) / 365.
+    firm_alcohol_duty: [8_753.6986]
+
+- name: Case 15, the wine easement ends on 1 February 2025, within 2024-25.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    # 10,000 litres of 13% wine: 1,300 litres of alcohol.
+    firm_alcohol_wine_easement_litres: [10_000]
+    firm_alcohol_wine_easement_lpa: [1_300]
+  output:
+    # s.115: treated as 12.5% (1,250 litres of alcohol) for 301 days at
+    # 28.50, then actual strength for 64 days at 29.54:
+    # (1,250 x 28.50 x 301 + 1,300 x 29.54 x 64) / 365.
+    firm_alcohol_duty: [36_111.926]
+
+- name: Case 16, small producer of 5 hectolitres, beer, 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_alcohol_lpa_beer_3_5_to_8_5: [1_000]
+    firm_alcohol_small_producer: [true]
+    firm_alcohol_production_hectolitres: [5]
+  output:
+    # A = 5 is in band 1 (above 0, not above 5; s.59(5)) of the 1.2.2026
+    # Sch. 9 Part 1 beer table: discount (0 + 20.67 x 5) / 5 = 20.67, so
+    # the rate is 22.58 - 20.67 = 1.91: 1,000 x 1.91.
+    firm_alcohol_duty: [1_910]
+
+- name: Case 17, small producer of 3 hectolitres keeps the band 1 discount exact.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_alcohol_lpa_beer_3_5_to_8_5: [1_000]
+    firm_alcohol_small_producer: [true]
+    firm_alcohol_production_hectolitres: [3]
+  output:
+    # (0 + 20.67 x 3) / 3 = 20.67, rounded up to the penny stays 20.67.
+    firm_alcohol_duty: [1_910]
+
+- name: Case 18, small producer of 100 hectolitres, beer, 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_alcohol_lpa_beer_3_5_to_8_5: [1_000]
+    firm_alcohol_small_producer: [true]
+    firm_alcohol_production_hectolitres: [100]
+  output:
+    # Band 2 (5 to 112.5): (103.34 + 11.48 x (100 - 5)) / 100 = 11.9394,
+    # rounded up to 11.94; rate 22.58 - 11.94 = 10.64: 1,000 x 10.64.
+    firm_alcohol_duty: [10_640]
+
+- name: Case 19, small producer of 1,000 hectolitres, beer, 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_alcohol_lpa_beer_3_5_to_8_5: [1_000]
+    firm_alcohol_small_producer: [true]
+    firm_alcohol_production_hectolitres: [1_000]
+  output:
+    # Band 6 (900 to 1,350), marginal 0: 5,342.27 / 1,000 = 5.34227,
+    # rounded up to 5.35; rate 22.58 - 5.35 = 17.23: 1,000 x 17.23.
+    firm_alcohol_duty: [17_230]
+
+- name: Case 20, small producer at the 4,500 hectolitre limit, beer, 2024-25.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_alcohol_lpa_beer_3_5_to_8_5: [1_000]
+    firm_alcohol_small_producer: [true]
+    firm_alcohol_production_hectolitres: [4_500]
+  output:
+    # s.56: the limit is met if production does not exceed 4,500. Band 7 of
+    # the 1.8.2023 table: (4,886.25 - 1.55 x 3,150) / 4,500 = 0.00083,
+    # rounded up to 0.01, so 21.01 - 0.01 = 21.00 to 31 January 2025. Band 7
+    # of the 1.2.2025 table: (5,153.00 - 1.64 x 3,150) / 4,500 = -0.0029,
+    # rounded up to 0, so the full 21.78 from 1 February 2025:
+    # 1,000 x (21.00 x 301 + 21.78 x 64) / 365.
+    firm_alcohol_duty: [21_136.7671]
+
+- name: Case 21, a producer above the 4,500 hectolitre limit gets no relief.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_alcohol_lpa_beer_3_5_to_8_5: [1_000]
+    firm_alcohol_small_producer: [true]
+    firm_alcohol_production_hectolitres: [4_501]
+  output:
+    # Full rate: 1,000 x (21.01 x 301 + 21.78 x 64) / 365.
+    firm_alcohol_duty: [21_145.0137]
+
+- name: Case 22, no relief without the small producer flag or with no production amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_alcohol_lpa_beer_3_5_to_8_5: [1_000, 1_000]
+    firm_alcohol_small_producer: [false, true]
+    firm_alcohol_production_hectolitres: [100, 0]
+  output:
+    # Full rate 22.58 for both; A = 0 gives no relief and no division by 0.
+    firm_alcohol_duty: [22_580, 22_580]
+
+- name: Case 23, a producer of 5 hectolitres pays nothing on draught cider in either table.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_alcohol_lpa_cider_3_5_to_8_5_draught: [1_000]
+    firm_alcohol_small_producer: [true]
+    firm_alcohol_production_hectolitres: [5]
+  output:
+    # Sch. 9 Part 2 cider band 1: discount 8.78 in the 1.8.2023 table, so
+    # 8.78 - 8.78 = 0 to 31 January 2025; 8.63 in the 1.2.2025 table, so
+    # 8.63 - 8.63 = 0 from 1 February 2025.
+    firm_alcohol_duty: [0]
+
+- name: Case 24, small producer of 50 hectolitres, wine, in 2025-26 straddling 1 February 2026.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_alcohol_lpa_wine_and_other_fermented_3_5_to_8_5: [1_000]
+    firm_alcohol_small_producer: [true]
+    firm_alcohol_production_hectolitres: [50]
+  output:
+    # A = 50 is in band 2 (5 to 50). 1.2.2025 Part 1 wine table:
+    # (128.35 + 2.61 x 45) / 50 = 4.916, rounded up to 4.92, to 31 January
+    # 2026; 1.2.2026 table: (133.05 + 2.71 x 45) / 50 = 5.10 from then:
+    # 1,000 x ((25.67 - 4.92) x 301 + (26.61 - 5.10) x 64) / 365.
+    firm_alcohol_duty: [20_883.2603]
+
+- name: Case 25, spirits and other products below 3.5 percent have different discounts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_alcohol_lpa_non_spirits_below_3_5: [1_000, 0]
+    firm_alcohol_lpa_spirits_below_3_5: [0, 1_000]
+    firm_alcohol_small_producer: [true, true]
+    firm_alcohol_production_hectolitres: [5, 5]
+  output:
+    # 1.2.2026 Part 1 band 1: other than spirits 9.96, so 9.96 - 9.96 = 0;
+    # spirits 6.58, so 1,000 x (9.96 - 6.58) = 3,380.
+    firm_alcohol_duty: [0, 3_380]
+
+- name: Case 26, small producer relief does not reach products of 8.5 percent or more.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_alcohol_lpa_8_5_to_22: [1_000]
+    firm_alcohol_lpa_above_22: [1_000]
+    firm_alcohol_small_producer: [true]
+    firm_alcohol_production_hectolitres: [5]
+  output:
+    # s.55(1)(a): 1,000 x 30.62 + 1,000 x 33.99.
+    firm_alcohol_duty: [64_610]
+
+- name: Case 27, negative quantities count as 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_alcohol_lpa_beer_3_5_to_8_5: [-1_000]
+  output:
+    firm_alcohol_duty: [0]
+
+- name: Case 28, small producer at the 4,500 hectolitre limit, beer, 2025-26.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_alcohol_lpa_beer_3_5_to_8_5: [1_000]
+    firm_alcohol_small_producer: [true]
+    firm_alcohol_production_hectolitres: [4_500]
+  output:
+    # Band 7, slightly negative before rounding, so no discount in either
+    # table: 1.2.2025 (5,153.00 - 1.64 x 3,150) / 4,500 = -0.0029 and
+    # 1.2.2026 (5,342.27 - 1.70 x 3,150) / 4,500 = -0.0028, both rounded up
+    # to 0. Full rate: 1,000 x (21.78 x 301 + 22.58 x 64) / 365.
+    firm_alcohol_duty: [21_920.274]

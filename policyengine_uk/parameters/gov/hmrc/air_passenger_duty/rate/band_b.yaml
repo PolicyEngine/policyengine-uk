@@ -1,0 +1,398 @@
+description: Air passenger duty rates per chargeable passenger for journeys ending in a territory in Part 1A of Schedule 5A to the Finance Act 1994 (2,001 to 5,500 miles from London).
+# Rates change on 1 April, for carriage beginning on or after that day, and
+# are read for the fiscal year (30 April). The tax is modelled from 1 April
+# 2015, when Finance Act 2014 s.79(3), (12) omitted s.30(3) and (4) and left
+# two bands, so the model states a zero before then. Two bands applied until
+# 31 March 2023.
+metadata:
+  label: Air passenger duty band B rates
+reduced:
+  description: Air passenger duty reduced rate per chargeable passenger for journeys ending in a territory in Part 1A of Schedule 5A to the Finance Act 1994 (2,001 to 5,500 miles from London), for a passenger travelling in standard class (the only or lowest class, seat pitch not over 40 inches) on every flight.
+  values:
+    0000-01-01: 0
+    2015-04-01:
+      value: 71
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(4A)(a) as amended by Finance Act 2014 s.79
+            href: https://www.legislation.gov.uk/ukpga/2014/26/section/79/enacted
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2015
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    2016-04-01:
+      value: 73
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(4A)(a) as amended by Finance Act 2016 s.149
+            href: https://www.legislation.gov.uk/ukpga/2016/24/section/149/enacted
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2016
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    2017-04-01:
+      value: 75
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(4A)(a) as amended by Finance Act 2017 s.19
+            href: https://www.legislation.gov.uk/ukpga/2017/10/section/19/enacted
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2017
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    2018-04-01:
+      value: 78
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(4A)(a) as amended by Finance (No. 2) Act 2017 s.43
+            href: https://www.legislation.gov.uk/ukpga/2017/32/section/43
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2018
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    2020-04-01:
+      value: 80
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(4A)(a) as amended by Finance Act 2019 s.61
+            href: https://www.legislation.gov.uk/ukpga/2019/1/section/61/enacted
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2020
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    2021-04-01:
+      value: 82
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(4A)(a) as amended by Finance Act 2020 s.90
+            href: https://www.legislation.gov.uk/ukpga/2020/14/section/90/enacted
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2021
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    2022-04-01:
+      value: 84
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(4A)(a) (version at 1 April 2022)
+            href: https://www.legislation.gov.uk/ukpga/1994/9/section/30/2022-04-01
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2022
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    2023-04-01:
+      value: 87
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(2A)(a) as amended by Finance (No. 2) Act 2023 s.322(5)
+            href: https://www.legislation.gov.uk/ukpga/2023/30/section/322
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2023
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    2024-04-01:
+      value: 88
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(2A)(a) as amended by Finance Act 2024 s.25(3)(a)
+            href: https://www.legislation.gov.uk/ukpga/2024/3/section/25
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2024
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    2025-04-01:
+      value: 90
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(2A)(a) as amended by Finance Act 2025 s.73(3)(a)
+            href: https://www.legislation.gov.uk/ukpga/2025/8/section/73
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2025
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    2026-04-01:
+      value: 102
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(2A)(a) as amended by Finance Act 2025 s.74(4)(a)
+            href: https://www.legislation.gov.uk/ukpga/2025/8/section/74
+          - title: HMRC, Rates for Air Passenger Duty, rates from 1 April 2026
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty
+    2027-04-01:
+      value: 105.33
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(2A)(a) as amended by Finance Act 2026 s.99(4)(a)
+            href: https://www.legislation.gov.uk/ukpga/2026/11/section/99
+          - title: HMRC, Rates for Air Passenger Duty, rates from 1 April 2027
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty
+    # Announced, not yet law: Budget 2026 OOTLAR Annex A; no enacted text was found.
+    2028-04-01:
+      value: 108.6
+      metadata:
+        reference:
+          - title: Budget 2026 OOTLAR Annex A (updated 5 November 2026), Air Passenger Duty rates for 2028 to 2029 (not yet law)
+            href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Air passenger duty band B reduced rate
+    reference:
+      - title: Finance Act 1994 s.30(2A)(a)
+        href: https://www.legislation.gov.uk/ukpga/1994/9/section/30
+      - title: Finance Act 1994 s.30(4A)(a) (before 1 April 2023)
+        href: https://www.legislation.gov.uk/ukpga/1994/9/section/30/2022-04-01
+      - title: HMRC, Rates for Air Passenger Duty
+        href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty
+standard:
+  description: Air passenger duty standard rate per chargeable passenger for journeys ending in a territory in Part 1A of Schedule 5A to the Finance Act 1994 (2,001 to 5,500 miles from London), for a passenger travelling in any other class.
+  values:
+    0000-01-01: 0
+    2015-04-01:
+      value: 142
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(4A)(b) as amended by Finance Act 2014 s.79
+            href: https://www.legislation.gov.uk/ukpga/2014/26/section/79/enacted
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2015
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    2016-04-01:
+      value: 146
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(4A)(b) as amended by Finance Act 2016 s.149
+            href: https://www.legislation.gov.uk/ukpga/2016/24/section/149/enacted
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2016
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    2017-04-01:
+      value: 150
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(4A)(b) as amended by Finance Act 2017 s.19
+            href: https://www.legislation.gov.uk/ukpga/2017/10/section/19/enacted
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2017
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    2018-04-01:
+      value: 156
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(4A)(b) as amended by Finance (No. 2) Act 2017 s.43
+            href: https://www.legislation.gov.uk/ukpga/2017/32/section/43
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2018
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    2019-04-01:
+      value: 172
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(4A)(b) as amended by Finance Act 2018 s.43(2)
+            href: https://www.legislation.gov.uk/ukpga/2018/3/section/43/enacted
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2019
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    2020-04-01:
+      value: 176
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(4A)(b) as amended by Finance Act 2019 s.61
+            href: https://www.legislation.gov.uk/ukpga/2019/1/section/61/enacted
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2020
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    2021-04-01:
+      value: 180
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(4A)(b) as amended by Finance Act 2020 s.90
+            href: https://www.legislation.gov.uk/ukpga/2020/14/section/90/enacted
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2021
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    2022-04-01:
+      value: 185
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(4A)(b) (version at 1 April 2022)
+            href: https://www.legislation.gov.uk/ukpga/1994/9/section/30/2022-04-01
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2022
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    2023-04-01:
+      value: 191
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(2A)(b) as amended by Finance (No. 2) Act 2023 s.322(5)
+            href: https://www.legislation.gov.uk/ukpga/2023/30/section/322
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2023
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    2024-04-01:
+      value: 194
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(2A)(b) as amended by Finance Act 2024 s.25(3)(b)
+            href: https://www.legislation.gov.uk/ukpga/2024/3/section/25
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2024
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    2025-04-01:
+      value: 216
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(2A)(b) as amended by Finance Act 2025 s.73(3)(b)
+            href: https://www.legislation.gov.uk/ukpga/2025/8/section/73
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2025
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    2026-04-01:
+      value: 244
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(2A)(b) as amended by Finance Act 2025 s.74(4)(b)
+            href: https://www.legislation.gov.uk/ukpga/2025/8/section/74
+          - title: HMRC, Rates for Air Passenger Duty, rates from 1 April 2026
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty
+    2027-04-01:
+      value: 251.95
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(2A)(b) as amended by Finance Act 2026 s.99(4)(b)
+            href: https://www.legislation.gov.uk/ukpga/2026/11/section/99
+          - title: HMRC, Rates for Air Passenger Duty, rates from 1 April 2027
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty
+    # Announced, not yet law: Budget 2026 OOTLAR Annex A; no enacted text was found.
+    2028-04-01:
+      value: 259.77
+      metadata:
+        reference:
+          - title: Budget 2026 OOTLAR Annex A (updated 5 November 2026), Air Passenger Duty rates for 2028 to 2029 (not yet law)
+            href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Air passenger duty band B standard rate
+    reference:
+      - title: Finance Act 1994 s.30(2A)(b)
+        href: https://www.legislation.gov.uk/ukpga/1994/9/section/30
+      - title: Finance Act 1994 s.30(4A)(b) (before 1 April 2023)
+        href: https://www.legislation.gov.uk/ukpga/1994/9/section/30/2022-04-01
+      - title: HMRC, Rates for Air Passenger Duty
+        href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty
+higher:
+  description: Air passenger duty higher rate per chargeable passenger for journeys ending in a territory in Part 1A of Schedule 5A to the Finance Act 1994 (2,001 to 5,500 miles from London), for a passenger on an aircraft of 20 tonnes or more authorised to seat no more than 18 passengers.
+  values:
+    0000-01-01: 0
+    2015-04-01:
+      value: 426
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(4E)(d) as amended by Finance Act 2014 s.79
+            href: https://www.legislation.gov.uk/ukpga/2014/26/section/79/enacted
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2015
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    2016-04-01:
+      value: 438
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(4E)(d), six times the s.30(4A)(a) rate (Finance Act 2014 s.79(5)(e))
+            href: https://www.legislation.gov.uk/ukpga/2014/26/section/79/enacted
+          - title: Finance Act 1994 s.30(4A)(a) as amended by Finance Act 2016 s.149
+            href: https://www.legislation.gov.uk/ukpga/2016/24/section/149/enacted
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2016
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    2017-04-01:
+      value: 450
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(4E)(d), six times the s.30(4A)(a) rate (Finance Act 2014 s.79(5)(e))
+            href: https://www.legislation.gov.uk/ukpga/2014/26/section/79/enacted
+          - title: Finance Act 1994 s.30(4A)(a) as amended by Finance Act 2017 s.19
+            href: https://www.legislation.gov.uk/ukpga/2017/10/section/19/enacted
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2017
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    2018-04-01:
+      value: 468
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(4E)(d), six times the s.30(4A)(a) rate (Finance Act 2014 s.79(5)(e))
+            href: https://www.legislation.gov.uk/ukpga/2014/26/section/79/enacted
+          - title: Finance Act 1994 s.30(4A)(a) as amended by Finance (No. 2) Act 2017 s.43
+            href: https://www.legislation.gov.uk/ukpga/2017/32/section/43
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2018
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    # s.30(4E)(d) from 1 April 2019 (FA 2018 s.43(3), (5)): 6.6 times the s.30(4A)(a) rate, 6.6 x 78 = 514.80 (GOV.UK prints 515).
+    # No rounding rule in FA 1994 Part I Chapter IV (ss.28-44); the APD regulations were not searched.
+    2019-04-01:
+      value: 514.8
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(4E)(d) as amended by Finance Act 2018 s.43(3)
+            href: https://www.legislation.gov.uk/ukpga/2018/3/section/43/enacted
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2019 (prints the statutory rate rounded to £515)
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    # s.30(4E)(d) from 1 April 2019 (FA 2018 s.43(3), (5)): 6.6 times the s.30(4A)(a) rate, 6.6 x 80 = 528.
+    # No rounding rule in FA 1994 Part I Chapter IV (ss.28-44); the APD regulations were not searched.
+    2020-04-01:
+      value: 528
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(4E)(d) as amended by Finance Act 2018 s.43(3)
+            href: https://www.legislation.gov.uk/ukpga/2018/3/section/43/enacted
+          - title: Finance Act 1994 s.30(4A)(a) as amended by Finance Act 2019 s.61
+            href: https://www.legislation.gov.uk/ukpga/2019/1/section/61/enacted
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2020
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    # s.30(4E)(d) from 1 April 2019 (FA 2018 s.43(3), (5)): 6.6 times the s.30(4A)(a) rate, 6.6 x 82 = 541.20 (GOV.UK prints 541).
+    # No rounding rule in FA 1994 Part I Chapter IV (ss.28-44); the APD regulations were not searched.
+    2021-04-01:
+      value: 541.2
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(4E)(d) as amended by Finance Act 2018 s.43(3)
+            href: https://www.legislation.gov.uk/ukpga/2018/3/section/43/enacted
+          - title: Finance Act 1994 s.30(4A)(a) as amended by Finance Act 2020 s.90
+            href: https://www.legislation.gov.uk/ukpga/2020/14/section/90/enacted
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2021 (prints the statutory rate rounded to £541)
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    # s.30(4E)(d) from 1 April 2019 (FA 2018 s.43(3), (5)): 6.6 times the s.30(4A)(a) rate, 6.6 x 84 = 554.40 (GOV.UK prints 554).
+    # No rounding rule in FA 1994 Part I Chapter IV (ss.28-44); the APD regulations were not searched.
+    2022-04-01:
+      value: 554.4
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(4E)(d) as amended by Finance Act 2018 s.43(3)
+            href: https://www.legislation.gov.uk/ukpga/2018/3/section/43/enacted
+          - title: Finance Act 1994 s.30(4E)(d) (version at 1 April 2022)
+            href: https://www.legislation.gov.uk/ukpga/1994/9/section/30/2022-04-01
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2022 (prints the statutory rate rounded to £554)
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    2023-04-01:
+      value: 574
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(4E)(aa) as amended by Finance (No. 2) Act 2023 s.322(7)(d)
+            href: https://www.legislation.gov.uk/ukpga/2023/30/section/322
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2023
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    2024-04-01:
+      value: 581
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(4E)(aa) as amended by Finance Act 2024 s.25(5)(a)
+            href: https://www.legislation.gov.uk/ukpga/2024/3/section/25
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2024
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    2025-04-01:
+      value: 647
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(4E)(aa) as amended by Finance Act 2025 s.73(5)(c)
+            href: https://www.legislation.gov.uk/ukpga/2025/8/section/73
+          - title: HMRC, Historic rates for Air Passenger Duty, rates from 1 April 2025
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty-historic-rates
+    2026-04-01:
+      value: 1097
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(4E)(aa) as amended by Finance Act 2025 s.74(6)(c)
+            href: https://www.legislation.gov.uk/ukpga/2025/8/section/74
+          - title: HMRC, Rates for Air Passenger Duty, rates from 1 April 2026
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty
+    2027-04-01:
+      value: 1132.76
+      metadata:
+        reference:
+          - title: Finance Act 1994 s.30(4E)(aa) as amended by Finance Act 2026 s.99(6)(c)
+            href: https://www.legislation.gov.uk/ukpga/2026/11/section/99
+          - title: HMRC, Rates for Air Passenger Duty, rates from 1 April 2027
+            href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty
+    # Announced, not yet law: Budget 2026 OOTLAR Annex A; no enacted text was found.
+    2028-04-01:
+      value: 1167.93
+      metadata:
+        reference:
+          - title: Budget 2026 OOTLAR Annex A (updated 5 November 2026), Air Passenger Duty rates for 2028 to 2029 (not yet law)
+            href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Air passenger duty band B higher rate
+    reference:
+      - title: Finance Act 1994 s.30(4E)(aa)
+        href: https://www.legislation.gov.uk/ukpga/1994/9/section/30
+      - title: Finance Act 1994 s.30(4E)(d) (before 1 April 2023)
+        href: https://www.legislation.gov.uk/ukpga/1994/9/section/30/2022-04-01
+      - title: HMRC, Rates for Air Passenger Duty
+        href: https://www.gov.uk/guidance/rates-and-allowances-for-air-passenger-duty

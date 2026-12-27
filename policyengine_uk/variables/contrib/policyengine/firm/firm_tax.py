@@ -16,8 +16,11 @@ class firm_tax(Variable):
         "tax, the aggregates levy, carbon price support, the land "
         "transaction taxes on "
         "non-residential land (Stamp Duty Land Tax, Land and Buildings "
-        "Transaction Tax and Land Transaction Tax) and the domestic top-up "
-        "tax, less R&D tax credits "
+        "Transaction Tax and Land Transaction Tax), the domestic top-up "
+        "tax, air passenger duty, diverted profits tax and, from 2026-27, "
+        "the corporation tax charge on unassessed transfer pricing profits "
+        "that replaces it, and alcohol and tobacco duty on the products the "
+        "firm releases at the excise duty point, less R&D tax credits "
         "paid out to the firm "
         "(R&D expenditure credit above its corporation tax, and the payable "
         "credit for loss-making SMEs: every SME claiming the SME scheme "
@@ -28,7 +31,8 @@ class firm_tax(Variable):
         "incidence: summed "
         "over firms with firm_weight it is a receipts measure that must not "
         "be added to gov_tax, whose household terms already include employer "
-        "National Insurance, VAT and business rates as incidence. It holds "
+        "National Insurance, VAT, business rates, and alcohol and tobacco "
+        "duty as incidence. It holds "
         "no tax on the profits of sole traders and partnerships: their owners "
         "pay income tax and Class 2 and 4 National Insurance on them as "
         "self_employment_income on the household side, and "
@@ -63,6 +67,11 @@ class firm_tax(Variable):
         "aggregates_levy",
         "carbon_price_support",
         "firm_domestic_top_up_tax",
+        "air_passenger_duty",
+        "diverted_profits_tax",
+        "unassessed_transfer_pricing_profits_charge",
+        "firm_alcohol_duty",
+        "firm_tobacco_duty",
     ]
     subtracts = [
         "firm_rdec_excess_payable",

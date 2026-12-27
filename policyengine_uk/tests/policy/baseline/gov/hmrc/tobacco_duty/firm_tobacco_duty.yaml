@@ -1,0 +1,171 @@
+# Firm tobacco products duty, TPDA 1979 Sch. 1 as substituted by:
+#   FA 2024 s.23 from 6pm 22 Nov 2023: specific £316.70, MET £422.80 /1,000.
+#   FA 2025 s.65 from 6pm 30 Oct 2024: specific £334.58, MET £446.67 /1,000;
+#     hand-rolling £476.83/kg.
+#   FA 2026 s.90 from 6pm 26 Nov 2025: specific £353.50, MET £471.93 /1,000;
+#     cigars £440.93, hand-rolling £503.80, other £193.87, heating £363.36/kg.
+#   FA 2026 s.91 from 1 Oct 2026: specific £394.09, MET £518.75 /1,000;
+#     cigars £508.12, hand-rolling £574.30, other £248.07, heating £426.47/kg.
+# Ad valorem 16.5% of retail price throughout. Cigarette duty in each segment
+# is max(specific x sticks + 16.5% x retail value, MET x sticks).
+# Segments: FY2026 6 Apr-1 Oct 2026 = 178 days, then 187 (of 365);
+# FY2025 234.75 days to 6pm 26 Nov 2025, then 130.25; FY2024 207.75 days to
+# 6pm 30 Oct 2024, then 157.25. Every case gives at least one firm input.
+
+- name: Case 1, zero inputs.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_cigarette_sticks: [0]
+    firm_cigarette_retail_value: [0]
+    firm_hand_rolling_tobacco_kg: [0]
+    firm_cigars_kg: [0]
+    firm_other_tobacco_kg: [0]
+    firm_heated_tobacco_kg: [0]
+  output:
+    firm_tobacco_duty: [0]
+
+- name: Case 2, price above the MET in both segments of 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_cigarette_sticks: [100_000]
+    firm_cigarette_retail_value: [100_000]
+  output:
+    # £1 a stick (£20 a pack). Before 1 Oct: 100,000 x 0.3535 + 0.165 x
+    # 100,000 = 51,850 > MET 47,193. From 1 Oct: 39,409 + 16,500 = 55,909
+    # > MET 51,875. (51,850 x 178 + 55,909 x 187) / 365 = 53,929.5425.
+    firm_tobacco_duty: [53_929.5425]
+
+- name: Case 3, price below the MET in both segments of 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_cigarette_sticks: [100_000]
+    firm_cigarette_retail_value: [50_000]
+  output:
+    # 50p a stick. Before 1 Oct: 35,350 + 8,250 = 43,600 < MET 47,193.
+    # From 1 Oct: 39,409 + 8,250 = 47,659 < MET 51,875.
+    # (47,193 x 178 + 51,875 x 187) / 365 = 49,591.7233.
+    firm_tobacco_duty: [49_591.7233]
+
+- name: Case 4, the MET binds in one segment only.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_cigarette_sticks: [100_000]
+    firm_cigarette_retail_value: [74_000]
+  output:
+    # 74p a stick. Before 1 Oct: 35,350 + 12,210 = 47,560 > MET 47,193.
+    # From 1 Oct: 39,409 + 12,210 = 51,619 < MET 51,875.
+    # (47,560 x 178 + 51,875 x 187) / 365 = 49,770.6986. Applying the MET
+    # after averaging the rates would give 49,639.5 instead.
+    firm_tobacco_duty: [49_770.6986]
+
+- name: Case 5, hand-rolling tobacco per kilogram.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_hand_rolling_tobacco_kg: [100]
+  output:
+    # 100 x (503.80 x 178 + 574.30 x 187) / 365 = 53,991.9178.
+    firm_tobacco_duty: [53_991.9178]
+
+- name: Case 6, cigars per kilogram.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_cigars_kg: [100]
+  output:
+    # 100 x (440.93 x 178 + 508.12 x 187) / 365 = 47,535.3370.
+    firm_tobacco_duty: [47_535.3370]
+
+- name: Case 7, other smoking and chewing tobacco per kilogram.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_other_tobacco_kg: [100]
+  output:
+    # 100 x (193.87 x 178 + 248.07 x 187) / 365 = 22,163.8219.
+    firm_tobacco_duty: [22_163.8219]
+
+- name: Case 8, tobacco for heating per kilogram.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_heated_tobacco_kg: [100]
+  output:
+    # 100 x (363.36 x 178 + 426.47 x 187) / 365 = 39,569.3068.
+    firm_tobacco_duty: [39_569.3068]
+
+- name: Case 9, 2025-26 straddles the 6pm 26 November 2025 Budget-day change.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_cigarette_sticks: [100_000, 0]
+    firm_cigarette_retail_value: [100_000, 0]
+    firm_hand_rolling_tobacco_kg: [0, 100]
+  output:
+    # Cigarettes at £1: before 33,458 + 16,500 = 49,958 > MET 44,667; after
+    # 51,850 > 47,193. (49,958 x 234.75 + 51,850 x 130.25) / 365 = 50,633.1589.
+    # Hand-rolling: 100 x (476.83 x 234.75 + 503.80 x 130.25) / 365
+    # = 48,645.4226.
+    firm_tobacco_duty: [50_633.1589, 48_645.4226]
+
+- name: Case 10, 2024-25 straddles the 6pm 30 October 2024 change, MET binding.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_cigarette_sticks: [100_000]
+    firm_cigarette_retail_value: [50_000]
+  output:
+    # 50p a stick: before 31,670 + 8,250 = 39,920 < MET 42,280; after
+    # 33,458 + 8,250 = 41,708 < MET 44,667.
+    # (42,280 x 207.75 + 44,667 x 157.25) / 365 = 43,308.3719.
+    firm_tobacco_duty: [43_308.3719]
+
+- name: Case 11, retail value with no sticks and negative inputs give 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_cigarette_sticks: [0, -100]
+    firm_cigarette_retail_value: [1_000_000, -100]
+    firm_cigars_kg: [0, -10]
+  output:
+    firm_tobacco_duty: [0, 0]
+
+- name: Case 12, a firm with every product.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_cigarette_sticks: [10_000]
+    firm_cigarette_retail_value: [10_000]
+    firm_hand_rolling_tobacco_kg: [10]
+    firm_cigars_kg: [10]
+    firm_other_tobacco_kg: [10]
+    firm_heated_tobacco_kg: [10]
+  output:
+    # A tenth of cases 2 and 5 to 8 summed: 5,392.9542 + 5,399.1918
+    # + 4,753.5337 + 2,216.3822 + 3,956.9307 = 21,718.9926.
+    firm_tobacco_duty: [21_718.9926]
+
+- name: Case 13, 2023-24 is before the modelled rate schedule.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_cigarette_sticks: [100_000]
+    firm_cigarette_retail_value: [100_000]
+    firm_hand_rolling_tobacco_kg: [100]
+  output:
+    firm_tobacco_duty: [0]
+
+- name: Case 14, 2027-28 has one rate segment.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_hand_rolling_tobacco_kg: [100]
+  output:
+    # £574.30 a kilogram all year (Tobacco Products Duty Act 1979 Sch. 1
+    # row 3, as amended by Finance Act 2026 s.91 from 1 October 2026):
+    # 100 x 574.30 = 57,430.
+    firm_tobacco_duty: [57_430]

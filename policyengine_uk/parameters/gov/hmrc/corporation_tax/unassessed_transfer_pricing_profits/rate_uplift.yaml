@@ -1,0 +1,22 @@
+description: Percentage points added to the underlying corporation tax rate to give the rate at which HMRC charges a company's assessed unassessed transfer pricing profits, for accounting periods beginning on or after 1 January 2026.
+# The 0 from 2015-04-01 only gives earlier years a value: the charge applies
+# only where diverted profits tax is not in force.
+values:
+  2015-04-01: 0
+  2026-01-01:
+    value: 0.06
+    metadata:
+      reference:
+        - title: Taxation (International and Other Provisions) Act 2010 s.217A(3), inserted by Finance Act 2026 Sch. 5 para. 1(1)
+          href: https://www.legislation.gov.uk/ukpga/2026/11/schedule/5/enacted
+        - title: Finance Act 2026 s.46(2) (accounting periods beginning on or after 1 January 2026)
+          href: https://www.legislation.gov.uk/ukpga/2026/11/section/46
+metadata:
+  unit: /1
+  period: year
+  label: Unassessed transfer pricing profits rate uplift
+  reference:
+    - title: Finance Act 2026 s.46 and Sch. 5
+      href: https://www.legislation.gov.uk/ukpga/2026/11/section/46
+    - title: HMRC International Manual INTM489105, Unassessed Transfer Pricing Profits introduction
+      href: https://www.gov.uk/hmrc-internal-manuals/international-manual/intm489105

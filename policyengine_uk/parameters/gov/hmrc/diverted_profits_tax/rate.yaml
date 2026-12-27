@@ -1,0 +1,33 @@
+description: Diverted profits tax rate charged on the taxable diverted profits specified in a charging notice, outside ring fence and banking surcharge profits.
+# Read at 30 April, as the model's accounting periods run from 1 April. Both
+# changes fall on 1 April, so no model year straddles one; the law splits a
+# straddling period on a time basis (Finance Act 2021 s.8(3)-(5)).
+values:
+  2015-04-01:
+    value: 0.25
+    metadata:
+      reference:
+        - title: Finance Act 2015 s.79(2)(a), as enacted
+          href: https://www.legislation.gov.uk/ukpga/2015/11/section/79/enacted
+        - title: Finance Act 2015 s.116(1) (accounting periods beginning on or after 1 April 2015)
+          href: https://www.legislation.gov.uk/ukpga/2015/11/section/116/2025-04-01
+  2023-04-01:
+    value: 0.31
+    metadata:
+      reference:
+        - title: Finance Act 2021 s.8(1)(a) and (2) (31% for accounting periods beginning on or after 1 April 2023)
+          href: https://www.legislation.gov.uk/ukpga/2021/26/section/8/enacted
+        - title: Finance Act 2015 s.79(2)(a), as amended (version of 6 April 2024)
+          href: https://www.legislation.gov.uk/ukpga/2015/11/section/79/2024-04-06
+metadata:
+  unit: /1
+  period: year
+  label: Diverted profits tax rate
+  # Not modelled: 55% on ring fence profits (s.79(3)) and 33% on banking
+  # surcharge profits from 1 January 2016 (s.79(3A), Finance (No. 2) Act 2015
+  # Sch. 3 para. 12(4)).
+  reference:
+    - title: Finance Act 2015 s.79
+      href: https://www.legislation.gov.uk/ukpga/2015/11/section/79/2024-04-06
+    - title: HMRC policy paper, Change to the Diverted Profits Tax rate from 1 April 2023
+      href: https://www.gov.uk/government/publications/change-to-the-diverted-profits-tax-rate-from-1-april-2023/change-to-the-diverted-profits-tax-rate-from-1-april-2023
