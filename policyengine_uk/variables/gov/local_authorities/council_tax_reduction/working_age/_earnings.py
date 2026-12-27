@@ -97,25 +97,43 @@ def london_payroll_report(person, period, parameters):
         ),
         trade_profit=max_(0, profit - london_trade_deductions(person, period)),
     )
-    # Schedule 3 paras 12 and 18–24: the applicable amount omits ESA
-    # components and the enhanced premium. Credits alone do not establish
-    # the claim and assessment history. Keep both partners on the estimate.
+    if use_report.any():
+        use_report = use_report & ~_keep_estimated_tax(person, period, parameters)
+    return reported, use_report
+
+
+def _keep_estimated_tax(person, period, parameters):
+    """Keep both partners on the estimate where the scheme is incomplete."""
+    family = person.benunit
+    area = person.household("local_authority", period)
+    country = person.household("country", period)
+    pensioner = family("council_tax_reduction_pensioner", period)
     member = person("is_council_tax_reduction_applicant_or_partner", period)
+
+    # Westminster's Schedule 7 earnings disregards are missing.
+    keep = is_westminster_working_age(area, country, pensioner)
+    # Paragraph 57(1)(c): the income assessment omits childcare charges.
+    keep = keep | family.any(person("childcare_expenses", period) > 0)
+    # Schedule 3: ESA components are missing and credits alone cannot settle them.
     unresolved = (person("esa_contrib", period) > 0) | person(
         "receives_limited_capability_for_work_credits", period
     )
-    use_report = use_report & ~person.benunit.any(member & unresolved)
+    # Schedule 3 paragraph 12: assessment alone can give the enhanced premium.
+    unresolved = unresolved | person("uc_limited_capability_for_WRA", period)
+    # Kingston also awards the enhanced premium for either daily living rate.
+    kingston = is_kingston_upon_thames_working_age(area, country, pensioner)
+    unresolved = unresolved | (kingston & (person("pip_dl", period) > 0))
+    keep = keep | family.any(member & unresolved)
 
-    # ESA regs 45(4) and 95(2)(b): annual payroll cannot separate work
-    # weeks from leave. Keep the estimate for both partners in that case.
+    # ESA regs 45(4) and 95(2)(b): annual payroll cannot separate leave weeks.
     leave = np.logical_or.reduce([person(name, period) > 0 for name in STATUTORY_PAY])
-    if (leave & person.benunit.any(use_report)).any():
-        schemes, _ = london_disregard_schemes(person.benunit, period, parameters)
-        uncertain = np.logical_or.reduce(schemes) & person.benunit.any(
-            leave & exempt_work_candidate(person, period)
+    if leave.any():
+        schemes, _ = london_disregard_schemes(family, period, parameters)
+        keep = keep | (
+            np.logical_or.reduce(schemes)
+            & family.any(leave & exempt_work_candidate(person, period))
         )
-        use_report = use_report & ~uncertain
-    return reported, use_report
+    return keep
 
 
 def _self_employed_net_profit(person, period, parameters, london):
