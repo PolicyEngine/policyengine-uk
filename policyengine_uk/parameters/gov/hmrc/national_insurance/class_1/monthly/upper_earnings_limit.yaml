@@ -1,0 +1,16 @@
+description: The monthly Class 1 upper earnings limit used to estimate employee contributions deducted in carer benefit earnings tests.
+metadata:
+  label: Monthly Class 1 upper earnings limit
+  preserve_calendar_dates: true
+  period: month
+  unit: currency-GBP
+  reference:
+    - https://www.legislation.gov.uk/uksi/2001/1004/regulation/11
+values:
+  2015-04-06: 3532
+  2016-04-06: 3583
+  2017-04-06: 3750
+  2018-04-06: 3863
+  2019-04-06: 4167
+  2021-04-06: 4189
+  2027-04-06: null

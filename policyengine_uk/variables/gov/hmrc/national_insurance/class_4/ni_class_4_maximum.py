@@ -13,6 +13,10 @@ class ni_class_4_maximum(Variable):
         ni = parameters(period).gov.hmrc.national_insurance
         upl = ni.class_4.contribution_scale.components[2].threshold
         lpl = ni.class_4.contribution_scale.components[1].threshold
+        # Regulation 100(3) defines its own limits as the lesser and greater
+        # monetary sums. Section 15 still charges the bands as written.
+        crossed = upl < lpl
+        lpl, upl = sorted((lpl, upl))
         step_1 = upl - lpl
         # Regulation 100 writes its percentages out, but in every year from
         # 2015-16 they match the Class 4 rates: 9% and 2% (Steps Two, Five,
@@ -59,7 +63,10 @@ class ni_class_4_maximum(Variable):
         # band is exactly zero at or above the UPL, so that equality is now
         # decided exactly.
         profits = person("ni_class_4_profits", period)
-        unused_main_band = clip(upl - profits.astype(np.float64), 0, step_1)
+        # When crossed, section 15 charges no main-rate Class 4 at all.
+        unused_main_band = (
+            step_1 if crossed else clip(upl - profits.astype(np.float64), 0, step_1)
+        )
         case_1 = (step_4_raw >= 0) & (
             main_rate * unused_main_band + class_2_weeks_addition
             > 2
