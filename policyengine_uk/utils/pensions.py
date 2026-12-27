@@ -1,5 +1,6 @@
 import numpy as np
 
+from policyengine_uk.utils.single_precision import outer_pence
 from policyengine_uk.utils.supplied_inputs import supplied_input
 
 
@@ -69,13 +70,14 @@ def pension_contributions_relief_amount(
     return np.minimum(contributions, annual_limit) * under_age_limit
 
 
-def annual_allowance_net_income(person, period, parameters):
+def annual_allowance_net_income(person, period, parameters, finish):
     """Model net income with the annual-allowance net-pay/loss ordering.
 
     Like net_income, this is before the separately modelled pension relief.
     ITA 2007 ss.24A, 25 and 64 require recomputing the loss deduction after
     relievable net pay. A supplied legacy return is actual pay/member payment;
     the computed NICs-only excess never enters income or contributions.
+    ``finish`` turns this income into the income that the taper tests.
     """
     hmrc = parameters(period).gov.hmrc
     actual_member_contributions = person("pension_contributions", period)
@@ -85,7 +87,7 @@ def annual_allowance_net_income(person, period, parameters):
         # Supplied ANI already determines net income, including its losses.
         # Restore only Gift Aid and pension relief on actual earnings/payments;
         # A replacement loss deduction does not belong on this input path.
-        return (
+        return finish(
             supplied_ani
             + person("gift_aid_grossed_up", period)
             + pension_contributions_relief_amount(
@@ -108,9 +110,14 @@ def annual_allowance_net_income(person, period, parameters):
         # income left after net pay and losses. Supplied ANI above already
         # reflects it, and the callers handle pension relief separately.
         available = np.maximum(0, income - relievable_net_pay)
-        return income - np.minimum(
-            person("relievable_investment_gifts", period), available
-        )
+        gift = np.minimum(person("relievable_investment_gifts", period), available)
+        after = finish(income - gift)
+        if not np.any(gift > 0):
+            return after
+        # As in adjusted_net_income, take the highest penny of income and the
+        # lowest of the gift, but never more than the income without the gift.
+        exact = (outer_pence(income) - outer_pence(gift, deduction=True)) / 100
+        return np.where(gift > 0, finish(np.minimum(income, exact)), after)
 
     if not np.any((relievable_net_pay > 0) & (person("trading_loss", period) > 0)):
         return after_investment_gifts(net_income)

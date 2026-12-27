@@ -53,8 +53,12 @@ def test_investment_gift_reduces_pension_taper_income(household):
     value = household(280_000, 30_000)
     # FA 2004 s.228ZA(4)-(5) start from Step 2 net income, below £260,000.
     assert value("pension_annual_allowance") == 60_000
-    assert value("pension_annual_allowance_adjusted_income") == 250_000
-    assert value("pension_annual_allowance_threshold_income") == 250_000
+    # £280,000 and £280,000.01 are stored as the same 32-bit number. The higher
+    # counts, and £250,000.01 is stored as £250,000.02.
+    for test in ("adjusted", "threshold"):
+        assert value(f"pension_annual_allowance_{test}_income") == pytest.approx(
+            250_000, abs=0.02
+        )
 
 
 def test_child_benefit_charge_at_lower_limit(household):

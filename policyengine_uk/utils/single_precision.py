@@ -51,6 +51,22 @@ def exact_weekly_pence(stored):
     return exact_pence(stored, weeks * WEEKS_IN_YEAR)
 
 
+def outer_pence(amount, *, deduction=False):
+    """Highest income or lowest deduction in pence held as this float32."""
+    held = np.asarray(amount, dtype=np.float32)
+    value = held.astype(np.float64)
+    nearest = np.rint(value * 100)
+    # The rounding interval ends halfway to the adjacent float. Check the
+    # endpoint itself because an exact tie can round to either neighbour.
+    direction = np.float32(-np.inf if deduction else np.inf)
+    adjacent = np.nextafter(held, direction).astype(np.float64)
+    edge = (value + adjacent) * 50
+    outer = np.ceil(edge) if deduction else np.floor(edge)
+    outside = (outer / 100).astype(np.float32) != held
+    outer += outside * (1 if deduction else -1)
+    return np.minimum(nearest, outer) if deduction else np.maximum(nearest, outer)
+
+
 def lower_bound(amount):
     """Halfway to the 32-bit number below ``amount``."""
     return _halfway(amount, -np.inf)
