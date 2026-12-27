@@ -171,7 +171,12 @@ def test_payment_beside_a_payslip_and_a_pension(taxable, counted):
     claimant = dict(age=60, employment_income=17_570, employment_income_tax_paid=1_000)
     cases = [
         {**claimant, **other}
-        for other in ({}, {"private_pension_income": 3_000}, {"age": 70})
+        for other in (
+            {},
+            {"private_pension_income": 3_000},
+            {"age": 70},
+            {"age": 70, "private_pension_income": 3_000},
+        )
         for _ in range(2)
     ]
     simulation = merton_simulation(
@@ -180,12 +185,12 @@ def test_payment_beside_a_payslip_and_a_pension(taxable, counted):
             SWITCH + "include_in_taxable_income": {span: taxable},
         },
         cases,
-        [0, 2_000] * 3,
+        [0, 2_000] * 4,
     )
     income = simulation.calculate("housing_benefit_applicable_income", 2026)
     # £17,570 less £1,000 of tax, £400 of National Insurance below State Pension
     # age, and £5 a week. The pension adds £3,000 less 20%.
-    np.testing.assert_allclose(income[::2], [15_910, 18_310, 16_310], atol=0.01)
+    np.testing.assert_allclose(income[::2], [15_910, 18_310, 16_310, 18_710], atol=0.01)
     if counted:
         extra = 1_600 if taxable else 2_000
         np.testing.assert_allclose(income[1::2] - income[::2], extra, atol=0.01)
