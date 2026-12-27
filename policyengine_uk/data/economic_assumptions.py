@@ -279,6 +279,7 @@ ONE_YEAR_FACTS = frozenset(
         "support_for_mortgage_interest_insurance_payments",
         "support_for_mortgage_interest_months_on_benefit",
         "uc_is_in_pregnancy_or_post_confinement_period",
+        "young_carer_grant_care_weeks",
         "young_carer_grant_carer_benefit_bar",
     }
 )

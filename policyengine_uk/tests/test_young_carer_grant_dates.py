@@ -92,7 +92,8 @@ def test_a_grant_each_year_keeps_a_year_between_applications(
 ):
     # Someone who applies each 6 October leaves a year between applications
     # (regulation 7(3)) and can't pass the limit in regulation 7(6): three grants
-    # before 16 November 2025 and four since.
+    # before 16 November 2025 and four since. A carer aged 19 in 2025 waits for
+    # their fourth until that day (SSI 2025/340).
     years = [y for y in range(first_year - 1, first_year + 5) if y <= 2026]
     person = {
         "age": {y: 16 + months + y - first_year for y in years},
