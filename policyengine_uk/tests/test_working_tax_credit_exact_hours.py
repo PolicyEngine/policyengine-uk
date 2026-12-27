@@ -39,8 +39,15 @@ def simulate(year, families, reform=None):
 CLAIM = {"working_tax_credit_reported": 3_000}
 NO_UC = {"would_claim_uc": False, "would_claim_pc": False}
 # A year's basic and couple elements, and the 30 hour element (SI 2002/2005
-# Sch. 2): £1,960 + £2,010 and £810, then £2,435 + £2,500 and £1,015.
-AMOUNTS = {2015: (3_970, 810), 2018: (3_970, 810), 2024: (4_935, 1_015)}
+# Sch. 2): £1,960 + £2,010 and £810, then £2,435 + £2,500 and £1,015. Each is
+# paid by the day, rounded up to the penny (SI 2002/2008 reg. 7(3)): 366 days at
+# £5.36 + £5.50 and £2.22, 365 at £5.37 + £5.51 and £2.22, and 365 at
+# £6.68 + £6.85 and £2.79.
+AMOUNTS = {
+    2015: (3_974.76, 812.52),
+    2018: (3_971.20, 810.30),
+    2024: (4_938.45, 1_018.35),
+}
 NATIONS = ("LONDON", "WALES", "SCOTLAND", "NORTHERN_IRELAND")
 
 
