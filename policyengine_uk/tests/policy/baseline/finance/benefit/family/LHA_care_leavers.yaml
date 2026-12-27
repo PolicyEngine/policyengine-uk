@@ -393,8 +393,8 @@
     is_housing_benefit_young_individual: true
     housing_benefit_LHA_category: A
 
-- name: A care leaver aged 21 who shares in 2014
-  period: 2014
+- name: A care leaver aged 21 who shares in 2015
+  period: 2015
   input:
     age: 21
     is_housing_benefit_care_leaver: true
