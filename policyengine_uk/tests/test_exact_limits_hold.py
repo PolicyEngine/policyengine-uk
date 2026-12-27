@@ -34,8 +34,6 @@ KNOWN_FAILURES = {
     "minimum income, 30 hours": {"exact"},
     "minimum earnings, Childcare Offer for Wales": {"exact"},
     "benefit cap earnings exemption": {"exact"},
-    "Working Tax Credit, 24 joint hours": {"exact"},
-    "Working Tax Credit, 30 joint hours": {"exact"},
     "Parents' Learning Allowance income": {"exact", "exact, undivided"},
     "Adult Dependants' Grant income": {"exact", "exact, undivided"},
     "pension annual allowance threshold income": {"exact", "above"},
