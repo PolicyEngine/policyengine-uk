@@ -87,6 +87,13 @@ def in_other_non_liable_family(person, period):
     )
 
 
+def disregarded_in_another_category(person, period):
+    category = person("council_tax_liability_disregard_category", period)
+    return (category == category.possible_values.SEVERELY_MENTALLY_IMPAIRED) | person(
+        "has_other_council_tax_discount_disregard", period
+    )
+
+
 def disregarded_for_child_benefit(person, period):
     # LGFA 1992 Sch 1 para 3 covers an adult "in respect of whom another
     # person is entitled to child benefit". Entitlement needs a claim
@@ -457,6 +464,7 @@ def normal_gross_income_non_dep_deduction(
     exempt = (
         full_time_student
         | (exempt_for_child_benefit & disregarded_for_child_benefit(person, period))
+        | (exempt_for_child_benefit & disregarded_in_another_category(person, period))
         | (exempt_income_based_benefits & income_based_benefit)
         | (exempt_uc_no_earned_income & universal_credit_without_earned_income)
     )

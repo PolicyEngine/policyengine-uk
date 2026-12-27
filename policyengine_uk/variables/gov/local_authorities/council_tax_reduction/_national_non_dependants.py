@@ -15,6 +15,7 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_de
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     disregarded_for_child_benefit,
+    disregarded_in_another_category,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
     is_full_time_ctr_student,
@@ -121,6 +122,7 @@ def non_dep_deduction_exempt(person, period, parameters, pensioner_applicant):
         | qualifying_income_related_benefit_claimant
         | on_pension_credit
         | disregarded_for_child_benefit(person, period)  # Sch 1 para 8(8)(b)
+        | disregarded_in_another_category(person, period)
         | universal_credit_without_earned_income
     )
 
