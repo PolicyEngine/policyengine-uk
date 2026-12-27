@@ -118,3 +118,75 @@ def test_housing_costs(year, options, days_paid):
     assert sim.calculate("uc_housing_costs_element", year)[0] == pytest.approx(
         5_000 * days_paid / days_in_year, abs=0.01
     )
+
+
+@pytest.mark.parametrize(
+    "pay,rent,renew,expected_housing,expected_uc",
+    [
+        # £5.90 × 16 × 52 / 12 rounds down to £409 a month (UC reg 6).
+        (4_908, 7_200, False, 7_200, 7_129.20),
+        (12_000, 7_300, False, 7_300, 3_050.49),
+        # £408 a month, with the exclusion assessed again until repeal.
+        (4_896, 7_300, True, 1_920, 251.77 * 12 + 1_920 - 0.63 * 4_896),
+    ],
+)
+def test_exclusion_needs_a_new_assessment_each_year(
+    pay, rent, renew, expected_housing, expected_uc
+):
+    sim = _claim()
+    sim.set_input("rent", 2017, [rent])
+    sim.set_input("employment_income", 2017, [0])
+    sim.set_input("age", 2018, [20])
+    sim.set_input("employment_income", 2018, [pay])
+    sim.set_input("rent", 2018, [rent])
+    sim.set_input("is_claimant_or_partner", 2018, [True])
+    sim.set_input("would_claim_uc", 2018, [True])
+    sim.set_input("region", 2018, ["LONDON"])
+    sim.set_input("tenure_type", 2018, ["RENT_FROM_COUNCIL"])
+    if renew:
+        sim.set_input("uc_young_adult_housing_costs_excluded", 2018, [True])
+    assert sim.calculate("uc_housing_costs_element", 2017)[0] == pytest.approx(
+        0, abs=0.01
+    )
+    assert [
+        sim.calculate(name, 2018)[0]
+        for name in ("uc_housing_costs_element", "universal_credit")
+    ] == pytest.approx([expected_housing, expected_uc], abs=0.01)
+
+
+def test_exclusion_is_specific_to_the_benefit_unit():
+    sim = Simulation(
+        situation={
+            "people": {p: {"age": {2017: 19}} for p in ("a", "b")},
+            "benunits": {
+                "first": {
+                    "members": ["a"],
+                    "uc_young_adult_housing_costs_excluded": {2017: True},
+                },
+                "second": {"members": ["b"]},
+            },
+            "households": {
+                p: {
+                    "members": [p],
+                    "region": {2017: "LONDON"},
+                    "tenure_type": {2017: "RENT_FROM_COUNCIL"},
+                    "rent": {2017: 5_000},
+                }
+                for p in ("a", "b")
+            },
+        }
+    )
+    assert sim.calculate("uc_housing_costs_element", 2017) == pytest.approx(
+        [0, 5_000], abs=0.01
+    )
+
+
+def test_one_entry_covering_two_tax_years():
+    sim = _claim(excluded=None)
+    name = "uc_young_adult_housing_costs_excluded"
+    sim.set_input(name, "year:2017:2", [True])
+    assert [sim.calculate(name, year)[0] for year in (2017, 2018, 2019)] == [
+        True,
+        True,
+        False,
+    ]
