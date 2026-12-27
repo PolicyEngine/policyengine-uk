@@ -63,6 +63,7 @@ carries:
     - cdp_care_category
     - cdp_mobility_category
     - child_benefit_opts_out
+    - child_left_care_status
     - child_limit_adoption_exception
     - child_limit_continuation_exception
     - child_limit_multiple_birth_exception

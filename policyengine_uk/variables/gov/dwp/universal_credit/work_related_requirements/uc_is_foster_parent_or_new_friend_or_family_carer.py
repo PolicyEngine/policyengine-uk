@@ -14,7 +14,11 @@ class uc_is_foster_parent_or_new_friend_or_family_carer(Variable):
         "foster parent between placements for up to 8 weeks; or a friend or "
         "family carer who took on a child within the past 12 months and is "
         "the responsible carer for that child. An input: the model has no "
-        "fostering or kinship care data."
+        "fostering or kinship care data. This defaults to false and covers "
+        "the whole model year. For a shorter period model the periods "
+        "separately with and without this status. This input alone leaves "
+        "the nomination to the usual ranking. For a new friend or family "
+        "carer, enter uc_is_responsible_carer for both partners."
     )
     reference = "https://www.legislation.gov.uk/uksi/2013/376/regulation/91"
     definition_period = YEAR
