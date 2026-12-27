@@ -4,6 +4,12 @@ description: Higher non-domestic rating multiplier in Wales, for properties with
 # it to 1.042 times the standard multiplier. The 2027-28 values are the
 # Welsh Government's announced figures; later years carry 2027-28 forward.
 values:
+  2015-04-01: 0.482
+  2016-04-01: 0.486
+  2017-04-01: 0.499
+  2018-04-01: 0.514
+  2019-04-01: 0.526
+  2020-04-01: 0.535
   2023-04-01: 0.535
   2024-04-01: 0.562
   2025-04-01: 0.568
@@ -22,6 +28,8 @@ metadata:
   unit: /1
   period: year
   reference:
+    - title: Welsh Government, StatsWales, Historic non-domestic rates multipliers (updated 15 April 2026), 2015-16 to 2022-23
+      href: https://stats.gov.wales/en-GB/535a7297-cf8b-4c0d-bc51-977a1db91117
     - title: Welsh Government written statement, Non-domestic rates support 2026-27 (higher multiplier 0.515)
       href: https://gov.wales/written-statement-non-domestic-rates-support-2026-27
     - title: Business Wales, Non-domestic rates multipliers 2026-27 (higher multiplier 0.515 above £100,000)
