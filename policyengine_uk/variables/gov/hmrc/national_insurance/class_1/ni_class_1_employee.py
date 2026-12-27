@@ -4,12 +4,14 @@ from policyengine_uk.model_api import *
 class ni_class_1_employee(Variable):
     label = "NI Class 1 employee-side contributions"
     documentation = (
-        "Actual contributions take precedence in the Great Britain carer earnings test. "
-        "The estimate assumes one job with twelve equal monthly payments in "
-        "category A. Anything else, two jobs included, needs the contributions "
-        "actually paid in ni_class_1_employee, and that may be 0. "
-        "Enter actual contributions for weekly or uneven pay or a part-year "
-        "directorship. For a full-year category A director in one "
+        "The carer earnings test deducts the contributions entered here. "
+        "Without an entry it assumes one job in category A with pay spread "
+        "evenly over the year. In Great Britain in 2022–23 and 2023–24 it "
+        "assumes twelve equal monthly payments. A penny a week can decide the "
+        "whole award, so near the earnings limit enter the contributions "
+        "actually paid in the year. That matters most for uneven pay, weekly "
+        "or four-weekly pay, two jobs or a part-year directorship, and the "
+        "amount may be 0. For a full-year category A director in one "
         "employment, set is_full_year_category_a_director or enter actual NI."
     )
     entity = Person
