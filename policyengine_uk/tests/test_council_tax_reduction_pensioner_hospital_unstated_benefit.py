@@ -142,6 +142,44 @@ def test_a_working_age_partner_who_applies(nation, applicant):
         assert reduction == pytest.approx(861.24 if none else 1_756.16, abs=0.01)
 
 
+@pytest.mark.parametrize("nation", ["ENGLAND", "WALES"])
+@pytest.mark.parametrize("liable", ["older", "younger"])
+@pytest.mark.parametrize("named", ["older", "younger", "nobody"])
+def test_only_a_partner_liable_for_the_council_tax_can_apply(nation, liable, named):
+    """The couple of the test above, with one of them liable. Naming the other one
+    as the applicant names nobody."""
+    older = {"would_receive_aa_or_dla_care_but_for_hospital_stay": True}
+    younger = {
+        "age": 60,
+        "state_pension": 0,
+        "private_pension_income": 16_000,
+        "pip_dl_category": "ENHANCED",
+    }
+    for name, partner in (("older", older), ("younger", younger)):
+        partner["council_tax_reduction_liable_person"] = liable == name
+        partner["is_council_tax_reduction_applicant"] = named == name
+    result = premium_and_reduction(nation, 2026, 16_000, 3_000, older, younger)
+    expected = (4_474.60, 1_756.16) if liable == "older" else (0, 861.24)
+    assert result == pytest.approx(expected, abs=0.01)
+
+
+@pytest.mark.parametrize("nation", ["ENGLAND", "WALES"])
+@pytest.mark.parametrize("liable", ["older", "younger"])
+def test_a_stopped_carer_benefit_never_raises_the_premium(nation, liable):
+    """Both partners are paid a disability benefit, and the older one's carer lost
+    theirs to the stay. The couple get one rate, whichever of them can apply."""
+    older = {**CARER_STOPPED, "council_tax_reduction_liable_person": liable == "older"}
+    younger = {
+        "age": 60,
+        "state_pension": 0,
+        "private_pension_income": 16_000,
+        "pip_dl_category": "ENHANCED",
+        "council_tax_reduction_liable_person": liable == "younger",
+    }
+    result = premium_and_reduction(nation, 2026, 16_000, 3_000, older, younger)
+    assert result == pytest.approx((4_474.60, 1_756.16), abs=0.01)
+
+
 @pytest.mark.parametrize(
     "named, expected",
     [
