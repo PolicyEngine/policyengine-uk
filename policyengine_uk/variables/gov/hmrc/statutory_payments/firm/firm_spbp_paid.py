@@ -20,8 +20,7 @@ class firm_spbp_paid(Variable):
         "inputs, not the formula. The prescribed rate is day-weighted over "
         "the fiscal year from the date the maternity pay rate changes; in "
         "2026 this payment changed one day later. Negative inputs count as "
-        "0. The rules are Great Britain's; years before 2020-21 are not "
-        "verified."
+        "0. The rules are Great Britain's."
     )
     definition_period = YEAR
     unit = GBP

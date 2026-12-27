@@ -11,6 +11,42 @@ description: Prescribed weekly rate of the statutory family payments (maternity,
 # had been made by 17 December 2026, and the page gives no start date. Keying
 # it at 6 April keeps it out of the 2026-27 blend.
 values:
+  2015-04-05:
+    value: 139.58
+    metadata:
+      reference:
+        - title: The Statutory Maternity Pay (General) Regulations 1986 (SI 1986/1960) reg 6, as at 6 April 2015 (SI 2015/30 art 4)
+          href: https://www.legislation.gov.uk/uksi/1986/1960/regulation/6/2015-04-06
+  2016-04-06:
+    value: 139.58
+    metadata:
+      reference:
+        - title: GOV.UK, Rates and thresholds for employers 2016 to 2017 (no change for 2016-17)
+          href: https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2016-to-2017
+  2017-04-02:
+    value: 140.98
+    metadata:
+      reference:
+        - title: The Statutory Maternity Pay (General) Regulations 1986 (SI 1986/1960) reg 6, as at 6 April 2017 (SI 2017/260 art 10)
+          href: https://www.legislation.gov.uk/uksi/1986/1960/regulation/6/2017-04-06
+        - title: GOV.UK, Rates and thresholds for employers 2017 to 2018
+          href: https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2017-to-2018
+  2018-04-01:
+    value: 145.18
+    metadata:
+      reference:
+        - title: The Statutory Maternity Pay (General) Regulations 1986 (SI 1986/1960) reg 6, as at 6 April 2018 (SI 2018/281 art 10)
+          href: https://www.legislation.gov.uk/uksi/1986/1960/regulation/6/2018-04-06
+        - title: GOV.UK, Rates and thresholds for employers 2018 to 2019
+          href: https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2018-to-2019
+  2019-04-07:
+    value: 148.68
+    metadata:
+      reference:
+        - title: The Statutory Maternity Pay (General) Regulations 1986 (SI 1986/1960) reg 6, as at 13 April 2019 (SI 2019/480 art 10)
+          href: https://www.legislation.gov.uk/uksi/1986/1960/regulation/6/2019-04-13
+        - title: GOV.UK, Rates and thresholds for employers 2019 to 2020
+          href: https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2019-to-2020
   2020-04-05:
     value: 151.20
     metadata:

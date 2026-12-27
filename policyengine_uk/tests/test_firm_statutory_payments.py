@@ -90,14 +90,14 @@ def test_2015_with_no_inputs_never_reads_the_previous_year():
 
 def test_2015_sick_pay_alone_never_reads_the_previous_year():
     """Sick pay is not recovered, so it does not trigger the small employer
-    test: 10 weeks less 2 waiting weeks at the first rate, 95.85, extended
-    back from 2020."""
+    test: 10 weeks less 2 waiting weeks at the 2015-16 rate of 88.45,
+    707.60."""
     simulation = firm_simulation(
         {"firm": {"firm_ssp_weeks": 10, "firm_ssp_waiting_weeks": 2}}, year=2015
     )
     assert values(
         simulation, "firm_statutory_payments_net_cost", 2015
-    ) == pytest.approx([8 * 95.85], abs=0.01)
+    ) == pytest.approx([707.60], abs=0.01)
     assert not computed(simulation, SMALL, 2015)
 
 
@@ -128,7 +128,46 @@ def test_2015_family_pay_falls_back_to_ordinary_recovery():
     assert values(simulation, SMALL, 2015).tolist() == [0, 0, 1]
     recovered = values(simulation, "firm_statutory_payments_recovered", 2015)
     assert recovered / paid == pytest.approx([0.92, 0.92, 1.03], abs=1e-6)
-    values(simulation, "firm_statutory_cost", 2015)
+    # 2 x 139.58 = 279.16 paid, 0.92 x 279.16 = 256.83 recovered, 22.33 net.
+    net = values(simulation, "firm_statutory_payments_net_cost", 2015)
+    assert paid[0] == pytest.approx(279.16, abs=0.01)
+    assert net[0] == pytest.approx(22.33, abs=0.01)
+    assert values(simulation, "firm_statutory_cost", 2015)[0] == pytest.approx(
+        22.33, abs=0.01
+    )
+
+
+@pytest.mark.parametrize(
+    "year, sick, family",
+    [
+        (2015, 88.45, 139.58),
+        # 6 April 2016 to 1 April 2017 at 139.58, then 4 days at 140.98:
+        # (361 x 139.58 + 4 x 140.98) / 365.
+        (2016, 88.45, 139.5953),
+        # 360 days at 140.98 and 5 (from 1 April 2018) at 145.18.
+        (2017, 89.35, 141.0375),
+        (2018, 92.05, 145.18),
+        # One day at 145.18, 364 at 148.68 and one (5 April 2020) at 151.20.
+        (2019, 94.25, 148.6773),
+    ],
+)
+def test_one_week_in_the_years_before_2020(year, sick, family):
+    """The weekly rates of SI 2015/30, 2017/260, 2018/281 and 2019/480; there
+    was no change for 2016-17. The family rate is day-weighted."""
+    simulation = firm_simulation(
+        {
+            "a": {
+                "firm_ssp_weeks": 1,
+                "firm_smp_weeks_at_prescribed_rate": 1,
+                "firm_smp_normal_weekly_earnings": 500,
+            }
+        },
+        year=year,
+    )
+    assert values(simulation, "firm_ssp_paid", year) == pytest.approx([sick], abs=1e-3)
+    assert values(simulation, "firm_smp_paid", year) == pytest.approx(
+        [family], abs=1e-3
+    )
 
 
 def test_2015_family_pay_with_nothing_supplied_makes_no_estimate():
