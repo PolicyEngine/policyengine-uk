@@ -26,8 +26,10 @@ class ni_class_1_employee_primary(Variable):
         )
 
         upper_earnings_limit_income = max_(income - upper_earnings_limit, 0)
-        primary_threshold_income = (
-            max_(income - primary_threshold, 0) - upper_earnings_limit_income
+        # A reform can put the limit below the threshold. No earnings then lie
+        # above the threshold and within the limit.
+        primary_threshold_income = max_(
+            max_(income - primary_threshold, 0) - upper_earnings_limit_income, 0
         )
 
         ordinary = (
