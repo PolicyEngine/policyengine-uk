@@ -12,17 +12,19 @@ metadata:
 # Payable R&D credits are not netted off these receipts. HMRC's receipts are
 # "gross of company tax credits" (Corporation Tax statistics 2026, background and
 # guidance), and the OBR's 2025-26 outturn (£92.895bn onshore, £2.21bn offshore)
-# is HMRC's £92.9bn and £2.2bn. The notes to the OBR's Table 4.8 do not mention
-# credits, and its other documentation was not read. HMRC does not say whether
-# "gross" also covers credit set against the tax, which corporation_tax is net
-# of.
+# is HMRC's £92.9bn and £2.2bn. The same guidance says liabilities are gross of
+# company tax credits too, which can only mean before credit is set against the
+# tax, so the lines are compared with tax before credits. The notes to the
+# OBR's Table 4.8 do not mention credits, and its other documentation was not
+# read.
 forecast:
   description: OBR forecast of corporation tax receipts, cash, October 2026 EFO.
   onshore:
     description: OBR forecast of onshore corporation tax receipts, cash, October 2026 EFO.
-    # Compared with corporation_tax less firm_ring_fence_corporation_tax: corporation_tax
-    # already includes ring fence corporation tax. Pillar 2 top-up taxes and bank
-    # surcharge are separate OBR lines.
+    # Compared with corporation_tax_before_credits less
+    # firm_ring_fence_corporation_tax: the first already includes ring fence
+    # corporation tax. Pillar 2 top-up taxes and bank surcharge are separate OBR
+    # lines.
     values:
       2026-01-01: 102_979_612_618
       2027-01-01: 110_391_670_749

@@ -27,8 +27,9 @@ net_tax_declared:
 forecast:
   description: OBR forecast of Scottish landfill tax receipts, October 2026 EFO.
   # Compared with scottish_landfill_tax. Table 4.2 does not name its basis (cash
-  # or accruals). The Scottish Budget 2027-28 (3 December 2026) forecasts more:
-  # £43m, £32m, £25m, £22m, £24m and £24m for the same years.
+  # or accruals). The Scottish Budget 2027-28 (3 December 2026) forecasts £43m,
+  # £32m, £25m, £22m, £24m and £24m for the same years: more to 2028-29, less
+  # after.
   values:
     2026-01-01: 27_256_203
     2027-01-01: 22_003_424
@@ -42,5 +43,5 @@ forecast:
     reference:
       - title: 'OBR, Economic and fiscal outlook, October 2026, detailed forecast tables: receipts, Table 4.2 "Other taxes", "Scottish landfill tax" line (£ billion), forecast years'
         href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
-      - title: 'Scottish Government, Scottish Budget 2027 to 2028, Table 2.10, SLfT revenue forecasts (the later, higher forecast quoted above, not used)'
+      - title: 'Scottish Government, Scottish Budget 2027 to 2028, Table 2.10, SLfT revenue forecasts (the later forecast quoted above, not used)'
         href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/

@@ -25,12 +25,13 @@ Table A.5; the other fixture lines come from Table 4.8, on a cash basis.
 
 The two corporation tax lines are gross of company tax credits, R&D credits
 included: HMRC says its receipts are, and the OBR's 2025-26 outturn is HMRC's
-(``test_corporation_tax_lines_are_hmrc_receipts``). ``corporation_tax`` is what
-is left after the expenditure credits are set against the tax, and the credits
-paid out are separate variables. HMRC does not say whether its "gross" also
-covers credit set against the tax, and Table 4.8's notes do not mention credits.
-If the lines are gross of that credit too, the model total for the onshore line
-is too low by the credit set off.
+(``test_corporation_tax_lines_are_hmrc_receipts``). The same guidance says
+liabilities are gross of them too, which can only mean before credit is set
+against the tax. So the onshore line is compared with
+``corporation_tax_before_credits``, not with ``corporation_tax``, which is what
+is left after the expenditure credits are set against the tax; the credits paid
+out are separate variables and are not subtracted. Table 4.8's notes do not
+mention credits, and the OBR's other documentation was not read.
 
 These are targets, not a calibration. No dataset is changed. The certified
 dataset has no firm table yet, so no weighted firm total is computed here: the
@@ -90,12 +91,13 @@ class Line:
 
 
 LINES = {
-    # corporation_tax already includes ring fence corporation tax, so the
-    # onshore line takes it out and the offshore line adds it back with the
-    # supplementary charge.
+    # Tax before credits: the published lines are gross of company tax credits,
+    # read as including those set against the tax. corporation_tax_before_credits
+    # already includes ring fence corporation tax, so the onshore line takes it
+    # out and the offshore line adds it back with the supplementary charge.
     "corporation_tax_onshore": Line(
         (f"{HMRC}.corporation_tax.statistics.forecast.onshore",),
-        ("corporation_tax",),
+        ("corporation_tax_before_credits",),
         ("firm_ring_fence_corporation_tax",),
         obr_lines=("Onshore",),
     ),
