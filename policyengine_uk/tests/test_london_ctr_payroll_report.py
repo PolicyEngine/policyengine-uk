@@ -150,9 +150,9 @@ def test_support_component_couple_keeps_main_award(council, award, child):
     )
 
 
-def test_esa_or_unresolved_credits_keep_estimate_for_both_partners_only():
-    # Below the personal allowance the estimate is zero. Only the other
-    # family's £1 ESA leaves the employee's £500 report in use.
+def test_westminster_always_estimates_and_other_councils_check_own_family_esa_or_credits():
+    # Westminster keeps the £0 estimate until Schedule 7 is modelled.
+    # Elsewhere only the worker’s own family can block the £500 report.
     people = {
         "worker": {
             "age": {2026: 40},
@@ -188,4 +188,6 @@ def test_esa_or_unresolved_credits_keep_estimate_for_both_partners_only():
                     },
                 }
             )
-            assert sim.calculate(TAX, 2026)[0] == pytest.approx(expected, abs=0.01)
+            assert sim.calculate(TAX, 2026)[0] == pytest.approx(
+                0 if council == "WESTMINSTER" else expected, abs=0.01
+            )
