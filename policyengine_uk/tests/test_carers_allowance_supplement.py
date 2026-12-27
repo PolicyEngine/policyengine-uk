@@ -76,8 +76,8 @@ def test_annual_award_at_published_rates(year, expected):
         # qualifying date in October, and qualified from April 2024.
         (2023, {"carers_allowance": 0, "carer_support_payment": 1_500}, 0),
         (2023, {"carers_allowance": 2_500, "carer_support_payment": 1_500}, 541),
-        (2024, {"carers_allowance": 0, "carer_support_payment": 1_500}, 577.20),
-        (2024, {"carers_allowance": 1, "carer_support_payment": 1}, 577.20),
+        (2024, {"carers_allowance": 0, "carer_support_payment": 2_500}, 577.20),
+        (2024, {"carers_allowance": 1_200, "carer_support_payment": 1_200}, 577.20),
         (2025, {"state_pension": 5000}, 0),
         (2025, {"state_pension": 4000}, 587),
         # From 15 March 2026 only Carer's Allowance itself qualifies.
@@ -89,6 +89,51 @@ def test_annual_award_at_published_rates(year, expected):
 )
 def test_who_qualifies(year, inputs, expected):
     assert supplement(carer(year, **inputs), year) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize(
+    "year, inputs, expected",
+    [
+        # 2021-22: £67.60 a week. The dates were 12 April and 11 October 2021.
+        (2021, {"carers_allowance": 10 * 67.60}, 0),
+        (2021, {"carers_allowance": 26 * 67.60}, 0),
+        (2021, {"carers_allowance": 27 * 67.60}, 694.20),
+        (2021, {"carers_allowance": 52 * 67.60}, 694.20),
+        # A full year at £7.60 a week, because State Pension of £60 overlaps.
+        (
+            2021,
+            {"age": 70, "state_pension": 60 * 52, "carers_allowance": 7.60 * 52},
+            694.20,
+        ),
+        (2024, {"carers_allowance": 0, "carer_support_payment": 26 * 81.90}, 0),
+        # 14 weeks of one benefit and then 14 of the other.
+        (
+            2024,
+            {"carers_allowance": 14 * 81.90, "carer_support_payment": 14 * 81.90},
+            577.20,
+        ),
+        (2025, {"carers_allowance": 0, "carer_support_payment": 83.30}, 0),
+    ],
+)
+@pytest.mark.parametrize("care_hours", [0, 40])
+def test_an_entered_award_of_26_weeks_or_less_brings_no_supplement(
+    year, inputs, expected, care_hours
+):
+    # Section 81(2) and (3): each payment needs receipt on its own date, and
+    # the dates are 26 weeks apart.
+    sim = carer(year, care_hours=care_hours, **inputs)
+    assert supplement(sim, year) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("due", [0, 231.40, 462.80, 694.20])
+def test_the_payments_of_a_part_year_award_can_be_entered(due):
+    # Nobody on either date, April alone, October alone and both, in 2021-22.
+    # A year of Carer's Allowance is within the personal allowance.
+    entered = carer(2021, carers_allowance_supplement=due)
+    none = carer(2021, carers_allowance_supplement=0)
+    for variable in ("household_benefits", "household_net_income"):
+        change = entered.calculate(variable, 2021) - none.calculate(variable, 2021)
+        assert change[0] == pytest.approx(due, abs=0.01), variable
 
 
 @pytest.mark.parametrize("entered", [{}, {"carers_allowance": 100}])
@@ -255,6 +300,60 @@ def test_projected_tenant_is_not_taxed_on_an_unpaid_weekly_supplement():
     assert sim.calculate("council_tax_reduction", 2027)[0] == pytest.approx(
         ctr, abs=0.01
     )
+
+
+def test_pension_credit_takes_off_no_tax_for_the_weekly_supplement():
+    # SPC Regs 2002 reg 15(1)(ri) leaves the supplement out of income, and reg
+    # 17(10)(a) disregards tax on income taken into account.
+    person = {
+        "age": 70,
+        "state_pension": 0,
+        "employment_income": 6_000,
+        "property_income": 12_000,
+        "savings_interest_income": 6_000,
+    }
+    home = {**COUNCIL_TENANT, "rent": 9_000, "council_tax": 1_500}
+    paid, unpaid = (
+        simulate(2026, [([{**person, **entered}], NO_UC, home)])
+        for entered in ({}, {"scottish_carer_supplement": 0})
+    )
+    # The supplement of £608.40 bears 20%. The rest of the tax, £2,945.41, is
+    # what the same person owes without it.
+    tax = paid.calculate("income_tax", 2026)[0]
+    assert tax == pytest.approx(3_067.09, abs=0.01)
+    assert unpaid.calculate("income_tax", 2026)[0] == pytest.approx(
+        tax - 608.40 * 0.20, abs=0.01
+    )
+    # Without pay, rent and interest bear £1,530.91 of that: 19% of £3,925.40
+    # and 20% of £3,925.40 of interest above the starting rate and the personal
+    # savings allowance. The other £1,414.50 comes off income.
+    for sim in (paid, unpaid):
+        assert sim.calculate("pension_credit", 2026)[0] == pytest.approx(
+            5_424.40 + 2_945.41 - 1_530.91, abs=0.02
+        )
+
+
+def test_housing_benefit_leaves_out_a_weekly_supplement_nobody_pays():
+    # Pay above the Carer's Allowance limit: no Carer Support Payment, so no
+    # supplement. HB (SPC) Regs 2006 reg 33(12) disregards tax that is payable.
+    person = {
+        "age": 70,
+        "state_pension": 0,
+        "employment_income": 12_570,
+        "self_employment_income": 500,
+        "private_pension_income": 8_200,
+        "savings_interest_income": 6_000,
+    }
+    home = {**COUNCIL_TENANT, "rent": 9_000, "council_tax": 1_500}
+    for entered in ({}, {"scottish_carer_supplement": 0}):
+        sim = simulate(2026, [([{**person, **entered}], NO_UC, home)])
+        assert sim.calculate("scottish_carer_supplement", 2026)[0] == 0
+        assert sim.calculate("housing_benefit", 2026)[0] == pytest.approx(
+            5_061.81, abs=0.02
+        )
+        assert sim.calculate("council_tax_reduction", 2026)[0] == pytest.approx(
+            475.45, abs=0.02
+        )
 
 
 def test_means_tests_leave_out_the_supplement_and_its_tax():
