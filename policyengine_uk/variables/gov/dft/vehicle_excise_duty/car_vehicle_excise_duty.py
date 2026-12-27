@@ -32,6 +32,18 @@ class car_vehicle_excise_duty(Variable):
         standard = (pip == pip.possible_values.STANDARD) | (
             adp == adp.possible_values.STANDARD
         )
+        # An award entered as an amount has no category: whatever is paid beyond
+        # the daily living part is mobility.
+        enhanced = (pip == pip.possible_values.ENHANCED) | (
+            adp == adp.possible_values.ENHANCED
+        )
+        mobility = (
+            person("pip", period)
+            - person("pip_dl", period)
+            + person("adult_disability_payment", period)
+            - person("adp_daily_living", period)
+        )
+        standard = standard | (~enhanced & (mobility > 0.01))
         previous = (reduction == answers.UNKNOWN) & person.household.any(standard)
 
         # One twelve-month licence per VED rate year (1 April to 31 March),
