@@ -17,11 +17,13 @@ class ni_class_4_main(Variable):
             profits - class_4.contribution_scale.components[2].threshold,
             0,
         )
-        main_rate_income = (
+        # Nil where a reform puts the upper limit below the lower one.
+        main_rate_income = max_(
             max_(
                 profits - class_4.contribution_scale.components[1].threshold,
                 0,
             )
-            - add_rate_income
+            - add_rate_income,
+            0,
         )
         return main_rate_income * class_4.contribution_scale.components[1].rate
