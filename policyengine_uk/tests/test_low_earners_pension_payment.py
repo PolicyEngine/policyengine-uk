@@ -772,3 +772,108 @@ def test_entered_investment_results_are_local(income, result, amount, payment):
     sim = simulate(2025, people, households=[["person_0"], ["person_1"]])
     assert sim.calculate(PAYMENT, 2025) == pytest.approx([payment, 34], abs=0.01)
     assert sim.calculate(result, 2025)[0] == pytest.approx(amount, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "result, entered, other_home",
+    [
+        (None, None, 67.50),
+        ("income_tax_pre_charges", [134, 0, 603.75], 67.50),
+        # An entered nil total gives the third person nothing (#3350).
+        ("earned_income_tax", [134, 0, 0], 0),
+        ("earned_taxable_income", [670, 0, 0], 0),
+    ],
+)
+def test_entered_tax_that_changes_an_election(result, entered, other_home):
+    # £13,700 less £460 and £12,570 leaves £670, taxed £134. The £460 saved
+    # £92, all that relief at source would give. The entered tax hides what an
+    # election costs the spouse, so the model makes one that it otherwise
+    # doesn't. Another home with its own right tax entered is still paid:
+    # £120 less 8.75% of £600 of dividends.
+    people = [
+        worker(13_700, 460),
+        worker(12_400, 0),
+        worker(12_570, dividend_income=8_000),
+    ]
+    if result:
+        for person, amount in zip(people, entered):
+            person[result] = amount
+    homes = [["person_0", "person_1"], ["person_2"]]
+    simulation = simulate(2025, people, benunits=homes, households=homes)
+    assert simulation.calculate(PAYMENT, 2025) == pytest.approx(
+        [0, 0, other_home], abs=0.01
+    )
+
+
+@pytest.mark.parametrize(
+    "pay, paid, others",
+    [
+        # Without a Personal Allowance (ITA 2007 s. 56) all the contributions
+        # saved 20%.
+        (12_000, 12_000, dict(personal_allowance=0)),
+        (12_000, 600, dict(personal_allowance=0, personal_pension_contributions=100)),
+        # The pension relief is the only allowance.
+        (12_000, 12_000, dict(allowances=12_000)),
+        (12_000, 600, dict(allowances=700, personal_pension_contributions=100)),
+    ],
+)
+def test_no_payment_for_someone_entered_without_an_allowance(pay, paid, others):
+    # The second home has the usual allowance, entered in the same column.
+    name = next(iter(others))
+    usual = {"personal_allowance": 12_570, "allowances": 13_170}[name]
+    people = [worker(pay, paid, **others), worker(12_000, **{name: usual})]
+    simulation = simulate(2025, people, households=[["person_0"], ["person_1"]])
+    assert simulation.calculate(PAYMENT, 2025) == pytest.approx([0, 120], abs=0.01)
+
+
+@pytest.mark.parametrize("allowance, expected", [(12_569, 120), (12_568, 0)])
+def test_an_entered_allowance_may_differ_by_a_pound(allowance, expected):
+    person = worker(12_000, personal_allowance=allowance)
+    assert simulate(2025, [person]).calculate(PAYMENT, 2025)[0] == expected
+
+
+@pytest.mark.parametrize(
+    "names",
+    [
+        ["personal_allowance"],
+        ["allowances", "received_allowances_earned_income"],
+        ["marriage_allowance_tax_reduction"],
+        ["income_tax", "savings_allowance"],
+    ],
+)
+def test_right_entries_that_change_nothing_keep_the_payment(names):
+    # The Marriage Allowance covers the tax on £13,800 with or without the £600.
+    people = [worker(9_000, 0), worker(13_800)]
+    couple = [["person_0", "person_1"]]
+    calculated = simulate(2025, people, benunits=couple)
+    entered = [
+        {**person, **{name: calculated.calculate(name, 2025)[i] for name in names}}
+        for i, person in enumerate(people)
+    ]
+    for simulation in (calculated, simulate(2025, entered, benunits=couple)):
+        payment = simulation.calculate(PAYMENT, 2025)
+        assert payment == pytest.approx([0, 120], abs=0.01)
+
+
+def test_the_comparison_keeps_no_arrays(monkeypatch):
+    # policyengine-core keeps every branch until household net income is done.
+    made = []
+    get_branch = Simulation.get_branch
+
+    def recording(simulation, name="branch", *args, **kwargs):
+        branch = get_branch(simulation, name, *args, **kwargs)
+        made.append((name, branch))
+        return branch
+
+    monkeypatch.setattr(Simulation, "get_branch", recording)
+    simulation = simulate(
+        2025,
+        [worker(12_000), worker(30_000, 0)],
+        households=[["person_0"], ["person_1"]],
+    )
+    simulation.calculate("household_net_income", 2025)
+    names = [name for name, _ in made]
+    assert "means_test_adjusted_inputs" in names
+    assert "low_earners_pension_payment" in names
+    for name, branch in made:
+        assert not any(p._holders for p in branch.populations.values()), name
