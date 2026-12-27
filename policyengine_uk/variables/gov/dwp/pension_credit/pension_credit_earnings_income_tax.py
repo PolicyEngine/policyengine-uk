@@ -2,6 +2,10 @@ import copy
 
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import supplied_tax_input
+from policyengine_uk.utils.compared_choices import (
+    COUNTERFACTUAL,
+    keep_compared_choice,
+)
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
 from policyengine_uk.utils.shared_calculations import shared_calculation
 
@@ -152,6 +156,9 @@ def person_variable_with_inputs(simulation, period, inputs, output, *, recalcula
     if PRE_CHARGE_TAX in recalculate:
         recalculate = (*recalculate, NO_WAGES, NO_EARNINGS)
     with shared_calculation(simulation, period, inputs, recalculate) as branch:
+        setattr(branch, COUNTERFACTUAL, True)
+        if PRE_CHARGE_TAX in recalculate:
+            keep_compared_choice(branch, "uses_property_allowance")
         people = branch.populations["person"]
         values = output(people, period) if callable(output) else people(output, period)
         # The branch keeps its own arrays for the next caller. A function can
