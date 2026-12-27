@@ -1,0 +1,17 @@
+description: The monthly Class 1 main rate used to estimate employee contributions deducted in carer benefit earnings tests.
+metadata:
+  label: Monthly Class 1 main rate
+  preserve_calendar_dates: true
+  unit: /1
+  reference:
+    - https://www.legislation.gov.uk/ukpga/1992/4/section/8
+    - https://www.legislation.gov.uk/ukpga/2021/28/section/5/enacted
+    - https://www.legislation.gov.uk/ukpga/2022/43/section/2/enacted
+    - https://www.legislation.gov.uk/ukpga/2023/57/section/1
+    - https://www.legislation.gov.uk/ukpga/2024/5/section/1
+values:
+  2015-04-06: 0.12
+  2022-04-06: 0.1325
+  2022-11-06: 0.12
+  2024-01-06: 0.10
+  2024-04-06: 0.08
