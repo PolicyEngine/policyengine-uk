@@ -390,10 +390,10 @@
       home:
         members: *id016
   output:
-    working_tax_credit: 1309.55
+    working_tax_credit: 1312.75
     tax_credits_current_year_income: 10700
     tax_credits_applicable_income: 10700
-    WTC_maximum_rate: 2435
+    WTC_maximum_rate: 2438.2
     WTC_worker_element: 0
     is_WTC_eligible: true
     is_claimant_or_partner: true
@@ -417,10 +417,10 @@
       home:
         members: *id017
   output:
-    working_tax_credit: 2006.55
+    working_tax_credit: 2009.75
     tax_credits_current_year_income: 9000
     tax_credits_applicable_income: 9000
-    WTC_maximum_rate: 2435
+    WTC_maximum_rate: 2438.2
     WTC_worker_element: 0
     is_WTC_eligible: true
     is_claimant_or_partner: true
@@ -445,10 +445,10 @@
       home:
         members: *id018
   output:
-    working_tax_credit: 407.55
+    working_tax_credit: 410.75
     tax_credits_current_year_income: 12900
     tax_credits_applicable_income: 12900
-    WTC_maximum_rate: 2435
+    WTC_maximum_rate: 2438.2
     WTC_worker_element: 0
     is_WTC_eligible: true
     is_claimant_or_partner: true
@@ -504,8 +504,9 @@
     tax_credits_current_year_income: 20000
     tax_credits_applicable_income: 20000
 - name: Statutory sick pay counts in full beside a pension contribution
-  # Reg 4(1)(g): 10,000 + 1,000 sick pay - 1,000 pension = 10,000. The award
-  # is 2,435 - 41% x (10,000 - 7,955) = 1,596.55.
+  # Reg 4(1)(g): 10,000 + 1,000 sick pay - 1,000 pension = 10,000. A day of the
+  # basic element is 2,435 / 365 = 6.671, rounded up to 6.68, so the year's is
+  # 2,438.20. The award is 2,438.20 - 41% x (10,000 - 7,955) = 1,599.75.
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -526,7 +527,7 @@
       home:
         members: *id021
   output:
-    working_tax_credit: 1596.55
+    working_tax_credit: 1599.75
     tax_credits_current_year_income: 10000
     tax_credits_applicable_income: 10000
 - name: Only the claimants' statutory sick pay counts
@@ -560,7 +561,7 @@
     is_claimant_or_partner: [true, true, false]
     tax_credits_current_year_income: 20300
 - name: Statutory sick pay reduces an older workers WTC award
-  # Reg 4(1)(g): 2,435 - 41% x (10,000 + 1,000 - 7,955) = 1,186.55.
+  # Reg 4(1)(g): 2,438.20 - 41% x (10,000 + 1,000 - 7,955) = 1,189.75.
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -580,6 +581,6 @@
       home:
         members: *id023
   output:
-    working_tax_credit: 1186.55
+    working_tax_credit: 1189.75
     tax_credits_current_year_income: 11000
     tax_credits_applicable_income: 11000
