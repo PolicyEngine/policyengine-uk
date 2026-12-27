@@ -79,6 +79,19 @@ def test_property_allowance_with_labour_supply_responses():
     )
 
 
+@pytest.mark.parametrize("copies", [1, 3])
+def test_a_dropped_subset_keeps_no_split_decision(copies):
+    # Each decision holds the subset's identifiers and positions, which would
+    # stay in memory until the calculation that made the subset ends.
+    sim = Simulation(situation=situation())
+    in_the_couple = np.array([True, True, False])
+    with household_subset(sim, "test", in_the_couple, copies) as subset:
+        branch = subset.simulation
+        branch.calculate("basic_state_pension", YEAR)
+        assert branch._state_pension_split_decisions
+    assert "_state_pension_split_decisions" not in vars(branch)
+
+
 @pytest.mark.parametrize("keep", [[True, False, False], [False, False, True]])
 def test_subset_matches_whole_and_keeps_its_own_guard(keep):
     sim = Simulation(situation=situation())

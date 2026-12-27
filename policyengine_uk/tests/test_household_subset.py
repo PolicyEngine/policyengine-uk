@@ -339,6 +339,9 @@ def test_the_copies_values_keep_their_masks():
         assert type(subset.take_each([plain, plain])) is np.ndarray
     assert np.ma.getmaskarray(values).tolist() == [False, False, True, False]
     assert np.ma.getdata(values).tolist() == [1, 2, 4, 5]
+    second_copy = subset.one_copy(values, 1)
+    assert np.ma.getmaskarray(second_copy).tolist() == [True, False]
+    assert np.ma.getdata(second_copy).tolist() == [4, 5]
 
 
 # Two people at work: a Scottish couple, one past State Pension age, who
@@ -418,7 +421,10 @@ def test_households_held_three_times_give_each_copy_its_own_values():
         branch.set_input("employment_income", 2026, subset.take_each(pay_in_each_copy))
         held = {name: for_each_person(branch, name) for name in COPIED}
         by_copy = [
-            {name: subset.expand(values, copy) for name, values in held.items()}
+            {
+                name: subset.expand(subset.one_copy(values, copy))
+                for name, values in held.items()
+            }
             for copy in range(3)
         ]
     for values, own_pay in zip(by_copy, pay_in_each_copy):

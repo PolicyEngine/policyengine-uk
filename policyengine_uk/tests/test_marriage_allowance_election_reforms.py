@@ -64,13 +64,14 @@ couples' households:
     simulation, as an input or as the model's own value. The case with no
     election must still count it.
 11. That receipt, and a charge on what is left of it in a counterfactual with
-    earnings set to nil. The case with no election must let such a
-    counterfactual work it out again, not fix it.
+    earnings set to nil. Nobody elects there, so an election brings no charge.
+    Each case must let such a counterfactual work the receipt out again, not
+    fix it.
 12. A charge on the wealthiest tenth of households. The copies of one household
     must not be ranked against each other.
-13. A charge on what the partner would receive in a counterfactual that sets the
-    election itself. The case with no election must let such a counterfactual
-    work it out, not fix it at nil.
+13. A charge on what each person would receive in a counterfactual that sets the
+    election itself. It is the same in all three cases, so the case with no
+    election must let such a counterfactual work it out, not fix it at nil.
 14. A charge shared equally among all households. The copies of the couple's
     household must not take shares of it.
 
@@ -499,9 +500,9 @@ class ChargeOnTheWealthiest(Reform):
         self.update_variable(charge_on_the_wealthiest())
 
 
-def charge_on_what_the_partner_would_receive():
-    """income_tax_charges on each spouse giving up allowance, of 25% of what
-    their partner would receive if they elected."""
+def charge_on_what_each_would_receive():
+    """income_tax_charges of 25% of what each person would receive if the
+    lower paid of the couple elected."""
 
     class income_tax_charges(Variable):
         value_type = float
@@ -509,20 +510,20 @@ def charge_on_what_the_partner_would_receive():
         definition_period = YEAR
 
         def formula(person, period, parameters):
-            gives_up = person(RELINQUISHED, period) > 0
-            if not gives_up.any():
-                return np.zeros(person.count)
+            spouse = person("is_marriage_allowance_spouse", period)
+            pay = spouse * person("employment_income", period)
+            partners_pay = spouse * (person.benunit.sum(pay) - pay)
             receipt = person_variable_with_inputs(
-                person.simulation, period, {ELECTION: gives_up}, RECEIPT
+                person.simulation, period, {ELECTION: pay < partners_pay}, RECEIPT
             )
-            return 0.25 * gives_up * (person.benunit.sum(receipt) - receipt)
+            return 0.25 * receipt
 
     return income_tax_charges
 
 
-class ChargeOnWhatThePartnerWouldReceive(Reform):
+class ChargeOnWhatEachWouldReceive(Reform):
     def apply(self):
-        self.update_variable(charge_on_what_the_partner_would_receive())
+        self.update_variable(charge_on_what_each_would_receive())
 
 
 def charge_shared_among_households():
@@ -572,9 +573,9 @@ SUPPLIED_RECEIPT = [
     NEARLY_SAVING[1],
 ]
 # Giving up £1,260 costs the second spouse £50 and saves the first £152 beside
-# the same receipt. The 10% charge on what they receive adds £126, so it does
-# not save the couple anything.
-SAVING_LESS_THAN_THE_CHARGE = adults([40, 38], incomes=(30_000.0, 11_560.0))
+# the same receipt. A 10% charge on what they receive would be £126, so an
+# election that brought it would not pay.
+SAVING_LESS_THAN_A_CHARGE = adults([40, 38], incomes=(30_000.0, 11_560.0))
 # The first spouse would give up allowance. With their earnings their route
 # is the property allowance; without them, actual expenses.
 RELINQUISHING_LANDLORD = [
@@ -757,19 +758,6 @@ CASES = {
         with_receipts_as_the_models_own,
         True,
     ),
-    "charge on a receipt without earnings": (
-        ChargeOnAReceiptWithoutEarnings,
-        SAVING_LESS_THAN_THE_CHARGE,
-        automatic,
-        True,
-    ),
-    "charge on the wealthiest": (ChargeOnTheWealthiest, YOUNGER, automatic, True),
-    "charge on what the partner would receive": (
-        ChargeOnWhatThePartnerWouldReceive,
-        YOUNGER,
-        automatic,
-        True,
-    ),
     "charge shared among households": (
         ChargeSharedAmongHouseholds,
         YOUNGER,
@@ -906,6 +894,22 @@ EXPANDED_MARRIAGE_ALLOWANCE = {
             [True, False],
             [138, 1_034],
         ),
+        # Without earnings nobody elects or receives anything, so the charge is
+        # nil in every case. Electing costs the second spouse
+        # (11,560 - 11,310) x 20% = 50 and leaves the first 3,486 - 252. With no
+        # election the first pays 3,486 - 100, for the £500 they receive anyway.
+        (
+            ChargeOnAReceiptWithoutEarnings,
+            SAVING_LESS_THAN_A_CHARGE,
+            [False, True],
+            [3_234, 50],
+        ),
+        # Alone in the simulation, the couple's household is in the top tenth, and
+        # each spouse pays £1,000 whoever elects.
+        (ChargeOnTheWealthiest, YOUNGER, [False, True], [4_234, 1_000]),
+        # The first spouse pays 25% x 1,260 = 315 whoever elects, and 252 less
+        # where the second does.
+        (ChargeOnWhatEachWouldReceive, YOUNGER, [False, True], [3_549, 0]),
         # On half the pay the first spouse's election would cost them
         # (11,950 - 11,310) x 20% = 128 and a charge of 126, and save 252. So
         # nobody elects there, and on full pay the election brings no charge.
@@ -930,6 +934,9 @@ EXPANDED_MARRIAGE_ALLOWANCE = {
         "charge on the election without earnings",
         "charge that stops the election of a couple with no earnings",
         "charge that stops the election without earnings",
+        "charge on a receipt without earnings",
+        "charge on the wealthiest",
+        "charge on what each would receive",
         "charge on the election with half the pay",
     ],
 )

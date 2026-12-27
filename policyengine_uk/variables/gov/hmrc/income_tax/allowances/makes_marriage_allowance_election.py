@@ -89,8 +89,7 @@ def tax_positions(homes, period, cases, held, route_inputs):
     ``cases`` maps each case's name to its Case, ``held`` each variable held
     (see ``hold``) to the simulation's values, and ``route_inputs`` each value
     the property allowance route turns on to the simulation's. The result maps
-    each name to that case's BRANCH_OUTPUTS, over everyone, with nil for the
-    people ``homes`` leaves out.
+    each name to that case's BRANCH_OUTPUTS, for the people of one copy.
 
     Where ``homes`` holds the households once for each case, each case is
     set on a copy of its own and one calculation gives them all. Where it
@@ -186,7 +185,8 @@ def calculate_cases(homes, name, period, cases, held, route_inputs):
         _release_branch(branch)
     return {
         case_name: {
-            variable: homes.expand(values, copy) for variable, values in outputs.items()
+            variable: homes.one_copy(values, copy)
+            for variable, values in outputs.items()
         }
         for copy, case_name in enumerate(cases)
     }
@@ -492,12 +492,13 @@ class makes_marriage_allowance_election(Variable):
         # Each spouse's position in the case in which they elect, and in the
         # case in which their partner does. One pair of cases gives both
         # directions for every couple.
+        is_first = homes.one_copy(homes.take(first))
         relinquishing = {
-            variable: where(first, first_elects[variable], second_elects[variable])
+            variable: where(is_first, first_elects[variable], second_elects[variable])
             for variable in BRANCH_OUTPUTS
         }
         receiving = {
-            variable: where(first, second_elects[variable], first_elects[variable])
+            variable: where(is_first, second_elects[variable], first_elects[variable])
             for variable in BRANCH_OUTPUTS
         }
         # s. 55B(6): the election cuts the elector's personal allowance by
@@ -507,7 +508,8 @@ class makes_marriage_allowance_election(Variable):
         # change, or a reform that replaces them), the branches cannot weigh
         # what electing costs them: their tax would not move and the
         # partner's reduction would come free.
-        cut = np.minimum(transferable, without["personal_allowance"])
+        amount = homes.one_copy(homes.take(transferable))
+        cut = np.minimum(amount, without["personal_allowance"])
         allowances_fall = without["allowances"] - relinquishing["allowances"]
         # The tolerance covers float32 rounding. A cut it would swallow (a
         # supplied allowance of a penny, say) must still move the allowances.
@@ -519,24 +521,31 @@ class makes_marriage_allowance_election(Variable):
         # law they are the Step 6 saving after the recipient's allocation and
         # the tax cost of the transferor's reduced personal allowance. A charge
         # or relief a reform gives either spouse for the election counts too.
-        # Every amount and flag is nil for the people outside the comparison.
-        # The simulation keeps its own tax and allowances.
-        partner_saving = partner(without[COMPARED_TAX] - receiving[COMPARED_TAX])
-        extra_tax = relinquishing[COMPARED_TAX] - without[COMPARED_TAX]
+        # Only the changes and eligibility flags are zero outside the
+        # comparison. The simulation keeps its own tax and allowances.
+        partner_saving = partner(
+            homes.expand(without[COMPARED_TAX] - receiving[COMPARED_TAX])
+        )
+        extra_tax = homes.expand(relinquishing[COMPARED_TAX] - without[COMPARED_TAX])
         saving = np.round(partner_saving - extra_tax, 2)
         # What the partner's tax falls by at Step 6. A reform can charge them
         # more than this and still leave the couple paying less.
-        partner_reduction = partner(receiving[REDUCTION])
+        partner_reduction = partner(homes.expand(receiving[REDUCTION]))
+        recipient_meets_conditions = homes.expand(
+            receiving["meets_marriage_allowance_income_conditions"]
+        )
         allowed = (
             could_elect
             & (partner_reduction > 0)
             # s. 55C(1)(b): the electing spouse is entitled to an allowance.
-            & (without["personal_allowance"] > 0)
-            & cut_applies
-            # s. 55C(1)(c), (ca): only basic rates once the allowance is cut.
-            & relinquishing["meets_marriage_allowance_income_conditions"]
+            & homes.expand(
+                (without["personal_allowance"] > 0)
+                & cut_applies
+                # s. 55C(1)(c), (ca): only basic rates once the allowance is cut.
+                & relinquishing["meets_marriage_allowance_income_conditions"]
+            )
             # s. 55B(2)(b), (ba): the gaining party pays only basic rates.
-            & (partner(receiving["meets_marriage_allowance_income_conditions"]) > 0)
+            & (partner(recipient_meets_conditions) > 0)
         )
         # Elect only to lower the couple's tax. Only one spouse elects. s. 55E
         # allows each of them one election and one reduction and does not

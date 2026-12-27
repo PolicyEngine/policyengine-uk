@@ -949,7 +949,7 @@ rule = "core.formulas.current-law"
 path = "policyengine_uk/utils/household_subset.py"
 function = "_baseline_of"
 finding = "getattr(simulation, 'baseline', None)"
-reason = "The branch it makes needs a current-law simulation that holds the same households."
+reason = "It finds the current-law simulation, from which the subset makes a branch that holds the same households."
 until = "Core has a public branch that holds chosen households, and this read uses it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
 
 [[include.exception]]

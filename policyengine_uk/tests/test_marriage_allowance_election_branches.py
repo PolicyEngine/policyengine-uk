@@ -503,6 +503,25 @@ def test_the_election_releases_its_branches(monkeypatch):
     assert simulation.get_array("adjusted_net_income", year) is not None
 
 
+def test_a_masked_charge_is_weighed_as_a_whole_amount():
+    # What the first spouse pays is masked, so it has no known amount. The
+    # difference between two cases keeps the first one's whole amount under the
+    # mask, and the couple elects though each pays the same either way. How the
+    # cases are calculated must not change that.
+    year = 2026
+    first, second = (
+        dict(age=40, employment_income=30_000.0),
+        dict(age=38, employment_income=12_700.0),
+    )
+    units = [
+        dict(ELECTING_COUPLE[0], adults=adults, children=[])
+        for adults in ([first, second], [first])
+    ]
+    simulation = Simulation(situation=situation(units, year))
+    simulation.set_input("CB_HITC", year, np.ma.array(np.zeros(3), mask=[1, 0, 0]))
+    assert simulation.calculate(ELECTION, year).tolist() == [False, True, False]
+
+
 @pytest.mark.parametrize("with_baseline", [False, True])
 def test_cores_own_simulation_makes_the_choice_again(with_baseline):
     year = 2026

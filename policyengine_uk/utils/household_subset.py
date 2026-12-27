@@ -143,14 +143,21 @@ class HouseholdSubset:
             return np.ma.concatenate(each_copy)
         return np.concatenate(each_copy)
 
-    def expand(self, values: np.ndarray, copy: int = 0) -> np.ndarray:
-        """An array over everyone from one copy's values among those of the
-        subset's people, with nil for the people the subset leaves out."""
+    def one_copy(self, values: np.ndarray, copy: int = 0) -> np.ndarray:
+        """One copy's values, from an array over the subset's people."""
+        return values[self.members(copy)]
+
+    def expand(self, values: np.ndarray) -> np.ndarray:
+        """An array over everyone from one copy's values, with nil for the
+        people the subset leaves out."""
         if self.person is None:
             return values
-        members = self.members(copy)
+        people = self.person[self.members(0)]
+        if len(people) == self.count:
+            # Everyone is in it, so the values stand as they are, mask included.
+            return values
         result = np.zeros(self.count, dtype=np.asarray(values).dtype)
-        result[self.person[members]] = values[members]
+        result[people] = values
         return result
 
 
@@ -412,6 +419,7 @@ def _release_branch(branch) -> None:
         "_model_values",
         "_entered_fractions",
         "_current_law",
+        "_state_pension_split_decisions",
         COMPARED,
         WHOLE_POPULATION,
     ):
