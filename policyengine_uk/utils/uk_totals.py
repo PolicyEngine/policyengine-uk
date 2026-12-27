@@ -7,7 +7,8 @@ itself. A simulation of part of the UK cannot, because the other households
 are not in it: a region filtered from the data, an extract, a household subset
 or one block of a larger build. So whoever holds the whole population writes
 the totals into the data, as household columns the same on every row, and the
-shares divide by them (policyengine-uk#2896).
+shares divide by them (policyengine-uk#2896). The UK total of employment
+income is carried the same way, for the labour part of firm_tax_incidence.
 
 The columns hold the totals of each key's components, the variables the key
 adds, so the formulas derive the key's total, and the UK's carbon emissions,
@@ -23,6 +24,12 @@ from policyengine_uk.utils.carbon import CARBON_CATEGORIES, emissions_from_spend
 
 PREFIX = "uk_total_"
 KEYS = ("corporate_sector_wealth", "consumption")
+# The UK total of employment income, a person column, which firm_tax_incidence
+# shares its labour part by. It is not a key: no household variable adds it.
+EMPLOYMENT_INCOME_TOTAL = PREFIX + "employment_income"
+# The person columns that carry employment income, in order of preference: a
+# dataset holds one of them.
+EMPLOYMENT_INCOME_COLUMNS = ("employment_income", "employment_income_before_lsr")
 
 
 def validate_household_weights(weights: np.ndarray) -> None:
@@ -116,6 +123,28 @@ def uk_totals(household) -> Dict[str, float]:
     return totals
 
 
+def employment_income_total(person, household) -> float:
+    """The UK total of employment income over a table of people, each at
+    their household's ``household_weight``: the value add_uk_totals writes to
+    EMPLOYMENT_INCOME_TOTAL. It reads the first of EMPLOYMENT_INCOME_COLUMNS
+    the table has, and is 0 if it has neither. Weights default to 1 and must
+    be finite and non-negative; the tables must hold every UK household."""
+    column = next((c for c in EMPLOYMENT_INCOME_COLUMNS if c in person), None)
+    if column is None:
+        return 0.0
+    if "household_weight" in household:
+        weight = np.asarray(household["household_weight"], dtype=float)
+        validate_household_weights(weight)
+        weight_of = dict(zip(np.asarray(household["household_id"]), weight))
+        weights = np.array(
+            [weight_of[h] for h in np.asarray(person["person_household_id"])],
+            dtype=float,
+        )
+    else:
+        weights = np.ones(len(person))
+    return float(np.sum(np.asarray(person[column], dtype=float) * weights))
+
+
 def add_uk_totals(dataset):
     """A copy of ``dataset`` whose households carry their UK totals.
 
@@ -139,5 +168,8 @@ def add_uk_totals(dataset):
             f"not {type(dataset).__name__}."
         )
     new = dataset.copy()
-    new.household = new.household.assign(**uk_totals(new.household))
+    new.household = new.household.assign(
+        **uk_totals(new.household),
+        **{EMPLOYMENT_INCOME_TOTAL: employment_income_total(new.person, new.household)},
+    )
     return new
