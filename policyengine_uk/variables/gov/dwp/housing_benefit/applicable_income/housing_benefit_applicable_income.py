@@ -102,7 +102,8 @@ def hb_income_before_deductions(benunit, period, parameters):
         # The Carer Support Payment component only: the Scottish Carer
         # Supplement is disregarded (HB Regs 2006 Sch 5 para 75; HB (SPC)
         # Regs 2006 reg 29(1)(j)(xviiha)), so scottish_carer_supplement is
-        # not listed.
+        # not listed. Nor is carers_allowance_supplement (Sch 5 para 68; reg
+        # 29(1)(j)(xviib)).
         "carer_support_payment",
         "esa_contrib",
         "jsa_contrib",
@@ -242,12 +243,6 @@ def hb_income_before_deductions(benunit, period, parameters):
         return {
             **part_2,
             "taxable_pension_income": -pension_disregard,
-            # Not in PERSONAL_BENEFITS above. At either age the council counts
-            # every other benefit in taxable_social_security_income (widowed
-            # parent's allowance less a fixed amount).
-            "taxable_social_security_income": -person(
-                "scottish_carer_supplement", period
-            ),
             "taxable_miscellaneous_income": counted.get("miscellaneous_income", 0),
             "taxable_property_income": part_2.get("taxable_property_income", 0)
             - benunit.project(disregarded_rent)
