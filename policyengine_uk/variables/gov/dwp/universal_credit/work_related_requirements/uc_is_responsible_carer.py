@@ -2,7 +2,10 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.rank_members import rank_members
 from policyengine_uk.utils.stated_heads import stated_heads
 from policyengine_uk.utils.supplied_inputs import supplied_input
-from policyengine_uk.utils.uc_work_related_requirements import claimants
+from policyengine_uk.utils.uc_work_related_requirements import (
+    claimants,
+    may_be_carer_after_pregnancy,
+)
 
 NO_FLOOR = [
     "uc_is_in_startup_period",
@@ -74,7 +77,11 @@ class uc_is_responsible_carer(Variable):
         expected_hours = supplied_input(person, "uc_expected_hours", period)
         if expected_hours is None:
             expected_hours = np.zeros(person.count)
-        no_floor = np.any([person(name, period) for name in NO_FLOOR], axis=0)
+        no_floor = np.any(
+            [person(name, period) for name in NO_FLOOR]
+            + [may_be_carer_after_pregnancy(person, period, parameters)],
+            axis=0,
+        )
         rank = rank_members(
             person,
             period,

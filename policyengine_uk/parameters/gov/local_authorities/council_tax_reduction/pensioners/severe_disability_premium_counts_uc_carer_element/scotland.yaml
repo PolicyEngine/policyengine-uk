@@ -1,0 +1,15 @@
+description: Whether the Scottish pensioner Council Tax Reduction scheme counts an award of Universal Credit that includes the carer element, as well as Carer's Allowance, as a paid carer in the severe disability premium.
+values:
+  2013-04-01: false
+  2016-04-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Scottish pensioner Council Tax Reduction severe disability premium counts the Universal Credit carer element
+  reference:
+    - title: SSI 2016/81 reg. 24(b), which adds the carer element to SSI 2012/319 Sch. 1 para. 7
+      href: https://www.legislation.gov.uk/ssi/2016/81/regulation/24/made
+    - title: SSI 2016/81 reg. 1 (in force 1 April 2016)
+      href: https://www.legislation.gov.uk/ssi/2016/81/regulation/1/made
+    - title: SSI 2012/319 Sch. 1 para. 7 on 6 April 2015, which names only Carer's Allowance
+      href: https://www.legislation.gov.uk/ssi/2012/319/schedule/1/paragraph/7/2015-04-06
