@@ -7,6 +7,8 @@ from policyengine_uk.utils.household_subset import household_subset
 from policyengine_uk.utils.rank_members import rank_members
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.utils.income_tax import (
+    ALLOWANCES,
+    STATUTORY_MARRIAGE_ALLOWANCE,
     add_with_statutory_marriage_allowance,
     effective_income_tax_allowances,
     employee_pension_relief,
@@ -27,6 +29,7 @@ from policyengine_uk.variables.gov.hmrc.income_tax.charges.winter_fuel_payment_c
 # Allowance is in Chapter 3A, which the section does not name, so it counts.
 EXCLUDED_REDUCTIONS = ("capped_mcad", "community_investment_tax_relief")
 MARRIAGE_ALLOWANCE = "marriage_allowance_tax_reduction"
+PERSONAL_ALLOWANCE = "personal_allowance"
 # Choices the model makes from the tax position. They stay as made when tax is
 # worked out again without the contributions, except an election the person
 # could not then have made (see ``payment_to``).
@@ -43,8 +46,8 @@ CHOICES = (
 TAX_RESULTS = (
     "total_income_charged_to_tax",
     "total_income",
-    "personal_allowance",
-    "allowances",
+    PERSONAL_ALLOWANCE,
+    ALLOWANCES,
     "received_allowances_earned_income",
     "received_allowances_savings_income",
     "received_allowances_dividend_income",
@@ -69,7 +72,7 @@ TAX_RESULTS = (
     "property_finance_cost_relief",
     "pension_tax_allowance",
     "meets_marriage_allowance_income_conditions",
-    "marriage_allowance",
+    STATUTORY_MARRIAGE_ALLOWANCE,
     "marriage_allowance_tax_reduction_limit",
     MARRIAGE_ALLOWANCE,
     "personal_pension_contributions_tax",
@@ -195,7 +198,7 @@ def rate_position(person, period):
         income = person("non_savings_taxable_income", period)
     return (
         income,
-        person("personal_allowance", period),
+        person(PERSONAL_ALLOWANCE, period),
         tax_after_reductions(person, period)
         + person("personal_pension_contributions_tax", period),
     )
