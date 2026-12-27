@@ -1,0 +1,16 @@
+description: First assessment periods in which low earnings cannot end the Universal Credit transitional protection of a claimant moved from Working Tax Credit over pension age.
+# This rule began on 8 June 2024, with the waiver it depends on (regulation 60A;
+# Northern Ireland regulation 61A). No earlier award can have the waiver.
+values:
+  2019-07-24: 12
+metadata:
+  label: Universal Credit transitional protection exempt assessment periods over pension age
+  period: month
+  unit: month
+  reference:
+    - title: The Universal Credit (Transitional Provisions) Regulations 2014, regulation 56(3A)
+      href: https://www.legislation.gov.uk/uksi/2014/1230/regulation/56
+    - title: The Universal Credit (Transitional Provisions) Regulations (Northern Ireland) 2016, regulation 57(3A)
+      href: https://www.legislation.gov.uk/nisr/2016/226/regulation/57
+    - title: The Social Security (State Pension Age Claimants, Closure of Tax Credits) (Amendment) Regulations 2024, regulation 2(4)
+      href: https://www.legislation.gov.uk/uksi/2024/611/regulation/2
