@@ -382,19 +382,21 @@ def test_overnight_care_room_counts_for_both_claims_in_2015():
             "housing_benefit_reported": {2015: reported},
         }
     dwelling["members"] = list(data["people"])
+    # Four adults and one care room. Reg 74(5): £14.55 a week, a quarter for
+    # the tenant and half for the other tenant, each rounded to the penny.
+    deductions = {"tenant": 3.64 * 52, "other": 7.28 * 52, "nondep": 0}
     for name in ("tenant", "other", "nondep"):
         data["benunits"]["family" if name == "tenant" else name] = {
             "members": ["tenant", "son"] if name == "tenant" else [name],
             "benunit_rent": {2015: 0 if name == "nondep" else 7_800},
             "housing_benefit_applicable_income": {2015: 0},
+            "housing_benefit_non_dep_deductions": {2015: deductions[name]},
             "would_claim_housing_benefit": {2015: name != "nondep"},
             "would_claim_uc": {2015: False},
         }
-    # Four adults and one care room. Leave the existing deduction split (#3642).
-    deduction = 14.55 * 52 / 3
     assert Simulation(situation=data).calculate(
         "housing_benefit", 2015
-    ) == pytest.approx([3_900 - deduction, 7_800 - deduction, 0], abs=0.01)
+    ) == pytest.approx([3_710.72, 7_421.44, 0], abs=0.01)
 
 
 @pytest.mark.parametrize("couple", [True, False])

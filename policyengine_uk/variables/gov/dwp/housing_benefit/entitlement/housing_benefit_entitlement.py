@@ -123,6 +123,24 @@ class housing_benefit_entitlement(Variable):
         non_lha_rent = rent_after_size_criteria(
             benunit, period, parameters, rent_less_meals, social, uc=False
         )
+        # The applicable amount leaves out the children's amounts (#2825), the
+        # support component and the premium for an award entered without the
+        # disability indicator (#3429). While income is tapered, those gaps
+        # exceed the reduction, so keep the whole rent.
+        person = benunit.members
+        claimant = person("is_claimant_or_partner", period)
+        awards = add(person, period, ["pip", "dla"]) > 0
+        understated = benunit.any(
+            person("is_child_or_young_person_for_housing_benefit", period)
+            | (claimant & person("esa_includes_support_component", period))
+            | (claimant & awards & ~person("is_disabled_for_benefits", period))
+        )
+        tapered = benunit("housing_benefit_applicable_income", period) > benunit(
+            "housing_benefit_applicable_amount", period
+        )
+        non_lha_rent = where(
+            understated & tapered, max_(non_lha_rent, rent_less_meals), non_lha_rent
+        )
         eligible_rent = where(benunit("LHA_eligible", period), lha_cap, non_lha_rent)
         # The appropriate maximum Housing Benefit is the eligible rent less
         # non-dependant deductions (SI 2006/213 reg 70, SI 2006/214 reg 50;
