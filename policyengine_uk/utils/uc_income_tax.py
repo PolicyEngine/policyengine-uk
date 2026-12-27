@@ -168,7 +168,11 @@ def uc_income_tax_on_earnings_slice(person, period, parameters, include_trade=Tr
 
 def tax_on_trade_from_withdrawn_allowance(person, period, parameters):
     """UC reg. 57(2) step 3 includes s. 423 tax on profits only."""
-    charge = person("gift_aid_charge", period)
+    from policyengine_uk.variables.gov.hmrc.income_tax.charges.gift_aid_charge import (
+        charge_before_gains_response,
+    )
+
+    charge = charge_before_gains_response(person, period)
     if not (charge > 0).any():
         return person.empty_array()
     # Employment uses the allowance first. Section 424 tax is never trade tax.

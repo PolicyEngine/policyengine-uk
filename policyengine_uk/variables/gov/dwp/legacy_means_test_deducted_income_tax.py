@@ -71,7 +71,11 @@ class legacy_means_test_deducted_income_tax(Variable):
         tax = person("income_tax_before_winter_fuel_payment_charge", period) - person(
             "legacy_means_test_uncounted_income_tax_without_earnings", period
         )
-        charge = person("gift_aid_charge", period)
+        from policyengine_uk.variables.gov.hmrc.income_tax.charges.gift_aid_charge import (
+            charge_before_gains_response,
+        )
+
+        charge = charge_before_gains_response(person, period)
         if not (charge > 0).any():
             return tax
         earns = (person("employment_income", period) > 0) | (

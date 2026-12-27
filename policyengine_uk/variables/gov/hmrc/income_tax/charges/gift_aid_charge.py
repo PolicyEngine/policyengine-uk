@@ -64,6 +64,31 @@ def tax_without_relief_at_source(person, period, income_tax, at_source, people):
             del source.branches[name]
 
 
+def charge_before_gains_response(person, period):
+    """The charge for the means tests, with gains before any behavioural response.
+
+    Measuring the response runs the allowance choices again, too deep inside the
+    chain of means tests that reads this.
+    """
+    from policyengine_uk.variables.gov.hmrc.income_tax.allowances.uses_property_allowance import (
+        hold_gains_fixed,
+    )
+
+    if not (person("gift_aid", period) > 0).any():
+        return person.empty_array()
+    person("income_tax_before_winter_fuel_payment_charge", period)
+    simulation = person.simulation
+    name = "gift_aid_before_gains_response"
+    while name in simulation.branches or name == simulation.branch_name:
+        name += "_"
+    branch = simulation.get_branch(name)
+    try:
+        hold_gains_fixed(branch, period)
+        return branch.populations["person"]("gift_aid_charge", period)
+    finally:
+        del simulation.branches[name]
+
+
 class gift_aid_charge(Variable):
     value_type = float
     entity = Person
