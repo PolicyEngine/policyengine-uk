@@ -6,7 +6,10 @@ class targeted_childcare_entitlement_eligible(Variable):
     entity = BenUnit
     label = "eligibility for targeted childcare entitlement"
     definition_period = YEAR
-    documentation = "Legal family eligibility, independent of standalone take-up."
+    documentation = (
+        "Family eligibility through benefits and income. A child may also "
+        "qualify individually through targeted_childcare_eligible_child."
+    )
     reference = (
         "https://www.legislation.gov.uk/uksi/2014/2147/regulation/3",
         "https://www.legislation.gov.uk/uksi/2014/2147/regulation/4",
