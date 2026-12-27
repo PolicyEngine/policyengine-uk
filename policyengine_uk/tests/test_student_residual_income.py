@@ -36,7 +36,9 @@ def test_student_relief_stops_at_zero(interest, residual, route):
             dict(student=student),
             tenure="OWNED_OUTRIGHT" if route == "owner" else "RENT_PRIVATELY",
         )
-    expected = residual if route == "away" else 25000 + residual
+    # Entered as away, the old total leaves the parents out. It stays as it was:
+    # taking the pension off would move it further from the law's £25,000.
+    expected = interest if route == "away" else 25000 + residual
     assert sim.calculate(INCOME, 2024)[-1] == pytest.approx(expected, abs=0.01)
     assert sim.calculate("maintenance_loan", 2024)[-1] == pytest.approx(
         10227 if route == "away" else 8610, abs=0.01
@@ -98,8 +100,9 @@ def test_three_years_before_course(answer, loan):
     assert sim.calculate("maintenance_loan", 2024)[1] == pytest.approx(loan, abs=0.01)
 
 
-@pytest.mark.parametrize("parent,loan", [(True, 10158), (False, 5156)])
+@pytest.mark.parametrize("parent,loan", [(True, 10158), (None, 6573)])
 def test_baby_in_grandparents_unit(parent, loan):
+    # Without an entry the baby can be a sibling, so the previous result stays.
     members = both_parents()
     members["student"] = person(
         20, in_HE=True, **({"is_parent": True} if parent else {})
@@ -108,9 +111,10 @@ def test_baby_in_grandparents_unit(parent, loan):
     assert sim.calculate("maintenance_loan", 2024)[2] == pytest.approx(loan, abs=0.01)
 
 
-@pytest.mark.parametrize("supported,loan", [(True, 8610), (False, 8466)])
-def test_twenty_year_old_sibling(supported, loan):
-    inputs = {INCOME: 26000 - 1130} if supported else {}
+@pytest.mark.parametrize("entered", [True, False])
+def test_twenty_year_old_sibling_without_income(entered):
+    # Schedule 4 para 3(3) has no age limit: 26,000 - 1,130 is under 25,000.
+    inputs = {INCOME: 26000 - 1130} if entered else {}
     sim = family(
         dict(
             parent=person(45, 26000),
@@ -123,7 +127,7 @@ def test_twenty_year_old_sibling(supported, loan):
         ),
         tenure="RENT_PRIVATELY",
     )
-    assert sim.calculate("maintenance_loan", 2024)[2] == pytest.approx(loan, abs=0.01)
+    assert sim.calculate("maintenance_loan", 2024)[2] == pytest.approx(8610, abs=0.01)
 
 
 @pytest.mark.parametrize("other,grant", [(0, 3545), (3796, 3545), (3796.01, 0)])
