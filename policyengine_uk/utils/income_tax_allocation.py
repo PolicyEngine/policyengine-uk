@@ -333,6 +333,7 @@ from policyengine_uk.utils.income_tax import (
     STATUTORY_MARRIAGE_ALLOWANCE_VARIABLES,
     cps_full_transfer_mask,
     first_extended_scottish_threshold,
+    gift_rate_test_income,
     has_cps_full_transfer,
     income_tax_base,
     listed_statutory_marriage_allowance_value,
@@ -393,6 +394,7 @@ PENNY = 0.01
 # its entry here leaves an error no rounding explains, and the person keeps
 # the room.
 SUMS = {
+    "relievable_investment_gifts": (("charitable_investment_gifts",), (), True, ()),
     "net_income": (
         ("net_income_before_trade_loss_relief",),
         ("trade_loss_relief_against_general_income",),
@@ -1702,7 +1704,7 @@ def _old_order_meets_rate_test(person, period, limits):
     default = default_order_deductions(person, period)
     savings = income_tax_base(person, "taxable_savings_interest_income", period)
     dividends = income_tax_base(person, "taxable_dividend_income", period)
-    return meets_marriage_allowance_rate_test(
+    result = meets_marriage_allowance_rate_test(
         _old_order_non_savings_left(person, period),
         np.maximum(0, savings - default.savings),
         np.maximum(0, dividends - default.dividends),
@@ -1713,6 +1715,18 @@ def _old_order_meets_rate_test(person, period, limits):
             savings_allowance=limits.savings_allowance,
         ),
     )
+    comparison = gift_rate_test_income(person, period)
+    if comparison is None:
+        return result
+    exact, income = comparison
+    total = income + person("gift_aid_grossed_up", period)
+    # The default order leaves dividends, then savings, at the top.
+    v = np.clip(total, 0, np.maximum(0, dividends))
+    s = np.clip(total - v, 0, np.maximum(0, savings))
+    precise = meets_marriage_allowance_rate_test(
+        np.maximum(0, total - v - s), s, v, limits
+    )
+    return np.where(exact, precise, result)
 
 
 def non_savings_deductions(person, period):
