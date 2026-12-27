@@ -1,3 +1,14 @@
+## [3.25.0] - 2026-12-27
+
+### Added
+
+- Added `rules/registry.toml`, which lists the source checks that pull requests must pass, and a check in the Lint job that fails when one of policyengine-core's shared formula rules has more findings than on the base branch.
+
+### Changed
+
+- policyengine-uk now requires policyengine-core 3.54.0 or later, in place of 3.49.44. It is the first release with both commands that the Lint job runs, `policyengine-core rules` and `policyengine-core check-formulas`.
+
+
 ## [3.24.2] - 2026-12-27
 
 ### Fixed

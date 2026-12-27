@@ -8,6 +8,9 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._hosp
     stated_carer_benefit_counts,
     stopped_benefit_counts,
 )
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
+    possible_applicants,
+)
 
 
 class council_tax_reduction_pensioner_severe_disability_premium(Variable):
@@ -44,7 +47,11 @@ class council_tax_reduction_pensioner_severe_disability_premium(Variable):
         "disability_benefit_stopped_by_hospital_stay and "
         "carer_benefit_for_caring_for_this_person say which benefit it is. "
         "Where they don't, one that stopped is taken to be one that the scheme "
-        "lists. The model holds Pension Age Disability Payment and Scottish "
+        "lists. In England and Wales, where only a partner under pension age can "
+        "apply, because they alone are named as the applicant or are liable for the "
+        "council tax, the couple belong in the working-age scheme "
+        "(council_tax_reduction_pensioner doesn't read who applies), so the "
+        "hospital rules never raise their premium. The model holds Pension Age Disability Payment and Scottish "
         "Adult Disability Living Allowance in payment as the benefits that they "
         "replaced, so it counts those everywhere. "
         "The shared premium does not make these distinctions, and everyone else "
@@ -195,6 +202,19 @@ class council_tax_reduction_pensioner_severe_disability_premium(Variable):
             & (person("age", period) >= p.severe_non_dependant_age)
             & ~person("is_blind", period),
         )
+        # The pensioner schemes of England and Wales cover only an applicant who has
+        # reached the qualifying age (SI 2012/2885 and WSI 2013/3029 reg 3), and
+        # either of a couple can apply if they are liable for the council tax. A
+        # couple whose working-age partner applies get no more from the hospital
+        # rules of a scheme that isn't theirs. Where a carer's benefit stopped, the
+        # rules lower the premium, as they do in the working-age schemes.
+        applicant = possible_applicants(benunit, period)
+        over_age = person("has_attained_state_pension_credit_qualifying_age", period)
+        working_age_partner_applies = (
+            benunit.any(applicant & ~over_age)
+            & ~benunit.any(applicant & over_age)
+            & benunit.any(england | wales)
+        )
         # Para 6(2)(b) (Scotland 7(2)(b)) allows a paid carer for only one of the
         # couple.
         paid_carer = has_listed_carer(
@@ -235,6 +255,6 @@ class council_tax_reduction_pensioner_severe_disability_premium(Variable):
             & benunit.any(england | scotland | wales)
             & both_partners_qualify
             & rules_apply,
-            amount,
+            where(working_age_partner_applies, min_(amount, baseline), amount),
             baseline,
         )
