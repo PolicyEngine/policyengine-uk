@@ -49,7 +49,7 @@
     firm_taxable_profit: [36_135, 36_135]
     corporation_tax: [6_865.65, 6_865.65]
 
-- name: Case 3, charitable donations come off the profits left after group relief.
+- name: Case 3, charitable donations come off profits before group relief.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -62,12 +62,12 @@
     firm_group_relief_claimed: [80_000, 0]
     firm_charitable_donations: [50_000, 30_000]
   output:
-    # 1. Group relief 80,000 leaves 20,000; donations relief 20,000 of the
-    #    50,000; taxable 0.
+    # 1. Donations 50,000 come first (CTA 2010 s.189(2)) and leave 50,000,
+    #    so group relief is 50,000 of the 80,000 claimed; taxable 0.
     # 2. Donations 30,000; taxable 70,000. Tax 25% x 70,000 = 17,500 less
     #    marginal relief 3/200 x (250,000 - 70,000) = 2,700: 14,800.
-    firm_group_relief: [80_000, 0]
-    firm_charitable_donations_relief: [20_000, 30_000]
+    firm_group_relief: [50_000, 0]
+    firm_charitable_donations_relief: [50_000, 30_000]
     firm_taxable_profit: [0, 70_000]
     corporation_tax: [0, 14_800]
 
