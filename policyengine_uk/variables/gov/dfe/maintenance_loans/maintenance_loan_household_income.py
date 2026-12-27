@@ -9,6 +9,7 @@ from policyengine_uk.variables.gov.dfe.maintenance_loans.maintenance_loan_living
     can_use_parent_evidence,
     in_parents_unit,
     inferred_parent_ages,
+    student_parent_in_family,
 )
 import numpy as np
 
@@ -50,6 +51,42 @@ def unique_parent_unit(person, period, unit_income):
     return unique, person.household.sum(first * unit_income)
 
 
+def sponsor_assessment(person, period, parameters):
+    """Original sponsor and unit proxy, also used for the grant fallback."""
+    p = parameters(period).gov.dfe.maintenance_loans
+    in_higher_education = person("maintenance_loan_in_higher_education", period)
+    has_sponsor = person("maintenance_loan_has_sponsor", period)
+    sponsor_income = person("maintenance_loan_sponsor_income", period)
+    # Sch 4 para 2(1)(a): a student aged 25 or over on the first day of the
+    # academic year is independent.
+    under_independent_age = person("age", period) < p.independent_student_age
+    is_couple = person.benunit("is_couple", period)
+    is_household_head = person("is_resolved_household_head", period)
+    is_parent = person("is_parent", period)
+    # Only a supplied tenure (for this year or carried forward from an
+    # earlier one) shows renting; the default tenure is not evidence.
+    has_explicit_tenure = supplied_by(person.household, "tenure_type", period)
+    is_renting = (
+        person.benunit("benunit_is_renting", period)
+        if has_explicit_tenure
+        else np.zeros_like(has_sponsor, dtype=bool)
+    )
+    benunit_income = person.benunit.sum(person.benunit.members("net_income", period))
+    dependent_student_proxy = (
+        in_higher_education
+        & has_sponsor
+        & under_independent_age
+        & np.logical_not(is_couple)
+        & np.logical_not(is_household_head)
+        & np.logical_not(is_parent)
+        & np.logical_not(is_renting)
+    )
+    previous = where(
+        dependent_student_proxy, sponsor_income + benunit_income, benunit_income
+    )
+    return previous, dependent_student_proxy, benunit_income
+
+
 class maintenance_loan_household_income(Variable):
     value_type = float
     entity = Person
@@ -63,13 +100,18 @@ class maintenance_loan_household_income(Variable):
         "identified children in their parents' unit, count claimant and partner "
         "income before general loss relief. Deduct parents' pension payments "
         "that get tax relief from each parent's own income down to zero, then "
-        "add the student's applicable income. Enter reference-year pay. "
+        "add the student's income after their own qualifying pension payments, "
+        "floored at zero. Enter reference-year pay. "
         "Deduct £1,130 per other dependent child, counting HBAI dependants and "
         "under-20s in non-advanced education. A dependent child in the student's "
         "own unit rules out the separate-unit route. Enter is_claimant_or_partner "
         "for everyone if ages leave parent roles unclear. Supply assessed income "
-        "if dependency or family ties differ. "
-        "Otherwise the existing sponsor and benefit-unit income estimates apply. "
+        "for a supported sibling aged 20 or over in non-advanced education "
+        "or if family ties differ. Enter maintenance_loan_self_supported for "
+        "three years of self-support before the course. "
+        "A student pension deduction also triggers reassessment of an "
+        "identifiable sponsor before general loss relief. Otherwise the "
+        "existing sponsor and benefit-unit income estimates apply. "
         "A student is dependent only if none of the independence tests the model can see applies "
         "(Education (Student Support) Regulations 2011 Sch 4 para 2(1)): aged under 25 on the first "
         "day of the academic year (para 2(1)(a)), not in a couple (a proxy for para 2(1)(b)), and "
@@ -82,36 +124,11 @@ class maintenance_loan_household_income(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.dfe.maintenance_loans
         in_higher_education = person("maintenance_loan_in_higher_education", period)
-        has_sponsor = person("maintenance_loan_has_sponsor", period)
-        sponsor_income = person("maintenance_loan_sponsor_income", period)
-        # Sch 4 para 2(1)(a): a student aged 25 or over on the first day of the
-        # academic year is independent.
         under_independent_age = person("age", period) < p.independent_student_age
-        is_couple = person.benunit("is_couple", period)
-        is_household_head = person("is_resolved_household_head", period)
         is_parent = person("is_parent", period)
-        # Only a supplied tenure (for this year or carried forward from an
-        # earlier one) shows renting; the default tenure is not evidence.
-        has_explicit_tenure = supplied_by(person.household, "tenure_type", period)
-        is_renting = (
-            person.benunit("benunit_is_renting", period)
-            if has_explicit_tenure
-            else np.zeros_like(has_sponsor, dtype=bool)
-        )
-        benunit_income = person.benunit.sum(
-            person.benunit.members("net_income", period)
-        )
-        dependent_student_proxy = (
-            in_higher_education
-            & has_sponsor
-            & under_independent_age
-            & np.logical_not(is_couple)
-            & np.logical_not(is_household_head)
-            & np.logical_not(is_parent)
-            & np.logical_not(is_renting)
-        )
-        previous = where(
-            dependent_student_proxy, sponsor_income + benunit_income, benunit_income
+        is_couple = person.benunit("is_couple", period)
+        previous, dependent_student_proxy, benunit_income = sponsor_assessment(
+            person, period, parameters
         )
         candidate = (
             in_higher_education
@@ -141,12 +158,44 @@ class maintenance_loan_household_income(Variable):
         unit_income = person.benunit.sum(claimant * parental_income - child * allowance)
         same_unit = in_parents_unit(person, period)
         income = unit_income + child * allowance
+        # Paragraph 4(1)(b). Net income is before pension relief, including
+        # when rebuilt from adjusted net income. Never offset a parent's pay.
+        student = in_higher_education & person(
+            "maintenance_loan_in_england_system", period
+        )
+        relief = where(
+            student,
+            min_(max_(net, 0), person("pension_contributions_relief", period)),
+            0,
+        )
+        # On the older sponsor route, deducting the student's pension from
+        # post-loss family income can make an existing understatement worse.
+        # Reassess a uniquely identified sponsor before general loss relief.
+        reassess = (
+            dependent_student_proxy
+            & (relief > 0)
+            & can_use_parent_evidence(person, period)
+        )
+        unique, other_income = unique_parent_unit(person, period, unit_income)
+        separate = claimant & ~is_couple & unique & ~person.benunit.any(child)
         if entered is not None:
             candidate &= entered == MaintenanceLoanLivingArrangement.LIVING_WITH_PARENTS
-            unique, other_income = unique_parent_unit(person, period, unit_income)
-            separate = claimant & ~is_couple & unique & ~person.benunit.any(child)
-            income = where(separate, other_income, income)
             candidate &= same_unit | separate
         else:
             candidate &= same_unit
-        return where(candidate, max_(0, income + net), previous)
+        candidate |= reassess & separate
+        income = where(separate, other_income, income)
+        residual = net - relief
+        previous = previous - relief
+        parent_student = student_parent_in_family(person, period)
+        self_supported = person("maintenance_loan_self_supported", period)
+        independent = student & (parent_student | self_supported)
+        # Disregard the parents' unit, but keep a partner's income in the
+        # student's own unit. A dependent child of the student also qualifies.
+        own = where(same_unit | parent_student, residual, benunit_income - relief)
+        own = own - where(parent_student, allowance, 0)
+        return select(
+            [independent, candidate],
+            [max_(0, own), max_(0, income + residual)],
+            default=previous,
+        )

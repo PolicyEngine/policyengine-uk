@@ -62,6 +62,20 @@ def in_parents_unit(person, period):
     )
 
 
+def student_parent_in_family(person, period):
+    # A lone parent flag can make the student the inferred partner of a
+    # grandparent. Use the two older adults even in that case, but respect
+    # explicit couple roles and leave a single possible partner unresolved.
+    age = person("age", period)
+    unit = person.benunit
+    claimant = person("is_claimant_or_partner", period)
+    second = person.get_rank(unit, -age) == 1
+    grandparents = unit.max(second * age) >= age + 15
+    if is_supplied_input(person, "is_claimant_or_partner", period, claimant):
+        grandparents = ~claimant & unit.any(claimant)
+    return person("is_parent", period) & grandparents & (unit.min(age) <= age - 15)
+
+
 class maintenance_loan_living_arrangement(Variable):
     value_type = Enum
     possible_values = MaintenanceLoanLivingArrangement
@@ -77,8 +91,9 @@ class maintenance_loan_living_arrangement(Variable):
         "lone parent and adult child from partners. Enter is_parent for a student "
         "caring for a child in the parents' unit. Otherwise the model can treat "
         "the child as the student's sibling and the student as dependent. "
-        "For an independent student in that unit, enter residence and assessed "
-        "household income as well. "
+        "Enter maintenance_loan_self_supported for three years of prior "
+        "self-support. If the family roles are unclear, enter residence "
+        "and assessed household income as well. "
         "For students in their own unit, enter LIVING_WITH_PARENTS each year "
         "if the home is rented, the parents are over 35 years older, or the "
         "student has a partner or child. Otherwise the model estimates residence "
@@ -119,8 +134,10 @@ class maintenance_loan_living_arrangement(Variable):
         living_with_parents_proxy |= (
             in_higher_education
             & (person("age", period) < independent_age)
-            & ~is_parent
-            & in_parents_unit(person, period)
+            & (
+                (~is_parent & in_parents_unit(person, period))
+                | student_parent_in_family(person, period)
+            )
             & can_use_parent_evidence(person, period)
         )
         away_in_london = region == Region.LONDON
