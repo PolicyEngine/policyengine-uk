@@ -84,6 +84,8 @@ from policyengine_core.simulations.simulation import _latest_input_key
 
 
 # Variables that formulas ask about through the helpers below.
+# pension_credit_reported_capital and housing_benefit_reported_capital
+# distinguish missing (-1) from zero directly, without a supplied-value check.
 SUPPLIED_INPUT_VARIABLES = frozenset(
     {
         "additional_state_pension",
@@ -96,6 +98,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "bus_in_london_trips",
         "carbon_consumption",
         "carer_support_payment",
+        "carer_support_payment_pre_couple_limit",
         "carer_support_payment_pre_overlap",
         "carers_allowance",
         "carers_allowance_pre_couple_limit",
@@ -122,6 +125,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "household_uc_reported_financial_capital",
         "in_HE",
         "is_entitled_to_carer_benefit",
+        "in_plan_2_course_period",
         "is_pension_credit_eligible",
         "lifetime_isa_countable_capital",
         "local_bus_trips",
@@ -161,6 +165,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "trading_loss",
         "uc_carer_element",
         "uc_childcare_element",
+        "uc_expected_hours",
         "uc_LCWRA_element",
         "uc_maximum_childcare_element_amount",
         "universal_childcare_entitlement",

@@ -27,13 +27,14 @@ per-capita GDP growth unless a simulation supplies a
 ([#2274](https://github.com/PolicyEngine/policyengine-uk/pull/2274); see
 the [capital gains projection guide](https://github.com/PolicyEngine/policyengine-uk/blob/main/docs/capital-gains-projection.md)).
 `capital_gains_tax` charges `capital_gains` (these gains plus any
-behavioural response) at the main CGT rates, with three components
+behavioural response) at the main CGT rates, with four components
 charged at their own rates (all added by
 [#1861](https://github.com/PolicyEngine/policyengine-uk/pull/1861)):
 
 - `capital_gains_badr`: gains qualifying for Business Asset Disposal
-  Relief or Investors' Relief, at the relief rate up to the lifetime
-  limit;
+  Relief, at the relief rate up to the lifetime limit;
+- `capital_gains_investors_relief`: gains qualifying for Investors'
+  Relief, at the same rate up to a limit of its own;
 - `capital_gains_residential_property`: gains on UK residential
   property, at the residential rates;
 - `capital_gains_carried_interest`: carried interest, at the carried

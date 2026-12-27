@@ -20,7 +20,12 @@ MID_ULSTER:
   2022-01-01: 0.008079
 NEWRY_MOURNE_AND_DOWN:
   2022-01-01: 0.00872
-description: Annual domestic rates for each local authority.
+description: Total domestic rate poundage in each Northern Ireland council area in 2022-23, the district rate plus the regional rate, for each pound of capital value. No model formula reads these rates, because the dataset supplies domestic_rates.
 metadata:
   economy: false
   propagate_metadata_to_children: true
+  reference:
+    - title: Department of Finance, Rate poundages 2022-23 (total domestic rate poundage; archived 6 July 2023)
+      href: https://web.archive.org/web/20230706151829/https://www.finance-ni.gov.uk/articles/rate-poundages
+    - title: Rates (Regional Rates) Order (Northern Ireland) 2022, art 3(2) (domestic regional rate 0.4574p, 2022-23)
+      href: https://www.legislation.gov.uk/nisr/2022/50/made

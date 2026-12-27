@@ -1,6 +1,9 @@
 """Calibration helpers; cash estimates are not statutory instalment rules."""
 
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.universal_credit.standard_allowance.uc_standard_allowance import (
+    annual_standard_allowance,
+)
 
 
 def assigned_latent_deduction_rate(benunit, period):
@@ -74,7 +77,7 @@ def reference_standard_allowance(benunit, period, parameters):
     """
     p = parameters(f"{period.start.year}-04-30").baseline.gov.dwp.universal_credit
     claimant_type = benunit("uc_standard_allowance_claimant_type", period)
-    return p.standard_allowance.amount[claimant_type] * MONTHS_IN_YEAR
+    return annual_standard_allowance(p.standard_allowance, claimant_type)
 
 
 def estimated_advance_repayment_amount(benunit, period, parameters):

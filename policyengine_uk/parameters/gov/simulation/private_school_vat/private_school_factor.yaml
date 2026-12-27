@@ -1,6 +1,6 @@
-description: student polulation adjustment factor, tested by Vahid.
+description: Factor that multiplies the private school attendance rates, to bring the number of pupils the model imputes closer to the number enrolled. A modelling choice with no law behind it, and the repository records no source for its value.
 values:
   2010-01-01: 0.85
 metadata:
   unit: /1
-  label: Student polulation adjustment factor
+  label: Student population adjustment factor
