@@ -47,6 +47,8 @@ metadata:
       href: https://www.legislation.gov.uk/uksi/2013/376/regulation/66
     - title: The Carer's Assistance (Carer Support Payment) (Scotland) Regulations 2023 reg. 14A (Scottish Carer Supplement for each award week of Carer Support Payment)
       href: https://www.legislation.gov.uk/ssi/2023/302/regulation/14A
+    - title: The Carer’s Assistance (Carer Support Payment) (Scotland) Regulations 2023 reg. 14B (Carer Additional Person Payment)
+      href: https://www.legislation.gov.uk/ssi/2023/302/regulation/14B
     - title: The Carer's Assistance (Carer Support Payment) (Scotland) Regulations 2023 reg. 42 (13 weeks of Carer Support after a move to another part of the United Kingdom)
       href: https://www.legislation.gov.uk/ssi/2023/302/regulation/42
 values:
@@ -74,6 +76,7 @@ values:
     # after a carer moves to another part of the United Kingdom (reg 42). DWP
     # does not count it, and Oxford City Council does not ignore it.
     - scottish_carer_supplement
+    - carer_additional_person_payment
     - jsa_contrib
     - esa_contrib
     - maternity_allowance
