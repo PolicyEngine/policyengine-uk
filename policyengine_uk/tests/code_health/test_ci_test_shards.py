@@ -53,6 +53,7 @@ import os
 import re
 import subprocess
 import sys
+import tomllib
 from collections import Counter
 from pathlib import Path
 
@@ -246,6 +247,33 @@ def test_the_checked_in_shard_durations_name_tests_that_exist(conftest):
 
 def test_a_missing_table_leaves_every_test_to_the_hash(conftest, tmp_path):
     assert conftest.read_shard_durations(tmp_path / "absent.toml") == {}
+
+
+def test_log_timings_include_the_first_fixture_and_every_dataset_case(tmp_path, capsys):
+    spec = importlib.util.spec_from_file_location(
+        "test_durations", GITHUB_DIR / "test_durations.py"
+    )
+    timings = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(timings)
+    ordinary = tmp_path / "ordinary.log"
+    ordinary.write_text(
+        "2026-12-27T10:00:00Z created: 4/4 workers\n"
+        "2026-12-27T10:00:21Z [gw1] [ 50%] PASSED a.py::test_slow\n"
+        "2026-12-27T10:00:22Z [gw1] [100%] PASSED a.py::test_fast\n"
+    )
+    dataset = tmp_path / "dataset.log"
+    module = "policyengine_uk/tests/test_data.py"
+    path = f"../../venv/lib/python3.13/site-packages/{module}"
+    dataset.write_text(
+        "2026-12-27T10:00:00Z 1 worker [2 items]\n"
+        f"2026-12-27T10:30:00Z [gw0] [ 50%] PASSED {path}::test_a\n"
+        f"2026-12-27T10:30:02Z [gw0] [100%] PASSED {path}::test_b[one::two]\n"
+    )
+    assert timings.main([str(ordinary), "--dataset-logs", str(dataset)]) == 0
+    assert tomllib.loads(capsys.readouterr().out) == {
+        "seconds": {"a.py::test_slow": 21},
+        "dataset_seconds": {module: 1802},
+    }
 
 
 # Invariant 13: the last shard runs the tests that need the dataset.
