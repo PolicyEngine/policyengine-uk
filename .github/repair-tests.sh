@@ -1,0 +1,10 @@
+#!/bin/bash
+set -u
+( uv run --no-sync policyengine-core test policyengine_uk/tests/policy/baseline/gov/local_authorities/council_tax_reduction policyengine_uk/tests/policy/baseline/gov/dfe/extended_childcare_entitlement policyengine_uk/tests/policy/baseline/gov/hmrc/tax_free_childcare policyengine_uk/tests/policy/baseline/gov/hmrc/child_benefit policyengine_uk/tests/policy/baseline/finance/benefit/qualifying_young_person_reported_own_awards.yaml policyengine_uk/tests/policy/baseline/finance/benefit/family/income_support policyengine_uk/tests/policy/baseline/finance/benefit/family/esa_income policyengine_uk/tests/policy/baseline/finance/benefit/family/universal_credit/income policyengine_uk/tests/policy/baseline/gov/dwp -c policyengine_uk ) > out0.txt 2>&1 & p0=$!
+( uv run --no-sync python -m pytest -q --maxfail=30 -n 4 --dist worksteal policyengine_uk/tests/test_budget_programs.py policyengine_uk/tests/test_budget_totals_pinned.py policyengine_uk/tests/test_exact_limits_hold.py policyengine_uk/tests/test_payee_support_component.py policyengine_uk/tests/test_payee_of_couple.py policyengine_uk/tests/test_carers_allowance_supplement.py policyengine_uk/tests/test_tax_credits_state_pension_step_one_properties.py policyengine_uk/tests/test_legacy_award_readers_properties.py policyengine_uk/tests/test_household_benefits_properties.py policyengine_uk/tests/test_council_tax_reduction_carer_income_properties.py policyengine_uk/tests/test_income_support_eligibility_properties.py policyengine_uk/tests/test_uc_incapacity_income.py policyengine_uk/tests/test_child_benefit_school_leaver_routes_properties.py policyengine_uk/tests/test_uc_unearned_benefits_properties.py ) > out1.txt 2>&1 & p1=$!
+rc=0
+wait $p0 || rc=1
+wait $p1 || rc=1
+echo "@@@@ 0"; grep -v "Warning\|^$" out0.txt | tail -90; echo "-- failures"; grep -a "^FAILED\|^E  \|Error: " out0.txt | head -60
+echo "@@@@ 1"; grep -v "Warning\|^$" out1.txt | tail -90; echo "-- failures"; grep -a "^FAILED\|^E  \|Error: " out1.txt | head -60
+echo "@@@@ end"; exit $rc
