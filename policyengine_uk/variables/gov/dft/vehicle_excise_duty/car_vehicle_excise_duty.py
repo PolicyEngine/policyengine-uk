@@ -24,7 +24,8 @@ class car_vehicle_excise_duty(Variable):
         alternative = fuel == fuel_types.ALTERNATIVE_FUEL
 
         # An award alone cannot identify the qualifying car. Preserve the
-        # previous calculation for unanswered cars in these households.
+        # previous calculation for unanswered cars in households where someone
+        # has, or may have, standard mobility.
         reduction = person("car_ved_reduction", period)
         answers = reduction.possible_values
         pip = person("pip_m_category", period)
@@ -32,17 +33,30 @@ class car_vehicle_excise_duty(Variable):
         standard = (pip == pip.possible_values.STANDARD) | (
             adp == adp.possible_values.STANDARD
         )
-        # An award entered as an amount has no category. Any mobility part counts.
         enhanced = (pip == pip.possible_values.ENHANCED) | (
             adp == adp.possible_values.ENHANCED
         )
-        mobility = (
-            person("pip", period)
-            - person("pip_dl", period)
-            + person("adult_disability_payment", period)
-            - person("adp_daily_living", period)
-        )
-        standard = standard | (~enhanced & (mobility > 0.01))
+        # For each benefit, a total that differs from its daily living part may
+        # include standard mobility. An ENHANCED category, which can date from
+        # an earlier year or from PIP before a transfer, rules that out only if
+        # the rest of the total is within a tenth of the enhanced rate.
+        rates = parameters(period).gov
+        for total, component, daily_living, rate in [
+            ("pip", "pip_m", "pip_dl", rates.dwp.pip.mobility.enhanced),
+            (
+                "adult_disability_payment",
+                "adp_mobility",
+                "adp_daily_living",
+                rates.social_security_scotland.adult_disability_payment.mobility.enhanced,
+            ),
+        ]:
+            award = person(total, period)
+            rest = where(award > 0.01, award - person(daily_living, period), 0)
+            full = rate * WEEKS_IN_YEAR
+            # Another person's total leaves this person's own total at zero.
+            for mobility in (rest, person(component, period)):
+                at_enhanced_rate = enhanced & (np.abs(mobility - full) < full / 10)
+                standard = standard | ((np.abs(mobility) > 0.01) & ~at_enhanced_rate)
         previous = (reduction == answers.UNKNOWN) & person.household.any(standard)
 
         # One twelve-month licence per VED rate year (1 April to 31 March),
@@ -57,10 +71,22 @@ class car_vehicle_excise_duty(Variable):
             - registration_year.astype(int)
             + (registration_month < april)
         )
-        # Schedule 1 paragraphs 1A and 1GA both require a certified figure.
-        certified = previous | ~person("car_has_no_emissions_certificate", period)
-        modern = certified & (
-            registration >= np.datetime64(date(*p.modern_registration_start))
+        # Schedule 1 paragraphs 1A and 1GA both require a certified figure. Since
+        # the exemption ended, a zero-emission car's missing figure counts as zero.
+        certified = (
+            previous
+            | ~person("car_has_no_emissions_certificate", period)
+            | ((electric | (reported == 0)) & (not p.zero_emission_exempt))
+        )
+        motor_caravan = (
+            ~previous
+            & person("car_is_motor_caravan", period)
+            & (registration >= np.datetime64(date(*p.motor_caravan_registration_start)))
+        )
+        modern = (
+            certified
+            & ~motor_caravan
+            & (registration >= np.datetime64(date(*p.modern_registration_start)))
         )
         graduated = certified & (
             registration >= np.datetime64(date(*p.graduated_registration_start))
@@ -131,7 +157,9 @@ class car_vehicle_excise_duty(Variable):
             p.large_engine_rate,
         )
         charge = select(
-            [modern, graduated], [modern_rate, graduated_rate], default=engine_rate
+            [modern, graduated & ~motor_caravan],
+            [modern_rate, graduated_rate],
+            default=engine_rate,
         )
         # From April 2017 to March 2020 expensive zero emission cars paid a rate
         # of their own from the second licence, outside the exemption.
