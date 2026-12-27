@@ -1,3 +1,5 @@
+import sys
+
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.reform_roles import entered, reform_roles
 from policyengine_uk.utils.income_tax import (
@@ -425,8 +427,17 @@ def create_marriage_neutral_income_tax_reform(
                     simulation.branches.pop(name, None)
                     release(branch)
 
-            original_tax = joint_tax("cps_separate_income", np.zeros_like(eligible))
-            split_tax = joint_tax("cps_split_income", eligible)
+            # The 2017 winter fuel calculation can already be close to the
+            # default depth when it reaches these two nested tax calculations.
+            limit = sys.getrecursionlimit()
+            try:
+                if limit < 1_100:
+                    sys.setrecursionlimit(1_100)
+                original_tax = joint_tax("cps_separate_income", np.zeros_like(eligible))
+                split_tax = joint_tax("cps_split_income", eligible)
+            finally:
+                if limit < 1_100:
+                    sys.setrecursionlimit(limit)
             return eligible & (split_tax <= original_tax)
 
     def pool(person, period, parameters, name):
