@@ -67,7 +67,13 @@ def record_choice(branch, variable, period, choice, inputs, nested, kept):
         nested=nested,
         kept=kept,
     )
-    setattr(branch, COMPARED, {**getattr(branch, COMPARED, {}), variable: this})
+    set_compared_choices(branch, {**getattr(branch, COMPARED, {}), variable: this})
+
+
+def set_compared_choices(branch, compared):
+    """Give ``branch`` a record of its own, which replaces the one it shares with
+    the simulation it was made from."""
+    setattr(branch, COMPARED, compared)
 
 
 def restrict_compared_choices(branch, kept):
@@ -77,9 +83,8 @@ def restrict_compared_choices(branch, kept):
     The record then stays in the order of the branch's people. Their identifiers
     could not say whose choice is whose, since the copies of a household share
     them and each copy can hold a choice of its own."""
-    compared = getattr(branch, COMPARED, {})
     restricted = {}
-    for variable, this in compared.items():
+    for variable, this in getattr(branch, COMPARED, {}).items():
         inputs = {
             name: np.asarray(values)[kept] for name, values in this.inputs.items()
         }
@@ -87,7 +92,7 @@ def restrict_compared_choices(branch, kept):
             **{**vars(this), "choice": this.choice[kept], "inputs": inputs}
         )
     if restricted:
-        setattr(branch, COMPARED, restricted)
+        set_compared_choices(branch, restricted)
 
 
 def keep_compared_choice(branch, variable):
@@ -104,7 +109,7 @@ def keep_compared_choice(branch, variable):
     compared = getattr(branch, COMPARED, {})
     if variable in compared and compared[variable].nested:
         kept = SimpleNamespace(**{**vars(compared[variable]), "kept": True})
-        setattr(branch, COMPARED, {**compared, variable: kept})
+        set_compared_choices(branch, {**compared, variable: kept})
 
 
 def choice_being_compared(person, variable, period):

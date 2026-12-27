@@ -947,10 +947,34 @@ until = "Core has a public branch that holds chosen households, and this read us
 [[include.exception]]
 rule = "core.formulas.current-law"
 path = "policyengine_uk/utils/household_subset.py"
-function = "_restricted_branch"
+function = "_baseline_of"
 finding = "getattr(simulation, 'baseline', None)"
 reason = "The branch it makes needs a current-law simulation that holds the same households."
 until = "Core has a public branch that holds chosen households, and this read uses it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/household_subset.py"
+function = "_restricted_branch"
+finding = "branch.__dict__['_current_law']"
+reason = "The branch reads current law from a branch of its baseline that holds the same households, which is made only when something reads it."
+until = "Core has a public branch that holds chosen households, and gives it its current law (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/household_subset.py"
+function = "_restricted_branch"
+finding = "branch.__dict__['_supplied_current_law']"
+reason = "Current-law values that a caller supplied belong to all of the simulation's people, not to those in the branch."
+until = "Core has a public branch that holds chosen households, and gives it its current law (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/makes_marriage_allowance_election.py"
+function = "copies_for"
+finding = "person.simulation.get_array(RECEIPT, period)"
+reason = "The cases of a choice share one calculation only where the simulation stores no Marriage Allowance receipt. A stored one changes how many calculations the choice takes, not the choice."
+until = "The case with no election can take a stored receipt in the same calculation as the others"
 
 [[include.exception]]
 rule = "core.formulas.dated-parameters"

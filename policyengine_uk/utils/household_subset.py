@@ -246,12 +246,17 @@ class _SubsetCurrentLaw(_CurrentLawSource):
         return super().for_clone(*arguments)
 
 
+def _baseline_of(simulation):
+    """The simulation ``simulation`` reads current law from, or None."""
+    return getattr(simulation, "baseline", None)
+
+
 def _with_baselines(simulation) -> list:
     """``simulation``, its baseline, the baseline's own, and so on."""
     found = []
     while simulation is not None and not any(simulation is each for each in found):
         found.append(simulation)
-        simulation = getattr(simulation, "baseline", None)
+        simulation = _baseline_of(simulation)
     return found
 
 
@@ -286,13 +291,13 @@ def _restricted_branch(simulation, name, positions, copies, made):
 
     It is the branch ``made`` already records for the simulation, if any: two
     simulations can each be the other's baseline."""
-    for source, made_name in made:
-        if source is simulation and made_name in simulation.branches:
-            return simulation.branches[made_name]
+    for source, branch in made:
+        if source is simulation:
+            return branch
     while name in simulation.branches or name == simulation.branch_name:
         name += "_"
     branch = simulation.get_branch(name)
-    made.append((simulation, name))
+    made.append((simulation, branch))
     _restrict(branch, positions, copies)
     # Current-law values supplied for the simulation's people are not the
     # branch's. Core tells them apart by their number alone, which copies can
@@ -300,7 +305,7 @@ def _restricted_branch(simulation, name, positions, copies, made):
     branch.__dict__["_supplied_current_law"] = None
     branch.macro_cache_read = False
     setattr(branch, WHOLE_POPULATION, (simulation, positions))
-    baseline = getattr(simulation, "baseline", None)
+    baseline = _baseline_of(simulation)
     if baseline is not None and baseline is not simulation:
         # Formulas read current law's rules without making the branch.
         branch.default_tax_benefit_system_instance = baseline.tax_benefit_system
@@ -391,9 +396,8 @@ def _release_branch(branch) -> None:
     deleting values through the branch would record a change in each of those
     calculations, though nothing reads the branch again.
     """
-    for child in list(branch.branches.values()):
-        _release_branch(child)
-    branch.branches.clear()
+    while branch.branches:
+        _release_branch(branch.branches.popitem()[1])
     for key, population in branch.populations.items():
         population._holders.clear()
         population.ids = []
@@ -417,7 +421,6 @@ def _release_branch(branch) -> None:
 def _drop(made) -> None:
     """Drop the branches made for a subset, the latest first, and free their
     arrays."""
-    for simulation, name in reversed(made):
-        branch = simulation.branches.pop(name, None)
-        if branch is not None:
-            _release_branch(branch)
+    for simulation, branch in reversed(made):
+        simulation.branches.pop(branch.branch_name, None)
+        _release_branch(branch)

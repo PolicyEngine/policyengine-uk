@@ -58,7 +58,7 @@ from policyengine_core.simulations import SimulationBuilder
 
 from policyengine_uk import Simulation
 from policyengine_uk.utils.aggregate_impact.guard import discard_formula_results
-from policyengine_uk.utils.compared_choices import choice_being_compared
+from policyengine_uk.utils.compared_choices import COMPARED, choice_being_compared
 from policyengine_uk.utils.household_subset import household_subset
 from policyengine_uk.utils.scenario import Scenario
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances.makes_marriage_allowance_election import (
@@ -496,6 +496,7 @@ def test_the_election_releases_its_branches(monkeypatch):
         assert not branch._fast_cache
         assert not getattr(branch, "_model_values", {})
         assert not getattr(branch, "_entered_fractions", {})
+        assert not getattr(branch, COMPARED, {})
         assert not branch.populations["household"].ids
         assert branch.populations["household"].members_entity_id is None
     # The simulation keeps the values it calculated before branching.
