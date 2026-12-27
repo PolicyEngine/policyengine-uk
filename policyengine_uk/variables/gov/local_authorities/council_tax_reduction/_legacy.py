@@ -3,6 +3,9 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_de
     deduction_per_family,
     has_earned_income,
 )
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._suspended_floor import (
+    add_suspended_floor_months,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
     is_full_time_ctr_student,
     is_full_time_student_non_dep as is_full_time_student_non_dep,
@@ -321,12 +324,20 @@ def legacy_council_tax_reduction(
         benunit("council_tax_reduction_assessable_capital", period),
     )
     capital_eligible = capital <= ctr.means_test.capital_limit
-    return (
+    reduction = (
         working_age
         * is_household_head_benunit
         * would_claim
         * capital_eligible
         * preliminary_award
+    )
+    return add_suspended_floor_months(
+        benunit,
+        period,
+        reduction,
+        liability * ctr.maximum_support_rate - non_dep_deductions,
+        ctr.means_test.withdrawal_rate,
+        working_age,
     )
 
 
