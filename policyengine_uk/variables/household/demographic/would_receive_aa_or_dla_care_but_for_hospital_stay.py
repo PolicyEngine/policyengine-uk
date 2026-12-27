@@ -25,6 +25,9 @@ class would_receive_aa_or_dla_care_but_for_hospital_stay(Variable):
         "(disability_benefit_first_awarded_during_hospital_stay). So does the "
         "disability premium in Scotland's and Wales's working-age Council Tax "
         "Reduction (council_tax_reduction_working_age_adult_premiums). "
+        "Pensioner Council Tax Reduction reads it for the applicant and partner "
+        "of a couple, with the same cap "
+        "(council_tax_reduction_pensioner_severe_disability_premium). "
         "A true fact requires the active covered benefit head, jurisdiction "
         "and lawful hospital condition at the annual snapshot; it does not "
         "infer later heads or cessation from admission or zero cash."
@@ -36,4 +39,7 @@ class would_receive_aa_or_dla_care_but_for_hospital_stay(Variable):
         "https://www.legislation.gov.uk/uksi/2002/1792/regulation/6",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/3/paragraph/14",
         "https://www.legislation.gov.uk/nisr/2006/405/schedule/4/paragraph/14",
+        "https://www.legislation.gov.uk/uksi/2012/2885/schedule/2/paragraph/6",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/2/paragraph/6",
+        "https://www.legislation.gov.uk/ssi/2012/319/schedule/1/paragraph/7",
     )
