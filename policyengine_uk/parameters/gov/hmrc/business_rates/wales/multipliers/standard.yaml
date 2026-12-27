@@ -1,7 +1,14 @@
 description: Non-domestic rating multiplier for Wales; from 2026-27 the standard multiplier, paid by properties that pay neither the retail nor the higher multiplier.
 # Before 2026-27 one multiplier applied to every property in Wales.
-# Years before 2023-24 reuse the 2023-24 multiplier; they have not been checked.
+# 0.535 applied from 2020-21 to 2023-24. Years before 2015-16 reuse the
+# 2015-16 multiplier.
 values:
+  2015-04-01: 0.482
+  2016-04-01: 0.486
+  2017-04-01: 0.499
+  2018-04-01: 0.514
+  2019-04-01: 0.526
+  2020-04-01: 0.535
   2023-04-01: 0.535
   2024-04-01: 0.562
   2025-04-01: 0.568
@@ -18,6 +25,20 @@ metadata:
   unit: /1
   period: year
   reference:
+    - title: Welsh Government, StatsWales, Historic non-domestic rates multipliers (updated 15 April 2026), 2015-16 to 2022-23
+      href: https://stats.gov.wales/en-GB/535a7297-cf8b-4c0d-bc51-977a1db91117
+    - title: The Non-Domestic Rating (Multiplier) (Wales) Order 2014 (WSI 2014/3492), item B 256.9 for 2015-16
+      href: https://www.legislation.gov.uk/wsi/2014/3492/made
+    - title: The Non-Domestic Rating (Multiplier) (Wales) (No. 2) Order 2018 (WSI 2018/1365), item B 281.7 for 2019-20
+      href: https://www.legislation.gov.uk/wsi/2018/1365/made
+    - title: The Non-Domestic Rating (Multiplier) (Wales) Order 2019 (WSI 2019/1497), item B 289.0 for 2020-21
+      href: https://www.legislation.gov.uk/wsi/2019/1497/made
+    - title: The Non-Domestic Rating (Multiplier) (Wales) Order 2021 (WSI 2021/16), item B 291.0 for 2021-22
+      href: https://www.legislation.gov.uk/wsi/2021/16/made
+    - title: The Non-Domestic Rating (Multiplier) (Wales) Regulations 2022 (WSI 2022/52), 2022-23 multiplier unchanged
+      href: https://www.legislation.gov.uk/wsi/2022/52/made
+    - title: The Non-Domestic Rating (Multiplier) (Wales) Regulations 2023 (WSI 2023/72), 2023-24 multiplier unchanged
+      href: https://www.legislation.gov.uk/wsi/2023/72/made
     - title: Welsh Government, Non-domestic rates collected by local councils, April 2023 to March 2024 ("For the financial year 2023-24 the multiplier was 0.535")
       href: https://gov.wales/non-domestic-rates-actuals-april-2023-march-2024-html
     - title: Welsh Government, Non-domestic rates collected by local councils, April 2024 to March 2025 ("the multiplier was 0.562")
