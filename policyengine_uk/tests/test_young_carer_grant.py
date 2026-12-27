@@ -213,6 +213,41 @@ def test_partners_competing_for_one_grant(same, older_hours, expected):
 
 
 @pytest.mark.parametrize(
+    "families, expected",
+    [
+        # The third carer, aged 19, can care for both people for eight hours each
+        # a week. If they apply first, regulation 7(4) bars both partners.
+        ([[18, 18], [19]], [0, 0, 405.10]),
+        ([[18, 18], [17]], [405.10, 0, 0]),
+        ([[18, 18], [18, 18]], [405.10, 0, 0, 0]),
+        # Too few hours, or too old, for a grant of their own.
+        ([[18, 18], [(19, 15)]], [405.10, 405.10, 0]),
+        ([[18, 18], [45]], [405.10, 405.10, 0]),
+        # Only one partner can get a grant.
+        ([[18, (19, 15)], [17]], [405.10, 0, 0]),
+    ],
+)
+def test_partners_with_another_carer_in_the_home(families, expected):
+    people, benunits = {}, {}
+    for f, members in enumerate(families):
+        names = [f"f{f}p{i}" for i in range(len(members))]
+        for name, member in zip(names, members):
+            age, hours = member if isinstance(member, tuple) else (member, 16)
+            people[name] = {"age": {2026: age}, "care_hours": {2026: hours}}
+        benunits[f"b{f}"] = {
+            "members": names,
+            "partners_care_for_same_severely_disabled_person": {2026: False},
+        }
+    home = {"members": list(people), "region": {2026: "SCOTLAND"}}
+    simulation = Simulation(
+        situation={"people": people, "benunits": benunits, "households": {"home": home}}
+    )
+    np.testing.assert_allclose(
+        simulation.calculate("young_carer_grant", 2026), expected, atol=0.01
+    )
+
+
+@pytest.mark.parametrize(
     "year, ages, amount",
     [(2019, [18.95, 18.96, 18.98], 300), (2025, [19.88, 19.89, 19.95], 390.25)],
 )
