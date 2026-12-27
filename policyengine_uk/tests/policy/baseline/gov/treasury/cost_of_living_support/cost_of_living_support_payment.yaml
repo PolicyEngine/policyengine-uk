@@ -74,8 +74,7 @@
 # (2)), £900 in all, which the model pays in model year 2023. Under section
 # 5(1) of each Act the Secretary of State pays £150 to each individual with a
 # listed disability benefit. Neither Act covers the £300 pensioner payment:
-# pensioners/amount.yaml takes it from the May 2022 package announcement and
-# DWP's 2023-24 guidance.
+# SI 2022/813 and SI 2023/549 add it to a full Winter Fuel Payment.
 
 - name: 2021 a household qualifying for every strand gets no Cost of Living Payment
   # Model year 2021 runs from 6 April 2021 to 5 April 2022, before the 2022
