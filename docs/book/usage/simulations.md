@@ -267,6 +267,95 @@ See the [Housing Benefit rules](https://www.legislation.gov.uk/uksi/2006/213/reg
 [official first-approval guidance](https://www.gov.uk/housing-benefit/what-youll-get)
 and [Universal Credit rule](https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/12).
 
+## Spare bedrooms in social housing
+
+For a council or housing association tenancy, enter the whole dwelling's
+`num_bedrooms` on the household. Zero means unknown and prevents a size reduction.
+One extra bedroom reduces the eligible social rent by 14%. Two or more
+reduce it by 25%. Gross rent stays on the household. Both benefits subtract
+non-dependant contributions after this calculation.
+
+Universal Credit uses `LHA_allowed_bedrooms`. Neither benefit applies the
+private four-bedroom limit. [Housing Benefit](https://www.legislation.gov.uk/uksi/2006/213/regulation/B13)
+counts everyone living in the dwelling, including adult joint tenants in
+the same family. For each claim, it leaves out children and young people
+[placed with that claimant or partner](https://www.legislation.gov.uk/uksi/2006/213/regulation/21)
+for adoption or fostering. Other joint tenants count those children.
+Housing Benefit applies the percentage before dividing the rent. From
+4 December 2013 to March 2017, each adult tenant who needed overnight care
+qualified for an extra bedroom, including a joint tenant in the same benefit
+unit. A couple who both qualified shared one extra room. From April 2017,
+allow at most one overnight care room for the claimant’s group and one for
+the other joint tenants and their partners.
+[Universal Credit](https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/35)
+divides the unreduced rent when a person outside the listed family is liable.
+Where families enter separate `personal_rent` or `benunit_rent` amounts
+without joint liability, neither benefit makes a cut because the number of
+rooms each family rents is unknown.
+
+Supply `is_shared_ownership_tenancy` or `meets_sanctuary_scheme_exemption`
+on the benefit unit where applicable. Housing Benefit also exempts a claim
+if either partner has reached Pension Credit age. Only Housing Benefit
+exempts a council mobile home pitch or houseboat mooring. The model treats
+mobile accommodation as site or mooring charges. It uses the combined
+`in_specified_or_temporary_accommodation` flag as a proxy for exempt housing.
+Universal Credit excludes those accommodation costs altogether.
+It cannot distinguish all supported accommodation arrangements.
+
+For [Housing Benefit rent protection](https://www.legislation.gov.uk/uksi/2006/213/regulation/12BA),
+enter the family's annualised `housing_benefit_protected_social_rent` while
+protection applies, even if no bedroom is spare or the count is unknown. This can preserve a higher
+rent after a linked person's death for up to 12 months or at the start of a
+claim for up to 13 weeks.
+The amount counts only for the year you enter it for, and for the whole of
+that year. The model does not infer the protected period.
+
+The rent stays unreduced where the model leaves out another part of the
+award, because the reduction would usually take that award further from the
+law. In Housing Benefit this applies to working-age families with income above
+the applicable amount, in these cases:
+
+- The family has a child. The applicable amount leaves out the children's
+  amounts.
+- The claimant or partner has ESA with the support component. Up to 2017-18
+  the work-related group counts too, and so does
+  `housing_benefit_claimant_has_limited_capability_for_work`. The applicable
+  amount leaves out the ESA components.
+- A single claimant under 25 has ESA or limited capability for work. Enter
+  `housing_benefit_has_main_phase_esa` for the full allowance.
+- An award such as PIP or DLA, or blindness, is entered without
+  `is_disabled_for_benefits`.
+- A carer has pay. Enter `housing_benefit_special_earnings_disregard_eligible`
+  for the £20 a week disregard.
+- Someone with ESA has pay. Enter `housing_benefit_permitted_work_disregard`.
+- `housing_benefit_applicable_amount` is entered for another family in the
+  simulation only. Enter it for every family.
+
+In Universal Credit it applies in these cases:
+
+- A child has DLA or PIP but no disabled child addition. Enter
+  `is_disabled_for_benefits` for the child.
+- A claimant has ESA with the support component. Enter
+  `uc_limited_capability_for_WRA`.
+- A claimant has work-related ESA in 2015-16 or 2016-17, or has it with pay in a
+  later year and no child. Enter `uc_limited_capability_for_work`.
+
+Each entry named here gives the missing amount, and the reduction then applies.
+For children's amounts and ESA components, enter the family's full
+`housing_benefit_applicable_amount`.
+
+The model leaves Northern Ireland rent unreduced in every year. Housing
+Benefit there had no reduction before 20 February 2017, and Universal Credit
+none before 27 September 2017. Since then supplementary payments have made it
+up: for [Housing Benefit](https://www.legislation.gov.uk/nisr/2017/35/made), under
+[budget powers](https://www.legislation.gov.uk/nia/2022/22/notes/division/2)
+after March 2020, and for
+[Universal Credit](https://www.legislation.gov.uk/nisr/2025/58/made).
+It does not check whether a positive award remains after the cut.
+Annual scenarios use the rules on 30 April. In Scotland, Discretionary
+Housing Payments make up the loss from the reduction. The model omits
+these payments, so simulated losses can exceed what tenants lose in practice.
+
 ## Simulating policy scenarios
 
 To test policy changes, create a scenario and apply it to your simulation. This example shows what happens when we increase Universal Credit's standard allowance for single people aged 25 or over from the current rate to £500 per month:
