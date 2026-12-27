@@ -17,7 +17,7 @@ class ltt_on_residential_property_rent(Variable):
     def formula(household, period, parameters):
         ltt = parameters(period).gov.wra.land_transaction_tax
         cumulative_rent = household("cumulative_residential_rent", period)
-        rent = household("rent", period)
+        rent = household("rent_after_contributed_change", period)
         ltt_on_cumulative_rent = ltt.rent.calc(cumulative_rent)
         ltt_on_total_rent = ltt.rent.calc(cumulative_rent + rent)
         charge = ltt_on_total_rent - ltt_on_cumulative_rent
