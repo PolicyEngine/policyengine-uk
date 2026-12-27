@@ -22,11 +22,16 @@ class pension_annual_allowance_adjusted_income(Variable):
     reference = "https://www.legislation.gov.uk/ukpga/2004/12/section/228ZA/4"
 
     def formula(person, period, parameters):
-        actual_income = annual_allowance_net_income(person, period, parameters)
         actual_member_contributions = person("pension_contributions", period)
-        return (
-            actual_income
-            + person("pension_contributions_for_annual_allowance", period)
-            - actual_member_contributions
-            - person("pension_annual_allowance_taxable_lump_sum_death_benefits", period)
-        )
+
+        def adjusted(income):
+            return (
+                income
+                + person("pension_contributions_for_annual_allowance", period)
+                - actual_member_contributions
+                - person(
+                    "pension_annual_allowance_taxable_lump_sum_death_benefits", period
+                )
+            )
+
+        return annual_allowance_net_income(person, period, parameters, adjusted)
