@@ -232,21 +232,44 @@ FOSTER_PARENT_OR_NEW_CARER = "uc_is_foster_parent_or_new_friend_or_family_carer"
         # 11,650.92 - 55% x (20,386.03 - 8,520).
         (ADOPTER, 5_124.60),
         (FOSTER_PARENT_OF_BABY, 5_124.60),
-        # Reg. 91(2): interviews only, a threshold of 16 hours (10,574.72), so
-        # the couple's 6,000 + 20,386.03 is below their joint threshold:
-        # 11,650.92 - 55% x (26,386.03 - 8,520).
-        (FOSTER_PARENT_OR_NEW_CARER, 1_824.60),
+        # Reg. 91(2)(c) and (d) leave the nomination open. Neither has a floor.
+        pytest.param(
+            FOSTER_PARENT_OR_NEW_CARER, 9_736.92, id="combined-flag-keeps-default"
+        ),
     ],
 )
 def test_the_partner_of_an_adopter_or_foster_parent_is_not_nominated_too(fact, award):
-    # Only one of joint claimants may be nominated (reg. 86(2)), so the other
-    # trader has the floor for 35 hours, not the relief of a child aged 1.
+    # Only one joint claimant can be nominated (reg. 86(2)). The partner
+    # has a 35-hour floor when the fact identifies the first claimant.
     trader = {"self_employment_income": 6_000}
     people = family({**trader, fact: True}, trader, child_age=1)
     for result in in_every_order(people, [NOMINEE, "uc_mif_applies", AWARD]):
-        assert nominee(result) == ["first"]
-        assert result["uc_mif_applies"] == {"first": 0, "second": 1, "child": 0}
-        assert result[AWARD] == pytest.approx(award, abs=0.02)
+        combined = fact == FOSTER_PARENT_OR_NEW_CARER
+        assert nominee(result) == (["second"] if combined else ["first"])
+        assert result["uc_mif_applies"] == {
+            "first": 0,
+            "second": int(not combined),
+            "child": 0,
+        }
+        assert result[AWARD] == pytest.approx(award, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "first_nominated, award", [(True, 1_824.60), (False, 9_736.92)]
+)
+def test_combined_flag_respects_the_entered_nomination(first_nominated, award):
+    # A nominated new family carer adds a 16-hour threshold. Reg. 62 counts
+    # £26,386.03 instead of £12,000. Capital at £6,000 gives no tariff income.
+    trader = {"self_employment_income": 6_000}
+    people = family(
+        {**trader, FOSTER_PARENT_OR_NEW_CARER: True, NOMINEE: first_nominated},
+        {**trader, NOMINEE: not first_nominated},
+        child_age=1,
+    )
+    for result in in_every_order(
+        people, [AWARD], family={"uc_reported_capital": 6_000}
+    ):
+        assert result[AWARD] == pytest.approx(award, abs=0.01)
 
 
 @pytest.mark.parametrize("fact", [ADOPTER, FOSTER_PARENT_OF_BABY])

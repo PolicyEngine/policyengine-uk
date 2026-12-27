@@ -4,14 +4,11 @@ from policyengine_uk.utils.stated_heads import stated_heads
 from policyengine_uk.utils.supplied_inputs import supplied_input
 from policyengine_uk.utils.uc_work_related_requirements import claimants
 
-# Each marks the member the couple must already have nominated, or can lawfully
-# nominate: an adopter or a new friend or family carer is by definition "the
-# responsible carer" (regs. 89(3)(a) and 91(2)(e)), and a fostering couple's
-# responsible foster parent is the one they nominated under reg. 86 (reg. 85).
+# Regs. 85, 86 and 89 identify a responsible or intended carer.
+# Reg. 91(2)(c) and (d) also cover foster parents without a nomination.
 NOMINATED = [
     "uc_is_adopter_in_first_year",
     "uc_is_responsible_foster_parent_of_child_under_one",
-    "uc_is_foster_parent_or_new_friend_or_family_carer",
 ]
 
 NO_FLOOR = [
@@ -22,6 +19,7 @@ NO_FLOOR = [
     "has_attained_state_pension_credit_qualifying_age",
     "uc_is_in_pregnancy_or_post_confinement_period",
     "uc_is_student_with_no_work_related_requirements",
+    "uc_is_foster_parent_or_new_friend_or_family_carer",
 ]
 
 
@@ -37,9 +35,11 @@ class uc_is_responsible_carer(Variable):
         "nomination covers all their children. The nomination is the "
         "couple's choice: datasets and households should supply it where "
         "they know it. Without one, the model takes the claimant entered as "
-        "an adopter, a foster parent or a new friend or family carer, since "
-        "those facts say who the couple nominated. Otherwise it takes the "
-        "claimant who works "
+        "a first-year adopter or responsible foster parent of a child under "
+        "one. The combined foster or kinship care input alone leaves the "
+        "choice open. For a new friend or family carer, enter "
+        "uc_is_responsible_carer for both partners. Otherwise the default "
+        "among equally ranked claimants is the one who works "
         "fewer hours as the main carer, and the elder where their hours are "
         "the same. Where their ages are the same too, it takes the one who is "
         "not in gainful self-employment, then the one with the smaller profit "

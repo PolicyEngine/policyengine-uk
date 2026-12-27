@@ -28,7 +28,7 @@ and start-up periods, in England, Wales and Scotland:
 3. Nomination: a benefit unit has one responsible carer if it has a child
    under 16 and none otherwise, and the responsible carer is always a
    claimant. Differential against the default rule written from its
-   description: an adopter, foster parent or new friend or family carer,
+   description: an adopter or responsible foster parent of a baby,
    then the claimant with the fewest hours of paid work, then the elder.
    Couples alike in all three are left to test_uc_responsible_carer_order.
 4. Whichever member of a couple is nominated, invariants 1 and 2 hold, and
@@ -111,7 +111,6 @@ CIRCUMSTANCES = [
 NOMINATED = [
     "uc_is_adopter_in_first_year",
     "uc_is_responsible_foster_parent_of_child_under_one",
-    "uc_is_foster_parent_or_new_friend_or_family_carer",
 ]
 PERSON_VARIABLES = [
     "age",
